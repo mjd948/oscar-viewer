@@ -541,4 +541,67 @@ describe("mobile detector identification, indoor liveness, and RS-350 status cla
         cy.get('[data-testid="mobile-detector-live-status-chip"]').should("contain.text", "Alarm");
         cy.contains("0.420 µSv/h").should("exist");
     });
+
+    it("shows RS-350 gamma and neutron counts from foregroundReport gross-count fields", () => {
+        const fgSource = makeFakeRealtimeSource();
+        const rs350Entry: any = {
+            laneName: "Walker 1",
+            isRS350Backpack: true,
+            laneSystem: {
+                properties: {
+                    properties: {
+                        uid: "urn:osh:system:lane:walker-01",
+                        definition: MOBILE_DETECTOR_SYSTEM_DEF,
+                    },
+                },
+            },
+            systems: [],
+            datastreams: [
+                {
+                    properties: {
+                        id: "ds-rs350-fg",
+                        outputName: "foregroundReport",
+                        observedProperties: [
+                            {definition: DURATION_DEF},
+                            {definition: LINEARSPEC_DEF},
+                            {definition: DOSE_DEF},
+                        ],
+                    },
+                },
+            ],
+            datasourcesRealtime: [
+                {
+                    properties: {resource: "/datastreams/ds-rs350-fg/observations", mqttOpts: {}},
+                    subscribe: fgSource.subscribe.bind(fgSource),
+                    unsubscribe: fgSource.unsubscribe.bind(fgSource),
+                    connect: fgSource.connect,
+                    disconnect: fgSource.disconnect,
+                    isConnected: fgSource.isConnected,
+                },
+            ],
+            controlStreams: [],
+        };
+
+        cy.mount(
+            <Provider store={makeTestStore()}>
+                <ThemeProvider theme={getTheme("light")}>
+                    <LanguageProvider>
+                        <MobileDetectorSummaryCard entry={rs350Entry} currentLane="Walker 1"/>
+                    </LanguageProvider>
+                </ThemeProvider>
+            </Provider>,
+        );
+
+        cy.get('[data-testid="mobile-detector-live-status-chip"]').should("contain.text", "Waiting");
+
+        cy.then(() => {
+            // Field names as published by the RS-350 driver's ForegroundOutput.
+            fgSource.emit({dose: 0.085, gammaGrossCount: 1234, neutronGrossCount: 3});
+        });
+
+        cy.get('[data-testid="mobile-detector-live-status-chip"]').should("contain.text", "Online");
+        cy.contains("0.085 µSv/h").should("exist");
+        cy.contains("1,234 Counts").should("exist");
+        cy.contains("3 Counts").should("exist");
+    });
 });
