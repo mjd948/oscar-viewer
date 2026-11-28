@@ -1,8 +1,9 @@
 "use client";
 
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
 import React from "react";
@@ -10,7 +11,7 @@ import LaneSourceField from "./LaneSourceField";
 import {LaneDetailStatusWidgetConfig} from "@/lib/layout/PageConfigTypes";
 import {WidgetConfigFormProps} from "@/app/_components/layout/WidgetTypes";
 
-/** Lane-source picker; shared by every single-lane widget (status, video, chart). */
+/** Shared lane-source selector for single-lane widgets (status, video, chart, spectrum). */
 export default function LaneDetailStatusConfigForm({draft, onChange}: WidgetConfigFormProps) {
     const config = draft as LaneDetailStatusWidgetConfig & Record<string, unknown>;
     return (

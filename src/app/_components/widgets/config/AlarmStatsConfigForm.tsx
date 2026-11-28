@@ -1,8 +1,9 @@
 "use client";
 
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
 import React from "react";
@@ -25,6 +26,7 @@ import {
     AlarmStatsWidgetConfig,
     AlarmStatsWindow,
     LaneCompareMetric,
+    MIN_STATS_REFRESH_SEC,
 } from "@/lib/layout/PageConfigTypes";
 import {WidgetConfigFormProps} from "@/app/_components/layout/WidgetTypes";
 import {useLanguage} from "@/app/contexts/LanguageContext";
@@ -66,13 +68,38 @@ export default function AlarmStatsConfigForm({draft, onChange}: WidgetConfigForm
     const visualization = config.visualization ?? 'rate-trend';
     const set = (patch: Partial<AlarmStatsWidgetConfig>) => onChange({...config, ...patch});
 
-    // 30d is only offered on the profile view; switching away from it would
-    // otherwise leave a 30-day window that always trips the observation cap.
     const isProfile = visualization === 'time-profile';
-    const windows = isProfile ? WINDOWS : WINDOWS.filter((w) => w.value !== '30d');
+    const profileAxis = config.profileAxis ?? 'hourOfDay';
+    const windows = !isProfile
+        ? WINDOWS.filter((w) => w.value !== '30d')
+        : profileAxis === 'hourOfDay'
+            ? WINDOWS.filter((w) => w.value === '1h' || w.value === '8h' || w.value === '24h')
+            : WINDOWS;
+
+    const currentWindow = windows.some((w) => w.value === (config.window ?? '24h'))
+        ? (config.window ?? '24h')
+        : '24h';
+
     const setVisualization = (next: AlarmStatsVisualization) => {
         const leavingProfile = next !== 'time-profile' && config.window === '30d';
-        set({visualization: next, ...(leavingProfile ? {window: '7d' as AlarmStatsWindow} : {})});
+        const enteringHourProfile =
+            next === 'time-profile' &&
+            (config.profileAxis ?? 'hourOfDay') === 'hourOfDay' &&
+            (config.window === '7d' || config.window === '30d');
+        set({
+            visualization: next,
+            ...(leavingProfile ? {window: '7d' as AlarmStatsWindow} : {}),
+            ...(enteringHourProfile ? {window: '24h' as AlarmStatsWindow} : {}),
+        });
+    };
+
+    const handleRefreshChange = (rawVal: string) => {
+        const parsed = Number(rawVal);
+        if (!Number.isFinite(parsed) || parsed <= 0) {
+            set({refreshSec: 0});
+            return;
+        }
+        set({refreshSec: Math.max(MIN_STATS_REFRESH_SEC, Math.round(parsed))});
     };
 
     return (
@@ -101,7 +128,7 @@ export default function AlarmStatsConfigForm({draft, onChange}: WidgetConfigForm
                 <Select
                     labelId="alarm-stats-window-label"
                     label={t('statsWindow')}
-                    value={config.window ?? '24h'}
+                    value={currentWindow}
                     onChange={(e) => set({window: e.target.value as AlarmStatsWindow})}
                 >
                     {windows.map((w) => (
@@ -110,9 +137,6 @@ export default function AlarmStatsConfigForm({draft, onChange}: WidgetConfigForm
                 </Select>
             </FormControl>
 
-            {/* Bucket width applies only to the time-series views. The profile
-                forces 1h buckets (coarser would break hour-of-day binning) and
-                lane-comparison has no time axis at all. */}
             {visualization !== 'lane-comparison' && visualization !== 'time-profile' && (
                 <FormControl size="small" fullWidth>
                     <InputLabel id="alarm-stats-bucket-label">{t('bucketSize')}</InputLabel>
@@ -207,8 +231,16 @@ export default function AlarmStatsConfigForm({draft, onChange}: WidgetConfigForm
                         <Select
                             labelId="alarm-stats-profile-axis-label"
                             label={t('profileAxis')}
-                            value={config.profileAxis ?? 'hourOfDay'}
-                            onChange={(e) => set({profileAxis: e.target.value as 'hourOfDay' | 'dayOfWeek'})}
+                            value={profileAxis}
+                            onChange={(e) => {
+                                const nextAxis = e.target.value as 'hourOfDay' | 'dayOfWeek';
+                                const clampWin =
+                                    nextAxis === 'hourOfDay' && (config.window === '7d' || config.window === '30d');
+                                set({
+                                    profileAxis: nextAxis,
+                                    ...(clampWin ? {window: '24h' as AlarmStatsWindow} : {}),
+                                });
+                            }}
                         >
                             <MenuItem value="hourOfDay">{t('hourOfDay')}</MenuItem>
                             <MenuItem value="dayOfWeek">{t('dayOfWeek')}</MenuItem>
@@ -280,8 +312,6 @@ export default function AlarmStatsConfigForm({draft, onChange}: WidgetConfigForm
 
             <Divider/>
 
-            {/* The profile seeds from count queries and has no per-row live
-                path — the toggle would be ignored, so don't offer it. */}
             {!isProfile && (
                 <FormControlLabel
                     control={
@@ -299,7 +329,8 @@ export default function AlarmStatsConfigForm({draft, onChange}: WidgetConfigForm
                 fullWidth
                 label={t('refreshInterval')}
                 value={config.refreshSec ?? 300}
-                onChange={(e) => set({refreshSec: Math.max(0, Number(e.target.value) || 0)})}
+                inputProps={{min: 0, step: 60}}
+                onChange={(e) => handleRefreshChange(e.target.value)}
                 helperText={t('refreshIntervalHelp')}
             />
         </Stack>

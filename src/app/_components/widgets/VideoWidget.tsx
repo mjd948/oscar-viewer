@@ -1,8 +1,9 @@
 "use client";
 
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
 import React, {useContext} from "react";
@@ -15,14 +16,12 @@ import {WidgetProps} from "@/app/_components/layout/WidgetTypes";
 import {useResolvedLane} from "@/app/_components/layout/useResolvedLane";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 
-/** ORNL's live lane video (viewer leases, camera cycling, auto-retry) for one lane. */
+/** Live lane video widget (viewer leases, camera cycling, auto-retry) for a single lane. */
 export default function VideoWidget({page, widget}: WidgetProps) {
     const config = widget.config as VideoWidgetConfig;
     const {t} = useLanguage();
     const lane = useResolvedLane(page, config.laneSource);
     const {laneMapRef, readyLaneNames} = useContext(DataSourceContext);
-    // A camera-less lane (e.g. an RS-350 walker) gets ORNL's "no video" text without mounting the
-    // player, which would log an error for it; ORNL's Lane View shows the RS-350 view instead.
     const entry = lane && readyLaneNames.has(lane) ? laneMapRef?.current?.get(lane) : undefined;
     if (entry && getUniqueVideoControlStreams(entry).length === 0) {
         return (
@@ -40,7 +39,7 @@ export default function VideoWidget({page, widget}: WidgetProps) {
     }
     return (
         <Box sx={{height: '100%', overflow: 'hidden'}}>
-            <VideoMedia key={lane} currentLane={lane} fillHeight/>
+            <VideoMedia key={`${widget.id}:${lane}`} currentLane={lane} fillHeight/>
         </Box>
     );
 }

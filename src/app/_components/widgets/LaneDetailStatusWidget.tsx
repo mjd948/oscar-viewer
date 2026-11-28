@@ -1,8 +1,9 @@
 "use client";
 
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
 import React from "react";
@@ -19,7 +20,7 @@ export default function LaneDetailStatusWidget({page, widget}: WidgetProps) {
     const config = widget.config as LaneDetailStatusWidgetConfig;
     const {t} = useLanguage();
     const lane = useResolvedLane(page, config.laneSource);
-    const {collection} = useLaneDataSources(lane);
+    const {collection} = useLaneDataSources(lane ?? undefined);
     if (!lane || !collection) {
         return (
             <Box sx={{display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%'}}>
@@ -27,7 +28,6 @@ export default function LaneDetailStatusWidget({page, widget}: WidgetProps) {
             </Box>
         );
     }
-    // ORNL's Lane View shows the daily-file notice under the status strip; keep it with it.
     return (
         <Box sx={{height: '100%', overflowY: 'auto', minInlineSize: 0}}>
             <LaneStatusDetail key={lane} dataSourcesByLane={collection}/>

@@ -1,8 +1,9 @@
 "use client";
 
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
 import React, {useState} from "react";
@@ -14,12 +15,12 @@ import {useResolvedLane} from "@/app/_components/layout/useResolvedLane";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {useLaneDataSources} from "@/lib/data/oscar/streams/useLaneDataSources";
 
-/** ORNL's lane gamma/neutron chart (with its own total/per-detector toggle) for one lane. */
+/** Hosts `ChartLane` with a unique `instanceId` so multiple chart widgets never collide on DOM IDs. */
 export default function ChartWidget({page, widget}: WidgetProps) {
     const config = widget.config as ChartWidgetConfig;
     const {t} = useLanguage();
     const lane = useResolvedLane(page, config.laneSource);
-    const {gamma, neutron, threshold} = useLaneDataSources(lane, true);
+    const {gamma, neutron, threshold} = useLaneDataSources(lane ?? undefined, true);
     const [, setChartReady] = useState(false);
 
     if (!lane) {
@@ -31,7 +32,13 @@ export default function ChartWidget({page, widget}: WidgetProps) {
     }
     return (
         <Box sx={{height: '100%', overflow: 'auto'}}>
-            <ChartLane key={lane} laneName={lane} setChartReady={setChartReady} datasources={{gamma, neutron, threshold}}/>
+            <ChartLane
+                key={`${widget.id}:${lane}`}
+                instanceId={widget.id}
+                laneName={lane}
+                setChartReady={setChartReady}
+                datasources={{gamma, neutron, threshold}}
+            />
         </Box>
     );
 }

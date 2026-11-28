@@ -1,8 +1,9 @@
 "use client";
 
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
 import React, {useRef, useState} from "react";
@@ -34,11 +35,12 @@ import {useLanguage} from "@/app/contexts/LanguageContext";
 interface ImportExportDialogProps {
     open: boolean;
     onClose: () => void;
-    /** Page whose single-page export is offered (usually the current page). */
+    /** Page offered for single-dashboard export. */
     currentPage?: PageConfig;
+    onImported?: (pages: PageConfig[]) => void;
 }
 
-export default function ImportExportDialog({open, onClose, currentPage}: ImportExportDialogProps) {
+export default function ImportExportDialog({open, onClose, currentPage, onImported}: ImportExportDialogProps) {
     const dispatch = useAppDispatch();
     const {t} = useLanguage();
     const pages = useSelector(selectPages);
@@ -51,12 +53,12 @@ export default function ImportExportDialog({open, onClose, currentPage}: ImportE
     const stamp = new Date().toISOString().slice(0, 10);
 
     const handleExportAll = () => {
-        exportPagesToFile(pages, `oscar-pages-${stamp}.json`);
+        exportPagesToFile(pages, `oscar-dashboards-${stamp}.json`);
     };
 
     const handleExportCurrent = () => {
         if (currentPage) {
-            exportPagesToFile([currentPage], `oscar-page-${currentPage.id}-${stamp}.json`);
+            exportPagesToFile([currentPage], `oscar-dashboard-${currentPage.id}-${stamp}.json`);
         }
     };
 
@@ -72,6 +74,7 @@ export default function ImportExportDialog({open, onClose, currentPage}: ImportE
             }
             dispatch(importPages({pages: result.value.pages, mode: importMode}));
             setSuccessMsg(`${t('importSuccess')} (${result.value.pages.length})`);
+            onImported?.(result.value.pages);
         } catch (e: any) {
             setErrors([e?.message ?? 'Import failed']);
         }
@@ -88,6 +91,8 @@ export default function ImportExportDialog({open, onClose, currentPage}: ImportE
                             variant="outlined"
                             startIcon={<FileDownloadRoundedIcon/>}
                             onClick={handleExportAll}
+                            disabled={pages.length === 0}
+                            data-testid="export-all-pages-button"
                         >
                             {t('exportAllPages')}
                         </Button>
@@ -96,6 +101,7 @@ export default function ImportExportDialog({open, onClose, currentPage}: ImportE
                                 variant="outlined"
                                 startIcon={<FileDownloadRoundedIcon/>}
                                 onClick={handleExportCurrent}
+                                data-testid="export-current-page-button"
                             >
                                 {t('exportThisPage')}
                             </Button>
@@ -118,24 +124,26 @@ export default function ImportExportDialog({open, onClose, currentPage}: ImportE
                         variant="contained"
                         startIcon={<FileUploadRoundedIcon/>}
                         onClick={() => fileInputRef.current?.click()}
+                        data-testid="choose-import-file-button"
                     >
                         {t('chooseFile')}
                     </Button>
                     <input
                         ref={fileInputRef}
+                        data-testid="import-config-file-input"
                         type="file"
                         accept="application/json,.json"
                         hidden
                         onChange={(e) => {
                             const file = e.target.files?.[0];
-                            if (file) handleImportFile(file);
+                            if (file) void handleImportFile(file);
                             e.target.value = '';
                         }}
                     />
 
-                    {successMsg && <Alert severity="success">{successMsg}</Alert>}
+                    {successMsg && <Alert severity="success" data-testid="import-success-alert">{successMsg}</Alert>}
                     {errors.length > 0 && (
-                        <Alert severity="error">
+                        <Alert severity="error" data-testid="import-error-alert">
                             <Stack spacing={0.5}>
                                 {errors.slice(0, 6).map((err, i) => (
                                     <Typography key={i} variant="caption">{err}</Typography>

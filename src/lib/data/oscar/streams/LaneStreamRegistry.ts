@@ -1,6 +1,7 @@
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
 import {EventType} from "osh-js/source/core/event/EventType";
@@ -25,8 +26,15 @@ import {
 import {LaneSelection} from "@/lib/layout/PageConfigTypes";
 
 export type LaneStreamName =
-    'connectionRT' | 'gammaRT' | 'neutronRT' | 'tamperRT' | 'gammaTrshldRT' |
-    'occRT' | 'locRT' | 'radStatusRT' | 'vehicleOcrRT';
+    | 'connectionRT'
+    | 'gammaRT'
+    | 'neutronRT'
+    | 'tamperRT'
+    | 'gammaTrshldRT'
+    | 'occRT'
+    | 'locRT'
+    | 'radStatusRT'
+    | 'vehicleOcrRT';
 
 export type LaneStreamHandler = (laneId: string, stream: LaneStreamName, message: any) => void;
 
@@ -49,16 +57,16 @@ interface Binding {
 }
 
 /**
- * Handler bundles over the lane-map's shared realtime datasources, for widgets that listen
- * to several lanes at once (Alarm Stats). On ORNL 3.11 connection ownership is ORNL's
- * ref-counted acquireSharedConnection lease and handlers come off with
- * removeRealtimeEventSubscription, so this only groups those per bundle; it no longer keeps
- * its own never-disconnect channel table (the pre-3.11 workaround for osh-js lacking both).
+ * Ref-counted handler bundles over shared realtime datasources for multi-lane widgets.
  */
 class LaneStreamRegistryImpl {
     private bundles = new Map<string, Binding[]>();
 
-    /** Register a handler bundle for the given lanes/streams; the same id replaces the bundle. */
+    activeBundleCount(): number {
+        return this.bundles.size;
+    }
+
+    /** Register a handler bundle for the given lanes/streams; acquiring with an existing id replaces it. */
     acquire(
         bundleId: string,
         laneMap: Map<string, LaneMapEntry>,
@@ -76,8 +84,9 @@ class LaneStreamRegistryImpl {
                     if (!STREAM_MATCHERS[stream](datastream)) continue;
                     const source = findRealtimeDataSourceForStream(lane, datastream);
                     if (!source) continue;
-                    if (source.properties?.mqttOpts)
+                    if (source.properties?.mqttOpts) {
                         source.properties.mqttOpts.shared = true;
+                    }
                     const bound = (message: any) => {
                         try {
                             handler(laneId, stream, message);
@@ -88,7 +97,8 @@ class LaneStreamRegistryImpl {
                     source.subscribe(bound, [EventType.DATA]);
                     const lease = acquireSharedConnection(source);
                     void lease.ready.catch((e) =>
-                        console.warn(`[LaneStreamRegistry] connect failed for ${laneId}/${stream}:`, e));
+                        console.warn(`[LaneStreamRegistry] connect failed for ${laneId}/${stream}:`, e)
+                    );
                     bindings.push({source, handler: bound, lease});
                 }
             }
@@ -96,7 +106,7 @@ class LaneStreamRegistryImpl {
         this.bundles.set(bundleId, bindings);
     }
 
-    /** Detach a bundle's handlers and release its connection leases. */
+    /** Detach a bundle's handlers and release its shared connection leases immediately. */
     release(bundleId: string) {
         const bindings = this.bundles.get(bundleId);
         if (!bindings) return;
@@ -104,15 +114,29 @@ class LaneStreamRegistryImpl {
         for (const {source, handler, lease} of bindings) {
             removeRealtimeEventSubscription(source, handler);
             void lease.release().catch((e) =>
-                console.warn("[LaneStreamRegistry] disconnect failed:", e));
+                console.warn("[LaneStreamRegistry] disconnect failed:", e)
+            );
+        }
+    }
+
+    /** Release all registered bundles. */
+    releaseAll() {
+        for (const bundleId of [...this.bundles.keys()]) {
+            this.release(bundleId);
         }
     }
 }
 
 export const LaneStreamRegistry = new LaneStreamRegistryImpl();
 
-export function resolveLaneSelection(selection: LaneSelection, laneMap: Map<string, LaneMapEntry>): string[] {
-    if (!laneMap) return [];
-    if (selection.mode === 'all') return [...laneMap.keys()];
-    return selection.lanes.filter((l) => laneMap.has(l));
+export function resolveLaneSelection(
+    selection: LaneSelection | undefined,
+    laneMap: Map<string, LaneMapEntry> | null | undefined,
+): string[] {
+    if (!laneMap || laneMap.size === 0) return [];
+    if (!selection || selection.mode === 'all') return [...laneMap.keys()];
+    if (selection.mode === 'include' && Array.isArray(selection.lanes)) {
+        return selection.lanes.filter((l) => typeof l === 'string' && laneMap.has(l));
+    }
+    return [];
 }

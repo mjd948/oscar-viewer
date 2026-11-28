@@ -713,7 +713,7 @@ export async function exportSupportBundle(
 
     const oscarVersion = (backendSummary && typeof backendSummary.oscarVersion === "string")
         ? backendSummary.oscarVersion
-        : "3.11.15";
+        : "3.12.2";
 
     const combinedSummary: Record<string, unknown> = {
         schemaVersion: SUPPORT_DIAGNOSTICS_SCHEMA_VERSION,

@@ -1,8 +1,9 @@
 "use client";
 
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
 import React from "react";
@@ -39,7 +40,7 @@ function Tile({label, value}: { label: string; value: string }) {
     );
 }
 
-/** Compact totals strip shown above the lane-comparison bars. */
+/** Compact KPI summary strip rendered above lane-comparison bars. */
 export default function AlarmStatsKpiRow({totals}: Props) {
     const {t} = useLanguage();
 

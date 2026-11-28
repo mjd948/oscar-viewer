@@ -1,8 +1,9 @@
 "use client";
 
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
 import React from "react";
@@ -55,15 +56,13 @@ const widgetLoading = () => (
     </Box>
 );
 
-// Browser-only widgets (Leaflet, HLS, chart.js canvas, event preview media)
-// load client-side only — the static export prerender must not touch them.
+// Browser-only widgets (Leaflet, HLS, Chart.js canvas, event media) load client-side only.
 const MapWidget = dynamic(() => import("@/app/_components/widgets/MapWidget"), {ssr: false, loading: widgetLoading});
 const VideoWidget = dynamic(() => import("@/app/_components/widgets/VideoWidget"), {ssr: false, loading: widgetLoading});
 const ChartWidget = dynamic(() => import("@/app/_components/widgets/ChartWidget"), {ssr: false, loading: widgetLoading});
 const QuickViewWidget = dynamic(() => import("@/app/_components/widgets/QuickViewWidget"), {ssr: false, loading: widgetLoading});
 const NationalStatsWidget = dynamic(() => import("@/app/_components/widgets/NationalStatsWidget"), {ssr: false, loading: widgetLoading});
 const AlarmStatsWidget = dynamic(() => import("@/app/_components/widgets/AlarmStatsWidget"), {ssr: false, loading: widgetLoading});
-// Whole ORNL views: client-only like their pages (camera/QR scanning, chart.js, report download).
 const StateOfHealthWidget = dynamic(() => import("@/app/_components/widgets/StateOfHealthWidget"), {ssr: false, loading: widgetLoading});
 const ReportGeneratorWidget = dynamic(() => import("@/app/_components/widgets/ReportGeneratorWidget"), {ssr: false, loading: widgetLoading});
 const AlarmTransferWidget = dynamic(() => import("@/app/_components/widgets/AlarmTransferWidget"), {ssr: false, loading: widgetLoading});
@@ -87,7 +86,7 @@ export const WIDGET_REGISTRY: Record<WidgetType, WidgetRegistryEntry> = {
     },
     'map': {
         component: MapWidget as WidgetComponent,
-        ConfigForm: undefined,
+        ConfigForm: SystemStatusConfigForm,
         titleKey: 'map',
         icon: <LocationOnRoundedIcon/>,
     },
@@ -183,7 +182,7 @@ export const WIDGET_REGISTRY: Record<WidgetType, WidgetRegistryEntry> = {
     },
 };
 
-/** Curated icon set for pages (nav drawer + Add Page dialog). */
+/** Curated icon set for custom dashboards (navigation drawer + Add Page dialog). */
 export const PAGE_ICONS: Record<string, React.ReactNode> = {
     dashboard: <DashboardRoundedIcon/>,
     warning: <WarningRoundedIcon/>,

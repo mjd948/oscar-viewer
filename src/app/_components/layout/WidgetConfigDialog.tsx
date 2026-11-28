@@ -1,8 +1,9 @@
 "use client";
 
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
 import React, {useEffect, useState} from "react";
@@ -19,7 +20,7 @@ interface WidgetConfigDialogProps {
     onClose: () => void;
 }
 
-/** Generic dialog shell hosting a widget's registry ConfigForm on draft state. */
+/** Dialog shell hosting a widget's registry `ConfigForm` on draft state. */
 export default function WidgetConfigDialog({page, widget, onClose}: WidgetConfigDialogProps) {
     const dispatch = useAppDispatch();
     const {t} = useLanguage();

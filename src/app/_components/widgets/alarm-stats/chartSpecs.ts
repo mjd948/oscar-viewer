@@ -1,6 +1,7 @@
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
 import {Theme} from "@mui/material";
@@ -13,17 +14,12 @@ import {buildLaneColorMap, MAX_LANE_SERIES, OTHER_COLOR} from "./categoricalPale
 export type Translate = (key: string) => string;
 
 /**
- * A category x-axis with pre-formatted labels is used throughout instead of
- * chart.js's time scale. The time scale needs a date adapter, and wiring
- * chartjs-adapter-moment would pull moment (~290KB) into the bundle — it is
- * currently only a transitive dependency that nothing in src/ imports. Our x
- * values are already uniform, dense, wall-clock-aligned bucket starts, so a
- * category axis is exactly equivalent. Same choice ChartLane makes.
+ * Pre-formatted category x-axis labels derived from uniform wall-clock bucket starts,
+ * avoiding a separate Chart.js date-adapter dependency.
  */
 function bucketLabel(t: number, bucketMs: number): string {
     const d = new Date(t);
     const locale = (typeof navigator !== 'undefined' && navigator.language) || 'en-US';
-    // Buckets of a day or more only need the date; anything finer needs the clock.
     if (bucketMs >= 24 * 60 * 60 * 1000) {
         return new Intl.DateTimeFormat(locale, {month: 'short', day: 'numeric'}).format(d);
     }
@@ -33,7 +29,7 @@ function bucketLabel(t: number, bucketMs: number): string {
     return new Intl.DateTimeFormat(locale, {hour: '2-digit', minute: '2-digit'}).format(d);
 }
 
-/** Compact duration for axis ticks and bin edges — "30s", "5m", "1h". */
+/** Compact duration label for axis ticks and histogram bin edges ("30s", "5m", "1h"). */
 function shortDuration(seconds: number): string {
     if (seconds < 60) return `${Math.round(seconds)}s`;
     if (seconds < 3600) return `${Math.round(seconds / 60)}m`;
@@ -41,10 +37,6 @@ function shortDuration(seconds: number): string {
     return `${Number.isInteger(h) ? h : h.toFixed(1)}h`;
 }
 
-/**
- * Bin edges use the compact form: the full formatDuration output ("5m 00s –
- * 10m 00s") collides on the category axis at normal widget widths.
- */
 function binLabel(bins: number[], index: number): string {
     const lo = index === 0 ? 0 : bins[index - 1];
     const hi = bins[index];
@@ -53,11 +45,6 @@ function binLabel(bins: number[], index: number): string {
     return `${shortDuration(lo)}–${shortDuration(hi)}`;
 }
 
-/**
- * Chart colors and chrome from the MUI theme. Applied per-instance and never
- * via Chart.defaults, which is global and would leak into the four charts that
- * already exist (lane-view gamma/neutron, N42, RS350 playback).
- */
 function chromeFor(theme: Theme) {
     return {
         tick: theme.palette.text.secondary,
@@ -95,7 +82,6 @@ function axis(theme: Theme, extra: any = {}) {
     };
 }
 
-/** Occupancies + alarms per bucket. Alarm rate % is a separate plot — see buildAlarmRateSpec. */
 export function buildRateTrendSpec(
     snapshot: AlarmStatsSnapshot,
     config: AlarmStatsWidgetConfig,
@@ -149,14 +135,6 @@ export function buildRateTrendSpec(
     };
 }
 
-/**
- * Alarm rate % over time, as its own plot.
- *
- * Deliberately NOT a second y-axis on the counts chart: two y-scales on one
- * plot let the reader infer a correlation that is an artifact of how the two
- * scales happen to be aligned. Counts and a percentage are different measures,
- * so they get different plots sharing one x-axis.
- */
 export function buildAlarmRateSpec(snapshot: AlarmStatsSnapshot, theme: Theme, t: Translate): any {
     const c = chromeFor(theme);
     return {
@@ -165,8 +143,6 @@ export function buildAlarmRateSpec(snapshot: AlarmStatsSnapshot, theme: Theme, t
             labels: snapshot.buckets.map((b) => bucketLabel(b.t, snapshot.bucketMs)),
             datasets: [{
                 label: t('alarmRatePct'),
-                // A bucket with no occupancies gets null, never 0 — rendering
-                // 0/0 as "0% alarmed" would misdescribe a period with no traffic.
                 data: snapshot.buckets.map((b) => (b.occupancies > 0 ? (b.alarms / b.occupancies) * 100 : null)),
                 borderColor: c.rate,
                 backgroundColor: alpha(c.rate, 0.2),
@@ -192,7 +168,6 @@ export function buildAlarmRateSpec(snapshot: AlarmStatsSnapshot, theme: Theme, t
     };
 }
 
-/** Histogram of time-to-adjudicate across the window. */
 export function buildAdjHistogramSpec(snapshot: AlarmStatsSnapshot, theme: Theme, t: Translate): any {
     const c = chromeFor(theme);
     const bins = ADJ_DEFAULT_BINS;
@@ -219,8 +194,6 @@ export function buildAdjHistogramSpec(snapshot: AlarmStatsSnapshot, theme: Theme
             ...baseOptions(theme),
             plugins: {...baseOptions(theme).plugins, legend: {display: false}},
             scales: {
-                // autoSkip stays off: every bin must be visible for a histogram
-                // to be readable, so let chart.js rotate rather than drop them.
                 x: axis(theme, {
                     ticks: {autoSkip: false, maxRotation: 45, minRotation: 0},
                     title: {text: t('timeToAdjudicate')},
@@ -231,7 +204,6 @@ export function buildAdjHistogramSpec(snapshot: AlarmStatsSnapshot, theme: Theme
     };
 }
 
-/** Mean time-to-adjudicate per bucket, over the same time axis as the trend chart. */
 export function buildAdjTrendSpec(snapshot: AlarmStatsSnapshot, theme: Theme, t: Translate): any {
     const c = chromeFor(theme);
     return {
@@ -240,7 +212,6 @@ export function buildAdjTrendSpec(snapshot: AlarmStatsSnapshot, theme: Theme, t:
             labels: snapshot.buckets.map((b) => bucketLabel(b.t, snapshot.bucketMs)),
             datasets: [{
                 label: t('meanAdjTime'),
-                // Buckets with no adjudications are gaps, not zeros.
                 data: snapshot.buckets.map((b) => (b.adjSecondsCount > 0 ? b.adjSecondsSum / b.adjSecondsCount : null)),
                 borderColor: c.rate,
                 backgroundColor: alpha(c.rate, 0.2),
@@ -257,8 +228,6 @@ export function buildAdjTrendSpec(snapshot: AlarmStatsSnapshot, theme: Theme, t:
                 x: axis(theme, {ticks: {maxTicksLimit: 8, maxRotation: 0, autoSkip: true}}),
                 y: axis(theme, {
                     beginAtZero: true,
-                    // formatDuration renders 0 as an em dash ("no data"), which
-                    // is wrong for an axis origin.
                     ticks: {callback: (v: any) => (Number(v) === 0 ? '0s' : shortDuration(Number(v)))},
                 }),
             },
@@ -281,8 +250,6 @@ export function laneMetricValue(row: {
         case 'alarmRate':
             return row.occupancies > 0 ? (row.alarms / row.occupancies) * 100 : 0;
         case 'adjudicatedPct':
-            // Share of occupancies, matching LaneStatsTable and the server's
-            // numAdjudicated — non-alarm occupancies get adjudicated too.
             return row.occupancies > 0 ? (row.adjudicated / row.occupancies) * 100 : 0;
         case 'meanAdjTime':
             return row.adjSecondsCount > 0 ? row.adjSecondsSum / row.adjSecondsCount : 0;
@@ -293,7 +260,6 @@ export function laneMetricValue(row: {
 
 const PERCENT_METRICS: LaneCompareMetric[] = ['alarmRate', 'adjudicatedPct'];
 
-/** Horizontal bar ranking lanes by the selected metric. */
 export function buildLaneComparisonSpec(
     snapshot: AlarmStatsSnapshot,
     config: AlarmStatsWidgetConfig,
@@ -306,9 +272,6 @@ export function buildLaneComparisonSpec(
     const isPercent = PERCENT_METRICS.includes(metric);
     const isDuration = metric === 'meanAdjTime';
 
-    // Lane labels are laneMap keys (display names). Because we aggregate
-    // client-side we never see a lane system UID, so unlike NationalStatsPanel
-    // there is nothing to resolve through laneDisplayName.
     const rows = [...snapshot.byLane]
         .map((r) => ({label: r.laneId, value: laneMetricValue(r, metric)}))
         .sort((a, b) => b.value - a.value)
@@ -356,13 +319,6 @@ export function buildLaneComparisonSpec(
     };
 }
 
-/**
- * Alarms (or occupancies) over time, stacked by lane.
- *
- * Lanes past the top-N fold into a single grey "Other" rather than getting
- * generated hues: past eight categorical slots the colors stop being reliably
- * distinguishable, especially under colorblind simulation.
- */
 export function buildLaneStackSpec(
     snapshot: AlarmStatsSnapshot,
     config: AlarmStatsWidgetConfig,
@@ -376,8 +332,6 @@ export function buildLaneStackSpec(
     const seriesOf = (s: { occupancies: number[]; alarms: number[] }) =>
         (metric === 'occupancies' ? s.occupancies : s.alarms);
 
-    // Color is keyed to the lane itself, over the full selection — so a lane
-    // that drops out of the top-N (or back into it) never repaints the others.
     const colorMap = buildLaneColorMap(
         snapshot.laneSeries.map((s) => s.laneId),
         theme.palette.mode === 'dark' ? 'dark' : 'light',
@@ -395,8 +349,6 @@ export function buildLaneStackSpec(
         label: s.laneId,
         data: seriesOf(s),
         backgroundColor: colorMap.get(s.laneId),
-        // A 2px gap in the surface color separates stacked segments without
-        // drawing an outline around them.
         borderColor: surface,
         borderWidth: {top: 2, right: 0, bottom: 0, left: 0},
         stack: 'lanes',
@@ -435,15 +387,8 @@ export function buildLaneStackSpec(
     };
 }
 
-const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0]; // Mon..Sun; Date.getDay() is Sun=0
+const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
-/**
- * Occupancies and alarms binned by hour-of-day or day-of-week.
- *
- * Re-aggregated from the existing time buckets, so it costs no extra fetching.
- * Both series are plain counts on one shared scale — alarms simply sit lower
- * than occupancies, which is the honest relationship.
- */
 export function buildTimeProfileSpec(
     snapshot: AlarmStatsSnapshot,
     config: AlarmStatsWidgetConfig,
@@ -459,8 +404,6 @@ export function buildTimeProfileSpec(
     const binCount = axisMode === 'hourOfDay' ? 24 : 7;
     const occ = new Array(binCount).fill(0);
     const alm = new Array(binCount).fill(0);
-    // How many buckets landed in each bin — this is what makes normalization
-    // exact even when the window covers a partial number of days/weeks.
     const bucketsIn = new Array(binCount).fill(0);
 
     for (const b of snapshot.buckets) {
@@ -472,13 +415,8 @@ export function buildTimeProfileSpec(
         bucketsIn[idx]++;
     }
 
-    // One "occurrence" is one calendar hour (hour-of-day) or one calendar day
-    // (day-of-week). Deriving it from the bucket count rather than from the
-    // window length means a capped or partial window still normalizes correctly.
     const msPerOccurrence = axisMode === 'hourOfDay' ? 3_600_000 : 86_400_000;
     const bucketsPerOccurrence = Math.max(1, msPerOccurrence / snapshot.bucketMs);
-    // A bin the window never covered is a gap, not a zero: drawing 0 would
-    // claim "no traffic on Sundays" when the truth is "no Sunday in range".
     const scale = (v: number, i: number): number | null => {
         if (bucketsIn[i] === 0) return null;
         if (!normalize) return v;
@@ -494,9 +432,6 @@ export function buildTimeProfileSpec(
     const round = (v: number | null) => (v == null ? null : (normalize ? Math.round(v * 10) / 10 : v));
     const occData = occ.map((v, i) => round(scale(v, i)));
     const almData = alm.map((v, i) => round(scale(v, i)));
-    // A null bin means the window never covered that hour/weekday. It renders
-    // as an empty slot, which reads as "zero traffic" without an explanation —
-    // say so in a subtitle whenever any bin lacks coverage.
     const hasUncovered = occData.some((v) => v === null);
 
     return {

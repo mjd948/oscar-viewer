@@ -1,9 +1,11 @@
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
 import {useContext, useEffect, useMemo} from "react";
+import {useSelector} from "react-redux";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import {
     acquireSharedConnection,
@@ -18,6 +20,9 @@ import {
     isTamperDataStream,
     isThresholdDataStream,
 } from "@/lib/data/oscar/Utilities";
+import {selectLaneMap} from "@/lib/state/OSCARLaneSlice";
+import {RootState} from "@/lib/state/Store";
+import {convertToMap} from "@/app/utils/Utils";
 
 export interface LaneDataSources {
     entry?: LaneMapEntry;
@@ -29,18 +34,19 @@ export interface LaneDataSources {
 }
 
 /**
- * One lane's shared realtime datasources, collected the way ORNL's lane-view page does it
- * (bound to datastreams by resource id, MQTT shared), for custom-page lane widgets.
- *
- * With `connect`, the widget also holds a connection lease on the count/threshold feeds for
- * as long as it is mounted, like ORNL's lane-view Media block; leases are ref-counted, so
- * several widgets on one lane share one connection.
+ * Resolve shared realtime datasources for a single lane in the active scoped view.
+ * When `connect` is true, holds ref-counted connection leases while mounted and
+ * releases them immediately on unmount or lane change.
  */
 export function useLaneDataSources(laneName: string | undefined, connect = false): LaneDataSources {
-    const {laneMapRef, laneMapReady} = useContext(DataSourceContext) as any;
+    const {laneMapRef, laneMapReady, activeViewKey} = useContext(DataSourceContext) as any;
+    const laneMapRaw = useSelector((state: RootState) => selectLaneMap(state));
+    const reduxLaneMap = useMemo(() => convertToMap(laneMapRaw), [laneMapRaw]);
 
     const sources = useMemo<LaneDataSources>(() => {
-        const entry: LaneMapEntry | undefined = laneName ? laneMapRef?.current?.get(laneName) : undefined;
+        const activeMap: Map<string, LaneMapEntry> | undefined =
+            reduxLaneMap.size > 0 ? reduxLaneMap : laneMapRef?.current;
+        const entry: LaneMapEntry | undefined = laneName ? activeMap?.get(laneName) : undefined;
         if (!entry) return {collection: null};
         const collection = new LaneDSColl();
         const found: LaneDataSources = {entry, collection};
@@ -57,8 +63,7 @@ export function useLaneDataSources(laneName: string | undefined, connect = false
             if (isDailyFileDataStream(ds)) { share(); collection.addDS('dailyFileRT', rt); }
         }
         return found;
-        // laneMapReady flips when discovery (re)populates laneMapRef
-    }, [laneName, laneMapRef, laneMapReady]);
+    }, [laneName, reduxLaneMap, laneMapRef, laneMapReady, activeViewKey]);
 
     useEffect(() => {
         if (!connect) return;

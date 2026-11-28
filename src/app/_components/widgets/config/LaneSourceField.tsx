@@ -1,11 +1,12 @@
 "use client";
 
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-import React from "react";
+import React, {useContext, useMemo} from "react";
 import {
     FormControl,
     FormControlLabel,
@@ -17,6 +18,8 @@ import {
     Stack,
 } from "@mui/material";
 import {useSelector} from "react-redux";
+import {DataSourceContext} from "@/app/contexts/DataSourceContext";
+import {convertToMap} from "@/app/utils/Utils";
 import {RootState} from "@/lib/state/Store";
 import {selectLaneMap} from "@/lib/state/OSCARLaneSlice";
 import {LaneSource} from "@/lib/layout/PageConfigTypes";
@@ -27,14 +30,19 @@ interface LaneSourceFieldProps {
     onChange: (next: LaneSource) => void;
 }
 
-/** "Follow page lane" vs. "specific lane" selector for single-lane widgets. */
+/** "Follow page lane" vs. "Specific lane" selector for single-lane widgets. */
 export default function LaneSourceField({value, onChange}: LaneSourceFieldProps) {
-    const laneMap = useSelector((state: RootState) => selectLaneMap(state));
+    const {laneMapRef} = useContext(DataSourceContext);
+    const laneMapRaw = useSelector((state: RootState) => selectLaneMap(state));
     const {t} = useLanguage();
 
-    const laneNames: string[] = laneMap instanceof Map
-        ? [...laneMap.keys()].sort((a, b) => a.localeCompare(b, undefined, {numeric: true}))
-        : [];
+    const laneNames: string[] = useMemo(() => {
+        const converted = convertToMap(laneMapRaw);
+        const effective = converted.size > 0 ? converted : laneMapRef?.current;
+        return effective
+            ? [...effective.keys()].sort((a, b) => a.localeCompare(b, undefined, {numeric: true}))
+            : [];
+    }, [laneMapRaw, laneMapRef]);
 
     const mode = value?.source ?? 'page';
     const explicitLane = value?.source === 'explicit' ? value.lane : (laneNames[0] ?? '');

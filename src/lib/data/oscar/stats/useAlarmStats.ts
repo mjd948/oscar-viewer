@@ -1,8 +1,9 @@
 "use client";
 
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
 import {useCallback, useContext, useEffect, useMemo, useRef, useState} from "react";
@@ -28,15 +29,11 @@ export interface UseAlarmStatsOptions {
     lanes: LaneSelection;
     window: AlarmStatsWindow;
     bucket: AlarmStatsBucket;
-    /**
-     * Whether time-to-adjudicate is needed. False for the rate-trend chart,
-     * which then skips the control-stream fetch entirely — the most expensive
-     * part of the pipeline.
-     */
+    /** Whether time-to-adjudicate command-status fetching is needed. */
     needAdjudication: boolean;
     liveAppend: boolean;
     refreshSec: number;
-    /** 'counts' seeds via /observations/count — uncapped totals. Default 'observations'. */
+    /** `'counts'` queries `/observations/count` over coarse buckets; default `'observations'`. */
     seedMode?: AlarmStatsSeedMode;
     enabled?: boolean;
 }
@@ -61,40 +58,47 @@ function idleSnapshot(window: AlarmStatsWindow, bucket: AlarmStatsBucket): Alarm
 }
 
 /**
- * Bucketed occupancy/alarm/adjudication statistics for a lane selection.
- *
- * This is a thin binding: all the work (paginated seed, reduction, live append
- * via the occRT streams, rolling-window maintenance) lives in the module-level
- * AlarmStatsRegistry so that several widgets configured the same way share one
- * fetch and one live subscription.
+ * Bind a widget instance to the shared `AlarmStatsRegistry` series for the
+ * active scoped view and lane selection.
  */
 export function useAlarmStats(opts: UseAlarmStatsOptions): AlarmStatsResult {
-    const {lanes, window, bucket, needAdjudication, liveAppend, refreshSec, seedMode = 'observations', enabled = true} = opts;
+    const {
+        lanes,
+        window,
+        bucket,
+        needAdjudication,
+        liveAppend,
+        refreshSec,
+        seedMode = 'observations',
+        enabled = true,
+    } = opts;
 
-    const {laneMapRef} = useContext(DataSourceContext);
-    // Re-render trigger: DataSourceContext populates/replaces the redux laneMap.
+    const {laneMapRef, activeViewKey} = useContext(DataSourceContext);
     const laneMapRaw = useSelector((state: RootState) => selectLaneMap(state));
     const laneMap = useMemo(() => convertToMap(laneMapRaw), [laneMapRaw]);
+    const effectiveLaneMap = laneMap.size > 0 ? laneMap : laneMapRef.current;
 
     const subscriberIdRef = useRef<string>(`alarm-stats-${randomUUID()}`);
     const [snapshot, setSnapshot] = useState<AlarmStatsSnapshot>(() => idleSnapshot(window, bucket));
 
     const laneIds = useMemo(
-        () => resolveLaneSelection(lanes ?? {mode: 'all'}, laneMap ?? laneMapRef.current),
+        () => resolveLaneSelection(lanes ?? {mode: 'all'}, effectiveLaneMap),
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [JSON.stringify(lanes), laneMap, laneMapRef],
+        [JSON.stringify(lanes), effectiveLaneMap],
     );
     const laneKey = laneIds.join(',');
 
     useEffect(() => {
         const subscriberId = subscriberIdRef.current;
+        const scopeKey = activeViewKey || '__all__';
+        AlarmStatsRegistry.setLaneMap(effectiveLaneMap, scopeKey);
+
         if (!enabled || laneIds.length === 0) {
             AlarmStatsRegistry.release(subscriberId);
             setSnapshot(idleSnapshot(window, bucket));
             return;
         }
 
-        AlarmStatsRegistry.setLaneMap(laneMap ?? laneMapRef.current);
         const initial = AlarmStatsRegistry.acquire(
             subscriberId,
             {lanes: laneIds, window, bucket, needAdjudication, liveAppend, refreshSec, seedMode},
@@ -106,7 +110,7 @@ export function useAlarmStats(opts: UseAlarmStatsOptions): AlarmStatsResult {
             AlarmStatsRegistry.release(subscriberId);
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [enabled, laneKey, window, bucket, needAdjudication, liveAppend, refreshSec, seedMode, laneMap]);
+    }, [enabled, laneKey, window, bucket, needAdjudication, liveAppend, refreshSec, seedMode, effectiveLaneMap, activeViewKey]);
 
     const refresh = useCallback(() => {
         AlarmStatsRegistry.refresh(subscriberIdRef.current);

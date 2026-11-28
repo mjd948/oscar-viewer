@@ -1,8 +1,9 @@
 "use client";
 
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
 import React, {useEffect, useState} from "react";
@@ -20,7 +21,6 @@ import {
 import {useAppDispatch} from "@/lib/state/Hooks";
 import {PageConfig} from "@/lib/layout/PageConfigTypes";
 import {renamePage, setPageIcon} from "@/lib/state/PageLayoutSlice";
-import {pageTitle} from "@/lib/layout/MainPages";
 import {PAGE_ICONS} from "./WidgetRegistry";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 
@@ -34,14 +34,13 @@ export default function PageSettingsDialog({page, open, onClose}: PageSettingsDi
     const dispatch = useAppDispatch();
     const {t} = useLanguage();
 
-    // A built-in dashboard shows its translated name; saving it unchanged keeps it following the language.
-    const displayTitle = pageTitle(page, t);
+    const displayTitle = page.title;
     const [name, setName] = useState(displayTitle);
     const [icon, setIcon] = useState(page.icon ?? 'grid');
 
     useEffect(() => {
         if (open) {
-            setName(displayTitle);
+            setName(page.title);
             setIcon(page.icon ?? 'grid');
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -69,7 +68,6 @@ export default function PageSettingsDialog({page, open, onClose}: PageSettingsDi
                         onChange={(e) => setName(e.target.value)}
                         size="small"
                         fullWidth
-                        inputProps={{'data-testid': 'page-name-input'}}
                     />
                     <ToggleButtonGroup
                         value={icon}

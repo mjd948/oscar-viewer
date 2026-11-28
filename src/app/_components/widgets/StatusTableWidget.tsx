@@ -1,16 +1,18 @@
 "use client";
 
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-import React, {useContext, useState} from "react";
+import React, {useContext, useMemo, useState} from "react";
 import {Box, ToggleButton, ToggleButtonGroup, Typography} from "@mui/material";
 import {useSelector} from "react-redux";
 import EventTable from "@/app/_components/event-table/EventTable";
 import StatusTable from "@/app/_components/lane-view/StatusTable";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
+import {convertToMap} from "@/app/utils/Utils";
 import {RootState} from "@/lib/state/Store";
 import {selectLaneMap} from "@/lib/state/OSCARLaneSlice";
 import {StatusTableWidgetConfig} from "@/lib/layout/PageConfigTypes";
@@ -18,13 +20,17 @@ import {WidgetProps} from "@/app/_components/layout/WidgetTypes";
 import {useResolvedLane} from "@/app/_components/layout/useResolvedLane";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 
-/** Lane occupancy/fault log with the same toggle the lane view page offers. */
+/** Lane occupancy and fault log widget with `isWidgetMode` isolation. */
 export default function StatusTableWidget({page, widget}: WidgetProps) {
     const config = widget.config as StatusTableWidgetConfig;
     const {t} = useLanguage();
     const lane = useResolvedLane(page, config.laneSource);
     const {laneMapRef} = useContext(DataSourceContext);
-    const laneMap = useSelector((state: RootState) => selectLaneMap(state));
+    const laneMapRaw = useSelector((state: RootState) => selectLaneMap(state));
+    const effectiveLaneMap = useMemo(() => {
+        const converted = convertToMap(laneMapRaw);
+        return converted.size > 0 ? converted : (laneMapRef?.current ?? new Map());
+    }, [laneMapRaw, laneMapRef]);
 
     const [view, setView] = useState<'occupancy' | 'fault'>(config.defaultView ?? 'occupancy');
 
@@ -36,7 +42,7 @@ export default function StatusTableWidget({page, widget}: WidgetProps) {
         );
     }
 
-    const entry = laneMapRef.current?.get(lane);
+    const entry = effectiveLaneMap.get(lane) ?? laneMapRef.current?.get(lane);
 
     return (
         <Box sx={{display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0}}>
@@ -54,11 +60,12 @@ export default function StatusTableWidget({page, widget}: WidgetProps) {
             <Box sx={{flex: 1, minHeight: 0, display: view === 'occupancy' ? 'block' : 'none'}}>
                 <EventTable
                     tableMode="lanelog"
-                    laneMap={laneMap}
+                    laneMap={effectiveLaneMap}
                     viewLane
                     viewAdjudicated
                     currentLane={lane}
                     fillHeight
+                    isWidgetMode
                 />
             </Box>
             <Box sx={{flex: 1, minHeight: 0, display: view === 'fault' ? 'block' : 'none'}}>

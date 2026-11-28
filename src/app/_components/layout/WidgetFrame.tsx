@@ -1,8 +1,9 @@
 "use client";
 
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
 import React from "react";
@@ -14,10 +15,6 @@ import {WidgetInstance} from "@/lib/layout/PageConfigTypes";
 import {WIDGET_REGISTRY} from "./WidgetRegistry";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 
-/**
- * Height of the widget title bar. Exported so widget bodies that size
- * themselves against the grid cell can subtract it.
- */
 export const WIDGET_HEADER_HEIGHT = 28;
 
 interface WidgetFrameProps {
@@ -29,9 +26,8 @@ interface WidgetFrameProps {
 }
 
 /**
- * Chrome around every widget: title bar (drag handle in edit mode), settings
- * gear and remove button. The body is a flex column with minHeight 0 so
- * DataGrids/charts/maps can fill and scroll inside a resizable cell.
+ * Frame surrounding every custom dashboard widget: title bar (drag handle in edit
+ * mode), settings gear, and remove button.
  */
 export default function WidgetFrame({widget, editMode, onConfigure, onRemove, children}: WidgetFrameProps) {
     const {t} = useLanguage();
@@ -42,9 +38,6 @@ export default function WidgetFrame({widget, editMode, onConfigure, onRemove, ch
         <Paper
             variant="outlined"
             data-testid={`widget-${widget.type}`}
-            // p: 0 cancels the 16px padding the theme applies to every outlined
-            // Paper — meant for standalone content cards, not for widget frames,
-            // where it costs 32px of the data area in each direction.
             sx={{height: '100%', width: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden', p: 0}}
         >
             <Box

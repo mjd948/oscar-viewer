@@ -1,8 +1,9 @@
 "use client";
 
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
 import React, {useCallback, useContext, useEffect, useRef, useState} from "react";
@@ -32,7 +33,6 @@ import {buildEventDetailsHref, EventLookupError, resolveEventObservationId} from
 
 type LiveIdentityState = "idle" | "resolving" | "failed";
 
-// Same policy as ORNL's event details page.
 const LIVE_IDENTITY_LOOKUP_ATTEMPTS = 5;
 const LIVE_IDENTITY_RETRY_DELAY_MS = 1000;
 const LIVE_IDENTITY_REQUEST_TIMEOUT_MS = 2500;
@@ -52,10 +52,8 @@ function waitForRetry(signal: AbortSignal): Promise<void> {
 }
 
 /**
- * ORNL's event details (summary, gamma/neutron charts and video, misc and daily-file tables,
- * adjudication, share and QR export) for the event selected in any alarm or event table on the
- * page. Built from ORNL's parts rather than the /event-details page, which rewrites the address
- * bar and so cannot be embedded; "Open full page" leads there (print/PDF lives on that page).
+ * Displays event details (summary, gamma/neutron charts, video, daily-file table,
+ * adjudication panel, share link, and QR export) for the currently selected event.
  */
 export default function EventDetailsWidget(_props: WidgetProps) {
     const {t} = useLanguage();
@@ -82,8 +80,6 @@ export default function EventDetailsWidget(_props: WidgetProps) {
         setLiveIdentityRetryKey((k) => k + 1);
     }, []);
 
-    // Live rows arrive without their database id; resolve it as ORNL's page does, then publish the
-    // identified event so the share/QR/adjudication parts (and other widgets) can use it.
     useEffect(() => {
         if (!eventData || eventData.occupancyObsId) {
             setLiveIdentityState("idle");
@@ -96,7 +92,8 @@ export default function EventDetailsWidget(_props: WidgetProps) {
             for (let attempt = 0; attempt < LIVE_IDENTITY_LOOKUP_ATTEMPTS; attempt += 1) {
                 try {
                     const occupancyObsId = await resolveEventObservationId(
-                        eventData, laneEntry, fetch, controller.signal, LIVE_IDENTITY_REQUEST_TIMEOUT_MS);
+                        eventData, laneEntry, fetch, controller.signal, LIVE_IDENTITY_REQUEST_TIMEOUT_MS
+                    );
                     if (controller.signal.aborted) return;
                     const identified = Object.assign(
                         Object.create(Object.getPrototypeOf(eventData)), eventData, {occupancyObsId},
@@ -127,7 +124,6 @@ export default function EventDetailsWidget(_props: WidgetProps) {
         };
         void resolve();
         return () => controller.abort();
-        // eventPreview.isOpen is read, not tracked: toggling the quick view must not restart a lookup.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [dispatch, eventData, laneEntry, liveIdentityRetryKey]);
 

@@ -1,17 +1,19 @@
 "use client";
 
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-import React, {useEffect, useMemo, useState} from "react";
+import React, {useContext, useEffect, useMemo, useState} from "react";
 import ReactGridLayout from "react-grid-layout";
 import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
-import {Box, Button, Paper, Typography} from "@mui/material";
+import {Box, Button, Paper, Stack, Typography} from "@mui/material";
 import Link from "next/link";
 import {useSelector} from "react-redux";
+import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import {useAppDispatch} from "@/lib/state/Hooks";
 import {
     LayoutItem,
@@ -41,23 +43,20 @@ interface PageHostProps {
     pageId: string;
 }
 
-/** Renders one configurable page: widgets laid out on a responsive grid. */
+/** Renders one configurable dashboard page on a responsive 12-column grid. */
 export default function PageHost({pageId}: PageHostProps) {
     const dispatch = useAppDispatch();
     const {t} = useLanguage();
+    const {scopedHref} = useContext(DataSourceContext);
     const page: PageConfig | undefined = useSelector(selectPageById(pageId));
     const editModePageId = useSelector(selectEditModePageId);
     const editMode = editModePageId === pageId;
 
     const [configWidgetId, setConfigWidgetId] = useState<string | null>(null);
 
-    // RGL measures the DOM — only render it after mount so the prerendered
-    // static export doesn't bake in a bogus width.
     const [mounted, setMounted] = useState(false);
     useEffect(() => setMounted(true), []);
 
-    // Min sizes come from WIDGET_SIZES at render time (code is the source of
-    // truth) so tuning them in a release reaches layouts persisted earlier.
     const widgetTypeById = useMemo(() => {
         const map = new Map<string, WidgetInstance['type']>();
         page?.widgets.forEach((w) => map.set(w.id, w.type));
@@ -83,9 +82,14 @@ export default function PageHost({pageId}: PageHostProps) {
         return (
             <Box sx={{display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: 2}}>
                 <Typography variant="h6">{t('pageNotFound')}</Typography>
-                <Link href="/" passHref>
-                    <Button variant="contained">{t('dashboard')}</Button>
-                </Link>
+                <Stack direction="row" spacing={1.5}>
+                    <Link href={scopedHref('/dashboards')} passHref>
+                        <Button variant="contained">{t('customDashboards')}</Button>
+                    </Link>
+                    <Link href={scopedHref('/')} passHref>
+                        <Button variant="outlined">{t('dashboard')}</Button>
+                    </Link>
+                </Stack>
             </Box>
         );
     }
@@ -97,7 +101,7 @@ export default function PageHost({pageId}: PageHostProps) {
         : null;
 
     return (
-        <Box sx={{width: '100%'}}>
+        <Box sx={{width: '100%'}} data-testid="custom-dashboard-host">
             <ResponsiveGridLayout
                 className="layout"
                 layouts={layouts}
@@ -105,16 +109,12 @@ export default function PageHost({pageId}: PageHostProps) {
                 cols={RGL_COLS}
                 rowHeight={RGL_ROW_HEIGHT}
                 margin={[8, 8]}
-                // Without this RGL falls back to `margin`, padding the whole
-                // grid; the page wrapper already provides the outer margin.
                 containerPadding={[0, 0]}
                 draggableHandle=".widget-drag-handle"
                 isDraggable={editMode}
                 isResizable={editMode}
                 compactType="vertical"
                 onLayoutChange={(_current: ReactGridLayout.Layout[], allLayouts: ReactGridLayout.Layouts) => {
-                    // Persist only user-driven changes; RGL also fires on mount
-                    // and breakpoint switches, which must not dirty the config.
                     if (!editMode) return;
                     dispatch(updateLayouts({
                         pageId,

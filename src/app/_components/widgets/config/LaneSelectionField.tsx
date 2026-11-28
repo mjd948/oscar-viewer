@@ -1,11 +1,12 @@
 "use client";
 
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-import React from "react";
+import React, {useContext, useMemo} from "react";
 import {
     Checkbox,
     FormControl,
@@ -18,6 +19,8 @@ import {
     Switch,
 } from "@mui/material";
 import {useSelector} from "react-redux";
+import {DataSourceContext} from "@/app/contexts/DataSourceContext";
+import {convertToMap} from "@/app/utils/Utils";
 import {RootState} from "@/lib/state/Store";
 import {selectLaneMap} from "@/lib/state/OSCARLaneSlice";
 import {LaneSelection} from "@/lib/layout/PageConfigTypes";
@@ -28,17 +31,22 @@ interface LaneSelectionFieldProps {
     onChange: (next: LaneSelection) => void;
 }
 
-/** "All lanes" toggle + lane multi-select, shared by widget config forms. */
+/** "All lanes" toggle and multi-lane selector shared across widget configuration forms. */
 export default function LaneSelectionField({value, onChange}: LaneSelectionFieldProps) {
-    const laneMap = useSelector((state: RootState) => selectLaneMap(state));
+    const {laneMapRef} = useContext(DataSourceContext);
+    const laneMapRaw = useSelector((state: RootState) => selectLaneMap(state));
     const {t} = useLanguage();
 
-    const laneNames: string[] = laneMap instanceof Map
-        ? [...laneMap.keys()].sort((a, b) => a.localeCompare(b, undefined, {numeric: true}))
-        : [];
+    const laneNames: string[] = useMemo(() => {
+        const converted = convertToMap(laneMapRaw);
+        const effective = converted.size > 0 ? converted : laneMapRef?.current;
+        return effective
+            ? [...effective.keys()].sort((a, b) => a.localeCompare(b, undefined, {numeric: true}))
+            : [];
+    }, [laneMapRaw, laneMapRef]);
 
     const allLanes = value.mode === 'all';
-    const selected = value.mode === 'include' ? value.lanes : laneNames;
+    const selected = value.mode === 'include' && Array.isArray(value.lanes) ? value.lanes : laneNames;
 
     return (
         <Stack spacing={1}>

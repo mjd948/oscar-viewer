@@ -18,6 +18,9 @@ import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
+import DashboardRoundedIcon from '@mui/icons-material/DashboardRounded';
+import WarningRoundedIcon from '@mui/icons-material/WarningRounded';
+import LocationOnRoundedIcon from '@mui/icons-material/LocationOnRounded';
 import CloudRoundedIcon from '@mui/icons-material/CloudRounded';
 import ManageAccountsRoundedIcon from '@mui/icons-material/ManageAccountsRounded';
 import UsbRoundedIcon from '@mui/icons-material/UsbRounded';
@@ -26,6 +29,10 @@ import NotificationsRoundedIcon from '@mui/icons-material/NotificationsRounded';
 import NotificationsOffIcon from '@mui/icons-material/NotificationsOff';
 import SettingsIcon from '@mui/icons-material/Settings';
 import HelpOutlineRoundedIcon from '@mui/icons-material/HelpOutlineRounded';
+import MediationIcon from '@mui/icons-material/Mediation';
+import MonitorHeartRoundedIcon from '@mui/icons-material/MonitorHeartRounded';
+import DashboardCustomizeRoundedIcon from '@mui/icons-material/DashboardCustomizeRounded';
+import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import {
     Alert,
     Badge,
@@ -40,12 +47,11 @@ import {
     SelectChangeEvent,
     Slider,
     Stack,
-    CircularProgress,
     Switch,
     Tooltip,
 } from '@mui/material';
 import Link from 'next/link';
-import {Download, VolumeDown, VolumeUp} from "@mui/icons-material";
+import {Download, InsertChart, VolumeDown, VolumeUp} from "@mui/icons-material";
 import AlarmAudio, { applyAlarmAudioVolume } from "@/app/_components/AlarmAudio";
 import {
     selectAlarmAudioVolume,
@@ -56,15 +62,6 @@ import {
     setVisualUnreadAlert,
 } from "@/lib/state/OSCARClientSlice";
 import {useDispatch, useSelector} from "react-redux";
-import {useTheme} from "@mui/material/styles";
-import AddRoundedIcon from "@mui/icons-material/AddRounded";
-import {selectNavPages, selectPages} from "@/lib/state/PageLayoutSlice";
-import {selectCurrentLane} from "@/lib/state/LaneViewSlice";
-import {dashboardHref, LANE_VIEW_ROUTE, navTestId, normalizeRoute, pageForRoute, pageTitle} from "@/lib/layout/MainPages";
-import {PageConfig} from "@/lib/layout/PageConfigTypes";
-import {getPageIcon} from "@/app/_components/layout/WidgetRegistry";
-import AddPageDialog from "@/app/_components/layout/AddPageDialog";
-import {HeaderSlotProvider} from "@/app/_components/layout/HeaderSlot";
 import { useBreakpoint } from '../providers';
 import LanguageSelector from './LanguageSelector';
 import { useLanguage } from '@/app/contexts/LanguageContext';
@@ -72,7 +69,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import {setEventPreview, setSelectedRowId} from "@/lib/state/EventPreviewSlice";
 import {selectDashboardUnreadAlarmCount, setSelectedEvent} from "@/lib/state/EventDataSlice";
 import {setEventData} from "@/lib/state/EventDetailsSlice";
-import {DataSourceContext} from "@/app/contexts/DataSourceContext";
+import QrCodeScannerRoundedIcon from '@mui/icons-material/QrCodeScannerRounded';
+import {DataSourceContext, ensureTrailingSlashRoute} from "@/app/contexts/DataSourceContext";
 import {buildEventDetailsHref} from "@/lib/data/oscar/EventLookup";
 import {
     ALL_LANES_SELECT_VALUE,
@@ -91,6 +89,11 @@ import {
     SandboxVerificationSnapshot,
 } from "@/lib/data/oscar/TrainingSandboxApi";
 import {RootState} from "@/lib/state/Store";
+import GlobalAlarmStreamMonitor from "@/app/hooks/useGlobalAlarmStreamMonitor";
+import {HeaderSlotProvider} from "@/app/_components/layout/HeaderSlot";
+import AddPageDialog from "@/app/_components/layout/AddPageDialog";
+import {getPageIcon} from "@/app/_components/layout/WidgetRegistry";
+import {buildLayoutScopeKey, selectNavPages, setActiveLayoutScope} from "@/lib/state/PageLayoutSlice";
 
 const drawerWidth = 276;
 const drawerWidthMobile = 236;
@@ -199,7 +202,7 @@ export default function Navbar({children}: { children: React.ReactNode }) {
     const availableViews = dataSourceCtx?.availableViews ?? [];
     const totalCatalogLaneCount = dataSourceCtx?.totalCatalogLaneCount ?? 0;
     const setActiveView = dataSourceCtx?.setActiveView;
-    const scopedHref = dataSourceCtx?.scopedHref ?? ((p: string) => p);
+    const scopedHref = dataSourceCtx?.scopedHref ?? ensureTrailingSlashRoute;
     const currentSession = dataSourceCtx?.currentSession ?? null;
     const scopedViewLabelId = React.useId();
     const scopedViewDropdown = React.useMemo(
@@ -235,38 +238,20 @@ export default function Navbar({children}: { children: React.ReactNode }) {
         },
         [pathname, router, setActiveView],
     );
-    // The sidebar's dashboards (built-in and the user's own widget pages).
-    const navPages = useSelector(selectNavPages);
-    const allPages = useSelector(selectPages);
-
-    // ORNL's main routes open the dashboard that holds them (MainPages.ts); when the user deleted
-    // it, ORNL's own page renders. Lane View picks the RS-350 layout for RS-350 lanes, as ORNL's
-    // own Lane View does.
-    const currentLaneName = useSelector(selectCurrentLane);
-    const laneMapReadyForNav = dataSourceCtx?.laneMapReady ?? false;
-    const isLaneViewRoute = normalizeRoute(pathname) === LANE_VIEW_ROUTE;
-    // Which Lane View layout fits is only known once the lane map has loaded (a map popup reloads).
-    const awaitingLaneType = isLaneViewRoute && !laneMapReadyForNav
-        && allPages.some((p) => p.mainRoute === LANE_VIEW_ROUTE);
-    const currentLaneIsRs350 = Boolean(
-        currentLaneName && dataSourceCtx?.laneMapRef?.current?.get(currentLaneName)?.isRS350Backpack);
-    const routePage = awaitingLaneType ? undefined : pageForRoute(allPages, pathname, currentLaneIsRs350);
-    const routeRedirectHref = routePage ? dashboardHref(routePage) : undefined;
-    React.useEffect(() => {
-        if (routeRedirectHref) router.replace(scopedHref(routeRedirectHref));
-    }, [routeRedirectHref, router, scopedHref]);
-    const mainPageRedirect = awaitingLaneType || Boolean(routeRedirectHref);
-
-    const [addPageOpen, setAddPageOpen] = useState(false);
-    const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null);
-    const isDarkMode = useTheme().palette.mode === 'dark';
     const savedVolume = useSelector(selectAlarmAudioVolume);
     const continuousAlarmAudio = useSelector(selectContinuousAlarmAudio);
     const visualUnreadAlert = useSelector(selectVisualUnreadAlert);
     const unreadAlarmCount = useSelector(selectDashboardUnreadAlarmCount);
     const configuredNodes = useSelector((state: RootState) => state.oshSlice?.nodes ?? []);
+    const navPages = useSelector(selectNavPages);
+    const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null);
+    const [addPageDialogOpen, setAddPageDialogOpen] = useState(false);
     const [fallbackUsername, setFallbackUsername] = useState<string | null>(null);
     const authenticatedUsername = currentSession?.username ?? fallbackUsername;
+
+    useEffect(() => {
+        dispatch(setActiveLayoutScope(buildLayoutScopeKey(authenticatedUsername, activeViewKey)));
+    }, [dispatch, authenticatedUsername, activeViewKey]);
 
     useEffect(() => {
         if (currentSession?.username) return;
@@ -476,12 +461,58 @@ export default function Navbar({children}: { children: React.ReactNode }) {
         dispatch(setAlarmAudioVolume(volume));
     };
 
+    // Menu items for drawer
+    const menuItems = [
+        {
+            title: t('dashboard'),
+            icon: <DashboardRoundedIcon/>,
+            href: "/",
+            testId: "nav-item-dashboard",
+        },
+        {
+            title: t('events'),
+            icon: <WarningRoundedIcon/>,
+            href: "/event-log/",
+            testId: "nav-item-events",
+        },
+        {
+            title: t('stateOfHealth'),
+            icon: <MonitorHeartRoundedIcon/>,
+            href: "/health/",
+            testId: "nav-item-health",
+        },
+        {
+            title: t('map'),
+            icon: <LocationOnRoundedIcon/>,
+            href: "/map/",
+            testId: "nav-item-map",
+        },
+        {
+            title: t('national'),
+            icon: <MediationIcon/>,
+            href: "/national-view/",
+            testId: "nav-item-national",
+        },
+        {
+            title: t('reportGenerator'),
+            icon: <InsertChart/>,
+            href: "/report/",
+            testId: "nav-item-report",
+        },
+        {
+            title: t('alarmTransfer'),
+            icon: <QrCodeScannerRoundedIcon/>,
+            href: "/alarm-transfer/",
+            testId: "nav-item-alarm-transfer",
+        },
+    ]
+
     // Settings items for drawer
     const settingsItems = [
         {
             title: t('usersAndAccess'),
             icon: <ManageAccountsRoundedIcon/>,
-            href: "/users",
+            href: "/users/",
             testId: "nav-item-users",
         },
         ...(currentSession?.isAdmin !== false
@@ -489,13 +520,13 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                 {
                     title: t('usbBackups'),
                     icon: <UsbRoundedIcon/>,
-                    href: "/usb-backups",
+                    href: "/usb-backups/",
                     testId: "nav-item-usb-backups",
                 },
                 {
                     title: t('runtimeExtensions'),
                     icon: <ExtensionRoundedIcon/>,
-                    href: "/extensions",
+                    href: "/extensions/",
                     testId: "nav-item-extensions",
                 },
             ]
@@ -503,7 +534,7 @@ export default function Navbar({children}: { children: React.ReactNode }) {
         {
             title: t('servers'),
             icon: <CloudRoundedIcon/>,
-            href: "/servers",
+            href: "/servers/",
             testId: "nav-item-servers",
         }
     ]
@@ -517,35 +548,118 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                 </IconButton>
             </DrawerHeader>
             <Divider/>
-            {/* Dashboards: every widget dashboard, built-in and the user's own, then Add. */}
-            <List data-testid="custom-pages-nav">
-                {navPages.map((page: PageConfig) => (
-                    <Link href={scopedHref(dashboardHref(page))} prefetch={false} passHref key={page.id} onClick={!isDesktop ? handleDrawerClose : null}>
+            <List>
+                {menuItems.map((item) => (
+                    <Link href={scopedHref(item.href)} prefetch={false} passHref key={item.title} onClick={!isDesktop ? handleDrawerClose : null}>
                         <ListItem disablePadding sx={{display: 'block'}}>
                             <ListItemButton
-                                data-testid={navTestId(page)}
-                                sx={{minHeight: 48, justifyContent: drawerOpen ? 'initial' : 'center', px: 2.5}}
+                                data-testid={item.testId}
+                                sx={{
+                                    minHeight: 48,
+                                    justifyContent: drawerOpen ? 'initial' : 'center',
+                                    px: 2.5,
+                                }}
                             >
-                                <ListItemIcon sx={{minWidth: 0, mr: drawerOpen ? 2 : 'auto', justifyContent: 'center'}}>
-                                    {getPageIcon(page.icon)}
+                                <ListItemIcon
+                                    sx={{
+                                        minWidth: 0,
+                                        mr: drawerOpen ? 2 : 'auto',
+                                        justifyContent: 'center',
+                                    }}
+                                >
+                                    {item.icon}
                                 </ListItemIcon>
-                                <ListItemText primary={pageTitle(page, t)} sx={{opacity: drawerOpen ? 1 : 0, display: drawerOpen ? 'block' : 'none'}}/>
+                                <ListItemText primary={item.title} sx={{opacity: drawerOpen ? 1 : 0, display: drawerOpen ? 'block' : 'none'}}/>
                             </ListItemButton>
                         </ListItem>
                     </Link>
                 ))}
-                <ListItem disablePadding sx={{display: 'block'}}>
-                    <ListItemButton
-                        onClick={() => setAddPageOpen(true)}
-                        data-testid="add-page-button"
-                        sx={{minHeight: 48, justifyContent: drawerOpen ? 'initial' : 'center', px: 2.5}}
+            </List>
+            <Divider/>
+            <List>
+                <ListItem
+                    disablePadding
+                    sx={{display: 'block'}}
+                    secondaryAction={drawerOpen ? (
+                        <Tooltip title={t('addPage')}>
+                            <IconButton
+                                edge="end"
+                                size="small"
+                                aria-label={t('addPage')}
+                                data-testid="add-page-button"
+                                onClick={() => setAddPageDialogOpen(true)}
+                            >
+                                <AddRoundedIcon fontSize="small"/>
+                            </IconButton>
+                        </Tooltip>
+                    ) : undefined}
+                >
+                    <Link
+                        href={scopedHref('/dashboards')}
+                        prefetch={false}
+                        passHref
+                        onClick={!isDesktop ? handleDrawerClose : null}
                     >
-                        <ListItemIcon sx={{minWidth: 0, mr: drawerOpen ? 2 : 'auto', justifyContent: 'center'}}>
-                            <AddRoundedIcon/>
-                        </ListItemIcon>
-                        <ListItemText primary={t('addPage')} sx={{opacity: drawerOpen ? 1 : 0, display: drawerOpen ? 'block' : 'none'}}/>
-                    </ListItemButton>
+                        <ListItemButton
+                            data-testid="nav-item-custom-dashboards"
+                            sx={{
+                                minHeight: 48,
+                                justifyContent: drawerOpen ? 'initial' : 'center',
+                                px: 2.5,
+                            }}
+                        >
+                            <ListItemIcon
+                                sx={{
+                                    minWidth: 0,
+                                    mr: drawerOpen ? 2 : 'auto',
+                                    justifyContent: 'center',
+                                }}
+                            >
+                                <DashboardCustomizeRoundedIcon/>
+                            </ListItemIcon>
+                            <ListItemText
+                                primary={t('customDashboards')}
+                                sx={{opacity: drawerOpen ? 1 : 0, display: drawerOpen ? 'block' : 'none'}}
+                            />
+                        </ListItemButton>
+                    </Link>
                 </ListItem>
+                {navPages.map((page) => (
+                    <Link
+                        href={scopedHref(`/dashboards/?id=${encodeURIComponent(page.id)}`)}
+                        prefetch={false}
+                        passHref
+                        key={page.id}
+                        onClick={!isDesktop ? handleDrawerClose : null}
+                    >
+                        <ListItem disablePadding sx={{display: 'block'}}>
+                            <ListItemButton
+                                data-testid={`nav-custom-page-${page.id}`}
+                                sx={{
+                                    minHeight: 40,
+                                    justifyContent: drawerOpen ? 'initial' : 'center',
+                                    pl: drawerOpen ? 4 : 2.5,
+                                    pr: 2.5,
+                                }}
+                            >
+                                <ListItemIcon
+                                    sx={{
+                                        minWidth: 0,
+                                        mr: drawerOpen ? 1.5 : 'auto',
+                                        justifyContent: 'center',
+                                    }}
+                                >
+                                    {getPageIcon(page.icon)}
+                                </ListItemIcon>
+                                <ListItemText
+                                    primary={page.title}
+                                    primaryTypographyProps={{noWrap: true, variant: 'body2'}}
+                                    sx={{opacity: drawerOpen ? 1 : 0, display: drawerOpen ? 'block' : 'none'}}
+                                />
+                            </ListItemButton>
+                        </ListItem>
+                    </Link>
+                ))}
             </List>
             <Divider/>
             <List>
@@ -610,14 +724,6 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                         <MenuIcon/>
                     </IconButton>
                     <Stack direction="row" sx={{flex: '1 1 0%', minInlineSize: 0, gap: 1}} alignItems="center" justifyContent="space-between">
-                        {/* Dark theme gets the bare mark so it sits on the bar seamlessly; light theme
-                            gets the logo's own black tile, since the cream glyph vanishes on a white bar. */}
-                        <Box
-                            component="img"
-                            src={isDarkMode ? '/icons/logo-mark.png' : '/icons/logo-mark-tile.png'}
-                            alt=""
-                            sx={{height: 26, width: 26, flexShrink: 0, ...(isDarkMode ? {} : {borderRadius: 1})}}
-                        />
                         <Stack direction="row" spacing={1} alignItems="center" sx={{minInlineSize: 0, flexShrink: 1}}>
                             <Typography variant="h6" noWrap component="div" sx={{minInlineSize: 0, flexShrink: 1}}>
                                 {t('appTitle')}
@@ -651,11 +757,17 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                                 </Button>
                             )}
                         </Stack>
-                        {/* A custom page's title and edit controls render here (empty on ORNL's pages). */}
                         <Box
                             ref={setHeaderSlot}
                             data-testid="page-header-slot"
-                            sx={{display: 'flex', flex: 1, minWidth: 0, alignItems: 'center', gap: 1, overflow: 'hidden'}}
+                            sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 1,
+                                flex: '1 1 0%',
+                                minWidth: 0,
+                                overflow: 'hidden',
+                            }}
                         />
                         {scopedViewDropdown.mode === "badge" && activeViewKey && (
                             <Chip
@@ -959,8 +1071,10 @@ export default function Navbar({children}: { children: React.ReactNode }) {
 
             <Box sx={{display: "none"}}>
                 <AlarmAudio/>
+                <GlobalAlarmStreamMonitor/>
             </Box>
-            <AddPageDialog open={addPageOpen} onClose={() => setAddPageOpen(false)}/>
+            <AddPageDialog open={addPageDialogOpen} onClose={() => setAddPageDialogOpen(false)}/>
+            <HeaderSlotProvider node={headerSlot}>
             <Box
                 component="main"
                 sx={(theme) => ({
@@ -989,66 +1103,59 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                                     : t('operationalViewEmpty', {view: activeViewKey ?? ''})}
                         </Alert>
                     )}
-                    <HeaderSlotProvider node={headerSlot}>
-                        {sandboxStatus.sandboxMode && splitAdminOpen ? (
-                            <div className="oscar-sandbox-admin-split-shell" data-testid="sandbox-split-admin-shell">
-                                <Box
-                                    sx={{
-                                        px: 2,
-                                        py: 1,
-                                        bgcolor: "#0f172a",
-                                        color: "#f8fafc",
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "space-between",
-                                        gap: 1,
-                                        minInlineSize: 0,
+                    {sandboxStatus.sandboxMode && splitAdminOpen ? (
+                        <div className="oscar-sandbox-admin-split-shell" data-testid="sandbox-split-admin-shell">
+                            <Box
+                                sx={{
+                                    px: 2,
+                                    py: 1,
+                                    bgcolor: "#0f172a",
+                                    color: "#f8fafc",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "space-between",
+                                    gap: 1,
+                                    minInlineSize: 0,
+                                }}
+                            >
+                                <Stack direction="row" spacing={1} alignItems="center" sx={{minInlineSize: 0}}>
+                                    <SplitscreenRoundedIcon fontSize="small" sx={{color: "#fbbf24"}} />
+                                    <Typography variant="body2" fontWeight={700} noWrap>
+                                        SensorHub Admin (<code>/sensorhub/admin</code>) — {coachUi.sandboxBadge}
+                                    </Typography>
+                                </Stack>
+                                <Button
+                                    size="small"
+                                    variant="outlined"
+                                    color="inherit"
+                                    onClick={() => {
+                                        setSplitAdminOpen(false);
+                                        dispatchSandboxRefreshEvents({
+                                            lanes: true,
+                                            telemetry: true,
+                                            events: true,
+                                        });
+                                        refreshSandboxStatus();
                                     }}
+                                    data-testid="sandbox-close-split-admin-btn"
+                                    sx={{textTransform: 'none', flexShrink: 0}}
                                 >
-                                    <Stack direction="row" spacing={1} alignItems="center" sx={{minInlineSize: 0}}>
-                                        <SplitscreenRoundedIcon fontSize="small" sx={{color: "#fbbf24"}} />
-                                        <Typography variant="body2" fontWeight={700} noWrap>
-                                            SensorHub Admin (<code>/sensorhub/admin</code>) — {coachUi.sandboxBadge}
-                                        </Typography>
-                                    </Stack>
-                                    <Button
-                                        size="small"
-                                        variant="outlined"
-                                        color="inherit"
-                                        onClick={() => {
-                                            setSplitAdminOpen(false);
-                                            dispatchSandboxRefreshEvents({
-                                                lanes: true,
-                                                telemetry: true,
-                                                events: true,
-                                            });
-                                            refreshSandboxStatus();
-                                        }}
-                                        data-testid="sandbox-close-split-admin-btn"
-                                        sx={{textTransform: 'none', flexShrink: 0}}
-                                    >
-                                        {coachUi.closeSplitAdminLabel}
-                                    </Button>
-                                </Box>
-                                <iframe
-                                    title="OSCAR SensorHub Admin — Hands-On Training Sandbox"
-                                    src="/sensorhub/admin"
-                                    className="oscar-sandbox-admin-iframe"
-                                    data-testid="sandbox-admin-iframe"
-                                />
-                            </div>
-                        ) : mainPageRedirect ? (
-                            // Never mount ORNL's page while redirecting to the dashboard that holds its route.
-                            <Box sx={{display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '50vh'}}
-                                 data-testid="main-page-redirecting">
-                                <CircularProgress/>
+                                    {coachUi.closeSplitAdminLabel}
+                                </Button>
                             </Box>
-                        ) : (
-                            children
-                        )}
-                    </HeaderSlotProvider>
+                            <iframe
+                                title="OSCAR SensorHub Admin — Hands-On Training Sandbox"
+                                src="/sensorhub/admin"
+                                className="oscar-sandbox-admin-iframe"
+                                data-testid="sandbox-admin-iframe"
+                            />
+                        </div>
+                    ) : (
+                        children
+                    )}
                 </Box>
             </Box>
+            </HeaderSlotProvider>
             {coachOpen && (
                 <TrainingCoachDock
                     status={sandboxStatus}

@@ -1,10 +1,11 @@
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
 import {INode} from "@/lib/data/osh/Node";
-import {BUCKET_MS} from "./alarmStatsTypes";
+import {BUCKET_MS, MAX_PROFILE_INTERVALS} from "./alarmStatsTypes";
 
 export interface CountInterval {
     startMs: number;
@@ -12,19 +13,13 @@ export interface CountInterval {
 }
 
 /**
- * Intervals for the count-based profile seed.
+ * Build coarse time intervals for count-based profile seeding, capped strictly
+ * at `MAX_PROFILE_INTERVALS` (`<= 30`) so a single widget never floods the server
+ * with hundreds of sequential `/observations/count` queries.
  *
- * Day buckets ('1d') are aligned to LOCAL midnight via Date arithmetic, not
- * `floor(t / 86400000)` — a UTC-day floor would attribute up to a whole
- * timezone-offset's worth of traffic to the wrong weekday. Only COMPLETE local
- * days are included: a day in progress counted as a full occurrence would
- * visibly understate its weekday (today-so-far averaged as a whole day).
- * Stepping with setDate() keeps 23h/25h DST days as single intervals.
- *
- * Hour buckets include the clipped partial hours at both window edges — one
- * partial hour among >=24 dilutes its bin only slightly, and this matches the
- * observation-path behavior the profile had before. (Complete-hours-only would
- * instead blank the bin containing "now", which roves with the clock.)
+ * Day buckets (`'1d'`) align to local midnight via `Date` arithmetic so DST
+ * transitions remain single calendar days. Sub-day buckets clamp to the most
+ * recent `MAX_PROFILE_INTERVALS` intervals when a wider window is passed.
  */
 export function buildProfileIntervals(
     bucketMs: number,
@@ -32,6 +27,7 @@ export function buildProfileIntervals(
     windowEndMs: number,
 ): CountInterval[] {
     const out: CountInterval[] = [];
+    if (windowEndMs <= windowStartMs || bucketMs <= 0) return out;
 
     if (bucketMs === BUCKET_MS['1d']) {
         const first = new Date(windowStartMs);
@@ -49,11 +45,6 @@ export function buildProfileIntervals(
             d.setDate(d.getDate() + 1);
         }
 
-        // Window shorter than one complete local day (a degenerate config for
-        // day-of-week, but selectable): fall back to the partial day(s) clipped
-        // to the window so the chart isn't empty. Normalization will treat each
-        // as a full day, mildly understating the average — same flaw the
-        // observation path had.
         if (out.length === 0) {
             const midnight = new Date(windowStartMs);
             midnight.setHours(0, 0, 0, 0);
@@ -66,26 +57,26 @@ export function buildProfileIntervals(
                 out.push({startMs: splitMs, endMs: windowEndMs});
             }
         }
-        return out;
+        return out.length > MAX_PROFILE_INTERVALS ? out.slice(-MAX_PROFILE_INTERVALS) : out;
     }
 
-    // Hourly (or finer): floor-aligned steps, edges clipped to the window.
-    for (let t = Math.floor(windowStartMs / bucketMs) * bucketMs; t < windowEndMs; t += bucketMs) {
-        const startMs = Math.max(t, windowStartMs);
+    const clampedStartMs = Math.max(
+        windowStartMs,
+        windowEndMs - (MAX_PROFILE_INTERVALS - 1) * bucketMs,
+    );
+    for (let t = Math.floor(clampedStartMs / bucketMs) * bucketMs; t < windowEndMs; t += bucketMs) {
+        const startMs = Math.max(t, clampedStartMs);
         const endMs = Math.min(t + bucketMs, windowEndMs);
         if (endMs > startMs) out.push({startMs, endMs});
     }
-    return out;
+    return out.length > MAX_PROFILE_INTERVALS ? out.slice(-MAX_PROFILE_INTERVALS) : out;
 }
 
 /**
- * One `/observations/count` call, mirroring EventTable.fetchTotalCount. The
- * endpoint answers in ~0.02s regardless of how many observations it counts,
- * which is what makes the count-based profile seed viable where paginating
- * the observations themselves hits the OBS_CAP.
- *
- * Throws on any failure — the caller must be able to distinguish "count is 0"
- * (real coverage, no traffic) from "query failed" (no coverage claim).
+ * Execute a single `/observations/count` request bounded by `phenomenonTime`
+ * (omitting `resultTime` so sealed 30-minute Parquet generations hit PostgreSQL
+ * summary counters in `ArchiveCatalog` without DuckDB scans), carrying session
+ * cookies (`credentials: "include"`) and an optional `AbortSignal`.
  */
 export async function fetchObservationCount(
     node: INode,
@@ -93,18 +84,21 @@ export async function fetchObservationCount(
     startIso: string,
     endIso: string,
     filter?: string,
+    signal?: AbortSignal,
 ): Promise<number> {
     const params = new URLSearchParams({
         format: "application/om+json",
         dataStream: datastreamIds.join(","),
-        resultTime: `${startIso}/${endIso}`,
+        phenomenonTime: `${startIso}/${endIso}`,
     });
     if (filter) params.set("filter", filter);
 
     const response = await fetch(`${node.getConnectedSystemsEndpoint(false)}/observations/count?${params}`, {
         method: 'GET',
+        credentials: 'include',
         headers: {...node.getBasicAuthHeader()},
         mode: "cors",
+        signal,
     });
     if (!response.ok) throw new Error(`count query failed: HTTP ${response.status}`);
 

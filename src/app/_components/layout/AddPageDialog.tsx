@@ -1,11 +1,12 @@
 "use client";
 
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-import React, {useContext, useState} from "react";
+import React, {useContext, useEffect, useMemo, useState} from "react";
 import {
     Button,
     Dialog,
@@ -21,24 +22,27 @@ import {
     ToggleButton,
     ToggleButtonGroup,
 } from "@mui/material";
-import {useRouter} from "next/dist/client/components/navigation";
+import {useRouter} from "next/navigation";
 import {useSelector} from "react-redux";
 import {randomUUID} from "osh-js/source/core/utils/Utils";
+import {DataSourceContext} from "@/app/contexts/DataSourceContext";
+import {convertToMap} from "@/app/utils/Utils";
 import {useAppDispatch} from "@/lib/state/Hooks";
 import {LayoutItem, PageConfig, RGLBreakpoint} from "@/lib/layout/PageConfigTypes";
+import {selectLaneMap} from "@/lib/state/OSCARLaneSlice";
 import {addPage, selectPages} from "@/lib/state/PageLayoutSlice";
+import {RootState} from "@/lib/state/Store";
 import {buildPageFromTemplate, PAGE_TEMPLATE_IDS, templateTitleKey} from "@/lib/layout/DefaultPages";
-import {claimMainRoute, dashboardHref, pageTitle, uniqueSlugFor} from "@/lib/layout/MainPages";
-import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import {PAGE_ICONS} from "./WidgetRegistry";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 
 interface AddPageDialogProps {
     open: boolean;
     onClose: () => void;
+    initialTemplateId?: string;
 }
 
-/** Deep-copy a page's widgets/layouts with fresh widget instance ids. */
+/** Deep-copy a page's widgets and layouts with fresh widget instance IDs. */
 function clonePageContents(source: PageConfig): Pick<PageConfig, 'widgets' | 'layouts' | 'laneContext'> {
     const idMap = new Map<string, string>();
     const widgets = source.widgets.map((w) => {
@@ -55,16 +59,28 @@ function clonePageContents(source: PageConfig): Pick<PageConfig, 'widgets' | 'la
     return {widgets, layouts, laneContext: source.laneContext ? {...source.laneContext} : undefined};
 }
 
-export default function AddPageDialog({open, onClose}: AddPageDialogProps) {
+export default function AddPageDialog({open, onClose, initialTemplateId}: AddPageDialogProps) {
     const dispatch = useAppDispatch();
     const router = useRouter();
     const {t} = useLanguage();
+    const {scopedHref, laneMapRef} = useContext(DataSourceContext);
     const pages = useSelector(selectPages);
-    const {scopedHref} = useContext(DataSourceContext);
+    const laneMapRaw = useSelector((state: RootState) => selectLaneMap(state));
+    const availableLanes = useMemo(() => {
+        const map = convertToMap(laneMapRaw);
+        const effective = map.size > 0 ? map : laneMapRef?.current;
+        return effective ? [...effective.keys()].sort((a, b) => a.localeCompare(b, undefined, {numeric: true})) : [];
+    }, [laneMapRaw, laneMapRef]);
 
     const [name, setName] = useState('');
     const [icon, setIcon] = useState('grid');
-    const [templateId, setTemplateId] = useState<string>('blank');
+    const [templateId, setTemplateId] = useState<string>(initialTemplateId ?? 'blank');
+
+    useEffect(() => {
+        if (open && initialTemplateId) {
+            setTemplateId(initialTemplateId);
+        }
+    }, [open, initialTemplateId]);
 
     const handleCreate = () => {
         const trimmed = name.trim();
@@ -73,8 +89,11 @@ export default function AddPageDialog({open, onClose}: AddPageDialogProps) {
         const id = `page-${randomUUID()}`;
         let page: PageConfig | undefined;
         if (templateId.startsWith('template:')) {
-            // A built-in layout; the page remembers it so "Reset to default" can rebuild it.
-            page = buildPageFromTemplate(templateId.slice('template:'.length), {id, title: trimmed, icon});
+            page = buildPageFromTemplate(
+                templateId.slice('template:'.length),
+                {id, title: trimmed, icon},
+                availableLanes,
+            );
         } else {
             const source = templateId !== 'blank' ? pages.find((p: PageConfig) => p.id === templateId) : undefined;
             const contents = source
@@ -83,13 +102,11 @@ export default function AddPageDialog({open, onClose}: AddPageDialogProps) {
             page = {id, title: trimmed, icon, showInNav: true, ...contents};
         }
         if (!page) return;
-        // Same slug and route the reducer would give it, so the URL is known before dispatch.
-        page = claimMainRoute(pages, {...page, slug: uniqueSlugFor(page, pages)});
         dispatch(addPage(page));
         setName('');
         setTemplateId('blank');
         onClose();
-        router.push(scopedHref(dashboardHref(page)));
+        router.push(scopedHref(`/dashboards/?id=${encodeURIComponent(id)}`));
     };
 
     return (
@@ -134,7 +151,7 @@ export default function AddPageDialog({open, onClose}: AddPageDialogProps) {
                             ))}
                             {pages.map((p: PageConfig) => (
                                 <MenuItem key={p.id} value={p.id}>
-                                    {t('copyOf')} {pageTitle(p, t)}
+                                    {t('copyOf')} {p.title}
                                 </MenuItem>
                             ))}
                         </Select>
@@ -143,7 +160,7 @@ export default function AddPageDialog({open, onClose}: AddPageDialogProps) {
             </DialogContent>
             <DialogActions>
                 <Button onClick={onClose}>{t('cancel')}</Button>
-                <Button onClick={handleCreate} variant="contained" disabled={!name.trim()}>
+                <Button onClick={handleCreate} variant="contained" disabled={!name.trim()} data-testid="confirm-create-page">
                     {t('create')}
                 </Button>
             </DialogActions>

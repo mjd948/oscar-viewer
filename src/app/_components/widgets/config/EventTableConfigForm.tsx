@@ -1,8 +1,9 @@
 "use client";
 
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
 import React from "react";
@@ -44,7 +45,7 @@ export default function EventTableConfigForm({draft, onChange}: WidgetConfigForm
     };
 
     const toggleColumn = (index: number) => {
-        const next = columns.map((c, i) => i === index ? {...c, visible: !c.visible} : c);
+        const next = columns.map((c, i) => (i === index ? {...c, visible: !c.visible} : c));
         setColumns(next);
     };
 

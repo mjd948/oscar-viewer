@@ -24,7 +24,7 @@ const VIDEO_COMMAND_TIMEOUT_MS = 10_000;
 
 export default function VideoMedia({currentLane, fillHeight = false}: {
     currentLane: string,
-    /** Fit the player to the container's height (dashboard widgets) instead of a fixed 500 px. */
+    /** Fit the player to the container height (dashboard widgets) instead of a fixed 500 px. */
     fillHeight?: boolean,
 }) {
     const {laneMapRef, readyLaneNames} = useContext(DataSourceContext);

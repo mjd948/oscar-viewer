@@ -1,34 +1,35 @@
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
 import {AlarmStatsBucket, AlarmStatsWindow} from "@/lib/layout/PageConfigTypes";
 
-/** One time bucket. Counts are aggregated across every selected lane. */
+/** One time bucket aggregated across all selected lanes. */
 export interface AlarmStatsBucketRow {
     /** Bucket start, epoch ms, wall-clock aligned. */
     t: number;
     occupancies: number;
     gammaAlarms: number;
     neutronAlarms: number;
-    /** gammaAlarm || neutronAlarm — an occupancy counts once however it alarmed. */
+    /** `gammaAlarm || neutronAlarm` — an occupancy counts once regardless of alarm channel. */
     alarms: number;
     adjudicated: number;
     adjSecondsSum: number;
     adjSecondsCount: number;
 }
 
-/** One lane's counts per bucket, index-aligned with `buckets`. */
+/** Per-lane counts per bucket, index-aligned with `buckets`. */
 export interface AlarmStatsLaneSeries {
     laneId: string;
     occupancies: number[];
     alarms: number[];
 }
 
-/** Per-lane totals over the whole window. */
+/** Per-lane totals across the active window. */
 export interface AlarmStatsLaneRow {
-    /** laneMap key, i.e. the lane display name — never a system UID. */
+    /** `laneMap` key (lane display name) — never a raw system UID. */
     laneId: string;
     occupancies: number;
     alarms: number;
@@ -41,45 +42,42 @@ export interface AlarmStatsTotals {
     occupancies: number;
     alarms: number;
     adjudicated: number;
-    /** 0..1; null when there were no occupancies to divide by. */
+    /** 0..1; null when zero occupancies occurred in the window. */
     alarmRate: number | null;
     adjudicatedRate: number | null;
     meanAdjSeconds: number | null;
 }
 
 export interface AlarmStatsSnapshot {
-    /** Ascending by t, dense (zero-filled). */
+    /** Ascending by `t`, dense (zero-filled for observation-seeded series). */
     buckets: AlarmStatsBucketRow[];
     byLane: AlarmStatsLaneRow[];
-    /** Per-lane counts per bucket, for the stacked-by-lane view. */
+    /** Per-lane counts per bucket for the stacked-by-lane view. */
     laneSeries: AlarmStatsLaneSeries[];
     totals: AlarmStatsTotals;
-    /** Individual time-to-adjudicate samples, for the histogram. */
+    /** Individual time-to-adjudicate samples in seconds for histogram binning. */
     adjSamplesSec: number[];
     windowStartMs: number;
     windowEndMs: number;
     bucketMs: number;
-    /** True only for the first seed; a background re-seed sets `refreshing`. */
+    /** True only during initial seed; background re-seeds set `refreshing`. */
     loading: boolean;
     refreshing: boolean;
-    /** OBS_CAP was hit — only the most recent `fetchedCount` observations are represented. */
+    /** `OBS_CAP` was reached — only the most recent `fetchedCount` observations are represented. */
     capped: boolean;
     fetchedCount: number;
     error: string | null;
 }
 
 /**
- * How the window is seeded.
- * - 'observations': paginate the occupancy observations (rich per-row data:
- *   per-lane series, adjudication join, live append) but subject to OBS_CAP.
- * - 'counts': one /observations/count per interval (~0.02s each) — totals
- *   only, but uncapped, so a 30d window gets full coverage. Used by the
- *   time-profile view, which only needs per-bin totals.
+ * Window seeding mode:
+ * - `'observations'`: paginate occupancy observations (per-lane series, adjudication join, live append) bounded by `OBS_CAP`.
+ * - `'counts'`: query `/observations/count` with `phenomenonTime` per coarse interval (`<= MAX_PROFILE_INTERVALS`).
  */
 export type AlarmStatsSeedMode = 'observations' | 'counts';
 
 export interface AlarmStatsResult extends AlarmStatsSnapshot {
-    /** Lanes the selection actually resolved to; 0 means "nothing to show". */
+    /** Number of lanes resolved from the active selection; 0 indicates empty selection. */
     laneCount: number;
     refresh: () => void;
 }
@@ -101,17 +99,12 @@ export const BUCKET_MS: Record<Exclude<AlarmStatsBucket, 'auto'>, number> = {
     '1d': 24 * 60 * 60 * 1000,
 };
 
-/**
- * Auto bucket widths, chosen to keep the bucket count in 60..170 so a
- * 300-900px canvas always has >=2px per category and chart.js never needs
- * decimation.
- */
 export const AUTO_BUCKET_MS: Record<AlarmStatsWindow, number> = {
-    '1h': BUCKET_MS['1m'],    // 60 buckets
-    '8h': BUCKET_MS['5m'],    // 96
-    '24h': BUCKET_MS['15m'],  // 96
-    '7d': BUCKET_MS['1h'],    // 168
-    '30d': BUCKET_MS['6h'],   // 120
+    '1h': BUCKET_MS['1m'],
+    '8h': BUCKET_MS['5m'],
+    '24h': BUCKET_MS['15m'],
+    '7d': BUCKET_MS['1h'],
+    '30d': BUCKET_MS['6h'],
 };
 
 export function resolveBucketMs(window: AlarmStatsWindow, bucket: AlarmStatsBucket): number {
@@ -119,24 +112,21 @@ export function resolveBucketMs(window: AlarmStatsWindow, bucket: AlarmStatsBuck
     return BUCKET_MS[bucket] ?? AUTO_BUCKET_MS[window] ?? AUTO_BUCKET_MS['24h'];
 }
 
-/** Histogram bin upper edges in seconds. Code-side so they can be retuned without touching persisted config. */
+/** Histogram bin upper edges in seconds. */
 export const ADJ_DEFAULT_BINS: number[] = [30, 60, 120, 300, 600, 1800, 3600, Infinity];
 
-/**
- * Ceiling on observations pulled per seed, across all lanes. Measured on the
- * reference node: a 7d window is ~16k observations / ~10.5MB, so 20k fits a
- * normal site whole while a much busier one truncates rather than hanging the
- * tab. Spent round-robin so one chatty lane cannot starve the others.
- */
+/** Maximum observations pulled per seed across all selected lanes. */
 export const OBS_CAP = 20_000;
-/** The per-datastream route serves 1000 observations in ~0.3s; Collection self-terminates on a short page. */
+/** Observations requested per datastream page. */
 export const PAGE_SIZE = 1000;
-/** Lanes fetched concurrently. Sequential serializes badly past ~10 lanes; unbounded opens 50 sockets at one Jetty. */
-export const POOL = 4;
-/** Adjudication statuses pulled per lane per page. */
+/** Maximum concurrent HTTP requests per stats seed (aligned with server DuckDB concurrency cap of 2). */
+export const POOL = 2;
+/** Adjudication command statuses requested per page. */
 export const ADJ_PAGE_SIZE = 1000;
-/** Keep a released entry warm this long so nav-away-and-back doesn't re-fetch. */
-export const CACHE_TTL_MS = 60_000;
+/** Zero retention delay on unmount: timers, leases, and in-flight requests release immediately. */
+export const CACHE_TTL_MS = 0;
+/** Hard cap on coarse intervals issued per `time-profile` count seed. */
+export const MAX_PROFILE_INTERVALS = 30;
 
 export const EMPTY_TOTALS: AlarmStatsTotals = {
     occupancies: 0,

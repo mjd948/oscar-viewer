@@ -1,9 +1,13 @@
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
 import {
+    buildDefaultWidgetConfig,
+    DEFAULT_ALARM_TABLE_COLUMNS,
+    DEFAULT_EVENT_TABLE_COLUMNS,
     LayoutItem,
     PageConfig,
     RGL_COLS,
@@ -23,8 +27,8 @@ function item(i: string, type: WidgetType, x: number, y: number, w: number, h: n
 }
 
 /**
- * Stack widgets vertically full-width for the narrower breakpoints, keeping
- * each widget's lg height.
+ * Stack widgets vertically full-width for narrower breakpoints while keeping
+ * each widget's `lg` row height (`1 <= h <= 24`).
  */
 function stacked(bp: RGLBreakpoint, entries: { i: string; type: WidgetType; h: number }[]): LayoutItem[] {
     const cols = RGL_COLS[bp];
@@ -36,27 +40,147 @@ function stacked(bp: RGLBreakpoint, entries: { i: string; type: WidgetType; h: n
     });
 }
 
+export interface StarterTemplateMeta {
+    id: PageTemplateId;
+    titleKey: string;
+    descriptionKey: string;
+    icon: string;
+}
+
 /**
- * Page templates reproducing the widget-era layouts of the fixed pages. On ORNL 3.11 the
- * fixed routes stay ORNL's own pages; these only seed new custom pages (Add Page →
- * "Start from"). Deterministic widget ids so a reset rebuilds the same layout.
+ * Starter templates offered in the Custom Dashboards workspace (`/dashboards`)
+ * and in the Add Page dialog. Canonical ORNL routes remain untouched; templates
+ * only initialize opt-in custom dashboard pages.
  */
 function buildTemplatePages(): PageConfig[] {
-    // --- Dashboard: lane status grid + alarm table, quick view on the right ---
+    // --- Multi-Lane Wallboard (4 video + 4 chart + lane status strip, within caps) ---
+    const wallStatus = widget('wallboard-system-status', 'system-status', {lanes: {mode: 'all'}});
+    const wallVideos = [1, 2, 3, 4].map((idx) =>
+        widget(`wallboard-video-${idx}`, 'video', {laneSource: {source: 'page'}})
+    );
+    const wallCharts = [1, 2, 3, 4].map((idx) =>
+        widget(`wallboard-chart-${idx}`, 'chart', {laneSource: {source: 'page'}})
+    );
+    const multiLaneWallboard: PageConfig = {
+        id: 'multi-lane-wallboard',
+        title: 'multiLaneWallboard',
+        icon: 'video',
+        showInNav: true,
+        laneContext: {mode: 'global'},
+        widgets: [wallStatus, ...wallVideos, ...wallCharts],
+        layouts: {
+            lg: [
+                item(wallStatus.id, 'system-status', 0, 0, 12, 5),
+                ...wallVideos.map((v, idx) => item(v.id, 'video', idx * 3, 5, 3, 7)),
+                ...wallCharts.map((c, idx) => item(c.id, 'chart', idx * 3, 12, 3, 6)),
+            ],
+            md: stacked('md', [
+                {i: wallStatus.id, type: 'system-status', h: 5},
+                ...wallVideos.map((v) => ({i: v.id, type: 'video' as WidgetType, h: 7})),
+                ...wallCharts.map((c) => ({i: c.id, type: 'chart' as WidgetType, h: 6})),
+            ]),
+            sm: stacked('sm', [
+                {i: wallStatus.id, type: 'system-status', h: 5},
+                ...wallVideos.map((v) => ({i: v.id, type: 'video' as WidgetType, h: 6})),
+                ...wallCharts.map((c) => ({i: c.id, type: 'chart' as WidgetType, h: 6})),
+            ]),
+        },
+    };
+
+    // --- Alarm & Map Overview (status + live map + quick view + alarm table) ---
+    const overviewStatus = widget('overview-system-status', 'system-status', {lanes: {mode: 'all'}});
+    const overviewMap = widget('overview-map', 'map', buildDefaultWidgetConfig('map'));
+    const overviewQuickView = widget('overview-quick-view', 'quick-view', {});
+    const overviewAlarms = widget('overview-alarm-table', 'adjudication-table', {
+        columns: DEFAULT_ALARM_TABLE_COLUMNS.map((c) => ({...c})),
+        filters: {lanes: {mode: 'all'}, adjudicated: 'any'},
+    });
+    const alarmMapOverview: PageConfig = {
+        id: 'alarm-map-overview',
+        title: 'alarmMapOverview',
+        icon: 'map',
+        showInNav: true,
+        widgets: [overviewStatus, overviewMap, overviewQuickView, overviewAlarms],
+        layouts: {
+            lg: [
+                item(overviewStatus.id, 'system-status', 0, 0, 8, 5),
+                item(overviewMap.id, 'map', 0, 5, 8, 9),
+                item(overviewQuickView.id, 'quick-view', 8, 0, 4, 14),
+                item(overviewAlarms.id, 'adjudication-table', 0, 14, 12, 10),
+            ],
+            md: stacked('md', [
+                {i: overviewStatus.id, type: 'system-status', h: 5},
+                {i: overviewMap.id, type: 'map', h: 9},
+                {i: overviewQuickView.id, type: 'quick-view', h: 12},
+                {i: overviewAlarms.id, type: 'adjudication-table', h: 10},
+            ]),
+            sm: stacked('sm', [
+                {i: overviewStatus.id, type: 'system-status', h: 5},
+                {i: overviewMap.id, type: 'map', h: 8},
+                {i: overviewQuickView.id, type: 'quick-view', h: 12},
+                {i: overviewAlarms.id, type: 'adjudication-table', h: 10},
+            ]),
+        },
+    };
+
+    // --- Statistics Overview (4 alarm-stats cards at 300s cadence) ---
+    const baseStats = buildDefaultWidgetConfig('alarm-stats');
+    const statsRate = widget('stats-rate-trend', 'alarm-stats', {
+        ...(baseStats as Record<string, unknown>),
+        visualization: 'rate-trend',
+        lanes: {mode: 'all'},
+        refreshSec: 300,
+    } as WidgetInstance['config']);
+    const statsCompare = widget('stats-lane-comparison', 'alarm-stats', {
+        ...(baseStats as Record<string, unknown>),
+        visualization: 'lane-comparison',
+        lanes: {mode: 'all'},
+        refreshSec: 300,
+    } as WidgetInstance['config']);
+    const statsAdjTime = widget('stats-adjudication-time', 'alarm-stats', {
+        ...(baseStats as Record<string, unknown>),
+        visualization: 'adjudication-time',
+        lanes: {mode: 'all'},
+        refreshSec: 300,
+    } as WidgetInstance['config']);
+    const statsProfile = widget('stats-time-profile', 'alarm-stats', {
+        ...(baseStats as Record<string, unknown>),
+        visualization: 'time-profile',
+        lanes: {mode: 'all'},
+        refreshSec: 300,
+    } as WidgetInstance['config']);
+    const statisticsOverview: PageConfig = {
+        id: 'statistics-overview',
+        title: 'statisticsOverview',
+        icon: 'chart',
+        showInNav: true,
+        widgets: [statsRate, statsCompare, statsAdjTime, statsProfile],
+        layouts: {
+            lg: [
+                item(statsRate.id, 'alarm-stats', 0, 0, 6, 8),
+                item(statsCompare.id, 'alarm-stats', 6, 0, 6, 8),
+                item(statsAdjTime.id, 'alarm-stats', 0, 8, 6, 8),
+                item(statsProfile.id, 'alarm-stats', 6, 8, 6, 8),
+            ],
+            md: stacked('md', [
+                {i: statsRate.id, type: 'alarm-stats', h: 8},
+                {i: statsCompare.id, type: 'alarm-stats', h: 8},
+                {i: statsAdjTime.id, type: 'alarm-stats', h: 8},
+                {i: statsProfile.id, type: 'alarm-stats', h: 8},
+            ]),
+            sm: stacked('sm', [
+                {i: statsRate.id, type: 'alarm-stats', h: 8},
+                {i: statsCompare.id, type: 'alarm-stats', h: 8},
+                {i: statsAdjTime.id, type: 'alarm-stats', h: 8},
+                {i: statsProfile.id, type: 'alarm-stats', h: 8},
+            ]),
+        },
+    };
+
+    // --- Dashboard template: lane status grid + alarm table + quick view ---
     const dashStatus = widget('dashboard-system-status', 'system-status', {lanes: {mode: 'all'}});
     const dashAlarms = widget('dashboard-alarm-table', 'adjudication-table', {
-        columns: [
-            {key: 'laneId', visible: true},
-            {key: 'occupancyCount', visible: true},
-            {key: 'startTime', visible: true},
-            {key: 'endTime', visible: true},
-            {key: 'maxGamma', visible: true},
-            {key: 'maxNeutron', visible: true},
-            {key: 'status', visible: true},
-            {key: 'adjudicatedIds', visible: true},
-            {key: 'adjudicationGroup', visible: true},
-            {key: 'secondaryInspection', visible: false},
-        ],
+        columns: DEFAULT_ALARM_TABLE_COLUMNS.map((c) => ({...c})),
         filters: {lanes: {mode: 'all'}, adjudicated: 'any'},
     });
     const dashQuickView = widget('dashboard-quick-view', 'quick-view', {});
@@ -65,145 +189,130 @@ function buildTemplatePages(): PageConfig[] {
         id: 'dashboard',
         title: 'dashboard',
         icon: 'dashboard',
-        seededRoute: '/',
         showInNav: true,
         widgets: [dashStatus, dashAlarms, dashQuickView],
         layouts: {
             lg: [
-                item(dashStatus.id, 'system-status', 0, 0, 8, 15),
-                item(dashAlarms.id, 'adjudication-table', 0, 15, 8, 24),
-                item(dashQuickView.id, 'quick-view', 8, 0, 4, 39),
+                item(dashStatus.id, 'system-status', 0, 0, 8, 6),
+                item(dashAlarms.id, 'adjudication-table', 0, 6, 8, 10),
+                item(dashQuickView.id, 'quick-view', 8, 0, 4, 16),
             ],
             md: stacked('md', [
-                {i: dashStatus.id, type: 'system-status', h: 15},
-                {i: dashAlarms.id, type: 'adjudication-table', h: 24},
-                {i: dashQuickView.id, type: 'quick-view', h: 24},
+                {i: dashStatus.id, type: 'system-status', h: 6},
+                {i: dashAlarms.id, type: 'adjudication-table', h: 10},
+                {i: dashQuickView.id, type: 'quick-view', h: 12},
             ]),
             sm: stacked('sm', [
-                {i: dashStatus.id, type: 'system-status', h: 15},
-                {i: dashAlarms.id, type: 'adjudication-table', h: 24},
-                {i: dashQuickView.id, type: 'quick-view', h: 24},
+                {i: dashStatus.id, type: 'system-status', h: 6},
+                {i: dashAlarms.id, type: 'adjudication-table', h: 10},
+                {i: dashQuickView.id, type: 'quick-view', h: 12},
             ]),
         },
     };
 
-    // --- Event Log: single full-width event table ---
+    // --- Event Log template: lookup + full-width event table ---
     const eventTable = widget('event-log-table', 'event-table', {
-        columns: [
-            {key: 'laneId', visible: true},
-            {key: 'occupancyCount', visible: true},
-            {key: 'startTime', visible: true},
-            {key: 'endTime', visible: true},
-            {key: 'maxGamma', visible: true},
-            {key: 'maxNeutron', visible: true},
-            {key: 'status', visible: true},
-            {key: 'adjudicatedIds', visible: true},
-            {key: 'adjudicationGroup', visible: true},
-            {key: 'secondaryInspection', visible: true},
-        ],
+        columns: DEFAULT_EVENT_TABLE_COLUMNS.map((c) => ({...c})),
         filters: {lanes: {mode: 'all'}, adjudicated: 'any'},
     });
-    // ORNL's Events page carries the event-ID lookup in its header.
     const eventLookup = widget('event-log-lookup', 'event-lookup', {});
     const eventLog: PageConfig = {
         id: 'event-log',
         title: 'events',
         icon: 'warning',
-        seededRoute: '/event-log/',
         showInNav: true,
         widgets: [eventLookup, eventTable],
         layouts: {
             lg: [
-                item(eventLookup.id, 'event-lookup', 0, 0, 6, 7),
-                item(eventTable.id, 'event-table', 0, 7, 12, 42),
+                item(eventLookup.id, 'event-lookup', 0, 0, 6, 4),
+                item(eventTable.id, 'event-table', 0, 4, 12, 14),
             ],
             md: stacked('md', [
-                {i: eventLookup.id, type: 'event-lookup', h: 7},
-                {i: eventTable.id, type: 'event-table', h: 42},
+                {i: eventLookup.id, type: 'event-lookup', h: 4},
+                {i: eventTable.id, type: 'event-table', h: 14},
             ]),
             sm: stacked('sm', [
-                {i: eventLookup.id, type: 'event-lookup', h: 9},
-                {i: eventTable.id, type: 'event-table', h: 42},
+                {i: eventLookup.id, type: 'event-lookup', h: 4},
+                {i: eventTable.id, type: 'event-table', h: 14},
             ]),
         },
     };
 
-    // --- Map: single full-page map ---
-    const mapWidget = widget('map-main', 'map', {lanes: {mode: 'all'}});
+    // --- Map template: full-page map ---
+    const mapWidget = widget('map-main', 'map', buildDefaultWidgetConfig('map'));
     const map: PageConfig = {
         id: 'map',
         title: 'map',
         icon: 'map',
-        seededRoute: '/map/',
         showInNav: true,
         widgets: [mapWidget],
         layouts: {
-            lg: [item(mapWidget.id, 'map', 0, 0, 12, 42)],
-            md: [item(mapWidget.id, 'map', 0, 0, 8, 42)],
-            sm: [item(mapWidget.id, 'map', 0, 0, 4, 36)],
+            lg: [item(mapWidget.id, 'map', 0, 0, 12, 14)],
+            md: [item(mapWidget.id, 'map', 0, 0, 8, 14)],
+            sm: [item(mapWidget.id, 'map', 0, 0, 4, 12)],
         },
     };
 
-    // --- National View: stats table with time range controls ---
+    // --- National View template: stats table ---
     const nationalStats = widget('national-view-stats', 'national-stats', {});
     const nationalView: PageConfig = {
         id: 'national-view',
         title: 'national',
         icon: 'mediation',
-        seededRoute: '/national-view/',
         showInNav: true,
         widgets: [nationalStats],
         layouts: {
-            lg: [item(nationalStats.id, 'national-stats', 0, 0, 12, 42)],
-            md: [item(nationalStats.id, 'national-stats', 0, 0, 8, 42)],
-            sm: [item(nationalStats.id, 'national-stats', 0, 0, 4, 42)],
+            lg: [item(nationalStats.id, 'national-stats', 0, 0, 12, 14)],
+            md: [item(nationalStats.id, 'national-stats', 0, 0, 8, 14)],
+            sm: [item(nationalStats.id, 'national-stats', 0, 0, 4, 14)],
         },
     };
 
-    // --- Lane View: status strip, video + gamma/neutron charts, event table ---
+    // --- Lane View template: status strip, video, chart, occupancy/fault log ---
     const laneStatus = widget('lane-view-status', 'lane-detail-status', {laneSource: {source: 'page'}});
     const laneVideo = widget('lane-view-video', 'video', {laneSource: {source: 'page'}});
-    // ORNL's lane chart draws gamma and neutron together (with its own per-detector toggle), and two
-    // of them on one lane do not both receive data, so the template carries one chart.
     const laneChart = widget('lane-view-gamma-chart', 'chart', {laneSource: {source: 'page'}});
     const laneTable = widget('lane-view-status-table', 'status-table', {
-        laneSource: {source: 'page'}, defaultView: 'occupancy',
+        laneSource: {source: 'page'},
+        defaultView: 'occupancy',
     });
     const laneView: PageConfig = {
         id: 'lane-view',
         title: 'laneView',
         icon: 'lane',
-        seededRoute: '/lane-view/',
-        showInNav: false,
+        showInNav: true,
         laneContext: {mode: 'global'},
         widgets: [laneStatus, laneVideo, laneChart, laneTable],
         layouts: {
             lg: [
-                item(laneStatus.id, 'lane-detail-status', 0, 0, 12, 10),
-                item(laneVideo.id, 'video', 0, 10, 6, 24),
-                item(laneChart.id, 'chart', 6, 10, 6, 24),
-                item(laneTable.id, 'status-table', 0, 34, 12, 24),
+                item(laneStatus.id, 'lane-detail-status', 0, 0, 12, 4),
+                item(laneVideo.id, 'video', 0, 4, 6, 8),
+                item(laneChart.id, 'chart', 6, 4, 6, 8),
+                item(laneTable.id, 'status-table', 0, 12, 12, 9),
             ],
             md: stacked('md', [
-                {i: laneStatus.id, type: 'lane-detail-status', h: 10},
-                {i: laneVideo.id, type: 'video', h: 24},
-                {i: laneChart.id, type: 'chart', h: 24},
-                {i: laneTable.id, type: 'status-table', h: 24},
+                {i: laneStatus.id, type: 'lane-detail-status', h: 4},
+                {i: laneVideo.id, type: 'video', h: 8},
+                {i: laneChart.id, type: 'chart', h: 8},
+                {i: laneTable.id, type: 'status-table', h: 9},
             ]),
             sm: stacked('sm', [
-                {i: laneStatus.id, type: 'lane-detail-status', h: 10},
-                {i: laneVideo.id, type: 'video', h: 18},
-                {i: laneChart.id, type: 'chart', h: 24},
-                {i: laneTable.id, type: 'status-table', h: 24},
+                {i: laneStatus.id, type: 'lane-detail-status', h: 4},
+                {i: laneVideo.id, type: 'video', h: 7},
+                {i: laneChart.id, type: 'chart', h: 8},
+                {i: laneTable.id, type: 'status-table', h: 9},
             ]),
         },
     };
 
-    // --- ORNL's single-view pages, each as one full-width widget ---
+    // --- Single-view page templates ---
     const singleView = (id: string, title: string, icon: string, type: WidgetType, h: number): PageConfig => {
         const w = widget(`${id}-main`, type, {});
         return {
-            id, title, icon, showInNav: true,
+            id,
+            title,
+            icon,
+            showInNav: true,
             widgets: [w],
             layouts: {
                 lg: [item(w.id, type, 0, 0, 12, h)],
@@ -212,53 +321,70 @@ function buildTemplatePages(): PageConfig[] {
             },
         };
     };
-    const stateOfHealth = singleView('state-of-health', 'stateOfHealth', 'health', 'state-of-health', 48);
-    const reportGenerator = singleView('report-generator', 'reportGenerator', 'report', 'report-generator', 54);
-    const alarmTransfer = singleView('alarm-transfer', 'alarmTransfer', 'transfer', 'alarm-transfer', 42);
+    const stateOfHealth = singleView('state-of-health', 'stateOfHealth', 'health', 'state-of-health', 16);
+    const reportGenerator = singleView('report-generator', 'reportGenerator', 'report', 'report-generator', 18);
+    const alarmTransfer = singleView('alarm-transfer', 'alarmTransfer', 'transfer', 'alarm-transfer', 16);
 
-    // --- RS-350 Lane View: ORNL's Lane View shows its RS-350 view (spectra) for RS-350 lanes ---
-    const rsStatus = widget('rs350-lane-view-status', 'lane-detail-status', {laneSource: {source: 'page'}});
-    const rsSpectrum = widget('rs350-lane-view-spectrum', 'rs350-spectrum', {laneSource: {source: 'page'}});
-    const rsTable = widget('rs350-lane-view-status-table', 'status-table', {
-        laneSource: {source: 'page'}, defaultView: 'occupancy',
-    });
-    const rs350LaneView: PageConfig = {
-        id: 'rs350-lane-view',
-        title: 'rs350LaneView',
-        icon: 'lane',
-        showInNav: false,
-        laneContext: {mode: 'global'},
-        widgets: [rsStatus, rsSpectrum, rsTable],
-        layouts: {
-            lg: [
-                item(rsStatus.id, 'lane-detail-status', 0, 0, 12, 10),
-                item(rsSpectrum.id, 'rs350-spectrum', 0, 10, 12, 42),
-                item(rsTable.id, 'status-table', 0, 52, 12, 24),
-            ],
-            md: stacked('md', [
-                {i: rsStatus.id, type: 'lane-detail-status', h: 10},
-                {i: rsSpectrum.id, type: 'rs350-spectrum', h: 48},
-                {i: rsTable.id, type: 'status-table', h: 24},
-            ]),
-            sm: stacked('sm', [
-                {i: rsStatus.id, type: 'lane-detail-status', h: 10},
-                {i: rsSpectrum.id, type: 'rs350-spectrum', h: 60},
-                {i: rsTable.id, type: 'status-table', h: 24},
-            ]),
-        },
-    };
-
-    return [dashboard, eventLog, map, nationalView, laneView, stateOfHealth, reportGenerator, alarmTransfer, rs350LaneView];
+    return [
+        multiLaneWallboard,
+        alarmMapOverview,
+        statisticsOverview,
+        dashboard,
+        laneView,
+        map,
+        nationalView,
+        eventLog,
+        stateOfHealth,
+        reportGenerator,
+        alarmTransfer,
+    ];
 }
 
-/** Template ids offered when creating a page, in display order (i18n key = title). */
+/** Template identifiers offered when creating a custom dashboard, in display order. */
 export const PAGE_TEMPLATE_IDS = [
-    'dashboard', 'lane-view', 'map', 'national-view', 'event-log',
-    'state-of-health', 'report-generator', 'alarm-transfer', 'rs350-lane-view',
+    'multi-lane-wallboard',
+    'alarm-map-overview',
+    'statistics-overview',
+    'dashboard',
+    'lane-view',
+    'map',
+    'national-view',
+    'event-log',
+    'state-of-health',
+    'report-generator',
+    'alarm-transfer',
 ] as const;
 export type PageTemplateId = typeof PAGE_TEMPLATE_IDS[number];
 
-/** English titles for the legacy seeded pages, whose title was an i18n key. */
+/** Featured starter cards rendered on `/dashboards` when starting a custom workspace. */
+export const STARTER_GALLERY_TEMPLATES: readonly StarterTemplateMeta[] = [
+    {
+        id: 'multi-lane-wallboard',
+        titleKey: 'multiLaneWallboard',
+        descriptionKey: 'multiLaneWallboardDesc',
+        icon: 'video',
+    },
+    {
+        id: 'alarm-map-overview',
+        titleKey: 'alarmMapOverview',
+        descriptionKey: 'alarmMapOverviewDesc',
+        icon: 'map',
+    },
+    {
+        id: 'statistics-overview',
+        titleKey: 'statisticsOverview',
+        descriptionKey: 'statisticsOverviewDesc',
+        icon: 'chart',
+    },
+    {
+        id: 'dashboard',
+        titleKey: 'dashboard',
+        descriptionKey: 'dashboardTemplateDesc',
+        icon: 'dashboard',
+    },
+];
+
+/** Default English titles for legacy v1/v2 seeded pages migrated into custom dashboards. */
 export const LEGACY_SEEDED_TITLES: Record<string, string> = {
     dashboard: 'Dashboard',
     events: 'Events',
@@ -267,15 +393,40 @@ export const LEGACY_SEEDED_TITLES: Record<string, string> = {
     laneView: 'Lane view',
 };
 
-/** A template's layout as a new custom page with the given id/title/icon. */
-export function buildPageFromTemplate(templateId: string, page: {id: string; title: string; icon?: string}): PageConfig | undefined {
+/** Build a deep-cloned custom dashboard instance from a named template. */
+export function buildPageFromTemplate(
+    templateId: string,
+    page: { id: string; title: string; icon?: string },
+    availableLanes?: string[],
+): PageConfig | undefined {
     const template = buildTemplatePages().find((p) => p.id === templateId);
     if (!template) return undefined;
-    const {seededRoute: _route, ...rest} = template;
-    return {...rest, id: page.id, title: page.title, icon: page.icon ?? template.icon, showInNav: true, templateId};
+    const clonedWidgets: WidgetInstance[] = JSON.parse(JSON.stringify(template.widgets));
+    if (templateId === 'multi-lane-wallboard' && availableLanes && availableLanes.length > 0) {
+        let videoIdx = 0;
+        let chartIdx = 0;
+        for (const w of clonedWidgets) {
+            if (w.type === 'video' && videoIdx < availableLanes.length) {
+                w.config = {laneSource: {source: 'explicit', lane: availableLanes[videoIdx++]}};
+            } else if (w.type === 'chart' && chartIdx < availableLanes.length) {
+                w.config = {laneSource: {source: 'explicit', lane: availableLanes[chartIdx++]}};
+            }
+        }
+    }
+    const clonedLayouts: PageConfig['layouts'] = JSON.parse(JSON.stringify(template.layouts));
+    return {
+        id: page.id,
+        title: page.title,
+        icon: page.icon ?? template.icon,
+        showInNav: true,
+        templateId,
+        laneContext: template.laneContext ? {...template.laneContext} : undefined,
+        widgets: clonedWidgets,
+        layouts: clonedLayouts,
+    };
 }
 
-/** The template's own title (an i18n key). */
+/** Look up the template's own i18n title key. */
 export function templateTitleKey(templateId: string): string | undefined {
     return buildTemplatePages().find((p) => p.id === templateId)?.title;
 }

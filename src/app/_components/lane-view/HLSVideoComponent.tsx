@@ -68,7 +68,7 @@ export default function HLSVideoComponent({
     hlsLoader?: () => Promise<HlsLibrary>,
     /** Requests one fresh server-side stream after a terminal playback error. */
     onRetry?: () => void,
-    /** Fit the player to its container's height (dashboard widgets) instead of a fixed 500 px. */
+    /** Fit the video element to its container height (dashboard widgets) instead of 500 px. */
     fillHeight?: boolean,
 }) {
     const {t} = useLanguage();

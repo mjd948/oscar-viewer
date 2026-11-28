@@ -1,20 +1,16 @@
 "use client";
 
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-import React, {useContext, useEffect, useState} from "react";
+import React, {useContext, useMemo, useState} from "react";
 import {createPortal} from "react-dom";
 import {
     Box,
     Button,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogContentText,
-    DialogTitle,
     Divider,
     FormControl,
     IconButton,
@@ -38,7 +34,9 @@ import RestartAltRoundedIcon from "@mui/icons-material/RestartAltRounded";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import ImportExportRoundedIcon from "@mui/icons-material/ImportExportRounded";
 import {useSelector} from "react-redux";
-import {useRouter} from "next/dist/client/components/navigation";
+import {useRouter} from "next/navigation";
+import {DataSourceContext} from "@/app/contexts/DataSourceContext";
+import {convertToMap} from "@/app/utils/Utils";
 import {useAppDispatch} from "@/lib/state/Hooks";
 import {RootState} from "@/lib/state/Store";
 import {selectLaneMap} from "@/lib/state/OSCARLaneSlice";
@@ -54,68 +52,55 @@ import {
     setPageLaneContext,
 } from "@/lib/state/PageLayoutSlice";
 import AddWidgetDialog from "./AddWidgetDialog";
-import {dashboardHref, LANE_VIEW_ROUTE, pageForRoute, pageTitle} from "@/lib/layout/MainPages";
-import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import PageSettingsDialog from "./PageSettingsDialog";
 import ImportExportDialog from "./ImportExportDialog";
-import {useHeaderSlot} from "./HeaderSlot";
+import {useHeaderSlotState} from "./HeaderSlot";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 
 interface PageToolbarProps {
     pageId: string;
-    /** Extra element rendered before the title (e.g. lane-view BackButton). */
     leading?: React.ReactNode;
 }
 
 /**
- * Title and controls for a widget page: lane selector, edit-mode toggle, page
- * menu. Rendered into the app bar's slot rather than inline, so it costs no
- * vertical space of its own. Pages still mount it themselves — see HeaderSlot.
+ * Toolbar for an active custom dashboard: lane selector, edit-mode toggle,
+ * Add Widget dialog trigger, and page actions menu. Portals into the `Navbar`
+ * header slot when inside `HeaderSlotProvider`, or renders inline when mounted
+ * standalone.
  */
 export default function PageToolbar({pageId, leading}: PageToolbarProps) {
     const dispatch = useAppDispatch();
     const router = useRouter();
     const {t} = useLanguage();
     const theme = useTheme();
-    const headerSlot = useHeaderSlot();
-    // Below md the bar has no room for button labels; collapse to icons.
+    const {scopedHref, laneMapRef} = useContext(DataSourceContext);
+    const {node: headerSlot, hasProvider} = useHeaderSlotState();
     const showLabels = useMediaQuery(theme.breakpoints.up('md'));
 
     const page: PageConfig | undefined = useSelector(selectPageById(pageId));
+    const allPages = useSelector(selectPages);
     const editMode = useSelector(selectEditModePageId) === pageId;
-    const laneMap = useSelector((state: RootState) => selectLaneMap(state));
+    const laneMapRaw = useSelector((state: RootState) => selectLaneMap(state));
     const globalCurrentLane = useSelector(selectCurrentLane);
-    const pages: PageConfig[] = useSelector(selectPages);
-    const {laneMapRef, laneMapReady, scopedHref} = useContext(DataSourceContext);
-    const laneIsRs350 = Boolean(globalCurrentLane && laneMapRef?.current?.get(globalCurrentLane)?.isRS350Backpack);
 
-    // Lane View: RS-350 lanes get the spectra layout, portal lanes the portal one. When the
-    // fitting layout was deleted, ORNL's own Lane View takes the lane (Navbar decides).
-    const fittingLaneView = page?.mainRoute === LANE_VIEW_ROUTE && laneMapReady && globalCurrentLane
-        ? pageForRoute(pages, LANE_VIEW_ROUTE, laneIsRs350) ?? null
-        : undefined;
-    const laneViewSwap = fittingLaneView === undefined || fittingLaneView?.id === page?.id
-        ? undefined
-        : (fittingLaneView ? dashboardHref(fittingLaneView) : LANE_VIEW_ROUTE);
-    useEffect(() => {
-        if (laneViewSwap) router.replace(scopedHref(laneViewSwap));
-    }, [laneViewSwap, router, scopedHref]);
+    const laneNames = useMemo(() => {
+        const map = convertToMap(laneMapRaw);
+        const effective = map.size > 0 ? map : laneMapRef?.current;
+        return effective
+            ? [...effective.keys()].sort((a, b) => a.localeCompare(b, undefined, {numeric: true}))
+            : [];
+    }, [laneMapRaw, laneMapRef]);
 
     const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
-    const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
     const [addWidgetOpen, setAddWidgetOpen] = useState(false);
     const [settingsOpen, setSettingsOpen] = useState(false);
     const [importExportOpen, setImportExportOpen] = useState(false);
 
     if (!page) return null;
 
-    // Built-in dashboards store an i18n key as their title until renamed, so they follow the language.
-    const title = pageTitle(page, t);
+    const title = page.title;
     const hasTemplate = !!page.templateId;
 
-    const laneNames: string[] = laneMap instanceof Map
-        ? [...laneMap.keys()].sort((a, b) => a.localeCompare(b, undefined, {numeric: true}))
-        : [];
     const selectedLane = page.laneContext?.mode === 'fixed'
         ? page.laneContext.lane
         : (globalCurrentLane ?? '');
@@ -129,17 +114,18 @@ export default function PageToolbar({pageId, leading}: PageToolbarProps) {
     };
 
     const handleDeletePage = () => {
-        setConfirmDeleteOpen(false);
-        dispatch(setEditMode(null));
+        setMenuAnchor(null);
+        const remaining = allPages.filter((p) => p.id !== pageId);
         dispatch(removePage(pageId));
-        router.push(scopedHref('/'));
+        if (remaining.length > 0) {
+            router.push(scopedHref(`/dashboards/?id=${encodeURIComponent(remaining[0].id)}`));
+        } else {
+            router.push(scopedHref('/dashboards'));
+        }
     };
 
     const content = (
         <>
-            {/* Explicit 1px rule rather than <Divider orientation="vertical"/>,
-                which resolves to the full flex-container width here and starves
-                everything after it. */}
             <Box sx={{width: '1px', alignSelf: 'stretch', my: 1, bgcolor: 'divider', flexShrink: 0}}/>
             {leading}
             <Typography
@@ -243,30 +229,11 @@ export default function PageToolbar({pageId, leading}: PageToolbarProps) {
                     </MenuItem>
                 )}
                 <Divider/>
-                <MenuItem
-                    onClick={() => { setMenuAnchor(null); setConfirmDeleteOpen(true); }}
-                    data-testid="delete-page-button"
-                >
+                <MenuItem onClick={handleDeletePage} data-testid="delete-page-menu-item">
                     <ListItemIcon><DeleteOutlineRoundedIcon fontSize="small"/></ListItemIcon>
                     <ListItemText>{t('deletePage')}</ListItemText>
                 </MenuItem>
             </Menu>
-
-            <Dialog open={confirmDeleteOpen} onClose={() => setConfirmDeleteOpen(false)} maxWidth="xs" fullWidth>
-                <DialogTitle>{t('deletePageConfirmTitle')}</DialogTitle>
-                <DialogContent>
-                    <DialogContentText>{t('deletePageConfirmBody', {name: title})}</DialogContentText>
-                    {page.mainRoute && (
-                        <DialogContentText sx={{mt: 1.5}}>{t('deletePageRouteFallback')}</DialogContentText>
-                    )}
-                </DialogContent>
-                <DialogActions>
-                    <Button onClick={() => setConfirmDeleteOpen(false)}>{t('cancel')}</Button>
-                    <Button onClick={handleDeletePage} color="error" variant="contained" data-testid="confirm-delete-page">
-                        {t('deletePage')}
-                    </Button>
-                </DialogActions>
-            </Dialog>
 
             <AddWidgetDialog pageId={pageId} open={addWidgetOpen} onClose={() => setAddWidgetOpen(false)}/>
             <PageSettingsDialog page={page} open={settingsOpen} onClose={() => setSettingsOpen(false)}/>
@@ -274,9 +241,13 @@ export default function PageToolbar({pageId, leading}: PageToolbarProps) {
         </>
     );
 
-    // The slot is published by Navbar's ref callback, so it is null for the
-    // first render only. Menu/dialogs portal to document.body themselves, so
-    // living inside the app bar subtree doesn't affect their stacking.
+    if (!hasProvider) {
+        return (
+            <Box data-testid="page-toolbar-inline" sx={{display: 'flex', alignItems: 'center', gap: 1, py: 0.5}}>
+                {content}
+            </Box>
+        );
+    }
     if (!headerSlot) return null;
     return createPortal(content, headerSlot);
 }

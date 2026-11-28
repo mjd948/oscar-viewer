@@ -1,14 +1,17 @@
 "use client";
 
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-import React, {useMemo} from "react";
+import React, {useContext, useMemo} from "react";
 import {useSelector} from "react-redux";
 import {Box} from "@mui/material";
 import EventTable from "@/app/_components/event-table/EventTable";
+import {DataSourceContext} from "@/app/contexts/DataSourceContext";
+import {convertToMap} from "@/app/utils/Utils";
 import {RootState} from "@/lib/state/Store";
 import {selectLaneMap} from "@/lib/state/OSCARLaneSlice";
 import {EventTableColumnSetting, EventTableWidgetConfig} from "@/lib/layout/PageConfigTypes";
@@ -19,22 +22,26 @@ import {resolveLaneSelection} from "@/lib/data/oscar/streams/LaneStreamRegistry"
 import {LaneMapEntry} from "@/lib/data/oscar/LaneCollection";
 
 /**
- * ORNL's EventTable inside a widget tile. The widget adds two things: a lane scope (the table
- * only sees the selected lanes) and persisted column visibility/order/width. Everything else -
- * filters, saved queries, bulk and inline adjudication - is ORNL's table as-is.
- * `adjudicationMode` runs the table in alarm mode (ORNL's unadjudicated-alarm queue).
+ * Hosts `EventTable` inside a custom dashboard tile with `isWidgetMode` enabled
+ * so widget state never overwrites global Dashboard unread badge counts or route caches.
  */
 export function ConfigurableEventTable({page, widget, adjudicationMode}: WidgetProps & { adjudicationMode?: boolean }) {
     const config = widget.config as EventTableWidgetConfig;
-    const laneMap = useSelector((state: RootState) => selectLaneMap(state)) as Map<string, LaneMapEntry>;
+    const {laneMapRef} = useContext(DataSourceContext);
+    const laneMapRaw = useSelector((state: RootState) => selectLaneMap(state));
     const dispatch = useAppDispatch();
+
+    const baseLaneMap = useMemo<Map<string, LaneMapEntry>>(() => {
+        const converted = convertToMap(laneMapRaw);
+        return converted.size > 0 ? converted : (laneMapRef?.current ?? new Map());
+    }, [laneMapRaw, laneMapRef]);
 
     const lanes = config.filters?.lanes ?? {mode: 'all' as const};
     const scopedLaneMap = useMemo(() => {
-        if (lanes.mode === 'all' || !(laneMap instanceof Map)) return laneMap;
-        const keep = new Set(resolveLaneSelection(lanes, laneMap));
-        return new Map([...laneMap].filter(([name]) => keep.has(name)));
-    }, [laneMap, lanes]);
+        if (lanes.mode === 'all') return baseLaneMap;
+        const keep = new Set(resolveLaneSelection(lanes, baseLaneMap));
+        return new Map([...baseLaneMap].filter(([name]) => keep.has(name)));
+    }, [baseLaneMap, lanes]);
 
     const handleColumnSettingsChange = (columns: EventTableColumnSetting[]) => {
         dispatch(updateWidgetConfig({pageId: page.id, widgetId: widget.id, config: {...config, columns}}));
@@ -50,6 +57,7 @@ export function ConfigurableEventTable({page, widget, adjudicationMode}: WidgetP
                 columnSettings={config.columns}
                 onColumnSettingsChange={handleColumnSettingsChange}
                 fillHeight
+                isWidgetMode
             />
         </Box>
     );

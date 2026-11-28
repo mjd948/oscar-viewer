@@ -29,7 +29,7 @@ const persistConfig ={
     key: 'root',
     storage,
     whitelist: ['oscarClientSlice', 'eventPreview', 'laneView', 'eventLogSlice', "eventDetails", 'pageLayoutSlice'],
-    version: 1,
+    version: 2,
 }
 
 const rootReducer = combineReducers({

@@ -48,9 +48,9 @@ export default function LaneStatus({
     onHide?: () => void;
     expanded?: boolean;
     subscribeAlarmStream?: boolean;
-    /** Custom-page widgets: show only these lanes (undefined = all). */
+    /** Optional subset of lane names for custom dashboard widgets. */
     laneNames?: string[];
-    /** Custom-page widgets: the widget frame already shows a title. */
+    /** Suppresses the internal section heading when hosted inside a titled widget frame. */
     hideTitle?: boolean;
 }) {
     const [tamperLaneToClear, setTamperLaneToClear] = useState<string | null>(null);

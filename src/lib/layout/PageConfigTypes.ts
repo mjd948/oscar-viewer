@@ -1,16 +1,22 @@
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
 /**
- * Schema for user-configurable widget pages. Persisted via redux-persist
- * (pageLayoutSlice) and exported/imported as JSON files. Lane/system
- * references are stored as plain strings only — never LaneMapEntry or
- * datasource objects.
+ * Schema for opt-in custom dashboard pages hosted under `/dashboards`.
+ * Persisted via redux-persist (`pageLayoutSlice`) and exported/imported as JSON files.
+ * Lane and system references are stored as plain strings only — never `LaneMapEntry`
+ * or live datasource instances.
  */
 
 export const PAGE_CONFIG_SCHEMA_VERSION = 4;
+
+export const MAX_CONFIG_FILE_BYTES = 512 * 1024;
+export const MIN_STATS_REFRESH_SEC = 60;
+export const MAX_VIDEO_WIDGETS_PER_PAGE = 4;
+export const MAX_CHART_WIDGETS_PER_PAGE = 6;
 
 export type WidgetType =
     | 'system-status'
@@ -31,18 +37,34 @@ export type WidgetType =
     | 'event-lookup'
     | 'rs350-spectrum';
 
+export const WIDGET_INSTANCE_CAPS: Partial<Record<WidgetType, number>> = {
+    video: MAX_VIDEO_WIDGETS_PER_PAGE,
+    chart: MAX_CHART_WIDGETS_PER_PAGE,
+};
+
+export const LAYOUT_BOUNDS = {
+    minW: 1,
+    maxW: 12,
+    minH: 1,
+    maxH: 24,
+    minX: 0,
+    maxXExclusive: 12,
+    minY: 0,
+    maxY: 1000,
+} as const;
+
 export type RGLBreakpoint = 'lg' | 'md' | 'sm';
 
 export const RGL_BREAKPOINTS: Record<RGLBreakpoint, number> = {lg: 1200, md: 900, sm: 0};
 export const RGL_COLS: Record<RGLBreakpoint, number> = {lg: 12, md: 8, sm: 4};
-/**
- * Fine-grained rows: with the 8px margin each resize step is 16px. Schema v1
- * used rowHeight 40 (48px steps); v1 row units are migrated x3, which keeps
- * pixel heights identical because 48 = 3 x 16.
- */
-export const RGL_ROW_HEIGHT = 8;
 
-/** RGL-native layout entry; `i` is the WidgetInstance id. */
+/**
+ * Row height in pixels (48px grid steps including the 8px margin).
+ * Every widget default/min height and starter template fits within `1 <= h <= 24`.
+ */
+export const RGL_ROW_HEIGHT = 40;
+
+/** RGL-native layout entry; `i` is the `WidgetInstance` id. */
 export interface LayoutItem {
     i: string;
     x: number;
@@ -54,12 +76,12 @@ export interface LayoutItem {
     static?: boolean;
 }
 
-/** Which lanes a multi-lane widget shows. */
+/** Lane filter selection for multi-lane widgets. */
 export type LaneSelection =
     | { mode: 'all' }
     | { mode: 'include'; lanes: string[] };
 
-/** How a single-lane widget resolves its lane. */
+/** Lane resolution strategy for single-lane widgets. */
 export type LaneSource =
     | { source: 'page' }
     | { source: 'explicit'; lane: string };
@@ -80,15 +102,15 @@ export interface EventTableColumnSetting {
     key: EventTableColumnKey;
     visible: boolean;
     /**
-     * Width in px once the user has dragged this column. Absent means the
-     * column still flexes to share the available width, which is the default.
+     * Explicit column width in pixels after manual resize. When omitted,
+     * the column flexes proportionally across available grid width.
      */
     width?: number;
 }
 
 export interface EventTableFilters {
     lanes: LaneSelection;
-    /** Alarm statuses to include; undefined/empty = all. */
+    /** Alarm statuses to include; undefined/empty means all statuses. */
     status?: string[];
     adjudicated?: 'any' | 'yes' | 'no';
     dateRange?: { start?: string; end?: string };
@@ -102,7 +124,7 @@ export type MapAlarmWindow = 'today' | '1h' | '8h' | '24h';
 
 export interface MapWidgetConfig {
     lanes: LaneSelection;
-    /** Live-track mobile detectors (RS350 backpack / Kromek D5). Default true. */
+    /** Live-track mobile detectors (RS-350 backpack / Kromek D5). Default true. */
     showMobileUnits?: boolean;
     /** Breadcrumb trail behind each mobile detector. Default true. */
     showTrail?: boolean;
@@ -115,7 +137,7 @@ export interface MapWidgetConfig {
 }
 
 export interface EventTableWidgetConfig {
-    /** Column order = array order. */
+    /** Column order matches array order. */
     columns: EventTableColumnSetting[];
     filters: EventTableFilters;
 }
@@ -130,7 +152,7 @@ export interface VideoWidgetConfig {
 
 export interface ChartWidgetConfig {
     laneSource: LaneSource;
-    /** Legacy (pre-3.11): ORNL's lane chart shows both channels; kept so old configs stay valid. */
+    /** Optional legacy channel selector retained for backward config compatibility. */
     channel?: 'gamma' | 'neutron';
     showThreshold?: boolean;
 }
@@ -153,15 +175,14 @@ export interface QuickViewWidgetConfig {
 }
 
 /**
- * Whole-page ORNL views hosted as widgets (State of Health, Report Generator, Alarm Transfer,
- * Event Lookup) and the Event Details widget, which follows the event selected in any alarm or
- * event table on the page. None take settings.
+ * Embedded full-view widgets (State of Health, Report Generator, Alarm Transfer,
+ * Event Lookup, and Event Details) require no custom configuration object.
  */
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface PageViewWidgetConfig {
 }
 
-/** ORNL's RS-350 lane view (foreground/background/alarm spectra) for one lane. */
+/** Spectroscopic lane view (RS-350 / Kromek D5) for a single selected lane. */
 export interface RS350SpectrumWidgetConfig {
     laneSource: LaneSource;
 }
@@ -172,7 +193,8 @@ export type AlarmStatsVisualization =
     | 'lane-comparison'
     | 'lane-stack'
     | 'time-profile';
-/** '30d' is offered for time-profile only — day-of-week needs several samples per weekday. */
+
+/** '30d' is offered for time-profile day-of-week comparisons. */
 export type AlarmStatsWindow = '1h' | '8h' | '24h' | '7d' | '30d';
 export type AlarmStatsBucket = 'auto' | '1m' | '5m' | '15m' | '1h' | '6h' | '1d';
 export type LaneCompareMetric =
@@ -182,13 +204,17 @@ export type LaneCompareMetric =
     | 'adjudicatedPct'
     | 'meanAdjTime';
 
+export const KNOWN_ALARM_STATS_VISUALIZATIONS: readonly AlarmStatsVisualization[] = [
+    'rate-trend',
+    'adjudication-time',
+    'lane-comparison',
+    'lane-stack',
+    'time-profile',
+];
+
 /**
- * Only `visualization` and `lanes` are required — everything else is
- * optional-with-default (same approach as MapWidgetConfig). validatePageConfig
- * only checks that config is an object, so a config persisted before a field
- * existed still validates; every read must use `??` or it crashes on the
- * undefined. Keeping fields optional also means adding a new toggle later needs
- * no schema bump and no migration.
+ * Only `visualization` and `lanes` are required; optional fields fall back to
+ * safe defaults at read time (`??`). `refreshSec` must be `0` (manual) or `>= 60`.
  */
 export interface AlarmStatsWidgetConfig {
     visualization: AlarmStatsVisualization;
@@ -215,21 +241,17 @@ export interface AlarmStatsWidgetConfig {
 
     // lane-stack (alarms over time, stacked by lane)
     laneStackMetric?: 'alarms' | 'occupancies';
-    /** Lanes drawn individually; the rest fold into "Other". Clamped to 7 so the stack stays readable. */
+    /** Lanes drawn individually; remaining lanes fold into "Other" (clamped to 7). */
     laneStackTopN?: number;
 
     // time-profile (hour-of-day / day-of-week)
     profileAxis?: 'hourOfDay' | 'dayOfWeek';
-    /**
-     * Show the mean per hour/weekday rather than the raw total. Default true:
-     * a window that doesn't cover whole weeks gives some bins more occurrences
-     * than others, so raw totals misrepresent the shape.
-     */
+    /** Normalize counts to mean per hour/weekday rather than raw totals. Default true. */
     profileNormalize?: boolean;
 
-    /** Append live occupancies from the occRT streams. Default true. */
+    /** Append live occupancies from occupancy streams. Default true. */
     liveAppend?: boolean;
-    /** Re-seed cadence in seconds; 0 = manual refresh only. Default 300. */
+    /** Re-seed cadence in seconds; 0 = manual refresh only, otherwise >= 60. Default 300. */
     refreshSec?: number;
 }
 
@@ -252,7 +274,7 @@ export interface WidgetInstance {
     /** Unique per page; doubles as the RGL layout key. */
     id: string;
     type: WidgetType;
-    /** User override; default title comes from the widget registry (i18n key). */
+    /** Optional title override; default title resolves from the widget registry i18n key. */
     title?: string;
     config: WidgetConfig;
 }
@@ -262,33 +284,17 @@ export type PageLaneContext =
     | { mode: 'fixed'; lane: string };
 
 export interface PageConfig {
-    /** Seeded ids: 'dashboard' | 'event-log' | 'map' | 'national-view' | 'lane-view'; user pages: uuid. */
+    /** Custom dashboard identifier (UUID or template slug). */
     id: string;
-    /** Literal text, or an i18n key when `i18nTitle` is set (built-in dashboards until renamed). */
+    /** Display title for the custom dashboard. */
     title: string;
-    /** `title` is an i18n key, so the name follows the language. Renaming clears it. */
-    i18nTitle?: boolean;
-    /** URL name (`/dashboard/?name=<slug>`), unique across pages. See MainPages.ts. */
-    slug?: string;
-    /** Key into the curated PAGE_ICONS map. */
+    /** Key into the curated `PAGE_ICONS` map. */
     icon?: string;
-    /**
-     * Legacy (schema < 3): seeded pages that replaced the fixed routes. On ORNL 3.11 the
-     * fixed routes are ORNL's own pages again; migratePages turns such pages into ordinary
-     * custom pages, so this is only ever read during migration.
-     */
-    seededRoute?: string;
-    /** Template the page was created from; "Reset to default" rebuilds it from that template. */
+    /** Template identifier used by "Reset to default". */
     templateId?: string;
-    /**
-     * The ORNL route this dashboard opens for (e.g. '/', '/event-log', '/lane-view'): ORNL's own
-     * links to that route land here instead. Deleting the page gives the route back to ORNL's
-     * page. See MainPages.ts.
-     */
-    mainRoute?: string;
-    /** Hide from the nav drawer (e.g. lane-view is reached by clicking a lane). */
+    /** Show dashboard shortcut in the navigation drawer under Custom Dashboards. */
     showInNav?: boolean;
-    /** Page-level lane parameter for widgets with laneSource {source:'page'}. */
+    /** Page-level lane parameter for widgets configured with `laneSource: {source: 'page'}`. */
     laneContext?: PageLaneContext;
     widgets: WidgetInstance[];
     layouts: Partial<Record<RGLBreakpoint, LayoutItem[]>>;
@@ -296,14 +302,15 @@ export interface PageConfig {
 
 export interface PageLayoutState {
     schemaVersion: number;
-    /** Order = nav order. */
+    /** Active `(username, viewKey)` scope key for isolating dashboards per operator/view. */
+    activeScopeKey?: string;
+    /** Custom dashboards for the active scope; array order controls navigation order. */
     pages: PageConfig[];
-    /**
-     * Built-in dashboards the user deleted. Rehydrate re-seeds missing built-ins
-     * (a release that adds one) unless listed here.
-     */
+    /** Per-scope dashboard map (`scopeKey -> PageConfig[]`). */
+    profiles?: Record<string, PageConfig[]>;
+    /** Retained for backward redux-persist state compatibility. */
     removedSeededPageIds: string[];
-    /** Page currently in edit mode; transient. */
+    /** Dashboard id currently in edit mode; transient. */
     editModePageId: string | null;
 }
 
@@ -315,39 +322,37 @@ export interface ExportedConfig {
     pages: PageConfig[];
 }
 
-export const SEEDED_PAGE_IDS = ['dashboard', 'event-log', 'map', 'national-view', 'lane-view'] as const;
-export type SeededPageId = typeof SEEDED_PAGE_IDS[number];
-
-/** Default/min widget sizes in grid units (lg 12-col basis, 8px rows / 16px steps). */
-export const WIDGET_SIZES: Record<WidgetType, { defaultSize: { w: number, h: number }, minSize: { w: number, h: number } }> = {
-    'system-status': {defaultSize: {w: 8, h: 15}, minSize: {w: 2, h: 7}},
-    'map': {defaultSize: {w: 6, h: 24}, minSize: {w: 3, h: 12}},
-    'event-table': {defaultSize: {w: 12, h: 24}, minSize: {w: 4, h: 11}},
-    'adjudication-table': {defaultSize: {w: 12, h: 24}, minSize: {w: 4, h: 11}},
-    'video': {defaultSize: {w: 4, h: 21}, minSize: {w: 2, h: 12}},
-    'chart': {defaultSize: {w: 6, h: 15}, minSize: {w: 3, h: 9}},
-    'national-stats': {defaultSize: {w: 12, h: 27}, minSize: {w: 6, h: 15}},
-    'lane-detail-status': {defaultSize: {w: 12, h: 10}, minSize: {w: 4, h: 6}},
-    'status-table': {defaultSize: {w: 12, h: 24}, minSize: {w: 4, h: 12}},
-    'quick-view': {defaultSize: {w: 4, h: 39}, minSize: {w: 3, h: 18}},
-    'alarm-stats': {defaultSize: {w: 6, h: 21}, minSize: {w: 3, h: 12}},
-    'state-of-health': {defaultSize: {w: 12, h: 42}, minSize: {w: 6, h: 18}},
-    'report-generator': {defaultSize: {w: 12, h: 48}, minSize: {w: 6, h: 24}},
-    'alarm-transfer': {defaultSize: {w: 12, h: 42}, minSize: {w: 4, h: 18}},
-    'event-details': {defaultSize: {w: 12, h: 60}, minSize: {w: 6, h: 24}},
-    'event-lookup': {defaultSize: {w: 6, h: 9}, minSize: {w: 3, h: 7}},
-    'rs350-spectrum': {defaultSize: {w: 12, h: 42}, minSize: {w: 6, h: 18}},
+/**
+ * Default/min widget sizes in grid units (lg 12-col basis, 40px rows / 48px steps).
+ * Every dimension satisfies `1 <= w <= 12` and `1 <= h <= 24`.
+ */
+export const WIDGET_SIZES: Record<WidgetType, { defaultSize: { w: number; h: number }; minSize: { w: number; h: number } }> = {
+    'system-status': {defaultSize: {w: 8, h: 6}, minSize: {w: 2, h: 3}},
+    'map': {defaultSize: {w: 6, h: 10}, minSize: {w: 3, h: 5}},
+    'event-table': {defaultSize: {w: 12, h: 10}, minSize: {w: 4, h: 5}},
+    'adjudication-table': {defaultSize: {w: 12, h: 10}, minSize: {w: 4, h: 5}},
+    'video': {defaultSize: {w: 4, h: 8}, minSize: {w: 2, h: 4}},
+    'chart': {defaultSize: {w: 6, h: 6}, minSize: {w: 3, h: 4}},
+    'national-stats': {defaultSize: {w: 12, h: 11}, minSize: {w: 6, h: 6}},
+    'lane-detail-status': {defaultSize: {w: 12, h: 4}, minSize: {w: 4, h: 3}},
+    'status-table': {defaultSize: {w: 12, h: 10}, minSize: {w: 4, h: 5}},
+    'quick-view': {defaultSize: {w: 4, h: 16}, minSize: {w: 3, h: 7}},
+    'alarm-stats': {defaultSize: {w: 6, h: 8}, minSize: {w: 3, h: 5}},
+    'state-of-health': {defaultSize: {w: 12, h: 16}, minSize: {w: 6, h: 7}},
+    'report-generator': {defaultSize: {w: 12, h: 18}, minSize: {w: 6, h: 8}},
+    'alarm-transfer': {defaultSize: {w: 12, h: 16}, minSize: {w: 4, h: 7}},
+    'event-details': {defaultSize: {w: 12, h: 20}, minSize: {w: 6, h: 10}},
+    'event-lookup': {defaultSize: {w: 6, h: 4}, minSize: {w: 3, h: 3}},
+    'rs350-spectrum': {defaultSize: {w: 12, h: 16}, minSize: {w: 6, h: 7}},
 };
 
 /**
- * Derived from WIDGET_SIZES rather than hand-listed: validatePageConfig drops
- * the *entire page* for an unknown widget type, so a type missing from this
- * list silently deletes the user's page on the next rehydrate. WIDGET_SIZES is
- * Record<WidgetType,...>, so the compiler keeps it exhaustive for us.
+ * Exhaustive widget-type list derived directly from `WIDGET_SIZES` so type additions
+ * stay synchronized with config validation.
  */
 export const KNOWN_WIDGET_TYPES: WidgetType[] = Object.keys(WIDGET_SIZES) as WidgetType[];
 
-/** ORNL 3.11 EventTable columns (field names), in its default order and visibility. */
+/** Default `EventTable` columns in canonical field order and visibility. */
 export const DEFAULT_EVENT_TABLE_COLUMNS: EventTableColumnSetting[] = [
     {key: 'laneId', visible: true},
     {key: 'occupancyCount', visible: true},
@@ -361,14 +366,21 @@ export const DEFAULT_EVENT_TABLE_COLUMNS: EventTableColumnSetting[] = [
     {key: 'vehicleId', visible: false},
 ];
 
-/** Fresh default config for a newly added widget of the given type. */
+/** Default alarm-table columns (`adjudicatedIds` off by default to avoid eager row subqueries). */
+export const DEFAULT_ALARM_TABLE_COLUMNS: EventTableColumnSetting[] = DEFAULT_EVENT_TABLE_COLUMNS.map((col) =>
+    col.key === 'adjudicatedIds' ? {...col, visible: false} : {...col}
+);
+
+export const KNOWN_EVENT_TABLE_COLUMN_KEYS: ReadonlySet<string> = new Set(
+    DEFAULT_EVENT_TABLE_COLUMNS.map((c) => c.key)
+);
+
+/** Build a fresh default config for a newly added widget of the given type. */
 export function buildDefaultWidgetConfig(type: WidgetType): WidgetConfig {
     switch (type) {
         case 'system-status':
             return {lanes: {mode: 'all'}};
         case 'map':
-            // Mobile fields are optional-with-defaults so persisted configs
-            // from before this change stay valid without a schema bump
             return {
                 lanes: {mode: 'all'},
                 showMobileUnits: true,
@@ -378,9 +390,13 @@ export function buildDefaultWidgetConfig(type: WidgetType): WidgetConfig {
                 alarmTimeWindow: 'today',
             };
         case 'event-table':
-        case 'adjudication-table':
             return {
                 columns: DEFAULT_EVENT_TABLE_COLUMNS.map((c) => ({...c})),
+                filters: {lanes: {mode: 'all'}, adjudicated: 'any'},
+            };
+        case 'adjudication-table':
+            return {
+                columns: DEFAULT_ALARM_TABLE_COLUMNS.map((c) => ({...c})),
                 filters: {lanes: {mode: 'all'}, adjudicated: 'any'},
             };
         case 'video':

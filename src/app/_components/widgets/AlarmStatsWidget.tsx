@@ -1,13 +1,14 @@
 "use client";
 
 /*
- * Copyright (c) 2026.  Botts Innovative Research, Inc.
- * All Rights Reserved
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
 import React, {useMemo} from "react";
 import {Box, CircularProgress, LinearProgress, Typography, useTheme} from "@mui/material";
-import {AlarmStatsWidgetConfig} from "@/lib/layout/PageConfigTypes";
+import {AlarmStatsWidgetConfig, MIN_STATS_REFRESH_SEC} from "@/lib/layout/PageConfigTypes";
 import {WidgetProps} from "@/app/_components/layout/WidgetTypes";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {useAlarmStats} from "@/lib/data/oscar/stats/useAlarmStats";
@@ -32,8 +33,6 @@ function Centered({children, color = "text.secondary"}: { children: React.ReactN
 }
 
 export default function AlarmStatsWidget({widget}: WidgetProps) {
-    // Every field is read defensively: configs persisted before a field existed
-    // still validate (validatePageConfig only checks that config is an object).
     const config = (widget.config ?? {}) as AlarmStatsWidgetConfig;
     const visualization = config.visualization ?? 'rate-trend';
     const {t} = useLanguage();
@@ -43,41 +42,31 @@ export default function AlarmStatsWidget({widget}: WidgetProps) {
     const laneMode = config.laneCompareMode ?? 'both';
     const laneMetric = config.laneCompareMetric ?? 'alarmRate';
 
-    // Only views that actually display a latency number pay for the
-    // control-stream fetch; rate-trend skips it entirely.
-    const needAdjudication = visualization === 'adjudication-time'
-        || (visualization === 'lane-comparison' && (
-            // the KPI tiles include adjudicated % and mean adjudication time
-            laneMode !== 'bars' || ['adjudicatedPct', 'meanAdjTime'].includes(laneMetric)
-        ));
+    const needAdjudication =
+        visualization === 'adjudication-time' ||
+        (visualization === 'lane-comparison' &&
+            (laneMode !== 'bars' || ['adjudicatedPct', 'meanAdjTime'].includes(laneMetric)));
 
     const isProfile = visualization === 'time-profile';
     const profileAxis = config.profileAxis ?? 'hourOfDay';
 
-    // 30d is only meaningful for the profile views (day-of-week needs several
-    // samples per weekday) and would otherwise always trip the observation cap.
-    // Clamp defensively so a config saved on the profile view and then switched
-    // doesn't silently start a 30-day fetch.
     const rawWindow = config.window ?? '24h';
-    const window = (rawWindow === '30d' && !isProfile) ? '7d' : rawWindow;
+    const window = !isProfile
+        ? (rawWindow === '30d' ? '7d' : rawWindow)
+        : (profileAxis === 'hourOfDay' && (rawWindow === '7d' || rawWindow === '30d') ? '24h' : rawWindow);
 
-    // The profile seeds from /observations/count — one query per interval, so
-    // it is uncapped and a 30d window gets full coverage (the observation path
-    // truncated it at OBS_CAP, which blanked whole weekdays). Day-of-week uses
-    // local-day intervals; hour-of-day per-hour intervals. The bucket choice is
-    // forced, not the user's: coarser buckets would break the binning.
-    const seedMode = isProfile ? 'counts' as const : 'observations' as const;
+    const seedMode = isProfile ? ('counts' as const) : ('observations' as const);
     const bucket = isProfile ? (profileAxis === 'dayOfWeek' ? '1d' : '1h') : (config.bucket ?? 'auto');
+    const rawRefresh = config.refreshSec ?? 300;
+    const refreshSec = rawRefresh <= 0 ? 0 : Math.max(MIN_STATS_REFRESH_SEC, rawRefresh);
 
     const stats = useAlarmStats({
         lanes: config.lanes ?? {mode: 'all'},
         window,
         bucket,
         needAdjudication,
-        // Counts mode has no per-row live path; pin false so toggling the
-        // (ignored) switch doesn't churn the registry key and re-seed.
         liveAppend: isProfile ? false : (config.liveAppend ?? true),
-        refreshSec: config.refreshSec ?? 300,
+        refreshSec,
         seedMode,
     });
 
@@ -101,15 +90,9 @@ export default function AlarmStatsWidget({widget}: WidgetProps) {
             default:
                 return {
                     primary: buildRateTrendSpec(stats, config, theme, t),
-                    // Alarm rate gets its own plot rather than a second y-axis:
-                    // two y-scales on one plot invent a correlation out of how
-                    // the scales happen to line up.
                     secondary: (config.showAlarmRate ?? true) ? buildAlarmRateSpec(stats, theme, t) : null,
                 };
         }
-        // stats.buckets is a fresh array on every publish and stable in between,
-        // so it is exactly the right identity to rebuild specs on — the `stats`
-        // object itself is re-spread on every render and would churn.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [visualization, stats.buckets, theme.palette.mode, JSON.stringify(config), t]);
 
@@ -126,13 +109,10 @@ export default function AlarmStatsWidget({widget}: WidgetProps) {
     if (stats.totals.occupancies === 0) return <Centered>{t('noStatsInWindow')}</Centered>;
 
     const showKpis = visualization === 'lane-comparison' && laneMode !== 'bars';
-    // The adjudication histogram and its trend are co-equal plots (3:2); the
-    // alarm-rate strip under the counts chart is a supporting read (4:2).
     const primaryFlex = visualization === 'rate-trend' ? 4 : 3;
 
     return (
         <Box sx={{height: '100%', width: '100%', display: 'flex', flexDirection: 'column', minHeight: 0}}>
-            {/* Background re-seed: a thin strip rather than blanking the chart. */}
             <Box sx={{height: 2, flexShrink: 0}}>
                 {stats.refreshing && <LinearProgress sx={{height: 2}}/>}
             </Box>
@@ -150,9 +130,6 @@ export default function AlarmStatsWidget({widget}: WidgetProps) {
                 </Box>
             )}
 
-            {/* Stacked rather than overlaid: the two plots measure different
-                things (counts vs a percentage, or two different x domains), and
-                sharing one plot would mean a second y-axis. */}
             {specs.secondary && (
                 <Box sx={{flex: '2 1 0', minHeight: 0, display: 'flex', flexDirection: 'column'}}>
                     <AlarmStatsChart spec={specs.secondary}/>
