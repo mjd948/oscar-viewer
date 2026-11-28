@@ -20,6 +20,7 @@ import {
     type SharedConnectionLease,
 } from "@/lib/data/oscar/LaneCollection";
 import {removeRealtimeEventSubscription} from "@/lib/data/oscar/RealtimeEventNotification";
+import {getGammaGrossCount, getNeutronGrossCount} from "@/app/utils/ChartUtils";
 import {
     isD5RadiometricStatusDataStream,
     isD5SpectrumDataStream,
@@ -123,11 +124,18 @@ export function MobileDetectorSummaryCard({
                     }));
                 });
             } else if (isForegroundDataStream(ds)) {
+                // RS-350 foregroundReport records carry gammaGrossCount / neutronGrossCount
+                // (RADHelper.createGammaGrossCount / createNeutronGrossCount), not the D5
+                // spectrum's gammaCounts / neutronCounts.
                 attach(ds, (data) => {
+                    const gamma = getGammaGrossCount(data);
+                    const neutron = getNeutronGrossCount(data)
+                        ?? (typeof data.neutronCounts === "number" ? data.neutronCounts : undefined);
                     setTelemetry((prev) => ({
                         ...prev,
                         doseRateUsvH: typeof data.dose === "number" ? data.dose : prev.doseRateUsvH,
-                        neutronCounts: typeof data.neutronCounts === "number" ? data.neutronCounts : prev.neutronCounts,
+                        gammaCounts: gamma ?? prev.gammaCounts,
+                        neutronCounts: neutron ?? prev.neutronCounts,
                         lastDataAt: Date.now(),
                     }));
                 });
