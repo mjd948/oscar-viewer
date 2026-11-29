@@ -1,13 +1,19 @@
 "use client";
 
 import {DailyFileType} from '../../../../types/new-types';
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {useCallback, useContext, useEffect, useRef, useState} from 'react';
 import {
     acquireSharedConnection,
     getRealtimeDataSourceStreamId,
     LaneDSColl,
     type SharedConnectionLease,
 } from "@/lib/data/oscar/LaneCollection";
+import {
+    DailyFileSliceFetch,
+    DEFAULT_DAILY_FILE_SLICE_LIMIT,
+    fetchDailyFileSlice,
+} from "@/lib/data/oscar/DailyFileSlice";
+import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import DataStreams from "osh-js/source/core/consysapi/datastream/DataStreams.js";
 import ObservationFilter from "osh-js/source/core/consysapi/observation/ObservationFilter.js";
 import {useSelector} from "react-redux";
@@ -22,8 +28,13 @@ import Accordion from '@mui/material/Accordion';
 import AccordionSummary from '@mui/material/AccordionSummary';
 import AccordionDetails from '@mui/material/AccordionDetails';
 
+const DAILY_FILE_LOOKBACK_MS = 60 * 60_000;
+const DAILY_FILE_LIVE_SLICE_LOOKBACK_MS = 5 * 60_000;
+const DAILY_FILE_MAX_MESSAGES = 15;
+
 interface MessageProps {
     dataSourcesByLane: LaneDSColl;
+    fetchImpl?: DailyFileSliceFetch;
 }
 
 export default function DailyFileMessage(props: MessageProps) {
@@ -31,6 +42,8 @@ export default function DailyFileMessage(props: MessageProps) {
     const idVal = useRef(1);
     const [dailyFileMessages, setDailyFileMessages] = useState<DailyFileType[]>([]);
     const currentLane = useSelector((state: RootState) => state.laneView.currentLane);
+    const dataSourceContext = useContext(DataSourceContext);
+    const laneMapRef = dataSourceContext?.laneMapRef;
 
     const updateMessage = useCallback((laneName: string, newState: string, timestamp: string) => {
         const newStatus: DailyFileType = {
@@ -39,7 +52,19 @@ export default function DailyFileMessage(props: MessageProps) {
             message: newState,
             timestamp,
         };
-        setDailyFileMessages(previous => [newStatus, ...previous].slice(0, 15));
+        setDailyFileMessages(previous => [newStatus, ...previous].slice(0, DAILY_FILE_MAX_MESSAGES));
+    }, []);
+
+    const mergeBackfillMessages = useCallback((messages: DailyFileType[]) => {
+        if (messages.length === 0) return;
+        // Merge best-effort backfill behind any live MQTT messages that already arrived so
+        // live-only (non-persisted) dailyFile deployments never clobber incoming realtime lines.
+        setDailyFileMessages((previous) => {
+            if (previous.length === 0) return messages.slice(0, DAILY_FILE_MAX_MESSAGES);
+            const seen = new Set(previous.map((item) => `${item.timestamp}\u0000${item.message}`));
+            const appended = messages.filter((item) => !seen.has(`${item.timestamp}\u0000${item.message}`));
+            return [...previous, ...appended].slice(0, DAILY_FILE_MAX_MESSAGES);
+        });
     }, []);
 
     const addSubscriptionCallbacks = useCallback(() => {
@@ -80,55 +105,115 @@ export default function DailyFileMessage(props: MessageProps) {
         };
     }, [currentLane, props.dataSourcesByLane, updateMessage]);
 
-    const fetchLatestMessage = useCallback(async (isActive: () => boolean) => {
+    const fetchLatestMessage = useCallback(async (isActive: () => boolean, signal: AbortSignal) => {
         const currentLaneDatasources: LaneDSColl = props.dataSourcesByLane;
         const datasource = currentLaneDatasources.dailyFileRT[0];
-        if (!datasource) return;
+        const dsId = datasource
+            ? (getRealtimeDataSourceStreamId(datasource)
+                || datasource.properties?.resource?.split('/')?.[2])
+            : undefined;
 
-        const dsId = getRealtimeDataSourceStreamId(datasource)
-            || datasource.properties?.resource?.split('/')?.[2];
-        if (!dsId) return;
+        let messages: DailyFileType[] = [];
 
-        const dsAPI = new DataStreams(withLazyStreamConnector({
-            endpointUrl: `${datasource.properties.endpointUrl}`,
-            tls: datasource.properties.tls,
-            connectorOpts: datasource.properties.connectorOpts,
-            mqttOpts: datasource.properties.mqttOpts,
-            streamProtocol: 'mqtt'
-        }));
+        if (datasource && dsId) {
+            const dsAPI = new DataStreams(withLazyStreamConnector({
+                endpointUrl: `${datasource.properties.endpointUrl}`,
+                tls: datasource.properties.tls,
+                connectorOpts: datasource.properties.connectorOpts,
+                mqttOpts: datasource.properties.mqttOpts,
+                streamProtocol: 'mqtt'
+            }));
 
-        const ds = await dsAPI.getDataStreamById(dsId);
-        const latestObservationQuery = await ds.searchObservations(new ObservationFilter({order: 'desc'}), 15);
-        const latestObservationArray = await latestObservationQuery.nextPage();
-        if (!isActive() || !Array.isArray(latestObservationArray)) return;
+            try {
+                const ds = await dsAPI.getDataStreamById(dsId);
+                const windowStartIso = new Date(Math.max(0, Date.now() - DAILY_FILE_LOOKBACK_MS)).toISOString();
+                const latestObservationQuery = await ds.searchObservations(
+                    new ObservationFilter({
+                        phenomenonTime: `${windowStartIso}/now`,
+                        order: 'desc',
+                    }),
+                    DAILY_FILE_MAX_MESSAGES,
+                );
+                const latestObservationArray = await latestObservationQuery.nextPage();
+                if (!isActive()) return;
+                if (Array.isArray(latestObservationArray) && latestObservationArray.length > 0) {
+                    messages = latestObservationArray.flatMap((observation: any) => {
+                        const message = observation?.result?.rpmMessage
+                            ?? observation?.result?.rapiscanMessage
+                            ?? observation?.result?.aspectMessage;
+                        if (!message) return [];
+                        return [{
+                            id: idVal.current++,
+                            name: currentLane,
+                            message,
+                            timestamp: observation?.resultTime ?? "",
+                        }];
+                    });
+                }
+            } catch {
+                // Live-only dailyFile deployments store 0 persisted ConSys rows; fall through
+                // silently to the live CRC32C daily-file journal slice below.
+            }
+        }
 
-        const messages: DailyFileType[] = latestObservationArray.flatMap((observation: any) => {
-            const message = observation?.result?.rpmMessage
-                ?? observation?.result?.rapiscanMessage
-                ?? observation?.result?.aspectMessage;
-            if (!message) return [];
-            return [{
-                id: idVal.current++,
-                name: currentLane,
-                message,
-                timestamp: observation?.resultTime ?? "",
-            }];
-        });
-        setDailyFileMessages(messages);
-    }, [currentLane, props.dataSourcesByLane]);
+        if (messages.length === 0 && isActive() && currentLane) {
+            const laneEntry = laneMapRef?.current?.get(currentLane);
+            if (laneEntry?.parentNode) {
+                const laneUid = laneEntry.laneSystem?.properties?.properties?.uid
+                    ?? laneEntry.laneSystem?.properties?.uid;
+                const nowMs = Date.now();
+                const startTime = new Date(Math.max(0, nowMs - DAILY_FILE_LIVE_SLICE_LOOKBACK_MS)).toISOString();
+                const endTime = new Date(nowMs).toISOString();
+                try {
+                    const sliceResponse = await fetchDailyFileSlice(
+                        {
+                            node: laneEntry.parentNode,
+                            laneUid: typeof laneUid === "string" ? laneUid : undefined,
+                            laneName: currentLane,
+                            startTime,
+                            endTime,
+                            limit: DEFAULT_DAILY_FILE_SLICE_LIMIT,
+                        },
+                        props.fetchImpl,
+                        signal,
+                    );
+                    if (!isActive()) return;
+                    const sliceItems = sliceResponse?.items ?? [];
+                    if (sliceItems.length > 0) {
+                        // dailyfile-slice returns chronological (ascending) rows; take the newest
+                        // trailing items reversed into newest-first display order.
+                        messages = sliceItems
+                            .slice(-DAILY_FILE_MAX_MESSAGES)
+                            .reverse()
+                            .map((item) => ({
+                                id: idVal.current++,
+                                name: currentLane,
+                                message: item.message,
+                                timestamp: item.timestamp,
+                            }));
+                    }
+                } catch {
+                    // Best-effort live-journal backfill: ignore empty/unavailable/aborted slices
+                    // so live MQTT lines populate cleanly without console noise.
+                }
+            }
+        }
+
+        if (!isActive() || messages.length === 0) return;
+        mergeBackfillMessages(messages);
+    }, [currentLane, laneMapRef, mergeBackfillMessages, props.dataSourcesByLane, props.fetchImpl]);
 
     useEffect(() => {
         let active = true;
+        const controller = new AbortController();
         if (props.dataSourcesByLane) {
-            void fetchLatestMessage(() => active).catch((error) => {
-                if (active)
-                    console.warn("Unable to fetch latest daily file message", error);
-            });
+            void fetchLatestMessage(() => active, controller.signal);
         }
 
         const removeSubscriptions = addSubscriptionCallbacks();
         return () => {
             active = false;
+            controller.abort();
             removeSubscriptions();
         };
     }, [addSubscriptionCallbacks, fetchLatestMessage, props.dataSourcesByLane]);

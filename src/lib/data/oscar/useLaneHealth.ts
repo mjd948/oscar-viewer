@@ -137,12 +137,11 @@ export function deriveDeviceLiveness(
     const silent = newestDeviceDataAt == null || now - newestDeviceDataAt > DEVICE_SILENCE_THRESHOLD_MS;
     return {silent, state: silent || reportedState === "offline" ? "offline" : "online"};
 }
-// Keep latest-result probes small. PostgreSQL can answer a ten-stream indexed
-// lookup comfortably even when the hot observation table contains millions of
-// rows, while a fifty-stream request can exceed the browser deadline and leave
-// every health chip in the indeterminate state. Global concurrency below still
-// bounds database load while the batches are drained.
-export const HEALTH_QUERY_BATCH_SIZE = 10;
+// Batch up to 50 streams per latest-result probe. Backed by sub-5 ms
+// `oscar_obs_latest` point lookups, this reduces a 50-lane reconciliation from
+// 25+ REST requests down to ~5 while keeping URL lengths well under 1 KiB.
+// Global concurrency below still bounds parallel server load while batches drain.
+export const HEALTH_QUERY_BATCH_SIZE = 50;
 export const HEALTH_QUERY_CONCURRENCY = 2;
 export const HEALTH_QUERY_TIMEOUT_MS = 10_000;
 
@@ -1010,11 +1009,23 @@ export function useLaneHealth() {
         };
         reconcileLatestRef.current = requestFreshReconciliation;
 
+        const handleVisibilityChange = () => {
+            if (active && document.visibilityState === "visible") {
+                void reconcileLatest(true);
+            }
+        };
+
         const initialize = async () => {
             if (bindings.length > 0) {
                 reconciliationTimer = window.setInterval(() => {
+                    if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+                        return;
+                    }
                     void reconcileLatest(true);
                 }, HEALTH_RECONCILIATION_INTERVAL_MS);
+                if (typeof document !== "undefined") {
+                    document.addEventListener("visibilitychange", handleVisibilityChange);
+                }
             }
 
             await reconcileLatest(false);
@@ -1041,6 +1052,9 @@ export function useLaneHealth() {
 
         return () => {
             active = false;
+            if (typeof document !== "undefined") {
+                document.removeEventListener("visibilitychange", handleVisibilityChange);
+            }
             if (typeof window !== "undefined") {
                 window.removeEventListener(OSCAR_SANDBOX_TELEMETRY_EVENT, handleSandboxTelemetryMutation);
             }

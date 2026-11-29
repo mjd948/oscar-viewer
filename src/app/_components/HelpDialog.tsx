@@ -62,26 +62,27 @@ import {
     VideoGuideTrackId,
 } from '@/lib/data/oscar/VideoGuidesCatalog';
 import TrainingSandboxLauncherCard from '@/app/_components/sandbox/TrainingSandboxLauncherCard';
+import { TlsCertificateTrustCard } from '@/app/_components/users/TlsCertificateTrustCard';
 
 const SYSTEM_UPDATE_SHORTCUT_COPY: Record<Locale, { title: string; desc: string; button: string }> = {
     en: {
-        title: 'Zero-Login GitHub & Offline System Update (Administrators)',
-        desc: 'Check ORNL/oscar GitHub Releases anonymously without any GitHub account or token, verify SHA-256 checksums, and upgrade OSCAR in place (with automatic rollback) — or upload an offline release .zip.',
+        title: 'Zero-Login GitHub, Release Channels & Offline System Update (Administrators)',
+        desc: 'Check ORNL/oscar GitHub Releases anonymously without any GitHub account or token (default Production Stable — Latest, or opt-in Development Pre-release), verify SHA-256 checksums, and upgrade OSCAR 4.0.0+ in place with automatic rollback — or upload an offline release .zip.',
         button: 'Open System Update',
     },
     es: {
-        title: 'Actualización del sistema desde GitHub sin cuenta (Administradores)',
-        desc: 'Consulte ORNL/oscar en GitHub Releases sin iniciar sesión ni usar tokens, verifique SHA-256 y actualice OSCAR en el lugar — o cargue un archivo .zip sin conexión.',
+        title: 'Actualización del sistema sin cuenta, canales de versión y .zip (Administradores)',
+        desc: 'Consulte ORNL/oscar en GitHub Releases sin cuenta ni tokens (canal Producción Estable predeterminado o Desarrollo Prelanzamiento opcional), verifique SHA-256 y actualice OSCAR 4.0.0+ en el lugar con reversión automática — o cargue un .zip sin conexión.',
         button: 'Abrir actualización del sistema',
     },
     fr: {
-        title: 'Mise à jour système GitHub sans compte (Administrateurs)',
-        desc: 'Vérifiez anonymement les versions GitHub ORNL/oscar sans compte ni jeton, contrôlez le SHA-256 et mettez à jour OSCAR sur place — ou importez un fichier .zip hors ligne.',
+        title: 'Mise à jour système sans compte, canaux de version et .zip (Administrateurs)',
+        desc: 'Vérifiez anonymement ORNL/oscar sur GitHub Releases sans compte ni jeton (canal Production Stable par défaut ou Développement Préversion optionnel), contrôlez SHA-256 et mettez à niveau OSCAR 4.0.0+ sur place avec repli automatique — ou importez un .zip hors ligne.',
         button: 'Ouvrir la mise à jour système',
     },
     el: {
-        title: 'Ενημέρωση συστήματος GitHub χωρίς σύνδεση λογαριασμού (Διαχειριστές)',
-        desc: 'Ελέγξτε ανώνυμα τις εκδόσεις ORNL/oscar στο GitHub χωρίς λογαριασμό ή διακριτικό, επαληθεύστε το SHA-256 και αναβαθμίστε το OSCAR επιτόπου — ή μεταφορτώστε αρχείο .zip εκτός σύνδεσης.',
+        title: 'Ενημέρωση συστήματος χωρίς σύνδεση, κανάλια εκδόσεων & .zip (Διαχειριστές)',
+        desc: 'Ελέγξτε ανώνυμα το ORNL/oscar στο GitHub χωρίς λογαριασμό ή διακριτικό (προεπιλογή Παραγωγή Σταθερή ή προαιρετική Ανάπτυξη Προέκδοση), επαληθεύστε SHA-256 και αναβαθμίστε το OSCAR 4.0.0+ επιτόπου με αυτόματη επαναφορά — ή μεταφορτώστε .zip εκτός σύνδεσης.',
         button: 'Άνοιγμα ενημέρωσης συστήματος',
     },
 };
@@ -139,7 +140,7 @@ interface LocalizedHelpContent {
 
 const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
     en: {
-        dialogTitle: 'OSCAR 3.12.2 Operator Quick Guide & Glossary',
+        dialogTitle: 'OSCAR 4.0.0 Operator Quick Guide & Glossary',
         dialogSubtitle: 'Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.',
         tabs: {
             pages: 'Console Pages',
@@ -290,7 +291,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 term: 'Parquet Cold Tier (`PARQUET_PRIMARY`)',
-                meaning: 'Default storage mode where completed 30-minute PostgreSQL staging partitions across all 26 operational and evidentiary outputs (including `vehicleOcr` and mobile detector streams) split directly at export into ZSTD-compressed Apache Parquet V2 profiles: write-once `RAW_TELEMETRY` (high-rate 1 Hz streams written once and never rewritten) and Bloom-indexed `RAW_EVENTS` (the 9 searchable event/summary streams, compacted into `DAILY_EVENTS` and `MONTHLY_EVENTS`).',
+                meaning: 'Default storage mode where completed 30-minute PostgreSQL staging partitions across all 25 persisted operational and evidentiary outputs (with live-only `dailyFile`) (including `vehicleOcr` and mobile detector streams) split directly at export into ZSTD-compressed Apache Parquet V2 profiles: write-once `RAW_TELEMETRY` (high-rate 1 Hz streams written once and never rewritten) and Bloom-indexed `RAW_EVENTS` (the 9 searchable event/summary streams, compacted into `DAILY_EVENTS` and `MONTHLY_EVENTS`).',
             },
             {
                 term: 'Container & License Plate OCR (`ocrConfig`)',
@@ -352,7 +353,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         closeLabel: 'Close',
     },
     es: {
-        dialogTitle: 'Guía rápida y glosario del operador de OSCAR 3.12.2',
+        dialogTitle: 'Guía rápida y glosario del operador de OSCAR 4.0.0',
         dialogSubtitle: 'Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.',
         tabs: {
             pages: 'Páginas de consola',
@@ -565,7 +566,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         closeLabel: 'Cerrar',
     },
     fr: {
-        dialogTitle: 'Guide rapide opérateur et glossaire OSCAR 3.12.2',
+        dialogTitle: 'Guide rapide opérateur et glossaire OSCAR 4.0.0',
         dialogSubtitle: 'Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.',
         tabs: {
             pages: 'Pages de la console',
@@ -778,7 +779,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         closeLabel: 'Fermer',
     },
     el: {
-        dialogTitle: 'Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 3.12.2',
+        dialogTitle: 'Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.0.0',
         dialogSubtitle: 'Αναφορά σε απλή γλώσσα για τις ροές εργασίας κονσόλας, τις αναφορές πολλαπλών μορφών και την ορολογία πυλών ακτινοβολίας.',
         tabs: {
             pages: 'Σελίδες κονσόλας',
@@ -1754,6 +1755,11 @@ export default function HelpDialog({
                         <TrainingSandboxLauncherCard
                             locale={activeLocale}
                             onOpenGuidedWalkthrough={onOpenGuidedWalkthrough}
+                        />
+                        <TlsCertificateTrustCard
+                            locale={activeLocale}
+                            defaultExpanded
+                            testIdPrefix="help-tls-cert"
                         />
                         <Paper variant="outlined" sx={{ p: 2 }} data-testid="help-system-update-card">
                             <Stack spacing={1} alignItems="flex-start">

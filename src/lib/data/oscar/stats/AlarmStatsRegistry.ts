@@ -83,6 +83,7 @@ interface Entry {
     bucketMs: number;
     tickTimer: ReturnType<typeof setInterval> | null;
     refreshTimer: ReturnType<typeof setInterval> | null;
+    pendingVisibleRefresh: boolean;
     liveBound: boolean;
     seeding: boolean;
 }
@@ -176,6 +177,30 @@ class AlarmStatsRegistryImpl {
     private entries = new Map<string, Entry>();
     private laneMap: Map<string, LaneMapEntry> = new Map();
     private activeViewKey = '__all__';
+    private visibilityListenerBound = false;
+
+    private readonly handleVisibilityChange = () => {
+        if (typeof document === 'undefined' || document.visibilityState !== 'visible') return;
+        for (const entry of this.entries.values()) {
+            if (entry.pendingVisibleRefresh) {
+                entry.pendingVisibleRefresh = false;
+                this.startSeed(entry);
+            } else if (entry.params.seedMode !== 'counts') {
+                this.advanceWindow(entry);
+            }
+        }
+    };
+
+    private syncVisibilityListener() {
+        if (typeof document === 'undefined') return;
+        if (this.entries.size > 0 && !this.visibilityListenerBound) {
+            document.addEventListener('visibilitychange', this.handleVisibilityChange);
+            this.visibilityListenerBound = true;
+        } else if (this.entries.size === 0 && this.visibilityListenerBound) {
+            document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+            this.visibilityListenerBound = false;
+        }
+    }
 
     /** Number of live registry entries (exposed for deterministic teardown verification). */
     activeEntryCount(): number {
@@ -243,6 +268,7 @@ class AlarmStatsRegistryImpl {
         entry.refs.add(subscriberId);
         entry.listeners.set(subscriberId, listener);
         this.entries.set(key, entry);
+        this.syncVisibilityListener();
         this.startSeed(entry);
         this.startTimers(entry);
         return entry.snapshot;
@@ -309,6 +335,7 @@ class AlarmStatsRegistryImpl {
         this.releaseLive(entry);
         entry.acc = emptyAcc();
         this.entries.delete(entry.key);
+        this.syncVisibilityListener();
     }
 
     private createEntry(key: string, params: AlarmStatsParams): Entry {
@@ -344,6 +371,7 @@ class AlarmStatsRegistryImpl {
             bucketMs,
             tickTimer: null,
             refreshTimer: null,
+            pendingVisibleRefresh: false,
             liveBound: false,
             seeding: false,
         };
@@ -366,13 +394,25 @@ class AlarmStatsRegistryImpl {
         }
         const refreshSec = normalizeRefreshSec(entry.params.refreshSec);
         if (refreshSec >= MIN_STATS_REFRESH_SEC) {
-            entry.refreshTimer = setInterval(() => this.startSeed(entry), refreshSec * 1000);
+            entry.refreshTimer = setInterval(() => {
+                if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+                    entry.pendingVisibleRefresh = true;
+                    return;
+                }
+                entry.pendingVisibleRefresh = false;
+                this.startSeed(entry);
+            }, refreshSec * 1000);
         }
     }
 
     private startTimers(entry: Entry) {
         if (entry.params.seedMode !== 'counts') {
-            entry.tickTimer = setInterval(() => this.advanceWindow(entry), PUBLISH_TICK_MS);
+            entry.tickTimer = setInterval(() => {
+                if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+                    return;
+                }
+                this.advanceWindow(entry);
+            }, PUBLISH_TICK_MS);
         }
         this.restartRefreshTimer(entry);
     }

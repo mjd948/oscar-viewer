@@ -8,6 +8,7 @@ import laneReducer, {setLaneMap} from "../../src/lib/state/OSCARLaneSlice";
 import {manageSharedConnection} from "../../src/lib/data/oscar/LaneCollection";
 import {Node} from "../../src/lib/data/osh/Node";
 import {
+    HEALTH_QUERY_BATCH_SIZE,
     HEALTH_QUERY_TIMEOUT_MS,
     HEALTH_RECONCILIATION_INTERVAL_MS,
     useLaneHealth,
@@ -476,11 +477,11 @@ describe("Status of Health page", () => {
         cy.wrap(searchObservations).should("have.callCount", 2);
         cy.tick(HEALTH_QUERY_TIMEOUT_MS);
 
-        cy.wrap(searchObservations).should("have.callCount", 11);
+        cy.wrap(searchObservations).should("have.callCount", Math.ceil(101 / HEALTH_QUERY_BATCH_SIZE));
         cy.contains("Gamma high: Unknown");
     });
 
-    it("uses bounded ten-stream latest-observation batches for 50 health streams", () => {
+    it("uses bounded fifty-stream latest-observation batches for 50 health streams", () => {
         cy.clock(Date.parse("2026-09-24T16:00:00.000Z"));
         const gammaStreams = Array.from({length: 50}, (_, index) => stream(
             `gamma-${index + 1}`,
@@ -500,15 +501,15 @@ describe("Status of Health page", () => {
         cy.mount(healthView(laneMap));
 
         cy.contains("Total lanes: 50");
-        cy.wrap(localNode.searchObservations).should("have.callCount", 5);
+        cy.wrap(localNode.searchObservations).should("have.callCount", 1);
         cy.then(() => {
             const requestedIds = new Set<string>();
             localNode.searchObservations.getCalls().forEach((call: any) => {
                 const [filter, pageSize] = call.args;
                 const batchIds = filter.props.dataStream.split(",");
                 expect(filter.props.resultTime).to.equal("latest");
-                expect(batchIds).to.have.length(10);
-                expect(pageSize).to.equal(10);
+                expect(batchIds).to.have.length(HEALTH_QUERY_BATCH_SIZE);
+                expect(pageSize).to.equal(HEALTH_QUERY_BATCH_SIZE);
                 batchIds.forEach((id: string) => requestedIds.add(id));
             });
             expect(requestedIds.size).to.equal(50);
@@ -521,7 +522,7 @@ describe("Status of Health page", () => {
         });
 
         cy.tick(30_000);
-        cy.wrap(localNode.searchObservations).should("have.callCount", 10);
+        cy.wrap(localNode.searchObservations).should("have.callCount", 2);
     });
 
     it("splits large health snapshots into globally bounded observation batches", () => {
@@ -538,13 +539,13 @@ describe("Status of Health page", () => {
 
         cy.mount(healthView(laneMap));
 
-        cy.wrap(localNode.searchObservations).should("have.callCount", 12);
+        cy.wrap(localNode.searchObservations).should("have.callCount", Math.ceil(120 / HEALTH_QUERY_BATCH_SIZE));
         cy.then(() => {
             const requestedIds = new Set<string>();
             localNode.searchObservations.getCalls().forEach((call: any) => {
                 const [filter, pageSize] = call.args;
                 const batchIds = filter.props.dataStream.split(",");
-                expect(batchIds.length).to.be.at.most(10);
+                expect(batchIds.length).to.be.at.most(HEALTH_QUERY_BATCH_SIZE);
                 expect(pageSize).to.equal(batchIds.length);
                 batchIds.forEach((id: string) => {
                     expect(requestedIds.has(id), `duplicate stream ${id}`).to.equal(false);
@@ -688,7 +689,7 @@ describe("Status of Health page", () => {
 
         cy.mount(healthView(laneMap));
 
-        cy.wrap(localNode.searchObservations).should("have.callCount", 6);
+        cy.wrap(localNode.searchObservations).should("have.callCount", Math.ceil(51 / HEALTH_QUERY_BATCH_SIZE));
         cy.get('[data-testid="health-lane-Lane 1"]').within(() => cy.contains("Gamma high: Fault"));
     });
 
@@ -1001,6 +1002,75 @@ describe("Status of Health page", () => {
         cy.wrap(null).should(() => {
             expect(fetchPriorities).to.deep.equal([undefined, "low"]);
             expect(parseResponse).not.to.have.been.called;
+        });
+    });
+
+    it("pauses periodic reconciliation while the tab is hidden and reconciles immediately on visibility restore", () => {
+        const now = Date.parse("2026-11-04T12:00:00.000Z");
+        cy.clock(now);
+
+        let visibility: DocumentVisibilityState = "visible";
+        const originalDescriptor = Object.getOwnPropertyDescriptor(document, "visibilityState")
+            ?? Object.getOwnPropertyDescriptor(Document.prototype, "visibilityState");
+        Object.defineProperty(document, "visibilityState", {
+            configurable: true,
+            get: () => visibility,
+        });
+
+        const fetchPriorities: Array<string | undefined> = [];
+        cy.stub(window, "fetch").callsFake(async (_input: RequestInfo | URL, init?: RequestInit) => {
+            fetchPriorities.push((init as any)?.priority);
+            return new Response(JSON.stringify({
+                items: [{
+                    id: "obs-conn",
+                    "datastream@id": "rpm-connection",
+                    resultTime: "2026-11-04T12:00:00.000Z",
+                    result: {isConnected: true},
+                }],
+            }), {status: 200, headers: {"Content-Type": "application/json"}});
+        });
+
+        const rpmConnection = stream("rpm-connection", "rpm-1", [CONNECTION_DEF], []);
+        const urlCollectionNode = {
+            id: "node-visibility-health",
+            name: "Local Node",
+            getObservationsApi: () => ({
+                searchObservations: cy.stub().callsFake(async (filter: any, pageSize: number) => ({
+                    url: "https://oscar.example.test/sensorhub/api/observations",
+                    headers: {},
+                    filter,
+                    pageSize,
+                    responseFormat: "json",
+                    parseResponse: cy.stub().resolves([]),
+                })),
+            }),
+        };
+        const laneMap = new Map([["Lane 1", lane("Lane 1", [
+            system("rpm-1", "RPM 1", "urn:osh:system:rapiscan:1"),
+        ], [rpmConnection], [], urlCollectionNode as any)]]);
+
+        cy.mount(healthView(laneMap));
+        cy.get('[data-testid="health-lane-Lane 1"]').contains("RPM (RPM 1) · Online");
+        cy.then(() => {
+            expect(fetchPriorities).to.deep.equal([undefined]);
+            visibility = "hidden";
+        });
+
+        cy.tick(HEALTH_RECONCILIATION_INTERVAL_MS * 2);
+        cy.then(() => {
+            expect(fetchPriorities).to.deep.equal([undefined]);
+            visibility = "visible";
+            document.dispatchEvent(new Event("visibilitychange"));
+        });
+
+        cy.wrap(null).should(() => {
+            expect(fetchPriorities).to.deep.equal([undefined, "low"]);
+        }).then(() => {
+            if (originalDescriptor) {
+                Object.defineProperty(document, "visibilityState", originalDescriptor);
+            } else {
+                delete (document as any).visibilityState;
+            }
         });
     });
 });

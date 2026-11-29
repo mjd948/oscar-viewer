@@ -1,9 +1,13 @@
 import React from "react";
+import {configureStore} from "@reduxjs/toolkit";
+import {Provider} from "react-redux";
 import {LanguageProvider} from "../../src/app/contexts/LanguageContext";
 import {DataSourceContext} from "../../src/app/contexts/DataSourceContext";
 import DailyFileTable from "../../src/app/_components/event-preview/DailyFileTable";
+import DailyFileMessage from "../../src/app/_components/lane-view/DailyFileMessage";
+import LaneViewReducer, {setCurrentLane} from "../../src/lib/state/LaneViewSlice";
 import {DAILY_FILE_DEF} from "../../src/lib/data/Constants";
-import {LaneMapEntry} from "../../src/lib/data/oscar/LaneCollection";
+import {LaneDSColl, LaneMapEntry} from "../../src/lib/data/oscar/LaneCollection";
 import {
     buildDailyFileSliceUrl,
     DailyFileSliceError,
@@ -282,5 +286,255 @@ describe("daily-file cold slice fallback", () => {
                 ]);
                 expect(fetchStub.callCount).to.equal(1);
             });
+    });
+
+    it("keeps live MQTT lines intact without console warnings when dailyFile backfill returns empty or fails in live-only mode", () => {
+        let emitLiveMessage: ((msg: any) => void) | null = null;
+        const warnStub = cy.stub(console, "warn");
+        let resolveBackfill: (response: Response) => void = () => undefined;
+        cy.stub(window, "fetch").callsFake((input: RequestInfo | URL) => {
+            const url = String(input);
+            if (url.includes("/datastreams/ds-daily-live?")) {
+                return Promise.resolve(new Response(JSON.stringify({
+                    id: "ds-daily-live",
+                    name: "Daily File",
+                    outputName: "dailyFile",
+                }), {status: 200, headers: {"Content-Type": "application/json"}}));
+            }
+            return new Promise<Response>((resolve) => {
+                resolveBackfill = resolve;
+            });
+        });
+
+        const fakeSource: any = {
+            properties: {
+                endpointUrl: "oscar.example:8443/sensorhub/api",
+                resource: "/datastreams/ds-daily-live/observations",
+                tls: true,
+                connectorOpts: {},
+                mqttOpts: {shared: true, prefix: "/api", endpointUrl: "oscar.example:8443/sensorhub"},
+            },
+            eventSubscriptionMap: {},
+            subscribe: cy.stub().callsFake((handler: (msg: any) => void) => {
+                emitLiveMessage = handler;
+            }),
+            connect: cy.stub().resolves(),
+            disconnect: cy.stub().resolves(),
+        };
+
+        const coll = new LaneDSColl();
+        coll.dailyFileRT = [fakeSource];
+        const store = configureStore({reducer: {laneView: LaneViewReducer}});
+        store.dispatch(setCurrentLane(LANE_NAME));
+
+        cy.mount(
+            <Provider store={store as any}>
+                <LanguageProvider>
+                    <DailyFileMessage dataSourcesByLane={coll}/>
+                </LanguageProvider>
+            </Provider>,
+        );
+
+        cy.wrap(null).should(() => {
+            expect(emitLiveMessage).to.be.a("function");
+        }).then(() => {
+            emitLiveMessage?.({
+                values: [{
+                    data: {
+                        rpmMessage: "GB,0120,0118,0121,0119",
+                        resultTime: "2026-11-28T21:20:00.000Z",
+                    },
+                }],
+            });
+        });
+
+        cy.contains("GB,0120,0118,0121,0119,2026-11-28T21:20:00.000Z").should("be.visible");
+
+        // Backfill resolves late with 0 persisted observations (live-only mode) and must not clear live lines.
+        cy.then(() => {
+            resolveBackfill(new Response(JSON.stringify({items: []}), {
+                status: 200,
+                headers: {"Content-Type": "application/json"},
+            }));
+        });
+
+        cy.contains("GB,0120,0118,0121,0119,2026-11-28T21:20:00.000Z").should("be.visible");
+        cy.then(() => {
+            expect(warnStub).not.to.have.been.called;
+        });
+    });
+
+    it("falls back to live-today dailyfile-slice newest-first when ConSys returns empty and preserves live MQTT lines before and after", () => {
+        let emitLiveMessage: ((msg: any) => void) | null = null;
+        const warnStub = cy.stub(console, "warn");
+        const errorStub = cy.stub(console, "error");
+        let resolveSlice: (response: Response) => void = () => undefined;
+        const sliceRequests: string[] = [];
+
+        cy.stub(window, "fetch").callsFake((input: RequestInfo | URL) => {
+            const url = String(input);
+            if (url.includes("/datastreams/ds-daily-slice?")) {
+                return Promise.resolve(new Response(JSON.stringify({
+                    id: "ds-daily-slice",
+                    name: "Daily File",
+                    outputName: "dailyFile",
+                }), {status: 200, headers: {"Content-Type": "application/json"}}));
+            }
+            if (url.includes("/datastreams/ds-daily-slice/schema")) {
+                return Promise.resolve(new Response(JSON.stringify({
+                    obsFormat: "application/om+json",
+                    resultSchema: {
+                        type: "DataRecord",
+                        fields: [{name: "rpmMessage", type: "Text"}],
+                    },
+                }), {status: 200, headers: {"Content-Type": "application/json"}}));
+            }
+            if (url.includes("/datastreams/ds-daily-slice/observations")) {
+                return Promise.resolve(new Response(JSON.stringify({items: []}), {
+                    status: 200,
+                    headers: {"Content-Type": "application/json"},
+                }));
+            }
+            return Promise.resolve(new Response("Not Found", {status: 404}));
+        });
+
+        const sliceFetchStub: DailyFileSliceFetch = cy.stub().callsFake((input: RequestInfo | URL, init?: RequestInit) => {
+            const url = String(input);
+            sliceRequests.push(url);
+            expect(url).to.include("/sensorhub/buckets/dailyfiles/dailyfile-slice?");
+            expect(url).to.include(`laneUid=${encodeURIComponent(LANE_UID)}`);
+            expect(url).to.include(`laneName=${LANE_NAME}`);
+            expect(init?.credentials).to.equal("include");
+            return new Promise<Response>((resolve) => {
+                resolveSlice = resolve;
+            });
+        }) as unknown as DailyFileSliceFetch;
+
+        const fakeSource: any = {
+            properties: {
+                endpointUrl: "oscar.example:8443/sensorhub/api",
+                resource: "/datastreams/ds-daily-slice/observations",
+                tls: true,
+                connectorOpts: {},
+                mqttOpts: {shared: true, prefix: "/api", endpointUrl: "oscar.example:8443/sensorhub"},
+            },
+            eventSubscriptionMap: {},
+            subscribe: cy.stub().callsFake((handler: (msg: any) => void) => {
+                emitLiveMessage = handler;
+            }),
+            connect: cy.stub().resolves(),
+            disconnect: cy.stub().resolves(),
+        };
+
+        const laneEntry = new LaneMapEntry(defaultNode);
+        laneEntry.setLaneName(LANE_NAME);
+        laneEntry.setLaneSystem({
+            properties: {
+                id: "sys-lane-01",
+                properties: {uid: LANE_UID},
+            },
+        } as any);
+        const laneMapRef = {current: new Map<string, LaneMapEntry>([[LANE_NAME, laneEntry]])};
+
+        const coll = new LaneDSColl();
+        coll.dailyFileRT = [fakeSource];
+        const store = configureStore({reducer: {laneView: LaneViewReducer}});
+        store.dispatch(setCurrentLane(LANE_NAME));
+
+        cy.mount(
+            <Provider store={store as any}>
+                <LanguageProvider>
+                    <DataSourceContext.Provider value={{
+                        laneMapRef,
+                        laneMapReady: true,
+                        readyLaneNames: new Set([LANE_NAME]),
+                        activeViewKey: null,
+                        viewError: null,
+                        availableViews: [],
+                        totalCatalogLaneCount: 1,
+                        refreshOperationalViews: async () => undefined,
+                        setActiveView: () => undefined,
+                        scopedHref: (p: string) => p,
+                        currentSession: null,
+                        refreshSession: async () => undefined,
+                    }}>
+                        <DailyFileMessage dataSourcesByLane={coll} fetchImpl={sliceFetchStub}/>
+                    </DataSourceContext.Provider>
+                </LanguageProvider>
+            </Provider>,
+        );
+
+        // Live MQTT line arrives BEFORE the live-journal slice fallback resolves.
+        cy.wrap(null).should(() => {
+            expect(emitLiveMessage).to.be.a("function");
+            expect(sliceRequests).to.have.length(1);
+        }).then(() => {
+            emitLiveMessage?.({
+                values: [{
+                    data: {
+                        rpmMessage: "GB,live-before-slice",
+                        resultTime: "2026-11-28T21:49:50.000Z",
+                    },
+                }],
+            });
+        });
+
+        cy.contains("GB,live-before-slice,2026-11-28T21:49:50.000Z").should("be.visible");
+
+        // Resolve live-journal slice with 18 ascending items; DailyFileMessage must take the newest
+        // trailing items reversed into newest-first order and merge them BEHIND the live MQTT line.
+        cy.then(() => {
+            const items = Array.from({length: 18}, (_, index) => {
+                const sec = String(index + 1).padStart(2, "0");
+                return {
+                    message: `GS,journal-${sec}`,
+                    timestamp: `2026-11-28T21:49:${sec}.000Z`,
+                };
+            });
+            resolveSlice(sliceJsonResponse({
+                schemaVersion: 1,
+                laneUid: LANE_UID,
+                startTime: "2026-11-28T21:45:00.000Z",
+                endTime: "2026-11-28T21:50:00.000Z",
+                truncated: false,
+                items,
+            }));
+        });
+
+        // Open the accordion to inspect all rendered lines in descending display order.
+        cy.get(".MuiAccordionSummary-root").click();
+        cy.contains("GS,journal-18,2026-11-28T21:49:18.000Z").should("be.visible");
+        cy.get(".MuiAccordionDetails-root .MuiTypography-body1").then(($els) => {
+            const lines = Array.from($els, (el) => el.textContent?.trim() ?? "");
+            expect(lines).to.have.length(15);
+            expect(lines[0]).to.equal("GB,live-before-slice,2026-11-28T21:49:50.000Z");
+            expect(lines[1]).to.equal("GS,journal-18,2026-11-28T21:49:18.000Z");
+            expect(lines[2]).to.equal("GS,journal-17,2026-11-28T21:49:17.000Z");
+            expect(lines[14]).to.equal("GS,journal-05,2026-11-28T21:49:05.000Z");
+        });
+
+        // Another live MQTT line arriving AFTER the fallback prepends cleanly at the top.
+        cy.then(() => {
+            emitLiveMessage?.({
+                values: [{
+                    data: {
+                        rpmMessage: "GA,live-after-slice",
+                        resultTime: "2026-11-28T21:49:55.000Z",
+                    },
+                }],
+            });
+        });
+
+        cy.get(".MuiAccordionDetails-root .MuiTypography-body1").first()
+            .should("have.text", "GA,live-after-slice,2026-11-28T21:49:55.000Z");
+        cy.get(".MuiAccordionDetails-root .MuiTypography-body1").eq(1)
+            .should("have.text", "GB,live-before-slice,2026-11-28T21:49:50.000Z");
+        cy.get(".MuiAccordionDetails-root .MuiTypography-body1").eq(2)
+            .should("have.text", "GS,journal-18,2026-11-28T21:49:18.000Z");
+
+        cy.then(() => {
+            expect(warnStub).not.to.have.been.called;
+            expect(errorStub).not.to.have.been.called;
+        });
     });
 });

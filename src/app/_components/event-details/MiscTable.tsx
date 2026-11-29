@@ -38,10 +38,13 @@ export default function MiscTable({
             }
 
             const speedDS = lme.datastreams.find(ds => isSpeedDataStream(ds));
-            if (!speedDS) return;
+            if (!speedDS || !eventData.startTime || !eventData.endTime) return;
 
             try {
-                const initialRes = await speedDS.searchObservations(new ObservationFilter({ resultTime: `${eventData?.startTime}/${eventData?.endTime}`}), 10000);
+                const initialRes = await speedDS.searchObservations(
+                    new ObservationFilter({ phenomenonTime: `${eventData.startTime}/${eventData.endTime}` }),
+                    1,
+                );
 
                 const speedArr = await initialRes.nextPage();
                 const speed = speedArr?.[0]?.result?.speedKPH ?? "N/A";

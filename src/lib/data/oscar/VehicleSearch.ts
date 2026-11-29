@@ -15,14 +15,8 @@ import {
 import {formatIso6346, isValidIso6346} from "@/lib/data/oscar/adjudication/Iso6346";
 import {isSpectroscopicFilePath} from "@/lib/data/oscar/adjudication/IsotopeMapping";
 import {
-    fetchAdjudicatedVehicleIdsWindow,
-    fetchVehicleOcrWindow,
-} from "@/lib/data/oscar/adjudication/fetchVehicleOcrWindow";
-import {
-    isAdjudicationDataStream,
     isOccupancyDataStream,
     isReportControlStream,
-    isVehicleOcrDataStream,
 } from "@/lib/data/oscar/Utilities";
 import {INode} from "@/lib/data/osh/Node";
 import ControlStreamFilter from "osh-js/source/core/consysapi/controlstream/ControlStreamFilter";
@@ -179,7 +173,6 @@ export interface SearchVehiclePassesOptions {
 const ISO_6346_NORMALIZED_RE = /^[A-Z]{3}[UJZR][0-9]{7}$/;
 const DEFAULT_SEARCH_TIMEOUT_MS = 90_000;
 export const DEFAULT_VEHICLE_SEARCH_LIMIT_PER_NODE = 200;
-export const LEGACY_FALLBACK_VEHICLE_SEARCH_LIMIT = 100;
 export const MAX_HYDRATED_PROFILE_PASSES = 16;
 
 export function normalizeVehicleId(raw: unknown): string {
@@ -640,118 +633,6 @@ function mapRawServerPass(rawPass: any, dir: NodeLaneDirectory, isRemoteNode: bo
     };
 }
 
-async function fallbackLegacyConSysVehicleSearch(
-    dir: NodeLaneDirectory,
-    normalizedQuery: string,
-    matchMode: VehicleSearchMatchMode,
-    startTimeIso: string,
-    isRemoteNode: boolean,
-    fetchImpl: typeof fetch,
-    signal?: AbortSignal,
-): Promise<{passes: VehiclePassItem[]; truncated: boolean; effectiveLimit: number}> {
-    if (dir.lanes.length === 0) {
-        return {passes: [], truncated: false, effectiveLimit: LEGACY_FALLBACK_VEHICLE_SEARCH_LIMIT};
-    }
-    const ocrStreams: any[] = [];
-    const adjStreams: any[] = [];
-    for (const lane of dir.lanes) {
-        for (const stream of lane.datastreams ?? []) {
-            if (isVehicleOcrDataStream(stream)) {
-                ocrStreams.push(stream);
-            } else if (isAdjudicationDataStream(stream)) {
-                adjStreams.push(stream);
-            }
-        }
-    }
-    const effectiveWindowStart = startTimeIso || new Date(Date.now() - 30 * 86_400_000).toISOString();
-    const [ocrByObsId, adjudicatedVehicleIdByObsId] = await Promise.all([
-        fetchVehicleOcrWindow(ocrStreams, effectiveWindowStart, signal),
-        fetchAdjudicatedVehicleIdsWindow(adjStreams, effectiveWindowStart, signal),
-    ]);
-
-    const matchedObsIds = new Set<string>();
-    for (const [obsId, adjVeh] of adjudicatedVehicleIdByObsId.entries()) {
-        if (matchesVehicleIdNormalized(adjVeh, matchMode, normalizedQuery)) {
-            matchedObsIds.add(obsId);
-        }
-    }
-    for (const [obsId, ocrRes] of ocrByObsId.entries()) {
-        if (matchesVehicleIdNormalized(ocrRes.value, matchMode, normalizedQuery)) {
-            matchedObsIds.add(obsId);
-        }
-    }
-    if (matchedObsIds.size === 0) {
-        return {passes: [], truncated: false, effectiveLimit: LEGACY_FALLBACK_VEHICLE_SEARCH_LIMIT};
-    }
-
-    const csEndpoint = dir.node.getConnectedSystemsEndpoint(false);
-    const items: VehiclePassItem[] = [];
-    const truncated = matchedObsIds.size > LEGACY_FALLBACK_VEHICLE_SEARCH_LIMIT;
-    for (const obsId of Array.from(matchedObsIds).slice(0, LEGACY_FALLBACK_VEHICLE_SEARCH_LIMIT)) {
-        if (signal?.aborted) break;
-        const resp = await fetchImpl(`${csEndpoint}/observations/${encodeURIComponent(obsId)}`, {
-            method: "GET",
-            credentials: "include",
-            headers: {
-                ...dir.node.getBasicAuthHeader(),
-                Accept: "application/om+json",
-            },
-            signal,
-        });
-        if (!resp.ok) continue;
-        const obs = await resp.json();
-        const props = obs?.properties ?? obs;
-        const res = props?.result ?? obs?.result ?? {};
-        const dsId = String(props?.["datastream@id"] ?? "");
-        const adjRaw = adjudicatedVehicleIdByObsId.get(obsId) ?? "";
-        const ocrRes = ocrByObsId.get(obsId);
-        const vehicleId = adjRaw || ocrRes?.value || "";
-        const vehicleIdSource = adjRaw && ocrRes?.value ? "both" : adjRaw ? "adjudication" : "ocr";
-
-        items.push(
-            mapRawServerPass(
-                {
-                    nodeId: dir.node.id,
-                    nodeName: dir.node.name,
-                    datastreamId: dsId,
-                    occupancyObsId: obsId,
-                    occupancyCount: Number(res.occupancyCount ?? 0),
-                    startTime: String(res.startTime ?? ""),
-                    endTime: String(res.endTime ?? ""),
-                    samplingTime: String(res.samplingTime ?? res.endTime ?? ""),
-                    gammaAlarm: Boolean(res.gammaAlarm),
-                    neutronAlarm: Boolean(res.neutronAlarm),
-                    alarmCategoryCode: String(res.alarmCategoryCode ?? ""),
-                    maxGammaCount: Number(res.maxGamma ?? res.maxGammaCount ?? 0),
-                    maxNeutronCount: Number(res.maxNeutron ?? res.maxNeutronCount ?? 0),
-                    neutronBackground: Number(res.neutronBackground ?? 0),
-                    videoPaths: Array.isArray(res.videoPaths) ? res.videoPaths : [],
-                    vehicleId,
-                    normalizedVehicleId: normalizeVehicleId(vehicleId),
-                    vehicleIdSource,
-                    ocr: ocrRes
-                        ? {
-                            value: ocrRes.value,
-                            normalizedValue: normalizeVehicleId(ocrRes.value),
-                            idType: ocrRes.kind,
-                            confidence: ocrRes.confidence,
-                            checksumValid: ocrRes.isoChecksumValid,
-                            readCount: ocrRes.frameCount,
-                            cameraUid: ocrRes.cameraId,
-                            frameTime: ocrRes.frameTime ?? ocrRes.time,
-                            evidenceImagePath: ocrRes.evidenceImagePath,
-                        }
-                        : null,
-                    adjudications: [],
-                },
-                dir,
-                isRemoteNode,
-            ),
-        );
-    }
-    return {passes: items, truncated, effectiveLimit: LEGACY_FALLBACK_VEHICLE_SEARCH_LIMIT};
-}
-
 async function querySingleNodeVehiclePasses(
     dir: NodeLaneDirectory,
     options: {
@@ -818,18 +699,6 @@ async function querySingleNodeVehiclePasses(
             if (!timeoutController.signal.aborted) {
                 resp = await executeGet();
             }
-        }
-
-        if (resp.status === 404 || resp.status === 405) {
-            return await fallbackLegacyConSysVehicleSearch(
-                dir,
-                options.normalizedVehicleId,
-                options.matchMode,
-                options.startTimeIso ?? "",
-                options.isRemoteNode,
-                options.fetchImpl,
-                timeoutController.signal,
-            );
         }
 
         if (!resp.ok) {

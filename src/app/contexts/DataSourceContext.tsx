@@ -255,6 +255,7 @@ export default function DataSourceProvider({children}: { children: ReactNode }) 
                     oscarServiceSystem: node.oscarServiceSystem,
                     laneAdjMap: node.laneAdjMap,
                 });
+                adopted.adoptDiscoveryCacheFrom(node);
                 adoptedById.set(node.id, adopted);
                 dispatch(updateNode(adopted));
             } else if (node.serverNodeUid && prev && prev.uid !== node.serverNodeUid) {
@@ -374,7 +375,13 @@ export default function DataSourceProvider({children}: { children: ReactNode }) 
         void Promise.allSettled(
             nodes
                 .filter((node) => typeof node?.fetchOperationalViewCatalog === "function")
-                .map((node) => node.fetchOperationalViewCatalog(forceCatalogRefresh)),
+                .map((node) => {
+                    const discoveredSystems = node.getLastDiscoveredSystems?.() ?? undefined;
+                    return node.fetchOperationalViewCatalog(
+                        forceCatalogRefresh && !discoveredSystems,
+                        discoveredSystems,
+                    );
+                }),
         ).then((outcomes) => {
             if (cancelled) return;
             const catalogs = outcomes

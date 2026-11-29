@@ -223,37 +223,32 @@ export default function WebIdAnalysis(props: {
             ? new Date(Math.max(0, Math.min(startMs, endMs) - 5 * 60_000)).toISOString()
             : null;
         const windowEndMs = hasEventBounds ? Math.max(startMs, endMs) + 30 * 60_000 : NaN;
-        const windowEndIso = hasEventBounds ? new Date(windowEndMs).toISOString() : null;
+        const upperBoundIso = hasEventBounds
+            ? new Date(Math.max(windowEndMs, Date.now() + 5 * 60_000)).toISOString()
+            : null;
         let accumulated: WebIdAnalysisResult[] = [];
         let capped = false;
         let exactFilterSucceeded = false;
+        let boundedFallbackSucceeded = false;
 
-        // Exact match first: ask the server for this occupancy's results only, bounded by resultTime
-        // (osh-js DataStream.searchObservations excludes phenomenonTime, and both inline WebIdOutput
-        // and secondary-inspection WebIdAnalyzer uploads record wall-clock resultTime >= startMs - 5m).
-        // Scoping by resultTime lets PostgreSQL use its (datastream_id, result_time) index, while
-        // exactFilterSucceeded avoids falling through to a 2,500-row full-stream scan on the >99% of
-        // routine occupancies that have zero WebID analyses.
+        // Exact match first: ask the server for this occupancy's results only, bounded by
+        // phenomenonTime (osh-js DataStream.searchObservations preserves phenomenonTime, unlike
+        // streamObservations, and both inline WebIdOutput and secondary-inspection WebIdAnalyzer
+        // uploads record phenomenonTime >= startMs - 5m). Spanning [occStart - 5m, max(occEnd + 30m,
+        // now + 5m)] in one query covers both inline and late-arriving secondary analyses while
+        // pruning older Parquet generations and avoiding a second scan on the >99% of occupancies
+        // that have zero WebID analyses.
         if (targetOccupancyObsId) {
             const exactCql = `occupancyObsId='${String(targetOccupancyObsId).replace(/'/g, "''")}'`;
             const encodedExactCql = encodeURIComponent(exactCql);
             try {
-                if (windowStartIso && windowEndIso) {
+                if (windowStartIso && upperBoundIso) {
                     const primary = await readQueryPages(new ObservationFilter({
-                        resultTime: `${windowStartIso}/${windowEndIso}`,
+                        phenomenonTime: `${windowStartIso}/${upperBoundIso}`,
                         filter: encodedExactCql,
                     }), MAX_SCAN_PAGES);
                     accumulated = primary.items;
                     capped = primary.capped;
-
-                    if (accumulated.length === 0 && Date.now() > windowEndMs) {
-                        const late = await readQueryPages(new ObservationFilter({
-                            resultTime: `${windowEndIso}/${new Date(Date.now() + 5 * 60_000).toISOString()}`,
-                            filter: encodedExactCql,
-                        }), MAX_SCAN_PAGES);
-                        accumulated = late.items;
-                        capped = late.capped;
-                    }
                 } else {
                     const exact = await readQueryPages(new ObservationFilter({
                         filter: encodedExactCql,
@@ -263,16 +258,17 @@ export default function WebIdAnalysis(props: {
                 }
                 exactFilterSucceeded = true;
             } catch (error) {
-                console.warn("Filtered WebID query failed; falling back to a time window", error);
+                console.warn("Filtered WebID query failed; falling back to a bounded phenomenonTime window", error);
             }
         }
 
-        if (!exactFilterSucceeded && accumulated.length === 0 && windowStartIso && windowEndIso) {
+        if (!exactFilterSucceeded && accumulated.length === 0 && windowStartIso && upperBoundIso) {
             try {
                 const scoped = await readQueryPages(
-                    new ObservationFilter({ resultTime: `${windowStartIso}/${windowEndIso}` }),
+                    new ObservationFilter({ phenomenonTime: `${windowStartIso}/${upperBoundIso}` }),
                     MAX_SCAN_PAGES,
                 );
+                boundedFallbackSucceeded = true;
                 const hasTargetMatch = targetOccupancyObsId
                     ? scoped.items.some((item) => item?.occupancyObsId == targetOccupancyObsId)
                     : scoped.items.length > 0;
@@ -281,11 +277,11 @@ export default function WebIdAnalysis(props: {
                     capped = scoped.capped;
                 }
             } catch {
-                // Fall back to lane-wide scan if the server rejects resultTime on this stream
+                // Fall back to lane-wide scan only if the server rejects phenomenonTime on this stream
             }
         }
 
-        if (!exactFilterSucceeded && accumulated.length === 0) {
+        if (!exactFilterSucceeded && !boundedFallbackSucceeded && accumulated.length === 0) {
             const fallback = await readQueryPages(undefined, MAX_SCAN_PAGES);
             accumulated = fallback.items;
             capped = fallback.capped;

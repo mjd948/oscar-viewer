@@ -342,4 +342,110 @@ describe("operational view scoping", () => {
             {key: "south-gate", laneCount: 1},
         ]);
     });
+
+    it("collapses 50 lane SensorML lookups into one collection request and reuses discovered systems and keywords for the catalog", async () => {
+        const laneSystems = Array.from({length: 50}, (_, index) => geoJsonSystem(
+            `lane-id-${index + 1}`,
+            `urn:osh:system:lane:lane${index + 1}`,
+            `Lane ${index + 1}`,
+        ));
+        const node: any = Object.create(Node.prototype);
+        const checkEndpointStub = cy.stub().resolves(true);
+        node.checkForEndpoint = checkEndpointStub;
+        node.fetchSystems = cy.stub().resolves(laneSystems);
+        const getSystemByIdStub = cy.stub().rejects(new Error("per-lane fallback should not run"));
+        node.systemsApi = {
+            baseUrl: () => "https://oscar.example.test/sensorhub/api",
+            getHeaders: () => ({Authorization: "Bearer test-token"}),
+            getSystemById: getSystemByIdStub,
+        };
+
+        const originalFetch = window.fetch;
+        const requestedUrls: string[] = [];
+        window.fetch = (async (input: RequestInfo | URL) => {
+            requestedUrls.push(String(input));
+            return new Response(JSON.stringify({
+                items: laneSystems.map((lane, index) => ({
+                    type: "PhysicalSystem",
+                    id: lane.properties.id,
+                    uniqueId: lane.properties.properties.uid,
+                    ...(index < 20 ? {keywords: ["oscar:view:north-gate"]} : {}),
+                })),
+            }), {status: 200, headers: {"Content-Type": "application/json"}});
+        }) as typeof window.fetch;
+
+        try {
+            const scopedLanes = await node.fetchLaneSystemsAndSubsystems("north-gate");
+            expect(checkEndpointStub).not.to.have.been.called;
+            expect(node.fetchSystems).to.have.been.calledOnce;
+            expect(requestedUrls).to.have.length(1);
+            expect(requestedUrls[0]).to.include("f=application%2Fsml%2Bjson");
+            expect(requestedUrls[0]).to.include("validTime=latest");
+            expect(getSystemByIdStub).not.to.have.been.called;
+            expect(scopedLanes.size).to.equal(20);
+
+            // Subsequent catalog build reuses both the discovered systems and cached SensorML keywords.
+            const catalog = await node.fetchOperationalViewCatalog(false, node.getLastDiscoveredSystems());
+            expect(node.fetchSystems).to.have.been.calledOnce;
+            expect(requestedUrls).to.have.length(1);
+            expect(catalog.lanes).to.have.length(50);
+            expect(catalog.views.get("north-gate")).to.have.length(20);
+
+            // Unscoped discovery fetches systems once without SML; catalog reuses those systems and makes 1 SML collection fetch.
+            node.invalidateOperationalViewCatalog();
+            const unscopedLanes = await node.fetchLaneSystemsAndSubsystems(null);
+            expect(unscopedLanes.size).to.equal(50);
+            expect(node.fetchSystems).to.have.been.calledTwice;
+            expect(requestedUrls).to.have.length(1);
+
+            const unscopedCatalog = await node.fetchOperationalViewCatalog(false, node.getLastDiscoveredSystems());
+            expect(node.fetchSystems).to.have.been.calledTwice;
+            expect(requestedUrls).to.have.length(2);
+            expect(unscopedCatalog.lanes).to.have.length(50);
+            expect(unscopedCatalog.views.get("north-gate")).to.have.length(20);
+        } finally {
+            window.fetch = originalFetch;
+        }
+    });
+
+    it("falls back to bounded per-lane SensorML lookups when the collection fetch returns GeoJSON or errors", async () => {
+        const lane = geoJsonSystem("lane-1", "urn:osh:system:lane:lane1", "Lane 1");
+        const node: any = Object.create(Node.prototype);
+        node.fetchSystems = cy.stub().resolves([lane]);
+        node.systemsApi = {
+            baseUrl: () => "https://oscar.example.test/sensorhub/api",
+            getHeaders: () => ({}),
+            getSystemById: cy.stub().resolves({
+                properties: {keywords: ["oscar:view:south-gate"]},
+            }),
+        };
+
+        const originalFetch = window.fetch;
+        window.fetch = (async () => new Response(JSON.stringify({
+            items: [{type: "Feature", id: "lane-1", properties: {uid: "urn:osh:system:lane:lane1"}}],
+        }), {status: 200, headers: {"Content-Type": "application/json"}})) as typeof window.fetch;
+
+        try {
+            const lanes = await node.fetchLaneSystemsAndSubsystems("south-gate");
+            expect(node.systemsApi.getSystemById).to.have.been.calledOnce;
+            expect(lanes.size).to.equal(1);
+            expect(lanes.has("Lane 1")).to.equal(true);
+        } finally {
+            window.fetch = originalFetch;
+        }
+    });
+
+    it("handles unreachable nodes cleanly without calling checkForEndpoint", async () => {
+        const node: any = Object.create(Node.prototype);
+        const checkEndpointStub = cy.stub().resolves(true);
+        const warnStub = cy.stub(console, "warn");
+        node.checkForEndpoint = checkEndpointStub;
+        node.fetchSystems = cy.stub().rejects(new Error("connect ECONNREFUSED"));
+
+        const lanes = await node.fetchLaneSystemsAndSubsystems();
+        expect(checkEndpointStub).not.to.have.been.called;
+        expect(lanes.size).to.equal(0);
+        expect(node.getLastDiscoveredSystems()).to.equal(null);
+        expect(warnStub).to.have.been.called;
+    });
 });

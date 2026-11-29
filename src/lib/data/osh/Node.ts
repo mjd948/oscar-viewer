@@ -29,6 +29,7 @@ import {
 import {extractFederationServiceUser} from "@/lib/data/oscar/AuthSessionApi";
 
 const LANE_SYSTEM_UID_PREFIX = "urn:osh:system:lane:";
+const SML_COLLECTION_CHUNK_SIZE = 100;
 
 /**
  * Creates a per-instance lazy stream connector wrapper for osh-js ConnectedSystemsApi
@@ -149,7 +150,9 @@ export interface INode {
 
     fetchLaneSystemsAndSubsystems(viewKey?: string | null): Promise<Map<string, LaneMapEntry>>,
 
-    fetchOperationalViewCatalog(forceRefresh?: boolean): Promise<OperationalViewCatalog>,
+    fetchOperationalViewCatalog(forceRefresh?: boolean, existingSystems?: any[]): Promise<OperationalViewCatalog>,
+
+    getLastDiscoveredSystems?(): any[] | null,
 
     invalidateOperationalViewCatalog(): void,
 
@@ -237,6 +240,8 @@ export class Node implements INode {
     oscarServiceSystem: typeof System;
     controlStreamApi: typeof ControlStreams;
     operationalViewCatalogPromise: Promise<OperationalViewCatalog> | null = null;
+    private discoveredSystems: any[] | null = null;
+    private operationalViewKeywordsBySystemId: Map<string, string[]> | null = null;
 
     constructor(options: NodeOptions) {
         this.id = options.id || ("node-" + hashString(options.address + "-" + options.port));
@@ -414,17 +419,26 @@ export class Node implements INode {
     }
 
     async fetchLaneSystemsAndSubsystems(viewKey: string | null = null): Promise<Map<string, LaneMapEntry>> {
-
-        // check if node is reachable first
-        const isReachable = await this.checkForEndpoint();
-
-        if (!isReachable) {
-            console.warn("Node is not reachable, check endpoint properties");
+        let systems: any[] | undefined;
+        try {
+            systems = await this.fetchSystems();
+        } catch (error) {
+            this.discoveredSystems = null;
+            this.operationalViewKeywordsBySystemId = null;
+            this.operationalViewCatalogPromise = null;
+            console.warn("Node is not reachable, check endpoint properties", error);
             return new Map<string, LaneMapEntry>();
         }
 
-        let systems = await this.fetchSystems();
-        if (!systems || systems.length == 0) return;
+        this.operationalViewCatalogPromise = null;
+        this.operationalViewKeywordsBySystemId = null;
+
+        if (!systems || systems.length == 0) {
+            this.discoveredSystems = [];
+            return new Map<string, LaneMapEntry>();
+        }
+
+        this.discoveredSystems = systems;
 
         // The systems collection is GeoJSON and does not include SensorML
         // keywords. Load the full lane descriptions only when a scoped view
@@ -523,22 +537,49 @@ export class Node implements INode {
         return laneMap;
     }
 
-    invalidateOperationalViewCatalog(): void {
-        this.operationalViewCatalogPromise = null;
+    getLastDiscoveredSystems(): any[] | null {
+        return this.discoveredSystems ?? null;
     }
 
-    async fetchOperationalViewCatalog(forceRefresh = false): Promise<OperationalViewCatalog> {
+    adoptDiscoveryCacheFrom(source: Node): void {
+        this.discoveredSystems = source.discoveredSystems ?? null;
+        this.operationalViewKeywordsBySystemId = source.operationalViewKeywordsBySystemId
+            ? new Map(source.operationalViewKeywordsBySystemId)
+            : null;
+        this.operationalViewCatalogPromise = source.operationalViewCatalogPromise ?? null;
+    }
+
+    invalidateOperationalViewCatalog(): void {
+        this.operationalViewCatalogPromise = null;
+        this.discoveredSystems = null;
+        this.operationalViewKeywordsBySystemId = null;
+    }
+
+    async fetchOperationalViewCatalog(forceRefresh = false, existingSystems?: any[]): Promise<OperationalViewCatalog> {
         if (forceRefresh) {
             this.operationalViewCatalogPromise = null;
+            if (!existingSystems) {
+                this.discoveredSystems = null;
+                this.operationalViewKeywordsBySystemId = null;
+            } else if (existingSystems !== this.discoveredSystems) {
+                this.discoveredSystems = existingSystems;
+                this.operationalViewKeywordsBySystemId = null;
+            }
+        } else if (existingSystems && existingSystems !== this.discoveredSystems) {
+            this.discoveredSystems = existingSystems;
+            this.operationalViewKeywordsBySystemId = null;
+            this.operationalViewCatalogPromise = null;
         }
+
         if (this.operationalViewCatalogPromise)
             return this.operationalViewCatalogPromise;
 
         this.operationalViewCatalogPromise = (async () => {
-            const systems = await this.fetchSystems();
-            if (!systems)
+            const systems = existingSystems ?? this.discoveredSystems ?? await this.fetchSystems();
+            if (!systems || systems.length === 0)
                 return buildOperationalViewCatalog([]);
 
+            this.discoveredSystems = systems;
             const laneSystems = systems.filter((system) =>
                 system?.properties?.properties?.uid?.startsWith(LANE_SYSTEM_UID_PREFIX));
             await this.loadOperationalViewKeywordsBounded(laneSystems);
@@ -555,17 +596,158 @@ export class Node implements INode {
     }
 
     private async loadOperationalViewKeywordsBounded(laneSystems: any[], concurrency = 8): Promise<void> {
+        if (laneSystems.length === 0) return;
+
+        const keywordCache = this.operationalViewKeywordsBySystemId ?? new Map<string, string[]>();
+        this.operationalViewKeywordsBySystemId = keywordCache;
+
+        const pendingSystems: any[] = [];
+        for (const system of laneSystems) {
+            const systemProperties = system?.properties?.properties;
+            if (!systemProperties) {
+                console.warn("Cannot load operational-view metadata for a malformed lane system");
+                continue;
+            }
+
+            // Clear any collection-level GeoJSON value before applying authoritative
+            // SensorML keywords so a failed lookup cannot accidentally retain a stale scope.
+            systemProperties.keywords = [];
+
+            const systemId = system?.properties?.id;
+            if (!systemId) {
+                console.warn("Cannot load operational-view metadata for a lane without a system ID");
+                continue;
+            }
+
+            const cached = keywordCache.get(systemId);
+            if (cached !== undefined) {
+                systemProperties.keywords = [...cached];
+            } else {
+                pendingSystems.push(system);
+            }
+        }
+
+        if (pendingSystems.length === 0) return;
+
+        const fallbackSystems = await this.loadOperationalViewKeywordsFromCollection(pendingSystems, keywordCache);
+        if (fallbackSystems.length === 0) return;
+
         let nextIndex = 0;
-        const workerCount = Math.max(1, Math.min(concurrency, laneSystems.length));
+        const workerCount = Math.max(1, Math.min(concurrency, fallbackSystems.length));
         await Promise.all(Array.from({length: workerCount}, async () => {
-            while (nextIndex < laneSystems.length) {
-                const current = laneSystems[nextIndex++];
-                await this.loadOperationalViewKeywords(current);
+            while (nextIndex < fallbackSystems.length) {
+                const current = fallbackSystems[nextIndex++];
+                await this.loadOperationalViewKeywords(current, keywordCache);
             }
         }));
     }
 
-    private async loadOperationalViewKeywords(system: any): Promise<void> {
+    /**
+     * Fetches SensorML JSON descriptions for lane systems in batched collection requests
+     * (`GET /systems?f=application/sml+json&id=...&validTime=latest`), collapsing N per-lane
+     * lookups into 1 request per 100 lanes. Returns any lane systems that were not authoritatively
+     * resolved so the caller can fall back to bounded per-ID `getSystemById` lookups.
+     */
+    private async loadOperationalViewKeywordsFromCollection(
+        laneSystems: any[],
+        keywordCache: Map<string, string[]>,
+    ): Promise<any[]> {
+        if (typeof this.systemsApi?.baseUrl !== "function" || typeof fetch !== "function") {
+            return laneSystems;
+        }
+
+        const baseUrl = this.systemsApi.baseUrl();
+        if (typeof baseUrl !== "string" || baseUrl.length === 0) {
+            return laneSystems;
+        }
+
+        const headers: Record<string, string> = {
+            ...(typeof this.systemsApi.getHeaders === "function" ? this.systemsApi.getHeaders() : {}),
+            Accept: "application/sml+json, application/json",
+        };
+
+        const unresolved: any[] = [];
+        for (let offset = 0; offset < laneSystems.length; offset += SML_COLLECTION_CHUNK_SIZE) {
+            const chunk = laneSystems.slice(offset, offset + SML_COLLECTION_CHUNK_SIZE);
+            const byId = new Map<string, any>();
+            const byUid = new Map<string, any>();
+            const chunkIds: string[] = [];
+
+            for (const system of chunk) {
+                const systemId = system?.properties?.id;
+                const uid = system?.properties?.properties?.uid;
+                if (typeof systemId === "string" && systemId.length > 0) {
+                    byId.set(systemId, system);
+                    chunkIds.push(systemId);
+                }
+                if (typeof uid === "string" && uid.length > 0) {
+                    byUid.set(uid, system);
+                }
+            }
+
+            if (chunkIds.length === 0) continue;
+
+            try {
+                const encodedIds = chunkIds.map((id) => encodeURIComponent(id)).join(",");
+                const limit = Math.max(chunkIds.length, SML_COLLECTION_CHUNK_SIZE);
+                const url = `${baseUrl}/systems?f=application%2Fsml%2Bjson&id=${encodedIds}&validTime=latest&limit=${limit}`;
+                const response = await fetch(url, {
+                    method: "GET",
+                    credentials: "include",
+                    headers,
+                });
+                if (!response.ok) {
+                    unresolved.push(...chunk);
+                    continue;
+                }
+
+                const payload = await response.json();
+                const items = Array.isArray(payload?.items) ? payload.items : null;
+                if (!items || items.some((item: any) => item?.type === "Feature")) {
+                    // Reject non-collection or GeoJSON responses so we fail closed / fall back to per-ID SML.
+                    unresolved.push(...chunk);
+                    continue;
+                }
+
+                const matchedIds = new Set<string>();
+                for (const item of items) {
+                    const itemId = typeof item?.id === "string" ? item.id : undefined;
+                    const itemUid = typeof item?.uniqueId === "string" ? item.uniqueId : undefined;
+                    const targetSystem = (itemId ? byId.get(itemId) : undefined)
+                        ?? (itemUid ? byUid.get(itemUid) : undefined);
+                    if (!targetSystem) continue;
+
+                    const targetId = targetSystem.properties?.id;
+                    const targetProps = targetSystem.properties?.properties;
+                    if (!targetId || !targetProps) continue;
+
+                    const keywords = Array.isArray(item?.keywords)
+                        ? item.keywords.filter((kw: unknown): kw is string => typeof kw === "string")
+                        : [];
+                    targetProps.keywords = [...keywords];
+                    keywordCache.set(targetId, [...keywords]);
+                    matchedIds.add(targetId);
+                }
+
+                for (const system of chunk) {
+                    const systemId = system?.properties?.id;
+                    if (!systemId || !matchedIds.has(systemId)) {
+                        unresolved.push(system);
+                    }
+                }
+            } catch (error) {
+                console.warn("Batched SensorML collection lookup failed; falling back to per-lane metadata", error);
+                unresolved.push(...chunk);
+            }
+        }
+
+        return unresolved;
+    }
+
+    private async loadOperationalViewKeywords(
+        system: any,
+        keywordCache?: Map<string, string[]>,
+    ): Promise<void> {
         const systemProperties = system?.properties?.properties;
         if (!systemProperties) {
             console.warn("Cannot load operational-view metadata for a malformed lane system");
@@ -587,10 +769,13 @@ export class Node implements INode {
                 systemId,
                 new SystemFilter({format: "application/sml+json"}),
             );
-            const keywords = description?.properties?.keywords;
+            const rawKeywords = description?.properties?.keywords;
+            const keywords = Array.isArray(rawKeywords)
+                ? rawKeywords.filter((kw: unknown): kw is string => typeof kw === "string")
+                : [];
 
-            if (Array.isArray(keywords))
-                systemProperties.keywords = keywords;
+            systemProperties.keywords = [...keywords];
+            keywordCache?.set(systemId, [...keywords]);
         } catch (error) {
             // Fail closed: a lane whose assignment cannot be verified must not
             // leak into a scoped operational view.

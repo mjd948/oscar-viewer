@@ -535,7 +535,12 @@ export default function MapComponent({
             });
             setSweepTick((tick) => tick + 1);
         };
-        const timer = window.setInterval(sweep, MOBILE_SWEEP_MS);
+        const timer = window.setInterval(() => {
+            if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+                return;
+            }
+            sweep();
+        }, MOBILE_SWEEP_MS);
         const onVisible = () => { if (document.visibilityState === 'visible') sweep(); };
         document.addEventListener('visibilitychange', onVisible);
         return () => {
@@ -685,7 +690,12 @@ export default function MapComponent({
         };
         refreshMobileAlarmsRef.current = () => { void refresh(); };
         void refresh();
-        const timer = window.setInterval(() => { void refresh(); }, MOBILE_ALARM_REFRESH_MS);
+        const timer = window.setInterval(() => {
+            if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+                return;
+            }
+            void refresh();
+        }, MOBILE_ALARM_REFRESH_MS);
         const onVisible = () => { if (document.visibilityState === 'visible') void refresh(); };
         document.addEventListener('visibilitychange', onVisible);
         return () => {

@@ -399,145 +399,60 @@ describe("Consolidated Vehicle ID Search, Multi-Occupancy Comparison, Linked Adj
         expect(relayed[0].nodeId).to.equal("node-rs350");
         expect(relayed[0].occupancyObsId).to.equal("obs-rs350-2");
 
-        // Verify legacy 404 ConSys fallback on an older federated node lacking /adjudication/vehicle-search
-        const legacyNode = makeFakeNode({
-            id: "node-legacy",
-            name: "Legacy Secondary",
+        // Verify a 404 on /adjudication/vehicle-search surfaces the node as unreachable without ConSys fan-out.
+        const missingEndpointNode = makeFakeNode({
+            id: "node-missing-search",
+            name: "Unsupported Node",
             address: "198.51.100.40",
             port: 8282,
             isDefaultNode: false,
-            adjControlStreamId: "cs-adj-legacy",
-            reportControlStreamId: "cs-rep-legacy",
-            observationsByStream: {
-                "ds-occ-legacy": [
-                    {
-                        id: "obs-legacy-9",
-                        resultTime: "2026-11-14T16:00:05.000Z",
-                        result: {
-                            occupancyCount: 88,
-                            startTime: "2026-11-14T16:00:00.000Z",
-                            endTime: "2026-11-14T16:00:05.000Z",
-                            samplingTime: "2026-11-14T16:00:00.000Z",
-                            gammaAlarm: true,
-                            neutronAlarm: false,
-                            maxGammaCount: 980,
-                            maxNeutronCount: 1,
-                            adjudicatedIds: [],
-                            videoPaths: [],
-                        },
-                    },
-                ],
-                "ds-ocr-legacy": [
-                    {
-                        id: "ocr-legacy-1",
-                        resultTime: "2026-11-14T16:00:06.000Z",
-                        result: {
-                            sampleTime: "2026-11-14T16:00:06.000Z",
-                            occupancyObsId: "obs-legacy-9",
-                            idType: "plate",
-                            value: "TN-8842B",
-                            normalizedValue: "TN8842B",
-                            checksumValid: false,
-                            confidence: 0.91,
-                            readCount: 2,
-                            cameraUid: "cam-legacy",
-                            frameTime: "2026-11-14T16:00:03.000Z",
-                            evidenceImagePath: "",
-                        },
-                    },
-                ],
-            },
+            adjControlStreamId: "cs-adj-missing",
+            reportControlStreamId: "cs-rep-missing",
         });
-
-        const legacyLaneMap = new Map<string, any>([
+        const ocrSearchSpy = cy.stub().rejects(new Error("legacy ConSys fallback must not run"));
+        const missingEndpointLaneMap = new Map<string, any>([
             [
-                "LegacyLane",
+                "UnsupportedLane",
                 {
-                    laneName: "LegacyLane",
-                    parentNode: legacyNode,
+                    laneName: "UnsupportedLane",
+                    parentNode: missingEndpointNode,
                     isRS350Backpack: false,
-                    systems: [{properties: {id: "sys-legacy", uid: "urn:osh:legacy"}}],
+                    systems: [{properties: {id: "sys-missing", uid: "urn:osh:missing"}}],
                     datastreams: [
                         {
                             properties: {
-                                id: "ds-occ-legacy",
-                                "system@id": "sys-legacy",
-                                observedProperties: [{definition: OCCUPANCY_PILLAR_DEF}],
-                            },
-                        },
-                        {
-                            properties: {
-                                id: "ds-ocr-legacy",
+                                id: "ds-ocr-missing",
                                 outputName: "vehicleOcr",
-                                "system@id": "sys-legacy",
+                                "system@id": "sys-missing",
                                 observedProperties: [{definition: OCR_DEF}],
                             },
-                            searchObservations: async () => ({
-                                nextPage: async () => [
-                                    {
-                                        id: "ocr-legacy-1",
-                                        resultTime: "2026-11-14T16:00:06.000Z",
-                                        result: {
-                                            sampleTime: "2026-11-14T16:00:06.000Z",
-                                            occupancyObsId: "obs-legacy-9",
-                                            idType: "plate",
-                                            value: "TN-8842B",
-                                            normalizedValue: "TN8842B",
-                                            checksumValid: false,
-                                            confidence: 0.91,
-                                            readCount: 2,
-                                            cameraUid: "cam-legacy",
-                                            frameTime: "2026-11-14T16:00:03.000Z",
-                                            evidenceImagePath: "",
-                                        },
-                                    },
-                                ],
-                            }),
+                            searchObservations: ocrSearchSpy,
                         },
                     ],
                     controlStreams: [],
                     datastreamSourceMap: new Map(),
-                    lookupSystemIdFromDataStreamId: () => "sys-legacy",
+                    lookupSystemIdFromDataStreamId: () => "sys-missing",
                 },
             ],
         ]);
-
-        const legacyResult = await searchVehiclePassesAcrossNodes({
+        const missingUrls: string[] = [];
+        const missingResult = await searchVehiclePassesAcrossNodes({
             vehicleId: "tn8842b",
             matchMode: "equals",
-            laneMap: legacyLaneMap,
-            nodes: [legacyNode] as any,
+            laneMap: missingEndpointLaneMap,
+            nodes: [missingEndpointNode] as any,
             startTimeIso: "2026-11-14T00:00:00.000Z",
             fetchImpl: async (input) => {
-                const url = String(input);
-                if (url.includes("/observations/obs-legacy-9")) {
-                    return new Response(
-                        JSON.stringify({
-                            id: "obs-legacy-9",
-                            "datastream@id": "ds-occ-legacy",
-                            resultTime: "2026-11-14T16:00:05.000Z",
-                            result: {
-                                occupancyCount: 88,
-                                startTime: "2026-11-14T16:00:00.000Z",
-                                endTime: "2026-11-14T16:00:05.000Z",
-                                samplingTime: "2026-11-14T16:00:00.000Z",
-                                gammaAlarm: true,
-                                neutronAlarm: false,
-                                maxGammaCount: 980,
-                                maxNeutronCount: 1,
-                                adjudicatedIds: [],
-                                videoPaths: [],
-                            },
-                        }),
-                        {status: 200, headers: {"Content-Type": "application/json"}},
-                    );
-                }
+                missingUrls.push(String(input));
                 return new Response("Not Found", {status: 404});
             },
         });
-        expect(legacyResult.passes).to.have.length(1);
-        expect(legacyResult.passes[0].occupancyObsId).to.equal("obs-legacy-9");
-        expect(legacyResult.passes[0].normalizedVehicleId).to.equal("TN8842B");
+        expect(missingResult.passes).to.have.length(0);
+        expect(missingResult.unreachableNodes).to.have.length(1);
+        expect(missingResult.unreachableNodes[0].nodeName).to.equal("Unsupported Node");
+        expect(missingResult.unreachableNodes[0].reason).to.equal("HTTP 404");
+        expect(ocrSearchSpy).not.to.have.been.called;
+        expect(missingUrls.every((url) => url.includes("/adjudication/vehicle-search"))).to.equal(true);
     });
 
     it("renders the Event Log <search> landmark with IME-safe Enter handling, opens multi-pass comparison, fans out linked adjudication across federated nodes, and exports VEHICLE_INCIDENT reports", () => {

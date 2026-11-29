@@ -14,9 +14,20 @@ export interface GatewayTlsStatus {
     subject?: string;
     issuer?: string;
     selfSigned?: boolean;
+    downloadAvailable?: boolean;
+    trustCertificateIsCa?: boolean;
+    trustCertificateSubject?: string;
+    trustCertificateSha256?: string;
+    chainLength?: number;
 }
 
 const DIAGNOSTICS_BASES = ['/sensorhub/oscar/diagnostics', '/oscar/diagnostics'];
+
+export function getGatewayTlsCertificateDownloadUrl(scope: 'trust' | 'chain' = 'trust'): string {
+    return scope === 'chain'
+        ? '/sensorhub/oscar/diagnostics/tls-certificate?scope=chain'
+        : '/sensorhub/oscar/diagnostics/tls-certificate';
+}
 
 export async function fetchGatewayTlsStatusSafe(
     options?: { signal?: AbortSignal }

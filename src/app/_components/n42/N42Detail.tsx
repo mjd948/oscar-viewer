@@ -8,6 +8,7 @@ import {
     LaneMapEntry,
 } from "@/lib/data/oscar/LaneCollection";
 import {N42_REPORT_DEF} from "@/lib/data/Constants";
+import ObservationFilter from "osh-js/source/core/consysapi/observation/ObservationFilter";
 import {EventType} from "osh-js/source/core/event/EventType";
 import {EventTableData} from "@/lib/data/oscar/TableHelpers";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
@@ -85,33 +86,75 @@ export default function N42Detail(props: {
         }
 
         const matched = new Map<string, N42FileData>();
-        let query = await n42Stream.searchObservations(undefined, 100);
-        let pagesRead = 0;
+        const MAX_SCAN_PAGES = 25;
+        const PAGE_BATCH_SIZE = 100;
 
-        while (query.hasNext() && pagesRead < 25) {
-            pagesRead += 1;
-            const obsCollection = await query.nextPage();
+        const collectMatches = async (filter: typeof ObservationFilter | undefined) => {
+            const query = await n42Stream.searchObservations(filter, PAGE_BATCH_SIZE);
+            let pagesRead = 0;
 
-            for (const obs of obsCollection) {
-                const data = obs.result;
-                if (!data) continue;
+            while (query.hasNext() && pagesRead < MAX_SCAN_PAGES) {
+                pagesRead += 1;
+                const obsCollection = await query.nextPage();
 
-                if (data[OCCUPANCY_OBS_ID] !== targetOccupancyObsId) continue;
+                for (const obs of obsCollection) {
+                    const data = obs.result;
+                    if (!data) continue;
 
-                const foreground: N42Report[] = data[FOREGROUND_REPORTS] ?? [];
-                const background: N42Report[] = data[BACKGROUND_REPORTS] ?? [];
-                const alarms: N42AlarmReportItem[] = data[ALARM_REPORTS] ?? [];
-                if (foreground.length === 0 && background.length === 0 && alarms.length === 0) continue;
+                    if (data[OCCUPANCY_OBS_ID] !== targetOccupancyObsId) continue;
 
-                const msgFileName: string | undefined = data[FILENAME];
-                const key = msgFileName && msgFileName.length > 0 ? msgFileName : randomUUID();
+                    const foreground: N42Report[] = data[FOREGROUND_REPORTS] ?? [];
+                    const background: N42Report[] = data[BACKGROUND_REPORTS] ?? [];
+                    const alarms: N42AlarmReportItem[] = data[ALARM_REPORTS] ?? [];
+                    if (foreground.length === 0 && background.length === 0 && alarms.length === 0) continue;
 
-                matched.set(key, {
-                    fileName: msgFileName ?? "",
-                    foregroundReports: foreground,
-                    backgroundReports: background,
-                    alarmReports: alarms,
-                });
+                    const msgFileName: string | undefined = data[FILENAME];
+                    const key = msgFileName && msgFileName.length > 0 ? msgFileName : randomUUID();
+
+                    matched.set(key, {
+                        fileName: msgFileName ?? "",
+                        foregroundReports: foreground,
+                        backgroundReports: background,
+                        alarmReports: alarms,
+                    });
+                }
+            }
+        };
+
+        const startMs = Date.parse(props.event?.startTime ?? "");
+        const endMs = Date.parse(props.event?.endTime ?? "");
+        const hasEventBounds = Number.isFinite(startMs) && Number.isFinite(endMs);
+        const windowStartIso = hasEventBounds
+            ? new Date(Math.max(0, Math.min(startMs, endMs) - 5 * 60_000)).toISOString()
+            : null;
+        const windowEndMs = hasEventBounds ? Math.max(startMs, endMs) + 30 * 60_000 : NaN;
+        const windowEndIso = hasEventBounds ? new Date(windowEndMs).toISOString() : null;
+        const upperBoundIso = hasEventBounds
+            ? new Date(Math.max(windowEndMs, Date.now() + 5 * 60_000)).toISOString()
+            : null;
+        const exactCql = `${OCCUPANCY_OBS_ID}='${String(targetOccupancyObsId).replace(/'/g, "''")}'`;
+        const encodedExactCql = encodeURIComponent(exactCql);
+
+        // Bound by phenomenonTime (preserved by osh-js DataStream.searchObservations) and push
+        // exact occupancyObsId matching to ConSys so N42 lookups prune hot/cold storage partitions
+        // and cover both inline emissions and later secondary-inspection N42 uploads in one query.
+        try {
+            if (windowStartIso && upperBoundIso) {
+                await collectMatches(new ObservationFilter({
+                    phenomenonTime: `${windowStartIso}/${upperBoundIso}`,
+                    filter: encodedExactCql,
+                }));
+            } else {
+                await collectMatches(new ObservationFilter({
+                    filter: encodedExactCql,
+                }));
+            }
+        } catch (error) {
+            console.warn("Filtered N42 query failed; falling back to bounded phenomenonTime window", error);
+            if (windowStartIso && windowEndIso) {
+                await collectMatches(new ObservationFilter({
+                    phenomenonTime: `${windowStartIso}/${windowEndIso}`,
+                }));
             }
         }
 
@@ -122,7 +165,7 @@ export default function N42Detail(props: {
                 return next;
             });
         }
-    }, [targetOccupancyObsId, currentLaneId, laneMapRef]);
+    }, [targetOccupancyObsId, currentLaneId, laneMapRef, props.event?.startTime, props.event?.endTime]);
 
     useEffect(() => {
         if (props.event && targetOccupancyObsId) void fetchN42();

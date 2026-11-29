@@ -1,6 +1,20 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.0.0 (Beignet)
+
+### Added
+
+- Added 1-click **Download HTTPS Certificate (`.crt`)** card (`TlsCertificateTrustCard.tsx`, `GatewayTlsApi.ts`, `TlsCertificateTrustCard.cy.tsx`) with SHA-256 fingerprint, full-chain link, mobile CA guidance, and expandable 5-OS import instructions (**Android, iOS/iPadOS, Windows, macOS, Linux**) inside both **Users & Access -> My Account & Passkeys** (`UsersAccessManager.tsx`) and **Help (`?`) -> Manual & Video Guides** (`HelpDialog.tsx`) across all 4 locales (`en`, `es`, `fr`, `el`).
+- Added explicit opt-in **Release Channel** selector (**Production (Stable — Latest)** default vs. **Development (Pre-release — Opt-in)**) in [`SystemUpdateCard.tsx`](src/app/_components/update/SystemUpdateCard.tsx) across all 4 locales (`en`, `es`, `fr`, `el`), complete with amber **Dev Pre-release** badges, channel warning notices, confirmation pre-release warnings, `POST /sensorhub/oscar/system-update/channel` API wiring (`SystemUpdateApi.ts`), and Cypress component test coverage (`SystemUpdateCard.cy.tsx`).
+- Added silent live-journal fallback in `DailyFileMessage.tsx` (`/buckets/dailyfiles/dailyfile-slice`) for live-only `dailyFile` mode (`0` PostgreSQL/Parquet rows while preserving live MQTT and live-today journal history).
+
+### Changed
+
+- Synchronized **OSCAR 4.0.0 (Beignet)** clean-start baseline across operator quick-guide titles (`HelpDialog.tsx`), support-bundle fallback metadata (`SupportDiagnostics.ts`), System Update fallback version & Ubuntu 24.04/26.04 Dual-LTS guidance (`SystemUpdateCard.tsx`), Video Guide catalog entries (`VideoGuidesCatalog.ts`), hardware-replacement recovery checklist (`UsersAccessManager.tsx`), and Cypress component tests (`TrainingSandboxCoach.cy.tsx`, `SystemUpdateCard.cy.tsx`).
+- Removed 23 unused direct npm dependencies (`278` locked packages including Cesium, OpenLayers, Ant Design, styled-components, FontAwesome, and Babel; Leaflet + Protomaps PMTiles sole map stack), unlocked Next.js 16 Rust SWC compilation (`5.3×` faster builds), collapsed the 50-lane startup HTTP waterfall (`53–103 -> 2` requests), raised `useLaneHealth` batching (`10 -> 50`) with `visibilityState` polling guards, and enabled strict TypeScript builds (`ignoreBuildErrors: false`).
+- Updated in-UI Parquet Cold Tier & System Update guidance to reflect OSCAR `4.0.0 (Beignet)` (single-pass streaming archive activation, WGS-84 spatial catalog envelopes, native PostgreSQL 19 versioned `PGDATA` with side-by-side major upgrades, and continual in-place `4.0.0 -> 4.x -> 5.x` upgrades).
+
 ## 3.12.2
 
 ### Added

@@ -23,7 +23,7 @@
     "isolatedModules": true,
     "declaration": true,
     "emitDeclarationOnly": false,
-    "traceResolution": true,
+    "traceResolution": false,
     "plugins": [
       {
         "name": "next"
