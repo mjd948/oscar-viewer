@@ -21,8 +21,8 @@ import {
 } from "@/lib/data/oscar/LaneCollection";
 import {removeRealtimeEventSubscription} from "@/lib/data/oscar/RealtimeEventNotification";
 import {
+    alarmsOnlyThroughOccupancy,
     isGammaDataStream,
-    isMobileDetectorLane,
     isNeutronDataStream,
     isOccupancyDataStream,
 } from "@/lib/data/oscar/Utilities";
@@ -62,10 +62,12 @@ export function useGlobalAlarmStreamMonitor(): void {
         const uniqueSources = new Set<any>();
 
         laneMap.forEach((lane, laneId) => {
-            const mobileLane = isMobileDetectorLane(lane);
+            // RS-350/D5 walkers alarm only through occupancies. A phone lane sounds through its live
+            // gamma/neutron alarm state; its occupancy arrives when the alarm ends and stays silent.
+            const soundOnOccupancy = alarmsOnlyThroughOccupancy(lane);
             (lane.datastreams ?? []).forEach((ds: any) => {
                 const isGammaOrNeutron = isGammaDataStream(ds) || isNeutronDataStream(ds);
-                const isMobileOccupancy = mobileLane && isOccupancyDataStream(ds);
+                const isMobileOccupancy = soundOnOccupancy && isOccupancyDataStream(ds);
                 if (!isGammaOrNeutron && !isMobileOccupancy) {
                     return;
                 }

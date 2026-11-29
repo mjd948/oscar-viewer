@@ -611,6 +611,9 @@ export class LaneDSColl {
     dailyFileRT: typeof ConSysApi[];
     dailyFileBatch: typeof ConSysApi[];
 
+    /** Detector "status" output (make, model, battery); used by the map's phone-lane popup. */
+    statusRT: typeof ConSysApi[];
+
     constructor() {
         this.occRT = [];
         this.occBatch = [];
@@ -639,6 +642,7 @@ export class LaneDSColl {
         this.backgroundRT = [];
         this.dailyFileRT = [];
         this.dailyFileBatch = [];
+        this.statusRT = [];
     }
 
     getDSArray(propName: string): typeof ConSysApi[] {
@@ -675,6 +679,7 @@ export class LaneDSColl {
             'backgroundBatch',
             'dailyFileRT',
             'dailyFileBatch',
+            'statusRT',
         ]
     }
 
@@ -713,6 +718,7 @@ export class LaneDSColl {
             'foregroundRT',
             'backgroundRT',
             'dailyFileRT',
+            'statusRT',
         ];
     }
 
