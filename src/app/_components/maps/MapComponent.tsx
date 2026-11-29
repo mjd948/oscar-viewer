@@ -21,9 +21,11 @@ import {
     isBackgroundDataStream,
     isConnectionDataStream,
     isD5RadiometricStatusDataStream,
+    isDeviceStatusDataStream,
     isD5SpectrumDataStream,
     isForegroundDataStream,
     isGammaDataStream,
+    isLiveAlarmMobileLane,
     isLocationDataStream,
     isMobileDetectorLane,
     isMobileGpsDataStream,
@@ -49,6 +51,7 @@ import {
     buildMobileAlarmPopupHtml,
     buildSiteDiagramUrl,
     escapeHtml,
+    isMobileLiveAlarm,
     LANE_EXTENT_FIT_OPTIONS,
     LANE_MARKER_ICON_ANCHOR,
     LANE_MARKER_ICON_SIZE,
@@ -60,22 +63,34 @@ import {
     MOBILE_ALARM_FLASH_MS,
     MOBILE_ALARM_QUERY_LIMIT,
     MOBILE_ALARM_REFRESH_MS,
+    MOBILE_SILENCE_THRESHOLD_MS,
     MOBILE_SWEEP_MS,
     mobileAlarmPosition,
+    type MobileLiveAlarm,
+    type MobileReadingLabel,
+    type MobileReadings,
+    mobileReadingsHtml,
+    nextMobileLiveAlarm,
     OSM_TILE_URL,
+    readMobileDeviceStatus,
+    readMobileGammaCounts,
+    readMobileNeutronCounts,
     resolveLaneMapLocation,
     SITE_DIAGRAM_FIT_OPTIONS,
     SITE_DIAGRAM_PANE,
     SITE_DIAGRAM_PANE_Z_INDEX,
     SiteDiagramBounds,
     startOfLocalDayIso,
+    toEpochMs,
     toLaneMapLocation,
     toLaneMapLocationFromSystem,
     toLeafletLaneExtentBounds,
     toLeafletSiteDiagramBounds,
     UNADJUDICATED_ALARM_FILTER,
     walkerIconHtml,
+    walkerLastSeen,
     walkerState,
+    walkerTitleNote,
 } from "@/app/_components/maps/MapUtils";
 import {fetchActiveOfflineMapInfo} from "@/lib/data/oscar/RuntimeExtensionsApi";
 import {createLeafletPmTilesLayer, isValidOfflineMapBounds} from "@/app/_components/maps/PmTilesLayerFactory";
@@ -92,9 +107,39 @@ interface LaneMarkerState {
     lastFixAt?: number;
     /** Active alarm flash expiration timestamp. */
     alarmUntil?: number;
+    /**
+     * The detector also publishes live counts and alarm state (the OSCAR-MIKE phone): its count
+     * messages keep the walker alive without a GPS fix, and its alarm state turns it red live.
+     */
+    liveCounts?: boolean;
+    /** Live gamma/neutron alarm state; red for as long as either says Alarm. */
+    liveAlarm?: MobileLiveAlarm;
+    /**
+     * Browser arrival time of the latest GPS fix alone (lastFixAt also moves on heartbeats), so
+     * a phone lane can tell when its position has gone stale.
+     */
+    lastPositionAt?: number;
+    /** When the shown position was fixed (observation time, ms), for "Position as of". */
+    fixTime?: number;
 }
 
 const fitLocationOf = (marker: LaneMarkerState) => marker.fitLocation ?? marker.location;
+
+/** Applies a live gamma/neutron alarmState message to a walker; unchanged state keeps the same object. */
+function withMobileAlarmState(marker: LaneMarkerState, kind: "gamma" | "neutron", alarmState: unknown): LaneMarkerState {
+    if (typeof alarmState !== "string") return marker;
+    const liveAlarm = nextMobileLiveAlarm(marker.liveAlarm, kind, alarmState);
+    // either stream still alarming keeps the lane in Alarm; otherwise the newest state is shown
+    const status = isMobileLiveAlarm(liveAlarm) ? 'Alarm' : alarmState;
+    if (liveAlarm === marker.liveAlarm && status === marker.status) return marker;
+    return {...marker, liveAlarm, status};
+}
+
+/** Time of a fix: its samplingTime, else the observation's own time. */
+function fixTimeOf(observation: any, record: any): number | undefined {
+    return toEpochMs(record?.samplingTime ?? observation?.phenomenonTime ?? observation?.resultTime
+        ?? observation?.properties?.phenomenonTime ?? observation?.properties?.resultTime) ?? undefined;
+}
 
 export interface MapComponentProps {
     /** Unique DOM container ID when multiple maps mount on a custom dashboard. */
@@ -162,6 +207,9 @@ export default function MapComponent({
     const refreshMobileAlarmsRef = useRef<() => void>(() => {});
     const pendingAlarmRefreshTimerRef = useRef<number | null>(null);
     const mobileLaneSetRef = useRef<Set<string>>(new Set());
+    // Latest counts, dose, model and battery of phone lanes, for their popups. Kept out of React
+    // state so the 1 Hz count streams do not re-render the map; the popup is updated directly.
+    const mobileReadingsRef = useRef<Map<string, MobileReadings>>(new Map());
     const laneMapRef = useRef(laneMap);
     laneMapRef.current = laneMap;
 
@@ -253,7 +301,9 @@ export default function MapComponent({
             dataStream: any | null;
             systemLocation: LaneMapLocation | null;
             mobile: boolean;
+            liveCounts: boolean;
         }> = [];
+        const statusSources: Array<{laneName: string; dataStream: any}> = [];
         const seededAt = Date.now();
 
         for (const [laneName, lane] of laneMap.entries()) {
@@ -269,6 +319,7 @@ export default function MapComponent({
 
             const laneSystemId = lane.laneSystem?.properties?.id;
             const locationStreams: any[] = [];
+            const liveCounts = mobile && isLiveAlarmMobileLane(lane);
 
             lane.datastreams.forEach((dataStream) => {
                 const realtimeSource = findRealtimeDataSourceForStream(lane, dataStream);
@@ -298,6 +349,12 @@ export default function MapComponent({
                 ) {
                     laneDSColl.addDS('foregroundRT', realtimeSource);
                 }
+                // phone lanes only: the RS-350's status output stays unsubscribed, as before
+                if (liveCounts && isDeviceStatusDataStream(dataStream)) {
+                    if (realtimeSource)
+                        laneDSColl.addDS('statusRT', realtimeSource);
+                    statusSources.push({laneName, dataStream});
+                }
             });
 
             const gpsStream = mobile
@@ -310,6 +367,7 @@ export default function MapComponent({
                 dataStream: laneLocationStream,
                 systemLocation: toLaneMapLocationFromSystem(lane.laneSystem),
                 mobile,
+                liveCounts,
             });
         }
         mobileLaneSetRef.current = nextMobileSet;
@@ -321,7 +379,7 @@ export default function MapComponent({
         setLocationList((current) => {
             const currentByLane = new Map(current.map((item) => [item.laneName, item]));
             return locationSources
-                .map(({laneName, systemLocation, mobile}) => {
+                .map(({laneName, systemLocation, mobile, liveCounts}) => {
                     const existing = currentByLane.get(laneName);
                     const location = (mobile && existing?.location) || systemLocation || existing?.location || null;
                     if (!location)
@@ -335,6 +393,13 @@ export default function MapComponent({
                             fitLocation: existing?.fitLocation ?? location,
                             lastFixAt: existing?.lastFixAt ?? seededAt,
                             alarmUntil: existing?.alarmUntil,
+                            ...(liveCounts ? {
+                                liveCounts,
+                                liveAlarm: existing?.liveAlarm,
+                                // grace baseline: a stale position is only claimed once a fix could have arrived
+                                lastPositionAt: existing?.lastPositionAt ?? seededAt,
+                                fixTime: existing?.fixTime,
+                            } : {}),
                         } : {}),
                     } as LaneMarkerState;
                 })
@@ -342,7 +407,7 @@ export default function MapComponent({
         });
 
         const loadLatestLocations = async () => {
-            const markers = await Promise.all(locationSources.map(async ({laneName, dataStream, systemLocation, mobile}) => {
+            const markers = await Promise.all(locationSources.map(async ({laneName, dataStream, systemLocation, mobile, liveCounts}) => {
                 if (!dataStream) {
                     if (!systemLocation)
                         console.warn(`No configured location is available for lane ${laneName}`);
@@ -360,7 +425,12 @@ export default function MapComponent({
                         console.warn(`No valid latest location is available for lane ${laneName}`);
                         return null;
                     }
-                    return {laneName, location, status: 'None', ...(mobile ? {mobile: true} : {})} as LaneMarkerState;
+                    // only a position that came from a fix has a fix time; a configured location has none
+                    const observed = toLaneMapLocation(results[0]?.result);
+                    const fromFix = liveCounts && observed != null && observed.lat === location.lat && observed.lon === location.lon;
+                    const fixTime = fromFix ? fixTimeOf(results[0], results[0]?.result) : undefined;
+                    return {laneName, location, status: 'None', ...(mobile ? {mobile: true} : {}),
+                        ...(fixTime != null ? {fixTime} : {})} as LaneMarkerState;
                 } catch (error) {
                     console.error(`Unable to load the latest location for lane ${laneName}`, error);
                     return systemLocation
@@ -385,11 +455,38 @@ export default function MapComponent({
                         fitLocation: marker.location,
                         lastFixAt: existing?.lastFixAt ?? seededAt,
                         alarmUntil: existing?.alarmUntil,
+                        ...(existing?.liveCounts ? {
+                            liveCounts: true,
+                            liveAlarm: existing.liveAlarm,
+                            lastPositionAt: existing.lastPositionAt,
+                            // a live fix that arrived before this seed is newer than the seed's
+                            fixTime: existing.lastPositionAt != null && existing.lastPositionAt > seededAt
+                                ? existing.fixTime
+                                : marker.fixTime ?? existing.fixTime,
+                        } : {}),
                     };
                 }));
         };
 
+        // A phone publishes its status (model, battery) only now and then: seed it so the popup
+        // has it before the next one. One latest-only query per phone lane.
+        const loadLatestDeviceStatus = async () => {
+            await Promise.all(statusSources.map(async ({laneName, dataStream}) => {
+                try {
+                    const observations = await dataStream.searchObservations(
+                        new ObservationFilter({resultTime: "latest"}), 1);
+                    const results = await observations.nextPage();
+                    if (cancelled) return;
+                    // a live status message that already arrived is newer than this seed
+                    noteMobileReadings(laneName, readMobileDeviceStatus(results[0]?.result), true);
+                } catch (error) {
+                    console.warn(`Unable to load the latest detector status for lane ${laneName}`, error);
+                }
+            }));
+        };
+
         void loadLatestLocations();
+        void loadLatestDeviceStatus();
         return () => {
             cancelled = true;
         };
@@ -440,30 +537,50 @@ export default function MapComponent({
                 });
             });
 
-            subscribe(laneDSColl.gammaRT, (message: any) => {
+            const onAlarmStateMessage = (kind: "gamma" | "neutron") => (message: any) => {
+                const previousMessageAt = deviceMessageAtRef.current.get(msgLaneName);
                 noteDeviceMessage();
-                const alarmstate = message.values?.[0]?.data?.alarmState;
-                if (active && alarmstate !== undefined)
+                const data = message.values?.[0]?.data;
+                const alarmstate = data?.alarmState;
+                if (!active) return;
+                if (isMobileLane) {
+                    // A mobile detector with live counts (the OSCAR-MIKE phone) alarms live, before its
+                    // occupancy exists, and its counts alone keep it alive while it has no GPS fix.
+                    noteMobileReadings(msgLaneName, kind === "gamma" ? readMobileGammaCounts(data) : readMobileNeutronCounts(data));
+                    if (alarmstate !== undefined)
+                        updateLaneMarker(msgLaneName, (marker) => withMobileAlarmState(marker, kind, alarmstate));
+                    // counts resuming after a silence must turn a grey walker back without waiting for the sweep
+                    if (previousMessageAt == null || Date.now() - previousMessageAt > MOBILE_SILENCE_THRESHOLD_MS)
+                        setSweepTick((tick) => tick + 1);
+                    return;
+                }
+                if (alarmstate !== undefined)
                     updateLocationList(msgLaneName, alarmstate);
-            });
-            subscribe(laneDSColl.neutronRT, (message: any) => {
-                noteDeviceMessage();
-                const alarmstate = message.values?.[0]?.data?.alarmState;
-                if (active && alarmstate !== undefined)
-                    updateLocationList(msgLaneName, alarmstate);
-            });
+            };
+            subscribe(laneDSColl.gammaRT, onAlarmStateMessage("gamma"));
+            subscribe(laneDSColl.neutronRT, onAlarmStateMessage("neutron"));
 
             if (isMobileLane) {
                 subscribe(laneDSColl.locRT, (message: any) => {
-                    const location = toLaneMapLocation(message.values?.[0]?.data);
+                    const data = message.values?.[0]?.data;
+                    const location = toLaneMapLocation(data);
                     if (!active || !location || (location.lat === 0 && location.lon === 0)) return;
+                    const arrivedAt = Date.now();
                     updateLaneMarker(msgLaneName, (marker) => ({
                         ...marker,
                         location,
                         fitLocation: marker.fitLocation ?? location,
-                        lastFixAt: Date.now(),
+                        lastFixAt: arrivedAt,
+                        ...(marker.liveCounts ? {
+                            lastPositionAt: arrivedAt,
+                            fixTime: fixTimeOf(undefined, data) ?? arrivedAt,
+                        } : {}),
                         status: marker.status === 'Offline' ? 'None' : marker.status,
                     }));
+                });
+                subscribe(laneDSColl.statusRT, (message: any) => {
+                    if (active)
+                        noteMobileReadings(msgLaneName, readMobileDeviceStatus(message.values?.[0]?.data));
                 });
                 subscribe(laneDSColl.foregroundRT, () => {
                     if (!active) return;
@@ -749,8 +866,8 @@ export default function MapComponent({
             };
             view.map.on("dragstart", markUserAdjustedView);
             view.map.on("zoomstart", markUserAdjustedView);
-            view.map.on("popupopen", (evt: any) => {
-                const popupEl: HTMLElement | undefined = evt?.popup?.getElement?.();
+            const bindPopupNavigation = (popup: any) => {
+                const popupEl: HTMLElement | undefined = popup?.getElement?.();
                 if (!popupEl) return;
                 popupEl.querySelectorAll<HTMLButtonElement>(".popup-button[data-nav-href]").forEach((btn) => {
                     btn.onclick = (clickEvt) => {
@@ -759,6 +876,16 @@ export default function MapComponent({
                         if (dest) router.push(dest);
                     };
                 });
+            };
+            view.map.on("popupopen", (evt: any) => {
+                const popup = evt?.popup;
+                bindPopupNavigation(popup);
+                // Replacing an open popup's content (a walker re-rendered by its 1 Hz fixes, a phone's
+                // live readings) recreates its buttons; bind the new ones too.
+                if (popup && !popup._oscarNavigationBound) {
+                    popup._oscarNavigationBound = true;
+                    popup.on("contentupdate", () => bindPopupNavigation(popup));
+                }
             });
 
             const siteDiagramPane = view.map.createPane(SITE_DIAGRAM_PANE);
@@ -873,10 +1000,18 @@ export default function MapComponent({
             renderedLaneNames.add(laneName);
             let markerIcon: L.Icon | L.DivIcon;
             if (laneMarker.mobile) {
-                const state = walkerState(laneMarker.lastFixAt, laneMarker.alarmUntil, status === 'Offline', now);
-                const title = state === 'offline' && laneMarker.lastFixAt != null
-                    ? `${laneName} — ${t('mobileNoDataSince', {time: new Date(laneMarker.lastFixAt).toLocaleTimeString()})}`
-                    : laneName;
+                const lastSeenAt = walkerLastSeen(laneMarker.lastFixAt, deviceMessageAtRef.current.get(laneName));
+                const state = walkerState(lastSeenAt, laneMarker.alarmUntil, status === 'Offline', now,
+                    isMobileLiveAlarm(laneMarker.liveAlarm));
+                const note = walkerTitleNote(state, lastSeenAt, laneMarker.lastPositionAt, laneMarker.fixTime, now,
+                    Boolean(laneMarker.liveCounts));
+                const title = note?.kind === 'noDataSince'
+                    ? `${laneName} — ${t('mobileNoDataSince', {time: new Date(note.at).toLocaleTimeString()})}`
+                    : note?.kind === 'positionAsOf'
+                        ? `${laneName} — ${t('mobilePositionAsOf', {
+                            time: new Date(note.at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}),
+                        })}`
+                        : laneName;
                 markerIcon = L.divIcon({
                     className: 'mobile-unit-marker',
                     iconSize: [30, 30],
@@ -913,9 +1048,9 @@ export default function MapComponent({
             }
 
             if (marker.getPopup())
-                marker.setPopupContent(getContent(status));
+                marker.setPopupContent(getContent(status, laneName));
             else
-                marker.bindPopup(getContent(status), {offset: L.point(-5, -15)});
+                marker.bindPopup(getContent(status, laneName), {offset: L.point(-5, -15)});
         });
 
         laneMarkerLayersRef.current.forEach((marker, laneName) => {
@@ -1091,9 +1226,11 @@ export default function MapComponent({
 
     const deviceMessageAtRef = useRef<Map<string, number>>(new Map());
 
+    /** True when a portal lane's device streams, or a walker's fixes, heartbeats and live counts, have been quiet too long. */
     const isLaneSilent = (laneName: string, marker: LaneMarkerState, now: number): boolean => {
         if (marker.mobile)
-            return walkerState(marker.lastFixAt, undefined, false, now) === 'offline';
+            return walkerState(walkerLastSeen(marker.lastFixAt, deviceMessageAtRef.current.get(laneName)),
+                undefined, false, now) === 'offline';
         const last = deviceMessageAtRef.current.get(laneName);
         return last != null && now - last > LANE_SILENCE_THRESHOLD_MS;
     };
@@ -1124,19 +1261,50 @@ export default function MapComponent({
     }
 
     /***************content in popup************/
-    function getContent(status: string) {
+    function readingLabel(key: MobileReadingLabel): string {
+        switch (key) {
+            case "gamma": return t('gamma');
+            case "dose": return t('mobileDoseRate');
+            case "neutron": return t('neutron');
+            case "detector": return t('detector');
+            case "detectorBattery": return t('mobileDetectorBattery');
+            case "phoneBattery": return t('mobilePhoneBattery');
+        }
+    }
+
+    function getContent(status: string, laneName?: string) {
         const normalizedStatus = typeof status === 'string' && status ? status : 'None';
         const statusKey = normalizedStatus.toLowerCase().replace(/[ -]/g, '');
         const safeStatus = escapeHtml(t('statusValue', {status: t(`status.${statusKey}`)}));
         const safeHref = escapeHtml(scopedHref('/lane-view'));
         const safeLabel = escapeHtml(t('viewLane'));
+        // phone lanes only: counts, dose, model and battery, escaped ("" for every other lane)
+        const readings = laneName ? mobileReadingsHtml(mobileReadingsRef.current.get(laneName), readingLabel, language) : '';
 
         return (
             `<div id='popup-data-layer' class='point-popup'><hr/>
-                <h3 class='popup-text-status'>${safeStatus}</h3>
+                <h3 class='popup-text-status'>${safeStatus}</h3>${readings}
                 <button data-nav-href="${safeHref}" class="popup-button" type="button">${safeLabel}</button>
             </div>`
         );
+    }
+
+    // The realtime handlers outlive renders; let them build popups with this render's language.
+    const popupContentRef = useRef(getContent);
+    popupContentRef.current = getContent;
+
+    /**
+     * Records a phone lane's latest readings and puts them in its popup: redrawn at once if it is
+     * open, and ready for when it is opened (no render follows a reading that changes no state).
+     */
+    function noteMobileReadings(laneName: string, update: MobileReadings, fillOnly = false) {
+        if (Object.keys(update).length === 0) return;
+        const current = mobileReadingsRef.current.get(laneName);
+        mobileReadingsRef.current.set(laneName, fillOnly ? {...update, ...current} : {...current, ...update});
+        const marker = laneMarkerLayersRef.current.get(laneName);
+        if (!marker?.getPopup()) return;
+        const status = locationListRef.current.find((item) => item.laneName === laneName)?.status ?? 'None';
+        marker.setPopupContent(popupContentRef.current(status, laneName));
     }
 
     return (
