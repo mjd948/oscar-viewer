@@ -267,13 +267,20 @@ export const MOBILE_ALARM_COLOR = WALKER_COLORS.alarm;
  * Alarm outranks offline: an unacknowledged radiation alarm is never visually downgraded
  * if walker telemetry goes quiet. Silence is measured from browser arrival time of the
  * latest heartbeat/fix so node-to-browser clock skew cannot falsify it.
+ *
+ * liveAlarm is the lane's live gamma/neutron alarm state, for mobile detectors that publish
+ * one (the OSCAR-MIKE phone). It keeps the walker red for as long as the alarm lasts; the
+ * alarmUntilMs flash only starts when the occupancy arrives, which for a phone is when the
+ * alarm ends.
  */
 export function walkerState(
     lastFixArrivalMs: number | null | undefined,
     alarmUntilMs: number | null | undefined,
     reportedOffline: boolean,
     now: number,
+    liveAlarm = false,
 ): WalkerState {
+    if (liveAlarm) return "alarm";
     if (alarmUntilMs != null && alarmUntilMs > now) return "alarm";
     if (reportedOffline) return "offline";
     if (lastFixArrivalMs == null || now - lastFixArrivalMs > MOBILE_SILENCE_THRESHOLD_MS) return "offline";
@@ -327,4 +334,175 @@ export function startOfLocalDayIso(now: Date = new Date()): string {
     const day = new Date(now);
     day.setHours(0, 0, 0, 0);
     return day.toISOString();
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Mobile detectors that publish live counts and alarm state (OSCAR-MIKE phone)
+ * ---------------------------------------------------------------------------------------- */
+
+/**
+ * When a walker last proved it is alive: its last fix or heartbeat or, for a detector that
+ * also publishes live counts, its last count message. A phone indoors keeps sending counts
+ * with no fix. RS-350/D5 walkers publish no counts, so for them this is lastFixAt, as before.
+ */
+export function walkerLastSeen(
+    lastFixArrivalMs: number | null | undefined,
+    lastCountsArrivalMs: number | null | undefined,
+): number | null {
+    if (lastFixArrivalMs == null) return lastCountsArrivalMs ?? null;
+    if (lastCountsArrivalMs == null) return lastFixArrivalMs;
+    return Math.max(lastFixArrivalMs, lastCountsArrivalMs);
+}
+
+/** True when no GPS fix has arrived for longer than the walker silence threshold. */
+export function isWalkerFixStale(lastPositionArrivalMs: number | null | undefined, now: number): boolean {
+    return lastPositionArrivalMs == null || now - lastPositionArrivalMs > MOBILE_SILENCE_THRESHOLD_MS;
+}
+
+export type WalkerTitleNote =
+    | {kind: "noDataSince"; at: number}
+    | {kind: "positionAsOf"; at: number}
+    | null;
+
+/**
+ * What the walker's title adds after the lane name. An offline walker says when it was last
+ * heard from. A walker that publishes live counts (liveCounts) and has had no GPS fix for a
+ * while says how old its position is, so an operator does not take a stale fix for where the
+ * detector is now; if it went silent during a live alarm (still drawn red), it says when it
+ * was last heard from.
+ */
+export function walkerTitleNote(
+    state: WalkerState,
+    lastSeenArrivalMs: number | null | undefined,
+    lastPositionArrivalMs: number | null | undefined,
+    fixTimeMs: number | null | undefined,
+    now: number,
+    liveCounts: boolean,
+): WalkerTitleNote {
+    const silent = lastSeenArrivalMs == null || now - lastSeenArrivalMs > MOBILE_SILENCE_THRESHOLD_MS;
+    if (state === "offline" || (liveCounts && silent))
+        return lastSeenArrivalMs != null ? {kind: "noDataSince", at: lastSeenArrivalMs} : null;
+    if (liveCounts && fixTimeMs != null && isWalkerFixStale(lastPositionArrivalMs, now))
+        return {kind: "positionAsOf", at: fixTimeMs};
+    return null;
+}
+
+/** Live gamma and neutron alarm state of a mobile lane, kept per stream. */
+export interface MobileLiveAlarm {
+    gamma: boolean;
+    neutron: boolean;
+}
+
+/**
+ * Applies one gamma or neutron alarmState message. The two streams are tracked apart, so a
+ * neutron "Background" cannot clear a gamma "Alarm" that is still going on. Returns the same
+ * object when nothing changed, so a 1 Hz stream does not re-render the map.
+ */
+export function nextMobileLiveAlarm(
+    current: MobileLiveAlarm | undefined,
+    kind: "gamma" | "neutron",
+    alarmState: unknown,
+): MobileLiveAlarm | undefined {
+    if (typeof alarmState !== "string") return current;
+    const alarming = alarmState === "Alarm";
+    if ((current?.[kind] ?? false) === alarming) return current;
+    return {gamma: current?.gamma ?? false, neutron: current?.neutron ?? false, [kind]: alarming};
+}
+
+export function isMobileLiveAlarm(alarm: MobileLiveAlarm | undefined): boolean {
+    return Boolean(alarm?.gamma || alarm?.neutron);
+}
+
+/** Milliseconds since the epoch from an ISO string, epoch seconds or epoch milliseconds. */
+export function toEpochMs(value: unknown): number | null {
+    if (value == null || value === "") return null;
+    const numeric = typeof value === "number" ? value : Number(value);
+    const ms = Number.isFinite(numeric)
+        ? numeric * (Math.abs(numeric) < 1_000_000_000_000 ? 1000 : 1)
+        : Date.parse(String(value));
+    return Number.isFinite(ms) ? ms : null;
+}
+
+/** Latest readings shown in a phone lane's popup. Missing values are left out. */
+export interface MobileReadings {
+    gammaCps?: number;
+    doseUSvh?: number;
+    neutronCps?: number;
+    detectorModel?: string;
+    detectorBatteryPct?: number;
+    phoneBatteryPct?: number;
+}
+
+function finiteNumber(value: unknown): number | undefined {
+    return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
+function percent(...values: unknown[]): number | undefined {
+    for (const value of values) {
+        const pct = finiteNumber(value);
+        if (pct !== undefined && pct >= 0 && pct <= 100) return pct;
+    }
+    return undefined;
+}
+
+function text(value: unknown): string | undefined {
+    return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+
+function withoutUndefined(readings: MobileReadings): MobileReadings {
+    return Object.fromEntries(Object.entries(readings).filter(([, value]) => value !== undefined)) as MobileReadings;
+}
+
+/** A phone's gammaCounts record: gammaGrossCount is counts per second, dose is µSv/h. */
+export function readMobileGammaCounts(data: any): MobileReadings {
+    return withoutUndefined({gammaCps: finiteNumber(data?.gammaGrossCount), doseUSvh: finiteNumber(data?.dose)});
+}
+
+/** A phone's neutronCounts record: neutronGrossCount is counts per second. */
+export function readMobileNeutronCounts(data: any): MobileReadings {
+    return withoutUndefined({neutronCps: finiteNumber(data?.neutronGrossCount)});
+}
+
+/** A phone's status record: the detector's make and model, and the detector and phone batteries. */
+export function readMobileDeviceStatus(data: any): MobileReadings {
+    const manufacturer = text(data?.manufacturer);
+    const model = text(data?.model) ?? text(data?.detectorModel);
+    const detectorModel = manufacturer && model && !model.toLowerCase().includes(manufacturer.toLowerCase())
+        ? `${manufacturer} ${model}`
+        : model ?? manufacturer;
+    return withoutUndefined({
+        detectorModel,
+        detectorBatteryPct: percent(data?.detectorBatteryPct, data?.detectorBattery, data?.batteryPct, data?.batteryCharge),
+        phoneBatteryPct: percent(data?.phoneBatteryPct, data?.deviceBatteryPct, data?.phoneBattery),
+    });
+}
+
+function formatReading(value: number, locale?: string): string {
+    const magnitude = Math.abs(value);
+    const maximumFractionDigits = magnitude >= 100 ? 0 : magnitude >= 10 ? 1 : magnitude >= 1 ? 2 : 3;
+    return value.toLocaleString(locale, {maximumFractionDigits});
+}
+
+export type MobileReadingLabel = "gamma" | "dose" | "neutron" | "detector" | "detectorBattery" | "phoneBattery";
+
+/** Popup rows for a phone lane, or "" when nothing has been read yet. Every value is escaped. */
+export function mobileReadingsHtml(
+    readings: MobileReadings | undefined,
+    label: (key: MobileReadingLabel) => string,
+    locale?: string,
+): string {
+    if (!readings) return "";
+    const rows: Array<[MobileReadingLabel, string]> = [];
+    if (readings.gammaCps !== undefined) rows.push(["gamma", `${formatReading(readings.gammaCps, locale)} cps`]);
+    if (readings.doseUSvh !== undefined) rows.push(["dose", `${formatReading(readings.doseUSvh, locale)} µSv/h`]);
+    if (readings.neutronCps !== undefined) rows.push(["neutron", `${formatReading(readings.neutronCps, locale)} cps`]);
+    if (readings.detectorModel !== undefined) rows.push(["detector", readings.detectorModel]);
+    if (readings.detectorBatteryPct !== undefined) rows.push(["detectorBattery", `${Math.round(readings.detectorBatteryPct)} %`]);
+    if (readings.phoneBatteryPct !== undefined) rows.push(["phoneBattery", `${Math.round(readings.phoneBatteryPct)} %`]);
+    if (rows.length === 0) return "";
+    return `<table class="popup-readings" style="margin:4px auto;font-size:0.85em;border-collapse:collapse">`
+        + rows.map(([key, value]) =>
+            `<tr data-reading="${key}"><td style="padding:0 8px 0 0;text-align:left">${escapeHtml(label(key))}</td>`
+            + `<td style="padding:0;text-align:right"><strong>${escapeHtml(value)}</strong></td></tr>`).join("")
+        + `</table>`;
 }

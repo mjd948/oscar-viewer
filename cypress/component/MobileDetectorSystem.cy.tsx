@@ -5,6 +5,7 @@
  */
 
 import React from "react";
+import {AppRouterContext} from "next/dist/shared/lib/app-router-context.shared-runtime";
 import {ThemeProvider} from "@mui/material";
 import {Provider} from "react-redux";
 import {configureStore} from "@reduxjs/toolkit";
@@ -14,12 +15,27 @@ import {DataSourceContext} from "../../src/app/contexts/DataSourceContext";
 import {getTheme} from "../../src/app/style/theme";
 import LaneStatusItem from "../../src/app/_components/dashboard/LaneStatusItem";
 import {MobileDetectorSummaryCard} from "../../src/app/_components/lane-view/MobileDetectorView";
+import MapComponent from "../../src/app/_components/maps/MapComponent";
+import {useGlobalAlarmStreamMonitor} from "../../src/app/hooks/useGlobalAlarmStreamMonitor";
 import {
     buildMobileAlarmPopupHtml,
     escapeHtml,
+    isMobileLiveAlarm,
+    MOBILE_SILENCE_THRESHOLD_MS,
+    type MobileReadingLabel,
+    mobileReadingsHtml,
+    nextMobileLiveAlarm,
+    readMobileDeviceStatus,
+    readMobileGammaCounts,
+    readMobileNeutronCounts,
+    toEpochMs,
     walkerIconHtml,
+    walkerLastSeen,
+    walkerState,
+    walkerTitleNote,
 } from "../../src/app/_components/maps/MapUtils";
 import {
+    ALARM_DEF,
     D5_RAD_STATUS_DEF,
     D5_RADIOMETRICS_REPORT_DEF,
     D5_SPECTRUM_BINS_DEF,
@@ -28,10 +44,16 @@ import {
     GAMMA_COUNT_DEF,
     LINEARSPEC_DEF,
     MOBILE_DETECTOR_SYSTEM_DEF,
+    NEUTRON_COUNT_DEF,
+    OCCUPANCY_PILLAR_DEF,
+    SENSOR_LOCATION_DEF,
 } from "../../src/lib/data/Constants";
 import {
+    alarmsOnlyThroughOccupancy,
     isD5SpectrumDataStream,
+    isDeviceStatusDataStream,
     isKromekD5Lane,
+    isLiveAlarmMobileLane,
     isMobileDetectorLane,
     isSpectroscopicDetectorLane,
 } from "../../src/lib/data/oscar/Utilities";
@@ -41,13 +63,14 @@ import {
     type LaneHealthRow,
 } from "../../src/lib/data/oscar/useLaneHealth";
 import AppReducer from "../../src/lib/state/Slice";
-import EventDataReducer from "../../src/lib/state/EventDataSlice";
+import EventDataReducer, {setAlarmTrigger} from "../../src/lib/state/EventDataSlice";
 import EventDetailsReducer from "../../src/lib/state/EventDetailsSlice";
 import EventPreviewReducer from "../../src/lib/state/EventPreviewSlice";
 import LaneViewReducer from "../../src/lib/state/LaneViewSlice";
 import OSCARClientReducer from "../../src/lib/state/OSCARClientSlice";
 import OSCARLaneReducer from "../../src/lib/state/OSCARLaneSlice";
 import OSHReducer from "../../src/lib/state/OSHSlice";
+import {setLaneMap} from "../../src/lib/state/OSCARLaneSlice";
 import PageLayoutReducer from "../../src/lib/state/PageLayoutSlice";
 
 const CLEAR_FAULTS: FaultHealth = {
@@ -603,5 +626,309 @@ describe("mobile detector identification, indoor liveness, and RS-350 status cla
         cy.contains("0.085 µSv/h").should("exist");
         cy.contains("1,234 Counts").should("exist");
         cy.contains("3 Counts").should("exist");
+    });
+});
+
+/* ------------------------------------------------------------------------------------------
+ * OSCAR-MIKE phone lanes: live alarm state, liveness from counts, popup readings
+ * ---------------------------------------------------------------------------------------- */
+
+const PHONE_NOW = Date.parse("2026-11-29T12:00:00.000Z");
+
+function phoneStream(id: string, outputName: string, ...definitions: string[]): any {
+    return {
+        properties: {
+            id,
+            outputName,
+            "system@id": "phone-sensor",
+            observedProperties: definitions.map((definition) => ({definition})),
+        },
+        searchObservations: () => Promise.resolve({nextPage: () => Promise.resolve([])}),
+    };
+}
+
+function realtimeFor(streamId: string, source: ReturnType<typeof makeFakeRealtimeSource>): any {
+    return {
+        properties: {resource: `/datastreams/${streamId}/observations`, mqttOpts: {}},
+        subscribe: source.subscribe.bind(source),
+        unsubscribe: source.unsubscribe.bind(source),
+        connect: source.connect,
+        disconnect: source.disconnect,
+        isConnected: source.isConnected,
+    };
+}
+
+/**
+ * Real lane entries are LaneMapEntry class instances, which Redux Toolkit (immer) leaves
+ * unfrozen in the store. A plain-object fixture would be deep-frozen by setLaneMap, and the
+ * app could no longer patch its realtime sources the way it does in production.
+ */
+class FakeLaneEntry {
+    constructor(init: Record<string, unknown>) {
+        Object.assign(this, init);
+    }
+}
+
+function mobileLane(laneName: string, datastreams: any[], datasourcesRealtime: any[] = []): any {
+    return new FakeLaneEntry({
+        laneName,
+        isRS350Backpack: false,
+        parentNode: {
+            id: "node-phone",
+            name: "Test Node",
+            getObservationsApi: () => Promise.resolve({
+                searchObservations: () => Promise.resolve({nextPage: () => Promise.resolve([])}),
+            }),
+        },
+        laneSystem: {
+            properties: {
+                id: `lane-${laneName}`,
+                geometry: {type: "Point", coordinates: [-84.31, 35.93, 0]},
+                properties: {uid: `urn:osh:system:lane:${laneName}`, definition: MOBILE_DETECTOR_SYSTEM_DEF},
+            },
+        },
+        systems: [],
+        datastreams,
+        datasourcesRealtime,
+        controlStreams: [],
+    });
+}
+
+const gammaCountsStream = () => phoneStream("ds-gamma", "gammaCounts", ALARM_DEF, GAMMA_COUNT_DEF, DOSE_DEF);
+const neutronCountsStream = () => phoneStream("ds-neutron", "neutronCounts", ALARM_DEF, NEUTRON_COUNT_DEF);
+const locationStream = () => phoneStream("ds-loc", "location", SENSOR_LOCATION_DEF);
+const statusStream = () => phoneStream("ds-status", "status");
+const occupancyStream = () => phoneStream("ds-occ", "occupancy", OCCUPANCY_PILLAR_DEF);
+const rs350ForegroundStream = () => phoneStream("ds-fg", "foregroundReport", DURATION_DEF, LINEARSPEC_DEF, DOSE_DEF);
+
+describe("OSCAR-MIKE phone lanes", () => {
+    beforeEach(() => {
+        localStorage.clear();
+        localStorage.setItem("language", "en");
+    });
+
+    it("recognises a phone lane as a mobile lane that publishes live gamma alarm state", () => {
+        const phone = mobileLane("Phone 1", [gammaCountsStream(), neutronCountsStream(), locationStream(), statusStream(), occupancyStream()]);
+        const rs350 = mobileLane("Backpack 1", [rs350ForegroundStream(), locationStream(), statusStream(), occupancyStream()]);
+        const d5 = mobileLane("D5 1", [phoneStream("ds-d5", "kromekSerialRadiometricStatusReport", D5_RAD_STATUS_DEF), occupancyStream()]);
+        const portal = {...mobileLane("Portal 1", [gammaCountsStream(), occupancyStream()]), laneSystem: {properties: {properties: {uid: "urn:osh:system:lane:portal-1"}}}};
+
+        expect(isMobileDetectorLane(phone)).to.equal(true);
+        expect(isLiveAlarmMobileLane(phone)).to.equal(true);
+        expect(isLiveAlarmMobileLane(rs350)).to.equal(false);
+        expect(isLiveAlarmMobileLane(d5)).to.equal(false);
+        expect(isLiveAlarmMobileLane(portal)).to.equal(false);
+        expect(isDeviceStatusDataStream(statusStream())).to.equal(true);
+        expect(isDeviceStatusDataStream(gammaCountsStream())).to.equal(false);
+
+        // the occupancy sounds the alarm only where nothing alarms live
+        expect(alarmsOnlyThroughOccupancy(rs350)).to.equal(true);
+        expect(alarmsOnlyThroughOccupancy(d5)).to.equal(true);
+        expect(alarmsOnlyThroughOccupancy(phone)).to.equal(false);
+        expect(alarmsOnlyThroughOccupancy(portal)).to.equal(false);
+    });
+
+    it("keeps a walker red for as long as its live alarm lasts, per stream", () => {
+        expect(walkerState(PHONE_NOW - 1_000, undefined, false, PHONE_NOW, true)).to.equal("alarm");
+        // long before any occupancy (and its 30 s flash) exists, and even once it goes quiet
+        expect(walkerState(PHONE_NOW - 10 * MOBILE_SILENCE_THRESHOLD_MS, undefined, true, PHONE_NOW, true)).to.equal("alarm");
+        expect(walkerState(PHONE_NOW - 1_000, undefined, false, PHONE_NOW)).to.equal("normal");
+
+        let alarm = nextMobileLiveAlarm(undefined, "gamma", "Alarm");
+        expect(isMobileLiveAlarm(alarm)).to.equal(true);
+        alarm = nextMobileLiveAlarm(alarm, "neutron", "Background");
+        expect(isMobileLiveAlarm(alarm), "neutron Background must not clear a gamma Alarm").to.equal(true);
+        alarm = nextMobileLiveAlarm(alarm, "gamma", "Background");
+        expect(isMobileLiveAlarm(alarm)).to.equal(false);
+
+        // unchanged state returns the same object, so 1 Hz counts do not re-render the map
+        const steady = nextMobileLiveAlarm(undefined, "gamma", "Alarm");
+        expect(nextMobileLiveAlarm(steady, "gamma", "Alarm")).to.equal(steady);
+        expect(nextMobileLiveAlarm(steady, "neutron", "Scan")).to.equal(steady);
+        expect(nextMobileLiveAlarm(undefined, "gamma", "Background")).to.equal(undefined);
+    });
+
+    it("stays alive on counts alone and says how old its position is", () => {
+        const lastFix = PHONE_NOW - 20 * 60_000;
+        const lastCounts = PHONE_NOW - 1_000;
+        expect(walkerLastSeen(lastFix, lastCounts)).to.equal(lastCounts);
+        expect(walkerState(walkerLastSeen(lastFix, lastCounts), undefined, false, PHONE_NOW)).to.equal("normal");
+        expect(walkerLastSeen(lastFix, undefined), "RS-350/D5: last fix or heartbeat, as before").to.equal(lastFix);
+
+        const fixTime = PHONE_NOW - 20 * 60_000;
+        expect(walkerTitleNote("normal", lastCounts, lastFix, fixTime, PHONE_NOW, true))
+            .to.deep.equal({kind: "positionAsOf", at: fixTime});
+        expect(walkerTitleNote("normal", lastCounts, PHONE_NOW - 1_000, fixTime, PHONE_NOW, true)).to.equal(null);
+        expect(walkerTitleNote("normal", lastCounts, lastFix, undefined, PHONE_NOW, true)).to.equal(null);
+
+        // silent: "no data since", even while still red from a live alarm
+        const quietSince = PHONE_NOW - 2 * MOBILE_SILENCE_THRESHOLD_MS;
+        expect(walkerTitleNote("alarm", quietSince, quietSince, quietSince, PHONE_NOW, true))
+            .to.deep.equal({kind: "noDataSince", at: quietSince});
+
+        // RS-350/D5 titles are unchanged
+        expect(walkerTitleNote("offline", quietSince, quietSince, quietSince, PHONE_NOW, false))
+            .to.deep.equal({kind: "noDataSince", at: quietSince});
+        expect(walkerTitleNote("alarm", quietSince, quietSince, quietSince, PHONE_NOW, false)).to.equal(null);
+        expect(walkerTitleNote("normal", lastCounts, lastFix, fixTime, PHONE_NOW, false)).to.equal(null);
+
+        const ms = Date.parse("2026-11-29T10:15:00.000Z");
+        expect(toEpochMs("2026-11-29T10:15:00.000Z")).to.equal(ms);
+        expect(toEpochMs(ms / 1000)).to.equal(ms);
+        expect(toEpochMs(ms)).to.equal(ms);
+        expect(toEpochMs("not a time")).to.equal(null);
+    });
+
+    it("reads and escapes the popup readings from gammaCounts, neutronCounts and status", () => {
+        expect(readMobileGammaCounts({alarmState: "Background", gammaGrossCount: 142, dose: 0.11, alarmLevel: 0}))
+            .to.deep.equal({gammaCps: 142, doseUSvh: 0.11});
+        expect(readMobileNeutronCounts({neutronGrossCount: 1.5})).to.deep.equal({neutronCps: 1.5});
+        expect(readMobileGammaCounts({gammaGrossCount: "12", dose: NaN})).to.deep.equal({});
+        expect(readMobileDeviceStatus({manufacturer: "Kromek", model: "D3S", detectorBatteryPct: 81, phoneBatteryPct: 64}))
+            .to.deep.equal({detectorModel: "Kromek D3S", detectorBatteryPct: 81, phoneBatteryPct: 64});
+        expect(readMobileDeviceStatus({manufacturer: "Polimaster", model: "Polimaster PM1703GNA-II"}).detectorModel)
+            .to.equal("Polimaster PM1703GNA-II");
+        expect(readMobileDeviceStatus({model: "RS-350", detectorBatteryPct: -1})).to.deep.equal({detectorModel: "RS-350"});
+
+        const label = (key: MobileReadingLabel) => `[${key}]`;
+        expect(mobileReadingsHtml(undefined, label)).to.equal("");
+        expect(mobileReadingsHtml({}, label)).to.equal("");
+        const html = mobileReadingsHtml({
+            gammaCps: 142.4, doseUSvh: 0.1134, neutronCps: 1.25, detectorModel: `<img src=x onerror="alert(1)">`,
+            detectorBatteryPct: 80.6, phoneBatteryPct: 64,
+        }, label, "en");
+        expect(html).to.include("142 cps");
+        expect(html).to.include("0.113 µSv/h");
+        expect(html).to.include("1.25 cps");
+        expect(html).to.include("81 %");
+        expect(html).to.include("64 %");
+        expect(html).not.to.include("<img");
+        expect(html).to.include(escapeHtml(`<img src=x onerror="alert(1)">`));
+        expect(mobileReadingsHtml({doseUSvh: 1.5}, label, "fr")).to.include("1,5 µSv/h");
+        expect(mobileReadingsHtml({gammaCps: 12}, label, "en")).not.to.include('data-reading="neutron"');
+    });
+
+    it("draws the phone walker red live, keeps it alive on counts, and shows live readings in its popup", () => {
+        cy.clock(PHONE_NOW, ["Date"]);
+        cy.intercept("GET", "https://tile.openstreetmap.org/**", {statusCode: 204});
+
+        const gammaSource = makeFakeRealtimeSource();
+        const locSource = makeFakeRealtimeSource();
+        const statusSource = makeFakeRealtimeSource();
+        const phone = mobileLane(
+            "Phone 1",
+            [gammaCountsStream(), locationStream(), statusStream(), occupancyStream()],
+            [realtimeFor("ds-gamma", gammaSource), realtimeFor("ds-loc", locSource), realtimeFor("ds-status", statusSource)],
+        );
+        const laneMap = new Map<string, any>([["Phone 1", phone]]);
+        const store = makeTestStore();
+        store.dispatch(setLaneMap(laneMap));
+        const router: any = {
+            push: cy.stub().as("routerPush"),
+            replace: cy.stub(), prefetch: cy.stub(), back: cy.stub(), forward: cy.stub(), refresh: cy.stub(),
+        };
+
+        cy.mount(
+            <Provider store={store}>
+                <AppRouterContext.Provider value={router}>
+                    <LanguageProvider>
+                        <DataSourceContext.Provider value={{
+                            laneMapRef: {current: laneMap},
+                            laneMapReady: true,
+                            activeViewKey: "all",
+                            scopedHref: (href: string) => href,
+                        } as any}>
+                            <div style={{width: 640, height: 420}}>
+                                <MapComponent containerId="phone-map" height="420px"/>
+                            </div>
+                        </DataSourceContext.Provider>
+                    </LanguageProvider>
+                </AppRouterContext.Provider>
+            </Provider>,
+        );
+
+        const walker = () => cy.get("#phone-map [data-walker-state]");
+        walker().should("have.attr", "data-walker-state", "normal");
+
+        // a live alarm turns it red at once, long before the occupancy exists
+        cy.then(() => gammaSource.emit({alarmState: "Alarm", gammaGrossCount: 950, dose: 0.9}));
+        walker().should("have.attr", "data-walker-state", "alarm");
+        cy.then(() => gammaSource.emit({alarmState: "Background", gammaGrossCount: 140, dose: 0.11}));
+        walker().should("have.attr", "data-walker-state", "normal");
+
+        // popup: cps, dose, detector and batteries
+        cy.then(() => statusSource.emit({manufacturer: "Kromek", model: "D3S", detectorBatteryPct: 81, phoneBatteryPct: 64}));
+        cy.get("#phone-map .mobile-unit-marker").click({force: true});
+        cy.get('#phone-map .leaflet-popup [data-reading="gamma"]').should("contain.text", "140 cps");
+        cy.get('#phone-map .leaflet-popup [data-reading="dose"]').should("contain.text", "0.11 µSv/h");
+        cy.get('#phone-map .leaflet-popup [data-reading="detector"]').should("contain.text", "Kromek D3S");
+        cy.get('#phone-map .leaflet-popup [data-reading="detectorBattery"]').should("contain.text", "81 %");
+        cy.get('#phone-map .leaflet-popup [data-reading="phoneBattery"]').should("contain.text", "64 %");
+
+        // an open popup follows the live counts, and its button still navigates after the refresh
+        cy.then(() => gammaSource.emit({alarmState: "Background", gammaGrossCount: 155, dose: 0.12}));
+        cy.get('#phone-map .leaflet-popup [data-reading="gamma"]').should("contain.text", "155 cps");
+        cy.get("#phone-map .leaflet-popup .popup-button[data-nav-href]").click();
+        cy.get("@routerPush").should("have.been.calledWith", "/lane-view");
+
+        // a fix, then 20 s of counts with no fix: alive, with the position's age in the title
+        cy.then(() => locSource.emit({
+            samplingTime: new Date(PHONE_NOW).toISOString(),
+            sensorLocation: {lat: 35.931, lon: -84.311, alt: 250},
+        }));
+        walker().should("have.attr", "title").and("not.contain", "Position as of");
+        cy.tick(20_000);
+        cy.then(() => gammaSource.emit({alarmState: "Background", gammaGrossCount: 150, dose: 0.11}));
+        walker().should("have.attr", "data-walker-state", "normal");
+        walker().should("have.attr", "title").and("contain", "Position as of");
+
+        // then nothing at all: grey with "no data since" on the next 5 s sweep
+        cy.tick(20_000);
+        cy.get("#phone-map [data-walker-state]", {timeout: 10_000}).should("have.attr", "data-walker-state", "offline");
+        walker().should("have.attr", "title").and("contain", "No data since");
+    });
+
+    it("does not sound the alarm a second time when a phone's occupancy arrives", () => {
+        function Monitor(): null {
+            useGlobalAlarmStreamMonitor();
+            return null;
+        }
+        const phoneGamma = makeFakeRealtimeSource();
+        const phoneOcc = makeFakeRealtimeSource();
+        const backpackOcc = makeFakeRealtimeSource();
+        const phone = mobileLane(
+            "Phone 1",
+            [gammaCountsStream(), occupancyStream()],
+            [realtimeFor("ds-gamma", phoneGamma), realtimeFor("ds-occ", phoneOcc)],
+        );
+        const backpackOccStream = phoneStream("ds-occ-rs350", "occupancy", OCCUPANCY_PILLAR_DEF);
+        const backpack = mobileLane(
+            "Backpack 1",
+            [rs350ForegroundStream(), backpackOccStream],
+            [realtimeFor("ds-occ-rs350", backpackOcc)],
+        );
+        const store = makeTestStore();
+        store.dispatch(setLaneMap(new Map<string, any>([["Phone 1", phone], ["Backpack 1", backpack]])));
+        const triggered = () => Boolean((store.getState() as any).eventDataSlice.triggerAlarm);
+        const reset = () => store.dispatch(setAlarmTrigger(false));
+
+        cy.mount(<Provider store={store}><Monitor/></Provider>);
+
+        // the phone sounds when its live alarm starts. The monitor subscribes in an effect after the
+        // mount, so the message is repeated until it lands; that also proves the monitor is subscribed.
+        cy.wrap(null).should(() => {
+            phoneGamma.emit({alarmState: "Alarm", gammaGrossCount: 950});
+            expect(triggered(), "phone live alarm").to.equal(true);
+        });
+
+        // ...so its occupancy, sent when the alarm ends, stays silent
+        cy.then(reset);
+        cy.then(() => phoneOcc.emit({gammaAlarm: true, neutronAlarm: false, adjudicatedIds: []}));
+        cy.wait(250);
+        cy.then(() => expect(triggered(), "phone occupancy").to.equal(false));
+
+        // an RS-350 backpack still alarms through its occupancy, as before
+        cy.then(() => backpackOcc.emit({gammaAlarm: true, neutronAlarm: false, adjudicatedIds: []}));
+        cy.then(() => expect(triggered(), "RS-350 occupancy").to.equal(true));
     });
 });

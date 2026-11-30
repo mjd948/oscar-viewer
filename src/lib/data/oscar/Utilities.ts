@@ -192,6 +192,38 @@ export function isKromekD5Lane(lane: LaneSystemInspectionTarget | null | undefin
     );
 }
 
+/**
+ * True for a mobile detector lane that also publishes live gamma alarm state: the OSCAR-MIKE
+ * phone's gammaCounts output (Alarm plus GammaGrossCount). Such a lane alarms live, before its
+ * occupancy exists, and its counts prove it is alive without a GPS fix. RS-350 and D5 walkers
+ * publish no gamma alarm-state stream and alarm only through occupancies.
+ *
+ * Relies on isMobileDetectorLane recognising the lane from its MobileDetectorSystem definition
+ * or keyword: by stream shape alone, a gamma alarm stream makes a lane look like a portal.
+ */
+export function isLiveAlarmMobileLane(lane: LaneSystemInspectionTarget | null | undefined): boolean {
+    return isMobileDetectorLane(lane) && (lane?.datastreams ?? []).some((ds) => isGammaDataStream(ds));
+}
+
+/**
+ * True when a lane's alarms reach the operator only as occupancies, so its occupancy has to
+ * sound the alarm: a mobile lane with no live gamma alarm state (RS-350, D5). A phone lane
+ * sounds when its live alarm starts; its occupancy, which arrives when the alarm ends, must
+ * not sound it a second time.
+ */
+export function alarmsOnlyThroughOccupancy(lane: LaneSystemInspectionTarget | null | undefined): boolean {
+    return isMobileDetectorLane(lane) && !isLiveAlarmMobileLane(lane);
+}
+
+/**
+ * A detector's "status" output: make, model and battery. The OSCAR-MIKE phone publishes one
+ * (manufacturer, model, detector and phone battery); so does the RS-350 (batteryCharge).
+ */
+export function isDeviceStatusDataStream(datastream: typeof DataStream): boolean {
+    const outputName = datastream?.properties?.outputName;
+    return typeof outputName === "string" && outputName.toLowerCase() === "status";
+}
+
 /** True when a lane is backed by a spectroscopic detector (RS-350 or Kromek D5) without Rapiscan/Aspect gross-count streams. */
 export function isSpectroscopicDetectorLane(lane: LaneSystemInspectionTarget | null | undefined): boolean {
     if (!lane) return false;
