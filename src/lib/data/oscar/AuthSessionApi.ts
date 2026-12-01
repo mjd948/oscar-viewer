@@ -142,7 +142,12 @@ async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
         ...(init?.headers as Record<string, string> | undefined),
     };
     if (init?.method && init.method !== 'GET' && init.method !== 'HEAD') {
-        headers['Content-Type'] = 'application/json';
+        if (!headers['Content-Type']) {
+            headers['Content-Type'] = 'application/json';
+        }
+        if (!headers['X-Requested-With']) {
+            headers['X-Requested-With'] = 'XMLHttpRequest';
+        }
     }
     const response = await fetch(`${SESSION_API_BASE}${path}`, {
         credentials: 'include',
@@ -225,10 +230,33 @@ export async function fetchCurrentSession(signal?: AbortSignal): Promise<OscarSe
     }
 }
 
+/**
+ * Returns true when an account is provisioned/managed by an external SSO Identity Provider
+ * (OpenID Connect or Trusted Tunnel forward-auth) rather than local OSCAR credentials.
+ */
+export function isExternalSsoAuthSource(authSource?: string | null): boolean {
+    const normalized = (authSource ?? '').trim().toLowerCase();
+    return normalized === 'oidc' || normalized === 'tunnel';
+}
+
+export function buildChangeOwnPasswordPayload(
+    currentPassword: string,
+    newPassword: string,
+): { currentPassword: string; newPassword: string } {
+    if (!currentPassword) {
+        throw new Error('Current password is required.');
+    }
+    if (!newPassword) {
+        throw new Error('New password is required.');
+    }
+    return { currentPassword, newPassword };
+}
+
 export async function changeOwnPassword(currentPassword: string, newPassword: string): Promise<void> {
+    const payload = buildChangeOwnPasswordPayload(currentPassword, newPassword);
     await apiJson('/account/password', {
         method: 'POST',
-        body: JSON.stringify({ currentPassword, newPassword }),
+        body: JSON.stringify(payload),
     });
 }
 
@@ -302,8 +330,10 @@ export async function fetchMyPasskeys(): Promise<PasskeyListResponse> {
 }
 
 export interface RegisterPasskeyOutcome {
-    status: 'registered' | 'already_exists' | 'cancelled';
+    status: 'registered' | 'already_exists' | 'cancelled' | 'blocked';
     list?: PasskeyListResponse;
+    errorName?: string;
+    errorMessage?: string;
 }
 
 export async function registerNewPasskey(customName?: string): Promise<RegisterPasskeyOutcome> {
@@ -343,13 +373,26 @@ export async function registerNewPasskey(customName?: string): Promise<RegisterP
     }
 
     let created: PublicKeyCredential | null = null;
+    const createStartMs = Date.now();
     try {
         created = (await navigator.credentials.create({ publicKey })) as PublicKeyCredential | null;
     } catch (err: any) {
         if (err?.name === 'InvalidStateError') {
             return { status: 'already_exists' };
         }
-        if (err?.name === 'NotAllowedError' || err?.name === 'AbortError') {
+        if (err?.name === 'NotAllowedError') {
+            // Instant rejection (< 1.2s) indicates browser/TLS policy block (e.g. untrusted
+            // LAN certificate or cached warning bypass in mobile Chrome) rather than user cancel.
+            if (Date.now() - createStartMs < 1200) {
+                return {
+                    status: 'blocked',
+                    errorName: err.name,
+                    errorMessage: typeof err?.message === 'string' ? err.message : undefined,
+                };
+            }
+            return { status: 'cancelled' };
+        }
+        if (err?.name === 'AbortError') {
             return { status: 'cancelled' };
         }
         throw err;
@@ -792,8 +835,14 @@ export function normalizeBaseOrigin(rawOrigin?: string): string {
     return `https://${trimmed}`;
 }
 
+export const TRAINING_SANDBOX_VIDEO_SLUG = '34-start-training-sandbox-and-academy';
+
 export function buildEnrollmentUrl(baseOrigin: string, inviteToken: string): string {
     return `${normalizeBaseOrigin(baseOrigin)}/login/enroll?token=${encodeURIComponent(inviteToken)}`;
+}
+
+export function buildTrainingSandboxVideoUrl(baseOrigin: string): string {
+    return `${normalizeBaseOrigin(baseOrigin)}/video-guides/index.html#${TRAINING_SANDBOX_VIDEO_SLUG}`;
 }
 
 export function buildStartupTextMessage(
@@ -803,6 +852,7 @@ export function buildStartupTextMessage(
 ): string {
     const origin = normalizeBaseOrigin(baseOrigin);
     const enrollUrl = buildEnrollmentUrl(origin, card.inviteToken);
+    const sandboxVideoUrl = buildTrainingSandboxVideoUrl(origin);
     const scope = card.user.allowedViews && card.user.allowedViews.length > 0
         ? card.user.allowedViews.join(', ')
         : locale === 'es'
@@ -819,8 +869,10 @@ export function buildStartupTextMessage(
             `Bienvenido/a a OSCAR (${origin})`,
             `• Usuario: ${card.user.username} (${card.user.displayName})`,
             `• Rol: ${card.user.role.toUpperCase()} | Vistas: ${scope}`,
-            `• Enlace directo para activar Passkey o contraseña (o escanee el código QR):`,
+            `• Paso 1 — Active su Passkey o contraseña en 1 toque (o escanee el código QR):`,
             `  ${enrollUrl}`,
+            `• Paso 2 — Tras iniciar sesión, vea el vídeo corto (< 1 min) sobre cómo iniciar el Entorno de Práctica y comenzar la formación:`,
+            `  ${sandboxVideoUrl}`,
         ];
         if (card.temporaryPassword) {
             lines.push(`• Código temporal (para estaciones sin teléfono en ${origin}/login): ${card.temporaryPassword}`);
@@ -834,8 +886,10 @@ export function buildStartupTextMessage(
             `Bienvenue sur OSCAR (${origin})`,
             `• Compte : ${card.user.username} (${card.user.displayName})`,
             `• Rôle : ${card.user.role.toUpperCase()} | Voies : ${scope}`,
-            `• Lien d’activation directe Passkey ou mot de passe (ou scannez le QR) :`,
+            `• Étape 1 — Configurez votre clé Passkey ou mot de passe en 1 geste (ou scannez le QR) :`,
             `  ${enrollUrl}`,
+            `• Étape 2 — Une fois connecté, regardez la courte vidéo (< 1 min) pour lancer le Bac à sable de formation :`,
+            `  ${sandboxVideoUrl}`,
         ];
         if (card.temporaryPassword) {
             lines.push(`• Code temporaire (postes sans téléphone sur ${origin}/login) : ${card.temporaryPassword}`);
@@ -849,8 +903,10 @@ export function buildStartupTextMessage(
             `Καλώς ήρθατε στο OSCAR (${origin})`,
             `• Χρήστης: ${card.user.username} (${card.user.displayName})`,
             `• Ρόλος: ${card.user.role.toUpperCase()} | Λωρίδες: ${scope}`,
-            `• Άμεσος σύνδεσμος ρύθμισης Passkey ή κωδικού (ή σαρώστε το QR):`,
+            `• Βήμα 1 — Ρυθμίστε το Passkey ή τον κωδικό σας με 1 άγγιγμα (ή σαρώστε το QR):`,
             `  ${enrollUrl}`,
+            `• Βήμα 2 — Μετά τη σύνδεση, δείτε το σύντομο βίντεο (< 1 λεπ.) για εκκίνηση του Περιβάλλοντος Εκπαίδευσης:`,
+            `  ${sandboxVideoUrl}`,
         ];
         if (card.temporaryPassword) {
             lines.push(`• Προσωρινός κωδικός (για σταθμούς χωρίς κινητό στο ${origin}/login): ${card.temporaryPassword}`);
@@ -863,8 +919,10 @@ export function buildStartupTextMessage(
         `Welcome to OSCAR (${origin})!`,
         `• Username: ${card.user.username} (${card.user.displayName})`,
         `• Role: ${card.user.role.toUpperCase()} | Gates: ${scope}`,
-        `• 1-Tap Passkey / Password Setup Link (or scan QR):`,
+        `• Step 1 — Set up your Passkey / Password & Sign In (1-tap link or scan QR):`,
         `  ${enrollUrl}`,
+        `• Step 2 — Once signed in, watch this < 1 min video to launch the Training Sandbox & start hands-on training:`,
+        `  ${sandboxVideoUrl}`,
     ];
     if (card.temporaryPassword) {
         lines.push(`• Phone-Free Workstation Code (manual sign-in at ${origin}/login): ${card.temporaryPassword}`);
@@ -873,4 +931,22 @@ export function buildStartupTextMessage(
         lines.push(`(One-time setup link expires ${expDate})`);
     }
     return lines.join('\n');
+}
+
+export function buildInviteMailtoUrl(
+    recipientEmail: string,
+    card: EnrolledInviteCard,
+    baseOrigin: string,
+    locale: 'en' | 'es' | 'fr' | 'el' = 'en',
+): string {
+    const cleanedEmail = (recipientEmail || '').trim();
+    const subject = locale === 'es'
+        ? `Activación de cuenta OSCAR y entorno de práctica (${card.user.username})`
+        : locale === 'fr'
+            ? `Activation du compte OSCAR et bac à sable de formation (${card.user.username})`
+            : locale === 'el'
+                ? `Ενεργοποίηση λογαριασμού OSCAR & περιβάλλοντος εκπαίδευσης (${card.user.username})`
+                : `OSCAR First-Time Passkey Setup & Training Sandbox Guide (${card.user.username})`;
+    const body = buildStartupTextMessage(card, baseOrigin, locale).replace(/\n/g, '\r\n');
+    return `mailto:${encodeURIComponent(cleanedEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }

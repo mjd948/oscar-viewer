@@ -1,6 +1,7 @@
 "use client"
 
 import {AlarmTableData, EventTableData} from "@/lib/data/oscar/TableHelpers";
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import {
     acquireSharedConnection,
     findRealtimeDataSourceForStream,
@@ -152,14 +153,15 @@ export default function StatusTable({currentLane, entry}: StatusTableProps){
         let fullUrl = endpoint + "/observations/count?" + queryParams;
 
         try {
+            const countHeaders = {
+                ...node.getBasicAuthHeader(),
+                'Content-Type': 'sml+json'
+            };
             const response = await fetch(fullUrl, {
                 method: 'GET',
-                headers: {
-                    ...node.getBasicAuthHeader(),
-                    'Content-Type': 'sml+json'
-                },
+                headers: countHeaders,
                 mode: "cors",
-                credentials: "include"
+                credentials: resolveFetchCredentials(fullUrl, countHeaders)
             });
 
             if (!response.ok) {

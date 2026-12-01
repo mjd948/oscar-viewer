@@ -1,4 +1,5 @@
 import {hashString} from "@/app/utils/Utils";
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import {LaneMapEntry} from "@/lib/data/oscar/LaneCollection";
 import {EventTableData} from "@/lib/data/oscar/TableHelpers";
 import {isOccupancyDataStream} from "@/lib/data/oscar/Utilities";
@@ -178,14 +179,16 @@ async function lookupOnNode(
     const endpoint = candidate.node.getConnectedSystemsEndpoint(false);
     return runWithRequestDeadline(
         async requestSignal => {
+            const obsUrl = `${endpoint}/observations/${encodeURIComponent(eventId)}`;
+            const obsHeaders = {
+                ...candidate.node.getBasicAuthHeader(),
+                Accept: "application/om+json",
+            };
             const response = await fetchImpl(
-                `${endpoint}/observations/${encodeURIComponent(eventId)}`,
+                obsUrl,
                 {
-                    credentials: "include",
-                    headers: {
-                        ...candidate.node.getBasicAuthHeader(),
-                        Accept: "application/om+json",
-                    },
+                    credentials: resolveFetchCredentials(obsUrl, obsHeaders),
+                    headers: obsHeaders,
                     signal: requestSignal,
                 },
             );
@@ -307,14 +310,16 @@ export async function resolveEventObservationId(
     };
 
     const fetchObservationsPage = async (params: URLSearchParams, requestSignal: AbortSignal) => {
+        const pageUrl = `${lane.parentNode.getConnectedSystemsEndpoint(false)}/observations?${params}`;
+        const pageHeaders = {
+            ...lane.parentNode.getBasicAuthHeader(),
+            Accept: "application/om+json",
+        };
         const response = await fetchImpl(
-            `${lane.parentNode.getConnectedSystemsEndpoint(false)}/observations?${params}`,
+            pageUrl,
             {
-                credentials: "include",
-                headers: {
-                    ...lane.parentNode.getBasicAuthHeader(),
-                    Accept: "application/om+json",
-                },
+                credentials: resolveFetchCredentials(pageUrl, pageHeaders),
+                headers: pageHeaders,
                 signal: requestSignal,
             },
         );

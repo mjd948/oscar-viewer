@@ -217,7 +217,8 @@ describe("Users, Passkeys & Access Control Console", () => {
                         oidcOperatorGroup: "oscar-operators",
                         oidcDefaultRole: "viewer",
                         trustedTunnelSsoEnabled: false,
-                        trustedTunnelUserHeader: "X-Octelium-User",
+                        trustedTunnelUserHeader: "X-Authentik-Username",
+                        trustedTunnelGroupsHeader: "X-Authentik-Groups",
                         trustedTunnelHasSharedSecret: false,
                         trustedTunnelAutoProvisionViewer: false,
                     },
@@ -399,6 +400,10 @@ describe("Users, Passkeys & Access Control Console", () => {
         }).as("savePolicy");
 
         cy.contains('[role="tab"]', "Sign-In & SSO Policy").click();
+        cy.contains("Zero-Trust Tunnel SSO (Authentik / Caddy)").should("be.visible");
+        cy.get('[data-testid="enable-tunnel-sso-switch"]').click();
+        cy.get('[data-testid="tunnel-user-header-input"]').should("have.value", "X-Authentik-Username");
+        cy.get('[data-testid="tunnel-groups-header-input"]').should("have.value", "X-Authentik-Groups");
         cy.get('[data-testid="external-sso-console-url-input"]').type("http://insecure.example.org").blur();
         cy.contains("Enter a valid https:// URL").should("be.visible");
         cy.get('[data-testid="external-sso-console-url-input"]').clear().type("https://auth.hub.example.org/if/admin/");

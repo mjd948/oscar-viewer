@@ -7,16 +7,70 @@ import L from 'leaflet';
 import { FetchSource, leafletRasterLayer, PMTiles } from 'pmtiles';
 import { leafletLayer as protomapsVectorLayer } from 'protomaps-leaflet';
 import { ActiveOfflineMapInfo } from '@/lib/data/oscar/RuntimeExtensionsApi';
+import { escapeHtml } from '@/app/_components/maps/MapUtils';
 
 export function resolveAbsolutePmTilesUrl(tileUrl: string): string {
-    if (/^https?:\/\//i.test(tileUrl)) {
-        return tileUrl;
+    const trimmed = String(tileUrl ?? '').trim();
+    if (!trimmed) {
+        return '';
     }
+    // Reject protocol-relative URLs (//evil.example/...) and unsafe schemes (javascript:, data:, etc.)
+    if (trimmed.startsWith('//')) {
+        return '';
+    }
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) {
+        try {
+            const parsed = new URL(trimmed);
+            if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+                return '';
+            }
+            if (parsed.username !== '' || parsed.password !== '') {
+                return '';
+            }
+            return parsed.toString();
+        } catch {
+            return '';
+        }
+    }
+    const path = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
     if (typeof window !== 'undefined' && window.location?.origin) {
-        const path = tileUrl.startsWith('/') ? tileUrl : `/${tileUrl}`;
         return `${window.location.origin}${path}`;
     }
-    return tileUrl;
+    return path;
+}
+
+/**
+ * Builds an XSS-safe HTML attribution string for Leaflet's L.Control.Attribution
+ * (which renders attribution text via innerHTML).
+ */
+export function buildPmTilesAttribution(
+    info: Pick<ActiveOfflineMapInfo, 'displayName' | 'fileName'>
+): string {
+    const rawName = (info.displayName || info.fileName || 'Local').trim() || 'Local';
+    return `Offline PMTiles (${escapeHtml(rawName)}) &copy; OpenStreetMap contributors`;
+}
+
+/**
+ * Builds an XSS-safe layer label for Leaflet's L.control.layers
+ * (which renders layer names via innerHTML).
+ */
+export function buildOfflineMapLayerLabel(
+    info: Pick<ActiveOfflineMapInfo, 'displayName' | 'fileName'>
+): string {
+    const rawName = (info.displayName || info.fileName || 'PMTiles').trim() || 'PMTiles';
+    return `Offline: ${escapeHtml(rawName)}`;
+}
+
+function resolveFetchCredentialsMode(resolvedUrl: string): 'include' | 'same-origin' {
+    if (typeof window === 'undefined' || !window.location?.origin) {
+        return 'same-origin';
+    }
+    try {
+        const parsed = new URL(resolvedUrl, window.location.origin);
+        return parsed.origin === window.location.origin ? 'include' : 'same-origin';
+    } catch {
+        return 'same-origin';
+    }
 }
 
 export function isValidOfflineMapBounds(
@@ -53,10 +107,13 @@ export function createLeafletPmTilesLayer(
         (globalThis as any).L = L;
     }
     const resolvedUrl = resolveAbsolutePmTilesUrl(info.tileUrl);
-    const source = new FetchSource(resolvedUrl, new Headers(), 'include');
+    if (!resolvedUrl) {
+        return null;
+    }
+    const source = new FetchSource(resolvedUrl, new Headers(), resolveFetchCredentialsMode(resolvedUrl));
     const pmInstance = new PMTiles(source);
     const maxDataZoom = typeof info.maxZoom === 'number' && info.maxZoom > 0 ? info.maxZoom : 15;
-    const attribution = `Offline PMTiles (${info.displayName || info.fileName || 'Local'}) &copy; OpenStreetMap contributors`;
+    const attribution = buildPmTilesAttribution(info);
 
     if ((info.tileType || 'mvt').toLowerCase() === 'mvt') {
         return protomapsVectorLayer({

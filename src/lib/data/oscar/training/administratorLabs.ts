@@ -566,7 +566,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
             "In Users & Access {{icon:users}} (`/users`, person-and-gear icon), non-IT administrators onboard whole shifts in seconds via 1-tap QR codes or phone-free temporary passwords, lock accounts to assigned `OperationalViews`, configure Corporate/Federation Hub SSO, and mint `oscar_fed_...` tokens.",
         steps: [
             "Open Users & Access {{icon:users}} (`/users`) and create a practice `Operator` account scoped to `allowedViews: north-gate` — OR open `Bulk CSV / Paste User Enrollment` to preview printable 1-tap Passkey/Password setup QR codes (`/login/enroll?token=oscar_inv_...`) and phone-free temporary passwords for restricted facilities.",
-            "Review **Federation Tokens (`oscar_fed_...`)** (paired on remote sites in Servers {{icon:servers}}) and **Enterprise OIDC / Trusted Tunnel SSO** (`ORNL/oscar-federation-hub`, `X-Octelium-Groups` group-to-role mapping, optional private-CA PEM trust, and immediate multi-layer revocation).",
+            "Review **Federation Tokens (`oscar_fed_...`)** (paired on remote sites in Servers {{icon:servers}}) and **Enterprise OIDC / Trusted Tunnel SSO** (Headscale + Caddy + Authentik via `ORNL/oscar-federation-hub`, `X-Authentik-Groups` group-to-role mapping, optional private-CA PEM trust, and immediate multi-layer revocation).",
             "Know **Break-Glass Recovery**: if every administrator loses access, run `sudo bash oscar.sh reset-admin-password` (Ubuntu) or `.\\oscar.bat reset-admin-password` (Windows) directly on the host console. Click 'Mark Step Completed' once you have explored `/users`.",
         ],
         keyTerms: [
@@ -584,7 +584,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
             },
         ],
         commonPitfalls: [
-            "Local OSCAR passwords are completely independent from remote Octelium Zero-Trust tunnel credentials — explain this during operator onboarding.",
+            "Local OSCAR passwords are completely independent from remote Headscale + Caddy + Authentik Zero-Trust SSO credentials and independent WireGuard tunnel state — explain this during operator onboarding.",
             "Revoking a federated SSO user must disable/delete them in the Identity Provider (`Authentik` / corporate IdP) as well as OSCAR so sessions cannot re-mint.",
         ],
         translations: {
@@ -596,7 +596,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                     "In Users & Access {{icon:users}} (`/users`, person-and-gear icon), non-IT administrators onboard whole shifts in seconds via 1-tap QR codes or phone-free temporary passwords, lock accounts to assigned `OperationalViews`, configure Corporate/Federation Hub SSO, and mint `oscar_fed_...` tokens.",
                 steps: [
                     "Open Users & Access {{icon:users}} (`/users`) and create a practice `Operator` account scoped to `allowedViews: north-gate` — OR open `Bulk CSV / Paste User Enrollment` to preview printable 1-tap Passkey/Password setup QR codes (`/login/enroll?token=oscar_inv_...`) and phone-free temporary passwords for restricted facilities.",
-                    "Review **Federation Tokens (`oscar_fed_...`)** (paired on remote sites in Servers {{icon:servers}}) and **Enterprise OIDC / Trusted Tunnel SSO** (`ORNL/oscar-federation-hub`, `X-Octelium-Groups` group-to-role mapping, optional private-CA PEM trust, and immediate multi-layer revocation).",
+                    "Review **Federation Tokens (`oscar_fed_...`)** (paired on remote sites in Servers {{icon:servers}}) and **Enterprise OIDC / Trusted Tunnel SSO** (Headscale + Caddy + Authentik via `ORNL/oscar-federation-hub`, `X-Authentik-Groups` group-to-role mapping, optional private-CA PEM trust, and immediate multi-layer revocation).",
                     "Know **Break-Glass Recovery**: if every administrator loses access, run `sudo bash oscar.sh reset-admin-password` (Ubuntu) or `.\\oscar.bat reset-admin-password` (Windows) directly on the host console. Click 'Mark Step Completed' once you have explored `/users`.",
                 ],
                 keyTerms: [
@@ -614,7 +614,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                     },
                 ],
                 commonPitfalls: [
-                    "Local OSCAR passwords are completely independent from remote Octelium Zero-Trust tunnel credentials — explain this during operator onboarding.",
+                    "Local OSCAR passwords are completely independent from remote Headscale + Caddy + Authentik Zero-Trust SSO credentials and independent WireGuard tunnel state — explain this during operator onboarding.",
                     "Revoking a federated SSO user must disable/delete them in the Identity Provider (`Authentik` / corporate IdP) as well as OSCAR so sessions cannot re-mint.",
                 ],
                 objectiveSummary: "Review RBAC roles, QR enrollment invites, SSO, and Passkey / Federation Token controls in `/users`.",
@@ -627,7 +627,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                     "En Usuarios y acceso {{icon:users}} (`/users`), los administradores incorporan turnos completos mediante códigos QR o contraseñas temporales sin teléfono, restringen vistas (`allowedViews`), configuran SSO y crean tokens `oscar_fed_...`.",
                 steps: [
                     "Abra Usuarios y acceso {{icon:users}} (`/users`) y pruebe crear un `Operador` limitado a `north-gate` o la inscripción masiva CSV con códigos QR (`/login/enroll?token=oscar_inv_...`).",
-                    "Revise **Tokens de federación (`oscar_fed_...`)** (usados en Servidores {{icon:servers}}) y la directiva **SSO OIDC / Túnel confiable** (`X-Octelium-Groups`, CA PEM y revocación completa).",
+                    "Revise **Tokens de federación (`oscar_fed_...`)** (usados en Servidores {{icon:servers}}) y la directiva **SSO OIDC / Túnel confiable** (Headscale + Caddy + Authentik en `ORNL/oscar-federation-hub`, `X-Authentik-Groups`, CA PEM y revocación completa).",
                     "Recuerde la recuperación de emergencia en el servidor: `sudo bash oscar.sh reset-admin-password` o `.\\oscar.bat reset-admin-password`. Pulse 'Marcar ejercicio completado' al terminar.",
                 ],
                 keyTerms: [
@@ -645,7 +645,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                     },
                 ],
                 commonPitfalls: [
-                    "Las contraseñas locales de OSCAR son independientes del túnel Octelium Zero-Trust.",
+                    "Las contraseñas locales de OSCAR son independientes de las credenciales SSO (Headscale + Caddy + Authentik) y del estado independiente del túnel WireGuard Zero-Trust.",
                     "Al revocar un usuario SSO, desactívelo también en el proveedor de identidad (`Authentik` / IdP).",
                 ],
                 objectiveSummary: "Revisar roles RBAC, invitaciones QR, SSO y tokens de federación en `/users`.",
@@ -658,7 +658,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                     "Dans Utilisateurs et accès {{icon:users}} (`/users`), les administrateurs enrôlent des équipes par QR en 1 geste ou mots de passe temporaires sans téléphone, limitent les vues (`allowedViews`), règlent le SSO et créent les jetons `oscar_fed_...`.",
                 steps: [
                     "Ouvrez Utilisateurs et accès {{icon:users}} (`/users`) et testez un compte `Opérateur` restreint à `north-gate` ou l’enrôlement CSV groupé avec codes QR (`/login/enroll?token=oscar_inv_...`).",
-                    "Inspectez **Jetons de fédération (`oscar_fed_...`)** (pour Serveurs {{icon:servers}}) et la politique **SSO OIDC / Tunnel de confiance** (`X-Octelium-Groups`, AC PEM et révocation complète).",
+                    "Inspectez **Jetons de fédération (`oscar_fed_...`)** (pour Serveurs {{icon:servers}}) et la politique **SSO OIDC / Tunnel de confiance** (Headscale + Caddy + Authentik via `ORNL/oscar-federation-hub`, `X-Authentik-Groups`, AC PEM et révocation complète).",
                     "Retenez la commande d’urgence locale : `sudo bash oscar.sh reset-admin-password` ou `.\\oscar.bat reset-admin-password`. Cliquez sur « Marquer comme terminé » après exploration.",
                 ],
                 keyTerms: [
@@ -676,7 +676,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                     },
                 ],
                 commonPitfalls: [
-                    "Les mots de passe locaux OSCAR sont distincts des identifiants du tunnel Octelium Zero-Trust.",
+                    "Les mots de passe locaux OSCAR sont distincts des identifiants SSO (Headscale + Caddy + Authentik) et de l’état indépendant du tunnel WireGuard Zero-Trust.",
                     "Pour révoquer un utilisateur SSO, supprimez-le aussi dans le fournisseur d’identité (`Authentik` / IdP).",
                 ],
                 objectiveSummary: "Explorer rôles RBAC, invitations QR, SSO et jetons de fédération dans `/users`.",
@@ -689,7 +689,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                     "Στους Χρήστες & Πρόσβαση {{icon:users}} (`/users`), οι διαχειριστές εγγράφουν βάρδιες με κωδικούς QR ή προσωρινούς κωδικούς χωρίς κινητό, περιορίζουν λωρίδες (`allowedViews`), ρυθμίζουν SSO και εκδίδουν `oscar_fed_...`.",
                 steps: [
                     "Ανοίξτε Χρήστες & Πρόσβαση {{icon:users}} (`/users`) και δοκιμάστε λογαριασμό `Χειριστή` με `north-gate` ή μαζική εγγραφή CSV με κωδικούς QR (`/login/enroll?token=oscar_inv_...`).",
-                    "Εξετάστε τα **Διακριτικά ομοσπονδίας (`oscar_fed_...`)** (για Κόμβους {{icon:servers}}) και την πολιτική **SSO OIDC / Έμπιστης σήραγγας** (`X-Octelium-Groups`, CA PEM).",
+                    "Εξετάστε τα **Διακριτικά ομοσπονδίας (`oscar_fed_...`)** (για Κόμβους {{icon:servers}}) και την πολιτική **SSO OIDC / Έμπιστης σήραγγας** (Headscale + Caddy + Authentik μέσω `ORNL/oscar-federation-hub`, `X-Authentik-Groups`, CA PEM).",
                     "Γνωρίζετε την εντολή έκτακτης ανάκτησης στον διακομιστή: `sudo bash oscar.sh reset-admin-password` ή `.\\oscar.bat reset-admin-password`. Πατήστε «Σήμανση ως ολοκληρωμένο» μόλις ολοκληρώσετε.",
                 ],
                 keyTerms: [
@@ -707,7 +707,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                     },
                 ],
                 commonPitfalls: [
-                    "Οι τοπικοί κωδικοί OSCAR είναι ανεξάρτητοι από τη σήραγγα Octelium Zero-Trust.",
+                    "Οι τοπικοί κωδικοί OSCAR είναι ανεξάρτητοι από τα διαπιστευτήρια SSO (Headscale + Caddy + Authentik) και την ανεξάρτητη κατάσταση της σήραγγας WireGuard Zero-Trust.",
                     "Κατά την ανάκληση χρήστη SSO, απενεργοποιήστε τον και στον πάροχο ταυτότητας (`Authentik` / IdP).",
                 ],
                 objectiveSummary: "Εξέταση ρόλων RBAC, προσκλήσεων QR, SSO και διακριτικών ομοσπονδίας στο `/users`.",

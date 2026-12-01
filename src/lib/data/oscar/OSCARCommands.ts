@@ -1,4 +1,5 @@
 import {INode} from "@/lib/data/osh/Node";
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import {AdjudicationCode} from "@/lib/data/oscar/adjudication/models/AdjudicationConstants";
 
 
@@ -13,15 +14,16 @@ export async function sendCommand(
     options: SendCommandOptions = {},
 ) {
     let ep = node.getConnectedSystemsEndpoint(false) + `/controlstreams/${controlStreamId}/commands`
+    const cmdHeaders = {
+        ...node.getBasicAuthHeader(),
+        'Content-Type': 'application/json'
+    };
 
     return await fetch(ep, {
         method: "POST",
-        headers: {
-            ...node.getBasicAuthHeader(),
-            'Content-Type': 'application/json'
-        },
+        headers: cmdHeaders,
         mode: 'cors',
-        credentials: 'include',
+        credentials: resolveFetchCredentials(ep, cmdHeaders),
         body: command,
         signal: options.signal,
     });
@@ -97,14 +99,15 @@ export async function fetchCommandStatuses(
         node.getConnectedSystemsEndpoint(false) +
         `/controlstreams/${encodeURIComponent(controlStreamId)}/commands/${encodeURIComponent(commandId)}/status?f=application%2Fjson`;
 
+    const statusHeaders = {
+        ...node.getBasicAuthHeader(),
+        Accept: "application/json",
+    };
     const resp = await fetch(ep, {
         method: "GET",
-        headers: {
-            ...node.getBasicAuthHeader(),
-            Accept: "application/json",
-        },
+        headers: statusHeaders,
         mode: "cors",
-        credentials: "include",
+        credentials: resolveFetchCredentials(ep, statusHeaders),
         cache: "no-store",
         signal: options.signal,
     });

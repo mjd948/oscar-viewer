@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { resolveFetchCredentials } from '@/lib/data/osh/FetchCredentials';
 import {
     Alert,
     Box,
@@ -454,8 +455,9 @@ export default function CargoUffViewerDialog({
                 if (node && typeof node.getBasicAuthHeader === 'function') {
                     Object.assign(headers, node.getBasicAuthHeader() || {});
                 }
-                const resp = await fetch(`${base}/adjudication/vehicle-search?${qs.toString()}`, {
-                    credentials: 'include',
+                const searchUrl = `${base}/adjudication/vehicle-search?${qs.toString()}`;
+                const resp = await fetch(searchUrl, {
+                    credentials: resolveFetchCredentials(searchUrl, headers),
                     headers,
                     signal: ctrl.signal,
                 });
@@ -528,7 +530,7 @@ export default function CargoUffViewerDialog({
                 setMetadata(meta);
                 setLoadingMeta(false);
 
-                // Stage 0: Instant ~40 KB preview.jpg (< 80 ms over WAN/Octelium!)
+                // Stage 0: Instant ~40 KB preview.jpg (< 80 ms over WAN / Headscale + Caddy Zero-Trust!)
                 if (meta.previewEntryPath) {
                     readBlobUrl(meta.previewEntryPath, meta.uffUuid, 'image/jpeg')
                         .then((url) => {

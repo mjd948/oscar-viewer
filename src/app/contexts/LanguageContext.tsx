@@ -25,10 +25,17 @@ interface LanguageContextProps {
 
 const LanguageContext = createContext<LanguageContextProps | undefined>(undefined);
 
+export function buildLanguageCookieString(lang: Locale, isHttps: boolean): string {
+  const safeLang: Locale = Object.prototype.hasOwnProperty.call(translations, lang) ? lang : 'en';
+  return `osh-language=${safeLang}; Path=/; Max-Age=31536000; SameSite=Lax${isHttps ? '; Secure' : ''}`;
+}
+
 const persistLanguage = (lang: Locale) => {
-  localStorage.setItem('language', lang);
-  document.cookie = `osh-language=${lang}; Path=/; Max-Age=31536000; SameSite=Lax`;
-  document.documentElement.lang = lang;
+  const safeLang: Locale = Object.prototype.hasOwnProperty.call(translations, lang) ? lang : 'en';
+  localStorage.setItem('language', safeLang);
+  const isHttps = typeof window !== 'undefined' && window.location?.protocol === 'https:';
+  document.cookie = buildLanguageCookieString(safeLang, isHttps);
+  document.documentElement.lang = safeLang;
 };
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {

@@ -17,6 +17,7 @@ import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import RestartAltRoundedIcon from "@mui/icons-material/RestartAltRounded";
 import SchoolRoundedIcon from "@mui/icons-material/SchoolRounded";
 import StopCircleOutlinedIcon from "@mui/icons-material/StopCircleOutlined";
+import MoreTimeRoundedIcon from "@mui/icons-material/MoreTimeRounded";
 import { Locale } from "@/app/contexts/LanguageContext";
 import {
     computeSandboxShutdownSummary,
@@ -41,6 +42,8 @@ interface LauncherCopy {
     launchBtn: (badgeLabel: string) => string;
     startingBtn: string;
     openSandboxBtn: (badgeLabel: string) => string;
+    extendBtn: string;
+    extendingBtn: string;
     resetBtn: string;
     stopBtn: string;
     copyLinuxBtn: string;
@@ -64,6 +67,8 @@ const LAUNCHER_COPY: Record<Locale, LauncherCopy> = {
         launchBtn: (b) => `Launch Sandbox (${b})`,
         startingBtn: "Starting Sandbox (~20–40s)...",
         openSandboxBtn: (b) => `Open Training Sandbox (${b})`,
+        extendBtn: "Extend +2h",
+        extendingBtn: "Extending...",
         resetBtn: "Reset Sandbox",
         stopBtn: "Stop & Flush",
         copyLinuxBtn: "Copy Linux Start Command",
@@ -85,6 +90,8 @@ const LAUNCHER_COPY: Record<Locale, LauncherCopy> = {
         launchBtn: (b) => `Iniciar entorno (${b})`,
         startingBtn: "Iniciando entorno (~20–40 s)...",
         openSandboxBtn: (b) => `Abrir entorno (${b})`,
+        extendBtn: "Extender +2h",
+        extendingBtn: "Extendiendo...",
         resetBtn: "Reiniciar entorno",
         stopBtn: "Detener y purgar",
         copyLinuxBtn: "Copiar comando Linux",
@@ -106,6 +113,8 @@ const LAUNCHER_COPY: Record<Locale, LauncherCopy> = {
         launchBtn: (b) => `Lancer le bac à sable (${b})`,
         startingBtn: "Démarrage en cours (~20–40 s)...",
         openSandboxBtn: (b) => `Ouvrir le bac à sable (${b})`,
+        extendBtn: "Prolonger +2h",
+        extendingBtn: "Prolongation...",
         resetBtn: "Réinitialiser",
         stopBtn: "Arrêter et purger",
         copyLinuxBtn: "Copier la commande Linux",
@@ -127,6 +136,8 @@ const LAUNCHER_COPY: Record<Locale, LauncherCopy> = {
         launchBtn: (b) => `Εκκίνηση περιβάλλοντος (${b})`,
         startingBtn: "Εκκίνηση περιβάλλοντος (~20–40 δευτ.)...",
         openSandboxBtn: (b) => `Άνοιγμα περιβάλλοντος (${b})`,
+        extendBtn: "Παράταση +2ώ",
+        extendingBtn: "Παράταση...",
         resetBtn: "Επαναφορά",
         stopBtn: "Τερματισμός & εκκαθάριση",
         copyLinuxBtn: "Αντιγραφή εντολής Linux",
@@ -148,7 +159,7 @@ export default function TrainingSandboxLauncherCard({
     const [hostStatus, setHostStatus] = React.useState<SandboxHostStatus | null>(null);
     const [busy, setBusy] = React.useState(false);
     const [pendingAction, setPendingAction] = React.useState<{
-        action: "start" | "stop" | "reset";
+        action: "start" | "stop" | "reset" | "extend";
         requestId?: string;
         deadlineMs: number;
     } | null>(null);
@@ -257,11 +268,11 @@ export default function TrainingSandboxLauncherCard({
         }
     };
 
-    const handleHostAction = async (action: "start" | "stop" | "reset") => {
+    const handleHostAction = async (action: "start" | "stop" | "reset" | "extend") => {
         setBusy(true);
         setNotice(null);
         try {
-            const next = await submitSandboxHostAction(action, sandboxPort, hostStatus?.ttlMinutes ?? 120);
+            const next = await submitSandboxHostAction(action, sandboxPort, hostStatus?.ttlMinutes ?? 120, 120);
             setHostStatus(next);
             const jobState = next.activeJob?.state;
             const stillInProgress =
@@ -391,6 +402,20 @@ export default function TrainingSandboxLauncherCard({
                                     >
                                         {copy.openSandboxBtn(launchTarget.badgeLabel)}
                                     </Button>
+                                    {hostStatus?.agentActive && (
+                                        <Button
+                                            size="small"
+                                            variant="outlined"
+                                            color="warning"
+                                            disabled={busy || pendingAction?.action === "extend"}
+                                            startIcon={<MoreTimeRoundedIcon fontSize="small" />}
+                                            onClick={() => handleHostAction("extend")}
+                                            data-testid="help-sandbox-extend-btn"
+                                            sx={{ textTransform: "none" }}
+                                        >
+                                            {pendingAction?.action === "extend" ? copy.extendingBtn : copy.extendBtn}
+                                        </Button>
+                                    )}
                                     {canStopOrReset && (
                                         <>
                                             <Button

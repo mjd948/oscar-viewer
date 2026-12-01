@@ -4,6 +4,7 @@
  */
 
 import { INode } from '@/lib/data/osh/Node';
+import { resolveFetchCredentials } from '@/lib/data/osh/FetchCredentials';
 
 export interface HemdZMapBand {
     name: string;
@@ -295,10 +296,12 @@ export async function fetchActiveCargoUffInfo(
     }
     const promise = (async (): Promise<ActiveCargoUffInfo> => {
         try {
-            const resp = await fetchImpl(`${base}/active`, {
+            const activeUrl = `${base}/active`;
+            const activeHeaders = buildAuthHeaders(node, { Accept: 'application/json' });
+            const resp = await fetchImpl(activeUrl, {
                 method: 'GET',
-                credentials: 'include',
-                headers: buildAuthHeaders(node, { Accept: 'application/json' }),
+                credentials: resolveFetchCredentials(activeUrl, activeHeaders),
+                headers: activeHeaders,
             });
             if (!resp.ok) {
                 return { enabled: false };
@@ -342,10 +345,12 @@ export async function searchCargoUff(
     if (typeof params.fuzzy === 'boolean') qs.set('fuzzy', String(params.fuzzy));
     if (typeof params.limit === 'number') qs.set('limit', String(params.limit));
 
-    const resp = await fetchImpl(`${base}/search?${qs.toString()}`, {
+    const searchUrl = `${base}/search?${qs.toString()}`;
+    const searchHeaders = buildAuthHeaders(node, { Accept: 'application/json' });
+    const resp = await fetchImpl(searchUrl, {
         method: 'GET',
-        credentials: 'include',
-        headers: buildAuthHeaders(node, { Accept: 'application/json' }),
+        credentials: resolveFetchCredentials(searchUrl, searchHeaders),
+        headers: searchHeaders,
         signal,
     });
     if (!resp.ok) {
@@ -365,10 +370,12 @@ export async function fetchCargoUffCase(
     if (params.uffUuid) qs.set('uffUuid', params.uffUuid);
     if (params.bucketKey) qs.set('bucketKey', params.bucketKey);
 
-    const resp = await fetch(`${base}/case?${qs.toString()}`, {
+    const caseUrl = `${base}/case?${qs.toString()}`;
+    const caseHeaders = buildAuthHeaders(node, { Accept: 'application/json' });
+    const resp = await fetch(caseUrl, {
         method: 'GET',
-        credentials: 'include',
-        headers: buildAuthHeaders(node, { Accept: 'application/json' }),
+        credentials: resolveFetchCredentials(caseUrl, caseHeaders),
+        headers: caseHeaders,
         signal,
     });
     if (!resp.ok) {
@@ -396,10 +403,11 @@ export async function fetchCargoUffEntryBytes(
     signal?: AbortSignal,
 ): Promise<Uint8Array> {
     const url = buildCargoUffEntryUrl(params, node);
+    const entryHeaders = buildAuthHeaders(node);
     const resp = await fetch(url, {
         method: 'GET',
-        credentials: 'include',
-        headers: buildAuthHeaders(node),
+        credentials: resolveFetchCredentials(url, entryHeaders),
+        headers: entryHeaders,
         signal,
     });
     if (!resp.ok) {
@@ -415,10 +423,11 @@ export async function fetchCargoUffEntryBlobUrl(
     signal?: AbortSignal,
 ): Promise<string> {
     const url = buildCargoUffEntryUrl(params, node);
+    const entryHeaders = buildAuthHeaders(node);
     const resp = await fetch(url, {
         method: 'GET',
-        credentials: 'include',
-        headers: buildAuthHeaders(node),
+        credentials: resolveFetchCredentials(url, entryHeaders),
+        headers: entryHeaders,
         signal,
     });
     if (!resp.ok) {
@@ -434,14 +443,16 @@ export async function stageCargoUffForAdjudication(
     node?: INode | null,
 ): Promise<StagedCargoUffResult> {
     const base = resolveUffServletBase(node);
-    const resp = await fetch(`${base}/stage-adjudication`, {
+    const stageUrl = `${base}/stage-adjudication`;
+    const stageHeaders = buildAuthHeaders(node, {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        'X-Requested-With': 'OSCAR-Viewer',
+    });
+    const resp = await fetch(stageUrl, {
         method: 'POST',
-        credentials: 'include',
-        headers: buildAuthHeaders(node, {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-            'X-Requested-With': 'OSCAR-Viewer',
-        }),
+        credentials: resolveFetchCredentials(stageUrl, stageHeaders),
+        headers: stageHeaders,
         body: JSON.stringify({ uffUuid }),
     });
     if (!resp.ok) {

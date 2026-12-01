@@ -84,6 +84,7 @@ export interface SandboxActiveStatus {
     expiresEpochSeconds?: number;
     remainingSeconds?: number;
     ttlMinutes?: number;
+    canExtend?: boolean;
     archiveEnabled?: boolean;
     loopbackEndpoints?: SandboxLoopbackEndpoints;
     samples?: SandboxSampleInfo[];
@@ -97,6 +98,7 @@ export interface SandboxHostStatus {
     httpsPort: number;
     ttlMinutes: number;
     expiresAt?: string;
+    expiresEpochSeconds?: number;
     availableRamMib?: number;
     remoteDomain?: string;
     remoteSandboxUrl?: string;
@@ -139,11 +141,21 @@ export function resolveSandboxLaunchTarget(
     ) {
         try {
             const parsed = new URL(remoteUrl);
-            return {
-                url: parsed.origin,
-                isRemoteTunnel: true,
-                badgeLabel: parsed.host,
-            };
+            const parsedHostLower = parsed.hostname.toLowerCase();
+            const isWithinRemoteDomain =
+                parsedHostLower === remoteDomain || parsedHostLower.endsWith(`.${remoteDomain}`);
+            if (
+                parsed.protocol === "https:" &&
+                parsed.username === "" &&
+                parsed.password === "" &&
+                isWithinRemoteDomain
+            ) {
+                return {
+                    url: parsed.origin,
+                    isRemoteTunnel: true,
+                    badgeLabel: parsed.host,
+                };
+            }
         } catch {
             // Fall through to direct port target if remoteSandboxUrl is malformed
         }
@@ -366,10 +378,15 @@ export async function fetchSandboxHostStatus(signal?: AbortSignal): Promise<Sand
 }
 
 export async function submitSandboxHostAction(
-    action: "start" | "stop" | "reset" | "refresh-status",
+    action: "start" | "stop" | "reset" | "extend" | "refresh-status",
     httpsPort = 8444,
     ttlMinutes = 120,
+    extendMinutes = 120,
 ): Promise<SandboxHostStatus> {
+    const bodyPayload: Record<string, unknown> = { action, httpsPort, ttlMinutes };
+    if (action === "extend") {
+        bodyPayload.extendMinutes = extendMinutes;
+    }
     const response = await fetch(`${SANDBOX_BASE}/host`, {
         method: "POST",
         credentials: "include",
@@ -378,7 +395,7 @@ export async function submitSandboxHostAction(
             "Accept": "application/json",
             "X-Requested-With": "XMLHttpRequest",
         },
-        body: JSON.stringify({ action, httpsPort, ttlMinutes }),
+        body: JSON.stringify(bodyPayload),
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) {

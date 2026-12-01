@@ -301,7 +301,8 @@ export default function HLSVideoComponent({
                         if (viewerId)
                             xhr.setRequestHeader(HLS_VIEWER_ID_HEADER, viewerId);
                         xhr.setRequestHeader("Cache-Control", "no-cache");
-                        xhr.withCredentials = true;
+                        const isCrossOriginPlaylist = playlistUrl.origin !== window.location.origin;
+                        xhr.withCredentials = !(isCrossOriginPlaylist && Boolean(authHeader));
                     } else {
                         xhr.withCredentials = false;
                     }

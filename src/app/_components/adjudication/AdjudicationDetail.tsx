@@ -5,6 +5,7 @@
 
 "use client";
 
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import {
     Alert,
     SnackbarCloseReason,
@@ -1133,11 +1134,12 @@ export default function AdjudicationDetail(props: {
             formData.append('foreground', foregroundFile.file);
             formData.append('background', backgroundFile.file);
 
+            const uploadHeaders = node.getBasicAuthHeader();
             const options: RequestInit = {
                 method: 'POST',
-                headers: node.getBasicAuthHeader(),
+                headers: uploadHeaders,
                 mode: 'cors',
-                credentials: 'include',
+                credentials: resolveFetchCredentials(url, uploadHeaders),
                 body: formData
             };
 
@@ -1170,11 +1172,12 @@ export default function AdjudicationDetail(props: {
             const formData = new FormData();
             formData.append('foreground', fileData.file);
 
+            const uploadHeaders = node.getBasicAuthHeader();
             const options: RequestInit = {
                 method: 'POST',
-                headers: node.getBasicAuthHeader(),
+                headers: uploadHeaders,
                 mode: 'cors',
-                credentials: 'include',
+                credentials: resolveFetchCredentials(url, uploadHeaders),
                 body: formData
             };
 

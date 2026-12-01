@@ -78,6 +78,10 @@ import {
     resolveScopedViewDropdownState,
 } from "@/lib/data/oscar/OperationalView";
 import HelpDialog from "@/app/_components/HelpDialog";
+import {
+    OSCAR_OPEN_WHATS_NEW_EVENT,
+    shouldShowWhatsNewBadge,
+} from "@/lib/data/oscar/WhatsNewCatalog";
 import SchoolRoundedIcon from "@mui/icons-material/SchoolRounded";
 import SplitscreenRoundedIcon from "@mui/icons-material/SplitscreenRounded";
 import TrainingCoachDock from "@/app/_components/sandbox/TrainingCoachDock";
@@ -185,6 +189,29 @@ export default function Navbar({children}: { children: React.ReactNode }) {
     const [settingsAnchorEl, setSettingsAnchorEl] = useState<null | HTMLElement>(null); // Anchor element for settings menu
     const settingsMenuOpen = Boolean(settingsAnchorEl); // Open state for settings menu
     const [helpDialogOpen, setHelpDialogOpen] = useState(false);
+    const [helpInitialTab, setHelpInitialTab] = useState<number | undefined>(undefined);
+    const [whatsNewUnread, setWhatsNewUnread] = useState(false);
+
+    useEffect(() => {
+        setWhatsNewUnread(shouldShowWhatsNewBadge());
+        if (typeof window !== "undefined") {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get("whatsNew") === "1") {
+                setHelpInitialTab(4);
+                setHelpDialogOpen(true);
+                params.delete("whatsNew");
+                const nextSearch = params.toString();
+                const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}${window.location.hash}`;
+                window.history.replaceState(null, "", nextUrl);
+            }
+        }
+        const onOpenWhatsNew = () => {
+            setHelpInitialTab(4);
+            setHelpDialogOpen(true);
+        };
+        window.addEventListener(OSCAR_OPEN_WHATS_NEW_EVENT, onOpenWhatsNew);
+        return () => window.removeEventListener(OSCAR_OPEN_WHATS_NEW_EVENT, onOpenWhatsNew);
+    }, []);
 
     const [drawerOpen, setDrawerOpen] = useState(false);  // Open state for navigation drawer
     const { t, language } = useLanguage();
@@ -344,7 +371,11 @@ export default function Navbar({children}: { children: React.ReactNode }) {
 
     const handleLogout = async () => {
         try {
-            await fetch('/logout', {method: 'POST', credentials: 'include'});
+            await fetch('/logout', {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            });
         } finally {
             window.location.assign('/login');
         }
@@ -895,9 +926,19 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                                     color="inherit"
                                     aria-label={t('operatorHelp')}
                                     data-testid="navbar-help-button"
-                                    onClick={() => setHelpDialogOpen(true)}
+                                    onClick={() => {
+                                        setHelpInitialTab(0);
+                                        setHelpDialogOpen(true);
+                                    }}
                                 >
-                                    <HelpOutlineRoundedIcon />
+                                    <Badge
+                                        color="info"
+                                        variant="dot"
+                                        invisible={!whatsNewUnread}
+                                        data-testid="navbar-help-whats-new-badge"
+                                    >
+                                        <HelpOutlineRoundedIcon />
+                                    </Badge>
                                 </IconButton>
                             </Tooltip>
                             <Tooltip title={t('settings')} arrow placement="top">
@@ -924,6 +965,9 @@ export default function Navbar({children}: { children: React.ReactNode }) {
             </AppBar>
             <HelpDialog
                 open={helpDialogOpen}
+                initialTab={helpInitialTab}
+                whatsNewUnread={whatsNewUnread}
+                onWhatsNewViewed={() => setWhatsNewUnread(false)}
                 onClose={() => setHelpDialogOpen(false)}
                 onOpenGuidedWalkthrough={() => {
                     setHelpDialogOpen(false);

@@ -1,4 +1,5 @@
 import {INode} from "@/lib/data/osh/Node";
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 
 export const DAILY_FILE_SLICE_SCHEMA_VERSION = 1;
 export const DEFAULT_DAILY_FILE_SLICE_LIMIT = 1000;
@@ -270,13 +271,14 @@ export async function fetchDailyFileSlice(
     signal?: AbortSignal,
 ): Promise<DailyFileSliceResponse | null> {
     const url = buildDailyFileSliceUrl(request);
+    const headers = {
+        ...authenticationHeaders(request.node),
+        Accept: "application/json",
+    };
     const response = await fetchImpl(url, {
-        credentials: "include",
+        credentials: resolveFetchCredentials(url, headers),
         cache: "no-store",
-        headers: {
-            ...authenticationHeaders(request.node),
-            Accept: "application/json",
-        },
+        headers,
         signal,
     });
     if (response.status === 404)

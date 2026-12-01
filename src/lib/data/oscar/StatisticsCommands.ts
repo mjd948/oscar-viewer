@@ -1,4 +1,5 @@
 import {INode} from "@/lib/data/osh/Node";
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import {sendCommand} from "@/lib/data/oscar/OSCARCommands";
 
 
@@ -113,13 +114,15 @@ async function fetchLatestCommandStatus(
     fetchImpl: typeof fetch,
     signal: AbortSignal,
 ): Promise<StatisticsCommandStatus | undefined> {
-    const response = await fetchImpl(commandStatusUrl(node, controlStream, commandId), {
+    const url = commandStatusUrl(node, controlStream, commandId);
+    const headers = {
+        ...node.getBasicAuthHeader(),
+        Accept: "application/json",
+    };
+    const response = await fetchImpl(url, {
         method: "GET",
-        credentials: "include",
-        headers: {
-            ...node.getBasicAuthHeader(),
-            Accept: "application/json",
-        },
+        credentials: resolveFetchCredentials(url, headers),
+        headers,
         signal,
     });
     if (!response.ok)

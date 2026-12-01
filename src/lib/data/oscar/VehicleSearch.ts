@@ -1,4 +1,5 @@
 import {hashString} from "@/app/utils/Utils";
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import {LaneMapEntry} from "@/lib/data/oscar/LaneCollection";
 import {
     fetchCommandStatuses,
@@ -675,15 +676,16 @@ async function querySingleNodeVehiclePasses(
     options.signal?.addEventListener("abort", onParentAbort, {once: true});
 
     try {
+        const getHeaders = {
+            ...(typeof dir.node.getBasicAuthHeader === "function" ? dir.node.getBasicAuthHeader() : {}),
+            Accept: "application/json",
+        };
         const executeGet = () => options.fetchImpl(url, {
             method: "GET",
-            credentials: "include",
+            credentials: resolveFetchCredentials(url, getHeaders),
             mode: "cors",
             cache: "no-store",
-            headers: {
-                ...(typeof dir.node.getBasicAuthHeader === "function" ? dir.node.getBasicAuthHeader() : {}),
-                Accept: "application/json",
-            },
+            headers: getHeaders,
             signal: timeoutController.signal,
         });
 
@@ -935,15 +937,16 @@ export async function hydrateVehiclePassProfiles(options: {
             const onParentAbort = () => timeoutController.abort();
             options.signal?.addEventListener("abort", onParentAbort, {once: true});
             try {
+                const groupHeaders = {
+                    ...group.node.getBasicAuthHeader(),
+                    Accept: "application/json",
+                };
                 const resp = await fetchImpl(url, {
                     method: "GET",
-                    credentials: "include",
+                    credentials: resolveFetchCredentials(url, groupHeaders),
                     mode: "cors",
                     cache: "no-store",
-                    headers: {
-                        ...group.node.getBasicAuthHeader(),
-                        Accept: "application/json",
-                    },
+                    headers: groupHeaders,
                     signal: timeoutController.signal,
                 });
                 if (resp.status === 400 || resp.status === 404 || resp.status === 405) {

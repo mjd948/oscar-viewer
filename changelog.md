@@ -1,6 +1,32 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.0.2 (Beignet)
+
+### Security & Hardening
+
+- Hardened password-change CSRF and SSO isolation, hiding local password-change controls for OIDC/Zero-Trust tunnel users (`H-1`).
+- Eliminated DOM `innerHTML` sinks and escaped Leaflet offline map labels/attributions (`H-7`).
+- Bounded client-side Cargo UFF decompression (`L-3`), enforced `Secure` cookie flags, added `M-1` client diagnostic redaction, and tightened URL/CSV/storage hygiene.
+- Added [`resolveFetchCredentials`](src/lib/data/osh/FetchCredentials.ts) and pinned `ORNL/osh-js` (`3a1521b6`) so cross-origin Mode 2 `Authorization: Bearer`/`Basic` requests use `credentials: 'same-origin'` for full compatibility with hardened wildcard CORS (`H-8`).
+
+### Changed
+
+- Synchronized **OSCAR 4.0.2 (Beignet)** fallback version labels in `HelpDialog.tsx`, `SupportDiagnostics.ts`, `SystemUpdateCard.tsx`, `UsersAccessManager.tsx`, `WhatsNewCatalog.ts`, and `TrainingSandboxCoach.cy.tsx`.
+
+## 4.0.1 (Beignet)
+
+### Added
+
+- Added 1-click **Federation Hub Control Center** deep-links from **Users & Access -> Users & Roles** (`#users`) and **System Update** (`#updates`, `#sites`, `#users`) across all 4 locales (`en`, `es`, `fr`, `el`) when an external Hub URL is configured (`ORNL/oscar-viewer#62`), keeping shortcuts completely hidden on offline air-gapped deployments.
+- Registered **Video Guide #35** (*Deploy, Connect & Manage the Zero-Trust Federation Hub*) across all 4 locales in `VideoGuidesCatalog.ts` and `WhatsNewCatalog.ts` (`ORNL/oscar-viewer#61`).
+- Added Android 11–17 Passkey CA certificate import UX, Training Sandbox Extend `+2h`, and **What's New** release highlights modal (`ORNL/oscar-viewer#59`).
+
+### Changed
+
+- Migrated Zero-Trust Tunnel SSO self-heal and UI copy from Octelium to the self-hosted **Headscale + Tailscale WireGuard + Caddy + Authentik** stack (`X-Authentik-Username`, `X-Authentik-Groups`) (`ORNL/oscar-viewer#60`).
+- Synchronized **OSCAR 4.0.1 (Beignet)** fallback version labels in `HelpDialog.tsx`, `SupportDiagnostics.ts`, `SystemUpdateCard.tsx`, `UsersAccessManager.tsx`, and `WhatsNewCatalog.ts`.
+
 ## 4.0.0 (Beignet)
 
 ### Added

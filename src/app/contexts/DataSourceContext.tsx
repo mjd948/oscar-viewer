@@ -264,11 +264,12 @@ export default function DataSourceProvider({children}: { children: ReactNode }) 
                     if (storedRaw) {
                         const parsed = JSON.parse(storedRaw);
                         if (Array.isArray(parsed)) {
-                            const updated = parsed.map((item: any) =>
-                                item.id === node.id || (item.address === node.address && item.port === node.port)
-                                    ? {...item, serverNodeUid: node.serverNodeUid, serverNodeName: node.serverNodeName}
-                                    : item,
-                            );
+                            const updated = parsed.map((item: any) => {
+                                const {auth: _strippedAuth, ...safeItem} = item ?? {};
+                                return safeItem.id === node.id || (safeItem.address === node.address && safeItem.port === node.port)
+                                    ? {...safeItem, serverNodeUid: node.serverNodeUid, serverNodeName: node.serverNodeName}
+                                    : safeItem;
+                            });
                             localStorage.setItem("osh_nodes", JSON.stringify(updated));
                         }
                     }

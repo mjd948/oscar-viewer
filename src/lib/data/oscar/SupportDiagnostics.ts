@@ -1,4 +1,5 @@
 import {strFromU8, strToU8, unzipSync, zipSync, Zippable} from "fflate";
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import {INode} from "@/lib/data/osh/Node";
 
 export const SUPPORT_DIAGNOSTICS_SCHEMA_VERSION = 1;
@@ -8,6 +9,8 @@ export const SLOW_FETCH_THRESHOLD_MS = 2_500;
 export const DEFAULT_BACKEND_TIMEOUT_MS = 10_000;
 export const DEFAULT_BACKEND_TAIL_LINES = 2_500;
 export const MAX_BACKEND_ZIP_BYTES = 20 * 1024 * 1024;
+export const MAX_BACKEND_ZIP_ENTRIES = 512;
+export const MAX_BACKEND_ZIP_UNCOMPRESSED_BYTES = 64 * 1024 * 1024;
 
 export const REDACTED = "[REDACTED]";
 
@@ -88,14 +91,32 @@ const RECORDER_GLOBAL_KEY = "__oscarSupportDiagnosticsState__";
 const URI_USERINFO_RE = /([a-zA-Z][a-zA-Z0-9+.-]*:\/\/)([^/@\s"'<>]+)@/g;
 const AUTH_HEADER_RE = /(\bAuthorization\s*[:=]\s*(?:Basic|Bearer|Digest|Token)\s+)([^\s,;"']+)/gi;
 const STANDALONE_AUTH_RE = /\b(Bearer|Basic)\s+([A-Za-z0-9._~+/=-]{12,})/gi;
+const OSCAR_TOKEN_RE = /\boscar_(?:fed|inv)_[A-Za-z0-9]{4,32}_[A-Za-z0-9_-]{4,}\b/g;
 const COOKIE_HEADER_RE = /(\b(?:Cookie|Set-Cookie)\s*:\s*)([A-Za-z0-9._-]+)=([^;\s"',]+)((?:\s*;\s*[A-Za-z0-9._-]+=[^;\s"',]+)*)/gi;
 const COOKIE_PAIR_RE = /([A-Za-z0-9._-]+)=([^;\s"',]+)/g;
 const SESSION_COOKIE_RE = /\b(OSCAR_SESSION|JSESSIONID)\s*=\s*([^;\s"',]+)/gi;
 const QUERY_SECRET_RE = /([?&](?:password|passwd|pwd|token|access_token|refresh_token|api_key|apikey|secret|auth|session|sig|signature)=)([^&\s"'#]+)/gi;
-const KEY_VALUE_SECRET_RE = /("?\b(?:password|passwd|pwd|secret|api[_-]?key|(?:(?:access|refresh|id|auth|session|csrf|api)[_-]?)?token|private[_-]?key|passphrase)\b"?\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s,;}\]"']+)/gi;
+const KEY_VALUE_SECRET_RE = /("?(?:[A-Za-z0-9_.-]*)(?:password|passwd|pwd|secret|api[_-]?key|(?:(?:access|refresh|id|auth|session|csrf|api|bearer|federation|invite)[_-]?)?token|private[_-]?key|passphrase)"?\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s,;}\]"']+)/gi;
 const EMAIL_RE = /\b([A-Za-z0-9._%+-])[A-Za-z0-9._%+-]*@([A-Za-z0-9.-]+\.[A-Za-z]{2,})\b/g;
 const SENSITIVE_KEY_RE = /(?:password|passwd|pwd|secret|token|api[_-]?key|authorization|cookie|oscar_session|jsessionid|private[_-]?key|passphrase)/i;
-const SAFE_KEY_ALLOWLIST = new Set(["cookiename", "keyalias", "authmethod", "securecookie"]);
+const SAFE_KEY_ALLOWLIST = new Set([
+    "cookiename",
+    "keyalias",
+    "authmethod",
+    "securecookie",
+    "mustchangepassword",
+    "passwordconfigured",
+    "oidchasclientsecret",
+    "trustedtunnelhassharedsecret",
+    "tokenprefix",
+]);
+
+function isNonSecretMetadataKey(rawPrefix: string): boolean {
+    const keyName = rawPrefix.replace(/["':=\s-]/g, "").toLowerCase();
+    if (!keyName) return false;
+    if (SAFE_KEY_ALLOWLIST.has(keyName)) return true;
+    return /(?:configured|enabled|required|prefix|count|length|exists|supported)$/.test(keyName);
+}
 
 function getRecorderState(): RecorderState {
     const host = globalThis as unknown as Record<string, RecorderState | undefined>;
@@ -135,6 +156,11 @@ export function redactSupportText(
         return `${scheme} ${REDACTED}`;
     });
 
+    out = out.replace(OSCAR_TOKEN_RE, () => {
+        redactions += 1;
+        return REDACTED;
+    });
+
     out = out.replace(
         COOKIE_HEADER_RE,
         (_match, prefix: string, name: string, _val: string, rest: string) => {
@@ -160,6 +186,7 @@ export function redactSupportText(
             || valueToken === '""'
             || valueToken === "''"
             || valueToken.includes(REDACTED)
+            || isNonSecretMetadataKey(prefix)
         ) {
             return fullMatch;
         }
@@ -561,7 +588,7 @@ function triggerBrowserZipDownload(fileName: string, zipBytes: Uint8Array): void
     const anchor = document.createElement("a");
     anchor.href = objectUrl;
     anchor.download = fileName;
-    anchor.rel = "noopener";
+    anchor.rel = "noopener noreferrer";
     anchor.style.display = "none";
     document.body.appendChild(anchor);
     anchor.click();
@@ -620,7 +647,7 @@ export async function exportSupportBundle(
     try {
         const response = await effectiveFetch(backendUrl, {
             method: "GET",
-            credentials: "include",
+            credentials: resolveFetchCredentials(backendUrl, headers),
             cache: "no-store",
             headers,
             signal: controller.signal,
@@ -632,7 +659,28 @@ export async function exportSupportBundle(
             if (buffer.byteLength <= 0 || buffer.byteLength > MAX_BACKEND_ZIP_BYTES) {
                 backendFetchError = `Backend archive size (${buffer.byteLength} bytes) is outside diagnostic bounds`;
             } else {
-                backendEntries = unzipSync(new Uint8Array(buffer));
+                let entryCount = 0;
+                let totalUncompressedBytes = 0;
+                let archiveLimitExceeded = false;
+                const extracted = unzipSync(new Uint8Array(buffer), {
+                    filter(file) {
+                        entryCount += 1;
+                        totalUncompressedBytes += file.originalSize;
+                        if (
+                            entryCount > MAX_BACKEND_ZIP_ENTRIES
+                            || totalUncompressedBytes > MAX_BACKEND_ZIP_UNCOMPRESSED_BYTES
+                        ) {
+                            archiveLimitExceeded = true;
+                            return false;
+                        }
+                        return true;
+                    },
+                });
+                if (archiveLimitExceeded) {
+                    backendFetchError = "Backend support archive exceeded client decompression safety bounds";
+                } else {
+                    backendEntries = extracted;
+                }
             }
         }
     } catch (error) {
@@ -713,7 +761,7 @@ export async function exportSupportBundle(
 
     const oscarVersion = (backendSummary && typeof backendSummary.oscarVersion === "string")
         ? backendSummary.oscarVersion
-        : "4.0.0";
+        : "4.0.2";
 
     const combinedSummary: Record<string, unknown> = {
         schemaVersion: SUPPORT_DIAGNOSTICS_SCHEMA_VERSION,

@@ -1,4 +1,5 @@
 import {INode} from "@/lib/data/osh/Node";
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 
 export const RETAINED_MEDIA_SCHEMA_VERSION = 1;
 export const RETAINED_FRAME_COUNT = 5;
@@ -452,13 +453,15 @@ export async function fetchRetainedEventMedia(
     signal?: AbortSignal,
 ): Promise<RetainedEventMediaResponse | null> {
     const normalizedEventId = text(eventId?.trim(), "eventId", 128);
-    const response = await fetchImpl(buildRetainedMediaEventUrl(normalizedEventId, node), {
-        credentials: "include",
+    const eventUrl = buildRetainedMediaEventUrl(normalizedEventId, node);
+    const eventHeaders = {
+        ...authenticationHeaders(node),
+        Accept: "application/json",
+    };
+    const response = await fetchImpl(eventUrl, {
+        credentials: resolveFetchCredentials(eventUrl, eventHeaders),
         cache: "no-store",
-        headers: {
-            ...authenticationHeaders(node),
-            Accept: "application/json",
-        },
+        headers: eventHeaders,
         signal,
     });
     if (response.status === 404)
@@ -496,13 +499,15 @@ export async function fetchRetainedMediaAsset(
 ): Promise<Blob> {
     if (asset.asset.state !== "PUBLISHED")
         throw new RetainedMediaError("invalid-asset", "Retained frame has been pruned.");
-    const response = await fetchImpl(buildRetainedMediaAssetUrl(asset.path, eventId, node), {
-        credentials: "include",
+    const assetUrl = buildRetainedMediaAssetUrl(asset.path, eventId, node);
+    const assetHeaders = {
+        ...authenticationHeaders(node),
+        Accept: "image/jpeg",
+    };
+    const response = await fetchImpl(assetUrl, {
+        credentials: resolveFetchCredentials(assetUrl, assetHeaders),
         cache: "default",
-        headers: {
-            ...authenticationHeaders(node),
-            Accept: "image/jpeg",
-        },
+        headers: assetHeaders,
         signal,
     });
     if (!response.ok)

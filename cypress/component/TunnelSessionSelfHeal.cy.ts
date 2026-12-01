@@ -1,4 +1,5 @@
 import {
+    hasZeroTrustAuthRequiredResponse,
     inspectSameOriginAuthResponse,
     isTunnelAuthReloadPending,
     resetTunnelSelfHealStateForTesting,
@@ -21,7 +22,41 @@ describe("TunnelSessionSelfHeal", () => {
         resetTunnelSelfHealStateForTesting();
     });
 
-    it("triggers a single top-level reload on same-origin 401 with x-octelium-unauthorized", () => {
+    it("detects Caddy + Authentik forward-auth re-authentication signals via hasZeroTrustAuthRequiredResponse", () => {
+        expect(hasZeroTrustAuthRequiredResponse({
+            status: 401,
+            headers: new Headers({"x-oscar-ztna-auth-required": "true"}),
+        })).to.equal(true);
+        expect(hasZeroTrustAuthRequiredResponse({
+            status: 0,
+            type: "opaqueredirect",
+            headers: new Headers(),
+        })).to.equal(true);
+        expect(hasZeroTrustAuthRequiredResponse({
+            status: 200,
+            redirected: true,
+            url: "https://site-a.example.org/outpost.goauthentik.io/start?rd=%2F",
+            headers: new Headers(),
+        })).to.equal(true);
+        expect(hasZeroTrustAuthRequiredResponse({
+            status: 200,
+            redirected: true,
+            url: "https://auth.example.org/if/flow/default-authentication-flow/",
+            headers: new Headers(),
+        })).to.equal(true);
+        expect(hasZeroTrustAuthRequiredResponse({
+            status: 200,
+            redirected: false,
+            url: "https://site-a.example.org/sensorhub/api/observations?q=/if/flow/",
+            headers: new Headers(),
+        })).to.equal(false);
+        expect(hasZeroTrustAuthRequiredResponse({
+            status: 401,
+            headers: new Headers(),
+        })).to.equal(false);
+    });
+
+    it("triggers a single top-level reload on same-origin 401 with x-oscar-ztna-auth-required", () => {
         const storage = new MemoryStorage();
         let reloads = 0;
 
@@ -30,7 +65,7 @@ describe("TunnelSessionSelfHeal", () => {
             response: {
                 status: 401,
                 ok: false,
-                headers: new Headers({"x-octelium-unauthorized": "true"}),
+                headers: new Headers({"x-oscar-ztna-auth-required": "true"}),
             },
             currentOrigin: "https://site-a.example.org",
             currentPathname: "/",
@@ -47,6 +82,72 @@ describe("TunnelSessionSelfHeal", () => {
         expect(storage.getItem(TUNNEL_RELOAD_STORAGE_KEY)).to.equal("1000000");
     });
 
+    it("triggers a top-level reload on opaqueredirect or Authentik forward-auth redirects", () => {
+        const storage = new MemoryStorage();
+        let reloads = 0;
+
+        const opaqueTriggered = inspectSameOriginAuthResponse({
+            input: "/sensorhub/api/observations?limit=10",
+            response: {
+                status: 0,
+                ok: false,
+                type: "opaqueredirect",
+                headers: new Headers(),
+            },
+            currentOrigin: "https://site-a.example.org",
+            currentPathname: "/",
+            nowMs: 1_000_000,
+            storage,
+            reloadFn: () => {
+                reloads += 1;
+            },
+        });
+        expect(opaqueTriggered).to.equal(true);
+        expect(reloads).to.equal(1);
+
+        resetTunnelSelfHealStateForTesting();
+        const outpostTriggered = inspectSameOriginAuthResponse({
+            input: "/sensorhub/session",
+            response: {
+                status: 200,
+                ok: true,
+                redirected: true,
+                url: "https://site-a.example.org/outpost.goauthentik.io/start?rd=%2Fsensorhub%2Fsession",
+                headers: new Headers(),
+            },
+            currentOrigin: "https://site-a.example.org",
+            currentPathname: "/event-log",
+            nowMs: 1_000_000 + TUNNEL_RELOAD_COOLDOWN_MS,
+            storage,
+            reloadFn: () => {
+                reloads += 1;
+            },
+        });
+        expect(outpostTriggered).to.equal(true);
+        expect(reloads).to.equal(2);
+
+        resetTunnelSelfHealStateForTesting();
+        const flowTriggered = inspectSameOriginAuthResponse({
+            input: "/sensorhub/api/observations?limit=10",
+            response: {
+                status: 200,
+                ok: true,
+                redirected: true,
+                url: "https://auth.example.org/if/flow/default-authentication-flow/",
+                headers: new Headers(),
+            },
+            currentOrigin: "https://site-a.example.org",
+            currentPathname: "/",
+            nowMs: 1_000_000 + 2 * TUNNEL_RELOAD_COOLDOWN_MS,
+            storage,
+            reloadFn: () => {
+                reloads += 1;
+            },
+        });
+        expect(flowTriggered).to.equal(true);
+        expect(reloads).to.equal(3);
+    });
+
     it("enforces the 60s sessionStorage cooldown to prevent reload loops", () => {
         const storage = new MemoryStorage();
         storage.setItem(TUNNEL_RELOAD_STORAGE_KEY, "1000000");
@@ -57,7 +158,7 @@ describe("TunnelSessionSelfHeal", () => {
             response: {
                 status: 401,
                 ok: false,
-                headers: new Headers({"x-octelium-unauthorized": "true"}),
+                headers: new Headers({"x-oscar-ztna-auth-required": "true"}),
             },
             currentOrigin: "https://site-a.example.org",
             currentPathname: "/event-log",
@@ -76,7 +177,7 @@ describe("TunnelSessionSelfHeal", () => {
             response: {
                 status: 401,
                 ok: false,
-                headers: new Headers({"x-octelium-unauthorized": "true"}),
+                headers: new Headers({"x-oscar-ztna-auth-required": "true"}),
             },
             currentOrigin: "https://site-a.example.org",
             currentPathname: "/event-log",
@@ -100,7 +201,7 @@ describe("TunnelSessionSelfHeal", () => {
             response: {
                 status: 401,
                 ok: false,
-                headers: new Headers({"x-octelium-unauthorized": "true"}),
+                headers: new Headers({"x-oscar-ztna-auth-required": "true"}),
             },
             currentOrigin: "https://site-a.example.org",
             currentPathname: "/",
@@ -117,7 +218,7 @@ describe("TunnelSessionSelfHeal", () => {
             response: {
                 status: 401,
                 ok: false,
-                headers: new Headers({"x-octelium-unauthorized": "true"}),
+                headers: new Headers({"x-oscar-ztna-auth-required": "true"}),
             },
             currentOrigin: "https://site-a.example.org",
             currentPathname: "/login/enroll",

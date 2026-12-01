@@ -93,7 +93,11 @@ import {
     walkerTitleNote,
 } from "@/app/_components/maps/MapUtils";
 import {fetchActiveOfflineMapInfo} from "@/lib/data/oscar/RuntimeExtensionsApi";
-import {createLeafletPmTilesLayer, isValidOfflineMapBounds} from "@/app/_components/maps/PmTilesLayerFactory";
+import {
+    buildOfflineMapLayerLabel,
+    createLeafletPmTilesLayer,
+    isValidOfflineMapBounds,
+} from "@/app/_components/maps/PmTilesLayerFactory";
 
 interface LaneMarkerState {
     laneName: string;
@@ -832,14 +836,14 @@ export default function MapComponent({
             // define base layers
 
             const osmLayer = L.tileLayer(OSM_TILE_URL, {
-                attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
                 minZoom: 1,
                 maxZoom: 22,
                 maxNativeZoom: 19,
                 referrerPolicy: "strict-origin-when-cross-origin",
             });
             const esriLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-                attribution: '&copy; <a href="https://www.esri.com/">Esri</a>, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
+                attribution: '&copy; <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
                 maxZoom: 22,
                 maxNativeZoom: 19,
                 referrerPolicy: "strict-origin-when-cross-origin"
@@ -852,8 +856,8 @@ export default function MapComponent({
                 imageOverlays: [],
                 autoZoomOnFirstMarker: false,
                 baseLayers:{
-                    [t('osmStreets')]: osmLayer,
-                    [t('esriSatellite')]: esriLayer
+                    [escapeHtml(t('osmStreets'))]: osmLayer,
+                    [escapeHtml(t('esriSatellite'))]: esriLayer
                 },
                 overlayLayers: {},
                 defaultLayer: osmLayer
@@ -873,7 +877,7 @@ export default function MapComponent({
                     btn.onclick = (clickEvt) => {
                         clickEvt.preventDefault();
                         const dest = btn.getAttribute("data-nav-href");
-                        if (dest) router.push(dest);
+                        if (dest && dest.startsWith("/") && !dest.startsWith("//")) router.push(dest);
                     };
                 });
             };
@@ -954,12 +958,12 @@ export default function MapComponent({
             if (existingCtrlEl && existingCtrlEl.parentElement) {
                 existingCtrlEl.parentElement.removeChild(existingCtrlEl);
             }
-            const offlineLabel = `Offline: ${activeMap.displayName || activeMap.fileName || 'PMTiles'}`;
+            const offlineLabel = buildOfflineMapLayerLabel(activeMap);
             const baseLayers: Record<string, L.Layer> = {
                 [offlineLabel]: pmLayer,
             };
-            if (osmLayerRef.current) baseLayers[t('osmStreets')] = osmLayerRef.current;
-            if (esriLayerRef.current) baseLayers[t('esriSatellite')] = esriLayerRef.current;
+            if (osmLayerRef.current) baseLayers[escapeHtml(t('osmStreets'))] = osmLayerRef.current;
+            if (esriLayerRef.current) baseLayers[escapeHtml(t('esriSatellite'))] = esriLayerRef.current;
             L.control.layers(baseLayers, {}).addTo(view.map);
 
             if (!hasUserAdjustedViewRef.current

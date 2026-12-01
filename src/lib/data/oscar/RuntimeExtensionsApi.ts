@@ -313,7 +313,7 @@ export async function downloadExtensionArtifact(subpath: string, fallbackFileNam
         const a = document.createElement('a');
         a.href = url;
         a.download = fallbackFileName;
-        a.rel = 'noopener';
+        a.rel = 'noopener noreferrer';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);

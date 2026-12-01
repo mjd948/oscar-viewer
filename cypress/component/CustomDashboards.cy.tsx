@@ -450,8 +450,8 @@ describe("opt-in custom dashboards: validation, caps, layout scoping, and scale-
         cy.get("#chart-view-neutron-widget-chart-beta").should("have.length", 1);
     });
 
-    it("wires Video Guides #32 & #33, Help glossary terms, and TrainingCurriculum labs across en, es, fr, and el", () => {
-        expect(VIDEO_GUIDES_CATALOG.length).to.equal(33);
+    it("wires Video Guides #32, #33, #34 & #35, Help glossary terms, and TrainingCurriculum labs across en, es, fr, and el", () => {
+        expect(VIDEO_GUIDES_CATALOG.length).to.equal(35);
 
         const guide32 = getVideoGuideBySlug("32-custom-widget-dashboards");
         const guide33 = getVideoGuideBySlug("33-mobile-radiation-detectors");

@@ -1,6 +1,7 @@
 "use client";
 
 import React, {useCallback, useContext, useEffect, useState} from "react";
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import dynamic from "next/dynamic";
 import AdjudicationData from "@/lib/data/oscar/adjudication/Adjudication";
 import {isCargoUffAttachmentPath} from "@/lib/data/oscar/CargoUffApi";
@@ -97,6 +98,34 @@ export function formatAdjudicationAttachmentLabel(rawPath: string): string {
     if (!trimmed) return "";
     const segments = splitAttachmentSegments(trimmed);
     return segments[segments.length - 1] ?? trimmed;
+}
+
+/**
+ * Resolves a safe bucket attachment URL anchored to `nodeEndpoint`, rejecting
+ * unsafe URL schemes (javascript:, data:) and relative path traversal segments.
+ */
+export function buildSafeAttachmentUrl(nodeEndpoint: string | null, rawPath: string): string | null {
+    if (!nodeEndpoint) return null;
+    const trimmed = String(rawPath ?? "").trim();
+    if (!trimmed || trimmed.includes("\0")) return null;
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed) || trimmed.startsWith("//")) {
+        return null;
+    }
+    const normalizedPath = trimmed.replace(/\\/g, "/").replace(/^\/+/, "");
+    const segments = normalizedPath.split(/[?#]/, 1)[0]?.split("/") ?? [];
+    if (segments.some((seg) => seg === "." || seg === "..")) {
+        return null;
+    }
+    try {
+        const base = nodeEndpoint.endsWith("/") ? nodeEndpoint : `${nodeEndpoint}/`;
+        const resolved = new URL(normalizedPath, base);
+        if (resolved.protocol !== "https:" && resolved.protocol !== "http:") {
+            return null;
+        }
+        return resolved.toString();
+    } catch {
+        return null;
+    }
 }
 
 export function formatAdjudicationAttachmentLabels(paths: readonly string[]): string[] {
@@ -267,12 +296,14 @@ export async function fetchOccupancyAdjudicationStatuses(options: {
             const authHeaders = typeof restNode.getBasicAuthHeader === "function"
                 ? (restNode.getBasicAuthHeader() ?? {})
                 : {};
+            const obsUrl = `${endpoint}/observations/${encodeURIComponent(occupancyObsId)}`;
+            const obsHeaders = {Accept: "application/om+json", ...authHeaders};
             const obsResponse = await fetchFn(
-                `${endpoint}/observations/${encodeURIComponent(occupancyObsId)}`,
+                obsUrl,
                 {
                     method: "GET",
-                    credentials: "include",
-                    headers: {Accept: "application/om+json", ...authHeaders},
+                    credentials: resolveFetchCredentials(obsUrl, obsHeaders),
+                    headers: obsHeaders,
                     signal: options.signal,
                 },
             );
@@ -309,7 +340,7 @@ export async function fetchOccupancyAdjudicationStatuses(options: {
                                     `?statusCode=COMPLETED&format=application/json&offset=0&limit=100`;
                                 const statusResponse = await fetchFn(statusUrl, {
                                     method: "GET",
-                                    credentials: "include",
+                                    credentials: resolveFetchCredentials(statusUrl, authHeaders),
                                     headers: authHeaders,
                                     signal: options.signal,
                                 });
@@ -360,10 +391,12 @@ export async function fetchOccupancyAdjudicationStatuses(options: {
         const pageSize = Number(commandStatuses.pageSize) || 100;
         while (!isStopped()) {
             const queryString = `${commandStatuses.filter.toQueryString()}&offset=${pageOffset}&limit=${pageSize}`;
-            const response = await fetchFn(`${commandStatuses.url}?${queryString}`, {
+            const pageUrl = `${commandStatuses.url}?${queryString}`;
+            const pageHeaders = commandStatuses.headers ?? {};
+            const response = await fetchFn(pageUrl, {
                 method: "GET",
-                credentials: "include",
-                headers: commandStatuses.headers ?? {},
+                credentials: resolveFetchCredentials(pageUrl, pageHeaders),
+                headers: pageHeaders,
                 signal: options.signal,
             });
             if (isStopped()) return [];
@@ -535,16 +568,19 @@ export default function AdjudicationLog(props: {
                                     >
                                         {labels[index]}
                                     </button>
-                                ) : nodeEndpoint ? (
-                                    <a
-                                        href={nodeEndpoint + path}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        style={{ color: '#1976d2', textDecoration: 'underline' }}
-                                    >
-                                        {labels[index]}
-                                    </a>
-                                ) : labels[index]}
+                                ) : (() => {
+                                    const safeHref = buildSafeAttachmentUrl(nodeEndpoint, path);
+                                    return safeHref ? (
+                                        <a
+                                            href={safeHref}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            style={{ color: '#1976d2', textDecoration: 'underline' }}
+                                        >
+                                            {labels[index]}
+                                        </a>
+                                    ) : labels[index];
+                                })()}
                             </React.Fragment>
                         )}
                     </span>

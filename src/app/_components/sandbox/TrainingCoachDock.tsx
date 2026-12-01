@@ -27,6 +27,7 @@ import RestartAltRoundedIcon from "@mui/icons-material/RestartAltRounded";
 import SchoolRoundedIcon from "@mui/icons-material/SchoolRounded";
 import SplitscreenRoundedIcon from "@mui/icons-material/SplitscreenRounded";
 import StopCircleOutlinedIcon from "@mui/icons-material/StopCircleOutlined";
+import MoreTimeRoundedIcon from "@mui/icons-material/MoreTimeRounded";
 import { useLanguage } from "@/app/contexts/LanguageContext";
 import {
     PLATFORM_ICONS,
@@ -148,7 +149,7 @@ export default function TrainingCoachDock({
     const [hostStatus, setHostStatus] = React.useState<SandboxHostStatus | null>(null);
     const [hostBusy, setHostBusy] = React.useState<boolean>(false);
     const [pendingHostAction, setPendingHostAction] = React.useState<{
-        action: "start" | "stop" | "reset";
+        action: "start" | "stop" | "reset" | "extend";
         requestId?: string;
         deadlineMs: number;
     } | null>(null);
@@ -192,7 +193,7 @@ export default function TrainingCoachDock({
         (!hostStatus?.sandboxRunning && jobInFlight) ||
         pendingHostAction?.action === "start" ||
         pendingHostAction?.action === "reset";
-    const shouldPollHost = refresherMode && (jobInFlight || pendingHostAction !== null);
+    const shouldPollHost = (refresherMode && jobInFlight) || pendingHostAction !== null;
 
     React.useEffect(() => {
         if (!shouldPollHost) return;
@@ -220,8 +221,19 @@ export default function TrainingCoachDock({
                             pendingHostAction.action === "stop" && !st.sandboxRunning && jobState !== "RUNNING" && jobState !== "QUEUED";
                         const resetDone =
                             pendingHostAction.action === "reset" && matchedDone && st.sandboxRunning;
-                        if (matchedDone || startReady || stopDone || resetDone) {
+                        const extendDone =
+                            pendingHostAction.action === "extend" && matchedDone;
+                        if (matchedDone || startReady || stopDone || resetDone || extendDone) {
+                            const completedAction = pendingHostAction.action;
                             setPendingHostAction(null);
+                            if (completedAction === "extend" && !refresherMode) {
+                                fetchSandboxActiveStatus()
+                                    .then((fresh) => {
+                                        onStatusUpdated(fresh);
+                                        onRefreshRequested();
+                                    })
+                                    .catch(() => {});
+                            }
                             setFeedbackBanner({
                                 severity: "success",
                                 text:
@@ -240,7 +252,7 @@ export default function TrainingCoachDock({
                 .catch(() => {});
         }, 2_500);
         return () => clearInterval(timer);
-    }, [shouldPollHost, pendingHostAction]);
+    }, [shouldPollHost, pendingHostAction, refresherMode, onStatusUpdated, onRefreshRequested]);
 
     React.useEffect(() => {
         if (status.activeTrack && status.activeTrack !== selectedTrack) {
@@ -346,11 +358,11 @@ export default function TrainingCoachDock({
         [hostStatus?.expiresAt, sandboxTtl],
     );
 
-    const handleHostAction = async (action: "start" | "stop" | "reset") => {
+    const handleHostAction = async (action: "start" | "stop" | "reset" | "extend") => {
         setHostBusy(true);
         setFeedbackBanner(null);
         try {
-            const next = await submitSandboxHostAction(action, sandboxPort, sandboxTtl);
+            const next = await submitSandboxHostAction(action, sandboxPort, sandboxTtl, 120);
             setHostStatus(next);
             const jobState = next.activeJob?.state;
             const stillInProgress =
@@ -370,6 +382,15 @@ export default function TrainingCoachDock({
                 });
             } else {
                 setPendingHostAction(null);
+                if (action === "extend" && !refresherMode && jobState !== "FAILED") {
+                    try {
+                        const fresh = await fetchSandboxActiveStatus();
+                        onStatusUpdated(fresh);
+                        onRefreshRequested();
+                    } catch {
+                        // Best-effort immediate countdown refresh
+                    }
+                }
                 setFeedbackBanner({
                     severity: jobState === "FAILED" ? "error" : "success",
                     text: next.activeJob?.message ?? `Completed '${action}' on host sandbox agent.`,
@@ -928,6 +949,22 @@ export default function TrainingCoachDock({
                                         >
                                             {ui.openPracticeBtn(launchTarget.badgeLabel)}
                                         </Button>
+                                        {hostStatus.agentActive && (
+                                            <Button
+                                                size="small"
+                                                variant="outlined"
+                                                color="warning"
+                                                disabled={hostBusy || pendingHostAction?.action === "extend"}
+                                                startIcon={<MoreTimeRoundedIcon fontSize="small" />}
+                                                onClick={() => handleHostAction("extend")}
+                                                data-testid="coach-sandbox-extend-btn"
+                                                sx={{ textTransform: "none", fontSize: "0.74rem" }}
+                                            >
+                                                {pendingHostAction?.action === "extend"
+                                                    ? ui.extendingSandboxBtn
+                                                    : ui.extendSandboxBtn}
+                                            </Button>
+                                        )}
                                         {hostStatus.canStopOrReset && (
                                             <>
                                                 <Button
@@ -990,14 +1027,34 @@ export default function TrainingCoachDock({
                         data-testid="coach-sandbox-session-banner"
                         sx={{
                             mb: 1.25,
-                            py: 0.4,
-                            "& .MuiAlert-message": { fontSize: "0.76rem", lineHeight: 1.38 },
+                            py: 0.5,
+                            "& .MuiAlert-message": { fontSize: "0.76rem", lineHeight: 1.38, width: "100%" },
                         }}
                     >
-                        {ui.activeSandboxShutdownBanner(
-                            activeShutdownSummary.durationText,
-                            activeShutdownSummary.expiresTimeText,
-                        )}
+                        <Stack spacing={0.75} alignItems="flex-start">
+                            <Box>
+                                {ui.activeSandboxShutdownBanner(
+                                    activeShutdownSummary.durationText,
+                                    activeShutdownSummary.expiresTimeText,
+                                )}
+                            </Box>
+                            {status.canExtend && (
+                                <Button
+                                    size="small"
+                                    variant="outlined"
+                                    color="warning"
+                                    disabled={hostBusy || pendingHostAction?.action === "extend"}
+                                    startIcon={<MoreTimeRoundedIcon fontSize="small" />}
+                                    onClick={() => handleHostAction("extend")}
+                                    data-testid="training-sandbox-extend-btn"
+                                    sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.74rem", py: 0.2 }}
+                                >
+                                    {pendingHostAction?.action === "extend"
+                                        ? ui.extendingSandboxBtn
+                                        : ui.extendSandboxBtn}
+                                </Button>
+                            )}
+                        </Stack>
                     </Alert>
                 )}
 

@@ -5,6 +5,7 @@
 
 // @ts-ignore
 import {INode} from "@/app/data/osh/Node";
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 
 export interface ISystem {
     id: string,
@@ -35,9 +36,11 @@ export class System implements ISystem {
     async fetchDataStreams() {
         // console.log(`fetching data streams for system: ${this.id}`);
         // fetch data streams from the server with CSAPI
-        const response = await fetch(`${this.parentNode.getConnectedSystemsEndpoint()}/systems/${this.id}/datastreams`, {
-            headers: this.parentNode.getBasicAuthHeader(),
-            credentials: "include"
+        const url = `${this.parentNode.getConnectedSystemsEndpoint()}/systems/${this.id}/datastreams`;
+        const headers = this.parentNode.getBasicAuthHeader();
+        const response = await fetch(url, {
+            headers,
+            credentials: resolveFetchCredentials(url, headers)
         });
 
         if (response.ok) {
@@ -50,9 +53,11 @@ export class System implements ISystem {
 
     async fetchSubsystems() {
         // fetch subsystems from the server with CSAPI
-        const response = await fetch(`${this.parentNode.getConnectedSystemsEndpoint()}/systems/${this.id}/subsystems`, {
-            headers: this.parentNode.getBasicAuthHeader(),
-            credentials: "include"
+        const url = `${this.parentNode.getConnectedSystemsEndpoint()}/systems/${this.id}/subsystems`;
+        const headers = this.parentNode.getBasicAuthHeader();
+        const response = await fetch(url, {
+            headers,
+            credentials: resolveFetchCredentials(url, headers)
         });
         if (response.ok) {
             const data = await response.json();

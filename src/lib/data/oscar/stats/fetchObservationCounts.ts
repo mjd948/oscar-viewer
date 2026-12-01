@@ -5,6 +5,7 @@
  */
 
 import {INode} from "@/lib/data/osh/Node";
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import {BUCKET_MS, MAX_PROFILE_INTERVALS} from "./alarmStatsTypes";
 
 export interface CountInterval {
@@ -93,10 +94,12 @@ export async function fetchObservationCount(
     });
     if (filter) params.set("filter", filter);
 
-    const response = await fetch(`${node.getConnectedSystemsEndpoint(false)}/observations/count?${params}`, {
+    const url = `${node.getConnectedSystemsEndpoint(false)}/observations/count?${params}`;
+    const headers = {...node.getBasicAuthHeader()};
+    const response = await fetch(url, {
         method: 'GET',
-        credentials: 'include',
-        headers: {...node.getBasicAuthHeader()},
+        credentials: resolveFetchCredentials(url, headers),
+        headers,
         mode: "cors",
         signal,
     });

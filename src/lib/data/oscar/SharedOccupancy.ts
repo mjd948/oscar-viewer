@@ -1,4 +1,5 @@
 import {INode} from "@/lib/data/osh/Node";
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import {LaneMapEntry} from "@/lib/data/oscar/LaneCollection";
 import {EventTableData} from "@/lib/data/oscar/TableHelpers";
 import {isOccupancyDataStream} from "@/lib/data/oscar/Utilities";
@@ -33,9 +34,11 @@ export async function loadSharedOccupancy(
     if (!candidates.length) throw new SharedOccupancyError("sharedOccupancyNodeUnavailable");
 
     const results = await Promise.all(candidates.map(async node => {
-        const response = await fetch(`${endpoint(node)}/observations/${encodeURIComponent(id)}`, {
-            credentials: "include",
-            headers: {Accept: "application/om+json", ...node.getBasicAuthHeader()},
+        const url = `${endpoint(node)}/observations/${encodeURIComponent(id)}`;
+        const headers = {Accept: "application/om+json", ...node.getBasicAuthHeader()};
+        const response = await fetch(url, {
+            credentials: resolveFetchCredentials(url, headers),
+            headers,
             signal,
         });
         if (response.status === 404) return null;

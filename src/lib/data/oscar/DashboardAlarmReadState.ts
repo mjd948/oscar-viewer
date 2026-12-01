@@ -1,4 +1,5 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from "react";
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import {INode} from "@/lib/data/osh/Node";
 import {EventTableData} from "@/lib/data/oscar/TableHelpers";
 import {EventFilterNode, isRuleComplete} from "@/lib/data/oscar/EventFilter";
@@ -504,7 +505,7 @@ export function useDashboardAlarmReadState(
             try {
                 const response = await effectiveFetch(url, {
                     method: "GET",
-                    credentials: "include",
+                    credentials: resolveFetchCredentials(url, headers),
                     cache: "no-store",
                     headers,
                     signal,
@@ -586,15 +587,17 @@ export function useDashboardAlarmReadState(
 
             inFlightFlushRef.current.add(nodeId);
             try {
-                const response = await effectiveFetch(buildDashboardAlarmReadStateUrl(node), {
+                const flushUrl = buildDashboardAlarmReadStateUrl(node);
+                const flushHeaders = {
+                    ...authenticationHeaders(node),
+                    Accept: "application/json",
+                    "Content-Type": "application/json",
+                };
+                const response = await effectiveFetch(flushUrl, {
                     method: "POST",
-                    credentials: "include",
+                    credentials: resolveFetchCredentials(flushUrl, flushHeaders),
                     cache: "no-store",
-                    headers: {
-                        ...authenticationHeaders(node),
-                        Accept: "application/json",
-                        "Content-Type": "application/json",
-                    },
+                    headers: flushHeaders,
                     body: JSON.stringify({lanes: lanesBody}),
                 });
                 if (response.status === 404) {

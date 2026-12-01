@@ -1,3 +1,4 @@
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import {
     Alert,
     Box,
@@ -549,11 +550,12 @@ export default function ReportGeneratorView() {
         }
 
         const controller = new AbortController();
+        const reportHeaders = selectedNode ? { ...selectedNode.getBasicAuthHeader() } : {};
         fetch(generatedURL, {
             method: "GET",
-            headers: selectedNode ? { ...selectedNode.getBasicAuthHeader() } : {},
+            headers: reportHeaders,
             mode: "cors",
-            credentials: "include",
+            credentials: resolveFetchCredentials(generatedURL, reportHeaders),
             cache: "no-store",
             signal: controller.signal,
         })

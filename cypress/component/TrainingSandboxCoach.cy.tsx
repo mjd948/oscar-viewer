@@ -18,6 +18,11 @@ import {
     VIDEO_GUIDE_CAPTION_LOCALES,
     VIDEO_GUIDES_CATALOG,
 } from "../../src/lib/data/oscar/VideoGuidesCatalog";
+import {
+    CURRENT_WHATS_NEW_RELEASE_ID,
+    OSCAR_LAST_SEEN_RELEASE_KEY,
+    shouldShowWhatsNewBadge,
+} from "../../src/lib/data/oscar/WhatsNewCatalog";
 
 describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
     beforeEach(() => {
@@ -27,12 +32,13 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         setTrainingSandboxRuntimeActiveForTests(false);
     });
 
-    it("maps all 22 curriculum labs across 3 role tracks with complete 4-locale copy, key terms, pitfalls, and valid 33-guide entries", () => {
-        expect(VIDEO_GUIDES_CATALOG.length).to.equal(33);
+    it("maps all 22 curriculum labs across 3 role tracks with complete 4-locale copy, key terms, pitfalls, and valid 35-guide entries", () => {
+        expect(VIDEO_GUIDES_CATALOG.length).to.equal(35);
         expect(getVideoGuideBySlug("30-zero-login-github-system-update")?.badge).to.equal("30");
         expect(getVideoGuideBySlug("31-bare-metal-autoinstall-usb-creator")?.badge).to.equal("31");
         expect(getVideoGuideBySlug("32-custom-widget-dashboards")?.badge).to.equal("32");
         expect(getVideoGuideBySlug("33-mobile-radiation-detectors")?.badge).to.equal("33");
+        expect(getVideoGuideBySlug("34-start-training-sandbox-and-academy")?.badge).to.equal("34");
         const guide28 = getVideoGuideBySlug("28-hands-on-training-sandbox");
         expect(guide28).to.not.equal(undefined);
         expect(guide28?.badge).to.equal("28");
@@ -305,7 +311,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        cy.contains("OSCAR 4.0.0 Operator Quick Guide & Glossary").should("be.visible");
+        cy.contains("OSCAR 4.0.2 Operator Quick Guide & Glossary").should("be.visible");
         cy.contains('[role="tab"]', "Manual & Video Guides").click();
         cy.get('[data-testid="help-training-sandbox-card"]').should("be.visible");
         cy.get('[data-testid="help-sandbox-launch-btn"]').should("be.visible");
@@ -598,5 +604,109 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.get('[data-testid="training-coach-dock"]')
             .should("contain.text", "Ενημερώσεις χωρίς σύνδεση GitHub")
             .and("contain.text", "PARQUET_PRIMARY");
+    });
+
+    it("allows extending the active sandbox timer by +2h from inside TrainingCoachDock and refreshes countdown", () => {
+        const nowSec = Math.floor(Date.now() / 1000);
+        const initialStatus: SandboxActiveStatus = {
+            sandboxMode: true,
+            activeTrack: "operator",
+            startedEpochSeconds: nowSec - 3600,
+            expiresEpochSeconds: nowSec + 3600,
+            remainingSeconds: 3600,
+            ttlMinutes: 120,
+            canExtend: true,
+        };
+        const extendedStatus: SandboxActiveStatus = {
+            ...initialStatus,
+            expiresEpochSeconds: nowSec + 10800,
+            remainingSeconds: 10800,
+            ttlMinutes: 240,
+        };
+
+        cy.intercept("POST", "/sensorhub/oscar/sandbox/host", (req) => {
+            expect(req.body.action).to.equal("extend");
+            expect(req.body.extendMinutes).to.equal(120);
+            req.reply({
+                statusCode: 200,
+                body: {
+                    agentActive: true,
+                    sandboxRunning: true,
+                    httpsPort: 8444,
+                    ttlMinutes: 240,
+                    expiresEpochSeconds: extendedStatus.expiresEpochSeconds,
+                    activeJob: {
+                        requestId: "ext-1",
+                        action: "extend",
+                        state: "COMPLETED",
+                        message: "Extended Training Sandbox session by +120 min (3h 0m remaining).",
+                    },
+                },
+            });
+        }).as("extendSandbox");
+
+        cy.intercept("GET", "/sensorhub/oscar/sandbox/active", {
+            statusCode: 200,
+            body: extendedStatus,
+        }).as("refreshActive");
+
+        const Harness = () => {
+            const [st, setSt] = React.useState<SandboxActiveStatus>(initialStatus);
+            return (
+                <LanguageProvider>
+                    <TrainingCoachDock
+                        status={st}
+                        onStatusUpdated={setSt}
+                        onRefreshRequested={() => {}}
+                        onNavigateRoute={() => {}}
+                        splitAdminOpen={false}
+                        onToggleSplitAdmin={() => {}}
+                        onMinimize={() => {}}
+                    />
+                </LanguageProvider>
+            );
+        };
+
+        cy.mount(<Harness />);
+        cy.get('[data-testid="coach-sandbox-session-banner"]').should("contain.text", "1h");
+        cy.get('[data-testid="training-sandbox-extend-btn"]').should("be.visible").click();
+        cy.wait("@extendSandbox");
+        cy.wait("@refreshActive");
+        cy.get('[data-testid="coach-sandbox-session-banner"]').should("contain.text", "3h");
+    });
+
+    it("renders post-upgrade What's New tab in HelpDialog with direct help-section links, inline video #34, and seen persistence", () => {
+        expect(shouldShowWhatsNewBadge()).to.equal(true);
+        const onViewed = cy.stub().as("onWhatsNewViewed");
+
+        cy.mount(
+            <LanguageProvider>
+                <HelpDialog
+                    open
+                    onClose={() => {}}
+                    initialTab={4}
+                    whatsNewUnread
+                    onWhatsNewViewed={onViewed}
+                />
+            </LanguageProvider>,
+        );
+
+        cy.get('[data-testid="help-whats-new-panel"]').should("be.visible");
+        cy.get('[data-testid="whats-new-release-4.0.2"]').should("contain.text", "Beignet");
+        cy.get('[data-testid="whats-new-item-training-sandbox-extend-and-video-34"]')
+            .should("contain.text", "Extend +2h");
+        cy.get("@onWhatsNewViewed").should("have.been.called");
+        cy.wrap(null).then(() => {
+            expect(window.localStorage.getItem(OSCAR_LAST_SEEN_RELEASE_KEY)).to.equal(CURRENT_WHATS_NEW_RELEASE_ID);
+            expect(shouldShowWhatsNewBadge()).to.equal(false);
+        });
+
+        // Clicking Watch #34 opens the inline player directly inside HelpDialog
+        cy.get('[data-testid="whats-new-watch-training-sandbox-extend-and-video-34"]').click();
+        cy.get('[data-testid="help-inline-video-player"]').should("be.visible").and("contain.text", "#34");
+
+        // Clicking Open Training & Manual Tab switches directly to the updated Manual & Video Guides tab
+        cy.get('[data-testid="whats-new-help-tab-training-sandbox-extend-and-video-34"]').click();
+        cy.get('[data-testid="help-training-sandbox-card"]').should("be.visible");
     });
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import React, {useContext, useEffect, useMemo, useRef, useState} from "react";
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import {Box, Chip, Stack, Tooltip, Typography} from "@mui/material";
 import LocalShippingRoundedIcon from "@mui/icons-material/LocalShippingRounded";
 import DirectionsCarRoundedIcon from "@mui/icons-material/DirectionsCarRounded";
@@ -316,12 +317,13 @@ export default function VehicleIdOcr({
                 const authHeaders = typeof activeNode?.getBasicAuthHeader === "function"
                     ? (activeNode.getBasicAuthHeader() ?? {})
                     : {};
+                const cropHeaders = {
+                    ...authHeaders,
+                    Accept: "image/jpeg",
+                };
                 const response = await fetchImpl(url, {
-                    credentials: "include",
-                    headers: {
-                        ...authHeaders,
-                        Accept: "image/jpeg",
-                    },
+                    credentials: resolveFetchCredentials(url, cropHeaders),
+                    headers: cropHeaders,
                     signal: controller.signal,
                 });
                 if (!response.ok) return null;

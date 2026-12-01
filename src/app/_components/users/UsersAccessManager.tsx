@@ -74,6 +74,7 @@ import {
     fetchAdminOverview,
     fetchCurrentSession,
     fetchMyPasskeys,
+    isExternalSsoAuthSource,
     isPasskeyRegistrationSupported,
     normalizeTrustedHttpsConsoleUrl,
     OscarRoleId,
@@ -116,6 +117,7 @@ interface UsersUiCopy {
     passkeyIpWarning: string;
     passkeyAlreadyExists: string;
     passkeyAddedSuccess: string;
+    passkeyBlockedGuidance: string;
     noPasskeysYet: string;
     colName: string;
     colType: string;
@@ -136,6 +138,10 @@ interface UsersUiCopy {
     updatePasswordBtn: string;
     passwordUpdatedSuccess: string;
     passwordMismatchError: string;
+    currentPasswordRequiredError: string;
+    ssoAccountBadge: string;
+    ssoManagedPasswordTitle: string;
+    ssoManagedPasswordDesc: string;
     usersHeader: string;
     usersSubheader: string;
     addUserBtn: string;
@@ -204,6 +210,11 @@ interface UsersUiCopy {
     externalConsoleUrlHelper: string;
     externalConsoleUrlError: string;
     openExternalSsoConsoleBtn: string;
+    hubUpdatesCardTitle: string;
+    hubUpdatesCardDesc: string;
+    hubUpdatesOpenBtn: string;
+    hubSitesOpenBtn: string;
+    hubUsersOpenBtn: string;
     tunnelSsoTitle: string;
     tunnelSsoDesc: string;
     enableTunnelSsoLabel: string;
@@ -262,6 +273,8 @@ const COPY: Record<Locale, UsersUiCopy> = {
         passkeyIpWarning: 'Passkeys require opening OSCAR via a domain name (such as https://oscar.local or your tunnel domain) rather than a raw IP address. Password sign-in works on both.',
         passkeyAlreadyExists: 'This device or security key already has a passkey registered for your account.',
         passkeyAddedSuccess: 'Passkey registered. You can now use it to sign in with one tap.',
+        passkeyBlockedGuidance:
+            'Your browser blocked Passkey creation immediately. Check the address bar for a warning icon (⚠️ / "Not secure"): browsers reject Passkeys whenever an HTTPS certificate warning was bypassed. On Android after installing OSCAR’s Root CA certificate below, open Settings → Apps → Chrome → Force stop, reopen OSCAR in a new tab until the warning icon disappears, and tap Add a Passkey again.',
         noPasskeysYet: 'No passkeys registered yet. You can continue signing in with your password or add a passkey above.',
         colName: 'Name',
         colType: 'Authenticator',
@@ -273,7 +286,7 @@ const COPY: Record<Locale, UsersUiCopy> = {
         renameBtn: 'Rename',
         removeBtn: 'Remove',
         changePasswordTitle: 'Password (Works in Phone-Free Facilities & Offline)',
-        changePasswordDesc: 'Choose a password of at least 14 characters. Changing your OSCAR password keeps this browser signed in, signs out any other OSCAR sessions, and does NOT require changing your Octelium Zero-Trust tunnel password (keeping separate tunnel and OSCAR credentials provides two-layer defense-in-depth).',
+        changePasswordDesc: 'Choose a password of at least 14 characters. Changing your OSCAR password keeps this browser signed in, signs out any other OSCAR sessions, and does NOT require changing your Zero-Trust SSO (Authentik) password (keeping separate tunnel SSO and local OSCAR credentials provides two-layer defense-in-depth).',
         currentPasswordLabel: 'Current password',
         newPasswordLabel: 'New password (14+ characters)',
         confirmPasswordLabel: 'Confirm new password',
@@ -282,6 +295,10 @@ const COPY: Record<Locale, UsersUiCopy> = {
         updatePasswordBtn: 'Update Password',
         passwordUpdatedSuccess: 'Your password has been updated.',
         passwordMismatchError: 'New password and confirmation do not match.',
+        currentPasswordRequiredError: 'Enter your current password to set a new password.',
+        ssoAccountBadge: 'External SSO Account',
+        ssoManagedPasswordTitle: 'Password Managed by External SSO',
+        ssoManagedPasswordDesc: 'Your account signs in through your organization’s Identity Provider (OIDC or Zero-Trust Tunnel SSO). Local OSCAR passwords are disabled for external SSO accounts so access revocation stays centralized; manage your password in your SSO provider instead.',
         usersHeader: 'Facility User Accounts',
         usersSubheader: 'Create individual accounts for administrators, operators, and read-only auditors without needing IT command-line access.',
         addUserBtn: 'Add User',
@@ -328,7 +345,7 @@ const COPY: Record<Locale, UsersUiCopy> = {
         noFedTokens: 'No federation service tokens issued on this node.',
         revokeBtn: 'Revoke',
         policyHeader: 'Session Lifetime, Corporate SSO & Tunnel Policy',
-        policySubheader: 'Configure whether operator workstations stay signed in until explicit Log Out, and optionally link corporate OIDC or Octelium tunnel SSO.',
+        policySubheader: 'Configure whether operator workstations stay signed in until explicit Log Out, and optionally link corporate OIDC or Zero-Trust Tunnel SSO (Authentik / Caddy).',
         presetStaySignedInTitle: 'Stay Signed In Until Log Out (Recommended)',
         presetStaySignedInDesc: 'Sets Idle & Maximum Timeouts to 0 and persists encrypted session hashes across browser restarts, server reboots, and upgrades.',
         presetShiftKioskTitle: 'Shared Kiosk Shift Timeout (30m Idle / 8h Max)',
@@ -346,12 +363,17 @@ const COPY: Record<Locale, UsersUiCopy> = {
         oidcAdminGroupLabel: 'IdP Group -> Administrator',
         oidcOperatorGroupLabel: 'IdP Group -> Operator',
         oidcTrustedCaPathLabel: 'OIDC Custom CA Certificate Path (Optional PEM .crt/.pem file or folder)',
-        externalConsoleUrlLabel: 'External SSO User Console URL (Optional HTTPS)',
-        externalConsoleUrlHelper: 'Optional shortcut button on Users & Roles (e.g. https://auth.hub.example.org/if/admin/). Stores zero Hub admin credentials on this OSCAR server.',
+        externalConsoleUrlLabel: 'Federation Hub / External SSO Console URL (Optional HTTPS)',
+        externalConsoleUrlHelper: '1-click shortcut on Users & Roles and System Update (e.g. https://hub.example.org/ for the OSCAR Federation Hub Control Center, or https://auth.hub.example.org/if/admin/). Stores zero Hub admin credentials on this OSCAR server.',
         externalConsoleUrlError: 'Enter a valid https:// URL without embedded credentials (or leave blank).',
-        openExternalSsoConsoleBtn: 'Open Federated User Console',
-        tunnelSsoTitle: 'Optional Zero Trust Tunnel Single Sign-On (Octelium)',
-        tunnelSsoDesc: 'Automatically map verified Octelium tunnel users to local OSCAR sessions without double sign-in when authenticated with a shared secret.',
+        openExternalSsoConsoleBtn: 'Open Federation Hub Console',
+        hubUpdatesCardTitle: 'Federation Hub Updates, Sites & Backups',
+        hubUpdatesCardDesc: 'Manage central Headscale WireGuard tunnels, invite testers with 2-step Passkey + Video #34 onboarding emails, verify breaking-change-safe Hub security releases, and download or restore atomic Hub backups in your browser.',
+        hubUpdatesOpenBtn: 'Hub Updates & Backups',
+        hubSitesOpenBtn: 'Sites & Tunnels',
+        hubUsersOpenBtn: 'Users & Passkey Invites',
+        tunnelSsoTitle: 'Optional Zero-Trust Tunnel SSO (Authentik / Caddy)',
+        tunnelSsoDesc: 'Automatically map verified Authentik / Caddy forward-auth users to local OSCAR sessions without double sign-in when authenticated with a shared secret.',
         enableTunnelSsoLabel: 'Enable Verified Tunnel Header SSO',
         tunnelHeaderLabel: 'Verified User Header',
         tunnelGroupsHeaderLabel: 'Verified Groups Header (Optional Role Mapping)',
@@ -360,7 +382,7 @@ const COPY: Record<Locale, UsersUiCopy> = {
         savePolicyBtn: 'Save Security Policy',
         policySavedSuccess: 'Session and SSO security policy saved.',
         recoveryHeader: 'Non-IT Install, Backup & Hardware Replacement Guide',
-        recoverySubheader: 'All user accounts, PBKDF2 password hashes, Passkeys, Federation Tokens, and Octelium tunnel settings are backed up and restored together.',
+        recoverySubheader: 'All user accounts, PBKDF2 password hashes, Passkeys, Federation Tokens, and encrypted Zero-Trust WireGuard tunnel state & config (remote-access/) are backed up and restored together.',
         downloadChecklistBtn: 'Download Emergency Recovery Checklist (.txt)',
         confirmDeletePasskeyTitle: 'Remove Passkey?',
         confirmDeletePasskeyBody: (name) => `Remove "${name}" from your OSCAR account? You will no longer be able to sign in with this passkey.`,
@@ -406,6 +428,8 @@ const COPY: Record<Locale, UsersUiCopy> = {
         passkeyIpWarning: 'Las llaves Passkey requieren abrir OSCAR mediante un nombre de dominio (como https://oscar.local) en lugar de una dirección IP. Las contraseñas funcionan en ambos.',
         passkeyAlreadyExists: 'Este dispositivo o llave de seguridad ya tiene una Passkey registrada para su cuenta.',
         passkeyAddedSuccess: 'Llave de acceso registrada correctamente.',
+        passkeyBlockedGuidance:
+            'El navegador bloqueó la creación de la Passkey de inmediato. Revise la barra de direcciones por un icono de advertencia (⚠️ / "No es seguro"): los navegadores rechazan Passkeys si se omitió una advertencia HTTPS. En Android, tras instalar la CA Raíz de OSCAR abajo, abra Ajustes → Aplicaciones → Chrome → Forzar detención, vuelva a abrir OSCAR en una pestaña nueva hasta que desaparezca el icono ⚠️ e inténtelo de nuevo.',
         noPasskeysYet: 'Aún no hay llaves registradas. Puede iniciar sesión con contraseña o añadir una llave arriba.',
         colName: 'Nombre',
         colType: 'Autenticador',
@@ -417,7 +441,7 @@ const COPY: Record<Locale, UsersUiCopy> = {
         renameBtn: 'Renombrar',
         removeBtn: 'Eliminar',
         changePasswordTitle: 'Contraseña (Instalaciones sin teléfonos y sin conexión)',
-        changePasswordDesc: 'Elija una contraseña de al menos 14 caracteres. Cambiar su contraseña de OSCAR mantiene activa esta sesión, cierra las demás y NO requiere cambiar la contraseña del túnel Octelium Zero-Trust (mantener credenciales separadas ofrece defensa en profundidad).',
+        changePasswordDesc: 'Elija una contraseña de al menos 14 caracteres. Cambiar su contraseña de OSCAR mantiene activa esta sesión, cierra las demás y NO requiere cambiar la contraseña de SSO Zero-Trust (Authentik) (mantener credenciales separadas ofrece defensa en profundidad).',
         currentPasswordLabel: 'Contraseña actual',
         newPasswordLabel: 'Nueva contraseña (14+ caracteres)',
         confirmPasswordLabel: 'Confirmar nueva contraseña',
@@ -426,6 +450,10 @@ const COPY: Record<Locale, UsersUiCopy> = {
         updatePasswordBtn: 'Actualizar contraseña',
         passwordUpdatedSuccess: 'Contraseña actualizada correctamente.',
         passwordMismatchError: 'La nueva contraseña y la confirmación no coinciden.',
+        currentPasswordRequiredError: 'Introduzca su contraseña actual para establecer una nueva contraseña.',
+        ssoAccountBadge: 'Cuenta SSO externa',
+        ssoManagedPasswordTitle: 'Contraseña gestionada por SSO externo',
+        ssoManagedPasswordDesc: 'Su cuenta inicia sesión a través del proveedor de identidad de su organización (OIDC o SSO de túnel Zero-Trust). Las contraseñas locales de OSCAR están deshabilitadas para cuentas SSO externas para mantener la revocación centralizada; cambie su contraseña en su proveedor SSO.',
         usersHeader: 'Cuentas de usuarios de la instalación',
         usersSubheader: 'Cree cuentas individuales para administradores, operadores y auditores sin usar línea de comandos.',
         addUserBtn: 'Añadir usuario',
@@ -472,7 +500,7 @@ const COPY: Record<Locale, UsersUiCopy> = {
         noFedTokens: 'No hay tokens de federación emitidos en este nodo.',
         revokeBtn: 'Revocar',
         policyHeader: 'Duración de sesión, SSO corporativo y túnel',
-        policySubheader: 'Configure si las estaciones permanecen conectadas hasta pulsar Cerrar sesión y vincule OIDC u Octelium SSO opcionalmente.',
+        policySubheader: 'Configure si las estaciones permanecen conectadas hasta pulsar Cerrar sesión y vincule opcionalmente OIDC o SSO por túnel Zero-Trust (Authentik / Caddy).',
         presetStaySignedInTitle: 'Mantener sesión hasta Cerrar sesión (Recomendado)',
         presetStaySignedInDesc: 'Fija los tiempos en 0 y conserva sesiones cifradas tras reinicios del navegador, del servidor y actualizaciones.',
         presetShiftKioskTitle: 'Turno de quiosco compartido (30m inactivo / 8h máx.)',
@@ -490,12 +518,17 @@ const COPY: Record<Locale, UsersUiCopy> = {
         oidcAdminGroupLabel: 'Grupo IdP -> Administrador',
         oidcOperatorGroupLabel: 'Grupo IdP -> Operador',
         oidcTrustedCaPathLabel: 'Ruta de certificado CA personalizado OIDC (archivo o carpeta .crt/.pem opcional)',
-        externalConsoleUrlLabel: 'URL de consola externa de usuarios SSO (HTTPS opcional)',
-        externalConsoleUrlHelper: 'Acceso directo opcional en Usuarios y roles (ej. https://auth.hub.example.org/if/admin/). No almacena claves de administración del Hub.',
+        externalConsoleUrlLabel: 'URL del Centro de Control del Hub / consola SSO externa (HTTPS opcional)',
+        externalConsoleUrlHelper: 'Acceso directo en Usuarios y roles y Actualización del sistema (ej. https://hub.example.org/ para el Centro de Control del Hub OSCAR). No almacena claves de administración del Hub.',
         externalConsoleUrlError: 'Introduzca una URL https:// válida sin credenciales incrustadas (o déjela en blanco).',
-        openExternalSsoConsoleBtn: 'Abrir consola de usuarios SSO',
-        tunnelSsoTitle: 'SSO opcional por túnel Zero Trust (Octelium)',
-        tunnelSsoDesc: 'Asocia usuarios verificados del túnel Octelium a sesiones OSCAR sin doble inicio de sesión.',
+        openExternalSsoConsoleBtn: 'Abrir consola del Hub de Federación',
+        hubUpdatesCardTitle: 'Actualizaciones, sitios y copias del Hub de Federación',
+        hubUpdatesCardDesc: 'Administre túneles WireGuard Headscale, invite usuarios con Passkey y el vídeo #34, compruebe parches probados con protección contra cambios incompatibles y gestione copias atómicas del Hub desde el navegador.',
+        hubUpdatesOpenBtn: 'Actualizaciones y copias del Hub',
+        hubSitesOpenBtn: 'Sitios y túneles',
+        hubUsersOpenBtn: 'Usuarios e invitaciones Passkey',
+        tunnelSsoTitle: 'SSO opcional por túnel Zero-Trust (Authentik / Caddy)',
+        tunnelSsoDesc: 'Asocia automáticamente usuarios verificados por forward-auth de Authentik / Caddy a sesiones OSCAR sin doble inicio de sesión.',
         enableTunnelSsoLabel: 'Habilitar SSO por cabecera verificada del túnel',
         tunnelHeaderLabel: 'Cabecera de usuario',
         tunnelGroupsHeaderLabel: 'Cabecera de grupos verificados (mapeo de rol opcional)',
@@ -504,7 +537,7 @@ const COPY: Record<Locale, UsersUiCopy> = {
         savePolicyBtn: 'Guardar política de seguridad',
         policySavedSuccess: 'Política de sesión y SSO guardada.',
         recoveryHeader: 'Guía sin TI: instalación, copia de seguridad y reemplazo de hardware',
-        recoverySubheader: 'Todos los usuarios, contraseñas PBKDF2, Passkeys, tokens de federación y ajustes del túnel Octelium se respaldan y restauran juntos.',
+        recoverySubheader: 'Todos los usuarios, contraseñas PBKDF2, Passkeys, tokens de federación y el estado y configuración cifrados del túnel WireGuard Zero-Trust (remote-access/) se respaldan y restauran juntos.',
         downloadChecklistBtn: 'Descargar lista de recuperación de emergencia (.txt)',
         confirmDeletePasskeyTitle: '¿Eliminar llave de acceso?',
         confirmDeletePasskeyBody: (name) => `¿Eliminar "${name}" de su cuenta OSCAR?`,
@@ -550,6 +583,8 @@ const COPY: Record<Locale, UsersUiCopy> = {
         passkeyIpWarning: 'Les clés Passkey exigent d’ouvrir OSCAR via un nom de domaine (comme https://oscar.local) plutôt qu’une adresse IP brute.',
         passkeyAlreadyExists: 'Cet appareil ou cette clé matérielle possède déjà une Passkey enregistrée pour votre compte.',
         passkeyAddedSuccess: 'Clé Passkey enregistrée avec succès.',
+        passkeyBlockedGuidance:
+            'Votre navigateur a immédiatement bloqué la création de la clé Passkey. Vérifiez la barre d’adresse (icône ⚠️ / « Non sécurisé ») : les navigateurs bloquent les Passkeys lorsqu’un avertissement HTTPS a été ignoré. Sur Android, après avoir installé la CA Racine OSCAR ci-dessous, ouvrez Paramètres → Applications → Chrome → Forcer l’arrêt, rouvrez OSCAR dans un nouvel onglet jusqu’à disparition du symbole ⚠️, puis réessayez.',
         noPasskeysYet: 'Aucune clé Passkey enregistrée. Vous pouvez utiliser votre mot de passe ou ajouter une clé ci-dessus.',
         colName: 'Nom',
         colType: 'Authentificateur',
@@ -561,7 +596,7 @@ const COPY: Record<Locale, UsersUiCopy> = {
         renameBtn: 'Renommer',
         removeBtn: 'Supprimer',
         changePasswordTitle: 'Mot de passe (Sites sans téléphone et hors ligne)',
-        changePasswordDesc: 'Choisissez un mot de passe d’au moins 14 caractères. Modifier votre mot de passe OSCAR ne nécessite PAS de changer votre mot de passe de tunnel Zero-Trust Octelium (conserver des identifiants distincts assure une défense en profondeur).',
+        changePasswordDesc: 'Choisissez un mot de passe d’au moins 14 caractères. Modifier votre mot de passe OSCAR ne nécessite PAS de changer votre mot de passe SSO Zero-Trust (Authentik) (conserver des identifiants distincts assure une défense en profondeur).',
         currentPasswordLabel: 'Mot de passe actuel',
         newPasswordLabel: 'Nouveau mot de passe (14+ caractères)',
         confirmPasswordLabel: 'Confirmer le nouveau mot de passe',
@@ -570,6 +605,10 @@ const COPY: Record<Locale, UsersUiCopy> = {
         updatePasswordBtn: 'Mettre à jour le mot de passe',
         passwordUpdatedSuccess: 'Votre mot de passe a été mis à jour.',
         passwordMismatchError: 'Le nouveau mot de passe et la confirmation ne correspondent pas.',
+        currentPasswordRequiredError: 'Saisissez votre mot de passe actuel pour définir un nouveau mot de passe.',
+        ssoAccountBadge: 'Compte SSO externe',
+        ssoManagedPasswordTitle: 'Mot de passe géré par le SSO externe',
+        ssoManagedPasswordDesc: 'Votre compte se connecte via le fournisseur d’identité de votre organisation (OIDC ou SSO par tunnel Zero-Trust). Les mots de passe locaux OSCAR sont désactivés pour les comptes SSO externes afin de conserver une révocation centralisée ; modifiez votre mot de passe dans votre fournisseur SSO.',
         usersHeader: 'Comptes utilisateurs du site',
         usersSubheader: 'Créez des comptes individuels pour administrateurs, opérateurs et auditeurs sans ligne de commande.',
         addUserBtn: 'Ajouter un utilisateur',
@@ -616,7 +655,7 @@ const COPY: Record<Locale, UsersUiCopy> = {
         noFedTokens: 'Aucun jeton de fédération actif sur ce nœud.',
         revokeBtn: 'Révoquer',
         policyHeader: 'Durée de session, SSO d’organisation et tunnel',
-        policySubheader: 'Définissez le maintien de session jusqu’à Déconnexion et liez facultativement un fournisseur OIDC ou un tunnel Octelium.',
+        policySubheader: 'Définissez le maintien de session jusqu’à Déconnexion et liez facultativement un fournisseur OIDC ou le SSO par tunnel Zero-Trust (Authentik / Caddy).',
         presetStaySignedInTitle: 'Rester connecté jusqu’à Déconnexion (Recommandé)',
         presetStaySignedInDesc: 'Règle les délais sur 0 et conserve les sessions chiffrées après redémarrage du navigateur, du serveur et mises à niveau.',
         presetShiftKioskTitle: 'Poste partagé (30m inactivité / 8h max)',
@@ -634,12 +673,17 @@ const COPY: Record<Locale, UsersUiCopy> = {
         oidcAdminGroupLabel: 'Groupe IdP -> Administrateur',
         oidcOperatorGroupLabel: 'Groupe IdP -> Opérateur',
         oidcTrustedCaPathLabel: 'Chemin de certificat CA personnalisé OIDC (fichier ou dossier .crt/.pem facultatif)',
-        externalConsoleUrlLabel: 'URL de console externe des utilisateurs SSO (HTTPS facultatif)',
-        externalConsoleUrlHelper: 'Raccourci facultatif dans Utilisateurs et rôles (ex. https://auth.hub.example.org/if/admin/). Aucun jeton d’administration Hub stocké.',
+        externalConsoleUrlLabel: 'URL du Centre de contrôle du Hub / console SSO externe (HTTPS facultatif)',
+        externalConsoleUrlHelper: 'Raccourci direct dans Utilisateurs et rôles et Mise à jour système (ex. https://hub.example.org/ pour le Centre de contrôle du Hub OSCAR). Aucun jeton d’administration Hub stocké.',
         externalConsoleUrlError: 'Saisissez une URL https:// valide sans identifiants intégrés (ou laissez vide).',
-        openExternalSsoConsoleBtn: 'Ouvrir la console utilisateurs SSO',
-        tunnelSsoTitle: 'SSO facultatif par tunnel Zero Trust (Octelium)',
-        tunnelSsoDesc: 'Associe automatiquement les utilisateurs vérifiés du tunnel Octelium à une session OSCAR.',
+        openExternalSsoConsoleBtn: 'Ouvrir la console du Hub de fédération',
+        hubUpdatesCardTitle: 'Mises à jour, sites et sauvegardes du Hub de fédération',
+        hubUpdatesCardDesc: 'Gérez les tunnels WireGuard Headscale, invitez des utilisateurs avec Passkey et la vidéo n° 34, appliquez des mises à jour testées avec garde-fou anti-rupture et gérez les sauvegardes atomiques du Hub dans le navigateur.',
+        hubUpdatesOpenBtn: 'Mises à jour et sauvegardes du Hub',
+        hubSitesOpenBtn: 'Sites et tunnels',
+        hubUsersOpenBtn: 'Utilisateurs et invitations Passkey',
+        tunnelSsoTitle: 'SSO facultatif par tunnel Zero-Trust (Authentik / Caddy)',
+        tunnelSsoDesc: 'Associe automatiquement les utilisateurs vérifiés par forward-auth Authentik / Caddy à une session OSCAR.',
         enableTunnelSsoLabel: 'Activer le SSO par en-tête de tunnel vérifié',
         tunnelHeaderLabel: 'En-tête utilisateur vérifié',
         tunnelGroupsHeaderLabel: 'En-tête de groupes vérifiés (mappage de rôle facultatif)',
@@ -648,7 +692,7 @@ const COPY: Record<Locale, UsersUiCopy> = {
         savePolicyBtn: 'Enregistrer la politique de sécurité',
         policySavedSuccess: 'Politique de session et SSO enregistrée.',
         recoveryHeader: 'Guide sans informatique : installation, sauvegarde et remplacement matériel',
-        recoverySubheader: 'Tous les comptes, empreintes PBKDF2, clés Passkey, jetons de fédération et paramètres Octelium sont sauvegardés et restaurés ensemble.',
+        recoverySubheader: 'Tous les comptes, empreintes PBKDF2, clés Passkey, jetons de fédération ainsi que l’état et la configuration chiffrés du tunnel WireGuard Zero-Trust (remote-access/) sont sauvegardés et restaurés ensemble.',
         downloadChecklistBtn: 'Télécharger la fiche de reprise d’urgence (.txt)',
         confirmDeletePasskeyTitle: 'Supprimer la clé Passkey ?',
         confirmDeletePasskeyBody: (name) => `Supprimer « ${name} » de votre compte OSCAR ?`,
@@ -694,6 +738,8 @@ const COPY: Record<Locale, UsersUiCopy> = {
         passkeyIpWarning: 'Τα Passkeys απαιτούν άνοιγμα του OSCAR μέσω ονόματος τομέα (π.χ. https://oscar.local) αντί διεύθυνσης IP.',
         passkeyAlreadyExists: 'Αυτή η συσκευή ή το κλειδί ασφαλείας έχει ήδη καταχωρημένο Passkey για τον λογαριασμό σας.',
         passkeyAddedSuccess: 'Το κλειδί πρόσβασης καταχωρήθηκε επιτυχώς.',
+        passkeyBlockedGuidance:
+            'Το πρόγραμμα περιήγησης απέκλεισε αμέσως τη δημιουργία Passkey. Ελέγξτε τη γραμμή διευθύνσεων για εικονίδιο προειδοποίησης (⚠️ / «Μη ασφαλές»): οι browsers απορρίπτουν τα Passkeys όταν έχει παρακαμφθεί προειδοποίηση HTTPS. Σε Android, μετά την εγκατάσταση του Root CA του OSCAR παρακάτω, ανοίξτε Ρυθμίσεις → Εφαρμογές → Chrome → Αναγκαστική διακοπή, ανοίξτε ξανά το OSCAR σε νέα καρτέλα μέχρι να εξαφανιστεί το ⚠️ και δοκιμάστε ξανά.',
         noPasskeysYet: 'Δεν υπάρχουν ακόμη καταχωρημένα Passkeys. Μπορείτε να συνδέεστε με κωδικό ή να προσθέσετε κλειδί παραπάνω.',
         colName: 'Όνομα',
         colType: 'Μέσο επαλήθευσης',
@@ -705,7 +751,7 @@ const COPY: Record<Locale, UsersUiCopy> = {
         renameBtn: 'Μετονομασία',
         removeBtn: 'Αφαίρεση',
         changePasswordTitle: 'Κωδικός πρόσβασης (Χώροι χωρίς τηλέφωνα & εκτός σύνδεσης)',
-        changePasswordDesc: 'Επιλέξτε κωδικό τουλάχιστον 14 χαρακτήρων. Η αλλαγή του κωδικού OSCAR ΔΕΝ απαιτεί αλλαγή του κωδικού σήραγγας Octelium Zero-Trust (η διατήρηση ξεχωριστών κωδικών προσφέρει άμυνα σε βάθος).',
+        changePasswordDesc: 'Επιλέξτε κωδικό τουλάχιστον 14 χαρακτήρων. Η αλλαγή του κωδικού OSCAR ΔΕΝ απαιτεί αλλαγή του κωδικού SSO Zero-Trust (Authentik) (η διατήρηση ξεχωριστών κωδικών προσφέρει άμυνα σε βάθος).',
         currentPasswordLabel: 'Τρέχων κωδικός',
         newPasswordLabel: 'Νέος κωδικός (14+ χαρακτήρες)',
         confirmPasswordLabel: 'Επιβεβαίωση νέου κωδικού',
@@ -714,6 +760,10 @@ const COPY: Record<Locale, UsersUiCopy> = {
         updatePasswordBtn: 'Ενημέρωση κωδικού',
         passwordUpdatedSuccess: 'Ο κωδικός σας ενημερώθηκε.',
         passwordMismatchError: 'Ο νέος κωδικός και η επιβεβαίωση δεν ταιριάζουν.',
+        currentPasswordRequiredError: 'Εισαγάγετε τον τρέχοντα κωδικό σας για να ορίσετε νέο κωδικό.',
+        ssoAccountBadge: 'Εξωτερικός λογαριασμός SSO',
+        ssoManagedPasswordTitle: 'Κωδικός υπό διαχείριση εξωτερικού SSO',
+        ssoManagedPasswordDesc: 'Ο λογαριασμός σας συνδέεται μέσω του παρόχου ταυτότητας του οργανισμού σας (OIDC ή SSO σήραγγας Zero-Trust). Οι τοπικοί κωδικοί OSCAR είναι απενεργοποιημένοι για εξωτερικούς λογαριασμούς SSO ώστε η ανάκληση πρόσβασης να παραμένει κεντρική· διαχειριστείτε τον κωδικό σας στον πάροχο SSO.',
         usersHeader: 'Λογαριασμοί χρηστών εγκατάστασης',
         usersSubheader: 'Δημιουργήστε λογαριασμούς για διαχειριστές, χειριστές και ελεγκτές χωρίς γραμμή εντολών.',
         addUserBtn: 'Προσθήκη χρήστη',
@@ -760,7 +810,7 @@ const COPY: Record<Locale, UsersUiCopy> = {
         noFedTokens: 'Δεν έχουν εκδοθεί διακριτικά ομοσπονδίας σε αυτόν τον κόμβο.',
         revokeBtn: 'Ανάκληση',
         policyHeader: 'Διάρκεια συνεδρίας, εταιρικό SSO & σήραγγα',
-        policySubheader: 'Ρυθμίστε την παραμονή σε σύνδεση έως την Αποσύνδεση και συνδέστε προαιρετικά OIDC ή Octelium SSO.',
+        policySubheader: 'Ρυθμίστε την παραμονή σε σύνδεση έως την Αποσύνδεση και συνδέστε προαιρετικά OIDC ή SSO σήραγγας Zero-Trust (Authentik / Caddy).',
         presetStaySignedInTitle: 'Παραμονή σε σύνδεση έως την Αποσύνδεση (Συνιστάται)',
         presetStaySignedInDesc: 'Ορίζει τα όρια σε 0 και διατηρεί τις συνεδρίες μετά από επανεκκινήσεις περιηγητή, διακομιστή και αναβαθμίσεις.',
         presetShiftKioskTitle: 'Κοινόχρηστος σταθμός βάρδιας (30λ αδράνεια / 8ώ μέγ.)',
@@ -778,12 +828,17 @@ const COPY: Record<Locale, UsersUiCopy> = {
         oidcAdminGroupLabel: 'Ομάδα IdP -> Διαχειριστής',
         oidcOperatorGroupLabel: 'Ομάδα IdP -> Χειριστής',
         oidcTrustedCaPathLabel: 'Διαδρομή προσαρμοσμένου πιστοποιητικού CA OIDC (προαιρετικό αρχείο/φάκελος .crt/.pem)',
-        externalConsoleUrlLabel: 'URL εξωτερικής κονσόλας χρηστών SSO (προαιρετικό HTTPS)',
-        externalConsoleUrlHelper: 'Προαιρετική συντόμευση στους Χρήστες & ρόλους (π.χ. https://auth.hub.example.org/if/admin/). Χωρίς αποθήκευση κλειδιών διαχείρισης Hub.',
+        externalConsoleUrlLabel: 'URL Κέντρου Ελέγχου Hub / εξωτερικής κονσόλας SSO (προαιρετικό HTTPS)',
+        externalConsoleUrlHelper: 'Συντόμευση στους Χρήστες & ρόλους και στην Ενημέρωση συστήματος (π.χ. https://hub.example.org/ για το Κέντρο Ελέγχου Hub OSCAR). Χωρίς αποθήκευση κλειδιών διαχείρισης Hub.',
         externalConsoleUrlError: 'Εισαγάγετε έγκυρο URL https:// χωρίς ενσωματωμένα διαπιστευτήρια (ή αφήστε κενό).',
-        openExternalSsoConsoleBtn: 'Άνοιγμα κονσόλας χρηστών SSO',
-        tunnelSsoTitle: 'Προαιρετικό SSO σήραγγας Zero Trust (Octelium)',
-        tunnelSsoDesc: 'Αντιστοιχίζει επαληθευμένους χρήστες της σήραγγας Octelium σε συνεδρίες OSCAR.',
+        openExternalSsoConsoleBtn: 'Άνοιγμα κονσόλας Hub Ομοσπονδίας',
+        hubUpdatesCardTitle: 'Ενημερώσεις, ιστότοποι & αντίγραφα Hub Ομοσπονδίας',
+        hubUpdatesCardDesc: 'Διαχειριστείτε σήραγγες WireGuard Headscale, προσκαλέστε χρήστες με Passkey & βίντεο #34, εφαρμόστε δοκιμασμένες ενημερώσεις με προστασία ασυμβατότητας και διαχειριστείτε ατομικά αντίγραφα του Hub από τον περιηγητή.',
+        hubUpdatesOpenBtn: 'Ενημερώσεις & αντίγραφα Hub',
+        hubSitesOpenBtn: 'Ιστότοποι & σήραγγες',
+        hubUsersOpenBtn: 'Χρήστες & προσκλήσεις Passkey',
+        tunnelSsoTitle: 'Προαιρετικό SSO σήραγγας Zero-Trust (Authentik / Caddy)',
+        tunnelSsoDesc: 'Αντιστοιχίζει αυτόματα επαληθευμένους χρήστες forward-auth (Authentik / Caddy) σε συνεδρίες OSCAR.',
         enableTunnelSsoLabel: 'Ενεργοποίηση SSO επαληθευμένης κεφαλίδας σήραγγας',
         tunnelHeaderLabel: 'Κεφαλίδα χρήστη',
         tunnelGroupsHeaderLabel: 'Κεφαλίδα επαληθευμένων ομάδων (προαιρετική αντιστοίχιση ρόλων)',
@@ -792,7 +847,7 @@ const COPY: Record<Locale, UsersUiCopy> = {
         savePolicyBtn: 'Αποθήκευση πολιτικής ασφαλείας',
         policySavedSuccess: 'Η πολιτική συνεδρίας και SSO αποθηκεύτηκε.',
         recoveryHeader: 'Οδηγός χωρίς ΙΤ: εγκατάσταση, αντίγραφα & αντικατάσταση υλικού',
-        recoverySubheader: 'Όλοι οι χρήστες, οι κωδικοί PBKDF2, τα Passkeys, τα διακριτικά ομοσπονδίας και οι ρυθμίσεις Octelium αποθηκεύονται και επαναφέρονται μαζί.',
+        recoverySubheader: 'Όλοι οι χρήστες, οι κωδικοί PBKDF2, τα Passkeys, τα διακριτικά ομοσπονδίας και η κρυπτογραφημένη κατάσταση/ρύθμιση σήραγγας WireGuard Zero-Trust (remote-access/) αποθηκεύονται και επαναφέρονται μαζί.',
         downloadChecklistBtn: 'Λήψη λίστας ανάκτησης έκτακτης ανάγκης (.txt)',
         confirmDeletePasskeyTitle: 'Αφαίρεση κλειδιού Passkey;',
         confirmDeletePasskeyBody: (name) => `Να αφαιρεθεί το «${name}» από τον λογαριασμό σας;`,
@@ -832,6 +887,10 @@ export default function UsersAccessManager() {
     const [passkeyData, setPasskeyData] = React.useState<PasskeyListResponse | null>(null);
     const [newPasskeyName, setNewPasskeyName] = React.useState('');
     const [registeringPasskey, setRegisteringPasskey] = React.useState(false);
+    const [passkeyNotice, setPasskeyNotice] = React.useState<{
+        severity: 'success' | 'error' | 'info' | 'warning';
+        text: string;
+    } | null>(null);
     const [renameTarget, setRenameTarget] = React.useState<{ id: string; name: string } | null>(null);
     const [deletePasskeyTarget, setDeletePasskeyTarget] = React.useState<PasskeyItem | null>(null);
 
@@ -920,19 +979,25 @@ export default function UsersAccessManager() {
 
     const handleRegisterPasskey = async () => {
         setBanner(null);
+        setPasskeyNotice(null);
         setRegisteringPasskey(true);
         try {
             const result = await registerNewPasskey(newPasskeyName);
             if (result.status === 'already_exists') {
-                setBanner({ severity: 'info', text: copy.passkeyAlreadyExists });
+                setPasskeyNotice({ severity: 'info', text: copy.passkeyAlreadyExists });
+            } else if (result.status === 'blocked') {
+                setPasskeyNotice({ severity: 'warning', text: copy.passkeyBlockedGuidance });
             } else if (result.status === 'registered' && result.list) {
                 setPasskeyData(result.list);
                 setNewPasskeyName('');
+                setPasskeyNotice({ severity: 'success', text: copy.passkeyAddedSuccess });
                 setBanner({ severity: 'success', text: copy.passkeyAddedSuccess });
                 await dataSourceCtx?.refreshSession();
             }
         } catch (err: any) {
-            setBanner({ severity: 'error', text: err?.message || 'Passkey registration failed.' });
+            const msg = err?.message || 'Passkey registration failed.';
+            setPasskeyNotice({ severity: 'error', text: msg });
+            setBanner({ severity: 'error', text: msg });
         } finally {
             setRegisteringPasskey(false);
         }
@@ -964,6 +1029,14 @@ export default function UsersAccessManager() {
     const handlePasswordSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setBanner(null);
+        if (isExternalSsoAuthSource(session?.authSource)) {
+            setBanner({ severity: 'info', text: copy.ssoManagedPasswordDesc });
+            return;
+        }
+        if (!currentPassword) {
+            setBanner({ severity: 'error', text: copy.currentPasswordRequiredError });
+            return;
+        }
         if (newPassword !== confirmPassword) {
             setBanner({ severity: 'error', text: copy.passwordMismatchError });
             return;
@@ -1195,7 +1268,7 @@ export default function UsersAccessManager() {
         const hostname = typeof window !== 'undefined' ? window.location.hostname : 'oscar.local';
         const lines = [
             '========================================================================',
-            `OSCAR 4.0.0 — NON-IT INSTALL, BACKUP & HARDWARE REPLACEMENT CHECKLIST`,
+            `OSCAR 4.0.2 — NON-IT INSTALL, BACKUP & HARDWARE REPLACEMENT CHECKLIST`,
             `Generated: ${new Date().toISOString()} | Node: ${hostname}`,
             '========================================================================',
             '',
@@ -1211,16 +1284,16 @@ export default function UsersAccessManager() {
             '     * PostGIS database + immutable Parquet archive parity receipts',
             '     * All user accounts, roles, gate scopes, Passkeys & Federation Tokens',
             '     * TLS certificates (.env, secrets/, tls/)',
-            '     * Octelium Zero Trust remote-access tunnel config & token (remote-access/)',
+            '     * Encrypted Zero-Trust WireGuard remote-access tunnel state & config (remote-access/)',
             '',
             '3. FULL HARDWARE REPLACEMENT (IF SERVER FAILS):',
-            '   Step A: Extract oscar-4.0.0.zip on the replacement Ubuntu 24.04/26.04 LTS or Windows 11 PC.',
+            '   Step A: Extract oscar-4.0.2.zip on the replacement Ubuntu 24.04/26.04 LTS or Windows 11 PC.',
             '   Step B: Attach your backup drive and place secrets/backup-key.txt in place.',
             '   Step C: Run:',
             '           Linux:   sudo bash oscar.sh restore --backup <BACKUP_ID> --confirm <BACKUP_ID>',
             '           Windows: .\\oscar.bat restore -BackupId <BACKUP_ID> -Confirm <BACKUP_ID>',
             '   Result: Every user account, Passkey, active session, lane configuration, historical',
-            '           alarm, and Octelium public tunnel reconnects automatically.',
+            '           alarm, and Zero-Trust WireGuard tunnel reconnects automatically.',
             '',
         ];
         const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
@@ -1233,6 +1306,7 @@ export default function UsersAccessManager() {
     };
 
     const isAdmin = Boolean(session?.isAdmin);
+    const isExternalSsoAccount = isExternalSsoAuthSource(session?.authSource);
 
     React.useEffect(() => {
         if (!isAdmin || appliedInitialTabQueryRef.current || typeof window === 'undefined') {
@@ -1251,6 +1325,17 @@ export default function UsersAccessManager() {
     const validExternalConsoleUrl = normalizeTrustedHttpsConsoleUrl(
         policyDraft?.externalIdentityConsoleUrl ?? overview?.policy?.externalIdentityConsoleUrl,
     );
+    const buildHubSectionUrl = (baseUrl: string, sectionHash: '#sites' | '#users' | '#updates'): string => {
+        try {
+            const parsed = new URL(baseUrl);
+            if ((parsed.pathname === '/' || parsed.pathname === '') && !parsed.hash) {
+                return `${parsed.origin}/${sectionHash}`;
+            }
+        } catch {
+            // Fall back to configured URL
+        }
+        return baseUrl;
+    };
 
     return (
         <Stack spacing={2.5} sx={{ maxWidth: 1360, mx: 'auto', width: '100%' }}>
@@ -1343,6 +1428,14 @@ export default function UsersAccessManager() {
                                                         : `${copy.scopedGatesLabel}: ${session.allowedViews.join(', ')}`
                                                 }
                                             />
+                                            {isExternalSsoAccount && (
+                                                <Chip
+                                                    color="info"
+                                                    variant="outlined"
+                                                    label={copy.ssoAccountBadge}
+                                                    data-testid="account-sso-source-badge"
+                                                />
+                                            )}
                                         </Stack>
                                     </CardContent>
                                 </Card>
@@ -1380,10 +1473,21 @@ export default function UsersAccessManager() {
                                                     startIcon={<KeyRoundedIcon />}
                                                     disabled={registeringPasskey}
                                                     onClick={handleRegisterPasskey}
+                                                    data-testid="add-passkey-btn"
                                                 >
                                                     {copy.addPasskeyBtn}
                                                 </Button>
                                             </Stack>
+                                        )}
+
+                                        {passkeyNotice && (
+                                            <Alert
+                                                severity={passkeyNotice.severity}
+                                                onClose={() => setPasskeyNotice(null)}
+                                                data-testid="passkey-inline-alert"
+                                            >
+                                                {passkeyNotice.text}
+                                            </Alert>
                                         )}
 
                                         <TlsCertificateTrustCard
@@ -1458,61 +1562,108 @@ export default function UsersAccessManager() {
                                 </CardContent>
                             </Card>
 
-                            {/* Self-Service Password Change */}
-                            <Card variant="outlined">
-                                <CardContent>
-                                    <Box component="form" onSubmit={handlePasswordSubmit}>
-                                        <Stack spacing={2} sx={{ maxWidth: 540 }}>
-                                            <Box>
-                                                <Typography variant="h6">{copy.changePasswordTitle}</Typography>
-                                                <Typography variant="body2" color="text.secondary">
-                                                    {copy.changePasswordDesc}
-                                                </Typography>
-                                            </Box>
-                                            <TextField
-                                                required
-                                                type={showPasswords ? 'text' : 'password'}
-                                                label={copy.currentPasswordLabel}
-                                                value={currentPassword}
-                                                onChange={(e) => setCurrentPassword(e.target.value)}
-                                                autoComplete="current-password"
-                                                inputProps={{ spellCheck: false, autoCorrect: 'off', autoCapitalize: 'none' }}
-                                            />
-                                            <TextField
-                                                required
-                                                type={showPasswords ? 'text' : 'password'}
-                                                label={copy.newPasswordLabel}
-                                                value={newPassword}
-                                                onChange={(e) => setNewPassword(e.target.value)}
-                                                autoComplete="new-password"
-                                                inputProps={{ minLength: 14, maxLength: 512, spellCheck: false, autoCorrect: 'off', autoCapitalize: 'none' }}
-                                            />
-                                            <TextField
-                                                required
-                                                type={showPasswords ? 'text' : 'password'}
-                                                label={copy.confirmPasswordLabel}
-                                                value={confirmPassword}
-                                                onChange={(e) => setConfirmPassword(e.target.value)}
-                                                autoComplete="new-password"
-                                                inputProps={{ minLength: 14, maxLength: 512, spellCheck: false, autoCorrect: 'off', autoCapitalize: 'none' }}
-                                            />
-                                            <Stack direction="row" spacing={1.5}>
-                                                <Button type="submit" variant="contained">
-                                                    {copy.updatePasswordBtn}
-                                                </Button>
-                                                <Button
-                                                    type="button"
-                                                    variant="outlined"
-                                                    aria-pressed={showPasswords}
-                                                    onClick={() => setShowPasswords((prev) => !prev)}
-                                                >
-                                                    {showPasswords ? copy.hideLabel : copy.showLabel}
-                                                </Button>
-                                            </Stack>
+                            {/* Self-Service Password Change (Local accounts only; disabled for OIDC/Tunnel SSO) */}
+                            {isExternalSsoAccount ? (
+                                <Card variant="outlined" data-testid="sso-managed-password-notice">
+                                    <CardContent>
+                                        <Stack spacing={1.5} sx={{ maxWidth: 680 }}>
+                                            <Typography variant="h6">{copy.ssoManagedPasswordTitle}</Typography>
+                                            <Alert severity="info">
+                                                {copy.ssoManagedPasswordDesc}
+                                            </Alert>
+                                            {validExternalConsoleUrl && (
+                                                <Box>
+                                                    <Button
+                                                        component="a"
+                                                        href={validExternalConsoleUrl}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        variant="outlined"
+                                                        size="small"
+                                                        endIcon={<OpenInNewRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                    >
+                                                        {copy.openExternalSsoConsoleBtn}
+                                                    </Button>
+                                                </Box>
+                                            )}
                                         </Stack>
-                                    </Box>
-                                </CardContent>
-                            </Card>
+                                    </CardContent>
+                                </Card>
+                            ) : (
+                                <Card variant="outlined" data-testid="local-password-change-card">
+                                    <CardContent>
+                                        <Box component="form" onSubmit={handlePasswordSubmit}>
+                                            <Stack spacing={2} sx={{ maxWidth: 540 }}>
+                                                <Box>
+                                                    <Typography variant="h6">{copy.changePasswordTitle}</Typography>
+                                                    <Typography variant="body2" color="text.secondary">
+                                                        {copy.changePasswordDesc}
+                                                    </Typography>
+                                                </Box>
+                                                <TextField
+                                                    required
+                                                    type={showPasswords ? 'text' : 'password'}
+                                                    label={copy.currentPasswordLabel}
+                                                    value={currentPassword}
+                                                    onChange={(e) => setCurrentPassword(e.target.value)}
+                                                    autoComplete="current-password"
+                                                    inputProps={{
+                                                        spellCheck: false,
+                                                        autoCorrect: 'off',
+                                                        autoCapitalize: 'none',
+                                                        'data-testid': 'current-password-input',
+                                                    }}
+                                                />
+                                                <TextField
+                                                    required
+                                                    type={showPasswords ? 'text' : 'password'}
+                                                    label={copy.newPasswordLabel}
+                                                    value={newPassword}
+                                                    onChange={(e) => setNewPassword(e.target.value)}
+                                                    autoComplete="new-password"
+                                                    inputProps={{
+                                                        minLength: 14,
+                                                        maxLength: 512,
+                                                        spellCheck: false,
+                                                        autoCorrect: 'off',
+                                                        autoCapitalize: 'none',
+                                                        'data-testid': 'new-password-input',
+                                                    }}
+                                                />
+                                                <TextField
+                                                    required
+                                                    type={showPasswords ? 'text' : 'password'}
+                                                    label={copy.confirmPasswordLabel}
+                                                    value={confirmPassword}
+                                                    onChange={(e) => setConfirmPassword(e.target.value)}
+                                                    autoComplete="new-password"
+                                                    inputProps={{
+                                                        minLength: 14,
+                                                        maxLength: 512,
+                                                        spellCheck: false,
+                                                        autoCorrect: 'off',
+                                                        autoCapitalize: 'none',
+                                                        'data-testid': 'confirm-password-input',
+                                                    }}
+                                                />
+                                                <Stack direction="row" spacing={1.5}>
+                                                    <Button type="submit" variant="contained" data-testid="update-password-btn">
+                                                        {copy.updatePasswordBtn}
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        variant="outlined"
+                                                        aria-pressed={showPasswords}
+                                                        onClick={() => setShowPasswords((prev) => !prev)}
+                                                    >
+                                                        {showPasswords ? copy.hideLabel : copy.showLabel}
+                                                    </Button>
+                                                </Stack>
+                                            </Stack>
+                                        </Box>
+                                    </CardContent>
+                                </Card>
+                            )}
                         </Stack>
                     )}
 
@@ -1534,7 +1685,7 @@ export default function UsersAccessManager() {
                                     {validExternalConsoleUrl && (
                                         <Button
                                             component="a"
-                                            href={validExternalConsoleUrl}
+                                            href={buildHubSectionUrl(validExternalConsoleUrl, '#users')}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             variant="outlined"
@@ -1620,7 +1771,9 @@ export default function UsersAccessManager() {
                                         </TableRow>
                                     </TableHead>
                                     <TableBody>
-                                        {overview.users.map((u) => (
+                                        {overview.users.map((u) => {
+                                            const uIsExternalSso = isExternalSsoAuthSource(u.authSource);
+                                            return (
                                             <TableRow key={u.username} hover>
                                                 <TableCell>
                                                     <Typography variant="body2" fontWeight={600}>
@@ -1665,7 +1818,10 @@ export default function UsersAccessManager() {
                                                             variant="outlined"
                                                             label={u.enabled ? copy.statusActive : copy.statusDisabled}
                                                         />
-                                                        {u.mustChangePassword && (
+                                                        {uIsExternalSso && (
+                                                            <Chip size="small" color="info" variant="outlined" label="SSO" />
+                                                        )}
+                                                        {u.mustChangePassword && !uIsExternalSso && (
                                                             <Chip size="small" color="warning" label={copy.statusMustChangePw} />
                                                         )}
                                                     </Stack>
@@ -1678,7 +1834,7 @@ export default function UsersAccessManager() {
                                                 <TableCell>{formatDateTime(u.lastLoginAt, locale)}</TableCell>
                                                 <TableCell align="right">
                                                     <Stack direction="row" spacing={0.75} justifyContent="flex-end">
-                                                        {u.enabled && (
+                                                        {u.enabled && !uIsExternalSso && (
                                                             <Button
                                                                 size="small"
                                                                 startIcon={<QrCode2RoundedIcon fontSize="small" />}
@@ -1695,13 +1851,16 @@ export default function UsersAccessManager() {
                                                         >
                                                             {copy.editUserBtn}
                                                         </Button>
-                                                        <Button
-                                                            size="small"
-                                                            startIcon={<LockResetRoundedIcon fontSize="small" />}
-                                                            onClick={() => handleResetPassword(u)}
-                                                        >
-                                                            {copy.resetPwBtn}
-                                                        </Button>
+                                                        {!uIsExternalSso && (
+                                                            <Button
+                                                                size="small"
+                                                                startIcon={<LockResetRoundedIcon fontSize="small" />}
+                                                                onClick={() => handleResetPassword(u)}
+                                                                data-testid={`reset-pw-${u.username}`}
+                                                            >
+                                                                {copy.resetPwBtn}
+                                                            </Button>
+                                                        )}
                                                         {u.activeSessions > 0 && (
                                                             <Button
                                                                 size="small"
@@ -1724,7 +1883,8 @@ export default function UsersAccessManager() {
                                                     </Stack>
                                                 </TableCell>
                                             </TableRow>
-                                        ))}
+                                            );
+                                        })}
                                     </TableBody>
                                 </Table>
                             </Box>
@@ -2187,7 +2347,17 @@ export default function UsersAccessManager() {
                                         control={
                                             <Switch
                                                 checked={policyDraft.trustedTunnelSsoEnabled}
-                                                onChange={(_e, checked) => setPolicyDraft({ ...policyDraft, trustedTunnelSsoEnabled: checked })}
+                                                onChange={(_e, checked) =>
+                                                    setPolicyDraft({
+                                                        ...policyDraft,
+                                                        trustedTunnelSsoEnabled: checked,
+                                                        trustedTunnelUserHeader:
+                                                            policyDraft.trustedTunnelUserHeader || 'X-Authentik-Username',
+                                                        trustedTunnelGroupsHeader:
+                                                            policyDraft.trustedTunnelGroupsHeader || 'X-Authentik-Groups',
+                                                    })
+                                                }
+                                                inputProps={{ 'data-testid': 'enable-tunnel-sso-switch' } as React.InputHTMLAttributes<HTMLInputElement>}
                                             />
                                         }
                                         label={copy.enableTunnelSsoLabel}
@@ -2199,9 +2369,15 @@ export default function UsersAccessManager() {
                                                     fullWidth
                                                     size="small"
                                                     label={copy.tunnelHeaderLabel}
-                                                    value={policyDraft.trustedTunnelUserHeader}
+                                                    placeholder="X-Authentik-Username"
+                                                    value={policyDraft.trustedTunnelUserHeader ?? 'X-Authentik-Username'}
                                                     onChange={(e) => setPolicyDraft({ ...policyDraft, trustedTunnelUserHeader: e.target.value })}
-                                                    inputProps={{ spellCheck: false, autoCorrect: 'off', autoCapitalize: 'none' }}
+                                                    inputProps={{
+                                                        spellCheck: false,
+                                                        autoCorrect: 'off',
+                                                        autoCapitalize: 'none',
+                                                        'data-testid': 'tunnel-user-header-input',
+                                                    }}
                                                 />
                                             </Grid>
                                             <Grid item xs={12} sm={4}>
@@ -2209,7 +2385,8 @@ export default function UsersAccessManager() {
                                                     fullWidth
                                                     size="small"
                                                     label={copy.tunnelGroupsHeaderLabel}
-                                                    value={policyDraft.trustedTunnelGroupsHeader ?? 'X-Octelium-Groups'}
+                                                    placeholder="X-Authentik-Groups"
+                                                    value={policyDraft.trustedTunnelGroupsHeader ?? 'X-Authentik-Groups'}
                                                     onChange={(e) => setPolicyDraft({ ...policyDraft, trustedTunnelGroupsHeader: e.target.value })}
                                                     inputProps={{
                                                         spellCheck: false,
@@ -2299,7 +2476,7 @@ export default function UsersAccessManager() {
                                                 2. One-Command Encrypted Backup
                                             </Typography>
                                             <Typography variant="body2" color="text.secondary">
-                                                Run <code>oscar backup</code>. Every user account, role, gate assignment, Passkey public key, Federation Token, TLS certificate, and Octelium tunnel credential is encrypted and checksum-verified together.
+                                                Run <code>oscar backup</code>. Every user account, role, gate assignment, Passkey public key, Federation Token, TLS certificate, and encrypted Zero-Trust WireGuard tunnel state &amp; config (<code>remote-access/</code>) is encrypted and checksum-verified together.
                                             </Typography>
                                         </CardContent>
                                     </Card>
@@ -2311,7 +2488,7 @@ export default function UsersAccessManager() {
                                                 3. Drop-In Hardware Replacement
                                             </Typography>
                                             <Typography variant="body2" color="text.secondary">
-                                                If a server PC fails, extract <code>oscar-4.0.0.zip</code> on replacement hardware, supply <code>backup-key.txt</code>, and run <code>oscar restore</code>. All users, Passkeys, alarms, and the public Octelium tunnel come back online automatically.
+                                                If a server PC fails, extract <code>oscar-4.0.2.zip</code> on replacement hardware, supply <code>backup-key.txt</code>, and run <code>oscar restore</code>. All users, Passkeys, alarms, and the Zero-Trust WireGuard tunnel come back online automatically.
                                             </Typography>
                                         </CardContent>
                                     </Card>
@@ -2350,7 +2527,58 @@ export default function UsersAccessManager() {
                     {/* TAB 5: ZERO-LOGIN GITHUB & OFFLINE SYSTEM UPDATE          */}
                     {/* ========================================================= */}
                     {isAdmin && activeTab === 5 && (
-                        <SystemUpdateCard isAdmin={isAdmin} />
+                        <Stack spacing={2.5}>
+                            <SystemUpdateCard isAdmin={isAdmin} />
+                            {validExternalConsoleUrl && (
+                                <Card variant="outlined" data-testid="federation-hub-updates-card">
+                                    <CardContent>
+                                        <Stack spacing={1.5}>
+                                            <Box>
+                                                <Typography variant="h6" fontWeight={700}>
+                                                    {copy.hubUpdatesCardTitle}
+                                                </Typography>
+                                                <Typography variant="body2" color="text.secondary">
+                                                    {copy.hubUpdatesCardDesc}
+                                                </Typography>
+                                            </Box>
+                                            <Stack direction="row" spacing={1.25} flexWrap="wrap" useFlexGap>
+                                                <Button
+                                                    component="a"
+                                                    href={buildHubSectionUrl(validExternalConsoleUrl, '#updates')}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    variant="contained"
+                                                    endIcon={<OpenInNewRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                    data-testid="open-hub-updates-btn"
+                                                >
+                                                    {copy.hubUpdatesOpenBtn}
+                                                </Button>
+                                                <Button
+                                                    component="a"
+                                                    href={buildHubSectionUrl(validExternalConsoleUrl, '#sites')}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    variant="outlined"
+                                                    endIcon={<OpenInNewRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                >
+                                                    {copy.hubSitesOpenBtn}
+                                                </Button>
+                                                <Button
+                                                    component="a"
+                                                    href={buildHubSectionUrl(validExternalConsoleUrl, '#users')}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    variant="outlined"
+                                                    endIcon={<OpenInNewRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                >
+                                                    {copy.hubUsersOpenBtn}
+                                                </Button>
+                                            </Stack>
+                                        </Stack>
+                                    </CardContent>
+                                </Card>
+                            )}
+                        </Stack>
                     )}
                 </Box>
             </Paper>

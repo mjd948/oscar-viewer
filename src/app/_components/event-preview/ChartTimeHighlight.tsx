@@ -516,8 +516,7 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
         const nsigmaDiv = document.createElement("div");
         nsigmaDiv.id = nsigmaContainerId;
 
-        nSigmaChartViewRef.current.innerHTML = "";
-        nSigmaChartViewRef.current.appendChild(nsigmaDiv);
+        nSigmaChartViewRef.current.replaceChildren(nsigmaDiv);
 
         const nsigmaChart = new ChartJsView({
             container: nsigmaDiv.id,
@@ -563,8 +562,7 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
 
             const gammaDiv = document.createElement("div");
             gammaDiv.id = gammaContainerId;
-            gammaChartViewRef.current.innerHTML = ""; //clear previous chart
-            gammaChartViewRef.current.appendChild(gammaDiv);
+            gammaChartViewRef.current.replaceChildren(gammaDiv); //clear previous chart
 
             const gammaChart = new ChartJsView({
                 container: gammaDiv.id,
@@ -596,8 +594,7 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
             const neutronDiv = document.createElement("div");
             neutronDiv.id = neutronContainerId;
 
-            neutronChartViewRef.current.innerHTML = "";
-            neutronChartViewRef.current.appendChild(neutronDiv);
+            neutronChartViewRef.current.replaceChildren(neutronDiv);
 
             const neutronChart = new ChartJsView({
                 container: neutronDiv.id,

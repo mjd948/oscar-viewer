@@ -5,6 +5,7 @@
 
 
 import {LaneMapEntry} from "@/lib/data/oscar/LaneCollection";
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import DataStreamFilter from "osh-js/source/core/consysapi/datastream/DataStreamFilter.js";
 import DataStreams from "osh-js/source/core/consysapi/datastream/DataStreams.js";
 import System from "osh-js/source/core/consysapi/system/System.js";
@@ -399,15 +400,16 @@ export class Node implements INode {
 
     async checkForEndpoint() {
         let ep: string = `${this.getConnectedSystemsEndpoint()}`;
+        const headers = {
+            ...this.getBasicAuthHeader(),
+            'Content-Type': 'application/sml+json'
+        };
 
         const response = await fetch(ep, {
             method: 'GET',
             mode: 'cors',
-            credentials: 'include',
-            headers: {
-                ...this.getBasicAuthHeader(),
-                'Content-Type': 'application/sml+json'
-            }
+            credentials: resolveFetchCredentials(ep, headers),
+            headers
         });
 
         if (response.ok) {
@@ -693,7 +695,7 @@ export class Node implements INode {
                 const url = `${baseUrl}/systems?f=application%2Fsml%2Bjson&id=${encodedIds}&validTime=latest&limit=${limit}`;
                 const response = await fetch(url, {
                     method: "GET",
-                    credentials: "include",
+                    credentials: resolveFetchCredentials(url, headers),
                     headers,
                 });
                 if (!response.ok) {

@@ -30,6 +30,7 @@ import GpsFixedRoundedIcon from '@mui/icons-material/GpsFixedRounded';
 import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
 import PlayCircleOutlineRoundedIcon from '@mui/icons-material/PlayCircleOutlineRounded';
 import SystemUpdateAltRoundedIcon from '@mui/icons-material/SystemUpdateAltRounded';
+import NewReleasesRoundedIcon from '@mui/icons-material/NewReleasesRounded';
 import Link from 'next/link';
 import { Locale, useLanguage } from '@/app/contexts/LanguageContext';
 import {
@@ -63,6 +64,12 @@ import {
 } from '@/lib/data/oscar/VideoGuidesCatalog';
 import TrainingSandboxLauncherCard from '@/app/_components/sandbox/TrainingSandboxLauncherCard';
 import { TlsCertificateTrustCard } from '@/app/_components/users/TlsCertificateTrustCard';
+import {
+    CURRENT_WHATS_NEW_RELEASE_ID,
+    markWhatsNewSeen,
+    WHATS_NEW_RELEASES,
+    WHATS_NEW_UI_STRINGS,
+} from '@/lib/data/oscar/WhatsNewCatalog';
 
 const SYSTEM_UPDATE_SHORTCUT_COPY: Record<Locale, { title: string; desc: string; button: string }> = {
     en: {
@@ -140,7 +147,7 @@ interface LocalizedHelpContent {
 
 const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
     en: {
-        dialogTitle: 'OSCAR 4.0.0 Operator Quick Guide & Glossary',
+        dialogTitle: 'OSCAR 4.0.2 Operator Quick Guide & Glossary',
         dialogSubtitle: 'Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.',
         tabs: {
             pages: 'Console Pages',
@@ -180,7 +187,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Users & Access (`/users`)',
-                summary: 'Self-service account management for registering offline FIDO2 / WebAuthn Passkeys (Face ID, Touch ID, Windows Hello, YubiKey) and changing local passwords (independent from Octelium Zero-Trust tunnel credentials), plus non-IT Administrator controls for Users & Roles (`Administrator`, `Operator`, `Viewer`), Bulk CSV/Paste User Enrollment with ready-to-send startup messages and 1-tap Passkey/Password setup QR codes (`/login/enroll?token=oscar_inv_...`), Operational View user scoping, phone-free temporary passwords, Federation Service Tokens (`oscar_fed_...`) with 1-click launch into `/servers?auth=bearer`, Corporate or Self-Hosted (`ORNL/oscar-federation-hub`) OIDC / Trusted Tunnel SSO policy (`X-Octelium-Groups`, optional private-CA PEM trust, and 1-click Open Federated User Console), and the Backup & Hardware Replacement checklist.',
+                summary: 'Self-service account management for registering offline FIDO2 / WebAuthn Passkeys (Face ID, Touch ID, Windows Hello, YubiKey) and changing local passwords (independent from Headscale + Caddy + Authentik Zero-Trust remote-access credentials), plus non-IT Administrator controls for Users & Roles (`Administrator`, `Operator`, `Viewer`), Bulk CSV/Paste User Enrollment with ready-to-send startup messages and 1-tap Passkey/Password setup QR codes (`/login/enroll?token=oscar_inv_...`), Operational View user scoping, phone-free temporary passwords, Federation Service Tokens (`oscar_fed_...`) with 1-click launch into `/servers?auth=bearer`, Corporate or Self-Hosted (`ORNL/oscar-federation-hub`, Headscale + Caddy + Authentik) OIDC / Trusted Tunnel SSO policy (`X-Authentik-Groups`, optional private-CA PEM trust, and 1-click Open Federated User Console), and the Backup & Hardware Replacement checklist.',
             },
             {
                 title: 'Servers (`/servers`)',
@@ -342,7 +349,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         adminLinkLabel: 'Open SensorHub Admin & In-UI Operator Manual (`/sensorhub/admin`)',
         adminLinkDesc: 'Requires administrator sign-in. Select OSCAR Service or any sensor module and open its README tab for the localized manual.',
         videoGuidesLinkLabel: 'Open OSCAR How-To Video Guides (`ORNL/oscar-video-guides`)',
-        videoGuidesLinkDesc: '33 bite-sized (< 2 min) narrated/captioned screen recordings covering Ubuntu & Windows field setup, Hands-On Training Sandbox, Custom Dashboards (/dashboards), Mobile Radiation Detectors (RS-350 & Kromek D5), per-lane WebRelay RPM Lights & Sound control, USB NVMe backups, pluggable extensions, offline .pmtiles maps, WCO Cargo UFF 16-bit X-ray inspection, lane setup, adjudication, EML, Vehicle OCR, Users & Passkeys, federation, support bundles, and multi-format reports.',
+        videoGuidesLinkDesc: '34 bite-sized (< 2 min) narrated/captioned screen recordings covering Ubuntu & Windows field setup, launching & using the Hands-On Training Sandbox, Custom Dashboards (/dashboards), Mobile Radiation Detectors (RS-350 & Kromek D5), per-lane WebRelay RPM Lights & Sound control, USB NVMe backups, pluggable extensions, offline .pmtiles maps, WCO Cargo UFF 16-bit X-ray inspection, lane setup, adjudication, EML, Vehicle OCR, Users & Passkeys, federation, support bundles, and multi-format reports.',
         supportBundleTitle: 'Troubleshooting & Support Bundle (`.zip`)',
         supportBundleDesc: 'Downloads a single diagnostic `.zip` combining recent browser console/network diagnostics with OSCAR server logs, module states, and JVM/storage health. If the server cannot be reached or fails to start, run `./oscar.sh support-bundle` (Linux) or `oscar.bat support-bundle` (Windows) on the host.',
         supportBundlePrivacyNote: 'Privacy & security: collected only to diagnose technical issues; passwords, tokens, session cookies, RTSP credentials, and private keys are automatically scrubbed.',
@@ -353,7 +360,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         closeLabel: 'Close',
     },
     es: {
-        dialogTitle: 'Guía rápida y glosario del operador de OSCAR 4.0.0',
+        dialogTitle: 'Guía rápida y glosario del operador de OSCAR 4.0.2',
         dialogSubtitle: 'Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.',
         tabs: {
             pages: 'Páginas de consola',
@@ -393,7 +400,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Usuarios y acceso (`/users`)',
-                summary: 'Gestión de cuenta personal para registrar llaves de acceso FIDO2 / WebAuthn sin internet (Face ID, Touch ID, Windows Hello, YubiKey) y cambiar contraseñas locales (independientes del túnel Octelium Zero-Trust), además de controles administrativos para Usuarios y roles (`Administrador`, `Operador`, `Visor`), inscripción masiva CSV/pegado con códigos QR (`/login/enroll?token=oscar_inv_...`), alcance por Vista operativa, tokens de federación (`oscar_fed_...`) con acceso en 1 clic a `/servers?auth=bearer`, directiva SSO OIDC / túnel (`ORNL/oscar-federation-hub`, `X-Octelium-Groups`, CA PEM privada y acceso directo a la consola externa) y guía de copia de seguridad.',
+                summary: 'Gestión de cuenta personal para registrar llaves de acceso FIDO2 / WebAuthn sin internet (Face ID, Touch ID, Windows Hello, YubiKey) y cambiar contraseñas locales (independientes del acceso remoto Zero-Trust Headscale + Caddy + Authentik), además de controles administrativos para Usuarios y roles (`Administrador`, `Operador`, `Visor`), inscripción masiva CSV/pegado con códigos QR (`/login/enroll?token=oscar_inv_...`), alcance por Vista operativa, tokens de federación (`oscar_fed_...`) con acceso en 1 clic a `/servers?auth=bearer`, directiva SSO OIDC / túnel (`ORNL/oscar-federation-hub`, Headscale + Caddy + Authentik, `X-Authentik-Groups`, CA PEM privada y acceso directo a la consola externa) y guía de copia de seguridad.',
             },
             {
                 title: 'Servidores (`/servers`)',
@@ -555,7 +562,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         adminLinkLabel: 'Abrir administración de SensorHub y manual integrado (`/sensorhub/admin`)',
         adminLinkDesc: 'Requiere cuenta de administrador. Seleccione el Servicio OSCAR o cualquier módulo y abra la pestaña README.',
         videoGuidesLinkLabel: 'Abrir videoguías prácticas de OSCAR (`ORNL/oscar-video-guides`)',
-        videoGuidesLinkDesc: '33 vídeos cortos (< 2 min) con subtítulos sobre preparación de campo Ubuntu/Windows, entorno práctico de formación, paneles personalizados (/dashboards), detectores móviles (RS-350 y Kromek D5), luces y sonido RPM por carril (WebRelay-Quad), copias USB NVMe, extensiones, mapas .pmtiles sin conexión, radiografías WCO Cargo UFF de 16 bits, carriles, adjudicación, EML, OCR de vehículos, usuarios y Passkeys, federación, soporte e informes.',
+        videoGuidesLinkDesc: '34 vídeos cortos (< 2 min) con subtítulos sobre preparación de campo Ubuntu/Windows, inicio y uso del entorno práctico de formación, paneles personalizados (/dashboards), detectores móviles (RS-350 y Kromek D5), luces y sonido RPM por carril (WebRelay-Quad), copias USB NVMe, extensiones, mapas .pmtiles sin conexión, radiografías WCO Cargo UFF de 16 bits, carriles, adjudicación, EML, OCR de vehículos, usuarios y Passkeys, federación, soporte e informes.',
         supportBundleTitle: 'Diagnóstico y paquete de soporte (`.zip`)',
         supportBundleDesc: 'Descarga un archivo `.zip` de diagnóstico que combina eventos recientes del navegador con registros del servidor OSCAR, estado de módulos y salud de JVM/almacenamiento. Si el servidor no responde o no arranca, ejecute `./oscar.sh support-bundle` (Linux) u `oscar.bat support-bundle` (Windows) en el servidor.',
         supportBundlePrivacyNote: 'Privacidad y seguridad: se recopila únicamente para diagnosticar incidencias técnicas; contraseñas, tokens, cookies de sesión, credenciales RTSP y claves privadas se redactan automáticamente.',
@@ -566,7 +573,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         closeLabel: 'Cerrar',
     },
     fr: {
-        dialogTitle: 'Guide rapide opérateur et glossaire OSCAR 4.0.0',
+        dialogTitle: 'Guide rapide opérateur et glossaire OSCAR 4.0.2',
         dialogSubtitle: 'Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.',
         tabs: {
             pages: 'Pages de la console',
@@ -606,7 +613,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Utilisateurs et accès (`/users`)',
-                summary: 'Gestion du compte personnel pour enregistrer des clés d’accès FIDO2 / WebAuthn hors ligne (Face ID, Touch ID, Windows Hello, YubiKey) et modifier le mot de passe local (indépendant du tunnel Octelium Zero-Trust), ainsi que les contrôles administrateur pour Utilisateurs et rôles (`Administrateur`, `Opérateur`, `Lecteur`), l’inscription groupée CSV avec codes QR (`/login/enroll?token=oscar_inv_...`), le périmètre par Vue opérationnelle, les jetons de fédération (`oscar_fed_...`) avec lien direct vers `/servers?auth=bearer`, la politique SSO OIDC / tunnel (`ORNL/oscar-federation-hub`, `X-Octelium-Groups`, CA PEM privée et raccourci vers la console externe) et le guide de sauvegarde.',
+                summary: 'Gestion du compte personnel pour enregistrer des clés d’accès FIDO2 / WebAuthn hors ligne (Face ID, Touch ID, Windows Hello, YubiKey) et modifier le mot de passe local (indépendant de l’accès distant Zero-Trust Headscale + Caddy + Authentik), ainsi que les contrôles administrateur pour Utilisateurs et rôles (`Administrateur`, `Opérateur`, `Lecteur`), l’inscription groupée CSV avec codes QR (`/login/enroll?token=oscar_inv_...`), le périmètre par Vue opérationnelle, les jetons de fédération (`oscar_fed_...`) avec lien direct vers `/servers?auth=bearer`, la politique SSO OIDC / tunnel (`ORNL/oscar-federation-hub`, Headscale + Caddy + Authentik, `X-Authentik-Groups`, CA PEM privée et raccourci vers la console externe) et le guide de sauvegarde.',
             },
             {
                 title: 'Serveurs (`/servers`)',
@@ -768,7 +775,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         adminLinkLabel: 'Ouvrir l’administration SensorHub et le manuel intégré (`/sensorhub/admin`)',
         adminLinkDesc: 'Connexion administrateur requise. Sélectionnez le Service OSCAR ou un module et ouvrez l’onglet README.',
         videoGuidesLinkLabel: 'Ouvrir les guides vidéo pratiques OSCAR (`ORNL/oscar-video-guides`)',
-        videoGuidesLinkDesc: '33 courtes vidéos (< 2 min) sous-titrées couvrant préparation terrain Ubuntu/Windows, bac à sable de formation, tableaux de bord personnalisés (/dashboards), détecteurs mobiles (RS-350 et Kromek D5), feux et sirène RPM par voie (WebRelay-Quad), sauvegardes USB NVMe, extensions, cartes .pmtiles hors ligne, radiographies OMD UFF 16 bits, voies, adjudication, EML, OCR véhicules, utilisateurs et Passkeys, fédération, assistance et rapports.',
+        videoGuidesLinkDesc: '34 courtes vidéos (< 2 min) sous-titrées couvrant préparation terrain Ubuntu/Windows, lancement et utilisation du bac à sable de formation, tableaux de bord personnalisés (/dashboards), détecteurs mobiles (RS-350 et Kromek D5), feux et sirène RPM par voie (WebRelay-Quad), sauvegardes USB NVMe, extensions, cartes .pmtiles hors ligne, radiographies OMD UFF 16 bits, voies, adjudication, EML, OCR véhicules, utilisateurs et Passkeys, fédération, assistance et rapports.',
         supportBundleTitle: 'Dépannage et archive d’assistance (`.zip`)',
         supportBundleDesc: 'Télécharge une archive `.zip` réunissant les diagnostics récents du navigateur et les journaux du serveur OSCAR, l’état des modules et la santé JVM/stockage. Si le serveur est injoignable ou ne démarre pas, exécutez `./oscar.sh support-bundle` (Linux) ou `oscar.bat support-bundle` (Windows) sur l’hôte.',
         supportBundlePrivacyNote: 'Confidentialité et sécurité : collecté uniquement pour le diagnostic technique ; mots de passe, jetons, cookies de session, identifiants RTSP et clés privées sont automatiquement masqués.',
@@ -779,7 +786,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         closeLabel: 'Fermer',
     },
     el: {
-        dialogTitle: 'Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.0.0',
+        dialogTitle: 'Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.0.2',
         dialogSubtitle: 'Αναφορά σε απλή γλώσσα για τις ροές εργασίας κονσόλας, τις αναφορές πολλαπλών μορφών και την ορολογία πυλών ακτινοβολίας.',
         tabs: {
             pages: 'Σελίδες κονσόλας',
@@ -819,7 +826,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Χρήστες & πρόσβαση (`/users`)',
-                summary: 'Αυτοδιαχείριση λογαριασμού για εγγραφή κλειδιών πρόσβασης FIDO2 / WebAuthn εκτός δικτύου (Face ID, Touch ID, Windows Hello, YubiKey) και αλλαγή τοπικού κωδικού (ανεξάρτητου από τη σήραγγα Octelium Zero-Trust), καθώς και έλεγχοι διαχειριστή για Χρήστες & ρόλους (`Διαχειριστής`, `Χειριστής`, `Θεατής`), μαζική εγγραφή CSV με κωδικούς QR (`/login/enroll?token=oscar_inv_...`), ανάθεση Λειτουργικών προβολών, διακριτικά ομοσπονδίας (`oscar_fed_...`) με άνοιγμα 1 κλικ στο `/servers?auth=bearer`, πολιτική SSO OIDC / σήραγγας (`ORNL/oscar-federation-hub`, `X-Octelium-Groups`, ιδιωτική CA PEM και εξωτερική κονσόλα χρηστών) και οδηγό αντιγράφων ασφαλείας.',
+                summary: 'Αυτοδιαχείριση λογαριασμού για εγγραφή κλειδιών πρόσβασης FIDO2 / WebAuthn εκτός δικτύου (Face ID, Touch ID, Windows Hello, YubiKey) και αλλαγή τοπικού κωδικού (ανεξάρτητου από την απομακρυσμένη πρόσβαση Zero-Trust Headscale + Caddy + Authentik), καθώς και έλεγχοι διαχειριστή για Χρήστες & ρόλους (`Διαχειριστής`, `Χειριστής`, `Θεατής`), μαζική εγγραφή CSV με κωδικούς QR (`/login/enroll?token=oscar_inv_...`), ανάθεση Λειτουργικών προβολών, διακριτικά ομοσπονδίας (`oscar_fed_...`) με άνοιγμα 1 κλικ στο `/servers?auth=bearer`, πολιτική SSO OIDC / σήραγγας (`ORNL/oscar-federation-hub`, Headscale + Caddy + Authentik, `X-Authentik-Groups`, ιδιωτική CA PEM και εξωτερική κονσόλα χρηστών) και οδηγό αντιγράφων ασφαλείας.',
             },
             {
                 title: 'Διακομιστές (`/servers`)',
@@ -981,7 +988,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         adminLinkLabel: 'Άνοιγμα διαχείρισης SensorHub & ενσωματωμένου εγχειριδίου (`/sensorhub/admin`)',
         adminLinkDesc: 'Απαιτείται σύνδεση διαχειριστή. Επιλέξτε την Υπηρεσία OSCAR ή οποιαδήποτε μονάδα και ανοίξτε την καρτέλα README.',
         videoGuidesLinkLabel: 'Άνοιγμα βιντεοοδηγών εργασιών OSCAR (`ORNL/oscar-video-guides`)',
-        videoGuidesLinkDesc: '33 σύντομα βίντεο (< 2 λεπ.) με υπότιτλους για εγκατάσταση πεδίου Ubuntu/Windows, περιβάλλον εκπαίδευσης, προσαρμοσμένους πίνακες (/dashboards), κινητούς ανιχνευτές (RS-350 & Kromek D5), έλεγχο φώτων & ήχου RPM ανά λωρίδα (WebRelay-Quad), αντίγραφα USB NVMe, επεκτάσεις, χάρτες .pmtiles εκτός σύνδεσης, ακτινογραφίες φορτίου WCO UFF 16-bit, λωρίδες, αξιολόγηση, EML, OCR οχημάτων, χρήστες & Passkeys, ομοσπονδία, πακέτα υποστήριξης και αναφορές.',
+        videoGuidesLinkDesc: '34 σύντομα βίντεο (< 2 λεπ.) με υπότιτλους για εγκατάσταση πεδίου Ubuntu/Windows, εκκίνηση και χρήση περιβάλλοντος εκπαίδευσης, προσαρμοσμένους πίνακες (/dashboards), κινητούς ανιχνευτές (RS-350 & Kromek D5), έλεγχο φώτων & ήχου RPM ανά λωρίδα (WebRelay-Quad), αντίγραφα USB NVMe, επεκτάσεις, χάρτες .pmtiles εκτός σύνδεσης, ακτινογραφίες φορτίου WCO UFF 16-bit, λωρίδες, αξιολόγηση, EML, OCR οχημάτων, χρήστες & Passkeys, ομοσπονδία, πακέτα υποστήριξης και αναφορές.',
         supportBundleTitle: 'Αντιμετώπιση προβλημάτων & πακέτο υποστήριξης (`.zip`)',
         supportBundleDesc: 'Λήψη ενιαίου διαγνωστικού αρχείου `.zip` που συνδυάζει συμβάντα του περιηγητή με αρχεία καταγραφής διακομιστή OSCAR, κατάσταση μονάδων και υγεία JVM/αποθήκευσης. Εάν ο διακομιστής δεν αποκρίνεται ή δεν εκκινεί, εκτελέστε `./oscar.sh support-bundle` (Linux) ή `oscar.bat support-bundle` (Windows) στον κεντρικό υπολογιστή.',
         supportBundlePrivacyNote: 'Απόρρητο & ασφάλεια: συλλέγονται αποκλειστικά για τεχνική διάγνωση· κωδικοί, διακριτικά, cookies συνεδρίας, διαπιστευτήρια RTSP και ιδιωτικά κλειδιά αφαιρούνται αυτόματα.',
@@ -1039,6 +1046,9 @@ export default function HelpDialog({
     skipBrowserDownload,
     onBundleExported,
     onOpenGuidedWalkthrough,
+    initialTab,
+    whatsNewUnread,
+    onWhatsNewViewed,
 }: {
     open: boolean;
     onClose: () => void;
@@ -1049,14 +1059,18 @@ export default function HelpDialog({
     skipBrowserDownload?: boolean;
     onBundleExported?: (result: SupportBundleExportResult) => void;
     onOpenGuidedWalkthrough?: () => void;
+    initialTab?: number;
+    whatsNewUnread?: boolean;
+    onWhatsNewViewed?: () => void;
 }) {
     const { language } = useLanguage();
     const activeLocale: Locale = HELP_CONTENT[language] ? language : 'en';
     const content = HELP_CONTENT[activeLocale];
     const videoUi = VIDEO_GUIDE_UI_STRINGS[activeLocale];
+    const whatsNewUi = WHATS_NEW_UI_STRINGS[activeLocale];
     const tracksHeadingId = React.useId();
     const activeVideoHeadingId = React.useId();
-    const [tabIndex, setTabIndex] = React.useState(0);
+    const [tabIndex, setTabIndex] = React.useState(initialTab ?? 0);
     const [activeGuideSlug, setActiveGuideSlug] = React.useState<string | null>(null);
     const [focusPendingSlug, setFocusPendingSlug] = React.useState<string | null>(null);
     const videoRef = React.useRef<HTMLVideoElement | null>(null);
@@ -1091,8 +1105,17 @@ export default function HelpDialog({
             setFocusPendingSlug(null);
             setExportOutcome(null);
             setExporting(false);
+        } else if (typeof initialTab === 'number') {
+            setTabIndex(initialTab);
         }
-    }, [open]);
+    }, [open, initialTab]);
+
+    React.useEffect(() => {
+        if (open && tabIndex === 4) {
+            markWhatsNewSeen(CURRENT_WHATS_NEW_RELEASE_ID);
+            onWhatsNewViewed?.();
+        }
+    }, [open, tabIndex, onWhatsNewViewed]);
 
     React.useEffect(() => {
         if (open && focusPendingSlug && activeGuide?.slug === focusPendingSlug) {
@@ -1244,6 +1267,23 @@ export default function HelpDialog({
                     <Tab label={content.tabs.reports} />
                     <Tab label={content.tabs.glossary} />
                     <Tab label={content.tabs.links} />
+                    <Tab
+                        data-testid="help-tab-whats-new"
+                        label={
+                            <Stack direction="row" spacing={0.75} alignItems="center">
+                                <NewReleasesRoundedIcon fontSize="small" color={whatsNewUnread ? 'info' : 'action'} />
+                                <span>{whatsNewUi.tabLabel}</span>
+                                {whatsNewUnread && (
+                                    <Chip
+                                        size="small"
+                                        color="info"
+                                        label={whatsNewUi.newBadge}
+                                        sx={{ height: 18, fontSize: '0.68rem', fontWeight: 700 }}
+                                    />
+                                )}
+                            </Stack>
+                        }
+                    />
                 </Tabs>
             </Box>
             <DialogContent dividers sx={{ minHeight: 380 }}>
@@ -1808,6 +1848,129 @@ export default function HelpDialog({
                                 </Button>
                             </Stack>
                         </Paper>
+                    </Stack>
+                )}
+
+                {tabIndex === 4 && (
+                    <Stack spacing={2} data-testid="help-whats-new-panel">
+                        <Box>
+                            <Typography variant="subtitle1" fontWeight={700}>
+                                {whatsNewUi.heading}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                                {whatsNewUi.intro}
+                            </Typography>
+                        </Box>
+
+                        {WHATS_NEW_RELEASES.map((release) => (
+                            <Paper
+                                key={release.version}
+                                variant="outlined"
+                                sx={{ p: 2 }}
+                                data-testid={`whats-new-release-${release.version}`}
+                            >
+                                <Stack spacing={1.5}>
+                                    <Box>
+                                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                                            <Chip
+                                                size="small"
+                                                color={release.version === CURRENT_WHATS_NEW_RELEASE_ID ? 'primary' : 'default'}
+                                                label={`v${release.version}${release.codename ? ` (${release.codename})` : ''}`}
+                                                sx={{ fontWeight: 700 }}
+                                            />
+                                            <Typography variant="subtitle2" fontWeight={700}>
+                                                {release.titles[activeLocale]}
+                                            </Typography>
+                                        </Stack>
+                                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
+                                            {release.subtitles[activeLocale]}
+                                        </Typography>
+                                    </Box>
+
+                                    <Divider />
+
+                                    <Stack spacing={1.5}>
+                                        {release.items.map((item) => {
+                                            const guide = item.videoGuideSlug
+                                                ? getVideoGuideBySlug(item.videoGuideSlug)
+                                                : undefined;
+                                            return (
+                                                <Box
+                                                    key={item.id}
+                                                    data-testid={`whats-new-item-${item.id}`}
+                                                    sx={{
+                                                        p: 1.5,
+                                                        borderRadius: 1.5,
+                                                        bgcolor: 'action.hover',
+                                                        border: 1,
+                                                        borderColor: 'divider',
+                                                    }}
+                                                >
+                                                    <Stack spacing={0.75}>
+                                                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                                                            <Chip
+                                                                size="small"
+                                                                variant="outlined"
+                                                                color={item.audience === 'admin' ? 'warning' : 'info'}
+                                                                label={whatsNewUi.audienceLabels[item.audience]}
+                                                                sx={{ height: 22, fontWeight: 600 }}
+                                                            />
+                                                            <Typography variant="subtitle2" fontWeight={700}>
+                                                                {item.titles[activeLocale]}
+                                                            </Typography>
+                                                        </Stack>
+                                                        <Typography variant="body2" color="text.secondary">
+                                                            {item.summaries[activeLocale]}
+                                                        </Typography>
+                                                        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ pt: 0.25 }}>
+                                                            {guide && (
+                                                                <Button
+                                                                    type="button"
+                                                                    size="small"
+                                                                    variant={activeGuideSlug === guide.slug ? 'contained' : 'outlined'}
+                                                                    startIcon={<PlayCircleOutlineRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                                    onClick={(e) => handleToggleGuide(guide, e)}
+                                                                    data-testid={`whats-new-watch-${item.id}`}
+                                                                    sx={{ ...touchSafeButtonSx, textTransform: 'none' }}
+                                                                >
+                                                                    {videoUi.watchButtonLabel(guide.badge, guide.durationLabel)}
+                                                                </Button>
+                                                            )}
+                                                            {typeof item.helpTab === 'number' && (
+                                                                <Button
+                                                                    type="button"
+                                                                    size="small"
+                                                                    variant="outlined"
+                                                                    onClick={() => setTabIndex(item.helpTab!)}
+                                                                    data-testid={`whats-new-help-tab-${item.id}`}
+                                                                    sx={{ ...touchSafeButtonSx, textTransform: 'none' }}
+                                                                >
+                                                                    {whatsNewUi.openHelpSectionBtn[item.helpTab]}
+                                                                </Button>
+                                                            )}
+                                                            {item.route && (
+                                                                <Button
+                                                                    component={Link}
+                                                                    href={item.route}
+                                                                    size="small"
+                                                                    variant="text"
+                                                                    endIcon={<OpenInNewRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                                    onClick={onClose}
+                                                                    data-testid={`whats-new-route-${item.id}`}
+                                                                    sx={{ ...touchSafeButtonSx, textTransform: 'none' }}
+                                                                >
+                                                                    {item.routeLabels?.[activeLocale] ?? item.route}
+                                                                </Button>
+                                                            )}
+                                                        </Stack>
+                                                    </Stack>
+                                                </Box>
+                                            );
+                                        })}
+                                    </Stack>
+                                </Stack>
+                            </Paper>
+                        ))}
                     </Stack>
                 )}
             </DialogContent>

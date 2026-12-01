@@ -37,8 +37,87 @@ const EOCD_SIG = 0x06054b50;
 const CEN_SIG = 0x02014b50;
 const LOC_SIG = 0x04034b50;
 
+export const UFF_MAX_CEN_BYTES = 8 * 1024 * 1024;
+export const UFF_MAX_ENTRIES = 2_048;
+export const UFF_MAX_ENTRY_BYTES = 256 * 1024 * 1024;
+export const UFF_MAX_METADATA_ENTRY_BYTES = 16 * 1024 * 1024;
+export const UFF_MAX_COMPRESSION_RATIO = 100;
+const UFF_RATIO_CHECK_MIN_BYTES = 1 * 1024 * 1024;
+
+export interface ReadUffEntryOptions {
+    maxBytes?: number;
+    maxCompressionRatio?: number;
+    ratioCheckMinBytes?: number;
+}
+
 function sanitizeZipPath(raw: string): string {
-    return raw.replace(/\\/g, '/').replace(/^\/+/, '').replace(/\/+$/, '').trim();
+    if (raw.includes('\0')) {
+        throw new Error('Unsafe null byte in UFF archive entry name');
+    }
+    const normalized = raw.replace(/\\/g, '/').replace(/^\/+/, '').replace(/\/+$/, '').trim();
+    if (!normalized) {
+        return '';
+    }
+    if (/^[a-zA-Z]:/.test(normalized)) {
+        throw new Error(`Unsafe drive-qualified UFF archive entry path: ${raw}`);
+    }
+    for (const seg of normalized.split('/')) {
+        if (seg === '.' || seg === '..') {
+            throw new Error(`Unsafe relative path segment in UFF archive entry: ${raw}`);
+        }
+    }
+    return normalized;
+}
+
+async function readStreamBounded(
+    stream: ReadableStream<Uint8Array>,
+    maxBytes: number,
+    compSize: number,
+    maxCompressionRatio: number,
+    ratioCheckMinBytes: number,
+    entryName: string,
+): Promise<Uint8Array> {
+    const reader = stream.getReader();
+    const chunks: Uint8Array[] = [];
+    let totalBytes = 0;
+
+    try {
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (!value || value.byteLength === 0) continue;
+
+            totalBytes += value.byteLength;
+            if (totalBytes > maxBytes) {
+                await reader.cancel().catch(() => {});
+                throw new Error(
+                    `UFF archive entry '${entryName}' exceeds maximum permitted decompressed size (${maxBytes} B)`,
+                );
+            }
+            if (
+                maxCompressionRatio > 0
+                && totalBytes > ratioCheckMinBytes
+                && compSize > 0
+                && totalBytes > compSize * maxCompressionRatio
+            ) {
+                await reader.cancel().catch(() => {});
+                throw new Error(
+                    `UFF archive entry '${entryName}' exceeds maximum permitted compression ratio (${maxCompressionRatio}x)`,
+                );
+            }
+            chunks.push(value);
+        }
+    } finally {
+        reader.releaseLock();
+    }
+
+    const out = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+        out.set(chunk, offset);
+        offset += chunk.byteLength;
+    }
+    return out;
 }
 
 async function readZipEntriesFromBlob(blob: Blob): Promise<Map<string, ClientZipEntry>> {
@@ -53,8 +132,11 @@ async function readZipEntriesFromBlob(blob: Blob): Promise<Map<string, ClientZip
     let eocdPos = -1;
     for (let i = tailLen - 22; i >= 0; i--) {
         if (tailView.getUint32(i, true) === EOCD_SIG) {
-            eocdPos = i;
-            break;
+            const commentLen = tailView.getUint16(i + 20, true);
+            if (i + 22 + commentLen <= tailLen) {
+                eocdPos = i;
+                break;
+            }
         }
     }
     if (eocdPos < 0) {
@@ -63,6 +145,9 @@ async function readZipEntriesFromBlob(blob: Blob): Promise<Map<string, ClientZip
 
     const cdSize = tailView.getUint32(eocdPos + 12, true);
     const cdOffset = tailView.getUint32(eocdPos + 16, true);
+    if (cdSize > UFF_MAX_CEN_BYTES || cdOffset + cdSize > totalSize) {
+        throw new Error(`Invalid or oversized UFF Central Directory (size=${cdSize}, offset=${cdOffset})`);
+    }
     const cenBuf = await blob.slice(cdOffset, cdOffset + cdSize).arrayBuffer();
     const cenBytes = new Uint8Array(cenBuf);
     const cenView = new DataView(cenBuf);
@@ -70,8 +155,12 @@ async function readZipEntriesFromBlob(blob: Blob): Promise<Map<string, ClientZip
 
     const map = new Map<string, ClientZipEntry>();
     let pos = 0;
+    let entryCount = 0;
     while (pos + 46 <= cenBytes.byteLength) {
         if (cenView.getUint32(pos, true) !== CEN_SIG) break;
+        if (++entryCount > UFF_MAX_ENTRIES) {
+            throw new Error(`UFF archive exceeds maximum permitted entry count (${UFF_MAX_ENTRIES})`);
+        }
         const method = cenView.getUint16(pos + 10, true);
         const compSize = cenView.getUint32(pos + 20, true);
         const uncompSize = cenView.getUint32(pos + 24, true);
@@ -79,6 +168,10 @@ async function readZipEntriesFromBlob(blob: Blob): Promise<Map<string, ClientZip
         const extraLen = cenView.getUint16(pos + 30, true);
         const commentLen = cenView.getUint16(pos + 32, true);
         const localHeaderOffset = cenView.getUint32(pos + 42, true);
+
+        if (pos + 46 + nameLen + extraLen + commentLen > cenBytes.byteLength) {
+            throw new Error('Truncated UFF Central Directory entry');
+        }
 
         const rawName = decoder.decode(cenBytes.subarray(pos + 46, pos + 46 + nameLen));
         const directory = rawName.endsWith('/') || rawName.endsWith('\\');
@@ -98,11 +191,27 @@ async function readZipEntriesFromBlob(blob: Blob): Promise<Map<string, ClientZip
     return map;
 }
 
-export async function readLocalUffEntryBytes(file: Blob, entryName: string): Promise<Uint8Array> {
+export async function readLocalUffEntryBytes(
+    file: Blob,
+    entryName: string,
+    options: ReadUffEntryOptions = {},
+): Promise<Uint8Array> {
+    const maxBytes = options.maxBytes ?? UFF_MAX_ENTRY_BYTES;
+    const maxCompressionRatio = options.maxCompressionRatio ?? UFF_MAX_COMPRESSION_RATIO;
+    const ratioCheckMinBytes = options.ratioCheckMinBytes ?? UFF_RATIO_CHECK_MIN_BYTES;
+
     const entries = await readZipEntriesFromBlob(file);
     const target = entries.get(sanitizeZipPath(entryName));
     if (!target || target.directory) {
         throw new Error(`UFF archive entry not found: ${entryName}`);
+    }
+    if (target.uncompSize > maxBytes) {
+        throw new Error(
+            `UFF archive entry '${entryName}' (${target.uncompSize} B) exceeds maximum permitted size (${maxBytes} B)`,
+        );
+    }
+    if (target.localHeaderOffset + 30 > file.size) {
+        throw new Error(`Out-of-bounds local ZIP header for ${entryName}`);
     }
     const locBuf = await file.slice(target.localHeaderOffset, target.localHeaderOffset + 30).arrayBuffer();
     const locView = new DataView(locBuf);
@@ -112,15 +221,30 @@ export async function readLocalUffEntryBytes(file: Blob, entryName: string): Pro
     const nameLen = locView.getUint16(26, true);
     const extraLen = locView.getUint16(28, true);
     const dataStart = target.localHeaderOffset + 30 + nameLen + extraLen;
+    if (dataStart < 0 || dataStart + target.compSize > file.size) {
+        throw new Error(`Out-of-bounds UFF entry payload for ${entryName}`);
+    }
     const compBlob = file.slice(dataStart, dataStart + target.compSize);
 
     if (target.method === 0) {
+        if (target.compSize > maxBytes) {
+            throw new Error(
+                `UFF archive entry '${entryName}' (${target.compSize} B) exceeds maximum permitted size (${maxBytes} B)`,
+            );
+        }
         return new Uint8Array(await compBlob.arrayBuffer());
     }
     if (target.method === 8) {
         const ds = new DecompressionStream('deflate-raw');
         const stream = compBlob.stream().pipeThrough(ds);
-        return new Uint8Array(await new Response(stream).arrayBuffer());
+        return readStreamBounded(
+            stream,
+            maxBytes,
+            target.compSize,
+            maxCompressionRatio,
+            ratioCheckMinBytes,
+            entryName,
+        );
     }
     throw new Error(`Unsupported ZIP compression method ${target.method} for ${entryName}`);
 }
@@ -195,7 +319,9 @@ export async function parseLocalUffFile(file: File): Promise<{
 
     let uffVersion = '';
     if (entries.has('version')) {
-        uffVersion = decoder.decode(await readLocalUffEntryBytes(file, 'version')).trim();
+        uffVersion = decoder.decode(
+            await readLocalUffEntryBytes(file, 'version', { maxBytes: 1024 }),
+        ).trim();
     }
 
     let rootXmlEntry: ClientZipEntry | null = null;
@@ -209,7 +335,9 @@ export async function parseLocalUffFile(file: File): Promise<{
         throw new Error(`Invalid .uff package '${file.name}': missing root <uuid>.xml`);
     }
 
-    const xmlString = decoder.decode(await readLocalUffEntryBytes(file, rootXmlEntry.name));
+    const xmlString = decoder.decode(
+        await readLocalUffEntryBytes(file, rootXmlEntry.name, { maxBytes: UFF_MAX_METADATA_ENTRY_BYTES }),
+    );
     const doc = new DOMParser().parseFromString(xmlString, 'application/xml');
     const root = doc.documentElement;
     if (!root || localTagName(root).toLowerCase() !== 'uff') {
@@ -419,7 +547,7 @@ export async function parseLocalUffFile(file: File): Promise<{
     let embeddedN42File: File | null = null;
     if (radiationFiles.length > 0) {
         const rad = radiationFiles[0]!;
-        const n42Bytes = await readLocalUffEntryBytes(file, rad.entryPath);
+        const n42Bytes = await readLocalUffEntryBytes(file, rad.entryPath, { maxBytes: UFF_MAX_METADATA_ENTRY_BYTES });
         const shortName = `uff-spectrum-${uffUuid}.n42`;
         embeddedN42File = new File([n42Bytes as unknown as BlobPart], shortName, { type: 'application/xml' });
     }

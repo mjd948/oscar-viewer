@@ -1,6 +1,7 @@
 "use client";
 
 import React, {useContext, useEffect, useMemo, useState} from "react";
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import {Box, Chip, Grid, Paper, Stack, Typography} from "@mui/material";
 import {EventTableData} from "@/lib/data/oscar/TableHelpers";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
@@ -93,10 +94,11 @@ export default function EmlAnalysisCard(props: {
                 const url = `${endpoint}/observations?dataStream=${encodeURIComponent(dsId)}` +
                     `&resultTime=${encodeURIComponent(`${windowStart}/${windowEnd}`)}` +
                     `&format=application/om%2Bjson&limit=20`;
+                const emlHeaders = {Accept: "application/om+json", ...authHeaders};
                 const res = await fetchFn(url, {
                     method: "GET",
-                    credentials: "include",
-                    headers: {Accept: "application/om+json", ...authHeaders},
+                    credentials: resolveFetchCredentials(url, emlHeaders),
+                    headers: emlHeaders,
                     signal: controller.signal,
                 });
                 if (!res.ok) return [];

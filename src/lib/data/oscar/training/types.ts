@@ -108,6 +108,8 @@ export interface TrainingCoachUiStrings {
     launchPracticeBtn: (badgeLabel: string) => string;
     startingPracticeBtn: string;
     openPracticeBtn: (badgeLabel: string) => string;
+    extendSandboxBtn: string;
+    extendingSandboxBtn: string;
     resetSandboxBtn: string;
     stopSandboxBtn: string;
     practiceBridgeHint: string;

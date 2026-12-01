@@ -1,6 +1,7 @@
 "use client";
 
 import React, {useCallback, useContext, useEffect, useId, useMemo, useState} from "react";
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import {
     Alert,
     Box,
@@ -360,12 +361,13 @@ export default function VehiclePassComparisonDialog({
                 if (cropPath && !cropPath.includes("..")) {
                     try {
                         const url = `${buildNodeBucketBaseUrl(node)}/${cropPath}`;
+                        const cropHeaders = {
+                            ...(node.getBasicAuthHeader?.() ?? {}),
+                            Accept: "image/jpeg",
+                        };
                         const resp = await fetchImpl(url, {
-                            credentials: "include",
-                            headers: {
-                                ...(node.getBasicAuthHeader?.() ?? {}),
-                                Accept: "image/jpeg",
-                            },
+                            credentials: resolveFetchCredentials(url, cropHeaders),
+                            headers: cropHeaders,
                             signal: controller.signal,
                         });
                         if (resp.ok) {

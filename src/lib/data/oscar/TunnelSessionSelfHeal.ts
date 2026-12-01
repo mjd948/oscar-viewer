@@ -75,12 +75,46 @@ export function isSameOriginSensorHubApiUrl(
     return parsed;
 }
 
-export function hasOcteliumUnauthorizedHeader(headers: Pick<Headers, "get"> | null | undefined): boolean {
-    if (!headers || typeof headers.get !== "function") {
+export type ZeroTrustAuthResponseLike = Partial<Pick<Response, "status" | "type" | "redirected" | "url">> & {
+    headers?: Pick<Headers, "get"> | null;
+};
+
+/**
+ * Returns true when a same-origin `/sensorhub/*` fetch response indicates that
+ * a Caddy + Authentik Zero-Trust forward-auth edge requires interactive
+ * re-authentication or session cookie rotation:
+ * - explicit `x-oscar-ztna-auth-required: true` header from Caddy,
+ * - an `opaqueredirect` response (e.g. `redirect: "manual"` intercepted 302), or
+ * - a redirected `response.url` pointing at Authentik (`/outpost.goauthentik.io/` or `/if/flow/`).
+ */
+export function hasZeroTrustAuthRequiredResponse(
+    response: ZeroTrustAuthResponseLike | null | undefined,
+): boolean {
+    if (!response) {
         return false;
     }
-    const raw = headers.get("x-octelium-unauthorized");
-    return typeof raw === "string" && raw.trim().toLowerCase() === "true";
+    const headers = response.headers;
+    if (headers && typeof headers.get === "function") {
+        const raw = headers.get("x-oscar-ztna-auth-required");
+        if (typeof raw === "string" && raw.trim().toLowerCase() === "true") {
+            return true;
+        }
+    }
+    if (response.type === "opaqueredirect") {
+        return true;
+    }
+    if (response.redirected !== false && typeof response.url === "string" && response.url.length > 0) {
+        let pathname = "";
+        try {
+            pathname = new URL(response.url, "https://oscar.invalid").pathname.toLowerCase();
+        } catch {
+            pathname = response.url.toLowerCase();
+        }
+        if (pathname.includes("/outpost.goauthentik.io/") || pathname.includes("/if/flow/")) {
+            return true;
+        }
+    }
+    return false;
 }
 
 export function canAttemptTunnelReload(
@@ -109,9 +143,12 @@ export function isTunnelAuthReloadPending(): boolean {
     return getSelfHealState().reloadPending;
 }
 
+export type SameOriginAuthResponseLike = Pick<Response, "status" | "headers" | "ok">
+    & Partial<Pick<Response, "type" | "redirected" | "url">>;
+
 export interface HandleSameOriginAuthResponseOptions {
     input: RequestInfo | URL;
-    response: Pick<Response, "status" | "headers" | "ok">;
+    response: SameOriginAuthResponseLike;
     currentOrigin?: string;
     currentPathname?: string;
     nowMs?: number;
@@ -121,9 +158,10 @@ export interface HandleSameOriginAuthResponseOptions {
 
 /**
  * Inspects a same-origin `/sensorhub/*` response and triggers a single loop-guarded
- * top-level browser reload when an Octelium Zero-Trust per-service cookie rotates
- * (`HTTP 401` + `x-octelium-unauthorized: true`) or when an established `/sensorhub/session`
- * cookie expires while on a non-login route.
+ * top-level browser reload when a Caddy + Authentik Zero-Trust forward-auth edge
+ * signals re-authentication (`x-oscar-ztna-auth-required: true`, `opaqueredirect`,
+ * or a redirect to `/outpost.goauthentik.io/` or `/if/flow/`) or when an established
+ * `/sensorhub/session` cookie expires (`HTTP 401`) while on a non-login route.
  */
 export function inspectSameOriginAuthResponse({
     input,
@@ -144,18 +182,16 @@ export function inspectSameOriginAuthResponse({
 
     const state = getSelfHealState();
     const isSessionProbe = targetUrl.pathname === "/sensorhub/session";
-    if (isSessionProbe && response.status === 200) {
+    const zeroTrustAuthRequired = hasZeroTrustAuthRequiredResponse(response);
+
+    if (!zeroTrustAuthRequired && isSessionProbe && response.status === 200) {
         state.hadAuthenticatedSession = true;
         return false;
     }
 
-    if (response.status !== 401) {
-        return false;
-    }
-
-    const tunnelCookieExpired = hasOcteliumUnauthorizedHeader(response.headers);
-    const establishedSessionExpired = isSessionProbe && state.hadAuthenticatedSession;
-    if (!tunnelCookieExpired && !establishedSessionExpired) {
+    const establishedSessionExpired =
+        isSessionProbe && response.status === 401 && state.hadAuthenticatedSession;
+    if (!zeroTrustAuthRequired && !establishedSessionExpired) {
         return false;
     }
 
@@ -217,9 +253,9 @@ export function resetTunnelSelfHealStateForTesting(): void {
 
 /**
  * Installs an idempotent same-origin `window.fetch` interceptor and 5-minute passive
- * wallboard liveness heartbeat so 24/7 Octelium Zero-Trust browser tabs automatically
- * rotate expired 4-hour service cookies via a top-level HTML navigation instead of
- * stalling background `fetch()` / WebSocket calls with `HTTP 401`.
+ * wallboard liveness heartbeat so 24/7 browser tabs behind Caddy + Authentik Zero-Trust
+ * forward-auth automatically self-heal on session rotation or re-authentication via a
+ * top-level HTML navigation instead of stalling background `fetch()` / WebSocket calls.
  */
 export function installTunnelSessionSelfHeal(): void {
     if (typeof window === "undefined" || typeof window.fetch !== "function") {

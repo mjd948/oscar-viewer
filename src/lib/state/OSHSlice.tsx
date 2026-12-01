@@ -73,7 +73,7 @@ function rehydrateNode(obj: any): Node {
     return new Node({
         ...obj,
         // Authentication secrets are intentionally never restored from browser storage.
-        auth: {username: "", password: ""}
+        auth: {username: "", password: "", token: ""}
     });
 }
 

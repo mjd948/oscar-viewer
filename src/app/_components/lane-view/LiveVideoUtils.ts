@@ -1,4 +1,5 @@
 import {INode} from "@/lib/data/osh/Node";
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import {runAbortableWithTimeout} from "@/app/_components/lane-view/VideoStreamUtils";
 
 export const HLS_VIEWER_ID_HEADER = "X-OSCAR-HLS-Viewer";
@@ -143,7 +144,7 @@ export async function sendHlsViewerState(
             fetch(url, {
                 method: "GET",
                 headers,
-                credentials: "include",
+                credentials: resolveFetchCredentials(url, headers),
                 cache: "no-store",
                 keepalive: state === "closing",
                 signal,

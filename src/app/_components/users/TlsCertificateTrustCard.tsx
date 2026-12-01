@@ -57,8 +57,8 @@ const COPY: Record<Locale, TlsTrustCopy> = {
         howToSummary: 'How to install & trust this certificate (Android, iOS, Windows, macOS, Linux)',
         guides: [
             {
-                os: 'Android (11–16 & Samsung)',
-                steps: 'Tap Download above to save the .crt file to Downloads. Open Settings → Security & privacy → More security & privacy → Encryption & credentials → Install a certificate → CA certificate (Samsung: Security and privacy → More security settings → Install from device storage → CA certificate) → tap Install anyway → select the .crt file → force-close and reopen Chrome.',
+                os: 'Android (11–17 / Pixel & Samsung)',
+                steps: 'Tap Download above to save oscar-ca-certificate.crt to Downloads. Open Settings → Security & privacy → Other settings (if shown) → More security & privacy → Encryption & credentials → Install a certificate → CA certificate (Samsung: Security and privacy → More security settings → Install from device storage → CA certificate) → tap Install anyway → unlock → select the .crt file. IMPORTANT: After installing, open Settings → Apps → Chrome → Force stop, then reopen OSCAR in a new tab and confirm the address bar no longer shows a warning icon (⚠️) before adding a Passkey.',
             },
             {
                 os: 'iOS / iPadOS (iPhone & iPad)',
@@ -95,8 +95,8 @@ const COPY: Record<Locale, TlsTrustCopy> = {
         howToSummary: 'Cómo instalar y confiar en este certificado (Android, iOS, Windows, macOS, Linux)',
         guides: [
             {
-                os: 'Android (11–16 y Samsung)',
-                steps: 'Toque Descargar arriba para guardar el .crt en Descargas. Abra Ajustes → Seguridad y privacidad → Más ajustes de seguridad → Cifrado y credenciales → Instalar un certificado → Certificado de CA (Samsung: Instalar desde el almacenamiento → Certificado de CA) → Instalar de todos modos → elija el .crt → cierre y vuelva a abrir Chrome.',
+                os: 'Android (11–17 / Pixel y Samsung)',
+                steps: 'Toque Descargar arriba para guardar oscar-ca-certificate.crt en Descargas. Abra Ajustes → Seguridad y privacidad → Otros ajustes (si aparece) → Más ajustes de seguridad y privacidad → Cifrado y credenciales → Instalar un certificado → Certificado de CA (Samsung: Instalar desde el almacenamiento → Certificado de CA) → Instalar de todos modos → desbloquee → elija el archivo .crt. IMPORTANTE: Tras instalarlo, abra Ajustes → Aplicaciones → Chrome → Forzar detención, vuelva a abrir OSCAR en una pestaña nueva y confirme que desapareció el icono de advertencia (⚠️) antes de añadir una Passkey.',
             },
             {
                 os: 'iOS / iPadOS (iPhone y iPad)',
@@ -133,8 +133,8 @@ const COPY: Record<Locale, TlsTrustCopy> = {
         howToSummary: 'Comment installer et approuver ce certificat (Android, iOS, Windows, macOS, Linux)',
         guides: [
             {
-                os: 'Android (11–16 et Samsung)',
-                steps: 'Appuyez sur Télécharger ci-dessus pour enregistrer le .crt dans Téléchargements. Ouvrez Paramètres → Sécurité et confidentialité → Plus de paramètres de sécurité → Chiffrement et identifiants → Installer un certificat → Certificat CA (Samsung : Installer depuis le stockage → Certificat CA) → Installer quand même → choisissez le .crt → fermez et relancez Chrome.',
+                os: 'Android (11–17 / Pixel et Samsung)',
+                steps: 'Appuyez sur Télécharger ci-dessus pour enregistrer oscar-ca-certificate.crt dans Téléchargements. Ouvrez Paramètres → Sécurité et confidentialité → Autres paramètres (si affiché) → Plus de sécurité et de confidentialité → Chiffrement et identifiants → Installer un certificat → Certificat CA (Samsung : Installer depuis le stockage → Certificat CA) → Installer quand même → déverrouillez → choisissez le fichier .crt. IMPORTANT : Après l’installation, ouvrez Paramètres → Applications → Chrome → Forcer l’arrêt, rouvrez OSCAR dans un nouvel onglet et vérifiez que l’icône d’avertissement (⚠️) a disparu avant d’ajouter une Passkey.',
             },
             {
                 os: 'iOS / iPadOS (iPhone et iPad)',
@@ -171,8 +171,8 @@ const COPY: Record<Locale, TlsTrustCopy> = {
         howToSummary: 'Οδηγίες εγκατάστασης & εμπιστοσύνης ανά λειτουργικό (Android, iOS, Windows, macOS, Linux)',
         guides: [
             {
-                os: 'Android (11–16 & Samsung)',
-                steps: 'Πατήστε Λήψη παραπάνω για αποθήκευση του .crt στις Λήψεις. Ανοίξτε Ρυθμίσεις → Ασφάλεια & απόρρητο → Περισσότερες ρυθμίσεις ασφάλειας → Κρυπτογράφηση & διαπιστευτήρια → Εγκατάσταση πιστοποιητικού → Πιστοποιητικό CA (Samsung: Εγκατάσταση από χώρο αποθήκευσης → Πιστοποιητικό CA) → Εγκατάσταση ούτως ή άλλως → επιλέξτε το .crt → κλείστε και ανοίξτε ξανά το Chrome.',
+                os: 'Android (11–17 / Pixel & Samsung)',
+                steps: 'Πατήστε Λήψη παραπάνω για αποθήκευση του oscar-ca-certificate.crt στις Λήψεις. Ανοίξτε Ρυθμίσεις → Ασφάλεια & απόρρητο → Άλλες ρυθμίσεις (αν εμφανίζεται) → Περισσότερες ρυθμίσεις ασφάλειας & απορρήτου → Κρυπτογράφηση & διαπιστευτήρια → Εγκατάσταση πιστοποιητικού → Πιστοποιητικό CA (Samsung: Εγκατάσταση από χώρο αποθήκευσης → Πιστοποιητικό CA) → Εγκατάσταση ούτως ή άλλως → ξεκλειδώστε → επιλέξτε το .crt. ΣΗΜΑΝΤΙΚΟ: Μετά την εγκατάσταση, ανοίξτε Ρυθμίσεις → Εφαρμογές → Chrome → Αναγκαστική διακοπή, ανοίξτε ξανά το OSCAR σε νέα καρτέλα και βεβαιωθείτε ότι εξαφανίστηκε το εικονίδιο προειδοποίησης (⚠️) πριν προσθέσετε Passkey.',
             },
             {
                 os: 'iOS / iPadOS (iPhone & iPad)',

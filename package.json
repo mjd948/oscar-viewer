@@ -67,7 +67,7 @@
     "hls.js": "^1.6.13",
     "leaflet": "^1.9.4",
     "next": "^16.4.2",
-    "osh-js": "https://codeload.github.com/ORNL/osh-js/tar.gz/0d3716dc5f5ce8c310757fd5e1e939231e22fe93",
+    "osh-js": "https://codeload.github.com/ORNL/osh-js/tar.gz/3a1521b66d55ffebc1898c456cda9c411f9fc72b",
     "pmtiles": "^4.5.0",
     "protomaps-leaflet": "^5.1.0",
     "qr-scanner": "^1.4.2",

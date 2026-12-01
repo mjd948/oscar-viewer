@@ -23,6 +23,7 @@ import {
     Typography
 } from "@mui/material";
 import VpnKeyRoundedIcon from "@mui/icons-material/VpnKeyRounded";
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import React, {useEffect, useState} from "react";
 import {addNode, selectNodes, updateNode} from "@/lib/state/OSHSlice";
 import {INode, Node, NodeAuthenticationMode, NodeOptions} from "@/lib/data/osh/Node";
@@ -313,15 +314,16 @@ export default function NodeForm({isEditNode, modeChangeCallback, editNode}: {
 
 
         const endpoint = `${node.getConnectedSystemsEndpoint()}`;
+        const headers: Record<string, string> = {
+            'Content-Type': 'application/json',
+            ...node.getBasicAuthHeader()
+        };
 
         const options: RequestInit = {
             method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                ...node.getBasicAuthHeader()
-            },
+            headers,
             mode: 'cors',
-            credentials: 'include',
+            credentials: resolveFetchCredentials(endpoint, headers),
         }
 
         try {

@@ -36,11 +36,15 @@ import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded';
 import PrintRoundedIcon from '@mui/icons-material/PrintRounded';
 import QrCode2RoundedIcon from '@mui/icons-material/QrCode2Rounded';
 import GroupAddRoundedIcon from '@mui/icons-material/GroupAddRounded';
+import MailOutlineRoundedIcon from '@mui/icons-material/MailOutlineRounded';
+import PlayCircleOutlineRoundedIcon from '@mui/icons-material/PlayCircleOutlineRounded';
 import { Locale } from '@/app/contexts/LanguageContext';
 import {
     adminBulkEnrollUsers,
     buildEnrollmentUrl,
+    buildInviteMailtoUrl,
     buildStartupTextMessage,
+    buildTrainingSandboxVideoUrl,
     EnrolledInviteCard,
     normalizeBaseOrigin,
     parseBulkUserRoster,
@@ -75,6 +79,10 @@ interface BulkUiStrings {
     downloadCsvBtn: string;
     copyMessageBtn: string;
     copyLinkBtn: string;
+    copyVideoLinkBtn: string;
+    recipientEmailLabel: string;
+    recipientEmailPlaceholder: string;
+    emailInviteBtn: string;
     downloadQrBtn: string;
     closeBtn: string;
     qrAlt: (username: string) => string;
@@ -107,12 +115,16 @@ const BULK_STRINGS: Record<Locale, BulkUiStrings> = {
         cancelBtn: 'Cancel',
         packDialogTitle: (count) => `Startup Messages & 1-Tap Setup QR Codes (${count})`,
         packDialogSubtitle:
-            'Send each user their startup text message or let them scan their QR code to set up a Passkey or password in one tap. Phone-free workstation codes are included automatically.',
+            'Email or copy each user’s 2-step startup message (1-tap Passkey setup link + Training Sandbox walkthrough video) or let them scan the QR code. Phone-free workstation codes are included automatically.',
         copyAllMessagesBtn: 'Copy All Startup Messages',
         printCardsBtn: 'Print / Save PDF Handout Cards',
         downloadCsvBtn: 'Download Onboarding CSV',
         copyMessageBtn: 'Copy Text Message',
         copyLinkBtn: 'Copy Setup Link',
+        copyVideoLinkBtn: 'Copy Sandbox Video Link',
+        recipientEmailLabel: 'Recipient Email (Optional)',
+        recipientEmailPlaceholder: 'reviewer@example.org',
+        emailInviteBtn: 'Email Invite',
         downloadQrBtn: 'Save QR (.png)',
         closeBtn: 'Done',
         qrAlt: (u) => `One-time OSCAR setup QR code for ${u}`,
@@ -143,12 +155,16 @@ const BULK_STRINGS: Record<Locale, BulkUiStrings> = {
         cancelBtn: 'Cancelar',
         packDialogTitle: (count) => `Mensajes de inicio y códigos QR de activación (${count})`,
         packDialogSubtitle:
-            'Envíe el mensaje de texto o muestre el código QR para que cada usuario active su Passkey o contraseña en un toque.',
+            'Envíe por correo o copie el mensaje en 2 pasos (enlace Passkey + vídeo del Entorno de Práctica) o muestre el código QR.',
         copyAllMessagesBtn: 'Copiar todos los mensajes',
         printCardsBtn: 'Imprimir / Guardar tarjetas PDF',
         downloadCsvBtn: 'Descargar CSV de bienvenida',
         copyMessageBtn: 'Copiar mensaje',
         copyLinkBtn: 'Copiar enlace',
+        copyVideoLinkBtn: 'Copiar enlace de vídeo',
+        recipientEmailLabel: 'Correo del destinatario (Opcional)',
+        recipientEmailPlaceholder: 'evaluador@ejemplo.org',
+        emailInviteBtn: 'Enviar por correo',
         downloadQrBtn: 'Guardar QR (.png)',
         closeBtn: 'Listo',
         qrAlt: (u) => `Código QR de activación OSCAR para ${u}`,
@@ -179,12 +195,16 @@ const BULK_STRINGS: Record<Locale, BulkUiStrings> = {
         cancelBtn: 'Annuler',
         packDialogTitle: (count) => `Messages de démarrage et QR d’activation (${count})`,
         packDialogSubtitle:
-            'Envoyez le message texte ou faites scanner le code QR pour configurer une clé Passkey ou un mot de passe en un geste.',
+            'Envoyez par e-mail ou copiez le message en 2 étapes (lien Passkey + vidéo du Bac à sable de formation) ou faites scanner le QR.',
         copyAllMessagesBtn: 'Copier tous les messages',
         printCardsBtn: 'Imprimer / Enregistrer fiches PDF',
         downloadCsvBtn: 'Télécharger le CSV d’accueil',
         copyMessageBtn: 'Copier le message',
         copyLinkBtn: 'Copier le lien',
+        copyVideoLinkBtn: 'Copier le lien vidéo',
+        recipientEmailLabel: 'E-mail du destinataire (Facultatif)',
+        recipientEmailPlaceholder: 'formateur@exemple.org',
+        emailInviteBtn: 'Envoyer par e-mail',
         downloadQrBtn: 'Enregistrer QR (.png)',
         closeBtn: 'Terminé',
         qrAlt: (u) => `Code QR d’activation OSCAR pour ${u}`,
@@ -215,12 +235,16 @@ const BULK_STRINGS: Record<Locale, BulkUiStrings> = {
         cancelBtn: 'Ακύρωση',
         packDialogTitle: (count) => `Μηνύματα εκκίνησης & κωδικοί QR ρύθμισης (${count})`,
         packDialogSubtitle:
-            'Στείλτε το μήνυμα εκκίνησης ή σαρώστε τον κωδικό QR για άμεση ρύθμιση Passkey ή κωδικού πρόσβασης.',
+            'Στείλτε με email ή αντιγράψτε το μήνυμα 2 βημάτων (σύνδεσμος Passkey + βίντεο Περιβάλλοντος Εκπαίδευσης) ή σαρώστε το QR.',
         copyAllMessagesBtn: 'Αντιγραφή όλων των μηνυμάτων',
         printCardsBtn: 'Εκτύπωση / Αποθήκευση καρτών PDF',
         downloadCsvBtn: 'Λήψη CSV εγγραφής',
         copyMessageBtn: 'Αντιγραφή μηνύματος',
         copyLinkBtn: 'Αντιγραφή συνδέσμου',
+        copyVideoLinkBtn: 'Αντιγραφή συνδέσμου βίντεο',
+        recipientEmailLabel: 'Email παραλήπτη (Προαιρετικό)',
+        recipientEmailPlaceholder: 'trainer@example.org',
+        emailInviteBtn: 'Αποστολή email',
         downloadQrBtn: 'Λήψη QR (.png)',
         closeBtn: 'Τέλος',
         qrAlt: (u) => `Κωδικός QR ενεργοποίησης OSCAR για ${u}`,
@@ -512,11 +536,14 @@ export function BulkEnrollDialog(props: {
     );
 }
 
-function escapeCsvCell(val: string): string {
-    if (/[",\r\n]/.test(val)) {
-        return `"${val.replace(/"/g, '""')}"`;
+export function escapeCsvCell(val: string): string {
+    const str = String(val ?? '');
+    // Defend against spreadsheet formula injection (including leading whitespace before =,+,-,@)
+    const formulaSafe = /^[\t\r ]*[=+\-@]/.test(str) ? `'${str}` : str;
+    if (/[",\r\n]/.test(formulaSafe)) {
+        return `"${formulaSafe.replace(/"/g, '""')}"`;
     }
-    return val;
+    return formulaSafe;
 }
 
 export function OnboardingPackDialog(props: {
@@ -532,6 +559,20 @@ export function OnboardingPackDialog(props: {
     const s = useBulkStrings(locale);
     const effectiveOrigin = normalizeBaseOrigin(baseOrigin);
     const [qrDataUrls, setQrDataUrls] = React.useState<Record<string, string>>({});
+    const [recipientEmails, setRecipientEmails] = React.useState<Record<string, string>>({});
+
+    React.useEffect(() => {
+        if (!open || cards.length === 0) return;
+        setRecipientEmails((prev) => {
+            const next = { ...prev };
+            for (const c of cards) {
+                if (next[c.inviteToken] === undefined) {
+                    next[c.inviteToken] = c.user.username.includes('@') ? c.user.username : '';
+                }
+            }
+            return next;
+        });
+    }, [open, cards]);
 
     React.useEffect(() => {
         if (!open || cards.length === 0) return;
@@ -577,7 +618,8 @@ export function OnboardingPackDialog(props: {
     };
 
     const handleDownloadOnboardingCsv = () => {
-        const header = 'username,display_name,role,allowed_views,enroll_url,temporary_password,expires_at';
+        const header = 'username,display_name,role,allowed_views,enroll_url,training_video_url,temporary_password,expires_at';
+        const sandboxVideoUrl = buildTrainingSandboxVideoUrl(effectiveOrigin);
         const rows = cards.map((c) => {
             const url = buildEnrollmentUrl(effectiveOrigin, c.inviteToken);
             const exp = c.inviteExpiresAt > 0 ? new Date(c.inviteExpiresAt).toISOString() : '';
@@ -587,6 +629,7 @@ export function OnboardingPackDialog(props: {
                 c.user.role,
                 (c.user.allowedViews || []).join('|'),
                 url,
+                sandboxVideoUrl,
                 c.temporaryPassword || '',
                 exp,
             ]
@@ -667,7 +710,10 @@ export function OnboardingPackDialog(props: {
                 <Grid container spacing={2}>
                     {cards.map((card) => {
                         const enrollUrl = buildEnrollmentUrl(effectiveOrigin, card.inviteToken);
+                        const sandboxVideoUrl = buildTrainingSandboxVideoUrl(effectiveOrigin);
                         const message = buildStartupTextMessage(card, effectiveOrigin, locale);
+                        const recipientEmail = recipientEmails[card.inviteToken] ?? (card.user.username.includes('@') ? card.user.username : '');
+                        const mailtoUrl = buildInviteMailtoUrl(recipientEmail, card, effectiveOrigin, locale);
                         const qrSrc = qrDataUrls[card.inviteToken];
                         return (
                             <Grid item xs={12} md={cards.length === 1 ? 12 : 6} key={`${card.user.username}-${card.inviteToken}`}>
@@ -749,10 +795,49 @@ export function OnboardingPackDialog(props: {
                                                 {message}
                                             </Box>
 
+                                            <Stack
+                                                direction={{ xs: 'column', sm: 'row' }}
+                                                spacing={1}
+                                                alignItems={{ sm: 'center' }}
+                                                sx={{ displayPrint: 'none' }}
+                                            >
+                                                <TextField
+                                                    size="small"
+                                                    type="email"
+                                                    label={s.recipientEmailLabel}
+                                                    placeholder={s.recipientEmailPlaceholder}
+                                                    value={recipientEmail}
+                                                    onChange={(e) =>
+                                                        setRecipientEmails((prev) => ({
+                                                            ...prev,
+                                                            [card.inviteToken]: e.target.value,
+                                                        }))
+                                                    }
+                                                    inputProps={{
+                                                        spellCheck: false,
+                                                        autoCapitalize: 'none',
+                                                        'data-testid': `invite-email-input-${card.user.username}`,
+                                                    }}
+                                                    sx={{ flex: 1 }}
+                                                />
+                                                <Button
+                                                    component="a"
+                                                    href={mailtoUrl}
+                                                    size="small"
+                                                    variant="contained"
+                                                    color="primary"
+                                                    startIcon={<MailOutlineRoundedIcon fontSize="small" />}
+                                                    data-testid={`email-invite-btn-${card.user.username}`}
+                                                    sx={{ textTransform: 'none', whiteSpace: 'nowrap' }}
+                                                >
+                                                    {s.emailInviteBtn}
+                                                </Button>
+                                            </Stack>
+
                                             <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ displayPrint: 'none' }}>
                                                 <Button
                                                     size="small"
-                                                    variant="contained"
+                                                    variant="outlined"
                                                     startIcon={<ContentCopyRoundedIcon fontSize="small" />}
                                                     onClick={() => void copyToClipboard(message)}
                                                 >
@@ -764,6 +849,15 @@ export function OnboardingPackDialog(props: {
                                                     onClick={() => void copyToClipboard(enrollUrl)}
                                                 >
                                                     {s.copyLinkBtn}
+                                                </Button>
+                                                <Button
+                                                    size="small"
+                                                    variant="outlined"
+                                                    startIcon={<PlayCircleOutlineRoundedIcon fontSize="small" />}
+                                                    onClick={() => void copyToClipboard(sandboxVideoUrl)}
+                                                    data-testid={`copy-video-link-btn-${card.user.username}`}
+                                                >
+                                                    {s.copyVideoLinkBtn}
                                                 </Button>
                                                 {qrSrc && (
                                                     <Button

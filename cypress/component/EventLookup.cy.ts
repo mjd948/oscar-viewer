@@ -88,7 +88,7 @@ describe("event UUID lookup", () => {
             expect(fetcher.firstCall.args[0]).to.equal(
                 "https://south.example/sensorhub/api/observations/obs%2Fid",
             );
-            expect(fetcher.firstCall.args[1]).to.deep.include({credentials: "include"});
+            expect(fetcher.firstCall.args[1]).to.deep.include({credentials: "same-origin"});
             expect(fetcher.firstCall.args[1].headers).to.deep.include({
                 Authorization: "Basic south",
                 Accept: "application/om+json",

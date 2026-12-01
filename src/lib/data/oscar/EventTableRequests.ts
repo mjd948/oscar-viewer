@@ -1,4 +1,5 @@
 import {Dispatch, MutableRefObject, SetStateAction, useCallback, useEffect, useRef, useState} from "react";
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 
 import {runWithConcurrency} from "@/lib/data/oscar/BulkAdjudication";
 import {eventSelectionKey} from "@/lib/data/oscar/EventFilter";
@@ -78,10 +79,11 @@ export async function fetchCollectionDataWithSignal(collection: any, signal?: Ab
     }
     const queryString = `${collection.filter.toQueryString()}&offset=${collection.pageOffset}&limit=${collection.pageSize}`;
     const fullUrl = `${collection.url}?${queryString}`;
+    const headers = collection.headers ?? {};
     const response = await fetch(fullUrl, {
         method: "GET",
-        credentials: "include",
-        headers: collection.headers ?? {},
+        credentials: resolveFetchCredentials(fullUrl, headers),
+        headers,
         signal,
     });
     if (!response.ok) {
@@ -135,9 +137,10 @@ export async function fetchObservationPlanCount(
         let shared = inFlightPlanCountByKey.get(coalesceKey);
         if (!shared || shared.controller.signal.aborted) {
             const upstreamController = new AbortController();
+            const countHeaders = {...plan.node.getBasicAuthHeader(), "Content-Type": "sml+json"};
             const requestInit: RequestInit = {
-                headers: {...plan.node.getBasicAuthHeader(), "Content-Type": "sml+json"},
-                credentials: "include",
+                headers: countHeaders,
+                credentials: resolveFetchCredentials(requestUrl, countHeaders),
                 signal: upstreamController.signal,
                 ...(options?.lowPriority ? ({priority: "low"} as RequestInit) : {}),
             };

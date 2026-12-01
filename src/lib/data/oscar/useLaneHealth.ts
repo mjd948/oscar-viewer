@@ -1,6 +1,7 @@
 "use client";
 
 import {useCallback, useContext, useEffect, useMemo, useRef, useState} from "react";
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import {useSelector} from "react-redux";
 import ObservationFilter from "osh-js/source/core/consysapi/observation/ObservationFilter.js";
 
@@ -169,11 +170,12 @@ async function fetchHealthQueryPage(
         && typeof query?.filter?.toQueryString === "function"
         && typeof query?.parseResponse === "function") {
         const queryString = `${query.filter.toQueryString()}&offset=0&limit=${query.pageSize}`;
+        const queryHeaders = query.headers ?? {};
         const fetchOptions: RequestInit = {
             method: "GET",
-            credentials: "include",
+            credentials: resolveFetchCredentials(query.url, queryHeaders),
             cache: "no-store",
-            headers: query.headers ?? {},
+            headers: queryHeaders,
             signal,
             ...(lowPriority ? ({priority: "low"} as RequestInit) : {}),
         };
