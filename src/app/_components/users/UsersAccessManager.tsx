@@ -1268,7 +1268,7 @@ export default function UsersAccessManager() {
         const hostname = typeof window !== 'undefined' ? window.location.hostname : 'oscar.local';
         const lines = [
             '========================================================================',
-            `OSCAR 4.0.2 — NON-IT INSTALL, BACKUP & HARDWARE REPLACEMENT CHECKLIST`,
+            `OSCAR 4.0.3 — NON-IT INSTALL, BACKUP & HARDWARE REPLACEMENT CHECKLIST`,
             `Generated: ${new Date().toISOString()} | Node: ${hostname}`,
             '========================================================================',
             '',
@@ -1287,7 +1287,7 @@ export default function UsersAccessManager() {
             '     * Encrypted Zero-Trust WireGuard remote-access tunnel state & config (remote-access/)',
             '',
             '3. FULL HARDWARE REPLACEMENT (IF SERVER FAILS):',
-            '   Step A: Extract oscar-4.0.2.zip on the replacement Ubuntu 24.04/26.04 LTS or Windows 11 PC.',
+            '   Step A: Extract oscar-4.0.3.zip on the replacement Ubuntu 24.04/26.04 LTS or Windows 11 PC.',
             '   Step B: Attach your backup drive and place secrets/backup-key.txt in place.',
             '   Step C: Run:',
             '           Linux:   sudo bash oscar.sh restore --backup <BACKUP_ID> --confirm <BACKUP_ID>',
@@ -2488,7 +2488,7 @@ export default function UsersAccessManager() {
                                                 3. Drop-In Hardware Replacement
                                             </Typography>
                                             <Typography variant="body2" color="text.secondary">
-                                                If a server PC fails, extract <code>oscar-4.0.2.zip</code> on replacement hardware, supply <code>backup-key.txt</code>, and run <code>oscar restore</code>. All users, Passkeys, alarms, and the Zero-Trust WireGuard tunnel come back online automatically.
+                                                If a server PC fails, extract <code>oscar-4.0.3.zip</code> on replacement hardware, supply <code>backup-key.txt</code>, and run <code>oscar restore</code>. All users, Passkeys, alarms, and the Zero-Trust WireGuard tunnel come back online automatically.
                                             </Typography>
                                         </CardContent>
                                     </Card>

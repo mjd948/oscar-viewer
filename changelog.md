@@ -1,6 +1,11 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.0.3 (Beignet)
+
+- Bumped locked transitive dev dependency `cross-spawn` `7.0.6 -> 7.1.0` (`GHSA-ghv9-86vm-4v8m`, `0` npm audit vulnerabilities, `ORNL/oscar-viewer#65`).
+- Synchronized **OSCAR 4.0.3 (Beignet)** fallback version labels in `HelpDialog.tsx`, `SupportDiagnostics.ts`, `SystemUpdateCard.tsx`, `UsersAccessManager.tsx`, `WhatsNewCatalog.ts`, and `TrainingSandboxCoach.cy.tsx`.
+
 ## 4.0.2 (Beignet)
 
 ### Security & Hardening

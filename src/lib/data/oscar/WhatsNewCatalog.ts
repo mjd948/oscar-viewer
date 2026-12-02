@@ -5,7 +5,7 @@
 
 import { Locale } from '@/app/contexts/LanguageContext';
 
-export const CURRENT_WHATS_NEW_RELEASE_ID = '4.0.2';
+export const CURRENT_WHATS_NEW_RELEASE_ID = '4.0.3';
 export const OSCAR_LAST_SEEN_RELEASE_KEY = 'oscar.ui.lastSeenReleaseVersion.v1';
 export const OSCAR_OPEN_WHATS_NEW_EVENT = 'oscar:open-help-whats-new';
 
@@ -131,13 +131,13 @@ export const WHATS_NEW_UI_STRINGS: Record<Locale, WhatsNewUiStrings> = {
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
     {
-        version: '4.0.2',
+        version: '4.0.3',
         codename: 'Beignet',
         titles: {
-            en: 'OSCAR 4.0.2 (Beignet) — User Experience & Controls Update',
-            es: 'OSCAR 4.0.2 (Beignet) — Novedades de experiencia y controles',
-            fr: 'OSCAR 4.0.2 (Beignet) — Nouveautés interface et commandes',
-            el: 'OSCAR 4.0.2 (Beignet) — Ενημερώσεις εμπειρίας & ελέγχων',
+            en: 'OSCAR 4.0.3 (Beignet) — User Experience & Controls Update',
+            es: 'OSCAR 4.0.3 (Beignet) — Novedades de experiencia y controles',
+            fr: 'OSCAR 4.0.3 (Beignet) — Nouveautés interface et commandes',
+            el: 'OSCAR 4.0.3 (Beignet) — Ενημερώσεις εμπειρίας & ελέγχων',
         },
         subtitles: {
             en: 'Key new pages, training tools, mobile detector views, and Passkey/onboarding enhancements.',

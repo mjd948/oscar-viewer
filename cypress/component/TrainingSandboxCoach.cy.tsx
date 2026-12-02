@@ -311,7 +311,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        cy.contains("OSCAR 4.0.2 Operator Quick Guide & Glossary").should("be.visible");
+        cy.contains("OSCAR 4.0.3 Operator Quick Guide & Glossary").should("be.visible");
         cy.contains('[role="tab"]', "Manual & Video Guides").click();
         cy.get('[data-testid="help-training-sandbox-card"]').should("be.visible");
         cy.get('[data-testid="help-sandbox-launch-btn"]').should("be.visible");
@@ -692,7 +692,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         );
 
         cy.get('[data-testid="help-whats-new-panel"]').should("be.visible");
-        cy.get('[data-testid="whats-new-release-4.0.2"]').should("contain.text", "Beignet");
+        cy.get('[data-testid="whats-new-release-4.0.3"]').should("contain.text", "Beignet");
         cy.get('[data-testid="whats-new-item-training-sandbox-extend-and-video-34"]')
             .should("contain.text", "Extend +2h");
         cy.get("@onWhatsNewViewed").should("have.been.called");
