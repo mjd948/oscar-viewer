@@ -6,7 +6,10 @@ import {
     createEventFilterRule,
     EventFilterGroup,
     eventMatchesFilter,
+    extractFilterPhenomenonTimeBounds,
     extractPrimaryVehicleIdRule,
+    FILTER_PHENOMENON_TIME_PAD_MS,
+    formatFilterPhenomenonTime,
     hasVehicleIdFilterRule,
     operatorsForEventFilterField,
 } from "../../src/lib/data/oscar/EventFilter";
@@ -630,5 +633,107 @@ describe("Vehicle ID Event Log filtering and normalized matching", () => {
         expect(eventMatchesFilter(emptyRule, containerEvent, metadata)).to.equal(false);
         expect(eventMatchesFilter(nonEmptyRule, containerEvent, metadata)).to.equal(true);
         expect(eventMatchesFilter(nonEmptyRule, emptyVehicleEvent, metadata)).to.equal(false);
+    });
+});
+
+describe("conjunctive date filter phenomenonTime pruning", () => {
+    it("extracts padded [-2m, +2m] bounds across all conjunctive startTime/endTime operators", () => {
+        expect(FILTER_PHENOMENON_TIME_PAD_MS).to.equal(2 * 60 * 1000);
+
+        const betweenFilter: EventFilterGroup = {
+            kind: "group",
+            id: "root",
+            logic: "and",
+            children: [
+                {
+                    kind: "rule",
+                    id: "d1",
+                    field: "startTime",
+                    operator: "between",
+                    value: "2024-06-15T10:00:00.000Z",
+                    value2: "2024-06-15T12:00:00.000Z",
+                },
+            ],
+        };
+        expect(formatFilterPhenomenonTime(betweenFilter)).to.equal(
+            "2024-06-15T09:58:00.000Z/2024-06-15T12:02:00.000Z",
+        );
+
+        const gteFilter: EventFilterGroup = {
+            kind: "group",
+            id: "root",
+            logic: "and",
+            children: [
+                {kind: "rule", id: "d2", field: "endTime", operator: "greaterThanOrEqual", value: "2025-01-01T00:00:00.000Z"},
+            ],
+        };
+        expect(formatFilterPhenomenonTime(gteFilter)).to.equal("2024-12-31T23:58:00.000Z/..");
+
+        const ltFilter: EventFilterGroup = {
+            kind: "group",
+            id: "root",
+            logic: "and",
+            children: [
+                {kind: "rule", id: "d3", field: "startTime", operator: "lessThan", value: "2023-03-10T08:00:00.000Z"},
+            ],
+        };
+        expect(formatFilterPhenomenonTime(ltFilter)).to.equal("../2023-03-10T08:02:00.000Z");
+
+        const eqFilter: EventFilterGroup = {
+            kind: "group",
+            id: "root",
+            logic: "and",
+            children: [
+                {kind: "rule", id: "d4", field: "startTime", operator: "equals", value: "2026-04-01T15:30:00.000Z"},
+            ],
+        };
+        expect(formatFilterPhenomenonTime(eqFilter)).to.equal(
+            "2026-04-01T15:28:00.000Z/2026-04-01T15:32:00.000Z",
+        );
+
+        const tightenedNestedAnd: EventFilterGroup = {
+            kind: "group",
+            id: "root",
+            logic: "and",
+            children: [
+                {kind: "rule", id: "d5", field: "startTime", operator: "greaterThan", value: "2024-01-01T00:00:00.000Z"},
+                {
+                    kind: "group",
+                    id: "inner",
+                    logic: "and",
+                    children: [
+                        {kind: "rule", id: "d6", field: "endTime", operator: "greaterThanOrEqual", value: "2024-02-01T00:00:00.000Z"},
+                        {kind: "rule", id: "d7", field: "endTime", operator: "lessThanOrEqual", value: "2024-02-15T00:00:00.000Z"},
+                    ],
+                },
+            ],
+        };
+        expect(formatFilterPhenomenonTime(tightenedNestedAnd)).to.equal(
+            "2024-01-31T23:58:00.000Z/2024-02-15T00:02:00.000Z",
+        );
+    });
+
+    it("skips multi-branch OR groups and returns null on contradictory inverted bounds", () => {
+        const orGroup: EventFilterGroup = {
+            kind: "group",
+            id: "root",
+            logic: "or",
+            children: [
+                {kind: "rule", id: "d1", field: "startTime", operator: "greaterThan", value: "2026-01-01T00:00:00.000Z"},
+                {kind: "rule", id: "s1", field: "status", operator: "equals", value: "Gamma"},
+            ],
+        };
+        expect(extractFilterPhenomenonTimeBounds(orGroup)).to.equal(null);
+
+        const invertedBounds: EventFilterGroup = {
+            kind: "group",
+            id: "root",
+            logic: "and",
+            children: [
+                {kind: "rule", id: "d1", field: "startTime", operator: "greaterThan", value: "2026-05-10T00:00:00.000Z"},
+                {kind: "rule", id: "d2", field: "startTime", operator: "lessThan", value: "2026-05-01T00:00:00.000Z"},
+            ],
+        };
+        expect(extractFilterPhenomenonTimeBounds(invertedBounds)).to.equal(null);
     });
 });

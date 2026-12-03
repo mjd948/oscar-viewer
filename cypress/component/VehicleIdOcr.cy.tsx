@@ -418,7 +418,6 @@ describe("Vehicle ID OCR ISO 6346 validation, threshold-hybrid auto-fill, and ch
                         id: "node-1",
                         address: "127.0.0.1",
                         port: 8282,
-                        isSecure: false,
                         isDefaultNode: true,
                         oshPathRoot: "/sensorhub",
                         bucketsEndpoint: "/buckets",

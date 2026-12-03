@@ -10,7 +10,7 @@ import {
     mergeDailyFileItems,
     shouldFetchDailyFileSlice,
 } from "@/lib/data/oscar/DailyFileSlice";
-import {Alert, Box, Stack, Typography} from "@mui/material";
+import {Alert, Box, Stack, Tooltip, Typography} from "@mui/material";
 import React, {useContext, useEffect, useState} from "react";
 import ObservationFilter from "osh-js/source/core/consysapi/observation/ObservationFilter";
 import {
@@ -23,6 +23,14 @@ import IconButton from "@mui/material/IconButton";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
 
+
+export function buildDailyFileCsvFilename(
+    startTime: string | undefined,
+    endTime: string | undefined,
+    truncated: boolean,
+): string {
+    return `exported_dailyfile_${startTime}_${endTime}${truncated ? "_truncated" : ""}.csv`;
+}
 
 export default function DailyFileTable(props: { event: EventTableData; fetchImpl?: DailyFileSliceFetch }) {
     const {language, t} = useLanguage();
@@ -149,13 +157,22 @@ export default function DailyFileTable(props: { event: EventTableData; fetchImpl
         return () => controller.abort();
     }, [props.event, props.fetchImpl, laneMapRef]);
 
+    const downloadTooltip = isTruncated
+        ? t('dailyFileDownloadTruncatedTooltip', {
+            limit: DEFAULT_DAILY_FILE_SLICE_LIMIT.toLocaleString(locale),
+        })
+        : t('dailyFileDownloadTooltip');
+
     function handleDownload(){
         const csvContent = logs.join('\n');
         const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.setAttribute('download', `exported_dailyfile_${props.event.startTime}_${props.event.endTime}.csv`);
+        link.setAttribute(
+            'download',
+            buildDailyFileCsvFilename(props.event.startTime, props.event.endTime, isTruncated),
+        );
         document.body.appendChild(link);
         link.click();
 
@@ -176,15 +193,18 @@ export default function DailyFileTable(props: { event: EventTableData; fetchImpl
                 <Typography variant="h5" sx={{ textWrap: 'balance' }}>
                     {t('dailyFileOccupancy')}
                 </Typography>
-                <IconButton
-                    aria-label="download"
-                    sx={{ displayPrint: 'none' }}
-                    onClick={() => {
-                        handleDownload()
-                    }}
-                >
-                    <Download />
-                </IconButton>
+                <Tooltip title={downloadTooltip} arrow>
+                    <IconButton
+                        aria-label={downloadTooltip}
+                        data-testid="daily-file-download-btn"
+                        sx={{ displayPrint: 'none' }}
+                        onClick={() => {
+                            handleDownload()
+                        }}
+                    >
+                        <Download />
+                    </IconButton>
+                </Tooltip>
             </Stack>
             {isTruncated && (
                 <Alert

@@ -26,7 +26,6 @@ export type DashboardReadStateNode = Pick<
     | "id"
     | "address"
     | "port"
-    | "isSecure"
     | "isDefaultNode"
     | "oshPathRoot"
     | "bucketsEndpoint"
@@ -99,7 +98,7 @@ export function buildDashboardAlarmReadStateUrl(
     const relative = `${root}${buckets}/adjudication/dashboard-read-state`;
     const base = node.isDefaultNode
         ? relative
-        : `${node.isSecure ? "https" : "http"}://${node.address}:${node.port}${relative}`;
+        : `https://${node.address}:${node.port}${relative}`;
     if (typeof sinceRevision === "number" && Number.isSafeInteger(sinceRevision) && sinceRevision >= 0) {
         return `${base}?sinceRevision=${sinceRevision}`;
     }

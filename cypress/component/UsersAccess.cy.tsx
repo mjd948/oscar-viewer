@@ -3,8 +3,8 @@ import {configureStore} from "@reduxjs/toolkit";
 import {Provider} from "react-redux";
 import {LanguageProvider} from "../../src/app/contexts/LanguageContext";
 import UsersAccessManager from "../../src/app/_components/users/UsersAccessManager";
-import NodeForm from "../../src/app/_components/servers/NodeForm";
-import oshReducer from "../../src/lib/state/OSHSlice";
+import NodeForm, {normalizeNodeAddressInput} from "../../src/app/_components/servers/NodeForm";
+import oshReducer, {rehydrateNode} from "../../src/lib/state/OSHSlice";
 import {
     extractFederationServiceUser,
     normalizeTrustedHttpsConsoleUrl,
@@ -505,11 +505,13 @@ describe("Users, Passkeys & Access Control Console", () => {
             </Provider>,
         );
 
+        cy.get('[data-testid="https-enforcement-notice"]')
+            .should("be.visible")
+            .and("contain.text", "All connections use HTTPS.");
         cy.get('[data-testid="node-form-federation-guide"]').should("be.visible");
         cy.get('[data-testid="switch-to-federation-token-btn"]').click();
         cy.get('[data-testid="node-federation-token-input"]').should("be.visible");
         cy.get('input[name="port"]').should("have.value", "443");
-        cy.get('input[name="isSecure"]').should("be.checked");
         cy.get('[data-testid="node-federation-token-input"]').type("oscar_fed_9a8b7c6d5e_Secret");
         cy.get('[data-testid="node-federation-token-input"]').should("have.value", "oscar_fed_9a8b7c6d5e_Secret");
 
@@ -517,6 +519,52 @@ describe("Users, Passkeys & Access Control Console", () => {
         cy.get('input[name="address"]').clear().type("https://west-gate.hub.example.org/sensorhub").blur();
         cy.get('input[name="address"]').should("have.value", "west-gate.hub.example.org");
         cy.get('input[name="port"]').should("have.value", "443");
-        cy.get('input[name="isSecure"]').should("be.checked");
+
+        // Explicit http://...:80 upgrades port 80 -> 443 while preserving non-80 custom HTTPS ports
+        expect(normalizeNodeAddressInput("http://site.example.org:80", 443)).to.deep.equal({
+            address: "site.example.org",
+            port: 443,
+        });
+        expect(normalizeNodeAddressInput("http://site.example.org:80/sensorhub", 8443)).to.deep.equal({
+            address: "site.example.org",
+            port: 443,
+        });
+        expect(normalizeNodeAddressInput("http://site.example.org:8443", 443)).to.deep.equal({
+            address: "site.example.org",
+            port: 8443,
+        });
+        expect(normalizeNodeAddressInput("http://site.example.org:18443", 443)).to.deep.equal({
+            address: "site.example.org",
+            port: 18443,
+        });
+
+        // Legacy localStorage nodes saved on HTTP port 80 (or missing port) migrate cleanly to 443
+        const migratedPort80 = rehydrateNode({
+            id: "node-legacy-80",
+            name: "Legacy Site",
+            address: "legacy.example.org",
+            port: 80,
+            isSecure: false,
+        });
+        expect(migratedPort80.port).to.equal(443);
+        expect(migratedPort80.getConnectedSystemsEndpoint(false)).to.equal(
+            "https://legacy.example.org:443/sensorhub/api",
+        );
+
+        const migratedMissingPort = rehydrateNode({
+            id: "node-legacy-none",
+            name: "Legacy No Port",
+            address: "legacy.example.org",
+            port: 0,
+        });
+        expect(migratedMissingPort.port).to.equal(443);
+
+        const preservedCustomPort = rehydrateNode({
+            id: "node-custom-8443",
+            name: "Custom HTTPS Site",
+            address: "custom.example.org",
+            port: 8443,
+        });
+        expect(preservedCustomPort.port).to.equal(8443);
     });
 });

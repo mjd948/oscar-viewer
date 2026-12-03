@@ -33,7 +33,7 @@ export type RetainedMediaFetch = (
 ) => Promise<Response>;
 
 export type RetainedMediaNode = Pick<INode,
-    "address" | "port" | "isSecure" | "isDefaultNode" | "oshPathRoot"
+    "address" | "port" | "isDefaultNode" | "oshPathRoot"
     | "bucketsEndpoint" | "getBasicAuthHeader">;
 
 export interface RetainedMediaAsset {
@@ -231,8 +231,7 @@ function mediaEndpoint(node: RetainedMediaNode): string {
     const relative = `${root}${buckets}/videos`;
     if (node.isDefaultNode)
         return relative;
-    const protocol = node.isSecure ? "https" : "http";
-    return `${protocol}://${node.address}:${node.port}${relative}`;
+    return `https://${node.address}:${node.port}${relative}`;
 }
 
 function authenticationHeaders(node: RetainedMediaNode): Record<string, string> {

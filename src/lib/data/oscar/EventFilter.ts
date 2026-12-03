@@ -563,3 +563,127 @@ export const extractPrimaryVehicleIdRule = (
         matchMode: rule.operator as VehicleSearchMatchMode,
     };
 };
+
+export const FILTER_PHENOMENON_TIME_PAD_MS = 2 * 60 * 1000;
+
+export interface ExtractedPhenomenonTimeBounds {
+    minMs?: number;
+    maxMs?: number;
+}
+
+const parseFilterDateMs = (raw: string | string[] | undefined): number | null => {
+    const candidate = Array.isArray(raw) ? raw[0] : raw;
+    if (candidate === undefined || candidate === null) return null;
+    const trimmed = String(candidate).trim();
+    if (!trimmed) return null;
+    const ms = new Date(trimmed).getTime();
+    return Number.isFinite(ms) ? ms : null;
+};
+
+/**
+ * Extracts safe conjunctive (`AND`) `startTime`/`endTime` bounds from an
+ * `EventFilterGroup`, padded by `[-padMs, +padMs]` (default ±2 minutes), so
+ * `/event-log` and `/lane-view` ConSys queries can pass `phenomenonTime` and
+ * prune 10-year Parquet generations without excluding boundary occupancies.
+ * Multi-branch `OR` groups are intentionally skipped so disjunctions never drop rows.
+ */
+export const extractFilterPhenomenonTimeBounds = (
+    filter: EventFilterGroup,
+    padMs = FILTER_PHENOMENON_TIME_PAD_MS,
+): ExtractedPhenomenonTimeBounds | null => {
+    let rawMinMs: number | undefined;
+    let rawMaxMs: number | undefined;
+
+    const tightenMin = (ms: number | null) => {
+        if (ms === null) return;
+        rawMinMs = rawMinMs === undefined ? ms : Math.max(rawMinMs, ms);
+    };
+
+    const tightenMax = (ms: number | null) => {
+        if (ms === null) return;
+        rawMaxMs = rawMaxMs === undefined ? ms : Math.min(rawMaxMs, ms);
+    };
+
+    const visitConjunctive = (node: EventFilterNode) => {
+        if (node.kind === "group") {
+            if (node.logic === "and") {
+                for (const child of node.children) {
+                    visitConjunctive(child);
+                }
+            } else if (node.children.length === 1) {
+                visitConjunctive(node.children[0]);
+            }
+            return;
+        }
+
+        if ((node.field !== "startTime" && node.field !== "endTime") || !isRuleComplete(node)) {
+            return;
+        }
+
+        switch (node.operator) {
+            case "greaterThan":
+            case "greaterThanOrEqual":
+                tightenMin(parseFilterDateMs(node.value));
+                break;
+            case "lessThan":
+            case "lessThanOrEqual":
+                tightenMax(parseFilterDateMs(node.value));
+                break;
+            case "between":
+                tightenMin(parseFilterDateMs(node.value));
+                tightenMax(parseFilterDateMs(node.value2));
+                break;
+            case "equals": {
+                const exactMs = parseFilterDateMs(node.value);
+                tightenMin(exactMs);
+                tightenMax(exactMs);
+                break;
+            }
+            case "isAnyOf": {
+                const rawList = Array.isArray(node.value) ? node.value : [node.value];
+                const parsedList = rawList.map(item => parseFilterDateMs(item));
+                if (parsedList.length > 0 && parsedList.every((ms): ms is number => ms !== null)) {
+                    tightenMin(Math.min(...parsedList));
+                    tightenMax(Math.max(...parsedList));
+                }
+                break;
+            }
+            default:
+                break;
+        }
+    };
+
+    visitConjunctive(filter);
+
+    if (rawMinMs === undefined && rawMaxMs === undefined) {
+        return null;
+    }
+
+    const safePadMs = Number.isFinite(padMs) && padMs >= 0 ? padMs : FILTER_PHENOMENON_TIME_PAD_MS;
+    const minMs = rawMinMs !== undefined ? Math.max(0, rawMinMs - safePadMs) : undefined;
+    const maxMs = rawMaxMs !== undefined ? rawMaxMs + safePadMs : undefined;
+
+    if (minMs !== undefined && maxMs !== undefined && minMs > maxMs) {
+        return null;
+    }
+
+    return {
+        ...(minMs !== undefined ? {minMs} : {}),
+        ...(maxMs !== undefined ? {maxMs} : {}),
+    };
+};
+
+export const formatPhenomenonTimeRange = (
+    bounds: ExtractedPhenomenonTimeBounds | null,
+): string | undefined => {
+    if (!bounds) return undefined;
+    const startIso = bounds.minMs !== undefined ? new Date(bounds.minMs).toISOString() : "..";
+    const endIso = bounds.maxMs !== undefined ? new Date(bounds.maxMs).toISOString() : "..";
+    if (startIso === ".." && endIso === "..") return undefined;
+    return `${startIso}/${endIso}`;
+};
+
+export const formatFilterPhenomenonTime = (
+    filter: EventFilterGroup,
+    padMs = FILTER_PHENOMENON_TIME_PAD_MS,
+): string | undefined => formatPhenomenonTimeRange(extractFilterPhenomenonTimeBounds(filter, padMs));

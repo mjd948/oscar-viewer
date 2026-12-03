@@ -6,7 +6,7 @@ export const HLS_VIEWER_ID_HEADER = "X-OSCAR-HLS-Viewer";
 export const HLS_VIEWER_STATE_HEADER = "X-OSCAR-HLS-Viewer-State";
 
 type LiveVideoNode = Pick<INode,
-    "address" | "port" | "isSecure" | "isDefaultNode" | "oshPathRoot" | "bucketsEndpoint">;
+    "address" | "port" | "isDefaultNode" | "oshPathRoot" | "bucketsEndpoint">;
 
 type HlsViewerNode = LiveVideoNode & {
     getBasicAuthHeader?: () => { Authorization?: string };
@@ -105,8 +105,7 @@ export function buildLiveVideoUrl(videoSource: string, node: LiveVideoNode): str
     if (node.isDefaultNode)
         return relativeUrl;
 
-    const protocol = node.isSecure ? "https" : "http";
-    return `${protocol}://${node.address}:${node.port}${relativeUrl}`;
+    return `https://${node.address}:${node.port}${relativeUrl}`;
 }
 
 export function createHlsViewerId(): string {

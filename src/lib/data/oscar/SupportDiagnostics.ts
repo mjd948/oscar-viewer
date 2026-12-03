@@ -31,7 +31,6 @@ export type SupportBundleNode = Pick<
     | "name"
     | "address"
     | "port"
-    | "isSecure"
     | "isDefaultNode"
     | "oshPathRoot"
     | "bucketsEndpoint"
@@ -512,7 +511,7 @@ export function buildSupportBundleUrl(
     if (node.isDefaultNode) {
         return relative;
     }
-    return `${node.isSecure ? "https" : "http"}://${node.address}:${node.port}${relative}`;
+    return `https://${node.address}:${node.port}${relative}`;
 }
 
 function selectTargetNode(nodes?: readonly SupportBundleNode[]): SupportBundleNode | undefined {
@@ -726,7 +725,6 @@ export async function exportSupportBundle(
         id: node.id,
         name: node.name,
         isDefaultNode: Boolean(node.isDefaultNode),
-        isSecure: Boolean(node.isSecure),
         endpointRoot: node.oshPathRoot || "/sensorhub",
     }));
 
@@ -761,7 +759,7 @@ export async function exportSupportBundle(
 
     const oscarVersion = (backendSummary && typeof backendSummary.oscarVersion === "string")
         ? backendSummary.oscarVersion
-        : "4.0.3";
+        : "4.0.4";
 
     const combinedSummary: Record<string, unknown> = {
         schemaVersion: SUPPORT_DIAGNOSTICS_SCHEMA_VERSION,

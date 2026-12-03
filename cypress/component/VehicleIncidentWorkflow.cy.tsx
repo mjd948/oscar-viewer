@@ -86,7 +86,6 @@ function makeFakeNode(params: {
         name: params.name,
         address: params.address,
         port: params.port,
-        isSecure: false,
         isDefaultNode: params.isDefaultNode,
         oshPathRoot: "/sensorhub",
         bucketsEndpoint: "/buckets",

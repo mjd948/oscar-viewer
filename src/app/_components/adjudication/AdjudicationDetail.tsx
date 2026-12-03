@@ -14,6 +14,7 @@ import {
     Box,
     Button,
     Chip,
+    CircularProgress,
     Paper,
     Snackbar,
     TextField, FormControlLabel, Checkbox, DialogTitle,
@@ -197,6 +198,17 @@ export default function AdjudicationDetail(props: {
     // Optional Cargo NII (WCO UFF) integration state — zero UI footprint when disabled
     const eventParentNode: INode | null = effectiveLaneMap.get(props.event?.laneId)?.parentNode ?? null;
     const [uffEnabled, setUffEnabled] = useState<boolean>(false);
+    const [uffStatus, setUffStatus] = useState<{
+        indexing: boolean;
+        truncated: boolean;
+        indexedCount?: number;
+        discoveredTotal?: number;
+        maxIndexedFiles?: number;
+        lastError: string;
+        totalMatches?: number;
+        resultsTruncated: boolean;
+    } | null>(null);
+    const [uffRequeryNonce, setUffRequeryNonce] = useState<number>(0);
     const [correlatedUffMatches, setCorrelatedUffMatches] = useState<UffSearchMatch[]>([]);
     const [openUffPicker, setOpenUffPicker] = useState<boolean>(false);
     const [linkingUffUuid, setLinkingUffUuid] = useState<string | null>(null);
@@ -437,12 +449,29 @@ export default function AdjudicationDetail(props: {
         let cancelled = false;
         void fetchActiveCargoUffInfo(eventParentNode, props.ocrFetchImpl)
             .then(info => {
-                if (!cancelled) {
-                    setUffEnabled(Boolean(info.enabled));
+                if (cancelled) return;
+                const enabled = Boolean(info.enabled);
+                setUffEnabled(enabled);
+                if (!enabled) {
+                    setUffStatus(null);
+                    return;
                 }
+                setUffStatus(prev => ({
+                    indexing: Boolean(info.indexing || info.refreshInProgress),
+                    truncated: Boolean(info.truncated),
+                    indexedCount: info.indexedCount ?? prev?.indexedCount,
+                    discoveredTotal: info.discoveredTotal ?? prev?.discoveredTotal,
+                    maxIndexedFiles: info.maxIndexedFiles ?? prev?.maxIndexedFiles,
+                    lastError: info.lastError ?? "",
+                    totalMatches: prev?.totalMatches,
+                    resultsTruncated: prev?.resultsTruncated ?? false,
+                }));
             })
             .catch(() => {
-                if (!cancelled) setUffEnabled(false);
+                if (!cancelled) {
+                    setUffEnabled(false);
+                    setUffStatus(null);
+                }
             });
         return () => {
             cancelled = true;
@@ -453,6 +482,9 @@ export default function AdjudicationDetail(props: {
         const normalized = normalizeVehicleId(effectiveCorrelationVehicleId);
         if (!uffEnabled || normalized.length < 3) {
             setCorrelatedUffMatches([]);
+            if (uffEnabled) {
+                setUffStatus(prev => (prev ? { ...prev, totalMatches: undefined, resultsTruncated: false } : prev));
+            }
             return;
         }
         const ctrl = new AbortController();
@@ -470,7 +502,18 @@ export default function AdjudicationDetail(props: {
         )
             .then(res => {
                 if (!ctrl.signal.aborted) {
-                    setCorrelatedUffMatches(res.matches ?? []);
+                    const nextMatches = res.matches ?? [];
+                    setCorrelatedUffMatches(nextMatches);
+                    setUffStatus(prev => ({
+                        indexing: Boolean(res.indexing || res.refreshInProgress),
+                        truncated: Boolean(res.truncated),
+                        indexedCount: res.totalIndexed ?? prev?.indexedCount,
+                        discoveredTotal: res.discoveredTotal ?? prev?.discoveredTotal,
+                        maxIndexedFiles: res.maxIndexedFiles ?? prev?.maxIndexedFiles,
+                        lastError: res.lastError ?? "",
+                        totalMatches: res.totalMatches,
+                        resultsTruncated: Boolean(res.resultsTruncated),
+                    }));
                 }
             })
             .catch(() => {
@@ -479,7 +522,44 @@ export default function AdjudicationDetail(props: {
                 }
             });
         return () => ctrl.abort();
-    }, [uffEnabled, effectiveCorrelationVehicleId, props.event?.startTime, eventParentNode, props.ocrFetchImpl, relatedSearchNonce]);
+    }, [uffEnabled, effectiveCorrelationVehicleId, props.event?.startTime, eventParentNode, props.ocrFetchImpl, relatedSearchNonce, uffRequeryNonce]);
+
+    useEffect(() => {
+        if (!uffEnabled || !uffStatus?.indexing) return;
+        let cancelled = false;
+        const timerId = window.setInterval(() => {
+            void fetchActiveCargoUffInfo(eventParentNode, props.ocrFetchImpl, { bypassCache: true })
+                .then(info => {
+                    if (cancelled) return;
+                    if (!info.enabled) {
+                        setUffEnabled(false);
+                        setUffStatus(null);
+                        return;
+                    }
+                    const stillIndexing = Boolean(info.indexing || info.refreshInProgress);
+                    setUffStatus(prev => ({
+                        indexing: stillIndexing,
+                        truncated: Boolean(info.truncated),
+                        indexedCount: info.indexedCount ?? prev?.indexedCount,
+                        discoveredTotal: info.discoveredTotal ?? prev?.discoveredTotal,
+                        maxIndexedFiles: info.maxIndexedFiles ?? prev?.maxIndexedFiles,
+                        lastError: info.lastError ?? "",
+                        totalMatches: prev?.totalMatches,
+                        resultsTruncated: prev?.resultsTruncated ?? false,
+                    }));
+                    if (!stillIndexing) {
+                        setUffRequeryNonce(n => n + 1);
+                    }
+                })
+                .catch(() => {
+                    // Retain current status until next poll tick
+                });
+        }, 2500);
+        return () => {
+            cancelled = true;
+            window.clearInterval(timerId);
+        };
+    }, [uffEnabled, uffStatus?.indexing, eventParentNode, props.ocrFetchImpl]);
 
     const syncAutoSecondaryInspection = React.useCallback((
         nextFiles: readonly FileWithWebId[],
@@ -1113,7 +1193,6 @@ export default function AdjudicationDetail(props: {
         const resolvedPathsByItem = new Map<FileWithWebId, string>();
         let newFileNames: string[] = [];
 
-        const protocol = node.isSecure ? 'https://' : 'http://';
         const effectiveOccupancyObsId = occupancyObsIdOverride || adjData?.occupancyObsId || props.event.occupancyObsId || '';
 
         const webIdFiles = filePaths.filter(f => f.webIdEnabled);
@@ -1127,7 +1206,7 @@ export default function AdjudicationDetail(props: {
 
         if (hasPair && foregroundFile && backgroundFile) {
             const drf = foregroundFile.detectorResponseFunction || backgroundFile.detectorResponseFunction || 'auto';
-            const endpoint = `${protocol}${node.address}:${node.port}${node.oshPathRoot}${node.bucketsEndpoint}/adjudication?occupancyObsId=${encodeURIComponent(effectiveOccupancyObsId)}&laneUid=${encodeURIComponent(laneUid ?? '')}&webIdEnabled=${foregroundFile.webIdEnabled}&drf=${encodeURIComponent(drf)}`;
+            const endpoint = `https://${node.address}:${node.port}${node.oshPathRoot}${node.bucketsEndpoint}/adjudication?occupancyObsId=${encodeURIComponent(effectiveOccupancyObsId)}&laneUid=${encodeURIComponent(laneUid ?? '')}&webIdEnabled=${foregroundFile.webIdEnabled}&drf=${encodeURIComponent(drf)}`;
             const url = new URL(endpoint);
 
             const formData = new FormData();
@@ -1166,7 +1245,7 @@ export default function AdjudicationDetail(props: {
                 queryPath += `&drf=${encodeURIComponent(drf)}&synthesizeBackground=${Boolean(fileData.synthesizeBackground)}`;
             }
 
-            const endpoint = `${protocol}${node.address}:${node.port}${node.oshPathRoot}${node.bucketsEndpoint}/${queryPath}`;
+            const endpoint = `https://${node.address}:${node.port}${node.oshPathRoot}${node.bucketsEndpoint}/${queryPath}`;
             const url = new URL(endpoint);
 
             const formData = new FormData();
@@ -1873,6 +1952,44 @@ export default function AdjudicationDetail(props: {
                     </Stack>
                 </Paper>
             )}
+            {uffEnabled && uffStatus && (uffStatus.indexing || uffStatus.truncated || Boolean(uffStatus.lastError)) && (
+                <Stack spacing={1}>
+                    {uffStatus.indexing && (
+                        <Alert
+                            severity="info"
+                            role="status"
+                            icon={<CircularProgress size={14} aria-label={t('uffIndexingInProgress')} />}
+                            data-testid="adjudication-uff-indexing-notice"
+                            sx={{ py: 0.25, "& .MuiAlert-message": { textWrap: "pretty" } }}
+                        >
+                            {t('adjudicationUffIndexingNotice')}
+                        </Alert>
+                    )}
+                    {uffStatus.truncated && (
+                        <Alert
+                            severity="warning"
+                            role="status"
+                            data-testid="adjudication-uff-truncated-notice"
+                            sx={{ py: 0.25, "& .MuiAlert-message": { textWrap: "pretty" } }}
+                        >
+                            {t('adjudicationUffTruncatedNotice', {
+                                indexed: (uffStatus.indexedCount ?? uffStatus.maxIndexedFiles ?? 0).toLocaleString(getIntlLocale(language)),
+                                discovered: (uffStatus.discoveredTotal ?? uffStatus.indexedCount ?? 0).toLocaleString(getIntlLocale(language)),
+                            })}
+                        </Alert>
+                    )}
+                    {uffStatus.lastError && (
+                        <Alert
+                            severity="warning"
+                            role="status"
+                            data-testid="adjudication-uff-stale-notice"
+                            sx={{ py: 0.25, "& .MuiAlert-message": { textWrap: "pretty" } }}
+                        >
+                            {t('adjudicationUffStaleNotice', { error: uffStatus.lastError })}
+                        </Alert>
+                    )}
+                </Stack>
+            )}
             {uffEnabled && correlatedUffMatches.length > 0 && (
                 <Paper
                     variant="outlined"
@@ -1894,6 +2011,18 @@ export default function AdjudicationDetail(props: {
                             <Typography variant="body2" fontWeight={700}>
                                 {t('cargoUffCorrelatedTitle', {count: correlatedUffMatches.length})}
                             </Typography>
+                            {typeof uffStatus?.totalMatches === 'number' && uffStatus.totalMatches > correlatedUffMatches.length && (
+                                <Chip
+                                    size="small"
+                                    color="info"
+                                    variant="outlined"
+                                    label={t('adjudicationUffMatchesSubset', {
+                                        shown: correlatedUffMatches.length.toLocaleString(getIntlLocale(language)),
+                                        total: uffStatus.totalMatches.toLocaleString(getIntlLocale(language)),
+                                    })}
+                                    data-testid="adjudication-uff-matches-subset"
+                                />
+                            )}
                             <Chip
                                 size="small"
                                 color="primary"

@@ -52,7 +52,7 @@ export interface LaneMapLocation {
 }
 
 type SiteDiagramNode = Pick<INode,
-    "address" | "port" | "isSecure" | "oshPathRoot" | "bucketsEndpoint">;
+    "address" | "port" | "oshPathRoot" | "bucketsEndpoint">;
 
 function normalizeUrlPath(path: string, fallback: string): string {
     const normalized = (path || fallback).replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
@@ -63,7 +63,6 @@ export function buildSiteDiagramUrl(path: string, node: SiteDiagramNode): string
     if (/^https?:\/\//i.test(path))
         return path;
 
-    const protocol = node.isSecure ? "https" : "http";
     const rootPath = normalizeUrlPath(node.oshPathRoot, "/sensorhub");
     const bucketPath = normalizeUrlPath(node.bucketsEndpoint, "/buckets");
     const bucketPathWithoutLeadingSlash = bucketPath.substring(1);
@@ -77,7 +76,7 @@ export function buildSiteDiagramUrl(path: string, node: SiteDiagramNode): string
         resourcePath = resourcePath.substring(bucketPathWithoutLeadingSlash.length + 1);
 
     const resourceSuffix = resourcePath ? `/${resourcePath}` : "";
-    return `${protocol}://${node.address}:${node.port}${rootPath}${bucketPath}${resourceSuffix}`;
+    return `https://${node.address}:${node.port}${rootPath}${bucketPath}${resourceSuffix}`;
 }
 
 export function toLeafletSiteDiagramBounds(siteBoundingBox: SiteBoundingBox): SiteDiagramBounds | null {

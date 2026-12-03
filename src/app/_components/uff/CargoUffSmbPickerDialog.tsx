@@ -28,6 +28,7 @@ import VisibilityRoundedIcon from '@mui/icons-material/VisibilityRounded';
 import LinkRoundedIcon from '@mui/icons-material/LinkRounded';
 import ClearRoundedIcon from '@mui/icons-material/ClearRounded';
 import { Locale, useLanguage } from '@/app/contexts/LanguageContext';
+import { getIntlLocale } from '@/app/utils/LocaleUtils';
 import { INode } from '@/lib/data/osh/Node';
 import {
     extractUffUuidFromOmniboxInput,
@@ -177,6 +178,24 @@ function formatDeltaLabel(deltaSec?: number | null): string {
     return `${sign}${hrs}h ${remM}m`;
 }
 
+interface UffPickerIndexMeta {
+    indexing: boolean;
+    truncated: boolean;
+    totalIndexed?: number;
+    discoveredTotal?: number;
+    maxIndexedFiles?: number;
+    lastError: string;
+    totalMatches?: number;
+    resultsTruncated: boolean;
+}
+
+const EMPTY_INDEX_META: UffPickerIndexMeta = {
+    indexing: false,
+    truncated: false,
+    lastError: '',
+    resultsTruncated: false,
+};
+
 export default function CargoUffSmbPickerDialog({
     open,
     onClose,
@@ -187,7 +206,8 @@ export default function CargoUffSmbPickerDialog({
     onLinkUff,
     linkingUuid,
 }: CargoUffSmbPickerDialogProps) {
-    const { language } = useLanguage();
+    const { language, t } = useLanguage();
+    const locale = getIntlLocale(language);
     const copy = PICKER_COPY[language] ?? PICKER_COPY.en;
     const titleId = useId();
     const inputId = useId();
@@ -203,17 +223,50 @@ export default function CargoUffSmbPickerDialog({
     const [thumbs, setThumbs] = useState<Record<string, string>>({});
     const [loading, setLoading] = useState(false);
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
+    const [indexMeta, setIndexMeta] = useState<UffPickerIndexMeta>(EMPTY_INDEX_META);
     const thumbUrlsRef = useRef<string[]>([]);
+    const lastSubmittedRef = useRef<{ query: string; scanner: string; windowMin: number }>({
+        query: '',
+        scanner: '',
+        windowMin: 0,
+    });
+    const activeSearchAbortRef = useRef<AbortController | null>(null);
+    const searchSeqRef = useRef(0);
 
     const runSearch = useCallback(
-        async (overrideQuery?: string, overrideScanner?: string, overrideWin?: number) => {
-            const q = (overrideQuery ?? queryText).trim();
-            const sc = overrideScanner ?? scannerFilter;
-            const wm = overrideWin ?? windowMin;
-            const extractedUuid = extractUffUuidFromOmniboxInput(q);
+        async (
+            overrideQuery?: string,
+            overrideScanner?: string,
+            overrideWin?: number,
+            options?: { silent?: boolean },
+        ) => {
+            const silent = Boolean(options?.silent);
+            const q = silent
+                ? lastSubmittedRef.current.query
+                : (overrideQuery ?? queryText).trim();
+            const sc = silent
+                ? lastSubmittedRef.current.scanner
+                : (overrideScanner ?? scannerFilter);
+            const wm = silent
+                ? lastSubmittedRef.current.windowMin
+                : (overrideWin ?? windowMin);
 
-            setLoading(true);
-            setErrorMsg(null);
+            if (!silent) {
+                lastSubmittedRef.current = { query: q, scanner: sc, windowMin: wm };
+            }
+
+            const extractedUuid = extractUffUuidFromOmniboxInput(q);
+            const seq = ++searchSeqRef.current;
+            if (activeSearchAbortRef.current) {
+                activeSearchAbortRef.current.abort();
+            }
+            const controller = new AbortController();
+            activeSearchAbortRef.current = controller;
+
+            if (!silent) {
+                setLoading(true);
+                setErrorMsg(null);
+            }
             try {
                 const res = await searchCargoUff(
                     {
@@ -226,15 +279,38 @@ export default function CargoUffSmbPickerDialog({
                         limit: 48,
                     },
                     node,
+                    controller.signal,
                 );
-                setMatches(res.matches ?? []);
+                if (controller.signal.aborted || searchSeqRef.current !== seq) return;
+                const nextMatches = res.matches ?? [];
+                setMatches(nextMatches);
                 if (Array.isArray(res.scanners)) {
                     setScanners(res.scanners);
                 }
+                setIndexMeta({
+                    indexing: Boolean(res.indexing || res.refreshInProgress),
+                    truncated: Boolean(res.truncated),
+                    totalIndexed: res.totalIndexed,
+                    discoveredTotal: res.discoveredTotal,
+                    maxIndexedFiles: res.maxIndexedFiles,
+                    lastError: res.lastError ?? '',
+                    totalMatches: res.totalMatches,
+                    resultsTruncated: Boolean(res.resultsTruncated),
+                });
+                if (silent) {
+                    setErrorMsg(null);
+                }
             } catch (err: any) {
-                setErrorMsg(err?.message || 'Unable to query Cargo UFF share');
+                if (controller.signal.aborted || err?.name === 'AbortError' || searchSeqRef.current !== seq) {
+                    return;
+                }
+                if (!silent) {
+                    setErrorMsg(err?.message || 'Unable to query Cargo UFF share');
+                }
             } finally {
-                setLoading(false);
+                if (!silent && searchSeqRef.current === seq) {
+                    setLoading(false);
+                }
             }
         },
         [queryText, scannerFilter, windowMin, alarmTimestampIso, node],
@@ -242,6 +318,14 @@ export default function CargoUffSmbPickerDialog({
 
     useEffect(() => {
         if (!open) {
+            if (activeSearchAbortRef.current) {
+                activeSearchAbortRef.current.abort();
+                activeSearchAbortRef.current = null;
+            }
+            searchSeqRef.current += 1;
+            setIndexMeta(EMPTY_INDEX_META);
+            setErrorMsg(null);
+            setLoading(false);
             for (const u of thumbUrlsRef.current) {
                 URL.revokeObjectURL(u);
             }
@@ -252,8 +336,24 @@ export default function CargoUffSmbPickerDialog({
         const seedVeh = initialVehicleId?.trim() ?? '';
         setQueryText(seedVeh);
         void runSearch(seedVeh, '', 0);
+        return () => {
+            if (activeSearchAbortRef.current) {
+                activeSearchAbortRef.current.abort();
+                activeSearchAbortRef.current = null;
+            }
+        };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [open]);
+
+    useEffect(() => {
+        if (!open || !indexMeta.indexing) return;
+        const timerId = window.setInterval(() => {
+            void runSearch(undefined, undefined, undefined, { silent: true });
+        }, 2500);
+        return () => {
+            window.clearInterval(timerId);
+        };
+    }, [open, indexMeta.indexing, runSearch]);
 
     // Lazily load lightweight ~40 KB preview.jpg thumbnails for visible matches
     useEffect(() => {
@@ -424,6 +524,76 @@ export default function CargoUffSmbPickerDialog({
                     <Alert severity="error" role="alert" sx={{ mb: 2 }}>
                         {errorMsg}
                     </Alert>
+                )}
+
+                {(indexMeta.indexing
+                    || indexMeta.truncated
+                    || Boolean(indexMeta.lastError)
+                    || (!loading && matches.length > 0 && indexMeta.resultsTruncated)) && (
+                    <Stack spacing={1} sx={{ mb: 2 }}>
+                        {indexMeta.indexing && (
+                            <Alert
+                                severity="info"
+                                role="status"
+                                icon={<CircularProgress size={14} aria-label={t('uffIndexingInProgress')} />}
+                                data-testid="uff-smb-picker-indexing-banner"
+                                sx={{ '& .MuiAlert-message': { textWrap: 'pretty' } }}
+                            >
+                                {typeof indexMeta.totalIndexed === 'number' && indexMeta.totalIndexed > 0
+                                    ? t('uffPickerIndexingWithCountBanner', {
+                                          indexed: indexMeta.totalIndexed.toLocaleString(locale),
+                                      })
+                                    : t('uffPickerIndexingBanner')}
+                            </Alert>
+                        )}
+                        {indexMeta.truncated && (
+                            <Alert
+                                severity="warning"
+                                role="status"
+                                data-testid="uff-smb-picker-truncated-banner"
+                                sx={{ '& .MuiAlert-message': { textWrap: 'pretty' } }}
+                            >
+                                {t('uffPickerTruncatedBanner', {
+                                    indexed: (
+                                        indexMeta.totalIndexed ?? indexMeta.maxIndexedFiles ?? matches.length
+                                    ).toLocaleString(locale),
+                                    maxIndexed: (
+                                        indexMeta.maxIndexedFiles ?? indexMeta.totalIndexed ?? matches.length
+                                    ).toLocaleString(locale),
+                                    discovered: (
+                                        indexMeta.discoveredTotal ?? indexMeta.totalIndexed ?? matches.length
+                                    ).toLocaleString(locale),
+                                })}
+                            </Alert>
+                        )}
+                        {indexMeta.lastError && (
+                            <Alert
+                                severity="warning"
+                                role="status"
+                                data-testid="uff-smb-picker-stale-banner"
+                                sx={{ '& .MuiAlert-message': { textWrap: 'pretty' } }}
+                            >
+                                {t('uffPickerStaleBanner', { error: indexMeta.lastError })}
+                            </Alert>
+                        )}
+                        {!loading && matches.length > 0 && indexMeta.resultsTruncated && (
+                            <Alert
+                                severity="info"
+                                role="status"
+                                data-testid="uff-smb-picker-results-capped-banner"
+                                sx={{ '& .MuiAlert-message': { textWrap: 'pretty' } }}
+                            >
+                                {typeof indexMeta.totalMatches === 'number' && indexMeta.totalMatches > matches.length
+                                    ? t('uffPickerResultsCappedBanner', {
+                                          shown: matches.length.toLocaleString(locale),
+                                          total: indexMeta.totalMatches.toLocaleString(locale),
+                                      })
+                                    : t('uffPickerResultsCappedNoTotalBanner', {
+                                          shown: matches.length.toLocaleString(locale),
+                                      })}
+                            </Alert>
+                        )}
+                    </Stack>
                 )}
 
                 {loading ? (

@@ -49,7 +49,6 @@ class FakeHls {
 const node = {
     address: "ignored.example",
     port: 443,
-    isSecure: true,
     isDefaultNode: true,
     oshPathRoot: "/sensorhub/",
     bucketsEndpoint: "/video-files/",

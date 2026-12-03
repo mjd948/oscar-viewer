@@ -98,6 +98,12 @@ import {HeaderSlotProvider} from "@/app/_components/layout/HeaderSlot";
 import AddPageDialog from "@/app/_components/layout/AddPageDialog";
 import {getPageIcon} from "@/app/_components/layout/WidgetRegistry";
 import {buildLayoutScopeKey, selectNavPages, setActiveLayoutScope} from "@/lib/state/PageLayoutSlice";
+import {UpsGlobalAlertBanner} from "@/app/_components/health/UpsStatusPanel";
+import {
+    fetchUpsStatusSafe,
+    isUpsAlertState,
+    type UpsPowerStatus,
+} from "@/lib/data/oscar/UpsStatusApi";
 
 const drawerWidth = 276;
 const drawerWidthMobile = 236;
@@ -274,6 +280,7 @@ export default function Navbar({children}: { children: React.ReactNode }) {
     const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null);
     const [addPageDialogOpen, setAddPageDialogOpen] = useState(false);
     const [fallbackUsername, setFallbackUsername] = useState<string | null>(null);
+    const [upsStatus, setUpsStatus] = useState<UpsPowerStatus | null>(null);
     const authenticatedUsername = currentSession?.username ?? fallbackUsername;
 
     useEffect(() => {
@@ -369,6 +376,65 @@ export default function Navbar({children}: { children: React.ReactNode }) {
         };
     }, [applyNextSandboxStatus]);
 
+    useEffect(() => {
+        if (!authenticatedUsername) {
+            setUpsStatus(null);
+            return;
+        }
+        let cancelled = false;
+        let timerId: ReturnType<typeof setTimeout> | null = null;
+        let inFlightController: AbortController | null = null;
+        let alertActive = false;
+
+        const scheduleNext = () => {
+            if (cancelled) return;
+            if (timerId !== null) clearTimeout(timerId);
+            timerId = setTimeout(() => {
+                void pollOnce();
+            }, alertActive ? 5_000 : 15_000);
+        };
+
+        const pollOnce = async () => {
+            if (cancelled) return;
+            if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+                scheduleNext();
+                return;
+            }
+            inFlightController?.abort();
+            const controller = new AbortController();
+            inFlightController = controller;
+            const next = await fetchUpsStatusSafe({signal: controller.signal});
+            if (cancelled || controller.signal.aborted) return;
+            alertActive = isUpsAlertState(next);
+            setUpsStatus(next);
+            scheduleNext();
+        };
+
+        const onVisibilityChange = () => {
+            if (typeof document !== "undefined" && document.visibilityState === "visible" && !cancelled) {
+                if (timerId !== null) {
+                    clearTimeout(timerId);
+                    timerId = null;
+                }
+                void pollOnce();
+            }
+        };
+
+        void pollOnce();
+        if (typeof document !== "undefined") {
+            document.addEventListener("visibilitychange", onVisibilityChange);
+        }
+
+        return () => {
+            cancelled = true;
+            inFlightController?.abort();
+            if (timerId !== null) clearTimeout(timerId);
+            if (typeof document !== "undefined") {
+                document.removeEventListener("visibilitychange", onVisibilityChange);
+            }
+        };
+    }, [authenticatedUsername]);
+
     const handleLogout = async () => {
         try {
             await fetch('/logout', {
@@ -400,6 +466,7 @@ export default function Navbar({children}: { children: React.ReactNode }) {
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/sw.js')
                 .then((registration) => {
+                    if (!registration) return;
                     console.log('[PWA] Service Worker registered:', registration.scope);
                 })
                 .catch((error) => {
@@ -1138,6 +1205,7 @@ export default function Navbar({children}: { children: React.ReactNode }) {
             >
                 <DrawerHeader sx={{ displayPrint: 'none' }}/>
                 <Box sx={{ p: 2, minInlineSize: 0, boxSizing: 'border-box', '@media print': { p: 0 } }}>
+                    <UpsGlobalAlertBanner status={upsStatus}/>
                     {viewError && (
                         <Alert severity="error" sx={{mb: 2}}>
                             {viewError === "invalid"

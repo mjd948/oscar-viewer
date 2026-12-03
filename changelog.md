@@ -1,6 +1,18 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.0.4 (Beignet)
+
+### Added & Improved
+
+- **Year-10 Cap-Transparency Banners & Streaming Report Support:** Added localized (`en`, `es`, `fr`, `el`) cap/truncation notice banners across **Reports (`/report`)** (surfacing global `10,000`-row PDF detail cap with full untruncated CSV/JSON/XLSX guidance), **Runtime Extensions -> Cargo UFF (`/extensions`)** (surfacing sharded index `truncated` warnings and `X-OSCAR-Object-Size` safety limits), **Cargo UFF SMB Picker**, **Event Log**, **Bulk Adjudication**, **Daily File Table**, and **Alarm Stats Widget** (`TruncationAndScopedViewsUi.cy.tsx`, `CargoUffIntegration.cy.tsx`, `RuntimeExtensionsManager.cy.tsx`).
+
+### Fixed
+
+- **National View Empty-Cache Fallback & Error Toast Stability (`src/app/national-view/page.tsx`):** Guarded empty `siteStatistics` observation caches so `/national-view` automatically falls back to live `executeStatisticsCommand` instead of throwing `TypeError`, and removed nested `<Snackbar>` wrappers that prematurely dismissed error banners (`NationalViewAsync.cy.tsx`).
+- **Service Worker Registration Null-Guard (`src/app/_components/Navbar.tsx`):** Null-guarded `registration` returned by `navigator.serviceWorker.register('/sw.js')` so strict browser policies blocking service workers emit zero console errors.
+- Synchronized **OSCAR 4.0.4 (Beignet)** fallback version labels in `HelpDialog.tsx`, `SupportDiagnostics.ts`, `SystemUpdateCard.tsx`, `UsersAccessManager.tsx`, `WhatsNewCatalog.ts`, and `TrainingSandboxCoach.cy.tsx`.
+
 ## 4.0.3 (Beignet)
 
 - Bumped locked transitive dev dependency `cross-spawn` `7.0.6 -> 7.1.0` (`GHSA-ghv9-86vm-4v8m`, `0` npm audit vulnerabilities, `ORNL/oscar-viewer#65`).

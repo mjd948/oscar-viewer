@@ -163,6 +163,11 @@ export interface CargoUffAdminStatus {
     lastRefreshAt: string;
     lastRefreshDurationMs: number;
     lastError: string;
+    indexing?: boolean;
+    refreshInProgress?: boolean;
+    truncated?: boolean;
+    maxIndexedFiles?: number;
+    discoveredTotal?: number;
 }
 
 export interface ActiveCargoUffInfo {
@@ -174,6 +179,14 @@ export interface ActiveCargoUffInfo {
     scanners?: string[];
     lastRefreshAt?: string;
     lastError?: string;
+    indexing?: boolean;
+    refreshInProgress?: boolean;
+    truncated?: boolean;
+    discoveredTotal?: number;
+    maxIndexedFiles?: number;
+    totalMatches?: number;
+    resultsLimit?: number;
+    resultsTruncated?: boolean;
 }
 
 export interface CargoUffSearchResponse {
@@ -182,6 +195,14 @@ export interface CargoUffSearchResponse {
     totalIndexed?: number;
     scanners: string[];
     lastError?: string;
+    indexing?: boolean;
+    refreshInProgress?: boolean;
+    truncated?: boolean;
+    discoveredTotal?: number;
+    maxIndexedFiles?: number;
+    totalMatches?: number;
+    resultsLimit?: number;
+    resultsTruncated?: boolean;
 }
 
 export interface StagedCargoUffResult {
@@ -206,10 +227,32 @@ export interface CargoUffConnectionTestResult {
     sampleUffUuid?: string;
     sampleUffVersion?: string;
     sampleScannerId?: string;
+    indexing?: boolean;
+    refreshInProgress?: boolean;
+    truncated?: boolean;
+    discoveredTotal?: number;
+    maxIndexedFiles?: number;
+    totalMatches?: number;
+    resultsLimit?: number;
+    resultsTruncated?: boolean;
 }
 
 const UUID_REGEX = /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
 const ACTIVE_CACHE_TTL_MS = 30_000;
+const ACTIVE_INDEXING_CACHE_TTL_MS = 2_000;
+
+function toOptionalNonNegativeInt(value: unknown): number | undefined {
+    if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
+        return Math.floor(value);
+    }
+    if (typeof value === 'string' && value.trim() !== '') {
+        const parsed = Number(value);
+        if (Number.isFinite(parsed) && parsed >= 0) {
+            return Math.floor(parsed);
+        }
+    }
+    return undefined;
+}
 
 interface CachedActiveEntry {
     expiresAt: number;
@@ -256,18 +299,17 @@ function resolveUffServletBase(node?: INode | null): string {
     if (!node || !node.address) {
         return '/sensorhub/oscar/extensions/uff';
     }
-    const protocol = node.isSecure ? 'https://' : 'http://';
     const portSuffix = node.port ? `:${node.port}` : '';
     const root = (node.oshPathRoot || '/sensorhub').replace(/\/+$/, '');
     if (typeof window !== 'undefined') {
         const sameHost = window.location.hostname === node.address;
         const winPort = window.location.port || (window.location.protocol === 'https:' ? '443' : '80');
-        const nodePort = String(node.port || (node.isSecure ? 443 : 80));
+        const nodePort = String(node.port || 443);
         if (sameHost && winPort === nodePort) {
             return `${root}/oscar/extensions/uff`;
         }
     }
-    return `${protocol}${node.address}${portSuffix}${root}/oscar/extensions/uff`;
+    return `https://${node.address}${portSuffix}${root}/oscar/extensions/uff`;
 }
 
 function buildAuthHeaders(node?: INode | null, extra?: Record<string, string>): HeadersInit {
@@ -284,9 +326,10 @@ function buildAuthHeaders(node?: INode | null, extra?: Record<string, string>): 
 export async function fetchActiveCargoUffInfo(
     node?: INode | null,
     fetchImpl: typeof fetch = fetch,
+    options?: { bypassCache?: boolean },
 ): Promise<ActiveCargoUffInfo> {
     const base = resolveUffServletBase(node);
-    const useCache = fetchImpl === fetch;
+    const useCache = fetchImpl === fetch && !options?.bypassCache;
     const now = Date.now();
     if (useCache) {
         const cached = activeCacheByBase.get(base);
@@ -307,10 +350,33 @@ export async function fetchActiveCargoUffInfo(
                 return { enabled: false };
             }
             const parsed = (await resp.json()) as Partial<ActiveCargoUffInfo> | null;
-            return {
+            const enabled = Boolean(parsed?.enabled);
+            if (!enabled) {
+                return { enabled: false };
+            }
+            const indexing = Boolean(parsed?.indexing || parsed?.refreshInProgress);
+            const normalized: ActiveCargoUffInfo = {
                 ...(parsed || {}),
-                enabled: Boolean(parsed?.enabled),
+                enabled: true,
+                indexedCount: toOptionalNonNegativeInt(parsed?.indexedCount),
+                scanners: Array.isArray(parsed?.scanners) ? parsed.scanners : undefined,
+                lastError: typeof parsed?.lastError === 'string' ? parsed.lastError : '',
+                indexing,
+                refreshInProgress: indexing,
+                truncated: Boolean(parsed?.truncated),
+                discoveredTotal: toOptionalNonNegativeInt(parsed?.discoveredTotal),
+                maxIndexedFiles: toOptionalNonNegativeInt(parsed?.maxIndexedFiles),
+                totalMatches: toOptionalNonNegativeInt(parsed?.totalMatches),
+                resultsLimit: toOptionalNonNegativeInt(parsed?.resultsLimit),
+                resultsTruncated: Boolean(parsed?.resultsTruncated),
             };
+            if (useCache && indexing) {
+                const entry = activeCacheByBase.get(base);
+                if (entry && entry.promise === promise) {
+                    entry.expiresAt = Date.now() + ACTIVE_INDEXING_CACHE_TTL_MS;
+                }
+            }
+            return normalized;
         } catch {
             return { enabled: false };
         }
@@ -357,7 +423,31 @@ export async function searchCargoUff(
         const err = await resp.json().catch(() => ({}));
         throw new Error(err.error || `Cargo UFF search failed (HTTP ${resp.status})`);
     }
-    return (await resp.json()) as CargoUffSearchResponse;
+    const raw = (await resp.json()) as Partial<CargoUffSearchResponse> | null;
+    const matches = Array.isArray(raw?.matches) ? raw.matches : [];
+    const indexing = Boolean(raw?.indexing || raw?.refreshInProgress);
+    const totalMatches = toOptionalNonNegativeInt(raw?.totalMatches);
+    const resultsLimit = toOptionalNonNegativeInt(raw?.resultsLimit);
+    const resultsTruncated =
+        typeof raw?.resultsTruncated === 'boolean'
+            ? raw.resultsTruncated
+            : totalMatches !== undefined && totalMatches > matches.length;
+    return {
+        ...(raw || {}),
+        enabled: Boolean(raw?.enabled),
+        matches,
+        totalIndexed: toOptionalNonNegativeInt(raw?.totalIndexed),
+        scanners: Array.isArray(raw?.scanners) ? raw.scanners : [],
+        lastError: typeof raw?.lastError === 'string' ? raw.lastError : '',
+        indexing,
+        refreshInProgress: indexing,
+        truncated: Boolean(raw?.truncated),
+        discoveredTotal: toOptionalNonNegativeInt(raw?.discoveredTotal),
+        maxIndexedFiles: toOptionalNonNegativeInt(raw?.maxIndexedFiles),
+        totalMatches,
+        resultsLimit,
+        resultsTruncated,
+    };
 }
 
 export async function fetchCargoUffCase(
@@ -485,5 +575,16 @@ export async function testCargoUffConnection(payload: {
     if (!resp.ok) {
         throw new Error(body.error || `SMB connection test failed (HTTP ${resp.status})`);
     }
-    return body as CargoUffConnectionTestResult;
+    const indexing = Boolean(body?.indexing || body?.refreshInProgress);
+    return {
+        ...(body as CargoUffConnectionTestResult),
+        indexing,
+        refreshInProgress: indexing,
+        truncated: Boolean(body?.truncated),
+        discoveredTotal: toOptionalNonNegativeInt(body?.discoveredTotal),
+        maxIndexedFiles: toOptionalNonNegativeInt(body?.maxIndexedFiles),
+        totalMatches: toOptionalNonNegativeInt(body?.totalMatches),
+        resultsLimit: toOptionalNonNegativeInt(body?.resultsLimit),
+        resultsTruncated: Boolean(body?.resultsTruncated),
+    };
 }

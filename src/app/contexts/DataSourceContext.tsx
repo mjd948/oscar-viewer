@@ -174,7 +174,6 @@ export default function DataSourceProvider({children}: { children: ReactNode }) 
             String(n.port ?? ""),
             n.oshPathRoot ?? "",
             n.csAPIEndpoint ?? "",
-            String(Boolean(n.isSecure)),
             n.authenticationMode ?? "",
             n.auth?.username ?? "",
             n.auth?.password ?? "",
@@ -473,24 +472,16 @@ export default function DataSourceProvider({children}: { children: ReactNode }) 
 
 export const initializeDefaultNode = () => (dispatch: AppDispatch) => {
     const hostName = window.location.hostname;
-    const isSecure = window.location.protocol === "https:";
-    let port: number;
-
-    if (window.location.port) {
-        port = Number(window.location.port);
-    } else {
-        port = isSecure ? 443 : 80;
-    }
+    let port: number = Number(window.location.port);
 
     const initialNodeOpts: NodeOptions = {
         name: "Local Node",
         address: hostName,
-        port: port ? Number(port) : (isSecure ? 443 : 80),
+        port: port || 443,
         oshPathRoot: "/sensorhub",
         csAPIEndpoint: "/api",
         auth: { username: "", password: "", token: "" },
         authenticationMode: "session",
-        isSecure: isSecure,
         isDefaultNode: true
     };
 

@@ -9,6 +9,7 @@ import {
     CardContent,
     Checkbox,
     Chip,
+    CircularProgress,
     Divider,
     FormControlLabel,
     Grid,
@@ -33,6 +34,7 @@ import FolderSharedRoundedIcon from '@mui/icons-material/FolderSharedRounded';
 import VisibilityRoundedIcon from '@mui/icons-material/VisibilityRounded';
 import VisibilityOffRoundedIcon from '@mui/icons-material/VisibilityOffRounded';
 import { Locale, useLanguage } from '@/app/contexts/LanguageContext';
+import { getIntlLocale } from '@/app/utils/LocaleUtils';
 import { fetchCurrentSession, OscarSessionInfo } from '@/lib/data/oscar/AuthSessionApi';
 import {
     CargoUffConnectionTestResult,
@@ -244,8 +246,9 @@ interface PendingConfirmAction {
 }
 
 export default function RuntimeExtensionsManager() {
-    const { language } = useLanguage();
+    const { language, t } = useLanguage();
     const copy = EXT_COPY[language] ?? EXT_COPY.en;
+    const intlLocale = getIntlLocale(language);
 
     const baseId = React.useId();
     const progressId = `${baseId}-upload-progress`;
@@ -355,6 +358,54 @@ export default function RuntimeExtensionsManager() {
     React.useEffect(() => {
         void loadAll();
     }, [loadAll]);
+
+    const isUffIndexing = Boolean(status?.uff?.indexing);
+
+    // Poll /extensions/status every 2s while async Cargo UFF indexing is active
+    React.useEffect(() => {
+        if (!isUffIndexing) {
+            return;
+        }
+        let cancelled = false;
+        let timerId: ReturnType<typeof setTimeout> | null = null;
+
+        const pollUffStatus = async () => {
+            if (cancelled) return;
+            if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+                timerId = setTimeout(() => {
+                    void pollUffStatus();
+                }, 2_000);
+                return;
+            }
+            try {
+                const next = await fetchRuntimeExtensionsStatus();
+                if (cancelled) return;
+                setStatus(next);
+                if (next.uff?.indexing) {
+                    timerId = setTimeout(() => {
+                        void pollUffStatus();
+                    }, 2_000);
+                } else {
+                    invalidateCargoUffActiveCache();
+                }
+            } catch {
+                if (!cancelled) {
+                    timerId = setTimeout(() => {
+                        void pollUffStatus();
+                    }, 2_000);
+                }
+            }
+        };
+
+        timerId = setTimeout(() => {
+            void pollUffStatus();
+        }, 2_000);
+
+        return () => {
+            cancelled = true;
+            if (timerId !== null) clearTimeout(timerId);
+        };
+    }, [isUffIndexing]);
 
     // Sync tab selection when find-in-page reveals a hidden="until-found" panel (modern-web-guidance: tabs)
     React.useEffect(() => {
@@ -1486,11 +1537,68 @@ export default function RuntimeExtensionsManager() {
                                                             ? status.uff.localPath
                                                             : `${status.uff.shareUrl}${status.uff.subPath ? `\\${status.uff.subPath}` : ''}`}
                                                     </Typography>
-                                                    <Typography variant="body2">
+                                                    <Typography variant="body2" component="div">
                                                         <strong>Indexed Archives:</strong>{' '}
-                                                        <span data-testid="uff-ext-indexed-count">{status.uff.indexedCount}</span>{' '}
-                                                        (UFF 2.0: {status.uff.uff2Count} · UFF 3.0: {status.uff.uff3Count})
+                                                        {status.uff.indexing && status.uff.indexedCount === 0 ? (
+                                                            <Box
+                                                                component="span"
+                                                                data-testid="uff-ext-indexing-indicator"
+                                                                sx={{
+                                                                    display: 'inline-flex',
+                                                                    alignItems: 'center',
+                                                                    gap: 0.75,
+                                                                    verticalAlign: 'middle',
+                                                                }}
+                                                            >
+                                                                <CircularProgress
+                                                                    size={14}
+                                                                    aria-label={t('uffIndexingInProgress')}
+                                                                />
+                                                                <span>{t('uffIndexingInProgress')}</span>
+                                                            </Box>
+                                                        ) : (
+                                                            <>
+                                                                <span data-testid="uff-ext-indexed-count">
+                                                                    {status.uff.indexedCount}
+                                                                </span>{' '}
+                                                                (UFF 2.0: {status.uff.uff2Count} · UFF 3.0: {status.uff.uff3Count})
+                                                                {status.uff.indexing && (
+                                                                    <Chip
+                                                                        size="small"
+                                                                        color="info"
+                                                                        variant="outlined"
+                                                                        icon={
+                                                                            <CircularProgress
+                                                                                size={12}
+                                                                                aria-label={t('uffIndexingInProgress')}
+                                                                            />
+                                                                        }
+                                                                        label={t('uffIndexingInProgress')}
+                                                                        data-testid="uff-ext-indexing-indicator"
+                                                                        sx={{ ml: 1, verticalAlign: 'middle' }}
+                                                                    />
+                                                                )}
+                                                            </>
+                                                        )}
                                                     </Typography>
+                                                    {status.uff.truncated && (
+                                                        <Alert
+                                                            severity="warning"
+                                                            variant="outlined"
+                                                            role="status"
+                                                            data-testid="uff-ext-truncated-notice"
+                                                            sx={{ py: 0.25 }}
+                                                        >
+                                                            {t('uffIndexTruncatedNotice', {
+                                                                maxIndexed: (
+                                                                    status.uff.maxIndexedFiles ?? status.uff.indexedCount
+                                                                ).toLocaleString(intlLocale),
+                                                                discovered: (
+                                                                    status.uff.discoveredTotal ?? status.uff.indexedCount
+                                                                ).toLocaleString(intlLocale),
+                                                            })}
+                                                        </Alert>
+                                                    )}
                                                     {status.uff.scanners && status.uff.scanners.length > 0 && (
                                                         <Box>
                                                             <Typography variant="caption" color="text.secondary" display="block">
@@ -1516,14 +1624,19 @@ export default function RuntimeExtensionsManager() {
                                                             type="button"
                                                             size="small"
                                                             variant="outlined"
-                                                            startIcon={<RefreshRoundedIcon />}
+                                                            disabled={Boolean(status.uff.indexing)}
+                                                            startIcon={<RefreshRoundedIcon aria-hidden="true" />}
                                                             onClick={async () => {
                                                                 try {
                                                                     setErrorMsg(null);
                                                                     const next = await submitRuntimeExtensionAction('uff', { action: 'refresh' });
                                                                     invalidateCargoUffActiveCache();
                                                                     setStatus(next);
-                                                                    setSuccessMsg('Refreshed Cargo UFF index.');
+                                                                    setSuccessMsg(
+                                                                        next.uff?.indexing
+                                                                            ? t('uffIndexRefreshStarted')
+                                                                            : t('uffIndexRefreshed'),
+                                                                    );
                                                                 } catch (err: any) {
                                                                     setErrorMsg(err?.message || 'Failed refreshing UFF share');
                                                                 }
@@ -1598,8 +1711,10 @@ export default function RuntimeExtensionsManager() {
                                                         setUffPassword('');
                                                         setSuccessMsg(
                                                             next.uff?.enabled
-                                                                ? `Cargo UFF share enabled (${next.uff.indexedCount} packages indexed).`
-                                                                : 'Cargo UFF configuration saved (disabled).',
+                                                                ? next.uff.indexing
+                                                                    ? t('uffShareEnabledIndexing')
+                                                                    : t('uffShareEnabledCount', { count: next.uff.indexedCount })
+                                                                : t('uffConfigSavedDisabled'),
                                                         );
                                                     } catch (err: any) {
                                                         setErrorMsg(err?.message || 'Failed saving Cargo UFF settings');
@@ -1787,14 +1902,32 @@ export default function RuntimeExtensionsManager() {
                                                     </Stack>
 
                                                     {uffTestResult && (
-                                                        <Alert severity="success" role="status" data-testid="uff-ext-test-result">
-                                                            Connected to <strong>{uffTestResult.target}</strong> in{' '}
-                                                            {uffTestResult.latencyMs} ms — discovered{' '}
-                                                            <strong>{uffTestResult.discoveredUffCount}</strong> .uff packages
-                                                            {uffTestResult.sampleScannerId
-                                                                ? ` (sample: ${uffTestResult.sampleScannerId}, UFF ${uffTestResult.sampleUffVersion})`
-                                                                : ''}
-                                                            .
+                                                        <Alert
+                                                            severity={uffTestResult.truncated ? 'warning' : 'success'}
+                                                            role="status"
+                                                            data-testid="uff-ext-test-result"
+                                                        >
+                                                            <Box>
+                                                                Connected to <strong>{uffTestResult.target}</strong> in{' '}
+                                                                {uffTestResult.latencyMs} ms — discovered{' '}
+                                                                <strong>{uffTestResult.discoveredUffCount.toLocaleString(intlLocale)}</strong> .uff packages
+                                                                {uffTestResult.sampleScannerId
+                                                                    ? ` (sample: ${uffTestResult.sampleScannerId}, UFF ${uffTestResult.sampleUffVersion})`
+                                                                    : ''}
+                                                                .
+                                                            </Box>
+                                                            {uffTestResult.truncated && (
+                                                                <Box data-testid="uff-ext-test-truncated-notice" sx={{ mt: 0.5 }}>
+                                                                    {t('uffIndexTruncatedNotice', {
+                                                                        maxIndexed: (
+                                                                            uffTestResult.maxIndexedFiles ?? uffTestResult.discoveredUffCount
+                                                                        ).toLocaleString(intlLocale),
+                                                                        discovered: (
+                                                                            uffTestResult.discoveredTotal ?? uffTestResult.discoveredUffCount
+                                                                        ).toLocaleString(intlLocale),
+                                                                    })}
+                                                                </Box>
+                                                            )}
                                                         </Alert>
                                                     )}
 

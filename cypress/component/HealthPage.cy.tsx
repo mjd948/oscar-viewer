@@ -196,8 +196,18 @@ function HealthRefreshHarness() {
 }
 
 describe("Status of Health page", () => {
+    let restoreVisibilityState: (() => void) | null = null;
+
     beforeEach(() => {
         localStorage.clear();
+    });
+
+    afterEach(() => {
+        if (restoreVisibilityState) {
+            const restore = restoreVisibilityState;
+            restoreVisibilityState = null;
+            restore();
+        }
     });
 
     it("renders every scoped lane, every camera, and current connection, fault, and occupancy snapshots", () => {
@@ -919,7 +929,6 @@ describe("Status of Health page", () => {
                     name: "Wallboard Node",
                     address: "oscar.example.test",
                     port: 443,
-                    isSecure: true,
                 });
                 const obsCollection = await node.getObservationsApi().searchObservations();
                 const parsedObs = await obsCollection.parseResponse({
@@ -1012,6 +1021,13 @@ describe("Status of Health page", () => {
         let visibility: DocumentVisibilityState = "visible";
         const originalDescriptor = Object.getOwnPropertyDescriptor(document, "visibilityState")
             ?? Object.getOwnPropertyDescriptor(Document.prototype, "visibilityState");
+        restoreVisibilityState = () => {
+            if (originalDescriptor) {
+                Object.defineProperty(document, "visibilityState", originalDescriptor);
+            } else {
+                delete (document as any).visibilityState;
+            }
+        };
         Object.defineProperty(document, "visibilityState", {
             configurable: true,
             get: () => visibility,
@@ -1065,12 +1081,6 @@ describe("Status of Health page", () => {
 
         cy.wrap(null).should(() => {
             expect(fetchPriorities).to.deep.equal([undefined, "low"]);
-        }).then(() => {
-            if (originalDescriptor) {
-                Object.defineProperty(document, "visibilityState", originalDescriptor);
-            } else {
-                delete (document as any).visibilityState;
-            }
         });
     });
 });

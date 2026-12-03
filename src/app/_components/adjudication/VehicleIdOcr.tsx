@@ -34,7 +34,6 @@ export type OcrBucketNode = Pick<
     INode,
     | "address"
     | "port"
-    | "isSecure"
     | "isDefaultNode"
     | "oshPathRoot"
     | "bucketsEndpoint"
@@ -71,8 +70,7 @@ function buildOcrEvidenceUrl(evidencePath: string, node?: OcrBucketNode | null):
     if (!node || node.isDefaultNode) {
         return relative;
     }
-    const protocol = node.isSecure ? "https://" : "http://";
-    return `${protocol}${node.address}:${node.port}${relative}`;
+    return `https://${node.address}:${node.port}${relative}`;
 }
 
 function matchesEventObservation(

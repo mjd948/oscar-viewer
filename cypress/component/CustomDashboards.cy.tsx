@@ -450,20 +450,24 @@ describe("opt-in custom dashboards: validation, caps, layout scoping, and scale-
         cy.get("#chart-view-neutron-widget-chart-beta").should("have.length", 1);
     });
 
-    it("wires Video Guides #32, #33, #34 & #35, Help glossary terms, and TrainingCurriculum labs across en, es, fr, and el", () => {
-        expect(VIDEO_GUIDES_CATALOG.length).to.equal(35);
+    it("wires Video Guides #32, #33, #34, #35 & #36, Help glossary terms, and TrainingCurriculum labs across en, es, fr, and el", () => {
+        expect(VIDEO_GUIDES_CATALOG.length).to.equal(36);
 
         const guide32 = getVideoGuideBySlug("32-custom-widget-dashboards");
         const guide33 = getVideoGuideBySlug("33-mobile-radiation-detectors");
+        const guide36 = getVideoGuideBySlug("36-ups-monitoring-and-controlled-shutdown");
         expect(guide32?.badge).to.equal("32");
         expect(guide33?.badge).to.equal("33");
+        expect(guide36?.badge).to.equal("36");
 
         const dashboardsContextual = getContextualVideoGuidesForPath("/dashboards").map((g) => g.slug);
         const mapContextual = getContextualVideoGuidesForPath("/map").map((g) => g.slug);
         const laneViewContextual = getContextualVideoGuidesForPath("/lane-view").map((g) => g.slug);
+        const healthContextual = getContextualVideoGuidesForPath("/health").map((g) => g.slug);
         expect(dashboardsContextual).to.include("32-custom-widget-dashboards");
         expect(mapContextual).to.include("33-mobile-radiation-detectors");
         expect(laneViewContextual).to.include("33-mobile-radiation-detectors");
+        expect(healthContextual).to.include("36-ups-monitoring-and-controlled-shutdown");
 
         const opDashLab = TRAINING_LABS.find((l) => l.id === "op-custom-dashboards");
         const admMobileLab = TRAINING_LABS.find((l) => l.id === "adm-mobile-detectors");

@@ -609,8 +609,7 @@ export default function AdjudicationLog(props: {
     useEffect(() => {
         if (props.node == null || !props.node.address || !props.node.port)
             return;
-        const protocol = props.node.isSecure ? 'https://' : 'http://';
-        const endpoint =  `${protocol}${props.node.address}:${props.node.port}${props.node.oshPathRoot}${props.node.bucketsEndpoint}/`
+        const endpoint =  `https://${props.node.address}:${props.node.port}${props.node.oshPathRoot}${props.node.bucketsEndpoint}/`
 
         setNodeEndpoint(endpoint)
     }, [props.node]);

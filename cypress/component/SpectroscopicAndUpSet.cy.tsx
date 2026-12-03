@@ -329,7 +329,6 @@ describe("Spectroscopic Isotope Mapping & UpSet Co-Occurrence Plotting", () => {
             name: "GateNode",
             address: "127.0.0.1",
             port: 8282,
-            isSecure: false,
             isDefaultNode: true,
             oshPathRoot: "/sensorhub",
             bucketsEndpoint: "/buckets",

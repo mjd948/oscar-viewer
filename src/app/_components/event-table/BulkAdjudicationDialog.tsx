@@ -28,6 +28,7 @@ interface Props {
     open: boolean;
     count: number;
     allFiltered: boolean;
+    vehicleSearchTruncated?: boolean;
     nodes?: INode[];
     t: (key: string, values?: Record<string, unknown>) => string;
     onClose: () => void;
@@ -38,7 +39,16 @@ interface Props {
     ) => Promise<BulkAdjudicationSummary>;
 }
 
-export default function BulkAdjudicationDialog({open, count, allFiltered, nodes = [], t, onClose, onSubmit}: Props) {
+export default function BulkAdjudicationDialog({
+    open,
+    count,
+    allFiltered,
+    vehicleSearchTruncated = false,
+    nodes = [],
+    t,
+    onClose,
+    onSubmit,
+}: Props) {
     const [code, setCode] = useState<AdjudicationCode>(AdjudicationCodes.codes[0]);
     const [feedback, setFeedback] = useState("");
     const [vehicleId, setVehicleId] = useState("");
@@ -89,6 +99,16 @@ export default function BulkAdjudicationDialog({open, count, allFiltered, nodes 
                             ? t("bulkAdjudicationAllFilteredWarning", {count})
                             : t("bulkAdjudicationSelectedWarning", {count})}
                     </Alert>
+                    {vehicleSearchTruncated && (
+                        <Alert
+                            severity="warning"
+                            role="status"
+                            data-testid="bulk-adjudication-truncated-warning"
+                            sx={{ "& .MuiAlert-message": { textWrap: "pretty" } }}
+                        >
+                            {t("bulkAdjudicationTruncatedVehicleSearchWarning")}
+                        </Alert>
+                    )}
                     <AdjudicationSelect onSelect={setCode} adjCode={code} nodes={open ? nodes : []} />
                     <SecondaryInspectionSelect onSelect={setSecondaryInspection} secondarySelectVal={secondaryInspection} />
                     <TextField

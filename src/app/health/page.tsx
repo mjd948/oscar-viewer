@@ -31,6 +31,7 @@ import {useLanguage} from "@/app/contexts/LanguageContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
 import LaneWebRelayDialog from "@/app/_components/webrelay/LaneWebRelayDialog";
 import GatewayTlsStatusBanner from "@/app/_components/health/GatewayTlsStatusBanner";
+import UpsStatusPanel from "@/app/_components/health/UpsStatusPanel";
 import {
     getCachedSessionInfo,
     subscribeSessionInfo,
@@ -39,6 +40,10 @@ import {
     fetchGatewayTlsStatusSafe,
     type GatewayTlsStatus,
 } from "@/lib/data/oscar/GatewayTlsApi";
+import {
+    fetchUpsStatusSafe,
+    type UpsPowerStatus,
+} from "@/lib/data/oscar/UpsStatusApi";
 import {
     fetchLaneWebRelayStatusSafe,
     type LaneWebRelayStatusEntry,
@@ -112,6 +117,7 @@ export default function HealthPage() {
     const [webRelayDialogOpen, setWebRelayDialogOpen] = useState(false);
     const [webRelayDialogLane, setWebRelayDialogLane] = useState<string | undefined>(undefined);
     const [gatewayTlsStatus, setGatewayTlsStatus] = useState<GatewayTlsStatus | null>(null);
+    const [upsStatus, setUpsStatus] = useState<UpsPowerStatus | null>(null);
 
     useEffect(() => {
         if (!hasSession) {
@@ -133,6 +139,47 @@ export default function HealthPage() {
             active = false;
             controller.abort();
             window.clearInterval(interval);
+        };
+    }, [hasSession]);
+
+    useEffect(() => {
+        if (!hasSession) {
+            setUpsStatus(null);
+            return;
+        }
+        let active = true;
+        let inFlightController: AbortController | null = null;
+        const pollUps = async () => {
+            if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+                return;
+            }
+            inFlightController?.abort();
+            const controller = new AbortController();
+            inFlightController = controller;
+            const payload = await fetchUpsStatusSafe({signal: controller.signal});
+            if (active && !controller.signal.aborted) {
+                setUpsStatus(payload);
+            }
+        };
+        void pollUps();
+        const interval = window.setInterval(() => {
+            void pollUps();
+        }, 15_000);
+        const onVisibilityChange = () => {
+            if (document.visibilityState === "visible") {
+                void pollUps();
+            }
+        };
+        if (typeof document !== "undefined") {
+            document.addEventListener("visibilitychange", onVisibilityChange);
+        }
+        return () => {
+            active = false;
+            inFlightController?.abort();
+            window.clearInterval(interval);
+            if (typeof document !== "undefined") {
+                document.removeEventListener("visibilitychange", onVisibilityChange);
+            }
         };
     }, [hasSession]);
 
@@ -287,6 +334,7 @@ export default function HealthPage() {
             </Stack>
 
             <GatewayTlsStatusBanner status={gatewayTlsStatus}/>
+            <UpsStatusPanel status={upsStatus}/>
 
             <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
                 <Chip color="success" variant="outlined" label={`${t("healthyLanes")}: ${summary.healthy}`}/>

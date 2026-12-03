@@ -128,7 +128,6 @@ export interface INode {
     oshPathRoot: string,
     csAPIEndpoint: string,
     bucketsEndpoint: string,
-    isSecure: boolean,
     authenticationMode: NodeAuthenticationMode,
     auth: { username: string, password: string, token?: string },
     isDefaultNode: boolean
@@ -202,7 +201,6 @@ export interface NodeOptions {
     bucketsEndpoint?: string,
     auth?: { username: string, password: string, token?: string } | null,
     authenticationMode?: NodeAuthenticationMode,
-    isSecure?: boolean,
     isDefaultNode?: boolean,
     customNameSet?: boolean,
     serverNodeUid?: string,
@@ -222,7 +220,6 @@ export class Node implements INode {
     oshPathRoot: string;
     csAPIEndpoint: string;
     bucketsEndpoint: string;
-    isSecure: boolean;
     authenticationMode: NodeAuthenticationMode;
     /** Runtime-only credentials. Persistence code must never serialize this field. */
     auth: { username: string, password: string, token?: string };
@@ -258,7 +255,6 @@ export class Node implements INode {
             password: options.auth.password || "",
             token: options.auth.token || "",
         } : {username: "", password: "", token: ""};
-        this.isSecure = options.isSecure || false;
         this.isDefaultNode = options.isDefaultNode || false;
         this.customNameSet = Boolean(options.customNameSet);
         this.serverNodeUid = options.serverNodeUid;
@@ -293,7 +289,7 @@ export class Node implements INode {
 
         const rawNetworkProperties = {
             endpointUrl: `${this.address}:${this.port}${this.oshPathRoot}${this.csAPIEndpoint}`,
-            tls: this.isSecure,
+            tls: true,
             streamProtocol: "mqtt",
             mqttOpts: mqttOpts,
             connectorOpts,
@@ -360,7 +356,7 @@ export class Node implements INode {
         return new ConSysApi(`disposition-codes-${this.id}-${stream.properties.id}`, {
             endpointUrl: stream.networkProperties.endpointUrl,
             resource: `/datastreams/${stream.properties.id}/observations`,
-            tls: this.isSecure,
+            tls: true,
             protocol: "mqtt",
             mode: Mode.REAL_TIME,
             responseFormat: "application/swe+json",
@@ -369,15 +365,13 @@ export class Node implements INode {
     }
 
     getConnectedSystemsEndpoint(noProtocolPrefix: boolean = false) {
-        let protocol = this.isSecure ? 'https' : 'http';
         return noProtocolPrefix ? `${this.address}:${this.port}${this.oshPathRoot}${this.csAPIEndpoint}`
-            : `${protocol}://${this.address}:${this.port}${this.oshPathRoot}${this.csAPIEndpoint}`;
+            : `https://${this.address}:${this.port}${this.oshPathRoot}${this.csAPIEndpoint}`;
     }
 
     getFileServerEndpoint(noProtocolPrefix: boolean = false) {
-        let protocol = this.isSecure ? 'https' : 'http';
         return noProtocolPrefix ? `${this.address}:${this.port}${this.oshPathRoot}/buckets`
-            : `${protocol}://${this.address}:${this.port}${this.oshPathRoot}/buckets`;
+            : `https://${this.address}:${this.port}${this.oshPathRoot}/buckets`;
     }
 
     getBasicAuthHeader() {

@@ -8,10 +8,8 @@ import {
     Box,
     Button,
     Card,
-    Checkbox,
     Container,
     FormControl,
-    FormControlLabel,
     InputLabel,
     MenuItem,
     Select,
@@ -34,25 +32,30 @@ import {useLanguage} from "@/app/contexts/LanguageContext";
 export function normalizeNodeAddressInput(
     rawAddress: string,
     currentPort: number,
-    currentSecure: boolean,
-): { address: string; port: number; isSecure: boolean } {
+): { address: string; port: number; } {
     const trimmed = (rawAddress || "").trim();
     if (!trimmed) {
-        return { address: "", port: currentPort, isSecure: currentSecure };
+        return { address: "", port: currentPort };
     }
     if (/^https?:\/\//i.test(trimmed)) {
         try {
             const parsed = new URL(trimmed);
             if (parsed.hostname) {
-                const isHttps = parsed.protocol.toLowerCase() === "https:";
-                const explicitPort = parsed.port ? Number.parseInt(parsed.port, 10) : 0;
+                const isHttpScheme = parsed.protocol.toLowerCase() === "http:";
+                const authority = trimmed.replace(/^https?:\/\//i, "").split(/[/?#]/)[0] || "";
+                const hostAndPort = authority.includes("@")
+                    ? authority.slice(authority.lastIndexOf("@") + 1)
+                    : authority;
+                const rawPortMatch = hostAndPort.match(/(?:^\[[^\]]+\]|^[^:]+):(\d+)$/);
+                const explicitPort = parsed.port
+                    ? Number.parseInt(parsed.port, 10)
+                    : (rawPortMatch ? Number.parseInt(rawPortMatch[1], 10) : 0);
                 const nextPort = explicitPort > 0
-                    ? explicitPort
-                    : (isHttps ? (currentPort === 8282 || currentPort === 80 ? 443 : currentPort) : currentPort);
+                    ? (isHttpScheme && explicitPort === 80 ? 443 : explicitPort)
+                    : (currentPort === 8282 || currentPort === 80 ? 443 : currentPort);
                 return {
                     address: parsed.hostname,
                     port: nextPort,
-                    isSecure: isHttps || currentSecure,
                 };
             }
         } catch {
@@ -64,7 +67,6 @@ export function normalizeNodeAddressInput(
     return {
         address: hostPort.trim(),
         port: currentPort,
-        isSecure: /^https:\/\//i.test(trimmed) ? true : currentSecure,
     };
 }
 
@@ -87,12 +89,11 @@ export default function NodeForm({isEditNode, modeChangeCallback, editNode}: {
     const newNodeOpts: NodeOptions = {
         name: "",
         address: "localhost",
-        port: 8282,
+        port: 443,
         oshPathRoot: "/sensorhub",
         csAPIEndpoint: "/api",
         auth: {username: "", password: "", token: ""},
         authenticationMode: "session",
-        isSecure: false,
         isDefaultNode: false
     };
     const [newNode, setNewNode] = useState<INode>(new Node(newNodeOpts));
@@ -111,7 +112,6 @@ export default function NodeForm({isEditNode, modeChangeCallback, editNode}: {
                           address: "",
                           port: 443,
                           authenticationMode: "bearer",
-                          isSecure: true,
                       }
                     : newNodeOpts,
             );
@@ -127,7 +127,6 @@ export default function NodeForm({isEditNode, modeChangeCallback, editNode}: {
             id: newNode.id,
             address: nextAddress,
             port: nextPort,
-            isSecure: true,
             authenticationMode: "bearer",
             auth: {...newNode.auth},
         });
@@ -135,14 +134,13 @@ export default function NodeForm({isEditNode, modeChangeCallback, editNode}: {
     };
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const {name, value, checked} = e.target;
+        const {name, value} = e.target;
 
         let tNode = new Node({...newNode, id: newNode.id, auth: {...newNode.auth}});
         if (name === "username" || name === "password") {
             if (value.trim().startsWith("oscar_fed_")) {
                 tNode.authenticationMode = "bearer";
                 tNode.auth.token = value.trim();
-                tNode.isSecure = true;
                 if (tNode.port === 8282 || tNode.port === 80) {
                     tNode.port = 443;
                 }
@@ -153,15 +151,8 @@ export default function NodeForm({isEditNode, modeChangeCallback, editNode}: {
             }
         } else if (name === "token") {
             tNode.auth.token = value;
-        } else if (name === "isSecure") {
-            tNode.isSecure = checked;
-            if (checked && (tNode.port === 8282 || tNode.port === 80)) {
-                tNode.port = 443;
-            } else if (!checked && tNode.port === 443) {
-                tNode.port = 8282;
-            }
         } else if (name === "port") {
-            tNode.port = Number.parseInt(value) || (tNode.isSecure ? 443 : 80);
+            tNode.port = Number.parseInt(value) || 443;
         } else if (name === 'address'){
             tNode.address = value;
         } else if (name === "name") {
@@ -176,12 +167,11 @@ export default function NodeForm({isEditNode, modeChangeCallback, editNode}: {
 
     const handleAuthModeChange = (e: SelectChangeEvent<string>) => {
         const nextMode = e.target.value as NodeAuthenticationMode;
-        const shouldDefaultHttps = nextMode === "bearer" && !newNode.isSecure && (newNode.port === 8282 || newNode.port === 80);
+        const shouldDefaultPort = nextMode === "bearer" && (newNode.port === 8282 || newNode.port === 80);
         const tNode = new Node({
             ...newNode,
             id: newNode.id,
-            isSecure: shouldDefaultHttps ? true : newNode.isSecure,
-            port: shouldDefaultHttps ? 443 : newNode.port,
+            port: shouldDefaultPort ? 443 : newNode.port,
             address: nextMode === "bearer" && newNode.address === "localhost" ? "" : newNode.address,
             authenticationMode: nextMode,
             auth: {...newNode.auth},
@@ -239,18 +229,16 @@ export default function NodeForm({isEditNode, modeChangeCallback, editNode}: {
     }
 
     const handleAddressBlur = () => {
-        const normalized = normalizeNodeAddressInput(newNode.address, newNode.port, newNode.isSecure);
+        const normalized = normalizeNodeAddressInput(newNode.address, newNode.port);
         if (
             normalized.address !== newNode.address
             || normalized.port !== newNode.port
-            || normalized.isSecure !== newNode.isSecure
         ) {
             setNewNode(new Node({
                 ...newNode,
                 id: newNode.id,
                 address: normalized.address,
                 port: normalized.port,
-                isSecure: normalized.isSecure,
                 auth: {...newNode.auth},
             }));
         }
@@ -258,13 +246,12 @@ export default function NodeForm({isEditNode, modeChangeCallback, editNode}: {
 
     const handleAddSave = async(e: React.FormEvent)=> {
         e.preventDefault();
-        const normalized = normalizeNodeAddressInput(newNode.address, newNode.port, newNode.isSecure);
+        const normalized = normalizeNodeAddressInput(newNode.address, newNode.port);
         const candidateNode = new Node({
             ...newNode,
             id: newNode.id,
             address: normalized.address,
             port: normalized.port,
-            isSecure: normalized.isSecure,
             auth: {...newNode.auth},
         });
         setNewNode(candidateNode);
@@ -532,7 +519,9 @@ export default function NodeForm({isEditNode, modeChangeCallback, editNode}: {
                         </>
                     )}
 
-                    <FormControlLabel control={<Checkbox name="isSecure" checked={newNode.isSecure} onChange={handleChange}/>} label={t('isSecure')}/>
+                    <Typography variant="body2" color="text.secondary" data-testid="https-enforcement-notice">
+                        {t('httpsEnforcementNotice')}
+                    </Typography>
                     <Typography variant="body2" color="text.secondary">
                         {t('passwordStorageNotice')}
                     </Typography>

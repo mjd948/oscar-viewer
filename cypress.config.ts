@@ -1,8 +1,64 @@
 import { defineConfig } from "cypress";
 import path from 'path'
 
+const CHROMIUM_DISABLE_FEATURES = [
+    'CalculateNativeWinOcclusion',
+    'UseEcoQoSForBackgroundProcess',
+    'IntensiveWakeUpThrottling',
+    'HighEfficiencyModeAvailable',
+    'BackForwardCache',
+];
+
+const CHROMIUM_ANTI_THROTTLE_FLAGS = [
+    '--disable-background-timer-throttling',
+    '--disable-backgrounding-occluded-windows',
+    '--disable-renderer-backgrounding',
+    '--disable-ipc-flooding-protection',
+];
+
+function configureChromiumLaunch(on: Cypress.PluginEvents) {
+    on('before:browser:launch', (browser, launchOptions) => {
+        if (browser.family !== 'chromium' || browser.name === 'electron') {
+            return launchOptions;
+        }
+
+        const extraFlags = browser.isHeadless
+            ? ['--disable-gpu', ...CHROMIUM_ANTI_THROTTLE_FLAGS]
+            : CHROMIUM_ANTI_THROTTLE_FLAGS;
+
+        for (const flag of extraFlags) {
+            if (!launchOptions.args.includes(flag)) {
+                launchOptions.args.push(flag);
+            }
+        }
+
+        const disableFeaturesPrefix = '--disable-features=';
+        const existingIndex = launchOptions.args.findIndex((arg) =>
+            arg.startsWith(disableFeaturesPrefix),
+        );
+        if (existingIndex >= 0) {
+            const merged = new Set(
+                launchOptions.args[existingIndex]
+                    .slice(disableFeaturesPrefix.length)
+                    .split(',')
+                    .filter(Boolean)
+                    .concat(CHROMIUM_DISABLE_FEATURES),
+            );
+            launchOptions.args[existingIndex] = `${disableFeaturesPrefix}${Array.from(merged).join(',')}`;
+        } else {
+            launchOptions.args.push(`${disableFeaturesPrefix}${CHROMIUM_DISABLE_FEATURES.join(',')}`);
+        }
+
+        return launchOptions;
+    });
+}
+
 export default defineConfig({
     component: {
+        setupNodeEvents(on, config) {
+            configureChromiumLaunch(on);
+            return config;
+        },
         devServer: {
             framework: "react",
             bundler: "vite",
@@ -29,7 +85,8 @@ export default defineConfig({
     e2e: {
         baseUrl: 'http://100.94.197.23:8282',
         setupNodeEvents(on, config) {
-            // implement node event listeners here
+            configureChromiumLaunch(on);
+            return config;
         },
         experimentalRunAllSpecs: true,
         testIsolation: false,

@@ -367,6 +367,8 @@ export default function NationalViewPage() {
                         );
                     }
                     throwIfStale(abortController.signal, generation);
+                    if (!allRangeCounts)
+                        continue;
 
                     ranges.filter((range) => range !== "custom").forEach((range: string) => {
                         const list = tempRangeData.get(range);
@@ -438,15 +440,31 @@ export default function NationalViewPage() {
                 ? signal.reason
                 : new DOMException("Statistics request was aborted", "AbortError");
 
-        if (observation == null) {
-            setSnackMessage(t('noObservationsFound'))
+        const latestResult = Array.isArray(observation)
+            ? observation[0]?.properties?.result
+            : undefined;
+        if (!latestResult) {
+            const controlStream = await getStatisticsControlStream(node);
+            if (signal?.aborted)
+                throw signal.reason instanceof Error
+                    ? signal.reason
+                    : new DOMException("Statistics request was aborted", "AbortError");
+            if (controlStream) {
+                const status = await executeStatisticsCommand(
+                    node,
+                    controlStream,
+                    generateNationalCommandJSON(null, null),
+                    {signal},
+                );
+                return await fetchAllTimeRangesForStatus(node, status, signal);
+            }
+            setSnackMessage(t('noObservationsFound'));
             setSeverity('error');
             setOpenSnack(true);
+            return null;
         }
 
-        var result = observation[0].properties.result;
-
-        return parseTimeRangeStatistics(result);
+        return parseTimeRangeStatistics(latestResult);
     }
 
     const fetchAllTimeRangesForStatus = async(
@@ -531,24 +549,18 @@ export default function NationalViewPage() {
             {/* SNACKBAR */}
             <Grid item xs={12}>
                 <Snackbar
+                    key={snackMessage}
+                    anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
                     open={openSnack}
-                    autoHideDuration={5000}
+                    autoHideDuration={severity === 'error' ? 5000 : 1500}
                     onClose={handleCloseSnack}
-                    anchorOrigin={{vertical: 'top', horizontal: 'center'}}
-                >
-                    <Snackbar
-                        anchorOrigin={{ vertical:'top', horizontal:'center' }}
-                        open={openSnack}
-                        autoHideDuration={1500}
-                        onClose={handleCloseSnack}
-                        message={snackMessage}
-                        sx={{
-                            '& .MuiSnackbarContent-root': {
-                                backgroundColor: severity === 'success' ? 'green' : 'red',
-                            },
-                        }}
-                    />
-                </Snackbar>
+                    message={snackMessage}
+                    sx={{
+                        '& .MuiSnackbarContent-root': {
+                            backgroundColor: severity === 'success' ? 'green' : 'red',
+                        },
+                    }}
+                />
             </Grid>
 
         </Grid>

@@ -118,7 +118,9 @@ import {
     EventFilterGroup,
     eventMatchesFilter,
     eventSelectionKey,
+    extractFilterPhenomenonTimeBounds,
     extractPrimaryVehicleIdRule,
+    formatPhenomenonTimeRange,
     hasVehicleIdFilterRule,
 } from "@/lib/data/oscar/EventFilter";
 import VehiclePassComparisonDialog from "@/app/_components/vehicle/VehiclePassComparisonDialog";
@@ -363,6 +365,14 @@ export default function EventTable({
         initialResult?: FederatedVehicleSearchResult | null;
     } | null>(null);
     const [uffOmniboxMatches, setUffOmniboxMatches] = useState<UffSearchMatch[]>([]);
+    const [uffOmniboxStatus, setUffOmniboxStatus] = useState<{
+        indexing: boolean;
+        truncated: boolean;
+        lastError: string;
+        totalIndexed?: number;
+        discoveredTotal?: number;
+        maxIndexedFiles?: number;
+    } | null>(null);
     const [eventLogUffViewerUuid, setEventLogUffViewerUuid] = useState<string | null>(null);
     const primaryEventLogNode = useMemo(
         () => Array.from(stableLaneMap.values())[0]?.parentNode ?? null,
@@ -759,12 +769,37 @@ export default function EventTable({
         filter: combineServerFilters(plan.filter, "gammaAlarm=true OR neutronAlarm=true", "adjudicatedIdsCount=0"),
     })), [queryPlans]);
 
+    const filterPhenomenonTimeBounds = useMemo(
+        () => extractFilterPhenomenonTimeBounds(filter),
+        [filter],
+    );
+
     const phenomenonTimeForCutoff = useCallback(
-        (cutoff: string, plan?: QueryPlan): string | undefined =>
-            tableMode === "alarmtable"
-                ? computeActiveAlarmPhenomenonTime(cutoff, activeAlarmWindowMs, plan?.minTimestampMs)
-                : undefined,
-        [activeAlarmWindowMs, tableMode],
+        (cutoff: string, plan?: QueryPlan): string | undefined => {
+            if (tableMode === "alarmtable") {
+                const alarmBase = computeActiveAlarmPhenomenonTime(cutoff, activeAlarmWindowMs, plan?.minTimestampMs);
+                if (!filterPhenomenonTimeBounds) {
+                    return alarmBase;
+                }
+                const alarmMinIso = alarmBase ? alarmBase.split("/")[0] : undefined;
+                const alarmMinMs = alarmMinIso && alarmMinIso !== ".." ? Date.parse(alarmMinIso) : undefined;
+                const minMs = alarmMinMs !== undefined && Number.isFinite(alarmMinMs)
+                    ? (filterPhenomenonTimeBounds.minMs !== undefined
+                        ? Math.max(alarmMinMs, filterPhenomenonTimeBounds.minMs)
+                        : alarmMinMs)
+                    : filterPhenomenonTimeBounds.minMs;
+                const maxMs = filterPhenomenonTimeBounds.maxMs;
+                if (minMs !== undefined && maxMs !== undefined && minMs > maxMs) {
+                    return alarmBase;
+                }
+                return formatPhenomenonTimeRange({
+                    ...(minMs !== undefined ? {minMs} : {}),
+                    ...(maxMs !== undefined ? {maxMs} : {}),
+                }) ?? alarmBase;
+            }
+            return formatPhenomenonTimeRange(filterPhenomenonTimeBounds);
+        },
+        [activeAlarmWindowMs, filterPhenomenonTimeBounds, tableMode],
     );
 
     const notificationServiceRef = useRef<NotificationService | null>(null);
@@ -1204,38 +1239,100 @@ export default function EventTable({
             setVehicleSearchLoading(false);
             setVehicleSearchError(null);
             setUffOmniboxMatches([]);
+            setUffOmniboxStatus(null);
             return;
         }
 
         const controller = new AbortController();
         const omniboxUffUuid = isEventLog ? extractUffUuidFromOmniboxInput(activeVehicleQuery.vehicleId) : "";
+        type UffLookupOutcome = {
+            enabled: boolean;
+            matches: UffSearchMatch[];
+            indexing: boolean;
+            truncated: boolean;
+            lastError: string;
+            totalIndexed?: number;
+            discoveredTotal?: number;
+            maxIndexedFiles?: number;
+        };
+        const emptyUffOutcome: UffLookupOutcome = {
+            enabled: false,
+            matches: [],
+            indexing: false,
+            truncated: false,
+            lastError: "",
+        };
 
         // When in Event Log and a search is explicitly active, query Cargo UFF if enabled on the node.
         // Zero requests are issued when no search is submitted or when Cargo UFF is disabled.
-        const uffLookupPromise: Promise<UffSearchMatch[]> = isEventLog
+        const uffLookupPromise: Promise<UffLookupOutcome> = isEventLog
             ? fetchActiveCargoUffInfo(primaryEventLogNode)
                 .then(async info => {
-                    if (!info.enabled || controller.signal.aborted) return [];
-                    const uffRes = await searchCargoUff(
-                        omniboxUffUuid
-                            ? {uffId: activeVehicleQuery.vehicleId, limit: 5}
-                            : {
-                                vehicleId: activeVehicleQuery.vehicleId,
-                                windowMinutes: 0,
-                                fuzzy: true,
-                                limit: 5,
-                            },
-                        primaryEventLogNode,
-                        controller.signal,
-                    );
-                    return uffRes.matches ?? [];
+                    if (!info.enabled || controller.signal.aborted) return emptyUffOutcome;
+                    try {
+                        const uffRes = await searchCargoUff(
+                            omniboxUffUuid
+                                ? {uffId: activeVehicleQuery.vehicleId, limit: 5}
+                                : {
+                                    vehicleId: activeVehicleQuery.vehicleId,
+                                    windowMinutes: 0,
+                                    fuzzy: true,
+                                    limit: 5,
+                                },
+                            primaryEventLogNode,
+                            controller.signal,
+                        );
+                        return {
+                            enabled: true,
+                            matches: uffRes.matches ?? [],
+                            indexing: Boolean(
+                                uffRes.indexing
+                                || uffRes.refreshInProgress
+                                || info.indexing
+                                || info.refreshInProgress,
+                            ),
+                            truncated: Boolean(uffRes.truncated || info.truncated),
+                            lastError: uffRes.lastError || info.lastError || "",
+                            totalIndexed: uffRes.totalIndexed ?? info.indexedCount,
+                            discoveredTotal: uffRes.discoveredTotal ?? info.discoveredTotal,
+                            maxIndexedFiles: uffRes.maxIndexedFiles ?? info.maxIndexedFiles,
+                        };
+                    } catch (err) {
+                        if (controller.signal.aborted) return emptyUffOutcome;
+                        return {
+                            enabled: true,
+                            matches: [],
+                            indexing: Boolean(info.indexing || info.refreshInProgress),
+                            truncated: Boolean(info.truncated),
+                            lastError: err instanceof Error ? err.message : (info.lastError || "Cargo UFF lookup failed"),
+                            totalIndexed: info.indexedCount,
+                            discoveredTotal: info.discoveredTotal,
+                            maxIndexedFiles: info.maxIndexedFiles,
+                        };
+                    }
                 })
-                .catch((): UffSearchMatch[] => [])
-            : Promise.resolve([]);
+                .catch((): UffLookupOutcome => emptyUffOutcome)
+            : Promise.resolve(emptyUffOutcome);
 
-        void uffLookupPromise.then(matches => {
+        void uffLookupPromise.then(outcome => {
             if (!controller.signal.aborted) {
-                setUffOmniboxMatches(matches);
+                setUffOmniboxMatches(outcome.matches);
+                if (
+                    outcome.enabled
+                    && Boolean(omniboxUffUuid)
+                    && (outcome.indexing || outcome.truncated || Boolean(outcome.lastError))
+                ) {
+                    setUffOmniboxStatus({
+                        indexing: outcome.indexing,
+                        truncated: outcome.truncated,
+                        lastError: outcome.lastError,
+                        totalIndexed: outcome.totalIndexed,
+                        discoveredTotal: outcome.discoveredTotal,
+                        maxIndexedFiles: outcome.maxIndexedFiles,
+                    });
+                } else {
+                    setUffOmniboxStatus(null);
+                }
             }
         });
 
@@ -1267,7 +1364,8 @@ export default function EventTable({
                 let effectiveVehicleId = activeVehicleQuery.vehicleId;
                 let effectiveMatchMode = activeVehicleQuery.matchMode;
                 if (omniboxUffUuid) {
-                    const uffMatches = await uffLookupPromise;
+                    const uffOutcome = await uffLookupPromise;
+                    const uffMatches = uffOutcome.matches;
                     if (controller.signal.aborted) return;
                     if (uffMatches.length > 0) {
                         const correlatedId = uffMatches[0]?.displayVehicleIds?.[0];
@@ -1297,6 +1395,12 @@ export default function EventTable({
                             });
                             return;
                         }
+                    } else if (
+                        uffOutcome.enabled
+                        && (uffOutcome.indexing || uffOutcome.truncated || Boolean(uffOutcome.lastError))
+                    ) {
+                        setVehicleSearchResult(null);
+                        return;
                     }
                 }
 
@@ -3128,6 +3232,42 @@ export default function EventTable({
                             })}
                         </Alert>
                     )}
+                    {isVehicleSearchMode && uffOmniboxStatus && (
+                        <Alert
+                            severity={uffOmniboxStatus.lastError || uffOmniboxStatus.truncated ? "warning" : "info"}
+                            role="status"
+                            icon={
+                                uffOmniboxStatus.indexing && !uffOmniboxStatus.lastError && !uffOmniboxStatus.truncated
+                                    ? <CircularProgress size={14} aria-label={t("uffIndexingInProgress")} />
+                                    : undefined
+                            }
+                            data-testid="event-table-uff-status-notice"
+                            sx={{mt: 1, "& .MuiAlert-message": {textWrap: "pretty"}}}
+                        >
+                            <Stack spacing={0.5}>
+                                {uffOmniboxStatus.indexing && (
+                                    <span>{t("eventTableUffIndexingNotice")}</span>
+                                )}
+                                {uffOmniboxStatus.truncated && (
+                                    <span>
+                                        {t("eventTableUffTruncatedNotice", {
+                                            maxIndexed: (
+                                                uffOmniboxStatus.maxIndexedFiles ?? uffOmniboxStatus.totalIndexed ?? 0
+                                            ).toLocaleString(locale),
+                                            discovered: (
+                                                uffOmniboxStatus.discoveredTotal ?? uffOmniboxStatus.totalIndexed ?? 0
+                                            ).toLocaleString(locale),
+                                        })}
+                                    </span>
+                                )}
+                                {uffOmniboxStatus.lastError && (
+                                    <span>
+                                        {t("eventTableUffStaleNotice", {error: uffOmniboxStatus.lastError})}
+                                    </span>
+                                )}
+                            </Stack>
+                        </Alert>
+                    )}
                     {isVehicleSearchMode && vehicleSearchResult?.truncated && (
                         <Alert
                             severity="info"
@@ -3290,10 +3430,14 @@ export default function EventTable({
                                 </Typography>
                             ) : (
                                 <Stack spacing={0.75}>
-                                    {!isVehicleSearchMode && !hasFilterVehicleRule && upSetFetchState.capped && (
-                                        <Typography variant="caption" color="text.secondary">
+                                    {!isVehicleSearchMode && upSetFetchState.capped && (
+                                        <Typography
+                                            variant="caption"
+                                            color="text.secondary"
+                                            data-testid="event-log-upset-capped-note"
+                                        >
                                             {t("eventLogUpSetCappedNote", {
-                                                sampled: upSetSourceEvents.length.toLocaleString(locale),
+                                                sampled: upSetFetchState.events.length.toLocaleString(locale),
                                                 total: upSetFetchState.totalAlarmCount.toLocaleString(locale),
                                             })}
                                         </Typography>
@@ -3549,6 +3693,7 @@ export default function EventTable({
                 open={bulkDialogOpen}
                 count={selectedCount}
                 allFiltered={allFilteredSelected}
+                vehicleSearchTruncated={Boolean(isVehicleSearchMode && vehicleSearchResult?.truncated)}
                 t={t}
                 onClose={() => setBulkDialogOpen(false)}
                 onSubmit={handleBulkSubmit}

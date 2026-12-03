@@ -293,4 +293,29 @@ describe("National View asynchronous statistics", () => {
         });
         cy.then(() => expect(node.getObservationById).not.to.have.been.called);
     });
+
+    it("falls back to computing statistics cleanly when no cached observation exists yet", () => {
+        const node = testNode([]);
+        node.getObservationById.resolves({properties: {result: timeRanges(19)}});
+
+        cy.intercept("POST", "**/sensorhub/api/controlstreams/statistics-stream/commands", {
+            statusCode: 200,
+            body: {"command@id": "initial-fallback", statusCode: "PENDING"},
+        }).as("fallbackCommand");
+        cy.intercept("GET", "**/commands/initial-fallback/status?order=desc&limit=1", {
+            statusCode: 200,
+            body: {items: [{
+                "command@id": "initial-fallback",
+                statusCode: "COMPLETED",
+                results: [{"observation@id": "obs-initial-19"}],
+            }]},
+        }).as("fallbackStatus");
+
+        cy.mount(pageView(node).view);
+        cy.wait("@fallbackCommand");
+        cy.wait("@fallbackStatus");
+        cy.contains(".MuiDataGrid-row", "Local Node", {timeout: 5000}).within(() => {
+            cy.contains(".MuiDataGrid-cell", "19").should("exist");
+        });
+    });
 });

@@ -18,7 +18,6 @@ describe("map configuration", () => {
     const node = {
         address: "oscar.example",
         port: 8443,
-        isSecure: true,
         oshPathRoot: "/sensorhub/",
         bucketsEndpoint: "/files/",
     };

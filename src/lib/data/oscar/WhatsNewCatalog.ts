@@ -5,7 +5,7 @@
 
 import { Locale } from '@/app/contexts/LanguageContext';
 
-export const CURRENT_WHATS_NEW_RELEASE_ID = '4.0.3';
+export const CURRENT_WHATS_NEW_RELEASE_ID = '4.0.4';
 export const OSCAR_LAST_SEEN_RELEASE_KEY = 'oscar.ui.lastSeenReleaseVersion.v1';
 export const OSCAR_OPEN_WHATS_NEW_EVENT = 'oscar:open-help-whats-new';
 
@@ -131,21 +131,46 @@ export const WHATS_NEW_UI_STRINGS: Record<Locale, WhatsNewUiStrings> = {
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
     {
-        version: '4.0.3',
+        version: '4.0.4',
         codename: 'Beignet',
         titles: {
-            en: 'OSCAR 4.0.3 (Beignet) — User Experience & Controls Update',
-            es: 'OSCAR 4.0.3 (Beignet) — Novedades de experiencia y controles',
-            fr: 'OSCAR 4.0.3 (Beignet) — Nouveautés interface et commandes',
-            el: 'OSCAR 4.0.3 (Beignet) — Ενημερώσεις εμπειρίας & ελέγχων',
+            en: 'OSCAR 4.0.4 (Beignet) — User Experience & Controls Update',
+            es: 'OSCAR 4.0.4 (Beignet) — Novedades de experiencia y controles',
+            fr: 'OSCAR 4.0.4 (Beignet) — Nouveautés interface et commandes',
+            el: 'OSCAR 4.0.4 (Beignet) — Ενημερώσεις εμπειρίας & ελέγχων',
         },
         subtitles: {
-            en: 'Key new pages, training tools, mobile detector views, and Passkey/onboarding enhancements.',
-            es: 'Nuevas páginas, herramientas de formación, detectores móviles y mejoras de Passkeys e invitaciones.',
-            fr: 'Nouvelles pages, outils de formation, détecteurs mobiles et améliorations Passkey / accueil.',
-            el: 'Νέες σελίδες, εργαλεία εκπαίδευσης, κινητοί ανιχνευτές και βελτιώσεις Passkey / εγγραφής.',
+            en: 'Multi-year streaming reports, sharded Cargo UFF banners, UPS power visibility, training tools, mobile detectors, and Passkey enhancements.',
+            es: 'Informes multianuales completos, avisos de índice UFF de carga, estado UPS, formación, detectores móviles y mejoras de Passkeys.',
+            fr: 'Rapports pluriannuels complets, bandeaux d’index UFF fret, état onduleur (UPS), formation, détecteurs mobiles et améliorations Passkey.',
+            el: 'Πολυετείς αναφορές ροής, ειδοποιήσεις ευρετηρίου UFF φορτίου, ορατότητα UPS, εκπαίδευση, κινητοί ανιχνευτές και βελτιώσεις Passkey.',
         },
         items: [
+            {
+                id: 'year10-reports-uff-and-ups',
+                audience: 'all',
+                titles: {
+                    en: 'Multi-Year Streaming Reports, Sharded Cargo UFF Banners & UPS Power Visibility',
+                    es: 'Informes multianuales completos, avisos de índice UFF de carga y estado de UPS',
+                    fr: 'Rapports pluriannuels complets, bandeaux d’index UFF fret et état onduleur (UPS)',
+                    el: 'Πολυετείς αναφορές ροής, ειδοποιήσεις ευρετηρίου UFF φορτίου & ορατότητα UPS',
+                },
+                summaries: {
+                    en: 'CSV, JSON, and Excel reports stream full multi-year results untruncated, while PDF detail tables cap at 10,000 rows with a clear warning notice and multi-year Event PDFs roll up automatically to monthly summaries. Sharded Cargo UFF shares and capped views show transparent indexing and truncation banners, and configured UPS units surface live battery health on /health plus a global power-loss alert across every page.',
+                    es: 'Los informes CSV, JSON y Excel transmiten resultados multianuales completos sin truncar; las tablas detalladas en PDF se limitan a 10.000 filas con aviso claro y los informes de eventos multianuales en PDF se agrupan automáticamente por mes. Los recursos UFF de carga fragmentados y las vistas con límite muestran avisos claros de indexación o truncamiento, y los UPS configurados muestran la batería en /health con una alerta global ante cortes eléctricos.',
+                    fr: 'Les rapports CSV, JSON et Excel diffusent les résultats pluriannuels complets sans troncature ; les tableaux détaillés PDF sont plafonnés à 10 000 lignes avec un avertissement explicite et les rapports d’événements PDF pluriannuels sont regroupés automatiquement par mois. Les partages UFF fret partitionnés et les vues plafonnées affichent des bandeaux clairs d’indexation ou de limite, et les onduleurs (UPS) configurés affichent l’état batterie sur /health avec une alerte globale en cas de coupure secteur.',
+                    el: 'Οι αναφορές CSV, JSON και Excel εξάγουν πλήρη πολυετή αποτελέσματα χωρίς περικοπή, ενώ οι αναλυτικοί πίνακες PDF περιορίζονται στις 10.000 γραμμές με σαφή προειδοποίηση και οι πολυετείς αναφορές συμβάντων PDF συνοψίζονται αυτόματα ανά μήνα. Οι κατακερματισμένοι πόροι UFF φορτίου και οι περιορισμένες προβολές εμφανίζουν διαφανείς ειδοποιήσεις ευρετηρίασης ή ορίου, ενώ οι διαμορφωμένες μονάδες UPS προβάλλουν την κατάσταση μπαταρίας στο /health με καθολική ειδοποίηση διακοπής ρεύματος σε κάθε σελίδα.',
+                },
+                helpTab: 1,
+                route: '/report',
+                routeLabels: {
+                    en: 'Open Report Generator',
+                    es: 'Abrir Generador de informes',
+                    fr: 'Ouvrir Générateur de rapports',
+                    el: 'Άνοιγμα Δημιουργίας αναφορών',
+                },
+                videoGuideSlug: '36-ups-monitoring-and-controlled-shutdown',
+            },
             {
                 id: 'training-sandbox-extend-and-video-34',
                 audience: 'all',
@@ -250,8 +275,8 @@ export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
                 },
                 summaries: {
                     en: 'Administrators can check for OSCAR 4.0+ updates anonymously (no GitHub login or token), choose Production Stable or opt-in Development Pre-release, verify SHA-256 checksums, and upgrade in place with automatic rollback — or upload an offline release .zip.',
-                    es: 'Los administradores pueden comprobar actualizaciones de OSCAR 4.0+ de forma anónima, elegir canal Estable o Prelanzamiento, verificar SHA-256 y actualizar en el lugar con reversión automática, o subir un .zip sin conexión.',
-                    fr: 'Les administrateurs vérifient anonymement les versions OSCAR 4.0+, choisissent le canal Stable ou Préversion, contrôlent le SHA-256 et mettent à niveau sur place avec repli automatique — ou importent un .zip hors ligne.',
+                    es: 'Los administradores pueden comprobar actualizaciones de OSCAR 4.0+ de forma anónima, elegir canal Estable o Prelanzamiento, verificar SHA-256 y actualizar directamente con reversión automática, o subir un .zip sin conexión.',
+                    fr: 'Les administrateurs vérifient anonymement les versions OSCAR 4.0+, choisissent le canal Stable ou Préversion, contrôlent le SHA-256 et mettent à niveau en place avec retour arrière automatique — ou importent un .zip hors ligne.',
                     el: 'Οι διαχειριστές ελέγχουν ανώνυμα ενημερώσεις OSCAR 4.0+, επιλέγουν Σταθερή ή Προέκδοση, επαληθεύουν SHA-256 και αναβαθμίζουν επιτόπου με αυτόματη επαναφορά — ή ανεβάζουν .zip εκτός σύνδεσης.',
                 },
                 helpTab: 3,

@@ -13,7 +13,7 @@ export type DailyFileSliceFetch = (
 ) => Promise<Response>;
 
 export type DailyFileSliceNode = Pick<INode,
-    "address" | "port" | "isSecure" | "isDefaultNode" | "oshPathRoot"
+    "address" | "port" | "isDefaultNode" | "oshPathRoot"
     | "bucketsEndpoint" | "getBasicAuthHeader">;
 
 export interface DailyFileMessageItem {
@@ -90,8 +90,7 @@ function dailyFilesEndpoint(node: DailyFileSliceNode): string {
     const relative = `${root}${buckets}/dailyfiles`;
     if (node.isDefaultNode)
         return relative;
-    const protocol = node.isSecure ? "https" : "http";
-    return `${protocol}://${node.address}:${node.port}${relative}`;
+    return `https://${node.address}:${node.port}${relative}`;
 }
 
 function authenticationHeaders(node: DailyFileSliceNode): Record<string, string> {

@@ -547,7 +547,9 @@ class AlarmStatsRegistryImpl {
             active = active.filter((c) => !c.done);
         }
         for (const c of cursors) c.truncated = !c.done;
-        if (acc.fetchedCount >= OBS_CAP && active.length > 0) acc.capped = true;
+        if (cursors.some((c) => c.truncated) || (acc.fetchedCount >= OBS_CAP && active.length > 0)) {
+            acc.capped = true;
+        }
 
         const truncatedFloors = cursors
             .filter((c) => c.truncated && c.oldestMs != null)
@@ -555,7 +557,6 @@ class AlarmStatsRegistryImpl {
         const effectiveStartMs = truncatedFloors.length > 0
             ? Math.max(windowStartMs, ...truncatedFloors)
             : windowStartMs;
-        acc.capped = acc.capped && effectiveStartMs > windowStartMs;
 
         if (entry.params.needAdjudication && acc.occIndex.size > 0) {
             if (cancelled()) return;

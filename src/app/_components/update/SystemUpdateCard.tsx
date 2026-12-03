@@ -651,7 +651,7 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
         }
     };
 
-    const curVer = status?.currentVersion || '4.0.3';
+    const curVer = status?.currentVersion || '4.0.4';
     const rel = status?.latestRelease;
     const activeStageKey = reconnecting ? 'RECONNECTING' : (status?.stage || status?.state || 'IDLE');
     const activeStageLabel = copy.stages[activeStageKey] || status?.message || activeStageKey;

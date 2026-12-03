@@ -1,22 +1,36 @@
 # OSCAR Viewer
 
-OSCAR Viewer is the web operator and administration interface for [ORNL/oscar](https://github.com/ORNL/oscar), enabling real-time monitoring, alarm adjudication, operational views, and visualization of OpenSensorHub instances.
+OSCAR Viewer (`4.0.4`) is the web operator and administration interface for [ORNL/oscar](https://github.com/ORNL/oscar), supporting real-time radiation portal and mobile detector monitoring, alarm adjudication, fail-closed Operational Views, multi-format reports, Cargo NII (WCO UFF) radiograph inspection, UPS power visibility, and administration across four languages (`en`, `es`, `fr`, `el`).
+
+## Architecture & Toolchain
+
+- **Framework & Compiler:** Next.js 16 (`16.4.2`), React 19 (`19.3.1`), and strict TypeScript 5.9 (`ignoreBuildErrors: false`) compiled with Next.js 16's Rust SWC toolchain (Babel removed in `4.0.0`). Static export (`output: 'export'` to `web/`) runs via `next build --webpack` because the pinned `osh-js` source package loads web workers through `worker-loader`.
+- **Mapping:** Leaflet (`1.9.4`) + Protomaps PMTiles (`pmtiles` / `protomaps-leaflet`) is the sole map stack for both online tiles and air-gapped regional `.pmtiles` v3 vector/raster basemaps (Cesium and OpenLayers removed in `4.0.0`).
+- **Pinned `osh-js` Dependency:** Locked to immutable commit [ORNL/osh-js@3a1521b6](https://github.com/ORNL/osh-js/commit/3a1521b66d55ffebc1898c456cda9c411f9fc72b) and lockfile integrity hash. OSCAR imports only `osh-js/source/core/...` (including reviewed MQTT MessagePort and CORS-safe credential handling), so the full upstream archive affects install size rather than the static production bundle.
+- **Production Deployment:** OSCAR Viewer is bundled into [ORNL/oscar](https://github.com/ORNL/oscar) release archives. **Ubuntu Server Bare-Metal Autoinstall USB** is the recommended production deployment, with manual Ubuntu Server and Windows 11 + WSL 2 supported as alternatives.
 
 ## Development
 
-Use Node.js 22.12 or newer on an even-numbered release line (22, 24, or 26+). The release and test toolchain does not support odd-numbered Node.js releases.
+Use Node.js 22.12 or newer on an even-numbered release line (22, 24, or 26+). Odd-numbered Node.js releases are not supported.
 
 ```sh
 npm ci
 npm run audit:dependencies
+npm run validate:locales
 npm run lint
 npm run test:component
 npm run build
 ```
 
-The production static export continues to use Next.js Webpack mode because the pinned `osh-js` source package still loads web workers through `worker-loader`. Cypress component tests use Vite and Chrome. The `osh-js` dependency is pinned directly to the immutable upstream commit and lockfile integrity hash from [ORNL/osh-js](https://github.com/ORNL/osh-js/commit/0d3716dc5f5ce8c310757fd5e1e939231e22fe93), so clean installs reproduce the reviewed MQTT MessagePort implementation directly from the ORNL organization. OSCAR imports only `osh-js/source/core/...`; the larger upstream source archive affects install size, not the static production output.
+Cypress component tests run on Vite and headless Chromium (defaulting to `chrome`) with GPU isolation (`--disable-gpu`) and desktop anti-throttling flags (`CalculateNativeWinOcclusion`, `UseEcoQoSForBackgroundProcess`, `IntensiveWakeUpThrottling`, `HighEfficiencyModeAvailable`, and `BackForwardCache` disabled) so local runs do not stall when you browse in another window. To use a separate browser binary (such as Microsoft Edge on Windows), set `CYPRESS_BROWSER=edge` (PowerShell: `$env:CYPRESS_BROWSER="edge"`).
 
-## Retained alarm media
+## Reports, Cap Transparency & Localization (`4.0.4`)
+
+- **Streaming Multi-Year Reports:** `CSV`, `JSON`, and `Excel (.xlsx)` stream complete multi-year results untruncated. `PDF` detail tables cap at `10,000` rows with an explicit warning banner, and multi-year Event PDFs automatically roll up daily series into monthly summaries. Inline browser previews enforce a `10 MiB` hard ceiling via `X-OSCAR-Object-Size` / `Content-Length` and a streaming byte guard, directing operators to download larger files directly.
+- **Cap & Indexing Transparency:** Localized (`en`, `es`, `fr`, `el`) banners surface server limits, background indexing, stale shares, and capped result subsets across Reports (`/report`), Cargo UFF (`/extensions`, SMB Picker, Adjudication, Event Log), Bulk Adjudication, Daily File Table, and Alarm Stats widgets.
+- **Locale Catalogs:** All four UI catalogs live in `src/locales/{en,es,fr,el}.json` and must pass `npm run validate:locales` for exact key and `{placeholder}` parity.
+
+## Retained Alarm Media
 
 Event Details uses the occupancy observation UUID as the public media identity. Before requesting a legacy MP4, the Viewer makes an authenticated request to:
 
@@ -36,20 +50,10 @@ Run the focused contract and rendering tests with:
 npm run test:retained-media
 ```
 
-## Sharing occupancies
+## Sharing Occupancies
 
-Use **Share occupancy** in an occupancy preview or on Event Details to copy a link.
-Links use `/event-details/?id=<observation_id>&node=<encoded_api_endpoint>` and load
-the stored observation directly, including when opened in a new browser or refreshed.
-Both alarm and non-alarm occupancies can be shared. For live occupancies, Share
-resolves the stored observation ID; if storage is still pending, retry shortly.
+Use **Share occupancy** in an occupancy preview or on Event Details to copy a link. Links use `/event-details/?id=<observation_id>&node=<encoded_api_endpoint>` and load the stored observation directly, including when opened in a new browser or refreshed. Both alarm and non-alarm occupancies can be shared. For live occupancies, Share resolves the stored observation ID; if storage is still pending, retry shortly.
 
-Recipients must sign in and have access to the source node. Remote nodes must be
-configured on their Servers page. Links contain no credentials and do not grant
-additional access. The node parameter identifies the configured API endpoint,
-independently of user-chosen node names. An ID-only link is also accepted when it
-unambiguously identifies an occupancy among configured nodes. Links stop working
-if the observation is removed by retention or deletion.
+Recipients must sign in and have access to the source node, and remote nodes must be configured on their Servers page (all connections enforce HTTPS). Links contain no credentials and do not grant additional access. The `node` parameter identifies the configured API endpoint independently of user-chosen node names; an ID-only link is also accepted when it unambiguously identifies an occupancy among configured nodes. Links stop working if the observation is removed by retention or deletion.
 
-The query-string route supports the Viewer's static export without new server
-rewrite rules. Existing navigation without parameters remains supported.
+The query-string route supports the Viewer's static export without new server rewrite rules, while existing navigation without parameters remains supported.

@@ -32,13 +32,15 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         setTrainingSandboxRuntimeActiveForTests(false);
     });
 
-    it("maps all 22 curriculum labs across 3 role tracks with complete 4-locale copy, key terms, pitfalls, and valid 35-guide entries", () => {
-        expect(VIDEO_GUIDES_CATALOG.length).to.equal(35);
+    it("maps all 22 curriculum labs across 3 role tracks with complete 4-locale copy, key terms, pitfalls, and valid 36-guide entries", () => {
+        expect(VIDEO_GUIDES_CATALOG.length).to.equal(36);
         expect(getVideoGuideBySlug("30-zero-login-github-system-update")?.badge).to.equal("30");
         expect(getVideoGuideBySlug("31-bare-metal-autoinstall-usb-creator")?.badge).to.equal("31");
         expect(getVideoGuideBySlug("32-custom-widget-dashboards")?.badge).to.equal("32");
         expect(getVideoGuideBySlug("33-mobile-radiation-detectors")?.badge).to.equal("33");
         expect(getVideoGuideBySlug("34-start-training-sandbox-and-academy")?.badge).to.equal("34");
+        expect(getVideoGuideBySlug("35-federation-hub-setup-site-connect-and-patching")?.badge).to.equal("35");
+        expect(getVideoGuideBySlug("36-ups-monitoring-and-controlled-shutdown")?.badge).to.equal("36");
         const guide28 = getVideoGuideBySlug("28-hands-on-training-sandbox");
         expect(guide28).to.not.equal(undefined);
         expect(guide28?.badge).to.equal("28");
@@ -311,7 +313,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        cy.contains("OSCAR 4.0.3 Operator Quick Guide & Glossary").should("be.visible");
+        cy.contains("OSCAR 4.0.4 Operator Quick Guide & Glossary").should("be.visible");
         cy.contains('[role="tab"]', "Manual & Video Guides").click();
         cy.get('[data-testid="help-training-sandbox-card"]').should("be.visible");
         cy.get('[data-testid="help-sandbox-launch-btn"]').should("be.visible");
@@ -692,7 +694,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         );
 
         cy.get('[data-testid="help-whats-new-panel"]').should("be.visible");
-        cy.get('[data-testid="whats-new-release-4.0.3"]').should("contain.text", "Beignet");
+        cy.get('[data-testid="whats-new-release-4.0.4"]').should("contain.text", "Beignet");
         cy.get('[data-testid="whats-new-item-training-sandbox-extend-and-video-34"]')
             .should("contain.text", "Extend +2h");
         cy.get("@onWhatsNewViewed").should("have.been.called");

@@ -7,7 +7,7 @@
  */
 
 import React, {useMemo} from "react";
-import {Box, CircularProgress, LinearProgress, Typography, useTheme} from "@mui/material";
+import {Box, Chip, CircularProgress, LinearProgress, Tooltip, Typography, useTheme} from "@mui/material";
 import {AlarmStatsWidgetConfig, MIN_STATS_REFRESH_SEC} from "@/lib/layout/PageConfigTypes";
 import {WidgetProps} from "@/app/_components/layout/WidgetTypes";
 import {useLanguage} from "@/app/contexts/LanguageContext";
@@ -51,9 +51,12 @@ export default function AlarmStatsWidget({widget}: WidgetProps) {
     const profileAxis = config.profileAxis ?? 'hourOfDay';
 
     const rawWindow = config.window ?? '24h';
-    const window = !isProfile
+    const effectiveWindow = !isProfile
         ? (rawWindow === '30d' ? '7d' : rawWindow)
         : (profileAxis === 'hourOfDay' && (rawWindow === '7d' || rawWindow === '30d') ? '24h' : rawWindow);
+    const windowCoerced = effectiveWindow !== rawWindow;
+    const effectiveWindowLabel = t(`alarmWindow_${effectiveWindow}`);
+    const configuredWindowLabel = t(`alarmWindow_${rawWindow}`);
 
     const seedMode = isProfile ? ('counts' as const) : ('observations' as const);
     const bucket = isProfile ? (profileAxis === 'dayOfWeek' ? '1d' : '1h') : (config.bucket ?? 'auto');
@@ -62,7 +65,7 @@ export default function AlarmStatsWidget({widget}: WidgetProps) {
 
     const stats = useAlarmStats({
         lanes: config.lanes ?? {mode: 'all'},
-        window,
+        window: effectiveWindow,
         bucket,
         needAdjudication,
         liveAppend: isProfile ? false : (config.liveAppend ?? true),
@@ -96,6 +99,49 @@ export default function AlarmStatsWidget({widget}: WidgetProps) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [visualization, stats.buckets, theme.palette.mode, JSON.stringify(config), t]);
 
+    const windowMetaStrip = (
+        <Box
+            sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 1,
+                flexShrink: 0,
+                px: 0.5,
+                pb: 0.25,
+            }}
+        >
+            <Typography
+                variant="caption"
+                color="text.secondary"
+                data-testid="alarm-stats-effective-window"
+                noWrap
+            >
+                {effectiveWindowLabel}
+            </Typography>
+            {windowCoerced && (
+                <Tooltip
+                    title={t('alarmStatsWindowCoercedTooltip', {
+                        configured: configuredWindowLabel,
+                        effective: effectiveWindowLabel,
+                    })}
+                    arrow
+                >
+                    <Chip
+                        size="small"
+                        color="warning"
+                        variant="outlined"
+                        label={t('alarmStatsWindowCoercedChip', {
+                            effective: effectiveWindowLabel,
+                        })}
+                        data-testid="alarm-stats-window-coerced-chip"
+                        sx={{height: 20, fontSize: '0.7rem'}}
+                    />
+                </Tooltip>
+            )}
+        </Box>
+    );
+
     if (stats.loading) {
         return (
             <Box sx={{display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%'}}>
@@ -106,7 +152,16 @@ export default function AlarmStatsWidget({widget}: WidgetProps) {
 
     if (stats.error) return <Centered color="error">{t('statsFetchFailed')}</Centered>;
     if (stats.laneCount === 0) return <Centered>{t('noLanesSelected')}</Centered>;
-    if (stats.totals.occupancies === 0) return <Centered>{t('noStatsInWindow')}</Centered>;
+    if (stats.totals.occupancies === 0) {
+        return (
+            <Box sx={{height: '100%', width: '100%', display: 'flex', flexDirection: 'column', minHeight: 0}}>
+                {windowMetaStrip}
+                <Box sx={{flex: 1, minHeight: 0}}>
+                    <Centered>{t('noStatsInWindow')}</Centered>
+                </Box>
+            </Box>
+        );
+    }
 
     const showKpis = visualization === 'lane-comparison' && laneMode !== 'bars';
     const primaryFlex = visualization === 'rate-trend' ? 4 : 3;
@@ -116,6 +171,8 @@ export default function AlarmStatsWidget({widget}: WidgetProps) {
             <Box sx={{height: 2, flexShrink: 0}}>
                 {stats.refreshing && <LinearProgress sx={{height: 2}}/>}
             </Box>
+
+            {windowMetaStrip}
 
             {showKpis && <AlarmStatsKpiRow totals={stats.totals}/>}
 
@@ -137,7 +194,13 @@ export default function AlarmStatsWidget({widget}: WidgetProps) {
             )}
 
             {stats.capped && (
-                <Typography variant="caption" color="text.secondary" noWrap sx={{flexShrink: 0, px: 0.5}}>
+                <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    noWrap
+                    data-testid="alarm-stats-capped-notice"
+                    sx={{flexShrink: 0, px: 0.5}}
+                >
                     {`${t('alarmStatsCapped')} ${stats.fetchedCount.toLocaleString()} ${t('occupancies').toLowerCase()}`}
                 </Typography>
             )}

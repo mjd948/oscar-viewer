@@ -27,7 +27,6 @@ const JPEG_BYTES = Uint8Array.from(atob(
 const node = {
     address: "oscar.example",
     port: 8443,
-    isSecure: true,
     isDefaultNode: true,
     oshPathRoot: "/sensorhub",
     bucketsEndpoint: "/buckets",

@@ -25,7 +25,6 @@ const LANE_UID = "urn:osh:system:lane:lane-01";
 const defaultNode = {
     address: "oscar.example",
     port: 8443,
-    isSecure: true,
     isDefaultNode: true,
     oshPathRoot: "/sensorhub",
     bucketsEndpoint: "/buckets",
@@ -35,7 +34,6 @@ const defaultNode = {
 const remoteNode = {
     address: "192.0.2.10",
     port: 8282,
-    isSecure: false,
     isDefaultNode: false,
     oshPathRoot: "/sensorhub",
     bucketsEndpoint: "/buckets",
@@ -135,7 +133,7 @@ describe("daily-file cold slice fallback", () => {
             endTime: "2026-10-26T01:31:20Z",
             limit: 250,
         });
-        expect(remoteUrl.startsWith("http://192.0.2.10:8282/sensorhub/buckets/dailyfiles/dailyfile-slice?"))
+        expect(remoteUrl.startsWith("https://192.0.2.10:8282/sensorhub/buckets/dailyfiles/dailyfile-slice?"))
             .to.equal(true);
         expect(remoteUrl).to.include("limit=250");
 

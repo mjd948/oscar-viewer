@@ -42,7 +42,6 @@ describe("DataSourceProvider lane-map deduplication and EventTable request cance
             csAPIEndpoint: "/api",
             auth: {username: "", password: ""},
             authenticationMode: "session",
-            isSecure: false,
             isDefaultNode: true,
         });
         const laneEntry: any = {
@@ -100,7 +99,6 @@ describe("DataSourceProvider lane-map deduplication and EventTable request cance
             csAPIEndpoint: "/api",
             auth: {username: "", password: ""},
             authenticationMode: "session",
-            isSecure: false,
             isDefaultNode: true,
         });
         cy.stub(node, "fetchLaneSystemsAndSubsystems").resolves(new Map());
