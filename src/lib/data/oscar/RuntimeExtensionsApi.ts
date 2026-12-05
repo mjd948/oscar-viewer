@@ -12,7 +12,8 @@ export type ExtensionDomain =
     | 'trusted-certs'
     | 'policy-packs'
     | 'eml'
-    | 'uff';
+    | 'uff'
+    | 'diagnostics';
 
 export interface OcrExtensionStatus {
     activeSource: 'builtin' | 'custom' | string;
@@ -164,6 +165,32 @@ export interface EmlExtensionStatus {
     lastError: string;
 }
 
+export interface DiagnosticsExtensionStatus {
+    activeSource: 'builtin' | 'custom' | string;
+    customActive: boolean;
+    packageKind: 'builtin' | 'json-pack' | 'spi-jar' | 'hybrid-zip' | string;
+    fileName: string;
+    sha256: string;
+    packId: string;
+    packVersion: string;
+    displayName: string;
+    description: string;
+    builtinRuleCount: number;
+    customRuleCount: number;
+    totalRuleCount: number;
+    disabledRuleCount: number;
+    disabledRuleIds: string[];
+    parameterOverrideCount: number;
+    overriddenRuleIds: string[];
+    customRuleIds: string[];
+    builtinAdvisorCount: number;
+    customAdvisorCount: number;
+    totalAdvisorCount: number;
+    customAdvisorIds: string[];
+    loadedAt: string | null;
+    lastError: string;
+}
+
 export interface RuntimeExtensionsFullStatus {
     ocr: OcrExtensionStatus;
     maps: OfflineMapsAdminStatus;
@@ -172,6 +199,7 @@ export interface RuntimeExtensionsFullStatus {
     policyPacks: PolicyPacksExtensionStatus;
     eml: EmlExtensionStatus;
     uff?: CargoUffAdminStatus;
+    diagnostics?: DiagnosticsExtensionStatus;
 }
 
 const EXTENSIONS_BASES = ['/sensorhub/oscar/extensions', '/oscar/extensions'];
@@ -250,7 +278,8 @@ export function uploadRuntimeExtensionWithProgress(
     onProgress?: (percent: number | null) => void
 ): Promise<RuntimeExtensionsFullStatus> {
     return new Promise((resolve, reject) => {
-        const params = new URLSearchParams({ filename: file.name, ...(extraParams ?? {}) });
+        const fileNameParam = domain === 'diagnostics' ? { fileName: file.name } : { filename: file.name };
+        const params = new URLSearchParams({ ...fileNameParam, ...(extraParams ?? {}) });
         const url = `${EXTENSIONS_BASES[0]}/${domain}/upload?${params.toString()}`;
 
         const xhr = new XMLHttpRequest();

@@ -17,6 +17,7 @@ import {
 import {VisibilityOffOutlined} from "@mui/icons-material";
 import React, {useContext, useEffect, useMemo, useState} from "react";
 import {useRouter} from "next/navigation";
+import {useSelector} from "react-redux";
 import {EventType} from "osh-js/source/core/event/EventType";
 import ControlStream from "osh-js/source/core/consysapi/controlstream/ControlStream";
 
@@ -32,9 +33,10 @@ import {
 import {removeRealtimeEventSubscription} from "@/lib/data/oscar/RealtimeEventNotification";
 import {isTamperControlStream} from "@/lib/data/oscar/Utilities";
 import {deriveLaneHealthRows, useLaneHealth, useLaneHealthClock} from "@/lib/data/oscar/useLaneHealth";
-import {setAlarmTrigger} from "@/lib/state/EventDataSlice";
+import {selectActiveLiveAlarmMap, setAlarmTrigger} from "@/lib/state/EventDataSlice";
 import {useAppDispatch} from "@/lib/state/Hooks";
 import {setCurrentLane} from "@/lib/state/LaneViewSlice";
+import {RootState} from "@/lib/state/Store";
 
 export default function LaneStatus({
     dataSourcesByLane,
@@ -63,6 +65,7 @@ export default function LaneStatus({
     const router = useRouter();
     const {t} = useLanguage();
     const {laneMapRef, scopedHref} = useContext(DataSourceContext);
+    const activeLiveAlarmMap = useSelector((state: RootState) => selectActiveLiveAlarmMap(state));
 
     const laneRows = useMemo(() => {
         const rows = deriveLaneHealthRows(lanes, healthClock, thresholdMinutes);
@@ -210,6 +213,7 @@ export default function LaneStatus({
                     <LaneStatusItem
                         key={lane.laneName}
                         health={lane}
+                        activeAlarm={activeLiveAlarmMap[lane.laneName] ?? null}
                         onSelect={() => handleLaneView(lane.laneName)}
                         onClearTamper={(event) => handleOpenClearTamper(event, lane.laneName)}
                     />

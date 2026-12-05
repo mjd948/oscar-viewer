@@ -191,15 +191,16 @@ describe("ChartUtils gammaThreshold background lookup", () => {
 
     it("persists customizable dashboard widget visibility in localStorage", () => {
         window.localStorage.removeItem(DASHBOARD_WIDGETS_STORAGE_KEY);
+        expect(DEFAULT_DASHBOARD_WIDGET_VISIBILITY.laneStatus).to.equal(false);
         expect(getStoredDashboardWidgetVisibility()).to.deep.equal(DEFAULT_DASHBOARD_WIDGET_VISIBILITY);
 
         setStoredDashboardWidgetVisibility({
-            laneStatus: false,
+            laneStatus: true,
             eventTable: true,
             quickView: true,
         });
         expect(getStoredDashboardWidgetVisibility()).to.deep.equal({
-            laneStatus: false,
+            laneStatus: true,
             eventTable: true,
             quickView: true,
         });

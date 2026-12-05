@@ -1,11 +1,11 @@
 # OSCAR Viewer
 
-OSCAR Viewer (`4.0.4`) is the web operator and administration interface for [ORNL/oscar](https://github.com/ORNL/oscar), supporting real-time radiation portal and mobile detector monitoring, alarm adjudication, fail-closed Operational Views, multi-format reports, Cargo NII (WCO UFF) radiograph inspection, UPS power visibility, and administration across four languages (`en`, `es`, `fr`, `el`).
+OSCAR Viewer (`4.1.2`) is the web operator and administration interface for [ORNL/oscar](https://github.com/ORNL/oscar), supporting real-time radiation portal and mobile detector monitoring, Predictive Subsystem Health ("Long-Term Status of Health") with browser-uploadable diagnostic rule packs & SPI advisors (`/extensions?tab=diagnostics`), alarm adjudication, fail-closed Operational Views, multi-format reports, Cargo NII (WCO UFF) radiograph inspection, UPS power visibility, and administration across four languages (`en`, `es`, `fr`, `el`).
 
 ## Architecture & Toolchain
 
-- **Framework & Compiler:** Next.js 16 (`16.4.2`), React 19 (`19.3.1`), and strict TypeScript 5.9 (`ignoreBuildErrors: false`) compiled with Next.js 16's Rust SWC toolchain (Babel removed in `4.0.0`). Static export (`output: 'export'` to `web/`) runs via `next build --webpack` because the pinned `osh-js` source package loads web workers through `worker-loader`.
-- **Mapping:** Leaflet (`1.9.4`) + Protomaps PMTiles (`pmtiles` / `protomaps-leaflet`) is the sole map stack for both online tiles and air-gapped regional `.pmtiles` v3 vector/raster basemaps (Cesium and OpenLayers removed in `4.0.0`).
+- **Framework & Compiler:** Next.js 16 (`16.4.2`), React 19 (`19.3.1`), and strict TypeScript 5.9 (`ignoreBuildErrors: false`) compiled with Next.js 16's Rust SWC toolchain. Static export (`output: 'export'` to `web/`) runs via `next build --webpack` because the pinned `osh-js` source package loads web workers through `worker-loader`.
+- **Mapping:** Leaflet (`1.9.4`) + Protomaps PMTiles (`pmtiles` / `protomaps-leaflet`) is the sole map stack for both online tiles and air-gapped regional `.pmtiles` v3 vector/raster basemaps.
 - **Pinned `osh-js` Dependency:** Locked to immutable commit [ORNL/osh-js@3a1521b6](https://github.com/ORNL/osh-js/commit/3a1521b66d55ffebc1898c456cda9c411f9fc72b) and lockfile integrity hash. OSCAR imports only `osh-js/source/core/...` (including reviewed MQTT MessagePort and CORS-safe credential handling), so the full upstream archive affects install size rather than the static production bundle.
 - **Production Deployment:** OSCAR Viewer is bundled into [ORNL/oscar](https://github.com/ORNL/oscar) release archives. **Ubuntu Server Bare-Metal Autoinstall USB** is the recommended production deployment, with manual Ubuntu Server and Windows 11 + WSL 2 supported as alternatives.
 
@@ -24,7 +24,13 @@ npm run build
 
 Cypress component tests run on Vite and headless Chromium (defaulting to `chrome`) with GPU isolation (`--disable-gpu`) and desktop anti-throttling flags (`CalculateNativeWinOcclusion`, `UseEcoQoSForBackgroundProcess`, `IntensiveWakeUpThrottling`, `HighEfficiencyModeAvailable`, and `BackForwardCache` disabled) so local runs do not stall when you browse in another window. To use a separate browser binary (such as Microsoft Edge on Windows), set `CYPRESS_BROWSER=edge` (PowerShell: `$env:CYPRESS_BROWSER="edge"`).
 
-## Reports, Cap Transparency & Localization (`4.0.4`)
+## Predictive Subsystem Health & Collapsed Exception Strip
+
+- **Collapsed Dashboard Exception Strip (`/`):** Lane Status defaults to collapsed on `/` to place the Active Alarm Table above the fold on 50-lane portals, displaying only non-zero issue pills (`Cameras down`, `RPMs offline`, `Tampers active`, `Maintenance`) with quick-jump popovers or an `All subsystems nominal` badge and 1-click expand.
+- **Long-Term Status of Health (`/health` & `/lane-view`):** Surfaces 19 built-in evidence-first maintenance indicators with universal 4-language (`en`, `es`, `fr`, `el`) plain-language titles, telemetry, causes, checks, advisors, and subtle technical code chips, grouping (`Flat`, `By Issue Type`, `By Lane`), atomic **Bulk Multi-Select Maintenance Triage** (`Defer to Maintenance`, `Snooze`, `Dismiss at Baseline`, `Resolve`, `Reopen`, shared note, and optional per-target service annotations for up to 100 indicators) with Smart Re-Arming, a 14/30-day 50-Lane Fleet Health Matrix, correlated multi-lane outages, Mobile Spectroscopic Units and read-only Host Hardware cards, the collapsible **Assessment Rules & Advisors** SPI table, the newest-first **Historical Rollup Backfill** banner, and per-lane 7/30/90-day baseline envelopes, UTC diurnal heatmaps, fault burst timelines, and technician service annotations.
+- **Fleet Reliability Export & `SUBSYSTEM_HEALTH` Reports:** Generates streaming **Subsystem Health & Maintenance History** (`SUBSYSTEM_HEALTH`) reports in `PDF`, `CSV`, `JSON`, and `Excel (.xlsx)` from `/report`, and lets administrators preview and download air-gap-safe, de-identified Fleet Reliability JSON packages from `/health`.
+
+## Reports, Cap Transparency & Localization
 
 - **Streaming Multi-Year Reports:** `CSV`, `JSON`, and `Excel (.xlsx)` stream complete multi-year results untruncated. `PDF` detail tables cap at `10,000` rows with an explicit warning banner, and multi-year Event PDFs automatically roll up daily series into monthly summaries. Inline browser previews enforce a `10 MiB` hard ceiling via `X-OSCAR-Object-Size` / `Content-Length` and a streaming byte guard, directing operators to download larger files directly.
 - **Cap & Indexing Transparency:** Localized (`en`, `es`, `fr`, `el`) banners surface server limits, background indexing, stale shares, and capped result subsets across Reports (`/report`), Cargo UFF (`/extensions`, SMB Picker, Adjudication, Event Log), Bulk Adjudication, Daily File Table, and Alarm Stats widgets.

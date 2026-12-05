@@ -1,6 +1,6 @@
 "use client";
 
-import React, {useCallback, useContext, useEffect, useId, useMemo, useState} from "react";
+import React, {useCallback, useContext, useEffect, useId, useMemo, useRef, useState} from "react";
 import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import {
     Alert,
@@ -72,6 +72,7 @@ import {
     searchVehiclePassesAcrossNodes,
     submitVehicleIncidentReport,
     VehiclePassItem,
+    VehiclePassProfileSample,
     VehicleSearchMatchMode,
 } from "@/lib/data/oscar/VehicleSearch";
 import {
@@ -168,6 +169,95 @@ async function resolveAdjudicationControlStreamId(pass: VehiclePassItem): Promis
     return fallback?.properties?.id ? String(fallback.properties.id) : null;
 }
 
+function mergeRadiationProfilesFromPasses(
+    targetPasses: readonly VehiclePassItem[],
+    sourcePasses: readonly VehiclePassItem[],
+    preferSource: boolean,
+): VehiclePassItem[] {
+    if (targetPasses.length === 0 || sourcePasses.length === 0) {
+        return targetPasses as VehiclePassItem[];
+    }
+
+    const byCompositeKey = new Map<string, VehiclePassProfileSample[]>();
+    const byNodeObsId = new Map<string, VehiclePassProfileSample[]>();
+    const byObsId = new Map<string, VehiclePassProfileSample[] | null>();
+
+    for (const pass of sourcePasses) {
+        if (!Array.isArray(pass.radiationProfile) || pass.radiationProfile.length === 0) {
+            continue;
+        }
+        if (pass.compositeKey) {
+            byCompositeKey.set(pass.compositeKey, pass.radiationProfile);
+        }
+        if (pass.occupancyObsId) {
+            const nodeKey = pass.node?.id || pass.nodeId;
+            if (nodeKey) {
+                byNodeObsId.set(`${nodeKey}\u001f${pass.occupancyObsId}`, pass.radiationProfile);
+            }
+            const existingObs = byObsId.get(pass.occupancyObsId);
+            if (existingObs === undefined) {
+                byObsId.set(pass.occupancyObsId, pass.radiationProfile);
+            } else if (existingObs !== pass.radiationProfile) {
+                byObsId.set(pass.occupancyObsId, null);
+            }
+        }
+    }
+
+    if (byCompositeKey.size === 0 && byNodeObsId.size === 0 && byObsId.size === 0) {
+        return targetPasses as VehiclePassItem[];
+    }
+
+    let changed = false;
+    const merged = targetPasses.map((pass) => {
+        if (!preferSource && Array.isArray(pass.radiationProfile) && pass.radiationProfile.length > 0) {
+            return pass;
+        }
+        const nodeKey = pass.node?.id || pass.nodeId;
+        const uniqueObsProfile = pass.occupancyObsId ? byObsId.get(pass.occupancyObsId) : undefined;
+        const matched =
+            (pass.compositeKey ? byCompositeKey.get(pass.compositeKey) : undefined)
+            ?? (nodeKey && pass.occupancyObsId
+                ? byNodeObsId.get(`${nodeKey}\u001f${pass.occupancyObsId}`)
+                : undefined)
+            ?? (uniqueObsProfile ?? undefined);
+        if (!matched || matched === pass.radiationProfile) {
+            return pass;
+        }
+        changed = true;
+        return {
+            ...pass,
+            radiationProfile: matched,
+        };
+    });
+
+    return changed ? merged : (targetPasses as VehiclePassItem[]);
+}
+
+function mergePreservedRadiationProfiles(
+    incoming: FederatedVehicleSearchResult,
+    previous: FederatedVehicleSearchResult | null,
+): FederatedVehicleSearchResult {
+    if (
+        !previous
+        || previous.normalizedVehicleId !== incoming.normalizedVehicleId
+        || previous.matchMode !== incoming.matchMode
+    ) {
+        return incoming;
+    }
+    const mergedPasses = mergeRadiationProfilesFromPasses(
+        incoming.passes,
+        previous.passes,
+        false,
+    );
+    if (mergedPasses === incoming.passes) {
+        return incoming;
+    }
+    return {
+        ...incoming,
+        passes: mergedPasses,
+    };
+}
+
 export default function VehiclePassComparisonDialog({
     open,
     onClose,
@@ -195,6 +285,13 @@ export default function VehiclePassComparisonDialog({
     const [loadingProfiles, setLoadingProfiles] = useState(false);
     const [profilesLoaded, setProfilesLoaded] = useState(false);
     const [searchError, setSearchError] = useState<string | null>(null);
+
+    const activeSessionKeyRef = useRef<string | null>(null);
+    const lastAppliedInitialResultRef = useRef<FederatedVehicleSearchResult | null>(null);
+    const lastSearchQueryKeyRef = useRef<string | null>(null);
+    const knownPassKeysRef = useRef<Set<string>>(new Set());
+    const profilesLoadedRef = useRef<boolean>(false);
+    const profileFetchAbortRef = useRef<AbortController | null>(null);
 
     const [thumbnailsByKey, setThumbnailsByKey] = useState<
         Record<string, {url: string; source: "ocr" | "retained"}>
@@ -288,8 +385,14 @@ export default function VehiclePassComparisonDialog({
                     fetchImpl,
                 });
                 if (signal?.aborted) return;
-                setResult(next);
+                setResult(prev =>
+                    includeProfiles || profilesLoadedRef.current
+                        ? mergePreservedRadiationProfiles(next, prev)
+                        : next,
+                );
+                knownPassKeysRef.current = new Set(next.passes.map(p => p.compositeKey));
                 if (includeProfiles) {
+                    profilesLoadedRef.current = true;
                     setProfilesLoaded(true);
                 }
                 const openKeys = new Set(
@@ -311,35 +414,131 @@ export default function VehiclePassComparisonDialog({
     );
 
     useEffect(() => {
+        return () => {
+            profileFetchAbortRef.current?.abort();
+            profileFetchAbortRef.current = null;
+        };
+    }, []);
+
+    useEffect(() => {
         if (!open) {
+            activeSessionKeyRef.current = null;
+            lastAppliedInitialResultRef.current = null;
+            lastSearchQueryKeyRef.current = null;
+            knownPassKeysRef.current = new Set();
+            profilesLoadedRef.current = false;
+            profileFetchAbortRef.current?.abort();
+            profileFetchAbortRef.current = null;
+            setLoadingProfiles(false);
             setProfilesLoaded(false);
+            setBatchVehicleId("");
             setBatchStatus(null);
             setExportedReport(null);
             setExportError(null);
             setSelectedUpSetFilter(null);
             return;
         }
-        setSelectedUpSetFilter(null);
 
         const normTarget = normalizeVehicleId(vehicleId);
-        if (
+        const sessionKey = `${normTarget}\u001f${matchMode}`;
+        const isSameOpenSession = activeSessionKeyRef.current === sessionKey;
+        const hasSources = laneMap.size > 0 || (nodes?.length ?? 0) > 0;
+        const queryKey = `${sessionKey}\u001f${activeViewKey ?? ""}\u001f${startTimeIso ?? ""}\u001f${endTimeIso ?? ""}\u001f${hasSources ? "1" : "0"}`;
+
+        if (!isSameOpenSession) {
+            activeSessionKeyRef.current = sessionKey;
+            lastAppliedInitialResultRef.current = null;
+            lastSearchQueryKeyRef.current = null;
+            knownPassKeysRef.current = new Set();
+            profilesLoadedRef.current = false;
+            profileFetchAbortRef.current?.abort();
+            profileFetchAbortRef.current = null;
+            setLoadingProfiles(false);
+            setBatchVehicleId("");
+            setSelectedUpSetFilter(null);
+        }
+
+        const hasMatchingInitialResult = Boolean(
             initialResult
             && initialResult.normalizedVehicleId === normTarget
-            && initialResult.matchMode === matchMode
-        ) {
-            setResult(initialResult);
-            setSelectedPassKeys(
-                new Set(initialResult.passes.filter(isPassOpenAlarm).map(p => p.compositeKey)),
+            && initialResult.matchMode === matchMode,
+        );
+
+        if (hasMatchingInitialResult && initialResult) {
+            if (isSameOpenSession && initialResult === lastAppliedInitialResultRef.current) {
+                return;
+            }
+            const incomingHasProfiles = initialResult.passes.some(p => p.radiationProfile.length > 0);
+            const previousKnownKeys = knownPassKeysRef.current;
+            lastAppliedInitialResultRef.current = initialResult;
+            lastSearchQueryKeyRef.current = queryKey;
+            knownPassKeysRef.current = new Set(initialResult.passes.map(p => p.compositeKey));
+
+            if (!isSameOpenSession) {
+                setResult(initialResult);
+                setSelectedPassKeys(
+                    new Set(initialResult.passes.filter(isPassOpenAlarm).map(p => p.compositeKey)),
+                );
+                setBatchVehicleId(initialResult.formattedVehicleId || vehicleId.trim());
+                profilesLoadedRef.current = incomingHasProfiles;
+                setProfilesLoaded(incomingHasProfiles);
+                return;
+            }
+
+            setResult(prev => mergePreservedRadiationProfiles(initialResult, prev));
+            setSelectedPassKeys(prev => {
+                const next = new Set<string>();
+                for (const pass of initialResult.passes) {
+                    if (!isPassOpenAlarm(pass)) continue;
+                    if (prev.has(pass.compositeKey) || !previousKnownKeys.has(pass.compositeKey)) {
+                        next.add(pass.compositeKey);
+                    }
+                }
+                return next;
+            });
+            setBatchVehicleId(prev =>
+                prev.trim() ? prev : (initialResult.formattedVehicleId || vehicleId.trim()),
             );
-            setBatchVehicleId(initialResult.formattedVehicleId || vehicleId.trim());
-            setProfilesLoaded(initialResult.passes.some(p => p.radiationProfile.length > 0));
+            if (incomingHasProfiles) {
+                profilesLoadedRef.current = true;
+                setProfilesLoaded(true);
+            }
             return;
         }
 
+        if (!isSameOpenSession) {
+            setProfilesLoaded(false);
+        } else if (lastSearchQueryKeyRef.current === queryKey) {
+            return;
+        }
+
+        lastSearchQueryKeyRef.current = queryKey;
         const controller = new AbortController();
-        void runSearch(false, controller.signal);
-        return () => controller.abort();
-    }, [initialResult, matchMode, open, runSearch, vehicleId]);
+        let completed = false;
+        void runSearch(isSameOpenSession ? profilesLoadedRef.current : false, controller.signal)
+            .finally(() => {
+                if (!controller.signal.aborted) {
+                    completed = true;
+                }
+            });
+        return () => {
+            controller.abort();
+            if (!completed && lastSearchQueryKeyRef.current === queryKey) {
+                lastSearchQueryKeyRef.current = null;
+            }
+        };
+    }, [
+        activeViewKey,
+        endTimeIso,
+        initialResult,
+        laneMap.size,
+        matchMode,
+        nodes?.length,
+        open,
+        runSearch,
+        startTimeIso,
+        vehicleId,
+    ]);
 
     // Load authenticated OCR crop or retained midpoint keyframe thumbnails per pass
     useEffect(() => {
@@ -583,7 +782,7 @@ export default function VehiclePassComparisonDialog({
         }
 
         if (successCount > 0) {
-            await runSearch(profilesLoaded);
+            await runSearch(profilesLoadedRef.current);
             onAdjudicationComplete?.();
         }
     };
@@ -628,8 +827,20 @@ export default function VehiclePassComparisonDialog({
     };
 
     const handleLoadRadiationProfiles = useCallback(async () => {
+        const controller = new AbortController();
+        profileFetchAbortRef.current?.abort();
+        profileFetchAbortRef.current = controller;
+        const requestSessionKey =
+            activeSessionKeyRef.current ?? `${normalizeVehicleId(vehicleId)}\u001f${matchMode}`;
+
         if (!result || result.passes.length === 0) {
-            await runSearch(true);
+            try {
+                await runSearch(true, controller.signal);
+            } finally {
+                if (profileFetchAbortRef.current === controller) {
+                    profileFetchAbortRef.current = null;
+                }
+            }
             return;
         }
         setLoadingProfiles(true);
@@ -639,20 +850,36 @@ export default function VehiclePassComparisonDialog({
                 passes: result.passes,
                 vehicleId: result.rawVehicleId || vehicleId,
                 fetchImpl,
+                signal: controller.signal,
             });
+            if (controller.signal.aborted || activeSessionKeyRef.current !== requestSessionKey) {
+                return;
+            }
             if (outcome.usedFastPath) {
-                setResult(prev => (prev ? {...prev, passes: outcome.passes} : prev));
+                setResult(prev => {
+                    if (!prev) return prev;
+                    const hydratedPasses = mergeRadiationProfilesFromPasses(
+                        prev.passes,
+                        outcome.passes,
+                        true,
+                    );
+                    return hydratedPasses === prev.passes ? prev : {...prev, passes: hydratedPasses};
+                });
+                profilesLoadedRef.current = true;
                 setProfilesLoaded(true);
             } else {
-                await runSearch(true);
+                await runSearch(true, controller.signal);
             }
         } catch (err) {
-            if (err instanceof Error && err.name === "AbortError") return;
+            if (controller.signal.aborted || (err instanceof Error && err.name === "AbortError")) return;
             setSearchError(err instanceof Error ? err.message : String(err));
         } finally {
-            setLoadingProfiles(false);
+            if (profileFetchAbortRef.current === controller) {
+                profileFetchAbortRef.current = null;
+                setLoadingProfiles(false);
+            }
         }
-    }, [fetchImpl, result, runSearch, vehicleId]);
+    }, [fetchImpl, matchMode, result, runSearch, vehicleId]);
 
     // Build SVG trace paths when profilesLoaded is true (cap to 16 newest sampled passes for legibility)
     const profileChartData = useMemo(() => {

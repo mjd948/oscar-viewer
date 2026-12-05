@@ -1,0 +1,52 @@
+/*
+ * Copyright (c) 2026. Botts Innovative Research, Inc.
+ * All Rights Reserved
+ */
+
+@keyframes oscarAlarmBeaconPulse {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.78);
+    }
+    50% {
+        transform: scale(1.16);
+        box-shadow: 0 0 0 6px rgba(255, 255, 255, 0);
+    }
+}
+
+.oscar-alarm-pulse-beacon {
+    display: inline-block;
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    flex-shrink: 0;
+    animation: oscarAlarmBeaconPulse 1.3s ease-in-out infinite;
+}
+
+@keyframes oscarLaneAlarmGlow {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(211, 47, 47, 0.45);
+    }
+    50% {
+        box-shadow: 0 0 0 5px rgba(211, 47, 47, 0.14);
+    }
+}
+
+.oscar-lane-alarm-pulsing {
+    animation: oscarLaneAlarmGlow 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .oscar-alarm-pulse-beacon,
+    .oscar-lane-alarm-pulsing {
+        animation: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .oscar-alarm-pulse-beacon {
+        background-color: Highlight;
+        border: 1px solid CanvasText;
+    }
+}

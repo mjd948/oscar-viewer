@@ -1952,9 +1952,9 @@ export default function AdjudicationDetail(props: {
                     </Stack>
                 </Paper>
             )}
-            {uffEnabled && uffStatus && (uffStatus.indexing || uffStatus.truncated || Boolean(uffStatus.lastError)) && (
+            {uffEnabled && uffStatus && ((uffStatus.indexing && (uffStatus.indexedCount ?? 0) === 0) || uffStatus.truncated || Boolean(uffStatus.lastError)) && (
                 <Stack spacing={1}>
-                    {uffStatus.indexing && (
+                    {uffStatus.indexing && (uffStatus.indexedCount ?? 0) === 0 && (
                         <Alert
                             severity="info"
                             role="status"

@@ -1,40 +1,70 @@
 "use client";
 
-import React, {useEffect, useMemo, useState} from "react";
+import React, {useCallback, useContext, useEffect, useId, useMemo, useState} from "react";
 import {
     Alert,
     Box,
     Button,
     Chip,
     CircularProgress,
+    IconButton,
+    InputAdornment,
     Paper,
     Stack,
+    Tab,
     Table,
     TableBody,
     TableCell,
     TableContainer,
     TableHead,
     TableRow,
+    Tabs,
+    TextField,
     Tooltip,
     Typography,
 } from "@mui/material";
 import {
+    BatteryAlertRounded,
+    BuildCircleRounded,
     CampaignRounded,
     CheckCircleRounded,
+    ClearRounded,
+    DnsRounded,
     ErrorRounded,
+    GridViewRounded,
+    LockRounded,
     MonitorHeartRounded,
+    PowerOffRounded,
     RadioButtonUncheckedRounded,
+    SearchRounded,
     VideocamRounded,
+    WarningAmberRounded,
 } from "@mui/icons-material";
 
 import {useLanguage} from "@/app/contexts/LanguageContext";
+import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
 import LaneWebRelayDialog from "@/app/_components/webrelay/LaneWebRelayDialog";
 import GatewayTlsStatusBanner from "@/app/_components/health/GatewayTlsStatusBanner";
-import UpsStatusPanel from "@/app/_components/health/UpsStatusPanel";
+import UpsStatusPanel, {
+    getUpsOperatorMessage,
+    getUpsStatusLabel,
+} from "@/app/_components/health/UpsStatusPanel";
+import SubsystemDiagnosticsConsole, {
+    isIndicatorOpenOnHealth,
+} from "@/app/_components/health/SubsystemDiagnosticsConsole";
+import FleetHealthMatrixHeatmap from "@/app/_components/health/FleetHealthMatrixHeatmap";
+import MobileHealthStrip from "@/app/_components/health/MobileHealthStrip";
+import HostHardwareHealthCard from "@/app/_components/health/HostHardwareHealthCard";
+import HistoricalBackfillBanner, {
+    HistoricalBackfillFooter,
+} from "@/app/_components/health/HistoricalBackfillBanner";
+import AssessmentRulesPanel from "@/app/_components/health/AssessmentRulesPanel";
+import {useSubsystemDiagnostics} from "@/app/_components/health/useSubsystemDiagnostics";
 import {
     getCachedSessionInfo,
     subscribeSessionInfo,
+    type OscarSessionInfo,
 } from "@/lib/data/oscar/AuthSessionApi";
 import {
     fetchGatewayTlsStatusSafe,
@@ -42,6 +72,7 @@ import {
 } from "@/lib/data/oscar/GatewayTlsApi";
 import {
     fetchUpsStatusSafe,
+    isUpsCriticalState,
     type UpsPowerStatus,
 } from "@/lib/data/oscar/UpsStatusApi";
 import {
@@ -52,6 +83,7 @@ import {
     OSCAR_SANDBOX_LANES_EVENT,
     OSCAR_SANDBOX_TELEMETRY_EVENT,
 } from "@/lib/data/oscar/TrainingSandboxApi";
+import type {DiagnosticSeverity} from "@/lib/data/oscar/SubsystemDiagnosticsApi";
 import {
     DEFAULT_OCCUPANCY_THRESHOLD_MINUTES,
     deriveLaneHealthRows,
@@ -62,6 +94,49 @@ import {
     type ConnectionState,
     type TelemetryState,
 } from "@/lib/data/oscar/useLaneHealth";
+
+type HealthTabId = "live" | "issues" | "fleet" | "infrastructure";
+type LiveLaneFilter = "all" | "attention" | "healthy" | "faulted" | "disconnected" | "unknown" | "maintenance";
+
+interface LaneMaintenanceSummary {
+    total: number;
+    critical: number;
+    maintenance: number;
+    advisory: number;
+    deferred: number;
+    active: number;
+    highestSeverity: DiagnosticSeverity;
+}
+
+const VALID_HEALTH_TABS = new Set<HealthTabId>(["live", "issues", "fleet", "infrastructure"]);
+
+function parseHealthTabFromLocation(): HealthTabId {
+    if (typeof window === "undefined") {
+        return "live";
+    }
+    try {
+        const raw = new URLSearchParams(window.location.search).get("tab")?.trim().toLowerCase() ?? "";
+        if (VALID_HEALTH_TABS.has(raw as HealthTabId)) {
+            return raw as HealthTabId;
+        }
+    } catch {
+        // Ignore malformed URLs in embedded harnesses
+    }
+    return "live";
+}
+
+function writeHealthTabToLocation(tab: HealthTabId): void {
+    if (typeof window === "undefined") {
+        return;
+    }
+    try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("tab", tab);
+        window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+    } catch {
+        // Ignore history restrictions in embedded test harnesses
+    }
+}
 
 function StatusIndicator({component, labels}: {
     component: ComponentHealth;
@@ -109,18 +184,75 @@ function FaultIndicator({label, state, faultText, clearText, unknownText}: {
 
 export default function HealthPage() {
     const {language, t} = useLanguage();
+    const intlLocale = getIntlLocale(language);
+    const dataSourceCtx = useContext(DataSourceContext);
+    const activeViewKey = dataSourceCtx?.activeViewKey ?? null;
+    const contextSession = dataSourceCtx?.currentSession ?? null;
+    const tabIdPrefix = useId();
+
     const {lanes, isLoading, thresholdMinutes} = useLaneHealth();
     const [now, setNow] = useState(Date.now());
-    const [isAdmin, setIsAdmin] = useState<boolean>(() => Boolean(getCachedSessionInfo()?.isAdmin));
-    const [hasSession, setHasSession] = useState<boolean>(() => Boolean(getCachedSessionInfo()));
+    const [cachedSession, setCachedSession] = useState<OscarSessionInfo | null>(() => getCachedSessionInfo());
+    const effectiveSession = cachedSession ?? contextSession;
+    const [isAdminOverride, setIsAdminOverride] = useState(false);
+
+    const isAdmin = Boolean(effectiveSession?.isAdmin || isAdminOverride);
+    const canAcknowledge = Boolean(effectiveSession?.isAdmin || effectiveSession?.canAdjudicate || isAdminOverride);
+    const hasSession = Boolean(effectiveSession);
+
+    const [activeTab, setActiveTab] = useState<HealthTabId>(() => parseHealthTabFromLocation());
+    const [liveFilter, setLiveFilter] = useState<LiveLaneFilter>("all");
+    const [liveSearch, setLiveSearch] = useState("");
+    const [issuesLaneFilter, setIssuesLaneFilter] = useState<string | null>(null);
+    const [includeDismissed, setIncludeDismissed] = useState(false);
+
     const [webRelayByLane, setWebRelayByLane] = useState<Map<string, LaneWebRelayStatusEntry>>(new Map());
     const [webRelayDialogOpen, setWebRelayDialogOpen] = useState(false);
     const [webRelayDialogLane, setWebRelayDialogLane] = useState<string | undefined>(undefined);
     const [gatewayTlsStatus, setGatewayTlsStatus] = useState<GatewayTlsStatus | null>(null);
     const [upsStatus, setUpsStatus] = useState<UpsPowerStatus | null>(null);
 
+    // Single shared GET /sensorhub/oscar/diagnostics/subsystems request feeding posture strip + all 4 tabs
+    const {
+        data: diagnosticsData,
+        setData: setDiagnosticsData,
+        isRefreshing: diagnosticsRefreshing,
+        refresh: refreshDiagnostics,
+        backfillActionPending,
+        backfillActionError,
+        backfillStatusAnnouncement,
+        handleBackfillAction,
+    } = useSubsystemDiagnostics({
+        enabled: hasSession,
+        domain: "ALL",
+        view: activeViewKey,
+        includeDismissed,
+        windowDays: 30,
+        isAdmin,
+    });
+
+    const selectHealthTab = useCallback((nextTab: HealthTabId) => {
+        setActiveTab(nextTab);
+        writeHealthTabToLocation(nextTab);
+    }, []);
+
+    const jumpToLaneIssues = useCallback((laneName: string) => {
+        setIssuesLaneFilter(laneName);
+        selectHealthTab("issues");
+    }, [selectHealthTab]);
+
+    useEffect(() => {
+        if (typeof window === "undefined") return;
+        const onPopState = () => {
+            setActiveTab(parseHealthTabFromLocation());
+        };
+        window.addEventListener("popstate", onPopState);
+        return () => window.removeEventListener("popstate", onPopState);
+    }, []);
+
     useEffect(() => {
         if (!hasSession) {
+            setGatewayTlsStatus(null);
             return;
         }
         let active = true;
@@ -189,16 +321,13 @@ export default function HealthPage() {
     }, []);
 
     useEffect(() => {
-        const cached = getCachedSessionInfo();
-        setIsAdmin(Boolean(cached?.isAdmin));
-        setHasSession(Boolean(cached));
+        setCachedSession(getCachedSessionInfo());
         return subscribeSessionInfo((sess) => {
-            setIsAdmin(Boolean(sess?.isAdmin));
-            setHasSession(Boolean(sess));
+            setCachedSession(sess);
         });
     }, []);
 
-    const applyWebRelayEntries = React.useCallback((entries: LaneWebRelayStatusEntry[]) => {
+    const applyWebRelayEntries = useCallback((entries: LaneWebRelayStatusEntry[]) => {
         const next = new Map<string, LaneWebRelayStatusEntry>();
         for (const entry of entries) {
             if (entry.laneName) {
@@ -222,7 +351,9 @@ export default function HealthPage() {
         const pollWebRelays = async () => {
             const payload = await fetchLaneWebRelayStatusSafe({signal: controller.signal});
             if (!active || !payload) return;
-            setIsAdmin(Boolean(payload.isAdmin));
+            if (payload.isAdmin) {
+                setIsAdminOverride(true);
+            }
             applyWebRelayEntries(payload.lanes ?? []);
         };
         void pollWebRelays();
@@ -274,6 +405,124 @@ export default function HealthPage() {
         [mergedLanes, now, thresholdMinutes],
     );
     const summary = useMemo(() => summarizeLaneHealth(laneRows), [laneRows]);
+
+    // Open maintenance indicators summary + per-lane lookup
+    const openIndicators = useMemo(
+        () => (diagnosticsData?.indicators ?? []).filter((ind) => isIndicatorOpenOnHealth(ind.state)),
+        [diagnosticsData?.indicators],
+    );
+
+    const issuesPosture = useMemo(() => {
+        let critical = 0;
+        let maintenance = 0;
+        let advisory = 0;
+        let deferred = 0;
+        for (const ind of openIndicators) {
+            if (ind.state === "DEFERRED_MAINTENANCE") {
+                deferred += 1;
+            }
+            if (ind.severity === "CRITICAL") {
+                critical += 1;
+            } else if (ind.severity === "MAINTENANCE") {
+                maintenance += 1;
+            } else {
+                advisory += 1;
+            }
+        }
+        return {
+            total: openIndicators.length,
+            critical,
+            maintenance,
+            advisory,
+            deferred,
+        };
+    }, [openIndicators]);
+
+    const maintenanceByLaneKey = useMemo(() => {
+        const map = new Map<string, LaneMaintenanceSummary>();
+        const rank: Record<DiagnosticSeverity, number> = {CRITICAL: 3, MAINTENANCE: 2, ADVISORY: 1};
+        for (const ind of openIndicators) {
+            const key = String(ind.targetLabel ?? "").trim().toLowerCase();
+            if (!key) continue;
+            let entry = map.get(key);
+            if (!entry) {
+                entry = {
+                    total: 0,
+                    critical: 0,
+                    maintenance: 0,
+                    advisory: 0,
+                    deferred: 0,
+                    active: 0,
+                    highestSeverity: ind.severity,
+                };
+                map.set(key, entry);
+            }
+            entry.total += 1;
+            if (ind.severity === "CRITICAL") entry.critical += 1;
+            else if (ind.severity === "MAINTENANCE") entry.maintenance += 1;
+            else entry.advisory += 1;
+            if (ind.state === "DEFERRED_MAINTENANCE") entry.deferred += 1;
+            else entry.active += 1;
+            if ((rank[ind.severity] ?? 0) > (rank[entry.highestSeverity] ?? 0)) {
+                entry.highestSeverity = ind.severity;
+            }
+        }
+        return map;
+    }, [openIndicators]);
+
+    const getLaneMaintenance = useCallback(
+        (laneName: string): LaneMaintenanceSummary | null =>
+            maintenanceByLaneKey.get(laneName.trim().toLowerCase()) ?? null,
+        [maintenanceByLaneKey],
+    );
+
+    const filterCounts = useMemo(() => {
+        let attention = 0;
+        let maintenanceLanes = 0;
+        let onlineCount = 0;
+        for (const lane of laneRows) {
+            const hasMaint = (getLaneMaintenance(lane.laneName)?.total ?? 0) > 0;
+            if (hasMaint) maintenanceLanes += 1;
+            if (lane.hasFault || lane.hasOfflineComponent || hasMaint) attention += 1;
+            if (!lane.hasOfflineComponent && lane.rpm.state === "online") onlineCount += 1;
+        }
+        return {attention, maintenanceLanes, onlineCount};
+    }, [getLaneMaintenance, laneRows]);
+
+    const filteredLaneRows = useMemo(() => {
+        const query = liveSearch.trim().toLowerCase();
+        return laneRows.filter((lane) => {
+            const hasMaint = (getLaneMaintenance(lane.laneName)?.total ?? 0) > 0;
+            switch (liveFilter) {
+                case "attention":
+                    if (!lane.hasFault && !lane.hasOfflineComponent && !hasMaint) return false;
+                    break;
+                case "healthy":
+                    if (lane.hasFault || lane.hasOfflineComponent || lane.hasUnknownTelemetry) return false;
+                    break;
+                case "faulted":
+                    if (!lane.hasFault) return false;
+                    break;
+                case "disconnected":
+                    if (!lane.hasOfflineComponent) return false;
+                    break;
+                case "unknown":
+                    if (!lane.hasUnknownTelemetry) return false;
+                    break;
+                case "maintenance":
+                    if (!hasMaint) return false;
+                    break;
+                default:
+                    break;
+            }
+            if (query) {
+                const haystack = `${lane.laneName} ${lane.nodeName}`.toLowerCase();
+                if (!haystack.includes(query)) return false;
+            }
+            return true;
+        });
+    }, [getLaneMaintenance, laneRows, liveFilter, liveSearch]);
+
     const thresholdSummaryLabel = useMemo(() => {
         const thresholds = Array.from(new Set(
             laneRows.map((lane) => lane.extendedOccupancyThresholdMinutes ?? DEFAULT_OCCUPANCY_THRESHOLD_MINUTES),
@@ -292,11 +541,205 @@ export default function HealthPage() {
         setWebRelayDialogOpen(true);
     };
 
+    const toggleLiveFilter = (target: LiveLaneFilter) => {
+        setLiveFilter((prev) => (prev === target && target !== "all" ? "all" : target));
+    };
+
+    // Urgent-only callouts above tabs
+    const isTlsExpiringOrExpired = Boolean(
+        gatewayTlsStatus?.available
+        && (gatewayTlsStatus.status === "WARNING"
+            || gatewayTlsStatus.status === "CRITICAL"
+            || gatewayTlsStatus.status === "EXPIRED"),
+    );
+    const isUpsOnBattery = Boolean(
+        upsStatus?.configured
+        && (upsStatus.onBattery
+            || upsStatus.status === "ON_BATTERY"
+            || upsStatus.status === "LOW_BATTERY"
+            || upsStatus.status === "SHUTTING_DOWN"),
+    );
+    const isBackfillBannerActive = Boolean(
+        diagnosticsData?.backfill
+        && (diagnosticsData.backfill.state === "RUNNING"
+            || diagnosticsData.backfill.state === "PAUSED"
+            || diagnosticsData.backfill.state === "FAILED"),
+    );
+
+    const fleetLaneCount = diagnosticsData?.fleetMatrix?.rows?.length ?? laneRows.length;
+    const mobileUnitCount = diagnosticsData?.mobileUnits?.length ?? 0;
+    const hostSnapshot = diagnosticsData?.hostSnapshot ?? null;
+    const hasFleetContent = Boolean(
+        (diagnosticsData?.fleetMatrix?.rows?.length ?? 0) > 0
+        || (diagnosticsData?.mobileUnits?.length ?? 0) > 0,
+    );
+
+    const postureCardSx = (selected: boolean) => ({
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "flex-start",
+        justifyContent: "space-between",
+        textAlign: "left",
+        gap: 0.5,
+        px: 1.5,
+        py: 1,
+        borderRadius: 1.5,
+        border: "1px solid",
+        borderColor: selected ? "primary.main" : "divider",
+        borderBottomWidth: selected ? 3 : 1,
+        bgcolor: "background.paper",
+        color: "text.primary",
+        cursor: "pointer",
+        width: "100%",
+        minBlockSize: 64,
+        fontFamily: "inherit",
+        transition: "border-color 0.15s ease",
+        "&:hover": {
+            borderColor: "primary.main",
+        },
+        "&:focus-visible": {
+            outline: "2px solid",
+            outlineColor: "primary.main",
+            outlineOffset: "2px",
+        },
+        "@media (forced-colors: active)": {
+            borderColor: selected ? "Highlight" : "ButtonText",
+        },
+    }) as const;
+
+    const filterPillSx = (active: boolean, tone: "default" | "success" | "error" | "warning" | "info") => {
+        const toneColor = tone === "default" ? "primary" : tone;
+        return {
+            borderRadius: "999px",
+            textTransform: "none",
+            fontWeight: 600,
+            px: 1.25,
+            py: 0.25,
+            minBlockSize: 30,
+            minInlineSize: 30,
+            lineHeight: 1.3,
+            whiteSpace: "nowrap",
+            "@media (pointer: coarse)": {
+                minBlockSize: 44,
+                px: 1.5,
+            },
+            ...(active
+                ? {
+                    boxShadow: "inset 0 0 0 1px currentColor",
+                    "@media (forced-colors: active)": {
+                        bgcolor: "Highlight",
+                        color: "HighlightText",
+                        borderColor: "Highlight",
+                    },
+                }
+                : {
+                    borderColor: tone === "default" ? "divider" : `${toneColor}.main`,
+                }),
+        } as const;
+    };
+
+    const renderLaneMaintenanceCell = (laneName: string) => {
+        const maint = getLaneMaintenance(laneName);
+        if (!maint || maint.total === 0) {
+            return (
+                <Stack direction="row" spacing={0.5} alignItems="center">
+                    <CheckCircleRounded sx={{fontSize: 16, color: "success.main"}} aria-hidden="true"/>
+                    <Typography variant="caption" color="text.secondary">
+                        {t("diagStateNominal")}
+                    </Typography>
+                </Stack>
+            );
+        }
+
+        const allDeferred = maint.active === 0 && maint.deferred > 0;
+        const severityLabel = maint.highestSeverity === "CRITICAL"
+            ? t("diagSeverityCritical")
+            : maint.highestSeverity === "MAINTENANCE"
+                ? t("diagSeverityMaintenance")
+                : t("diagSeverityAdvisory");
+        const badgeLabel = allDeferred
+            ? t("healthLaneMaintPending", {count: maint.deferred})
+            : t("healthLaneMaintBadge", {count: maint.total, severity: severityLabel});
+        const badgeColor: "error" | "warning" | "info" = allDeferred
+            ? "info"
+            : maint.highestSeverity === "CRITICAL"
+                ? "error"
+                : maint.highestSeverity === "MAINTENANCE"
+                    ? "warning"
+                    : "info";
+
+        return (
+            <Button
+                type="button"
+                size="small"
+                variant={allDeferred ? "outlined" : "contained"}
+                color={badgeColor}
+                onClick={() => jumpToLaneIssues(laneName)}
+                aria-label={t("healthLaneMaintAria", {count: maint.total, lane: laneName})}
+                data-testid={`health-lane-maint-${laneName}`}
+                sx={{
+                    textTransform: "none",
+                    fontWeight: 700,
+                    borderRadius: "999px",
+                    px: 1.1,
+                    py: 0.25,
+                    minBlockSize: 28,
+                    minInlineSize: 28,
+                    whiteSpace: "nowrap",
+                    "@media (pointer: coarse)": {
+                        minBlockSize: 44,
+                    },
+                }}
+            >
+                {badgeLabel}
+            </Button>
+        );
+    };
+
+    const tlsPostureChip = (() => {
+        if (!gatewayTlsStatus?.available) return null;
+        const days = Math.max(0, Math.floor(gatewayTlsStatus.daysRemaining ?? 0));
+        if (gatewayTlsStatus.status === "EXPIRED") {
+            return {label: t("healthPostureTlsExpired"), color: "error" as const};
+        }
+        if (gatewayTlsStatus.status === "WARNING" || gatewayTlsStatus.status === "CRITICAL") {
+            return {label: t("healthPostureTlsExpiring", {days}), color: gatewayTlsStatus.status === "CRITICAL" ? "error" as const : "warning" as const};
+        }
+        return {label: t("healthPostureTlsValid", {days}), color: "success" as const};
+    })();
+
+    const upsPostureChip = (() => {
+        if (!upsStatus || !upsStatus.configured) {
+            return {label: t("healthPostureUpsUnconfigured"), color: "default" as const};
+        }
+        if (isUpsOnBattery) {
+            return {label: t("healthPostureUpsOnBattery"), color: isUpsCriticalState(upsStatus) ? "error" as const : "warning" as const};
+        }
+        if (upsStatus.status === "ONLINE") {
+            return {label: t("healthPostureUpsOnline"), color: "success" as const};
+        }
+        return {label: getUpsStatusLabel(upsStatus, t), color: "warning" as const};
+    })();
+
+    const tlsValidExpiryDate = gatewayTlsStatus?.notAfter
+        ? new Date(gatewayTlsStatus.notAfter).toLocaleDateString(intlLocale, {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+        })
+        : "";
+
     return (
-        <Stack spacing={2} sx={{pb: 2, minInlineSize: 0}}>
-            <Stack direction={{xs: "column", md: "row"}} justifyContent="space-between" alignItems={{xs: "stretch", md: "center"}} spacing={2}>
+        <Stack spacing={1.75} sx={{pb: 2, minInlineSize: 0}}>
+            {/* Page Header */}
+            <Stack
+                direction={{xs: "column", md: "row"}}
+                justifyContent="space-between"
+                alignItems={{xs: "stretch", md: "center"}}
+                spacing={1.5}
+            >
                 <Stack direction="row" spacing={1.5} alignItems="center">
-                    <MonitorHeartRounded color="primary" sx={{fontSize: 36}}/>
+                    <MonitorHeartRounded color="primary" sx={{fontSize: 34}} aria-hidden="true"/>
                     <Box>
                         <Typography variant="h4" component="h1">{t("stateOfHealth")}</Typography>
                         <Typography variant="body2" color="text.secondary">{t("healthDescription")}</Typography>
@@ -308,18 +751,22 @@ export default function HealthPage() {
                             type="button"
                             variant="outlined"
                             size="small"
-                            startIcon={<CampaignRounded/>}
+                            startIcon={<CampaignRounded aria-hidden="true"/>}
                             onClick={() => openWebRelayForLane(laneRows[0]?.laneName)}
                             data-testid="webrelay-open-header-btn"
                         >
                             {t("webrelayHeaderButton")}
                         </Button>
                     )}
-                    <Paper variant="outlined" sx={{p: 1.5}} data-testid="health-threshold-summary">
-                        <Stack direction="row" spacing={1.5} alignItems="center">
+                    <Paper variant="outlined" sx={{px: 1.5, py: 1}} data-testid="health-threshold-summary">
+                        <Stack direction="row" spacing={1.25} alignItems="center">
                             <Box>
-                                <Typography variant="caption" color="text.secondary">{t("extendedOccupancyThreshold")}</Typography>
-                                <Typography variant="body2">{t("configuredInAdminPerLane")}</Typography>
+                                <Typography variant="caption" color="text.secondary" display="block">
+                                    {t("extendedOccupancyThreshold")}
+                                </Typography>
+                                <Typography variant="caption" color="text.primary" fontWeight={500}>
+                                    {t("configuredInAdminPerLane")}
+                                </Typography>
                             </Box>
                             <Chip
                                 size="small"
@@ -333,160 +780,756 @@ export default function HealthPage() {
                 </Stack>
             </Stack>
 
-            <GatewayTlsStatusBanner status={gatewayTlsStatus}/>
-            <UpsStatusPanel status={upsStatus}/>
-
-            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                <Chip color="success" variant="outlined" label={`${t("healthyLanes")}: ${summary.healthy}`}/>
-                <Chip color="error" variant="outlined" label={`${t("lanesWithFaults")}: ${summary.faulted}`}/>
-                <Chip color="warning" variant="outlined" label={`${t("lanesWithDisconnections")}: ${summary.disconnected}`}/>
-                <Chip variant="outlined" label={`${t("lanesAwaitingTelemetry")}: ${summary.unknown}`}/>
-                <Chip variant="outlined" label={`${t("totalLanes")}: ${laneRows.length}`}/>
-            </Stack>
-
-            {isLoading && laneRows.length === 0 ? (
-                <Paper variant="outlined" sx={{p: 6, textAlign: "center"}}>
-                    <CircularProgress size={30}/>
-                    <Typography sx={{mt: 2}} color="text.secondary">{t("loadingLaneHealth")}</Typography>
-                </Paper>
-            ) : laneRows.length === 0 ? (
-                <Alert severity="info">{t("noLanesAvailable")}</Alert>
-            ) : (
-                <TableContainer component={Paper} variant="outlined" sx={{maxInlineSize: "100%", overflowX: "auto"}}>
-                    <Table aria-label={t("stateOfHealth")} sx={{minWidth: 1050}}>
-                        <TableHead>
-                            <TableRow sx={{"& th": {whiteSpace: "nowrap"}}}>
-                                <TableCell>{t("lane")}</TableCell>
-                                <TableCell>{t("connections")}</TableCell>
-                                <TableCell>{t("faultStatus")}</TableCell>
-                                <TableCell>{t("currentOccupancy")}</TableCell>
-                                <TableCell>{t("lastUpdate")}</TableCell>
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {laneRows.map((lane) => (
-                                <TableRow
-                                    key={lane.laneName}
-                                    data-testid={`health-lane-${lane.laneName}`}
-                                    sx={{
-                                        bgcolor: lane.hasFault ? "rgba(211, 47, 47, 0.055)" : lane.hasOfflineComponent ? "rgba(237, 108, 2, 0.05)" : undefined,
-                                        "&:last-child td": {borderBottom: 0},
-                                    }}
-                                >
-                                    <TableCell sx={{verticalAlign: "top", minWidth: 165}}>
-                                        <Stack direction="row" spacing={1} alignItems="center">
-                                            {lane.hasFault
-                                                ? <ErrorRounded color="error"/>
-                                                : lane.hasOfflineComponent
-                                                    ? <RadioButtonUncheckedRounded color="warning"/>
-                                                    : lane.hasUnknownTelemetry
-                                                        ? <RadioButtonUncheckedRounded sx={{color: "text.disabled"}}/>
-                                                        : <CheckCircleRounded color="success"/>}
-                                            <Box>
-                                                <Typography fontWeight={700}>{lane.laneName}</Typography>
-                                                <Typography variant="caption" color="text.secondary">{lane.nodeName}</Typography>
-                                            </Box>
-                                        </Stack>
-                                    </TableCell>
-                                    <TableCell sx={{verticalAlign: "top", minWidth: 240}}>
-                                        <Stack spacing={0.75} alignItems="flex-start">
-                                            <StatusIndicator
-                                                component={{...lane.rpm, label: `RPM (${lane.rpm.label})`}}
-                                                labels={{online: t("online"), offline: t("offline"), unknown: t("waiting")}}
-                                            />
-                                            {lane.cameras.length > 0 ? lane.cameras.map((camera) => (
-                                                <StatusIndicator
-                                                    key={camera.id}
-                                                    component={camera}
-                                                    labels={{online: t("online"), offline: t("offline"), unknown: t("waiting")}}
-                                                />
-                                            )) : (
-                                                <Chip size="small" variant="outlined" icon={<VideocamRounded/>} label={t("noCameras")}/>
-                                            )}
-                                            {(lane.webRelays ?? []).map((relay) => (
-                                                <StatusIndicator
-                                                    key={relay.id}
-                                                    component={relay}
-                                                    labels={{online: t("online"), offline: t("offline"), unknown: t("waiting")}}
-                                                />
-                                            ))}
-                                            {isAdmin && !lane.mobile && (
-                                                <Button
-                                                    type="button"
-                                                    size="small"
-                                                    variant="text"
-                                                    startIcon={<CampaignRounded fontSize="small"/>}
-                                                    aria-label={`${t("webrelayRowAction")} — ${lane.laneName}`}
-                                                    onClick={() => openWebRelayForLane(lane.laneName)}
-                                                    data-testid={`webrelay-open-lane-${lane.laneName}`}
-                                                    sx={{textTransform: "none", py: 0.25, px: 0.75, minHeight: 26}}
-                                                >
-                                                    {t("webrelayRowAction")}
-                                                </Button>
-                                            )}
-                                        </Stack>
-                                    </TableCell>
-                                    <TableCell sx={{verticalAlign: "top", minWidth: 390}}>
-                                        {lane.mobile ? (
-                                            <Typography variant="body2" color="text.secondary" data-testid={`health-mobile-faults-${lane.laneName}`}>
-                                                {t("mobileFaultsNotMonitored")}
-                                            </Typography>
-                                        ) : (
-                                        <Stack direction="row" gap={0.75} flexWrap="wrap">
-                                            {(lane.monitoredFaults == null || lane.monitoredFaults.includes("gammaHigh")) && (
-                                                <FaultIndicator label={t("gammaHigh")} state={lane.faults.gammaHigh} faultText={t("fault")} clearText={t("clear")} unknownText={t("unknown")}/>
-                                            )}
-                                            {(lane.monitoredFaults == null || lane.monitoredFaults.includes("gammaLow")) && (
-                                                <FaultIndicator label={t("gammaLow")} state={lane.faults.gammaLow} faultText={t("fault")} clearText={t("clear")} unknownText={t("unknown")}/>
-                                            )}
-                                            {(lane.monitoredFaults == null || lane.monitoredFaults.includes("neutronHigh")) && (
-                                                <FaultIndicator label={t("neutronHigh")} state={lane.faults.neutronHigh} faultText={t("fault")} clearText={t("clear")} unknownText={t("unknown")}/>
-                                            )}
-                                            {(lane.monitoredFaults == null || lane.monitoredFaults.includes("tamper")) && (
-                                                <FaultIndicator label={t("tamper")} state={lane.faults.tamper} faultText={t("fault")} clearText={t("clear")} unknownText={t("unknown")}/>
-                                            )}
-                                            <FaultIndicator label={t("extendedOccupancy")} state={lane.extendedOccupancy} faultText={t("fault")} clearText={t("clear")} unknownText={t("unknown")}/>
-                                        </Stack>
-                                        )}
-                                    </TableCell>
-                                    <TableCell sx={{verticalAlign: "top", minWidth: 150}}>
-                                        {lane.occupancyState === "unknown" ? (
-                                            <Typography variant="body2" color="text.secondary">{t("waitingForTelemetry")}</Typography>
-                                        ) : lane.occupancyState === "clear" ? (
-                                            <Stack spacing={0.25}>
-                                                <Typography variant="body2" color="text.secondary">{t("notOccupied")}</Typography>
-                                                <Typography variant="caption" color="text.disabled">
-                                                    {`${t("threshold")}: ${lane.extendedOccupancyThresholdMinutes ?? DEFAULT_OCCUPANCY_THRESHOLD_MINUTES} ${t("minutes")}`}
-                                                </Typography>
-                                            </Stack>
-                                        ) : lane.occupancyStartedAt == null ? (
-                                            <Stack spacing={0.5}>
-                                                <Typography variant="body2" color="text.secondary">{t("waitingForTelemetry")}</Typography>
-                                                <Typography variant="caption" color="text.secondary">{t("occupancyInProgress")}</Typography>
-                                            </Stack>
-                                        ) : (
-                                            <Stack spacing={0.5}>
-                                                <Typography fontWeight={700} color={lane.extendedOccupancy === "active" ? "error.main" : "text.primary"}>
-                                                    {formatHealthDuration(lane.occupancyDuration)}
-                                                </Typography>
-                                                <Typography variant="caption" color="text.secondary">{t("occupancyInProgress")}</Typography>
-                                                <Typography variant="caption" color="text.disabled">
-                                                    {`${t("threshold")}: ${lane.extendedOccupancyThresholdMinutes ?? DEFAULT_OCCUPANCY_THRESHOLD_MINUTES} ${t("minutes")}`}
-                                                </Typography>
-                                            </Stack>
-                                        )}
-                                    </TableCell>
-                                    <TableCell sx={{verticalAlign: "top", whiteSpace: "nowrap"}}>
-                                        <Typography variant="body2" color="text.secondary">
-                                            {lane.lastUpdatedAt ? new Date(lane.lastUpdatedAt).toLocaleTimeString(getIntlLocale(language)) : t("waitingForTelemetry")}
-                                        </Typography>
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </TableContainer>
+            {/* Urgent-only top callouts above the tabs */}
+            {isTlsExpiringOrExpired && (
+                <GatewayTlsStatusBanner status={gatewayTlsStatus}/>
             )}
+
+            {isUpsOnBattery && upsStatus && (
+                <Alert
+                    severity={isUpsCriticalState(upsStatus) ? "error" : "warning"}
+                    variant="outlined"
+                    role="alert"
+                    icon={
+                        isUpsCriticalState(upsStatus)
+                            ? <PowerOffRounded fontSize="small" aria-hidden="true"/>
+                            : <BatteryAlertRounded fontSize="small" aria-hidden="true"/>
+                    }
+                    action={
+                        <Button
+                            type="button"
+                            size="small"
+                            color="inherit"
+                            variant="outlined"
+                            onClick={() => selectHealthTab("infrastructure")}
+                            sx={{textTransform: "none", whiteSpace: "nowrap"}}
+                        >
+                            {t("healthUrgentUpsAction")}
+                        </Button>
+                    }
+                    data-testid="health-urgent-ups-banner"
+                >
+                    <Typography variant="body2" fontWeight={700} component="span">
+                        {`${t("upsPowerBackup")}: ${getUpsStatusLabel(upsStatus, t)}`}
+                    </Typography>
+                    <Typography variant="body2" component="span">
+                        {` — ${getUpsOperatorMessage(upsStatus, t)}`}
+                    </Typography>
+                </Alert>
+            )}
+
+            {isBackfillBannerActive && (
+                <HistoricalBackfillBanner
+                    backfill={diagnosticsData?.backfill}
+                    isAdmin={isAdmin}
+                    actionPending={backfillActionPending}
+                    actionError={backfillActionError}
+                    onControlAction={isAdmin ? handleBackfillAction : undefined}
+                />
+            )}
+
+            {/* Compact Single-Row Site Posture Strip (< 12% viewport height) */}
+            <Box
+                component="section"
+                aria-label={t("healthPostureAria")}
+                data-testid="health-posture-strip"
+                sx={{
+                    display: "grid",
+                    gridTemplateColumns: {
+                        xs: "1fr",
+                        sm: "repeat(2, minmax(0, 1fr))",
+                        lg: "repeat(4, minmax(0, 1fr))",
+                    },
+                    gap: 1,
+                }}
+            >
+                <Box
+                    component="button"
+                    type="button"
+                    onClick={() => selectHealthTab("live")}
+                    data-testid="health-posture-live"
+                    sx={postureCardSx(activeTab === "live")}
+                >
+                    <Stack direction="row" spacing={0.75} alignItems="center">
+                        <MonitorHeartRounded fontSize="small" color={summary.faulted > 0 ? "error" : "primary"} aria-hidden="true"/>
+                        <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                            {t("healthPostureLiveTitle")}
+                        </Typography>
+                    </Stack>
+                    <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                        <Typography variant="body2" fontWeight={700} sx={{fontVariantNumeric: "tabular-nums"}}>
+                            {t("healthPostureLiveOnline", {online: filterCounts.onlineCount, total: laneRows.length})}
+                        </Typography>
+                        {summary.faulted > 0 && (
+                            <Chip
+                                size="small"
+                                color="error"
+                                label={t("healthPostureLiveFaults", {count: summary.faulted})}
+                                sx={{height: 20, fontSize: "0.7rem", fontWeight: 700}}
+                            />
+                        )}
+                        {summary.disconnected > 0 && (
+                            <Chip
+                                size="small"
+                                color="warning"
+                                variant="outlined"
+                                label={t("healthPostureLiveOffline", {count: summary.disconnected})}
+                                sx={{height: 20, fontSize: "0.7rem", fontWeight: 600}}
+                            />
+                        )}
+                    </Stack>
+                </Box>
+
+                <Box
+                    component="button"
+                    type="button"
+                    onClick={() => selectHealthTab("issues")}
+                    data-testid="health-posture-issues"
+                    sx={postureCardSx(activeTab === "issues")}
+                >
+                    <Stack direction="row" spacing={0.75} alignItems="center">
+                        <BuildCircleRounded
+                            fontSize="small"
+                            color={issuesPosture.critical > 0 ? "error" : issuesPosture.total > 0 ? "warning" : "success"}
+                            aria-hidden="true"
+                        />
+                        <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                            {t("healthPostureIssuesTitle")}
+                        </Typography>
+                    </Stack>
+                    <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap" useFlexGap>
+                        {issuesPosture.total === 0 ? (
+                            <Typography variant="body2" fontWeight={700} color="success.main">
+                                {t("diagStateNominal")}
+                            </Typography>
+                        ) : (
+                            <>
+                                {issuesPosture.critical > 0 && (
+                                    <Chip
+                                        size="small"
+                                        color="error"
+                                        label={`${issuesPosture.critical} ${t("diagSeverityCritical")}`}
+                                        sx={{height: 20, fontSize: "0.7rem", fontWeight: 700}}
+                                    />
+                                )}
+                                {issuesPosture.maintenance > 0 && (
+                                    <Chip
+                                        size="small"
+                                        color="warning"
+                                        label={`${issuesPosture.maintenance} ${t("diagSeverityMaintenance")}`}
+                                        sx={{height: 20, fontSize: "0.7rem", fontWeight: 700}}
+                                    />
+                                )}
+                                {issuesPosture.advisory > 0 && (
+                                    <Chip
+                                        size="small"
+                                        color="info"
+                                        variant="outlined"
+                                        label={`${issuesPosture.advisory} ${t("diagSeverityAdvisory")}`}
+                                        sx={{height: 20, fontSize: "0.7rem", fontWeight: 600}}
+                                    />
+                                )}
+                                {issuesPosture.deferred > 0 && (
+                                    <Chip
+                                        size="small"
+                                        color="info"
+                                        variant="outlined"
+                                        label={t("healthPostureIssuesPending", {count: issuesPosture.deferred})}
+                                        sx={{height: 20, fontSize: "0.7rem"}}
+                                    />
+                                )}
+                            </>
+                        )}
+                    </Stack>
+                </Box>
+
+                <Box
+                    component="button"
+                    type="button"
+                    onClick={() => selectHealthTab("fleet")}
+                    data-testid="health-posture-fleet"
+                    sx={postureCardSx(activeTab === "fleet")}
+                >
+                    <Stack direction="row" spacing={0.75} alignItems="center">
+                        <GridViewRounded fontSize="small" color="primary" aria-hidden="true"/>
+                        <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                            {t("healthPostureFleetTitle")}
+                        </Typography>
+                    </Stack>
+                    <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                        <Typography variant="body2" fontWeight={700} sx={{fontVariantNumeric: "tabular-nums"}}>
+                            {t("healthPostureFleetLanes", {count: fleetLaneCount})}
+                        </Typography>
+                        <Chip
+                            size="small"
+                            variant="outlined"
+                            label={t("healthPostureFleetMobile", {count: mobileUnitCount})}
+                            sx={{height: 20, fontSize: "0.7rem"}}
+                        />
+                    </Stack>
+                </Box>
+
+                <Box
+                    component="button"
+                    type="button"
+                    onClick={() => selectHealthTab("infrastructure")}
+                    data-testid="health-posture-infrastructure"
+                    sx={postureCardSx(activeTab === "infrastructure")}
+                >
+                    <Stack direction="row" spacing={0.75} alignItems="center">
+                        <DnsRounded
+                            fontSize="small"
+                            color={isTlsExpiringOrExpired || isUpsOnBattery ? "warning" : "primary"}
+                            aria-hidden="true"
+                        />
+                        <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                            {t("healthPostureInfraTitle")}
+                        </Typography>
+                    </Stack>
+                    <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap" useFlexGap>
+                        {tlsPostureChip && (
+                            <Chip
+                                size="small"
+                                color={tlsPostureChip.color}
+                                variant={tlsPostureChip.color === "success" ? "outlined" : "filled"}
+                                label={tlsPostureChip.label}
+                                sx={{height: 20, fontSize: "0.7rem", fontWeight: 600}}
+                            />
+                        )}
+                        <Chip
+                            size="small"
+                            color={upsPostureChip.color}
+                            variant={upsPostureChip.color === "error" || upsPostureChip.color === "warning" ? "filled" : "outlined"}
+                            label={upsPostureChip.label}
+                            sx={{height: 20, fontSize: "0.7rem", fontWeight: 600}}
+                        />
+                        {typeof hostSnapshot?.diskUsedPct === "number" && (
+                            <Chip
+                                size="small"
+                                variant="outlined"
+                                label={t("healthPostureDiskPct", {pct: Math.round(hostSnapshot.diskUsedPct)})}
+                                sx={{height: 20, fontSize: "0.7rem"}}
+                            />
+                        )}
+                        {typeof hostSnapshot?.ntpMaxOffsetMs === "number" && (
+                            <Chip
+                                size="small"
+                                variant="outlined"
+                                color={Math.abs(hostSnapshot.ntpMaxOffsetMs) > 500 ? "warning" : "default"}
+                                label={t("healthPostureNtpMs", {ms: hostSnapshot.ntpMaxOffsetMs.toFixed(0)})}
+                                sx={{height: 20, fontSize: "0.7rem"}}
+                            />
+                        )}
+                    </Stack>
+                </Box>
+            </Box>
+
+            {/* Single-Row URL-Synced 4-Tab Bar (modern-web-guidance: tabs — selection by activation, constant weight) */}
+            <Box sx={{borderBottom: 1, borderColor: "divider"}}>
+                <Tabs
+                    value={activeTab}
+                    onChange={(_e, next: HealthTabId) => selectHealthTab(next)}
+                    variant="scrollable"
+                    scrollButtons="auto"
+                    aria-label={t("healthTabsAria")}
+                    data-testid="health-page-tabs"
+                    sx={{
+                        minHeight: 44,
+                        "& .MuiTab-root": {
+                            minHeight: 44,
+                            textTransform: "none",
+                            fontWeight: 600,
+                            whiteSpace: "nowrap",
+                        },
+                        "@media (forced-colors: active)": {
+                            "& .MuiTab-root.Mui-selected": {
+                                borderBottom: "3px solid Highlight",
+                            },
+                        },
+                    }}
+                >
+                    <Tab
+                        id={`${tabIdPrefix}-tab-live`}
+                        value="live"
+                        label={t("healthTabLive")}
+                        data-testid="health-tab-live"
+                    />
+                    <Tab
+                        id={`${tabIdPrefix}-tab-issues`}
+                        value="issues"
+                        label={`${t("healthTabIssues")} (${issuesPosture.total})`}
+                        data-testid="health-tab-issues"
+                    />
+                    <Tab
+                        id={`${tabIdPrefix}-tab-fleet`}
+                        value="fleet"
+                        label={t("healthTabFleet")}
+                        data-testid="health-tab-fleet"
+                    />
+                    <Tab
+                        id={`${tabIdPrefix}-tab-infrastructure`}
+                        value="infrastructure"
+                        label={t("healthTabInfrastructure")}
+                        data-testid="health-tab-infrastructure"
+                    />
+                </Tabs>
+            </Box>
+
+            {/* Tab 1: Live Lanes */}
+            {activeTab === "live" && (
+                <Box
+                    role="tabpanel"
+                    id={`${tabIdPrefix}-panel-live`}
+                    aria-labelledby={`${tabIdPrefix}-tab-live`}
+                    data-testid="health-panel-live"
+                >
+                    <Stack spacing={1.5}>
+                        {/* Clickable status filter ovals + labeled lane search */}
+                        <Stack
+                            direction={{xs: "column", lg: "row"}}
+                            spacing={1.25}
+                            alignItems={{xs: "stretch", lg: "center"}}
+                            justifyContent="space-between"
+                        >
+                            <Stack
+                                direction="row"
+                                spacing={0.75}
+                                flexWrap="wrap"
+                                useFlexGap
+                                role="group"
+                                aria-label={t("healthFilterGroupAria")}
+                            >
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    variant={liveFilter === "all" ? "contained" : "outlined"}
+                                    color="primary"
+                                    aria-pressed={liveFilter === "all"}
+                                    onClick={() => toggleLiveFilter("all")}
+                                    data-testid="health-filter-all"
+                                    sx={filterPillSx(liveFilter === "all", "default")}
+                                >
+                                    {`${t("totalLanes")}: ${laneRows.length}`}
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    variant={liveFilter === "attention" ? "contained" : "outlined"}
+                                    color={filterCounts.attention > 0 ? "warning" : "inherit"}
+                                    aria-pressed={liveFilter === "attention"}
+                                    onClick={() => toggleLiveFilter("attention")}
+                                    data-testid="health-filter-attention"
+                                    sx={filterPillSx(liveFilter === "attention", filterCounts.attention > 0 ? "warning" : "default")}
+                                >
+                                    {`${t("healthFilterNeedsAttention")}: ${filterCounts.attention}`}
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    variant={liveFilter === "healthy" ? "contained" : "outlined"}
+                                    color="success"
+                                    aria-pressed={liveFilter === "healthy"}
+                                    onClick={() => toggleLiveFilter("healthy")}
+                                    data-testid="health-filter-healthy"
+                                    sx={filterPillSx(liveFilter === "healthy", "success")}
+                                >
+                                    {`${t("healthyLanes")}: ${summary.healthy}`}
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    variant={liveFilter === "faulted" ? "contained" : "outlined"}
+                                    color="error"
+                                    aria-pressed={liveFilter === "faulted"}
+                                    onClick={() => toggleLiveFilter("faulted")}
+                                    data-testid="health-filter-faulted"
+                                    sx={filterPillSx(liveFilter === "faulted", "error")}
+                                >
+                                    {`${t("lanesWithFaults")}: ${summary.faulted}`}
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    variant={liveFilter === "disconnected" ? "contained" : "outlined"}
+                                    color="warning"
+                                    aria-pressed={liveFilter === "disconnected"}
+                                    onClick={() => toggleLiveFilter("disconnected")}
+                                    data-testid="health-filter-disconnected"
+                                    sx={filterPillSx(liveFilter === "disconnected", "warning")}
+                                >
+                                    {`${t("lanesWithDisconnections")}: ${summary.disconnected}`}
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    variant={liveFilter === "unknown" ? "contained" : "outlined"}
+                                    color="inherit"
+                                    aria-pressed={liveFilter === "unknown"}
+                                    onClick={() => toggleLiveFilter("unknown")}
+                                    data-testid="health-filter-unknown"
+                                    sx={filterPillSx(liveFilter === "unknown", "default")}
+                                >
+                                    {`${t("lanesAwaitingTelemetry")}: ${summary.unknown}`}
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    variant={liveFilter === "maintenance" ? "contained" : "outlined"}
+                                    color="info"
+                                    aria-pressed={liveFilter === "maintenance"}
+                                    onClick={() => toggleLiveFilter("maintenance")}
+                                    data-testid="health-filter-maintenance"
+                                    sx={filterPillSx(liveFilter === "maintenance", "info")}
+                                >
+                                    {`${t("healthFilterMaintenanceIssues")}: ${filterCounts.maintenanceLanes}`}
+                                </Button>
+                            </Stack>
+
+                            <TextField
+                                size="small"
+                                label={t("healthSearchLanesLabel")}
+                                placeholder={t("healthSearchLanesPlaceholder")}
+                                value={liveSearch}
+                                onChange={(event) => setLiveSearch(event.target.value)}
+                                inputProps={{"data-testid": "health-live-search"}}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <SearchRounded fontSize="small" color="action" aria-hidden="true"/>
+                                        </InputAdornment>
+                                    ),
+                                    endAdornment: liveSearch ? (
+                                        <InputAdornment position="end">
+                                            <IconButton
+                                                size="small"
+                                                aria-label={t("healthClearSearch")}
+                                                onClick={() => setLiveSearch("")}
+                                                edge="end"
+                                            >
+                                                <ClearRounded fontSize="small"/>
+                                            </IconButton>
+                                        </InputAdornment>
+                                    ) : undefined,
+                                }}
+                                sx={{minWidth: {xs: "100%", lg: 250}, flexShrink: 0}}
+                            />
+                        </Stack>
+
+                        {isLoading && laneRows.length === 0 ? (
+                            <Paper variant="outlined" sx={{p: 6, textAlign: "center"}}>
+                                <CircularProgress size={30}/>
+                                <Typography sx={{mt: 2}} color="text.secondary">{t("loadingLaneHealth")}</Typography>
+                            </Paper>
+                        ) : laneRows.length === 0 ? (
+                            <Alert severity="info">{t("noLanesAvailable")}</Alert>
+                        ) : filteredLaneRows.length === 0 ? (
+                            <Paper variant="outlined" sx={{p: 3, textAlign: "center"}} data-testid="health-live-filtered-empty">
+                                <Stack spacing={1.25} alignItems="center">
+                                    <Typography variant="body2" color="text.secondary">
+                                        {t("healthNoMatchingLanes")}
+                                    </Typography>
+                                    <Button
+                                        type="button"
+                                        size="small"
+                                        variant="outlined"
+                                        onClick={() => {
+                                            setLiveFilter("all");
+                                            setLiveSearch("");
+                                        }}
+                                        sx={{textTransform: "none"}}
+                                    >
+                                        {t("healthResetFilters")}
+                                    </Button>
+                                </Stack>
+                            </Paper>
+                        ) : (
+                            <TableContainer
+                                component={Paper}
+                                variant="outlined"
+                                tabIndex={0}
+                                role="region"
+                                aria-label={t("healthLiveLanesTableAria")}
+                                data-testid="health-live-table-region"
+                                sx={{
+                                    maxInlineSize: "100%",
+                                    maxBlockSize: "min(68vh, 720px)",
+                                    overflow: "auto",
+                                    "&:focus-visible": {
+                                        outline: "2px solid",
+                                        outlineColor: "primary.main",
+                                        outlineOffset: "2px",
+                                    },
+                                }}
+                            >
+                                <Table stickyHeader aria-label={t("stateOfHealth")} sx={{minWidth: 1140}}>
+                                    <TableHead>
+                                        <TableRow sx={{"& th": {whiteSpace: "nowrap", fontWeight: 700}}}>
+                                            <TableCell component="th" scope="col">{t("lane")}</TableCell>
+                                            <TableCell component="th" scope="col">{t("connections")}</TableCell>
+                                            <TableCell component="th" scope="col">{t("faultStatus")}</TableCell>
+                                            <TableCell component="th" scope="col">{t("healthMaintenanceColumn")}</TableCell>
+                                            <TableCell component="th" scope="col">{t("currentOccupancy")}</TableCell>
+                                            <TableCell component="th" scope="col">{t("lastUpdate")}</TableCell>
+                                        </TableRow>
+                                    </TableHead>
+                                    <TableBody>
+                                        {filteredLaneRows.map((lane) => (
+                                            <TableRow
+                                                key={lane.laneName}
+                                                data-testid={`health-lane-${lane.laneName}`}
+                                                sx={{
+                                                    bgcolor: lane.hasFault ? "rgba(211, 47, 47, 0.055)" : lane.hasOfflineComponent ? "rgba(237, 108, 2, 0.05)" : undefined,
+                                                    "&:last-child td, &:last-child th": {borderBottom: 0},
+                                                }}
+                                            >
+                                                <TableCell component="th" scope="row" sx={{verticalAlign: "top", minWidth: 165}}>
+                                                    <Stack direction="row" spacing={1} alignItems="center">
+                                                        {lane.hasFault
+                                                            ? <ErrorRounded color="error" aria-hidden="true"/>
+                                                            : lane.hasOfflineComponent
+                                                                ? <RadioButtonUncheckedRounded color="warning" aria-hidden="true"/>
+                                                                : lane.hasUnknownTelemetry
+                                                                    ? <RadioButtonUncheckedRounded sx={{color: "text.disabled"}} aria-hidden="true"/>
+                                                                    : <CheckCircleRounded color="success" aria-hidden="true"/>}
+                                                        <Box>
+                                                            <Typography fontWeight={700}>{lane.laneName}</Typography>
+                                                            <Typography variant="caption" color="text.secondary">{lane.nodeName}</Typography>
+                                                        </Box>
+                                                    </Stack>
+                                                </TableCell>
+                                                <TableCell sx={{verticalAlign: "top", minWidth: 230}}>
+                                                    <Stack spacing={0.75} alignItems="flex-start">
+                                                        <StatusIndicator
+                                                            component={{...lane.rpm, label: `RPM (${lane.rpm.label})`}}
+                                                            labels={{online: t("online"), offline: t("offline"), unknown: t("waiting")}}
+                                                        />
+                                                        {lane.cameras.length > 0 ? lane.cameras.map((camera) => (
+                                                            <StatusIndicator
+                                                                key={camera.id}
+                                                                component={camera}
+                                                                labels={{online: t("online"), offline: t("offline"), unknown: t("waiting")}}
+                                                            />
+                                                        )) : (
+                                                            <Chip size="small" variant="outlined" icon={<VideocamRounded/>} label={t("noCameras")}/>
+                                                        )}
+                                                        {(lane.webRelays ?? []).map((relay) => (
+                                                            <StatusIndicator
+                                                                key={relay.id}
+                                                                component={relay}
+                                                                labels={{online: t("online"), offline: t("offline"), unknown: t("waiting")}}
+                                                            />
+                                                        ))}
+                                                        {isAdmin && !lane.mobile && (
+                                                            <Button
+                                                                type="button"
+                                                                size="small"
+                                                                variant="text"
+                                                                startIcon={<CampaignRounded fontSize="small" aria-hidden="true"/>}
+                                                                aria-label={`${t("webrelayRowAction")} — ${lane.laneName}`}
+                                                                onClick={() => openWebRelayForLane(lane.laneName)}
+                                                                data-testid={`webrelay-open-lane-${lane.laneName}`}
+                                                                sx={{textTransform: "none", py: 0.25, px: 0.75, minHeight: 26}}
+                                                            >
+                                                                {t("webrelayRowAction")}
+                                                            </Button>
+                                                        )}
+                                                    </Stack>
+                                                </TableCell>
+                                                <TableCell sx={{verticalAlign: "top", minWidth: 360}}>
+                                                    {lane.mobile ? (
+                                                        <Typography variant="body2" color="text.secondary" data-testid={`health-mobile-faults-${lane.laneName}`}>
+                                                            {t("mobileFaultsNotMonitored")}
+                                                        </Typography>
+                                                    ) : (
+                                                        <Stack direction="row" gap={0.75} flexWrap="wrap">
+                                                            {(lane.monitoredFaults == null || lane.monitoredFaults.includes("gammaHigh")) && (
+                                                                <FaultIndicator label={t("gammaHigh")} state={lane.faults.gammaHigh} faultText={t("fault")} clearText={t("clear")} unknownText={t("unknown")}/>
+                                                            )}
+                                                            {(lane.monitoredFaults == null || lane.monitoredFaults.includes("gammaLow")) && (
+                                                                <FaultIndicator label={t("gammaLow")} state={lane.faults.gammaLow} faultText={t("fault")} clearText={t("clear")} unknownText={t("unknown")}/>
+                                                            )}
+                                                            {(lane.monitoredFaults == null || lane.monitoredFaults.includes("neutronHigh")) && (
+                                                                <FaultIndicator label={t("neutronHigh")} state={lane.faults.neutronHigh} faultText={t("fault")} clearText={t("clear")} unknownText={t("unknown")}/>
+                                                            )}
+                                                            {(lane.monitoredFaults == null || lane.monitoredFaults.includes("tamper")) && (
+                                                                <FaultIndicator label={t("tamper")} state={lane.faults.tamper} faultText={t("fault")} clearText={t("clear")} unknownText={t("unknown")}/>
+                                                            )}
+                                                            <FaultIndicator label={t("extendedOccupancy")} state={lane.extendedOccupancy} faultText={t("fault")} clearText={t("clear")} unknownText={t("unknown")}/>
+                                                        </Stack>
+                                                    )}
+                                                </TableCell>
+                                                <TableCell sx={{verticalAlign: "top", minWidth: 140}}>
+                                                    {renderLaneMaintenanceCell(lane.laneName)}
+                                                </TableCell>
+                                                <TableCell sx={{verticalAlign: "top", minWidth: 145}}>
+                                                    {lane.occupancyState === "unknown" ? (
+                                                        <Typography variant="body2" color="text.secondary">{t("waitingForTelemetry")}</Typography>
+                                                    ) : lane.occupancyState === "clear" ? (
+                                                        <Stack spacing={0.25}>
+                                                            <Typography variant="body2" color="text.secondary">{t("notOccupied")}</Typography>
+                                                            <Typography variant="caption" color="text.disabled">
+                                                                {`${t("threshold")}: ${lane.extendedOccupancyThresholdMinutes ?? DEFAULT_OCCUPANCY_THRESHOLD_MINUTES} ${t("minutes")}`}
+                                                            </Typography>
+                                                        </Stack>
+                                                    ) : lane.occupancyStartedAt == null ? (
+                                                        <Stack spacing={0.5}>
+                                                            <Typography variant="body2" color="text.secondary">{t("waitingForTelemetry")}</Typography>
+                                                            <Typography variant="caption" color="text.secondary">{t("occupancyInProgress")}</Typography>
+                                                        </Stack>
+                                                    ) : (
+                                                        <Stack spacing={0.5}>
+                                                            <Typography fontWeight={700} color={lane.extendedOccupancy === "active" ? "error.main" : "text.primary"}>
+                                                                {formatHealthDuration(lane.occupancyDuration)}
+                                                            </Typography>
+                                                            <Typography variant="caption" color="text.secondary">{t("occupancyInProgress")}</Typography>
+                                                            <Typography variant="caption" color="text.disabled">
+                                                                {`${t("threshold")}: ${lane.extendedOccupancyThresholdMinutes ?? DEFAULT_OCCUPANCY_THRESHOLD_MINUTES} ${t("minutes")}`}
+                                                            </Typography>
+                                                        </Stack>
+                                                    )}
+                                                </TableCell>
+                                                <TableCell sx={{verticalAlign: "top", whiteSpace: "nowrap"}}>
+                                                    <Typography variant="body2" color="text.secondary">
+                                                        {lane.lastUpdatedAt ? new Date(lane.lastUpdatedAt).toLocaleTimeString(intlLocale) : t("waitingForTelemetry")}
+                                                    </Typography>
+                                                </TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
+                            </TableContainer>
+                        )}
+                    </Stack>
+                </Box>
+            )}
+
+            {/* Tab 2: Maintenance Issues (N) */}
+            {activeTab === "issues" && (
+                <Box
+                    role="tabpanel"
+                    id={`${tabIdPrefix}-panel-issues`}
+                    aria-labelledby={`${tabIdPrefix}-tab-issues`}
+                    data-testid="health-panel-issues"
+                >
+                    {diagnosticsData ? (
+                        <SubsystemDiagnosticsConsole
+                            sectionMode="issues"
+                            controlledData={diagnosticsData}
+                            onControlledDataChange={setDiagnosticsData}
+                            includeDismissed={includeDismissed}
+                            onIncludeDismissedChange={setIncludeDismissed}
+                            onRequestRefresh={refreshDiagnostics}
+                            externalRefreshing={diagnosticsRefreshing}
+                            enabled={false}
+                            isAdmin={isAdmin}
+                            canAcknowledge={canAcknowledge}
+                            hideBackfillBanner
+                            laneFilter={issuesLaneFilter}
+                            onClearLaneFilter={() => setIssuesLaneFilter(null)}
+                        />
+                    ) : (
+                        <Alert severity="info" data-testid="health-issues-unavailable">
+                            {t("healthIssuesUnavailable")}
+                        </Alert>
+                    )}
+                </Box>
+            )}
+
+            {/* Tab 3: Fleet Matrix & Mobile */}
+            {activeTab === "fleet" && (
+                <Box
+                    role="tabpanel"
+                    id={`${tabIdPrefix}-panel-fleet`}
+                    aria-labelledby={`${tabIdPrefix}-tab-fleet`}
+                    data-testid="health-panel-fleet"
+                >
+                    {hasFleetContent ? (
+                        <Stack spacing={2}>
+                            <FleetHealthMatrixHeatmap
+                                matrix={diagnosticsData?.fleetMatrix}
+                                onSelectLaneIssues={jumpToLaneIssues}
+                            />
+                            <MobileHealthStrip units={diagnosticsData?.mobileUnits ?? []}/>
+                        </Stack>
+                    ) : (
+                        <Alert severity="info" data-testid="health-fleet-empty">
+                            {t("healthFleetEmpty")}
+                        </Alert>
+                    )}
+                </Box>
+            )}
+
+            {/* Tab 4: Host, Power & Rules */}
+            {activeTab === "infrastructure" && (
+                <Box
+                    role="tabpanel"
+                    id={`${tabIdPrefix}-panel-infrastructure`}
+                    aria-labelledby={`${tabIdPrefix}-tab-infrastructure`}
+                    data-testid="health-panel-infrastructure"
+                >
+                    <Stack spacing={2}>
+                        <HostHardwareHealthCard snapshot={hostSnapshot}/>
+
+                        {upsStatus?.configured ? (
+                            <UpsStatusPanel status={upsStatus}/>
+                        ) : (
+                            <Paper variant="outlined" sx={{p: 1.5}} data-testid="health-infra-ups-unconfigured">
+                                <Stack direction="row" spacing={1} alignItems="center">
+                                    <WarningAmberRounded fontSize="small" color="disabled" aria-hidden="true"/>
+                                    <Typography variant="body2" color="text.secondary">
+                                        {t("healthInfraUpsNotConfigured")}
+                                    </Typography>
+                                </Stack>
+                            </Paper>
+                        )}
+
+                        {!isTlsExpiringOrExpired && gatewayTlsStatus?.available && gatewayTlsStatus.status === "OK" && (
+                            <Paper variant="outlined" sx={{p: 1.5}} data-testid="health-infra-tls-ok">
+                                <Stack direction="row" spacing={1} alignItems="center">
+                                    <LockRounded fontSize="small" color="success" aria-hidden="true"/>
+                                    <Box>
+                                        <Typography variant="subtitle2" fontWeight={700}>
+                                            {t("healthInfraTlsCardTitle")}
+                                        </Typography>
+                                        <Typography variant="body2" color="text.secondary">
+                                            {tlsValidExpiryDate
+                                                ? t("healthInfraTlsValidSummary", {
+                                                    days: Math.max(0, Math.floor(gatewayTlsStatus.daysRemaining ?? 0)),
+                                                    date: tlsValidExpiryDate,
+                                                })
+                                                : t("healthInfraTlsValidNoDate", {
+                                                    days: Math.max(0, Math.floor(gatewayTlsStatus.daysRemaining ?? 0)),
+                                                })}
+                                        </Typography>
+                                    </Box>
+                                </Stack>
+                            </Paper>
+                        )}
+
+                        <HistoricalBackfillFooter
+                            backfill={diagnosticsData?.backfill}
+                            isAdmin={isAdmin}
+                            actionPending={backfillActionPending}
+                            actionError={backfillActionError}
+                            onControlAction={isAdmin ? handleBackfillAction : undefined}
+                        />
+
+                        <Box data-testid="diagnostics-rules-panel">
+                            <AssessmentRulesPanel advisors={diagnosticsData?.advisors ?? []}/>
+                        </Box>
+                    </Stack>
+                </Box>
+            )}
+
+            <div
+                className="oscar-backfill-sr-only"
+                role="status"
+                aria-live="polite"
+                data-testid="subsystem-health-backfill-live-status"
+            >
+                {backfillStatusAnnouncement}
+            </div>
+
             {isAdmin && (
                 <LaneWebRelayDialog
                     open={webRelayDialogOpen}

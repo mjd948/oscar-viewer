@@ -10,6 +10,8 @@ import {
     VisibilityOutlined,
 } from "@mui/icons-material";
 import LaneStatus from "../_components/dashboard/LaneStatus";
+import CollapsedLaneExceptionStrip from "../_components/dashboard/CollapsedLaneExceptionStrip";
+import {setCurrentLane} from "@/lib/state/LaneViewSlice";
 
 import React, {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {useSelector} from "react-redux";
@@ -17,6 +19,7 @@ import {RootState} from "@/lib/state/Store";
 import {selectLaneMap} from "@/lib/state/OSCARLaneSlice";
 import {
     requestDashboardAcknowledgeAll,
+    selectActiveLiveAlarms,
     selectDashboardUnreadAlarmCount,
     selectDashboardUnreadCountCapped,
     selectDashboardUnreadOnly,
@@ -60,6 +63,7 @@ export default function DashboardPage() {
     const dispatch = useAppDispatch();
 
     const laneMap = useSelector((state: RootState) => selectLaneMap(state));
+    const activeLiveAlarms = useSelector((state: RootState) => selectActiveLiveAlarms(state));
     const unreadAlarmCount = useSelector((state: RootState) => selectDashboardUnreadAlarmCount(state));
     const unreadCountCapped = useSelector((state: RootState) => selectDashboardUnreadCountCapped(state));
     const unreadOnly = useSelector((state: RootState) => selectDashboardUnreadOnly(state));
@@ -168,9 +172,10 @@ export default function DashboardPage() {
 
     const showLeftColumn = widgetVisibility.laneStatus || widgetVisibility.eventTable;
     const showRightColumn = isDesktop && widgetVisibility.quickView;
-    const hasHiddenWidget = !widgetVisibility.laneStatus
-        || !widgetVisibility.eventTable
-        || (isDesktop && !widgetVisibility.quickView);
+    const hasNonDefaultVisibility =
+        widgetVisibility.laneStatus !== DEFAULT_DASHBOARD_WIDGET_VISIBILITY.laneStatus
+        || widgetVisibility.eventTable !== DEFAULT_DASHBOARD_WIDGET_VISIBILITY.eventTable
+        || (isDesktop && widgetVisibility.quickView !== DEFAULT_DASHBOARD_WIDGET_VISIBILITY.quickView);
 
     const widgetOptions: Array<{id: DashboardWidgetId; label: string; visibleOnViewport: boolean}> = [
         {id: 'laneStatus', label: t('showLaneStatusWidget'), visibleOnViewport: true},
@@ -289,7 +294,7 @@ export default function DashboardPage() {
                                         </Button>
                                     );
                                 })}
-                            {hasHiddenWidget && (
+                            {hasNonDefaultVisibility && (
                                 <Button
                                     size="small"
                                     variant="text"
@@ -315,7 +320,7 @@ export default function DashboardPage() {
                     data-testid="dashboard-left-column"
                     sx={{ gap: 2, minInlineSize: 0, height: "100%" }}
                 >
-                    {widgetVisibility.laneStatus && (
+                    {widgetVisibility.laneStatus ? (
                         <Grid item xs={12} sx={{ minInlineSize: 0 }} data-testid="dashboard-widget-laneStatus">
                             <Paper variant="outlined" sx={{ height: "auto", minHeight: 275 }}>
                                 <LaneStatus
@@ -325,6 +330,15 @@ export default function DashboardPage() {
                                     onHide={() => toggleWidget("laneStatus")}
                                 />
                             </Paper>
+                        </Grid>
+                    ) : (
+                        <Grid item xs={12} sx={{ minInlineSize: 0 }}>
+                            <CollapsedLaneExceptionStrip
+                                laneCount={laneMap.size}
+                                activeLiveAlarms={activeLiveAlarms}
+                                onExpand={() => toggleWidget("laneStatus")}
+                                onSelectLane={(laneName) => dispatch(setCurrentLane(laneName))}
+                            />
                         </Grid>
                     )}
                     {widgetVisibility.eventTable && (

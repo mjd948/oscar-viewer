@@ -19,13 +19,14 @@ describe("adjudication command", () => {
         expect(JSON.parse(command).parameters.vehicleId).to.equal("TRUCK-204");
     });
 
-    it("encodes PDF, CSV, JSON, and XLSX output formats across all 5 report types using the 5-field SWE report command schema", () => {
+    it("encodes PDF, CSV, JSON, and XLSX output formats across all 6 report types using the 5-field SWE report command schema", () => {
         const reportTypes = [
             "RDS_SITE",
             "LANE",
             "EVENT",
             "ADJUDICATION",
             "ADJUDICATION_DETAILS",
+            "SUBSYSTEM_HEALTH",
         ];
 
         for (const type of reportTypes) {

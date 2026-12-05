@@ -38,6 +38,10 @@ export interface INationalTableData {
     numGammaFaults: number;
     numNeutronFaults: number;
     numTampers: number;
+    activeMaintenanceCount?: number | null;
+    criticalMaintenanceCount?: number | null;
+    offlineSubsystemsCount?: number | null;
+    topDtcCodes?: string[];
 }
 
 

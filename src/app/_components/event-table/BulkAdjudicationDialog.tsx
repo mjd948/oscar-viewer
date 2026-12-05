@@ -1,6 +1,6 @@
 "use client";
 
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {
     Alert,
     Button,
@@ -36,6 +36,7 @@ interface Props {
         values: BulkAdjudicationValues,
         retryFailures: boolean,
         onProgress: (complete: number, total: number) => void,
+        signal?: AbortSignal,
     ) => Promise<BulkAdjudicationSummary>;
 }
 
@@ -54,39 +55,83 @@ export default function BulkAdjudicationDialog({
     const [vehicleId, setVehicleId] = useState("");
     const [secondaryInspection, setSecondaryInspection] = useState("NONE");
     const [running, setRunning] = useState(false);
+    const [cancelling, setCancelling] = useState(false);
     const [progress, setProgress] = useState({complete: 0, total: 0});
     const [summary, setSummary] = useState<BulkAdjudicationSummary | null>(null);
     const [error, setError] = useState("");
+    const abortControllerRef = useRef<AbortController | null>(null);
+    const mountedRef = useRef(true);
 
     useEffect(() => {
-        if (!open) return;
+        mountedRef.current = true;
+        return () => {
+            mountedRef.current = false;
+            abortControllerRef.current?.abort();
+            abortControllerRef.current = null;
+        };
+    }, []);
+
+    useEffect(() => {
+        if (!open) {
+            abortControllerRef.current?.abort();
+            abortControllerRef.current = null;
+            return;
+        }
         setCode(AdjudicationCodes.codes[0]);
         setFeedback("");
         setVehicleId("");
         setSecondaryInspection("NONE");
+        setCancelling(false);
         setProgress({complete: 0, total: 0});
         setSummary(null);
         setError("");
     }, [open]);
 
     const submit = async (retryFailures = false) => {
-        if (!code.code) return;
+        if (!code.code || running) return;
+        const expectedTotal = retryFailures && summary ? summary.failed : count;
+        const controller = new AbortController();
+        abortControllerRef.current = controller;
         setRunning(true);
+        setCancelling(false);
+        setProgress({complete: 0, total: expectedTotal});
         setSummary(null);
         setError("");
         try {
             const result = await onSubmit(
                 {adjudicationCode: code, feedback, vehicleId, secondaryInspectionStatus: secondaryInspection},
                 retryFailures,
-                (complete, total) => setProgress({complete, total}),
+                (complete, total) => {
+                    if (!mountedRef.current) return;
+                    setProgress({complete, total});
+                },
+                controller.signal,
             );
+            if (!mountedRef.current) return;
             setSummary(result);
         } catch (submitError) {
+            if (!mountedRef.current) return;
             console.error("Bulk adjudication failed", submitError);
             setError(t("bulkAdjudicationFailed"));
         } finally {
-            setRunning(false);
+            if (abortControllerRef.current === controller) {
+                abortControllerRef.current = null;
+            }
+            if (mountedRef.current) {
+                setRunning(false);
+                setCancelling(false);
+            }
         }
+    };
+
+    const handleCancelOrClose = () => {
+        if (running) {
+            if (cancelling) return;
+            setCancelling(true);
+            abortControllerRef.current?.abort();
+            return;
+        }
+        onClose();
     };
 
     return (
@@ -125,8 +170,14 @@ export default function BulkAdjudicationDialog({
                     <TextField label={t("notes")} value={feedback} onChange={event => setFeedback(event.target.value)} multiline minRows={3} />
                     {running && (
                         <Stack spacing={0.5}>
-                            <LinearProgress variant={progress.total ? "determinate" : "indeterminate"} value={progress.total ? progress.complete / progress.total * 100 : 0} />
-                            <Typography variant="caption">{t("bulkAdjudicationProgress", progress)}</Typography>
+                            <LinearProgress
+                                {...(progress.total && progress.complete > 0
+                                    ? {variant: "determinate" as const, value: (progress.complete / progress.total) * 100}
+                                    : {variant: "indeterminate" as const})}
+                            />
+                            <Typography variant="caption" data-testid="bulk-adjudication-progress">
+                                {t("bulkAdjudicationProgress", progress)}
+                            </Typography>
                         </Stack>
                     )}
                     {summary && (
@@ -138,7 +189,9 @@ export default function BulkAdjudicationDialog({
                 </Stack>
             </DialogContent>
             <DialogActions>
-                <Button disabled={running} onClick={onClose}>{summary ? t("close") : t("cancel")}</Button>
+                <Button disabled={running && cancelling} onClick={handleCancelOrClose}>
+                    {running ? t("cancel") : (summary ? t("close") : t("cancel"))}
+                </Button>
                 {Boolean(summary?.failed) && <Button disabled={running} onClick={() => submit(true)}>{t("retryFailed")}</Button>}
                 <Button variant="contained" color="success" disabled={running || !code.code || count === 0} onClick={() => submit(false)}>
                     {t("adjudicateCount", {count})}

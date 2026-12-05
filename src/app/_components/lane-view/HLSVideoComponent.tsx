@@ -12,6 +12,7 @@ import {
 } from "@/app/_components/lane-view/LiveVideoUtils";
 
 const MAX_NETWORK_RETRIES = 40;
+const MAX_AUTH_NETWORK_RETRIES = 2;
 const MAX_MEDIA_RECOVERY_ATTEMPTS = 3;
 const NETWORK_RETRY_DELAY_MS = 750;
 const MEDIA_RECOVERY_DELAY_MS = 250;
@@ -74,11 +75,12 @@ export default function HLSVideoComponent({
     const {t} = useLanguage();
     const [autoplayBlocked, setAutoplayBlocked] = useState(false);
     const [playbackState, setPlaybackState] = useState<PlaybackState>("preparing");
+    const [errorHttpStatus, setErrorHttpStatus] = useState<401 | 403 | null>(null);
     const [retryGeneration, setRetryGeneration] = useState(0);
 
     const videoRef = useRef<HTMLVideoElement | null>(null);
     const playbackAttemptRef = useRef(0);
-    const playbackFailureRef = useRef<((message: string, error?: unknown) => void) | null>(null);
+    const playbackFailureRef = useRef<((message: string, error?: unknown, blockedStatus?: 401 | 403 | null) => void) | null>(null);
     const playbackAttemptStartedRef = useRef<(() => void) | null>(null);
     const autoplayBlockedHandlerRef = useRef<(() => void) | null>(null);
 
@@ -108,6 +110,7 @@ export default function HLSVideoComponent({
 
     const retryPlayback = useCallback(() => {
         setAutoplayBlocked(false);
+        setErrorHttpStatus(null);
         setPlaybackState("preparing");
         if (onRetry)
             onRetry();
@@ -122,8 +125,10 @@ export default function HLSVideoComponent({
             autoRetryAttemptRef.current = 0;
             return;
         }
-        if (playbackState !== "error")
+        if (playbackState !== "error" || errorHttpStatus === 401 || errorHttpStatus === 403) {
+            setAutoRetryInSeconds(null);
             return;
+        }
         const index = Math.min(autoRetryAttemptRef.current, AUTO_RETRY_DELAYS_MS.length - 1);
         const delay = AUTO_RETRY_DELAYS_MS[index];
         setAutoRetryInSeconds(Math.round(delay / 1000));
@@ -133,7 +138,7 @@ export default function HLSVideoComponent({
             retryPlayback();
         }, delay);
         return () => clearTimeout(timer);
-    }, [playbackState, retryPlayback]);
+    }, [errorHttpStatus, playbackState, retryPlayback]);
 
     useEffect(() => {
         if (!videoSource || !selectedNode || !videoRef.current)
@@ -156,6 +161,7 @@ export default function HLSVideoComponent({
         let awaitingUserPlayback = false;
 
         setAutoplayBlocked(false);
+        setErrorHttpStatus(null);
         setPlaybackState("preparing");
 
         const clearTimer = (timer: ReturnType<typeof setTimeout> | null) => {
@@ -170,7 +176,7 @@ export default function HLSVideoComponent({
             mediaRecoveryTimer = null;
         };
 
-        const failPlayback = (message: string, error?: unknown) => {
+        const failPlayback = (message: string, error?: unknown, blockedStatus?: 401 | 403 | null) => {
             if (cancelled || terminal)
                 return;
             terminal = true;
@@ -189,6 +195,7 @@ export default function HLSVideoComponent({
                 video.load();
             }
             console.error(message, error ?? "");
+            setErrorHttpStatus(blockedStatus ?? null);
             setPlaybackState("error");
         };
         playbackFailureRef.current = failPlayback;
@@ -216,19 +223,28 @@ export default function HLSVideoComponent({
             networkRetryTimer = null;
         };
 
-        const scheduleNetworkRetry = (retry: () => void, errorMessage: string) => {
+        const scheduleNetworkRetry = (
+            retry: () => void,
+            errorMessage: string,
+            maxRetries = MAX_NETWORK_RETRIES,
+            blockedStatus: 401 | 403 | null = null,
+        ) => {
             if (cancelled || terminal)
                 return;
             markPreparing();
             if (networkRetryTimer)
                 return;
-            if (networkRetries >= MAX_NETWORK_RETRIES) {
-                failPlayback("HLS network retries exhausted", errorMessage);
+            if (networkRetries >= maxRetries) {
+                failPlayback(
+                    blockedStatus ? `HLS live video blocked (HTTP ${blockedStatus})` : "HLS network retries exhausted",
+                    errorMessage,
+                    blockedStatus,
+                );
                 return;
             }
 
             networkRetries++;
-            console.warn(`HLS stream is not ready; retrying (${networkRetries}/${MAX_NETWORK_RETRIES})`, errorMessage);
+            console.warn(`HLS stream is not ready; retrying (${networkRetries}/${maxRetries})`, errorMessage);
             networkRetryTimer = setTimeout(() => {
                 networkRetryTimer = null;
                 if (!cancelled && !terminal)
@@ -259,6 +275,7 @@ export default function HLSVideoComponent({
             clearTimer(preparationTimer);
             preparationTimer = null;
             setAutoplayBlocked(false);
+            setErrorHttpStatus(null);
             setPlaybackState("playing");
         };
 
@@ -316,13 +333,21 @@ export default function HLSVideoComponent({
                         return;
 
                     const errorMessage = data?.error?.message || data?.details || "Unknown HLS error";
+                    const responseCode = Number(data?.response?.code ?? data?.networkDetails?.status ?? 0);
+                    const blockedHttpCode: 401 | 403 | null =
+                        responseCode === 401 || responseCode === 403 ? responseCode : null;
                     if (data?.type === "networkError" && data?.fatal) {
-                        scheduleNetworkRetry(() => {
-                            if (hls) {
-                                hls.loadSource(src);
-                                hls.startLoad();
-                            }
-                        }, errorMessage);
+                        scheduleNetworkRetry(
+                            () => {
+                                if (hls) {
+                                    hls.loadSource(src);
+                                    hls.startLoad();
+                                }
+                            },
+                            errorMessage,
+                            blockedHttpCode ? MAX_AUTH_NETWORK_RETRIES : MAX_NETWORK_RETRIES,
+                            blockedHttpCode,
+                        );
                         return;
                     }
 
@@ -485,7 +510,11 @@ export default function HLSVideoComponent({
                         position: "absolute",
                     }}
                 >
-                    <Typography align="center">{t("liveVideoPlaybackError")}</Typography>
+                    <Typography align="center" sx={{px: 2, maxWidth: 460}}>
+                        {errorHttpStatus
+                            ? t("liveVideoBlockedError", {code: errorHttpStatus})
+                            : t("liveVideoPlaybackError")}
+                    </Typography>
                     {autoRetryInSeconds !== null && (
                         <Typography align="center" variant="body2" data-testid="live-video-auto-retry">
                             {t("liveVideoAutoRetry", {seconds: autoRetryInSeconds})}

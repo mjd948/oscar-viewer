@@ -2,12 +2,17 @@
 
 import {Alert, Button, Chip, Grid, Paper, Stack, ToggleButton, ToggleButtonGroup, Typography} from "@mui/material";
 import CampaignRoundedIcon from "@mui/icons-material/CampaignRounded";
+import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
+import TimelineRoundedIcon from "@mui/icons-material/TimelineRounded";
+import Link from "next/link";
 import BackButton from "../_components/BackButton";
 import LaneWebRelayDialog from "@/app/_components/webrelay/LaneWebRelayDialog";
 import {
     fetchLaneWebRelayStatusSafe,
     type LaneWebRelayStatusEntry,
 } from "@/lib/data/oscar/WebRelayApi";
+import {type DiagnosticIndicator} from "@/lib/data/oscar/SubsystemDiagnosticsApi";
+import {formatDtcTitle} from "@/lib/data/oscar/diagnosticsI18n";
 import LaneStatus from "../_components/lane-view/LaneStatus";
 import Media from "../_components/lane-view/Media";
 import {
@@ -31,13 +36,14 @@ import {
 } from "@/lib/data/oscar/Utilities";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import {useAppDispatch} from "@/lib/state/Hooks";
-import {selectLastToggleState, setToggleState} from "@/lib/state/LaneViewSlice";
+import {selectLastToggleState, setCurrentLane, setToggleState} from "@/lib/state/LaneViewSlice";
 import ConSysApi from "osh-js/source/core/datasource/consysapi/ConSysApi.datasource";
 import StatusTable from "../_components/lane-view/StatusTable";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import RS350BackpackView from "../_components/lane-view/RS350BackpackView";
 import KromekD5LaneView from "../_components/lane-view/MobileDetectorView";
 import DailyFileMessage from "@/app/_components/lane-view/DailyFileMessage";
+import LaneLongTermHealthSection from "@/app/_components/lane-view/LaneLongTermHealthSection";
 
 
 export default function LaneViewPage() {
@@ -46,7 +52,7 @@ export default function LaneViewPage() {
 
     const savedToggleState = useSelector(selectLastToggleState)
     const laneMap = useSelector((state: RootState) => selectLaneMap(state))
-    const {laneMapRef, laneMapReady, readyLaneNames} = useContext(DataSourceContext);
+    const {laneMapRef, laneMapReady, readyLaneNames, scopedHref} = useContext(DataSourceContext);
 
     const currentLane = useSelector((state: RootState) => state.laneView.currentLane);
     const laneReady = Boolean(currentLane && readyLaneNames.has(currentLane));
@@ -62,6 +68,27 @@ export default function LaneViewPage() {
     const [isAdmin, setIsAdmin] = useState(false);
     const [laneWebRelay, setLaneWebRelay] = useState<LaneWebRelayStatusEntry | undefined>(undefined);
     const [webRelayDialogOpen, setWebRelayDialogOpen] = useState(false);
+    const [activeHealthIssues, setActiveHealthIssues] = useState<DiagnosticIndicator[]>([]);
+    const [healthExpandRequestToken, setHealthExpandRequestToken] = useState(0);
+
+    useEffect(() => {
+        setActiveHealthIssues([]);
+    }, [currentLane]);
+
+    const handleActiveIssueSummary = useCallback((issues: DiagnosticIndicator[]) => {
+        setActiveHealthIssues(issues);
+    }, []);
+
+    useEffect(() => {
+        if (typeof window === "undefined") {
+            return;
+        }
+        const params = new URLSearchParams(window.location.search);
+        const requestedName = params.get("name")?.trim();
+        if (requestedName && requestedName !== currentLane) {
+            dispatch(setCurrentLane(requestedName));
+        }
+    }, [currentLane, dispatch]);
 
     useEffect(() => {
         let active = true;
@@ -252,6 +279,61 @@ export default function LaneViewPage() {
                         />
                     </Grid>
 
+                    {activeHealthIssues.length > 0 && currentLane && (
+                        <Grid item xs={12}>
+                            <Alert
+                                severity={activeHealthIssues.some((ind) => ind.severity === "CRITICAL") ? "error" : "warning"}
+                                variant="outlined"
+                                data-testid="lane-check-engine-banner"
+                                sx={{py: 0.5, alignItems: "center"}}
+                                action={
+                                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                                        <Button
+                                            type="button"
+                                            size="small"
+                                            variant="outlined"
+                                            color="inherit"
+                                            startIcon={<TimelineRoundedIcon fontSize="small" aria-hidden="true"/>}
+                                            onClick={() => setHealthExpandRequestToken((n) => n + 1)}
+                                            data-testid="lane-check-engine-view-trends-btn"
+                                            sx={{textTransform: "none", fontWeight: 600, whiteSpace: "nowrap"}}
+                                        >
+                                            {t("diagLaneCheckEngineViewTrends")}
+                                        </Button>
+                                        <Button
+                                            component={Link}
+                                            href={scopedHref ? scopedHref("/health?tab=issues") : "/health?tab=issues"}
+                                            size="small"
+                                            variant="text"
+                                            color="inherit"
+                                            endIcon={<OpenInNewRoundedIcon fontSize="small" aria-hidden="true"/>}
+                                            data-testid="lane-check-engine-health-link"
+                                            sx={{textTransform: "none", fontWeight: 600, whiteSpace: "nowrap"}}
+                                        >
+                                            {t("diagLaneCheckEngineOpenHealth")}
+                                        </Button>
+                                    </Stack>
+                                }
+                            >
+                                <Typography variant="body2" fontWeight={600}>
+                                    {(() => {
+                                        const shown = activeHealthIssues
+                                            .slice(0, 2)
+                                            .map((ind) => formatDtcTitle(ind.dtcCode, t))
+                                            .join(" · ");
+                                        const overflow = activeHealthIssues.length > 2
+                                            ? ` ${t("diagLaneCheckEngineMoreSuffix", {count: activeHealthIssues.length - 2})}`
+                                            : "";
+                                        return t("diagLaneCheckEngineSingle", {
+                                            lane: currentLane,
+                                            issues: `${shown}${overflow}`,
+                                        });
+                                    })()}
+                                </Typography>
+                            </Alert>
+                        </Grid>
+                    )}
+
                     <Grid item xs={12}>
                         <Paper variant='outlined' sx={{ width: "100%", height: "100%", padding: 0}}>
                             <Grid container sx={{ width: "100%"}}>
@@ -284,6 +366,17 @@ export default function LaneViewPage() {
                             </Grid>
                         </Paper>
                     </Grid>
+
+                    {currentLane && (
+                        <Grid item xs={12}>
+                            <LaneLongTermHealthSection
+                                laneUid={entry?.laneSystem?.properties?.properties?.uid ?? currentLane}
+                                laneLabel={currentLane}
+                                onActiveIssueSummary={handleActiveIssueSummary}
+                                expandRequestToken={healthExpandRequestToken}
+                            />
+                        </Grid>
+                    )}
                 </>
             )}
             {isAdmin && (

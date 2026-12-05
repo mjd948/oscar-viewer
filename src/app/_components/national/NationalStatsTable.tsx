@@ -1,10 +1,11 @@
-
 import {INationalTableData} from "../../../../types/new-types";
 import {DataGrid, GridColDef} from "@mui/x-data-grid";
-import {Box} from "@mui/material";
+import {Box, Chip, Tooltip, Typography} from "@mui/material";
+import {BuildRounded, CheckCircleOutlineRounded, SensorsOffRounded} from "@mui/icons-material";
 import CustomToolbar from "@/app/_components/CustomToolbar";
 import {useLanguage} from '@/app/contexts/LanguageContext';
 import {getDataGridLocaleText} from '@/app/utils/LocaleUtils';
+import {formatDtcTitle} from '@/lib/data/oscar/diagnosticsI18n';
 
 
 export default function StatTable(selectedTimeRangeCounts: {selectedTimeRangeCounts: INationalTableData[]}){
@@ -17,6 +18,69 @@ export default function StatTable(selectedTimeRangeCounts: {selectedTimeRangeCou
             type: 'string',
             minWidth: 150,
             flex: 1,
+        },
+        {
+            field: 'activeMaintenanceCount',
+            headerName: t('diagNationalActiveMaintenance'),
+            minWidth: 170,
+            flex: 1,
+            renderCell: (params) => {
+                const count = params.row.activeMaintenanceCount;
+                if (typeof count !== 'number') {
+                    return <Typography variant="body2" color="text.disabled">—</Typography>;
+                }
+                const critical = (params.row.criticalMaintenanceCount ?? 0) > 0;
+                const topCodes = params.row.topDtcCodes ?? [];
+                const chipColor = count === 0 ? "success" : critical ? "error" : "warning";
+                const chipVariant = count === 0 ? "outlined" : "filled";
+                const chip = (
+                    <Chip
+                        size="small"
+                        color={chipColor}
+                        variant={chipVariant}
+                        icon={
+                            count === 0
+                                ? <CheckCircleOutlineRounded fontSize="small" aria-hidden="true"/>
+                                : <BuildRounded fontSize="small" aria-hidden="true"/>
+                        }
+                        label={String(count)}
+                        data-testid="national-maintenance-count"
+                        sx={{fontWeight: 700}}
+                    />
+                );
+                return topCodes.length > 0 ? (
+                    <Tooltip title={topCodes.map((code) => formatDtcTitle(code, t)).join(', ')} arrow>{chip}</Tooltip>
+                ) : chip;
+            },
+        },
+        {
+            field: 'offlineSubsystemsCount',
+            headerName: t('diagNationalOfflineSubsystems'),
+            minWidth: 170,
+            flex: 1,
+            renderCell: (params) => {
+                const count = params.row.offlineSubsystemsCount;
+                if (typeof count !== 'number') {
+                    return <Typography variant="body2" color="text.disabled">—</Typography>;
+                }
+                const chipColor = count === 0 ? "success" : "error";
+                const chipVariant = count === 0 ? "outlined" : "filled";
+                return (
+                    <Chip
+                        size="small"
+                        color={chipColor}
+                        variant={chipVariant}
+                        icon={
+                            count === 0
+                                ? <CheckCircleOutlineRounded fontSize="small" aria-hidden="true"/>
+                                : <SensorsOffRounded fontSize="small" aria-hidden="true"/>
+                        }
+                        label={String(count)}
+                        data-testid="national-offline-subsystems-count"
+                        sx={{fontWeight: 700}}
+                    />
+                );
+            },
         },
         {
             field: 'numGammaAlarms',

@@ -7,47 +7,79 @@ import {
     ListItemText,
     ListSubheader,
     MenuItem,
-    OutlinedInput,
     Select,
     SelectChangeEvent,
-    Theme
 } from '@mui/material';
-import {useId, useState} from 'react';
+import {useId} from 'react';
 import {useLanguage} from '@/app/contexts/LanguageContext';
 
-export const isotopeChoices=[
-    "Unknown",
-    "Neptunium",
-    "Plutonium",
-    "Uranium233",
-    "Uranium235",
-    "Uranium238",
-    "Americium",
-    "Barium",
-    "Bismuth",
-    "Californium",
-    "Cesium134",
-    "Cesium137",
-    "Cobalt57",
-    "Cobalt60",
-    "Europium152",
-    "Iridium",
-    "Manganese",
-    "Selenium",
-    "Sodium",
-    "Strontium",
-    "Fluorine",
-    "Gallium",
-    "Iodine123",
-    "Iodine131",
-    "Indium",
-    "Palladium",
-    "Technetium",
-    "Xenon",
-    "Potassium",
-    "Radium",
-    "Thorium",
-]
+export interface IsotopeGroupDefinition {
+    id: "norm" | "medical" | "industrial" | "snm" | "other";
+    labelKey: string;
+    items: readonly string[];
+}
+
+export const isotopeGroups: readonly IsotopeGroupDefinition[] = [
+    {
+        id: "norm",
+        labelKey: "isotopeGroupNorm",
+        items: ["Potassium", "Radium", "Thorium"],
+    },
+    {
+        id: "medical",
+        labelKey: "isotopeGroupMedical",
+        items: [
+            "Technetium",
+            "Iodine131",
+            "Iodine123",
+            "Fluorine",
+            "Gallium",
+            "Indium",
+            "Palladium",
+            "Xenon",
+        ],
+    },
+    {
+        id: "industrial",
+        labelKey: "isotopeGroupIndustrial",
+        items: [
+            "Americium",
+            "Barium",
+            "Bismuth",
+            "Californium",
+            "Cesium134",
+            "Cesium137",
+            "Cobalt57",
+            "Cobalt60",
+            "Europium152",
+            "Iridium",
+            "Manganese",
+            "Selenium",
+            "Sodium",
+            "Strontium",
+        ],
+    },
+    {
+        id: "snm",
+        labelKey: "isotopeGroupSnm",
+        items: [
+            "Uranium235",
+            "Uranium233",
+            "Uranium238",
+            "Plutonium",
+            "Neptunium",
+        ],
+    },
+    {
+        id: "other",
+        labelKey: "isotopeGroupOther",
+        items: ["Unknown"],
+    },
+];
+
+export const isotopeChoices: string[] = isotopeGroups.flatMap((group) => [...group.items]);
+
+const VALID_ISOTOPE_SET = new Set<string>(isotopeChoices);
 
 export default function IsotopeSelect(props: {
   onSelect: (value: string[]) => void, // Return selected value
@@ -56,20 +88,37 @@ export default function IsotopeSelect(props: {
   const {t} = useLanguage();
   const selectLabelId = useId();
   const selectInputId = useId();
-  const [isotope, setIsotope] = useState<string[]>([""]);
 
-  const handleChange = (event: SelectChangeEvent<typeof isotope>) => {
+  const handleChange = (event: SelectChangeEvent<string[]>) => {
+      const {target: {value}} = event;
+      const rawValues = typeof value === 'string' ? value.split(', ') : value;
+      const cleaned = Array.from(
+          new Set(
+              (Array.isArray(rawValues) ? rawValues : []).filter(
+                  (entry): entry is string => typeof entry === 'string' && VALID_ISOTOPE_SET.has(entry),
+              ),
+          ),
+      );
 
-      const {target: {value},} = event;
-      let isoValue = typeof value === 'string' ? value.split(', ') : value;
-
-      //if isotope is not known then only can choose that value,
-      if(isoValue.includes('Unknown')){
-          props.onSelect(["Unknown"])
-      }else{
-          props.onSelect(isoValue);
+      // Keep "Unknown" mutually exclusive with named isotopes in both directions:
+      // selecting "Unknown" clears named isotopes, and selecting a named isotope
+      // while "Unknown" was previously active replaces "Unknown".
+      const hadUnknown = props.isotopeValue.includes('Unknown');
+      const hasUnknown = cleaned.includes('Unknown');
+      if (hasUnknown && cleaned.length > 1) {
+          if (hadUnknown) {
+              props.onSelect(cleaned.filter((entry) => entry !== 'Unknown'));
+          } else {
+              props.onSelect(['Unknown']);
+          }
+          return;
       }
 
+      if (hasUnknown) {
+          props.onSelect(['Unknown']);
+      } else {
+          props.onSelect(cleaned);
+      }
   };
 
   return (
@@ -88,7 +137,7 @@ export default function IsotopeSelect(props: {
             MenuProps={{
               MenuListProps: {
                 style: {
-                  maxHeight: 300
+                  maxHeight: 340
                 }
               }
             }}
@@ -111,13 +160,32 @@ export default function IsotopeSelect(props: {
                   },
             }}
         >
-            {isotopeChoices.map((item) =>(
-                <MenuItem key={item} value={item}>
-                    <Checkbox checked={props.isotopeValue.includes(item)} />
-                    <ListItemText primary={t(`isotope.${item}`)}/>
-                </MenuItem>
-                ))
-            }
+            {isotopeGroups.flatMap((group) => [
+                <ListSubheader
+                    key={`group-${group.id}`}
+                    data-testid={`isotope-group-${group.id}`}
+                    onClick={(event) => event.stopPropagation()}
+                    sx={{
+                        fontWeight: 700,
+                        fontSize: "0.75rem",
+                        letterSpacing: "0.04em",
+                        textTransform: "uppercase",
+                        lineHeight: "30px",
+                        bgcolor: "background.paper",
+                        color: "text.secondary",
+                        borderBottom: "1px solid",
+                        borderColor: "divider",
+                    }}
+                >
+                    {t(group.labelKey)}
+                </ListSubheader>,
+                ...group.items.map((item) => (
+                    <MenuItem key={item} value={item} data-testid={`isotope-option-${item}`}>
+                        <Checkbox checked={props.isotopeValue.includes(item)} size="small" />
+                        <ListItemText primary={t(`isotope.${item}`)}/>
+                    </MenuItem>
+                )),
+            ])}
         </Select>
       </FormControl>
   );

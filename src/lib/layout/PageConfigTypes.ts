@@ -35,7 +35,8 @@ export type WidgetType =
     | 'alarm-transfer'
     | 'event-details'
     | 'event-lookup'
-    | 'rs350-spectrum';
+    | 'rs350-spectrum'
+    | 'subsystem-maintenance';
 
 export const WIDGET_INSTANCE_CAPS: Partial<Record<WidgetType, number>> = {
     video: MAX_VIDEO_WIDGETS_PER_PAGE,
@@ -344,6 +345,7 @@ export const WIDGET_SIZES: Record<WidgetType, { defaultSize: { w: number; h: num
     'event-details': {defaultSize: {w: 12, h: 20}, minSize: {w: 6, h: 10}},
     'event-lookup': {defaultSize: {w: 6, h: 4}, minSize: {w: 3, h: 3}},
     'rs350-spectrum': {defaultSize: {w: 12, h: 16}, minSize: {w: 6, h: 7}},
+    'subsystem-maintenance': {defaultSize: {w: 6, h: 10}, minSize: {w: 4, h: 5}},
 };
 
 /**
@@ -415,6 +417,7 @@ export function buildDefaultWidgetConfig(type: WidgetType): WidgetConfig {
         case 'alarm-transfer':
         case 'event-details':
         case 'event-lookup':
+        case 'subsystem-maintenance':
             return {};
         case 'rs350-spectrum':
             return {laneSource: {source: 'page'}};

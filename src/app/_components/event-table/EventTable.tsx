@@ -1317,13 +1317,14 @@ export default function EventTable({
         void uffLookupPromise.then(outcome => {
             if (!controller.signal.aborted) {
                 setUffOmniboxMatches(outcome.matches);
+                const isInitialUffIndexing = outcome.indexing && (outcome.totalIndexed ?? 0) === 0;
                 if (
                     outcome.enabled
                     && Boolean(omniboxUffUuid)
-                    && (outcome.indexing || outcome.truncated || Boolean(outcome.lastError))
+                    && (isInitialUffIndexing || outcome.truncated || Boolean(outcome.lastError))
                 ) {
                     setUffOmniboxStatus({
-                        indexing: outcome.indexing,
+                        indexing: isInitialUffIndexing,
                         truncated: outcome.truncated,
                         lastError: outcome.lastError,
                         totalIndexed: outcome.totalIndexed,
@@ -1839,7 +1840,7 @@ export default function EventTable({
         }
     };
 
-    const enumerateAllFiltered = useCallback(async (): Promise<EventTableData[]> => {
+    const enumerateAllFiltered = useCallback(async (signal?: AbortSignal): Promise<EventTableData[]> => {
         if (isVehicleSearchMode) {
             return vehicleFilteredRows
                 .filter(event => event.status !== "None" && !event.adjudicatedIds?.length)
@@ -1848,12 +1849,22 @@ export default function EventTable({
         }
         const cutoff = allFilteredCutoffRef.current ?? advanceSnapshotCutoff();
         const planRows = await runWithConcurrency(bulkQueryPlans, 4, async plan => {
-            const count = await fetchPlanCount(plan, cutoff, true);
+            if (signal?.aborted) {
+                throw new DOMException("Aborted", "AbortError");
+            }
+            const count = await fetchPlanCount(plan, cutoff, true, signal ? {signal} : undefined);
             const collected: EventTableData[] = [];
-            for (let offset = 0; offset < count; offset += BULK_FETCH_SIZE)
-                collected.push(...await fetchPlanRows(plan, BULK_FETCH_SIZE, offset, cutoff, undefined, false));
+            for (let offset = 0; offset < count; offset += BULK_FETCH_SIZE) {
+                if (signal?.aborted) {
+                    throw new DOMException("Aborted", "AbortError");
+                }
+                collected.push(...await fetchPlanRows(plan, BULK_FETCH_SIZE, offset, cutoff, signal, false));
+            }
             return collected;
-        });
+        }, undefined, signal ? {signal} : undefined);
+        if (signal?.aborted) {
+            throw new DOMException("Aborted", "AbortError");
+        }
         return deduplicateEvents(planRows.flat())
             .filter(event => !effectiveUnreadOnly || isRowUnread(event))
             .filter(event => !excludedKeys.has(eventSelectionKey(event)));
@@ -2088,12 +2099,14 @@ export default function EventTable({
         values: BulkAdjudicationValues,
         retryFailures: boolean,
         onProgress: (complete: number, total: number) => void,
+        signal?: AbortSignal,
     ): Promise<BulkAdjudicationSummary> => {
         let events: EventTableData[];
         if (retryFailures) {
             events = failedBulkRef.current;
         } else if (allFilteredSelected) {
-            events = await enumerateAllFiltered();
+            events = await enumerateAllFiltered(signal);
+            onProgress(0, events.length);
         } else {
             events = Array.from(selectedKeys).flatMap(key => {
                 const event = eventCacheRef.current.get(key);
@@ -2102,7 +2115,13 @@ export default function EventTable({
             if (events.length !== selectedKeys.size)
                 throw new Error("One or more selected events are no longer available");
         }
-        const outcomes: BulkAdjudicationOutcome[] = await adjudicateEvents(events, stableLaneMap, values, onProgress);
+        const outcomes: BulkAdjudicationOutcome[] = await adjudicateEvents(
+            events,
+            stableLaneMap,
+            values,
+            onProgress,
+            {signal},
+        );
         const successful = outcomes.filter(outcome => outcome.ok);
         const failed = outcomes.filter(outcome => !outcome.ok);
         failedBulkRef.current = failed.map(outcome => outcome.event);
@@ -3033,6 +3052,35 @@ export default function EventTable({
                     {ackStatusMessage}
                 </Box>
             )}
+            {isAlarmTable && !isWidgetMode && (
+                <Stack
+                    direction="row"
+                    spacing={1}
+                    alignItems="center"
+                    justifyContent="space-between"
+                    data-testid="dashboard-alarm-table-title"
+                    sx={{
+                        px: 1.5,
+                        py: 1,
+                        borderBottom: "1px solid",
+                        borderColor: "divider",
+                    }}
+                >
+                    <Stack direction="row" spacing={1} alignItems="center">
+                        <Typography variant="h6" component="h2">
+                            {t("unadjudicatedAlarmsTitle")}
+                        </Typography>
+                        <Chip
+                            size="small"
+                            color={tableRowCount > 0 ? "error" : "default"}
+                            variant={tableRowCount > 0 ? "filled" : "outlined"}
+                            label={tableRowCount.toLocaleString(locale)}
+                            data-testid="dashboard-alarm-table-count"
+                            sx={{fontWeight: 700, fontVariantNumeric: "tabular-nums"}}
+                        />
+                    </Stack>
+                </Stack>
+            )}
             {isEventLog && (
                 <Box
                     component="search"
@@ -3232,12 +3280,12 @@ export default function EventTable({
                             })}
                         </Alert>
                     )}
-                    {isVehicleSearchMode && uffOmniboxStatus && (
+                    {isVehicleSearchMode && uffOmniboxStatus && ((uffOmniboxStatus.indexing && (uffOmniboxStatus.totalIndexed ?? 0) === 0) || uffOmniboxStatus.truncated || Boolean(uffOmniboxStatus.lastError)) && (
                         <Alert
                             severity={uffOmniboxStatus.lastError || uffOmniboxStatus.truncated ? "warning" : "info"}
                             role="status"
                             icon={
-                                uffOmniboxStatus.indexing && !uffOmniboxStatus.lastError && !uffOmniboxStatus.truncated
+                                uffOmniboxStatus.indexing && (uffOmniboxStatus.totalIndexed ?? 0) === 0 && !uffOmniboxStatus.lastError && !uffOmniboxStatus.truncated
                                     ? <CircularProgress size={14} aria-label={t("uffIndexingInProgress")} />
                                     : undefined
                             }
@@ -3245,7 +3293,7 @@ export default function EventTable({
                             sx={{mt: 1, "& .MuiAlert-message": {textWrap: "pretty"}}}
                         >
                             <Stack spacing={0.5}>
-                                {uffOmniboxStatus.indexing && (
+                                {uffOmniboxStatus.indexing && (uffOmniboxStatus.totalIndexed ?? 0) === 0 && (
                                     <span>{t("eventTableUffIndexingNotice")}</span>
                                 )}
                                 {uffOmniboxStatus.truncated && (

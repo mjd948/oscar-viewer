@@ -2,6 +2,7 @@
 
 import {
     Box,
+    Chip,
     IconButton,
     Paper,
     Stack,
@@ -18,12 +19,14 @@ import ClearIcon from "@mui/icons-material/Clear";
 import React, {memo} from "react";
 
 import {useLanguage} from "@/app/contexts/LanguageContext";
+import type {ActiveLiveAlarm} from "@/lib/state/EventDataSlice";
 import type {
     ComponentHealth,
     ConnectionState,
     LaneHealthRow,
     TelemetryState,
 } from "@/lib/data/oscar/useLaneHealth";
+import "@/app/_components/GlobalActiveAlarmBanner.css";
 
 function stateColor(state: ConnectionState | TelemetryState): string {
     if (state === "online" || state === "clear") return "success.main";
@@ -118,10 +121,12 @@ function FaultIndicator({
 
 function LaneStatusItem({
     health,
+    activeAlarm = null,
     onSelect,
     onClearTamper,
 }: {
     health: LaneHealthRow;
+    activeAlarm?: ActiveLiveAlarm | null;
     onSelect: () => void;
     onClearTamper: (event: React.MouseEvent<HTMLButtonElement>) => void;
 }) {
@@ -131,22 +136,36 @@ function LaneStatusItem({
         offline: t("offline"),
         unknown: t("unknown"),
     };
-    const backgroundColor = health.hasFault
-        ? "rgba(211, 47, 47, 0.055)"
-        : health.hasOfflineComponent
-            ? "rgba(237, 108, 2, 0.05)"
-            : "inherit";
+    const isAlarmActive = Boolean(activeAlarm);
+    const backgroundColor = isAlarmActive
+        ? "rgba(211, 47, 47, 0.14)"
+        : health.hasFault
+            ? "rgba(211, 47, 47, 0.055)"
+            : health.hasOfflineComponent
+                ? "rgba(237, 108, 2, 0.05)"
+                : "inherit";
 
     return (
         <Paper
             variant="outlined"
+            className={isAlarmActive ? "oscar-lane-alarm-pulsing" : undefined}
             data-testid={`lane-health-card-${health.laneName}`}
+            data-alarm-active={isAlarmActive ? "true" : undefined}
             sx={{
                 p: 0,
                 minHeight: 34,
                 display: "flex",
                 alignItems: "center",
                 backgroundColor,
+                ...(isAlarmActive
+                    ? {
+                        borderColor: "error.main",
+                        borderWidth: 2,
+                        "@media (forced-colors: active)": {
+                            borderColor: "Highlight",
+                        },
+                    }
+                    : {}),
             }}
         >
             <Box
@@ -173,11 +192,27 @@ function LaneStatusItem({
                     <Tooltip title={`${health.nodeName} - ${health.laneName}`} arrow placement="bottom">
                         <Typography
                             variant="body1"
-                            sx={{fontSize: 12, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: 120}}
+                            sx={{fontSize: 12, fontWeight: isAlarmActive ? 700 : undefined, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: 120}}
                         >
                             {health.laneName}
                         </Typography>
                     </Tooltip>
+
+                    {isAlarmActive && (
+                        <Chip
+                            size="small"
+                            color="error"
+                            variant="filled"
+                            label={t("alarmBadgeShort")}
+                            data-testid={`lane-active-alarm-badge-${health.laneName}`}
+                            sx={{
+                                height: 18,
+                                fontSize: "0.65rem",
+                                fontWeight: 800,
+                                "& .MuiChip-label": {px: 0.75},
+                            }}
+                        />
+                    )}
 
                     <ConnectionIndicator
                         component={health.rpm}

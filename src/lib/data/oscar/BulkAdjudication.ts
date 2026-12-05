@@ -20,11 +20,22 @@ export interface BulkAdjudicationOutcome {
     error?: string;
 }
 
+export interface BulkAdjudicationOptions {
+    signal?: AbortSignal;
+    commandTimeoutMs?: number;
+}
+
+export interface RunWithConcurrencyOptions<T, R> {
+    signal?: AbortSignal;
+    onAbortedItem?: (item: T, index: number) => R;
+}
+
 export async function runWithConcurrency<T, R>(
     items: T[],
     concurrency: number,
     worker: (item: T, index: number) => Promise<R>,
     onProgress?: (complete: number, total: number) => void,
+    options?: RunWithConcurrencyOptions<T, R>,
 ): Promise<R[]> {
     const results = new Array<R>(items.length);
     let cursor = 0;
@@ -33,8 +44,9 @@ export async function runWithConcurrency<T, R>(
 
     const consume = async () => {
         while (true) {
+            if (options?.signal?.aborted) return;
+            if (cursor >= items.length) return;
             const index = cursor++;
-            if (index >= items.length) return;
             results[index] = await worker(items[index], index);
             complete += 1;
             onProgress?.(complete, items.length);
@@ -42,10 +54,54 @@ export async function runWithConcurrency<T, R>(
     };
 
     await Promise.all(Array.from({length: workerCount}, consume));
+    if (cursor < items.length) {
+        if (options?.onAbortedItem) {
+            for (let index = cursor; index < items.length; index += 1) {
+                results[index] = options.onAbortedItem(items[index], index);
+            }
+        } else {
+            results.length = cursor;
+        }
+    }
     return results;
 }
 
 export const BULK_ADJUDICATION_CONCURRENCY = 24;
+export const DEFAULT_BULK_COMMAND_TIMEOUT_MS = 20_000;
+
+class BulkAdjudicationAbortError extends Error {
+    constructor() {
+        super("aborted");
+        this.name = "AbortError";
+    }
+}
+
+function awaitWithSignal<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+    if (!signal) {
+        return promise;
+    }
+    if (signal.aborted) {
+        promise.catch(() => {});
+        return Promise.reject(new BulkAdjudicationAbortError());
+    }
+    return new Promise<T>((resolve, reject) => {
+        const onAbort = () => {
+            promise.catch(() => {});
+            reject(new BulkAdjudicationAbortError());
+        };
+        signal.addEventListener("abort", onAbort, {once: true});
+        promise.then(
+            value => {
+                signal.removeEventListener("abort", onAbort);
+                resolve(value);
+            },
+            error => {
+                signal.removeEventListener("abort", onAbort);
+                reject(error);
+            },
+        );
+    });
+}
 
 interface BulkAdjudicationIndex {
     lanesByNodeAndName: Map<string, LaneMapEntry>;
@@ -106,13 +162,18 @@ async function resolveControlStreamsForLane(
     return pending;
 }
 
-export async function adjudicateOneEvent(
+async function adjudicateOneEventInternal(
     event: EventTableData,
     laneMap: Map<string, LaneMapEntry>,
     values: BulkAdjudicationValues,
     index?: BulkAdjudicationIndex,
+    options?: BulkAdjudicationOptions,
 ): Promise<BulkAdjudicationOutcome> {
+    const externalSignal = options?.signal;
     try {
+        if (externalSignal?.aborted) {
+            return {event, ok: false, error: "aborted"};
+        }
         if (event.status === "None")
             return {event, ok: false, error: "notAlarm"};
         if (event.adjudicatedIds?.length > 0)
@@ -125,41 +186,106 @@ export async function adjudicateOneEvent(
             ?? lane.datastreams.find((stream: any) => isOccupancyDataStream(stream));
         if (!dataStream) return {event, ok: false, error: "occupancyStreamMissing"};
 
-        const streams = await resolveControlStreamsForLane(lane, index);
+        const streams = await awaitWithSignal(resolveControlStreamsForLane(lane, index), externalSignal);
+        if (externalSignal?.aborted) {
+            return {event, ok: false, error: "aborted"};
+        }
         const controlStream = streams.find((stream: typeof ControlStream) => isAdjudicationControlStream(stream));
         if (!controlStream) return {event, ok: false, error: "controlStreamMissing"};
 
         let observationId = event.occupancyObsId;
         if (!observationId) {
             const boundedPhenomenonTime = buildEventBoundedPhenomenonTime(event.startTime, event.endTime);
-            const query = await dataStream.searchObservations(new ObservationFilter({
-                ...(boundedPhenomenonTime ? {phenomenonTime: boundedPhenomenonTime} : {}),
-                filter: `startTime='${event.startTime}' AND endTime='${event.endTime}'`,
-            }), 1);
-            const observations: any[] = await query.nextPage();
+            const query: any = await awaitWithSignal<any>(
+                Promise.resolve(dataStream.searchObservations(new ObservationFilter({
+                    ...(boundedPhenomenonTime ? {phenomenonTime: boundedPhenomenonTime} : {}),
+                    filter: `startTime='${event.startTime}' AND endTime='${event.endTime}'`,
+                }), 1)),
+                externalSignal,
+            );
+            const observations: any[] = await awaitWithSignal<any[]>(
+                Promise.resolve(query.nextPage()),
+                externalSignal,
+            );
+            if (externalSignal?.aborted) {
+                return {event, ok: false, error: "aborted"};
+            }
             observationId = observations[0]?.id;
             if (!observationId) return {event, ok: false, error: "observationNotFound"};
             event.setOccupancyObsId(observationId);
         }
 
-        const response = await sendCommand(
-            lane.parentNode,
-            controlStream.properties.id,
-            generateAdjudicationCommandJSON(
-                values.feedback,
-                values.adjudicationCode,
-                [],
-                values.secondaryInspectionStatus,
-                [],
-                observationId,
-                values.vehicleId,
-            ),
-        );
+        if (externalSignal?.aborted) {
+            return {event, ok: false, error: "aborted"};
+        }
+
+        const rawTimeoutMs = options?.commandTimeoutMs ?? DEFAULT_BULK_COMMAND_TIMEOUT_MS;
+        const timeoutMs = Number.isFinite(rawTimeoutMs) && rawTimeoutMs > 0
+            ? rawTimeoutMs
+            : DEFAULT_BULK_COMMAND_TIMEOUT_MS;
+
+        const combinedController = new AbortController();
+        let abortCause: "aborted" | "timeout" | null = null;
+        const onExternalAbort = () => {
+            if (abortCause === null) abortCause = "aborted";
+            combinedController.abort(externalSignal?.reason);
+        };
+        if (externalSignal) {
+            externalSignal.addEventListener("abort", onExternalAbort, {once: true});
+        }
+        const timeoutId = setTimeout(() => {
+            if (abortCause === null) abortCause = "timeout";
+            combinedController.abort();
+        }, timeoutMs);
+
+        let response: Response;
+        try {
+            response = await sendCommand(
+                lane.parentNode,
+                controlStream.properties.id,
+                generateAdjudicationCommandJSON(
+                    values.feedback,
+                    values.adjudicationCode,
+                    [],
+                    values.secondaryInspectionStatus,
+                    [],
+                    observationId,
+                    values.vehicleId,
+                ),
+                {signal: combinedController.signal},
+            );
+        } catch (commandError) {
+            if (abortCause === "aborted" || externalSignal?.aborted) {
+                return {event, ok: false, error: "aborted"};
+            }
+            if (abortCause === "timeout") {
+                return {event, ok: false, error: "timeout"};
+            }
+            throw commandError;
+        } finally {
+            clearTimeout(timeoutId);
+            if (externalSignal) {
+                externalSignal.removeEventListener("abort", onExternalAbort);
+            }
+        }
+
         if (!response.ok) return {event, ok: false, error: `http:${response.status}`};
         return {event, ok: true};
     } catch (error) {
+        if (externalSignal?.aborted) {
+            return {event, ok: false, error: "aborted"};
+        }
         return {event, ok: false, error: error instanceof Error ? error.message : String(error)};
     }
+}
+
+export async function adjudicateOneEvent(
+    event: EventTableData,
+    laneMap: Map<string, LaneMapEntry>,
+    values: BulkAdjudicationValues,
+    options?: BulkAdjudicationOptions,
+): Promise<BulkAdjudicationOutcome> {
+    return adjudicateOneEventInternal(event, laneMap, values, undefined, options);
 }
 
 export async function adjudicateEvents(
@@ -167,12 +293,17 @@ export async function adjudicateEvents(
     laneMap: Map<string, LaneMapEntry>,
     values: BulkAdjudicationValues,
     onProgress?: (complete: number, total: number) => void,
+    options?: BulkAdjudicationOptions,
 ): Promise<BulkAdjudicationOutcome[]> {
     const index = buildBulkAdjudicationIndex(laneMap);
     return runWithConcurrency(
         events,
         BULK_ADJUDICATION_CONCURRENCY,
-        event => adjudicateOneEvent(event, laneMap, values, index),
+        event => adjudicateOneEventInternal(event, laneMap, values, index, options),
         onProgress,
+        {
+            signal: options?.signal,
+            onAbortedItem: event => ({event, ok: false, error: "aborted"}),
+        },
     );
 }

@@ -1,4 +1,4 @@
-import React, {useRef} from "react";
+import React, {useRef, useState} from "react";
 import {configureStore} from "@reduxjs/toolkit";
 import {Provider} from "react-redux";
 import {AppRouterContext} from "next/dist/shared/lib/app-router-context.shared-runtime";
@@ -6,6 +6,7 @@ import {LanguageProvider} from "../../src/app/contexts/LanguageContext";
 import {DataSourceContext} from "../../src/app/contexts/DataSourceContext";
 import EventTable from "../../src/app/_components/event-table/EventTable";
 import AdjudicationDetail from "../../src/app/_components/adjudication/AdjudicationDetail";
+import VehiclePassComparisonDialog from "../../src/app/_components/vehicle/VehiclePassComparisonDialog";
 import {
     ADJ_DEF,
     OCCUPANCY_PILLAR_DEF,
@@ -15,12 +16,17 @@ import {
 import {resolveEffectiveReportCommandType} from "../../src/lib/data/oscar/OSCARCommands";
 import {EventTableData} from "../../src/lib/data/oscar/TableHelpers";
 import {
+    buildPassCompositeKey,
     buildVehicleIncidentReportSpec,
+    FederatedVehicleSearchResult,
     formatVehicleIdDisplay,
     matchesVehicleIdNormalized,
     normalizeVehicleId,
     searchVehiclePassesAcrossNodes,
     serializeFederatedRemotePasses,
+    summarizeVehiclePasses,
+    VehiclePassItem,
+    VehicleSearchMatchMode,
 } from "../../src/lib/data/oscar/VehicleSearch";
 import AppReducer from "../../src/lib/state/Slice";
 import OSHReducer from "../../src/lib/state/OSHSlice";
@@ -1057,5 +1063,552 @@ describe("Consolidated Vehicle ID Search, Multi-Occupancy Comparison, Linked Adj
                 observedSearchUrls.some(u => decodeURIComponent(u).includes("profileOnlyObsIds=obs-pass-1,obs-pass-2")),
             ).to.equal(true);
         });
+    });
+
+    it("preserves hydrated radiation profiles when initialResult refreshes without profiles during an open session, while resetting on reopen or vehicle switch", () => {
+        const primaryNode = makeFakeNode({
+            id: "node-primary",
+            name: "Primary Gate",
+            address: "198.51.100.10",
+            port: 8282,
+            isDefaultNode: true,
+            adjControlStreamId: "cs-adj-primary",
+            reportControlStreamId: "cs-rep-primary",
+        });
+
+        const buildProfilelessPass = (params: {
+            occupancyObsId: string;
+            occupancyCount: number;
+            startTime: string;
+            endTime: string;
+            maxGammaCount: number;
+            maxNeutronCount: number;
+            neutronAlarm: boolean;
+            vehicleId: string;
+            adjudicated?: boolean;
+        }): VehiclePassItem => {
+            const norm = normalizeVehicleId(params.vehicleId);
+            const formatted = formatVehicleIdDisplay(params.vehicleId, norm);
+            const eventRow = new EventTableData(
+                params.occupancyCount,
+                "Lane1",
+                {
+                    occupancyCount: String(params.occupancyCount),
+                    startTime: params.startTime,
+                    endTime: params.endTime,
+                    maxGamma: params.maxGammaCount,
+                    maxNeutron: params.maxNeutronCount,
+                    neutronBackground: 1,
+                    gammaAlarm: true,
+                    neutronAlarm: params.neutronAlarm,
+                    adjudicatedIds: [],
+                    videoPaths: [],
+                },
+                params.occupancyObsId,
+                "",
+                primaryNode.name,
+                false,
+            );
+            return {
+                compositeKey: buildPassCompositeKey(primaryNode.id, "urn:osh:lane1", params.occupancyObsId),
+                nodeId: primaryNode.id,
+                nodeName: primaryNode.name,
+                node: primaryNode as any,
+                laneEntry: null,
+                federatedRemote: false,
+                laneUid: "urn:osh:lane1",
+                laneName: "Lane1",
+                datastreamId: "ds-occ-lane1",
+                occupancyObsId: params.occupancyObsId,
+                occupancyCount: params.occupancyCount,
+                systemType: "Rapiscan RPM",
+                startTime: params.startTime,
+                endTime: params.endTime,
+                samplingTime: params.startTime,
+                durationSeconds: 6,
+                gammaAlarm: true,
+                neutronAlarm: params.neutronAlarm,
+                alarmCategoryCode: "",
+                alarmStatusLabel: params.neutronAlarm ? "Gamma + Neutron" : "Gamma",
+                emlAutoReleased: false,
+                maxGammaCount: params.maxGammaCount,
+                maxNeutronCount: params.maxNeutronCount,
+                neutronBackground: 1,
+                vehicleId: formatted,
+                normalizedVehicleId: norm,
+                vehicleIdSource: "ocr",
+                ocr: null,
+                eml: null,
+                confirmedIsotopes: [],
+                videoPaths: [],
+                webIdAnalyses: [],
+                adjudications: params.adjudicated
+                    ? [
+                          {
+                              timeUtc: "2026-11-14T14:06:00.000Z",
+                              username: "operator",
+                              adjudicationCode: 4,
+                              dispositionLabel: "Code 4: NORM Confirmed",
+                              dispositionGroup: "Real Alarm",
+                              secondaryInspectionStatus: "COMPLETED",
+                              vehicleId: formatted,
+                              summary: "Background refresh disposition",
+                              isotopes: ["K-40"],
+                              filePaths: [],
+                          },
+                      ]
+                    : [],
+                radiationProfile: [],
+                eventRow,
+            };
+        };
+
+        const buildResult = (
+            rawVehicleId: string,
+            matchMode: VehicleSearchMatchMode,
+            passes: VehiclePassItem[],
+        ): FederatedVehicleSearchResult => {
+            const normalizedVehicleId = normalizeVehicleId(rawVehicleId);
+            return {
+                rawVehicleId,
+                normalizedVehicleId,
+                formattedVehicleId: formatVehicleIdDisplay(rawVehicleId, normalizedVehicleId),
+                matchMode,
+                passes,
+                summary: summarizeVehiclePasses(passes),
+                truncated: false,
+                unreachableNodes: [],
+            };
+        };
+
+        const initialPasses = [
+            buildProfilelessPass({
+                occupancyObsId: "obs-pass-1",
+                occupancyCount: 101,
+                startTime: "2026-11-14T14:00:00.000Z",
+                endTime: "2026-11-14T14:00:06.000Z",
+                maxGammaCount: 1890,
+                maxNeutronCount: 1,
+                neutronAlarm: false,
+                vehicleId: "CSQU 305438 3",
+            }),
+            buildProfilelessPass({
+                occupancyObsId: "obs-pass-2",
+                occupancyCount: 105,
+                startTime: "2026-11-14T14:04:00.000Z",
+                endTime: "2026-11-14T14:04:06.000Z",
+                maxGammaCount: 1920,
+                maxNeutronCount: 18,
+                neutronAlarm: true,
+                vehicleId: "CSQU 305438 3",
+            }),
+        ];
+
+        const refreshedProfilelessPasses = [
+            buildProfilelessPass({
+                occupancyObsId: "obs-pass-1",
+                occupancyCount: 101,
+                startTime: "2026-11-14T14:00:00.000Z",
+                endTime: "2026-11-14T14:00:06.000Z",
+                maxGammaCount: 1890,
+                maxNeutronCount: 1,
+                neutronAlarm: false,
+                vehicleId: "csqu3054383",
+                adjudicated: true,
+            }),
+            buildProfilelessPass({
+                occupancyObsId: "obs-pass-2",
+                occupancyCount: 105,
+                startTime: "2026-11-14T14:04:00.000Z",
+                endTime: "2026-11-14T14:04:06.000Z",
+                maxGammaCount: 1920,
+                maxNeutronCount: 18,
+                neutronAlarm: true,
+                vehicleId: "csqu3054383",
+            }),
+        ];
+
+        const otherVehiclePasses = [
+            buildProfilelessPass({
+                occupancyObsId: "obs-other-1",
+                occupancyCount: 201,
+                startTime: "2026-11-14T15:00:00.000Z",
+                endTime: "2026-11-14T15:00:06.000Z",
+                maxGammaCount: 980,
+                maxNeutronCount: 1,
+                neutronAlarm: false,
+                vehicleId: "MSCU 123456 5",
+            }),
+        ];
+
+        const initialResult = buildResult("CSQU 305438 3", "equals", initialPasses);
+        const refreshedResult = buildResult("csqu3054383", "equals", refreshedProfilelessPasses);
+        const otherVehicleResult = buildResult("MSCU 123456 5", "equals", otherVehiclePasses);
+
+        const mockFetch: typeof fetch = async (input) => {
+            const url = String(input);
+            if (url.includes("/adjudication/vehicle-search") && url.includes("profileOnlyObsIds=")) {
+                return new Response(
+                    JSON.stringify({
+                        vehicleId: "CSQU3054383",
+                        normalizedVehicleId: "CSQU3054383",
+                        matchMode: "equals",
+                        passes: [
+                            {
+                                occupancyObsId: "obs-pass-1",
+                                radiationProfile: [
+                                    {timestampMs: 1794664800000, offsetSeconds: 0, gammaCounts: 210, neutronCounts: 1},
+                                    {timestampMs: 1794664802000, offsetSeconds: 2, gammaCounts: 1890, neutronCounts: 2},
+                                    {timestampMs: 1794664805000, offsetSeconds: 5, gammaCounts: 240, neutronCounts: 1},
+                                ],
+                            },
+                            {
+                                occupancyObsId: "obs-pass-2",
+                                radiationProfile: [
+                                    {timestampMs: 1794665040000, offsetSeconds: -0.5, gammaCounts: 195, neutronCounts: 2},
+                                    {timestampMs: 1794665042500, offsetSeconds: 2.0, gammaCounts: 1920, neutronCounts: 18},
+                                    {timestampMs: 1794665045500, offsetSeconds: 5.0, gammaCounts: 230, neutronCounts: 2},
+                                ],
+                            },
+                        ],
+                    }),
+                    {status: 200, headers: {"Content-Type": "application/json"}},
+                );
+            }
+            return new Response(JSON.stringify({enabled: false}), {
+                status: 404,
+                headers: {"Content-Type": "application/json"},
+            });
+        };
+
+        let controls: {
+            refreshInitialResult: () => void;
+            switchToOtherVehicle: () => void;
+            setOpenState: (nextOpen: boolean) => void;
+        } | null = null;
+
+        function ComparisonHarness() {
+            const storeRef = useRef(createFullTestStore([primaryNode]));
+            const laneMapRef = useRef(new Map<string, any>());
+            const [open, setOpen] = useState(true);
+            const [vehicleId, setVehicleId] = useState("CSQU 305438 3");
+            const [matchMode] = useState<VehicleSearchMatchMode>("equals");
+            const [currentInitialResult, setCurrentInitialResult] =
+                useState<FederatedVehicleSearchResult>(initialResult);
+
+            controls = {
+                refreshInitialResult: () => {
+                    setVehicleId("csqu3054383");
+                    setCurrentInitialResult({
+                        ...refreshedResult,
+                        passes: refreshedResult.passes.map(p => ({...p, radiationProfile: []})),
+                    });
+                },
+                switchToOtherVehicle: () => {
+                    setVehicleId("MSCU 123456 5");
+                    setCurrentInitialResult(otherVehicleResult);
+                },
+                setOpenState: (nextOpen: boolean) => {
+                    setOpen(nextOpen);
+                },
+            };
+
+            return (
+                <AppRouterContext.Provider
+                    value={{
+                        push: cy.stub(),
+                        replace: cy.stub(),
+                        prefetch: cy.stub(),
+                        back: cy.stub(),
+                        forward: cy.stub(),
+                        refresh: cy.stub(),
+                    } as any}
+                >
+                    <Provider store={storeRef.current}>
+                        <LanguageProvider>
+                            <DataSourceContext.Provider
+                                value={{
+                                    laneMapRef,
+                                    laneMapReady: true,
+                                    readyLaneNames: new Set(),
+                                    activeViewKey: null,
+                                    scopedHref: (href: string) => href,
+                                } as any}
+                            >
+                                <VehiclePassComparisonDialog
+                                    open={open}
+                                    onClose={() => setOpen(false)}
+                                    vehicleId={vehicleId}
+                                    matchMode={matchMode}
+                                    laneMap={laneMapRef.current}
+                                    initialResult={currentInitialResult}
+                                    fetchImpl={mockFetch}
+                                />
+                            </DataSourceContext.Provider>
+                        </LanguageProvider>
+                    </Provider>
+                </AppRouterContext.Provider>
+            );
+        }
+
+        cy.mount(<ComparisonHarness />);
+
+        // 1) Initial mount shows Load Radiation Traces button and no chart yet
+        cy.get('[data-testid="vehicle-pass-comparison-dialog"]').should("be.visible");
+        cy.get('[data-testid="vehicle-load-profiles-btn"]').scrollIntoView().should("be.visible").click();
+
+        // 2) After clicking Load Radiation Traces, chart renders with gamma/neutron traces and button hides
+        cy.get('[data-testid="vehicle-profile-chart"]', {timeout: 5000})
+            .should("be.visible")
+            .and("contain.text", "Peak G: 1920 / N: 18");
+        cy.get('[data-testid="gamma-poly-1"]').should("exist");
+        cy.get('[data-testid="neutron-poly-1"]').should("exist");
+        cy.get('[data-testid="vehicle-load-profiles-btn"]').should("not.exist");
+
+        // 3) Re-render with a fresh profile-less initialResult for the same normalized vehicleId + matchMode
+        cy.then(() => {
+            controls!.refreshInitialResult();
+        });
+
+        // Fresh metadata updates in table, while chart stays visible and load button does NOT reappear
+        cy.get('[data-testid="vehicle-pass-row-1"]').should("contain.text", "Code 4: NORM Confirmed");
+        cy.get('[data-testid="vehicle-profile-chart"]')
+            .should("be.visible")
+            .and("contain.text", "Peak G: 1920 / N: 18");
+        cy.get('[data-testid="gamma-poly-1"]').should("exist");
+        cy.get('[data-testid="neutron-poly-1"]').should("exist");
+        cy.get('[data-testid="vehicle-load-profiles-btn"]').should("not.exist");
+
+        // 4) Closing and re-opening cleanly resets profilesLoaded for the new open session
+        cy.then(() => {
+            controls!.setOpenState(false);
+        });
+        cy.get('[data-testid="vehicle-pass-comparison-dialog"]').should("not.exist");
+        cy.then(() => {
+            controls!.setOpenState(true);
+        });
+        cy.get('[data-testid="vehicle-pass-comparison-dialog"]').should("be.visible");
+        cy.get('[data-testid="vehicle-load-profiles-btn"]').scrollIntoView().should("be.visible").click();
+        cy.get('[data-testid="vehicle-profile-chart"]', {timeout: 5000}).should("be.visible");
+        cy.get('[data-testid="vehicle-load-profiles-btn"]').should("not.exist");
+
+        // 5) Switching to a different vehicleId while open cleanly resets profilesLoaded
+        cy.then(() => {
+            controls!.switchToOtherVehicle();
+        });
+        cy.get('[data-testid="vehicle-profile-chart"]').should("not.exist");
+        cy.get('[data-testid="vehicle-load-profiles-btn"]').scrollIntoView().should("be.visible");
+    });
+
+    it("does not clobber an in-flight radiation profile fetch when initialResult updates mid-session", () => {
+        const primaryNode = makeFakeNode({
+            id: "node-primary",
+            name: "Primary Gate",
+            address: "198.51.100.10",
+            port: 8282,
+            isDefaultNode: true,
+            adjControlStreamId: "cs-adj-primary",
+            reportControlStreamId: "cs-rep-primary",
+        });
+
+        const makePass = (adjudicated: boolean): VehiclePassItem => {
+            const eventRow = new EventTableData(
+                101,
+                "Lane1",
+                {
+                    occupancyCount: "101",
+                    startTime: "2026-11-14T14:00:00.000Z",
+                    endTime: "2026-11-14T14:00:06.000Z",
+                    maxGamma: 1890,
+                    maxNeutron: 1,
+                    neutronBackground: 1,
+                    gammaAlarm: true,
+                    neutronAlarm: false,
+                    adjudicatedIds: [],
+                    videoPaths: [],
+                },
+                "obs-inflight-1",
+                "",
+                primaryNode.name,
+                false,
+            );
+            return {
+                compositeKey: buildPassCompositeKey(primaryNode.id, "urn:osh:lane1", "obs-inflight-1"),
+                nodeId: primaryNode.id,
+                nodeName: primaryNode.name,
+                node: primaryNode as any,
+                laneEntry: null,
+                federatedRemote: false,
+                laneUid: "urn:osh:lane1",
+                laneName: "Lane1",
+                datastreamId: "ds-occ-lane1",
+                occupancyObsId: "obs-inflight-1",
+                occupancyCount: 101,
+                systemType: "Rapiscan RPM",
+                startTime: "2026-11-14T14:00:00.000Z",
+                endTime: "2026-11-14T14:00:06.000Z",
+                samplingTime: "2026-11-14T14:00:00.000Z",
+                durationSeconds: 6,
+                gammaAlarm: true,
+                neutronAlarm: false,
+                alarmCategoryCode: "",
+                alarmStatusLabel: "Gamma",
+                emlAutoReleased: false,
+                maxGammaCount: 1890,
+                maxNeutronCount: 1,
+                neutronBackground: 1,
+                vehicleId: "CSQU 305438 3",
+                normalizedVehicleId: "CSQU3054383",
+                vehicleIdSource: "ocr",
+                ocr: null,
+                eml: null,
+                confirmedIsotopes: [],
+                videoPaths: [],
+                webIdAnalyses: [],
+                adjudications: adjudicated
+                    ? [
+                          {
+                              timeUtc: "2026-11-14T14:05:00.000Z",
+                              username: "operator",
+                              adjudicationCode: 4,
+                              dispositionLabel: "Code 4: NORM Confirmed",
+                              dispositionGroup: "Real Alarm",
+                              secondaryInspectionStatus: "COMPLETED",
+                              vehicleId: "CSQU 305438 3",
+                              summary: "Mid-fetch refresh",
+                              isotopes: ["K-40"],
+                              filePaths: [],
+                          },
+                      ]
+                    : [],
+                radiationProfile: [],
+                eventRow,
+            };
+        };
+
+        const makeResult = (adjudicated: boolean): FederatedVehicleSearchResult => {
+            const passes = [makePass(adjudicated)];
+            return {
+                rawVehicleId: "CSQU 305438 3",
+                normalizedVehicleId: "CSQU3054383",
+                formattedVehicleId: "CSQU 305438 3",
+                matchMode: "equals",
+                passes,
+                summary: summarizeVehiclePasses(passes),
+                truncated: false,
+                unreachableNodes: [],
+            };
+        };
+
+        let resolveProfileFetch: ((resp: Response) => void) | null = null;
+        let profileFetchStarted = false;
+        const mockFetch: typeof fetch = (input) => {
+            const url = String(input);
+            if (url.includes("/adjudication/vehicle-search") && url.includes("profileOnlyObsIds=")) {
+                profileFetchStarted = true;
+                return new Promise<Response>((resolve) => {
+                    resolveProfileFetch = resolve;
+                });
+            }
+            return Promise.resolve(
+                new Response(JSON.stringify({enabled: false}), {
+                    status: 404,
+                    headers: {"Content-Type": "application/json"},
+                }),
+            );
+        };
+
+        let triggerRefresh: (() => void) | null = null;
+        function InFlightHarness() {
+            const storeRef = useRef(createFullTestStore([primaryNode]));
+            const laneMapRef = useRef(new Map<string, any>());
+            const [currentInitialResult, setCurrentInitialResult] =
+                useState<FederatedVehicleSearchResult>(() => makeResult(false));
+
+            triggerRefresh = () => {
+                setCurrentInitialResult(makeResult(true));
+            };
+
+            return (
+                <AppRouterContext.Provider
+                    value={{
+                        push: cy.stub(),
+                        replace: cy.stub(),
+                        prefetch: cy.stub(),
+                        back: cy.stub(),
+                        forward: cy.stub(),
+                        refresh: cy.stub(),
+                    } as any}
+                >
+                    <Provider store={storeRef.current}>
+                        <LanguageProvider>
+                            <DataSourceContext.Provider
+                                value={{
+                                    laneMapRef,
+                                    laneMapReady: true,
+                                    readyLaneNames: new Set(),
+                                    activeViewKey: null,
+                                    scopedHref: (href: string) => href,
+                                } as any}
+                            >
+                                <VehiclePassComparisonDialog
+                                    open
+                                    onClose={() => {}}
+                                    vehicleId="CSQU 305438 3"
+                                    matchMode="equals"
+                                    laneMap={laneMapRef.current}
+                                    initialResult={currentInitialResult}
+                                    fetchImpl={mockFetch}
+                                />
+                            </DataSourceContext.Provider>
+                        </LanguageProvider>
+                    </Provider>
+                </AppRouterContext.Provider>
+            );
+        }
+
+        cy.mount(<InFlightHarness />);
+        cy.get('[data-testid="vehicle-load-profiles-btn"]').scrollIntoView().click();
+        cy.wrap(null).should(() => {
+            expect(profileFetchStarted).to.equal(true);
+        });
+
+        // Refresh initialResult while profile hydration is still in flight
+        cy.then(() => {
+            triggerRefresh!();
+        });
+        cy.get('[data-testid="vehicle-pass-row-1"]').should("contain.text", "Code 4: NORM Confirmed");
+        cy.get('[data-testid="vehicle-load-profiles-btn"]').should("be.disabled");
+
+        // Now complete the in-flight profile fetch and confirm both fresh metadata AND traces render
+        cy.then(() => {
+            resolveProfileFetch!(
+                new Response(
+                    JSON.stringify({
+                        vehicleId: "CSQU3054383",
+                        normalizedVehicleId: "CSQU3054383",
+                        matchMode: "equals",
+                        passes: [
+                            {
+                                occupancyObsId: "obs-inflight-1",
+                                radiationProfile: [
+                                    {timestampMs: 1794664800000, offsetSeconds: 0, gammaCounts: 210, neutronCounts: 1},
+                                    {timestampMs: 1794664802000, offsetSeconds: 2, gammaCounts: 1890, neutronCounts: 2},
+                                    {timestampMs: 1794664805000, offsetSeconds: 5, gammaCounts: 240, neutronCounts: 1},
+                                ],
+                            },
+                        ],
+                    }),
+                    {status: 200, headers: {"Content-Type": "application/json"}},
+                ),
+            );
+        });
+
+        cy.get('[data-testid="vehicle-profile-chart"]', {timeout: 5000})
+            .should("be.visible")
+            .and("contain.text", "Peak G: 1890");
+        cy.get('[data-testid="gamma-poly-0"]').should("exist");
+        cy.get('[data-testid="vehicle-load-profiles-btn"]').should("not.exist");
+        cy.get('[data-testid="vehicle-pass-row-1"]').should("contain.text", "Code 4: NORM Confirmed");
     });
 });

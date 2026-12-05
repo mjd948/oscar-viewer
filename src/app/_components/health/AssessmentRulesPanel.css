@@ -1,0 +1,225 @@
+/*
+ * Copyright (c) 2026. Botts Innovative Research, Inc.
+ * All Rights Reserved
+ */
+
+/* Collapsible <details> disclosure (modern-web-guidance: accordion) */
+.oscar-rules-details {
+    border: 1px solid var(--rules-border-color, rgba(128, 128, 128, 0.25));
+    border-radius: 10px;
+    background: var(--rules-surface-bg, transparent);
+}
+
+.oscar-rules-summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 0.875rem;
+    cursor: pointer;
+    user-select: none;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--rules-text-secondary, inherit);
+    min-block-size: 36px;
+}
+
+.oscar-rules-summary::-webkit-details-marker {
+    display: none;
+}
+
+.oscar-rules-summary::before {
+    content: "";
+    inline-size: 0.55rem;
+    block-size: 0.55rem;
+    flex-shrink: 0;
+    border-inline-end: 2px solid currentColor;
+    border-block-end: 2px solid currentColor;
+    transform-origin: center;
+    rotate: -45deg;
+}
+
+.oscar-rules-summary:dir(rtl)::before {
+    rotate: 135deg;
+}
+
+.oscar-rules-details[open] > .oscar-rules-summary::before {
+    rotate: 45deg;
+}
+
+.oscar-rules-summary:hover {
+    color: var(--rules-text-primary, inherit);
+}
+
+.oscar-rules-summary:focus-visible {
+    outline: 2px solid var(--rules-focus-color, #1976d2);
+    outline-offset: -2px;
+    border-radius: 9px;
+}
+
+.oscar-rules-details::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+}
+
+.oscar-rules-details:not([open])::details-content {
+    block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .oscar-rules-summary::before {
+        transition: rotate 0.2s ease;
+    }
+
+    .oscar-rules-details::details-content {
+        transition: block-size, content-visibility, display;
+        transition-duration: 0.25s;
+        transition-timing-function: ease-in-out;
+        transition-behavior: allow-discrete;
+    }
+}
+
+.oscar-rules-panel-body {
+    padding: 0 0.875rem 0.875rem;
+    border-top: 1px solid var(--rules-border-color, rgba(128, 128, 128, 0.2));
+}
+
+/* Responsive read-only rules table (modern-web-guidance: responsive-table) */
+.oscar-rules-table-wrapper {
+    overflow: auto;
+    max-inline-size: 100%;
+    max-block-size: min(460px, 65vh);
+    container-type: inline-size;
+    border: 1px solid var(--rules-border-color, rgba(128, 128, 128, 0.22));
+    border-radius: 8px;
+}
+
+.oscar-rules-table-wrapper:focus-visible {
+    outline: 2px solid var(--rules-focus-color, #1976d2);
+    outline-offset: 2px;
+}
+
+.oscar-rules-table {
+    inline-size: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.8125rem;
+}
+
+.oscar-rules-table caption {
+    caption-side: top;
+    text-align: start;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+    color: var(--rules-text-secondary, inherit);
+    border-bottom: 1px solid var(--rules-border-color, rgba(128, 128, 128, 0.2));
+}
+
+.oscar-rules-table thead {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+}
+
+.oscar-rules-table thead th {
+    text-align: start;
+    font-weight: 700;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    padding: 0.55rem 0.75rem;
+    background: var(--rules-header-bg, rgba(128, 128, 128, 0.08));
+    border-bottom: 1px solid var(--rules-border-color, rgba(128, 128, 128, 0.22));
+}
+
+.oscar-rules-table tbody th,
+.oscar-rules-table tbody td {
+    text-align: start;
+    vertical-align: top;
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid var(--rules-border-color, rgba(128, 128, 128, 0.16));
+}
+
+.oscar-rules-table tbody th {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: var(--rules-surface-bg, #ffffff);
+    font-weight: 600;
+    min-inline-size: 210px;
+}
+
+.oscar-rules-table tbody tr:last-child th,
+.oscar-rules-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+@container (width < 680px) {
+    .oscar-rules-table,
+    .oscar-rules-table thead,
+    .oscar-rules-table tbody,
+    .oscar-rules-table tr,
+    .oscar-rules-table th,
+    .oscar-rules-table td {
+        display: block;
+    }
+
+    .oscar-rules-table thead {
+        display: none;
+    }
+
+    .oscar-rules-table tbody tr {
+        border-bottom: 1px solid var(--rules-border-color, rgba(128, 128, 128, 0.24));
+        padding-block-end: 0.5rem;
+        margin-block-end: 0.25rem;
+    }
+
+    .oscar-rules-table tbody tr:last-child {
+        border-bottom: 0;
+        margin-block-end: 0;
+    }
+
+    .oscar-rules-table tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        inset-inline-start: auto;
+        z-index: 2;
+        background: var(--rules-header-bg, rgba(128, 128, 128, 0.08));
+        border-bottom: 1px solid var(--rules-border-color, rgba(128, 128, 128, 0.18));
+        min-inline-size: 0;
+    }
+
+    .oscar-rules-table tbody td {
+        border-bottom: 0;
+        padding: 0.35rem 0.75rem;
+    }
+
+    .oscar-rules-table tbody td:nth-child(2)::before {
+        content: var(--label-2) ": ";
+        font-weight: 700;
+        color: var(--rules-text-secondary, inherit);
+        margin-inline-end: 0.35rem;
+    }
+
+    .oscar-rules-table tbody td:nth-child(3)::before {
+        content: var(--label-3) ": ";
+        font-weight: 700;
+        color: var(--rules-text-secondary, inherit);
+        margin-inline-end: 0.35rem;
+    }
+
+    .oscar-rules-table tbody td:nth-child(4)::before {
+        content: var(--label-4) ": ";
+        font-weight: 700;
+        color: var(--rules-text-secondary, inherit);
+        margin-inline-end: 0.35rem;
+    }
+
+    .oscar-rules-table tbody td:nth-child(5)::before {
+        content: var(--label-5) ": ";
+        display: block;
+        font-weight: 700;
+        color: var(--rules-text-secondary, inherit);
+        margin-block-end: 0.25rem;
+    }
+}

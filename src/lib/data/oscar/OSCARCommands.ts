@@ -69,6 +69,7 @@ const MULTI_FORMAT_REPORT_TYPES = new Set([
     "ADJUDICATION",
     "ADJUDICATION_DETAILS",
     "VEHICLE_INCIDENT",
+    "SUBSYSTEM_HEALTH",
 ]);
 
 export function resolveEffectiveReportCommandType(

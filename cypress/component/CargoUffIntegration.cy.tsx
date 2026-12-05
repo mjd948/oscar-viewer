@@ -822,6 +822,59 @@ describe('Cargo NII (WCO UFF 2.0 & 3.0) Client Helpers, 16-Bit Viewer & SMB Pick
             .should('be.visible')
             .and('contain.text', 'Share read warning');
 
+        // 2b) Routine incremental background poll (indexing: true, indexedCount: 55000) MUST NOT show noisy indexing banner
+        invalidateCargoUffActiveCache();
+        const incrementalPollFetch: typeof fetch = async (input) => {
+            const url = String(input);
+            if (url.includes('/extensions/uff/active')) {
+                return new Response(
+                    JSON.stringify({
+                        enabled: true,
+                        indexing: true,
+                        indexedCount: 55000,
+                        truncated: false,
+                        lastError: '',
+                    }),
+                    { status: 200, headers: { 'Content-Type': 'application/json' } },
+                );
+            }
+            if (url.includes('/extensions/uff/search')) {
+                return new Response(
+                    JSON.stringify({
+                        enabled: true,
+                        indexing: true,
+                        totalIndexed: 55000,
+                        matches: [],
+                        scanners: ['EAGLE-P60'],
+                    }),
+                    { status: 200, headers: { 'Content-Type': 'application/json' } },
+                );
+            }
+            return new Response(JSON.stringify({ passes: [], items: [] }), {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+            });
+        };
+        cy.mount(
+            <Provider store={makeTestStore([fakeNode])}>
+                <LanguageProvider>
+                    <DataSourceContext.Provider
+                        value={{
+                            laneMapRef: { current: laneMap },
+                            laneMapReady: true,
+                            activeViewKey: null,
+                            viewError: null,
+                            scopedHref: (p: string) => p,
+                            currentSession: null,
+                        } as any}
+                    >
+                        <AdjudicationDetail event={sampleEvent} ocrFetchImpl={incrementalPollFetch} />
+                    </DataSourceContext.Provider>
+                </LanguageProvider>
+            </Provider>,
+        );
+        cy.get('[data-testid="adjudication-uff-indexing-notice"]').should('not.exist');
+
         // 3) EventTable UFF UUID omnibox lookup surfaces event-table-uff-status-notice instead of silently falling through to 0 vehicle passes
         invalidateCargoUffActiveCache();
         let vehicleSearchCalledForUuid = false;
@@ -914,6 +967,7 @@ describe('Cargo NII (WCO UFF 2.0 & 3.0) Client Helpers, 16-Bit Viewer & SMB Pick
             .and('have.attr', 'role', 'status')
             .and('contain.text', '50,000')
             .and('contain.text', '72,000+')
+            .and('not.contain.text', 'still building in the background')
             .then(() => {
                 expect(vehicleSearchCalledForUuid).to.equal(false);
             });

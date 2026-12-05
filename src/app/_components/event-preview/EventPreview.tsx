@@ -498,9 +498,18 @@ export function EventPreview() {
                             <BackButton/>
                         </Grid>
                     )}
-                    <Grid item>
+                    <Grid item data-testid="event-preview-header">
                         <Typography
                             variant="h6"
+                            component="h2"
+                            sx={{lineHeight: 1.25}}
+                        >
+                            {t('eventPreviewHeaderTitle', {lane: eventPreview.eventData.laneId})}
+                        </Typography>
+                        <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            component="div"
                         >
                             {t('occupancyIdValue', {occupancyId: eventPreview.eventData.occupancyCount})}
                         </Typography>

@@ -34,6 +34,7 @@ import QrCodeScannerRoundedIcon from "@mui/icons-material/QrCodeScannerRounded";
 import ArticleRoundedIcon from "@mui/icons-material/ArticleRounded";
 import ManageSearchRoundedIcon from "@mui/icons-material/ManageSearchRounded";
 import SsidChartRoundedIcon from "@mui/icons-material/SsidChartRounded";
+import BuildCircleRoundedIcon from "@mui/icons-material/BuildCircleRounded";
 import {WidgetType} from "@/lib/layout/PageConfigTypes";
 import {WidgetComponent, WidgetConfigFormComponent} from "./WidgetTypes";
 
@@ -68,6 +69,7 @@ const ReportGeneratorWidget = dynamic(() => import("@/app/_components/widgets/Re
 const AlarmTransferWidget = dynamic(() => import("@/app/_components/widgets/AlarmTransferWidget"), {ssr: false, loading: widgetLoading});
 const EventDetailsWidget = dynamic(() => import("@/app/_components/widgets/EventDetailsWidget"), {ssr: false, loading: widgetLoading});
 const RS350SpectrumWidget = dynamic(() => import("@/app/_components/widgets/RS350SpectrumWidget"), {ssr: false, loading: widgetLoading});
+const SubsystemMaintenanceWidget = dynamic(() => import("@/app/_components/widgets/SubsystemMaintenanceWidget"), {ssr: false, loading: widgetLoading});
 
 export interface WidgetRegistryEntry {
     component: WidgetComponent;
@@ -179,6 +181,12 @@ export const WIDGET_REGISTRY: Record<WidgetType, WidgetRegistryEntry> = {
         ConfigForm: LaneDetailStatusConfigForm,
         titleKey: 'rs350Spectrum',
         icon: <SsidChartRoundedIcon/>,
+    },
+    'subsystem-maintenance': {
+        component: SubsystemMaintenanceWidget as WidgetComponent,
+        ConfigForm: undefined,
+        titleKey: 'subsystemMaintenance',
+        icon: <BuildCircleRoundedIcon/>,
     },
 };
 

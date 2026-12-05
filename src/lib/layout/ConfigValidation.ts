@@ -154,6 +154,7 @@ function validateWidgetSpecificConfig(
         case 'alarm-transfer':
         case 'event-details':
         case 'event-lookup':
+        case 'subsystem-maintenance':
             return true;
     }
 }

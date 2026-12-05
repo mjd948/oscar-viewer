@@ -1,14 +1,16 @@
 "use client";
 
-import React from "react";
-import {Alert, Box, Chip, Paper, Stack, Typography} from "@mui/material";
+import React, {useContext} from "react";
+import {Alert, Box, Button, Chip, Paper, Stack, Typography} from "@mui/material";
 import {
     BatteryAlertRounded,
     BatteryChargingFullRounded,
     BoltRounded,
+    OpenInNewRounded,
     PowerOffRounded,
 } from "@mui/icons-material";
 import {useLanguage} from "@/app/contexts/LanguageContext";
+import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
 import {
     formatUpsRuntime,
@@ -341,6 +343,8 @@ export default function UpsStatusPanel({status}: UpsStatusPanelProps) {
  */
 export function UpsGlobalAlertBanner({status}: UpsStatusPanelProps) {
     const {t} = useLanguage();
+    const dataSourceCtx = useContext(DataSourceContext);
+    const scopedHref = dataSourceCtx?.scopedHref ?? ((path: string) => path);
 
     if (!status || !isUpsAlertState(status)) {
         return null;
@@ -354,6 +358,7 @@ export function UpsGlobalAlertBanner({status}: UpsStatusPanelProps) {
         secondsShort: t("upsRuntimeSecondsShort"),
     });
     const operatorMessage = getUpsOperatorMessage(status, t);
+    const powerDetailsHref = scopedHref("/health?tab=infrastructure");
 
     const metricParts: string[] = [];
     if (typeof status.batteryChargePct === "number" && Number.isFinite(status.batteryChargePct)) {
@@ -374,6 +379,29 @@ export function UpsGlobalAlertBanner({status}: UpsStatusPanelProps) {
                     ? <PowerOffRounded aria-hidden="true" fontSize="small"/>
                     : <BatteryAlertRounded aria-hidden="true" fontSize="small"/>
             }
+            action={
+                <Button
+                    component="a"
+                    href={powerDetailsHref}
+                    color="inherit"
+                    size="small"
+                    variant="outlined"
+                    endIcon={<OpenInNewRounded aria-hidden="true" fontSize="small"/>}
+                    data-testid="ups-global-alert-health-link"
+                    sx={{
+                        textTransform: "none",
+                        fontWeight: 600,
+                        whiteSpace: "nowrap",
+                        borderColor: "rgba(255, 255, 255, 0.65)",
+                        minBlockSize: "28px",
+                        "@media (pointer: coarse)": {
+                            minBlockSize: "44px",
+                        },
+                    }}
+                >
+                    {t("upsGlobalAlertOpenHealth")}
+                </Button>
+            }
             data-testid="ups-global-alert-banner"
             sx={{
                 mb: 2,
@@ -391,6 +419,10 @@ export function UpsGlobalAlertBanner({status}: UpsStatusPanelProps) {
                     columnGap: 1,
                     rowGap: 0.25,
                     minInlineSize: 0,
+                },
+                "& .MuiAlert-action": {
+                    pt: 0,
+                    alignItems: "center",
                 },
             }}
         >

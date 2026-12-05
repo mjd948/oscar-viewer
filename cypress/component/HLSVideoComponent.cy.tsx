@@ -1,12 +1,15 @@
 import React from "react";
 import HLSVideoComponent from "../../src/app/_components/lane-view/HLSVideoComponent";
+import VideoMedia from "../../src/app/_components/lane-view/VideoMedia";
 import {
     buildLiveVideoUrl,
     HLS_VIEWER_ID_HEADER,
     HLS_VIEWER_STATE_HEADER,
     sendHlsViewerState,
 } from "../../src/app/_components/lane-view/LiveVideoUtils";
+import {DataSourceContext} from "../../src/app/contexts/DataSourceContext";
 import {LanguageProvider} from "../../src/app/contexts/LanguageContext";
+import {HLS_VIDEO_DEF} from "../../src/lib/data/Constants";
 
 type Listener = (event: string, data?: any) => void;
 
@@ -467,6 +470,109 @@ describe("live HLS video", () => {
         cy.get("video").invoke("outerHeight").should("eq", 220);
         cy.get('[data-testid="widget-body"]').then(($body) => {
             expect($body[0].scrollHeight, "no scrolling inside the widget").to.eq(220);
+        });
+    });
+
+    it("fast-fails with clear HTTP 403/401 blocked messaging after at most 2 quick retries in HLSVideoComponent", () => {
+        cy.clock();
+        mountPlayer();
+
+        let hls: FakeHls;
+        currentHls().then((instance) => {
+            hls = instance;
+            // Initial loadSource was 1. Emit 403 -> retry 1
+            hls.emit(FakeHls.Events.ERROR, {
+                fatal: true,
+                type: "networkError",
+                response: {code: 403, text: "Forbidden"},
+                details: "manifestLoadError",
+            });
+        });
+        cy.tick(750).then(() => {
+            expect(hls.loadSource).to.have.callCount(2);
+            // Retry 2
+            hls.emit(FakeHls.Events.ERROR, {
+                fatal: true,
+                type: "networkError",
+                response: {code: 403, text: "Forbidden"},
+                details: "manifestLoadError",
+            });
+        });
+        cy.tick(750).then(() => {
+            expect(hls.loadSource).to.have.callCount(3);
+            // 3rd failure exhausts the 2-retry auth cap immediately (no 40-retry wait)
+            hls.emit(FakeHls.Events.ERROR, {
+                fatal: true,
+                type: "networkError",
+                response: {code: 403, text: "Forbidden"},
+                details: "manifestLoadError",
+            });
+        });
+
+        cy.get('[data-testid="live-video-error"]')
+            .should("be.visible")
+            .and("contain.text", "Live video was blocked (HTTP 403).")
+            .and("contain.text", "OSCAR permissions or corporate network/VPN content filtering");
+        // No runaway auto-retry countdown on 403; manual Retry button remains available.
+        cy.get('[data-testid="live-video-auto-retry"]').should("not.exist");
+        cy.contains("button", "Retry").should("be.visible");
+    });
+
+    it("fails immediately without looping 30 times when VideoMedia startStream returns HTTP 403 or 401", () => {
+        let fetchCount = 0;
+        cy.stub(window, "fetch").callsFake(async () => {
+            fetchCount += 1;
+            return new Response("Forbidden", {status: 403});
+        });
+
+        const fakeLaneEntry = {
+            laneName: "Lane12",
+            parentNode: {
+                address: "localhost",
+                port: 8282,
+                isDefaultNode: true,
+                oshPathRoot: "/sensorhub",
+                getConnectedSystemsEndpoint: () => "/sensorhub/api",
+                getBasicAuthHeader: () => ({}),
+            },
+            controlStreams: [
+                {
+                    properties: {
+                        id: "ctrl-video-12",
+                        name: "Video Stream Control",
+                        "system@id": "sys-cam-12",
+                        controlledProperties: [{definition: HLS_VIDEO_DEF}],
+                    },
+                },
+            ],
+            datastreams: [],
+            systems: [],
+        } as any;
+
+        const laneMap = new Map<string, any>([["Lane12", fakeLaneEntry]]);
+        cy.mount(
+            <LanguageProvider>
+                <DataSourceContext.Provider
+                    value={{
+                        laneMapRef: {current: laneMap},
+                        laneMapReady: true,
+                        readyLaneNames: new Set(["Lane12"]),
+                        activeViewKey: null,
+                        viewError: null,
+                        scopedHref: (p: string) => p,
+                    } as any}
+                >
+                    <VideoMedia currentLane="Lane12"/>
+                </DataSourceContext.Provider>
+            </LanguageProvider>,
+        );
+
+        cy.get('[data-testid="live-video-command-error"]')
+            .should("be.visible")
+            .and("contain.text", "Live video was blocked (HTTP 403).")
+            .and("contain.text", "OSCAR permissions or corporate network/VPN content filtering");
+        cy.then(() => {
+            expect(fetchCount).to.equal(1);
         });
     });
 });

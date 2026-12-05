@@ -744,15 +744,16 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         pageIconKey: "extensions",
         videoGuideSlug: "25-pluggable-runtime-extensions-and-pmtiles",
         screenshotFile: "46-runtime-extensions-hub.png",
-        screenshotCaption: "Runtime Extensions hub for air-gapped .pmtiles basemaps, custom policy packs, OCR/spectroscopy packs, enterprise CAs, and Cargo NII shares.",
-        title: "Runtime Extensions (`.pmtiles` Maps, Policy Packs, CAs & Cargo NII)",
+        screenshotCaption: "Runtime Extensions hub for air-gapped .pmtiles basemaps, custom policy packs, OCR/spectroscopy packs, enterprise CAs, Cargo NII shares, and Predictive Maintenance rule packs & SPI advisors.",
+        title: "Runtime Extensions (`.pmtiles` Maps, Policy Packs, Cargo NII & Predictive Maintenance)",
         durationEstimate: "5 min",
         whyItMatters:
-            "Runtime Extensions {{icon:extensions}} (`/extensions`, puzzle-piece icon) let sites hot-swap air-gapped `.pmtiles` regional maps, agency disposition Policy Packs (`Code 101+`), regional Unicode OCR / spectroscopy libraries, trusted enterprise X.509 CAs, and read-only SMBv2/SMBv3 Cargo UFF shares — surviving every future `oscar upgrade` without touching shipped defaults.",
+            "Runtime Extensions {{icon:extensions}} (`/extensions`, puzzle-piece icon) let sites hot-swap air-gapped `.pmtiles` regional maps, agency disposition Policy Packs (`Code 101+`), regional Unicode OCR / spectroscopy libraries, trusted enterprise X.509 CAs, read-only SMBv2/SMBv3 Cargo UFF shares, and Predictive Maintenance rule packs (`diagnostics-rules.json`) or Java SPI `.jar`/`.zip` advisors (`/extensions?tab=diagnostics`) — surviving every future `oscar upgrade` without touching shipped defaults.",
         steps: [
             "Download `sample-regional-map.pmtiles` and `sample-policy-pack.json` using the practice buttons below.",
             "In Runtime Extensions {{icon:extensions}} (`/extensions`), upload `sample-regional-map.pmtiles` under Offline Regional Basemaps (then verify `Offline: <Layer>` on Map {{icon:map}} `/map`), OR upload `sample-policy-pack.json` under Adjudication Policy Packs (`Code 101` & `Code 102`).",
-            "Under Cargo NII (WCO UFF) {{icon:uff}}, test Local Directory mode using `/var/lib/oscar/sandbox-tutorial/uff-share` (or review SMBv2/SMBv3 read-only share credentials for production X-ray NAS servers). Notice you can click `Restore Built-In Default` on any extension anytime.",
+            "Under Cargo NII (WCO UFF) {{icon:uff}}, test Local Directory mode using `/var/lib/oscar/sandbox-tutorial/uff-share` (or review SMBv2/SMBv3 read-only share credentials for production X-ray NAS servers).",
+            "Open the `Predictive Maintenance` tab (`/extensions?tab=diagnostics`) to inspect active rule/advisor counts (`19` built-in rules, `6` advisors), download `oscar-diagnostics-pack-template.json` or export active config, and see how no-code `diagnostics-rules.json` threshold packs or Java SPI `.jar`/`.zip` plugins persist upgrade-safe under `/var/lib/oscar/extensions/diagnostics/` with 1-click `Reset to Shipped Default`.",
         ],
         keyTerms: [
             {
@@ -764,25 +765,30 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                 meaning: "Custom agency disposition code catalog (`Code 101+`) merged cleanly alongside OSCAR's built-in `1–11` and `9998`/`9999` codes.",
             },
             {
+                term: "Predictive Maintenance Extension (`/extensions?tab=diagnostics`)",
+                meaning: "Browser-uploadable `diagnostics-rules.json` threshold/toggle packs and Java `SubsystemAssessmentRule` / `EquipmentDiagnosticAdvisor` `.jar`/`.zip` SPI plugins persisted under `/var/lib/oscar/extensions/diagnostics/`.",
+            },
+            {
                 term: "Upgrade-Safe Extensions (`/var/lib/oscar/extensions/`)",
-                meaning: "Stored in persistent OSCAR state so every future release upgrade keeps your maps, OCR packs, CAs, and policies automatically.",
+                meaning: "Stored in persistent OSCAR state so every future release upgrade keeps your maps, OCR packs, CAs, policies, and predictive maintenance packs automatically.",
             },
         ],
         commonPitfalls: [
-            "Uploading a custom extension never deletes OSCAR's built-in defaults — clicking `Restore Built-In Default` reverts instantaneously.",
+            "Uploading a custom extension never deletes OSCAR's built-in defaults — clicking `Reset to Shipped Default` reverts instantaneously.",
             "Cargo NII SMB shares MUST use a dedicated read-only NAS service account; OSCAR never writes to or modifies scanner X-ray shares.",
         ],
         translations: {
             en: {
                 chipLabel: "Extensions",
-                title: "Runtime Extensions (`.pmtiles` Maps, Policy Packs, CAs & Cargo NII)",
-                screenshotCaption: "Runtime Extensions hub for air-gapped .pmtiles basemaps, custom policy packs, OCR/spectroscopy packs, enterprise CAs, and Cargo NII shares.",
+                title: "Runtime Extensions (`.pmtiles` Maps, Policy Packs, Cargo NII & Predictive Maintenance)",
+                screenshotCaption: "Runtime Extensions hub for air-gapped .pmtiles basemaps, custom policy packs, OCR/spectroscopy packs, enterprise CAs, Cargo NII shares, and Predictive Maintenance rule packs & SPI advisors.",
                 whyItMatters:
-                    "Runtime Extensions {{icon:extensions}} (`/extensions`, puzzle-piece icon) let sites hot-swap air-gapped `.pmtiles` regional maps, agency disposition Policy Packs (`Code 101+`), regional Unicode OCR / spectroscopy libraries, trusted enterprise X.509 CAs, and read-only SMBv2/SMBv3 Cargo UFF shares — surviving every future `oscar upgrade` without touching shipped defaults.",
+                    "Runtime Extensions {{icon:extensions}} (`/extensions`, puzzle-piece icon) let sites hot-swap air-gapped `.pmtiles` regional maps, agency disposition Policy Packs (`Code 101+`), regional Unicode OCR / spectroscopy libraries, trusted enterprise X.509 CAs, read-only SMBv2/SMBv3 Cargo UFF shares, and Predictive Maintenance rule packs (`diagnostics-rules.json`) or Java SPI `.jar`/`.zip` advisors (`/extensions?tab=diagnostics`) — surviving every future `oscar upgrade` without touching shipped defaults.",
                 steps: [
                     "Download `sample-regional-map.pmtiles` and `sample-policy-pack.json` using the practice buttons below.",
                     "In Runtime Extensions {{icon:extensions}} (`/extensions`), upload `sample-regional-map.pmtiles` under Offline Regional Basemaps (then verify `Offline: <Layer>` on Map {{icon:map}} `/map`), OR upload `sample-policy-pack.json` under Adjudication Policy Packs (`Code 101` & `Code 102`).",
-                    "Under Cargo NII (WCO UFF) {{icon:uff}}, test Local Directory mode using `/var/lib/oscar/sandbox-tutorial/uff-share` (or review SMBv2/SMBv3 read-only share credentials for production X-ray NAS servers). Notice you can click `Restore Built-In Default` on any extension anytime.",
+                    "Under Cargo NII (WCO UFF) {{icon:uff}}, test Local Directory mode using `/var/lib/oscar/sandbox-tutorial/uff-share` (or review SMBv2/SMBv3 read-only share credentials for production X-ray NAS servers).",
+                    "Open the `Predictive Maintenance` tab (`/extensions?tab=diagnostics`) to inspect active rule/advisor counts (`19` built-in rules, `6` advisors), download `oscar-diagnostics-pack-template.json` or export active config, and see how no-code `diagnostics-rules.json` threshold packs or Java SPI `.jar`/`.zip` plugins persist upgrade-safe under `/var/lib/oscar/extensions/diagnostics/` with 1-click `Reset to Shipped Default`.",
                 ],
                 keyTerms: [
                     {
@@ -794,26 +800,31 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                         meaning: "Custom agency disposition code catalog (`Code 101+`) merged cleanly alongside OSCAR's built-in `1–11` and `9998`/`9999` codes.",
                     },
                     {
+                        term: "Predictive Maintenance Extension (`/extensions?tab=diagnostics`)",
+                        meaning: "Browser-uploadable `diagnostics-rules.json` threshold/toggle packs and Java `SubsystemAssessmentRule` / `EquipmentDiagnosticAdvisor` `.jar`/`.zip` SPI plugins persisted under `/var/lib/oscar/extensions/diagnostics/`.",
+                    },
+                    {
                         term: "Upgrade-Safe Extensions (`/var/lib/oscar/extensions/`)",
-                        meaning: "Stored in persistent OSCAR state so every future release upgrade keeps your maps, OCR packs, CAs, and policies automatically.",
+                        meaning: "Stored in persistent OSCAR state so every future release upgrade keeps your maps, OCR packs, CAs, policies, and predictive maintenance packs automatically.",
                     },
                 ],
                 commonPitfalls: [
-                    "Uploading a custom extension never deletes OSCAR's built-in defaults — clicking `Restore Built-In Default` reverts instantaneously.",
+                    "Uploading a custom extension never deletes OSCAR's built-in defaults — clicking `Reset to Shipped Default` reverts instantaneously.",
                     "Cargo NII SMB shares MUST use a dedicated read-only NAS service account; OSCAR never writes to or modifies scanner X-ray shares.",
                 ],
-                objectiveSummary: "Activate an offline `.pmtiles` basemap, Policy Pack, or Cargo NII share in `/extensions`.",
+                objectiveSummary: "Activate an offline `.pmtiles` basemap, Policy Pack, Cargo NII share, or Predictive Maintenance rule pack in `/extensions`.",
             },
             es: {
                 chipLabel: "Extensiones",
-                title: "Extensiones de ejecución (mapas `.pmtiles`, políticas, CA y Carga NII)",
-                screenshotCaption: "Centro de Extensiones para mapas .pmtiles sin conexión, paquetes de política, OCR/espectroscopia, CA y Carga NII.",
+                title: "Extensiones de ejecución (mapas `.pmtiles`, políticas, Carga NII y Mantenimiento predictivo)",
+                screenshotCaption: "Centro de Extensiones para mapas .pmtiles sin conexión, paquetes de política, OCR/espectroscopia, CA, Carga NII y paquetes de Mantenimiento predictivo.",
                 whyItMatters:
-                    "Extensiones {{icon:extensions}} (`/extensions`) permite cambiar en caliente mapas `.pmtiles`, códigos propios (`101+`), paquetes OCR/espectroscopia, certificados CA y recursos SMB de Carga UFF conservándolos tras cada actualización.",
+                    "Extensiones {{icon:extensions}} (`/extensions`) permite cambiar en caliente mapas `.pmtiles`, códigos propios (`101+`), paquetes OCR/espectroscopia, certificados CA, recursos SMB de Carga UFF y paquetes `diagnostics-rules.json` o complementos Java SPI `.jar`/`.zip` de Mantenimiento predictivo (`/extensions?tab=diagnostics`) conservándolos tras cada actualización.",
                 steps: [
                     "Descargue `sample-regional-map.pmtiles` y `sample-policy-pack.json` abajo.",
                     "En Extensiones {{icon:extensions}} (`/extensions`), cargue `sample-regional-map.pmtiles` en Mapas regionales sin conexión (y compruébelo en Mapa {{icon:map}}) o suba `sample-policy-pack.json` (`Código 101` y `102`).",
-                    "En Carga NII (WCO UFF) {{icon:uff}}, pruebe el modo directorio local con `/var/lib/oscar/sandbox-tutorial/uff-share` y observe el botón `Restaurar predeterminado`.",
+                    "En Carga NII (WCO UFF) {{icon:uff}}, pruebe el modo directorio local con `/var/lib/oscar/sandbox-tutorial/uff-share`.",
+                    "Abra la pestaña `Mantenimiento predictivo` (`/extensions?tab=diagnostics`) para consultar las `19` reglas y `6` asesores integrados, descargar `oscar-diagnostics-pack-template.json` o exportar la configuración activa y comprobar cómo los paquetes `diagnostics-rules.json` o `.jar`/`.zip` SPI se guardan en `/var/lib/oscar/extensions/diagnostics/` con `Restaurar predeterminado integrado` en 1 clic.",
                 ],
                 keyTerms: [
                     {
@@ -825,6 +836,10 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                         meaning: "Catálogo de códigos de adjudicación propios de la agencia (`101+`) junto a los integrados.",
                     },
                     {
+                        term: "Extensión de Mantenimiento predictivo (`/extensions?tab=diagnostics`)",
+                        meaning: "Paquetes sin código `diagnostics-rules.json` (umbrales y activación) y complementos Java SPI `.jar`/`.zip` (`SubsystemAssessmentRule` / `EquipmentDiagnosticAdvisor`) guardados en `/var/lib/oscar/extensions/diagnostics/`.",
+                    },
+                    {
                         term: "Persistencia ante actualizaciones",
                         meaning: "Guardado en `/var/lib/oscar/extensions/` para sobrevivir a todo `oscar upgrade`.",
                     },
@@ -833,18 +848,19 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                     "Siempre puede revertir al valor integrado en 1 clic sin perder configuraciones.",
                     "Use cuentas SMB de solo lectura para los recursos de escáneres de rayos X.",
                 ],
-                objectiveSummary: "Activar un mapa `.pmtiles`, paquete de política o recurso Carga NII en `/extensions`.",
+                objectiveSummary: "Activar un mapa `.pmtiles`, paquete de política, recurso Carga NII o paquete de Mantenimiento predictivo en `/extensions`.",
             },
             fr: {
                 chipLabel: "Extensions",
-                title: "Extensions d’exécution (cartes `.pmtiles`, politiques, AC et fret NII)",
-                screenshotCaption: "Centre Extensions pour cartes hors ligne .pmtiles, packs de codes, OCR/spectroscopie, AC et partages UFF.",
+                title: "Extensions d’exécution (cartes `.pmtiles`, politiques, fret NII et Maintenance prédictive)",
+                screenshotCaption: "Centre Extensions pour cartes hors ligne .pmtiles, packs de codes, OCR/spectroscopie, AC, partages UFF et packs Maintenance prédictive.",
                 whyItMatters:
-                    "Extensions {{icon:extensions}} (`/extensions`) permet d’activer à chaud cartes `.pmtiles` hors ligne, codes d’agence (`101+`), packs OCR/spectroscopie, AC X.509 et partages SMB UFF tout en résistant à chaque mise à niveau.",
+                    "Extensions {{icon:extensions}} (`/extensions`) permet d’activer à chaud cartes `.pmtiles` hors ligne, codes d’agence (`101+`), packs OCR/spectroscopie, AC X.509, partages SMB UFF et packs `diagnostics-rules.json` ou greffons Java SPI `.jar`/`.zip` de Maintenance prédictive (`/extensions?tab=diagnostics`) tout en résistant à chaque mise à niveau.",
                 steps: [
                     "Téléchargez `sample-regional-map.pmtiles` et `sample-policy-pack.json` ci-dessous.",
                     "Dans Extensions {{icon:extensions}} (`/extensions`), chargez `sample-regional-map.pmtiles` sous Cartes régionales hors ligne (vérifiez sur Carte {{icon:map}}) ou chargez `sample-policy-pack.json` (`Code 101` & `102`).",
-                    "Sous Fret NII (WCO UFF) {{icon:uff}}, testez le répertoire local `/var/lib/oscar/sandbox-tutorial/uff-share` et repérez `Rétablir les défauts intégrés`.",
+                    "Sous Fret NII (WCO UFF) {{icon:uff}}, testez le répertoire local `/var/lib/oscar/sandbox-tutorial/uff-share`.",
+                    "Ouvrez l’onglet `Maintenance prédictive` (`/extensions?tab=diagnostics`) pour examiner les `19` règles et `6` conseillers intégrés, télécharger `oscar-diagnostics-pack-template.json` ou exporter la configuration active, et découvrir la persistance de `diagnostics-rules.json` ou des greffons SPI `.jar`/`.zip` sous `/var/lib/oscar/extensions/diagnostics/` avec `Rétablir le défaut intégré` en 1 clic.",
                 ],
                 keyTerms: [
                     {
@@ -856,6 +872,10 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                         meaning: "Catalogue de codes d’adjudication d’agence (`101+`) ajouté aux codes standards.",
                     },
                     {
+                        term: "Extension Maintenance prédictive (`/extensions?tab=diagnostics`)",
+                        meaning: "Packs sans code `diagnostics-rules.json` (seuils et bascules) et greffons Java SPI `.jar`/`.zip` (`SubsystemAssessmentRule` / `EquipmentDiagnosticAdvisor`) conservés sous `/var/lib/oscar/extensions/diagnostics/`.",
+                    },
+                    {
                         term: "Extensions persistantes",
                         meaning: "Stockées dans `/var/lib/oscar/extensions/` et préservées à chaque `oscar upgrade`.",
                     },
@@ -864,18 +884,19 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                     "Les valeurs par défaut livrées ne sont jamais détruites : un clic suffit pour revenir en arrière.",
                     "Les partages SMB UFF doivent utiliser un compte dédié en lecture seule.",
                 ],
-                objectiveSummary: "Activer une carte `.pmtiles`, un pack de politique ou un partage fret NII dans `/extensions`.",
+                objectiveSummary: "Activer une carte `.pmtiles`, un pack de politique, un partage fret NII ou un pack Maintenance prédictive dans `/extensions`.",
             },
             el: {
                 chipLabel: "Επεκτάσεις",
-                title: "Επεκτάσεις εκτέλεσης (χάρτες `.pmtiles`, πολιτικές, CA & Cargo NII)",
-                screenshotCaption: "Κέντρο Επεκτάσεων για χάρτες .pmtiles εκτός δικτύου, πακέτα πολιτικής, OCR/φασματοσκοπία, CA και Cargo NII.",
+                title: "Επεκτάσεις εκτέλεσης (χάρτες `.pmtiles`, πολιτικές, Cargo NII & Προβλεπτική Συντήρηση)",
+                screenshotCaption: "Κέντρο Επεκτάσεων για χάρτες .pmtiles εκτός δικτύου, πακέτα πολιτικής, OCR/φασματοσκοπία, CA, Cargo NII και πακέτα Προβλεπτικής Συντήρησης.",
                 whyItMatters:
-                    "Οι Επεκτάσεις {{icon:extensions}} (`/extensions`) επιτρέπουν άμεση φόρτωση χαρτών `.pmtiles`, κωδικών υπηρεσίας (`101+`), πακέτων OCR/φασματοσκοπίας, CA και SMB Cargo UFF που επιβιώνουν σε κάθε αναβάθμιση.",
+                    "Οι Επεκτάσεις {{icon:extensions}} (`/extensions`) επιτρέπουν άμεση φόρτωση χαρτών `.pmtiles`, κωδικών υπηρεσίας (`101+`), πακέτων OCR/φασματοσκοπίας, CA, SMB Cargo UFF και πακέτων κανόνων `diagnostics-rules.json` ή προσθέτων Java SPI `.jar`/`.zip` Προβλεπτικής Συντήρησης (`/extensions?tab=diagnostics`) που επιβιώνουν σε κάθε αναβάθμιση.",
                 steps: [
                     "Κατεβάστε τα `sample-regional-map.pmtiles` και `sample-policy-pack.json` παρακάτω.",
                     "Στις Επεκτάσεις {{icon:extensions}} (`/extensions`), ανεβάστε `sample-regional-map.pmtiles` στους χάρτες εκτός δικτύου (ελέγξτε τον Χάρτη {{icon:map}}) ή το `sample-policy-pack.json` (`Κωδικοί 101/102`).",
-                    "Στο Cargo NII (WCO UFF) {{icon:uff}}, δοκιμάστε τοπικό φάκελο `/var/lib/oscar/sandbox-tutorial/uff-share` και δείτε το κουμπί επαναφοράς προεπιλογών.",
+                    "Στο Cargo NII (WCO UFF) {{icon:uff}}, δοκιμάστε τοπικό φάκελο `/var/lib/oscar/sandbox-tutorial/uff-share`.",
+                    "Ανοίξτε την καρτέλα `Προβλεπτική Συντήρηση` (`/extensions?tab=diagnostics`) για να δείτε τους `19` ενσωματωμένους κανόνες και `6` συμβούλους, να κατεβάσετε το `oscar-diagnostics-pack-template.json` ή να εξαγάγετε την ενεργή διαμόρφωση, και να δείτε πώς τα πακέτα `diagnostics-rules.json` ή πρόσθετα SPI `.jar`/`.zip` αποθηκεύονται μόνιμα στο `/var/lib/oscar/extensions/diagnostics/` με `Επαναφορά ενσωματωμένης προεπιλογής` σε 1 κλικ.",
                 ],
                 keyTerms: [
                     {
@@ -887,6 +908,10 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                         meaning: "Κατάλογος επιπλέον κωδικών διάθεσης υπηρεσίας (`101+`) δίπλα στους βασικούς.",
                     },
                     {
+                        term: "Επέκταση Προβλεπτικής Συντήρησης (`/extensions?tab=diagnostics`)",
+                        meaning: "Πακέτα χωρίς κώδικα `diagnostics-rules.json` (όρια και διακόπτες) και πρόσθετα Java SPI `.jar`/`.zip` (`SubsystemAssessmentRule` / `EquipmentDiagnosticAdvisor`) που διατηρούνται στο `/var/lib/oscar/extensions/diagnostics/`.",
+                    },
+                    {
                         term: "Επεκτάσεις ασφαλείς σε αναβαθμίσεις",
                         meaning: "Αποθηκεύονται στο `/var/lib/oscar/extensions/` και διατηρούνται σε κάθε `oscar upgrade`.",
                     },
@@ -895,7 +920,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                     "Οι ενσωματωμένες προεπιλογές δεν διαγράφονται ποτέ — επανέρχονται με 1 κλικ.",
                     "Χρησιμοποιείτε πάντα λογαριασμό SMB μόνο ανάγνωσης για σαρωτές ακτίνων X.",
                 ],
-                objectiveSummary: "Ενεργοποίηση χάρτη `.pmtiles`, πακέτου πολιτικής ή Cargo NII στις `/extensions`.",
+                objectiveSummary: "Ενεργοποίηση χάρτη `.pmtiles`, πακέτου πολιτικής, Cargo NII ή πακέτου Προβλεπτικής Συντήρησης στις `/extensions`.",
             },
         },
         sampleFiles: [
@@ -945,7 +970,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         ],
         spotlightSelector: '[data-testid="nav-item-extensions"]',
         spotlightLabel: "Highlight Runtime Extensions Icon",
-        objectiveSummary: "Activate an offline `.pmtiles` basemap, Policy Pack, or Cargo NII share in `/extensions`.",
+        objectiveSummary: "Activate an offline `.pmtiles` basemap, Policy Pack, Cargo NII share, or Predictive Maintenance rule pack in `/extensions`.",
         isAutoVerified: (v) => v.offlineMapActive || v.policyPackActive || v.cargoUffEnabled,
     },
     {
@@ -1305,7 +1330,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         steps: [
             "Open USB Backups {{icon:usb-backups}} (`/usb-backups`) and compare the two modes: **Continual Background Sync** (syncs encrypted PostgreSQL + Parquet + `config.json` + media + extensions every 15 minutes with `0.0 s` portal downtime and automatic reconnect catch-up) vs. **Occasional / On-Demand Visit Sync** (plug in an NTFS USB 3.x NVMe SSD during site visits and click `Sync Now`).",
             "Always follow the 2 golden safety rules: (1) Click `Download oscar-backup-key.txt` and store that escrow key **off-site / separately from the USB drive** (without it, encrypted backups cannot be restored), and (2) ALWAYS click `Safely Eject USB Drive` and wait for `SAFE_TO_UNPLUG` before pulling the cable (or run `COPY-TO-ANOTHER-DRIVE.bat` / `./copy-to-another-drive.sh` on a field laptop to mirror deltas onto a second drive).",
-            "Know **Cold-Iron Hardware Replacement**: open Users & Access {{icon:users}} -> Backup & Hardware Replacement checklist, build an air-gapped Ubuntu 24.04/26.04 LTS install drive with `oscar-4.0.0-autoinstall-usb-creator.zip` (Video `#31`, which also prints a local **Technician Handover One-Sheet PDF** never stored on the USB), then run 1-command recovery: `sudo bash oscar.sh usb-backup restore --source <usb-path> --key-file oscar-backup-key.txt`.",
+            "Know **Cold-Iron Hardware Replacement**: open Users & Access {{icon:users}} -> Backup & Hardware Replacement checklist, build an air-gapped Ubuntu 24.04/26.04 LTS install drive with `oscar-<version>-autoinstall-usb-creator.zip` (Video `#31`, which also prints a local **Technician Handover One-Sheet PDF** never stored on the USB), then run 1-command recovery: `sudo bash oscar.sh usb-backup restore --source <usb-path> --key-file oscar-backup-key.txt`.",
         ],
         keyTerms: [
             {
@@ -1340,7 +1365,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                 steps: [
                     "Open USB Backups {{icon:usb-backups}} (`/usb-backups`) and compare the two modes: **Continual Background Sync** (syncs encrypted PostgreSQL + Parquet + `config.json` + media + extensions every 15 minutes with `0.0 s` portal downtime and automatic reconnect catch-up) vs. **Occasional / On-Demand Visit Sync** (plug in an NTFS USB 3.x NVMe SSD during site visits and click `Sync Now`).",
                     "Always follow the 2 golden safety rules: (1) Click `Download oscar-backup-key.txt` and store that escrow key **off-site / separately from the USB drive** (without it, encrypted backups cannot be restored), and (2) ALWAYS click `Safely Eject USB Drive` and wait for `SAFE_TO_UNPLUG` before pulling the cable (or run `COPY-TO-ANOTHER-DRIVE.bat` / `./copy-to-another-drive.sh` on a field laptop to mirror deltas onto a second drive).",
-                    "Know **Cold-Iron Hardware Replacement**: open Users & Access {{icon:users}} -> Backup & Hardware Replacement checklist, build an air-gapped Ubuntu 24.04/26.04 LTS install drive with `oscar-4.0.0-autoinstall-usb-creator.zip` (Video `#31`, which also prints a local **Technician Handover One-Sheet PDF** never stored on the USB), then run 1-command recovery: `sudo bash oscar.sh usb-backup restore --source <usb-path> --key-file oscar-backup-key.txt`.",
+                    "Know **Cold-Iron Hardware Replacement**: open Users & Access {{icon:users}} -> Backup & Hardware Replacement checklist, build an air-gapped Ubuntu 24.04/26.04 LTS install drive with `oscar-<version>-autoinstall-usb-creator.zip` (Video `#31`, which also prints a local **Technician Handover One-Sheet PDF** never stored on the USB), then run 1-command recovery: `sudo bash oscar.sh usb-backup restore --source <usb-path> --key-file oscar-backup-key.txt`.",
                 ],
                 keyTerms: [
                     {
@@ -1376,7 +1401,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                 steps: [
                     "Abra Copias USB {{icon:usb-backups}} (`/usb-backups`) y compare **Sincronización continua** (cada 15 min con `0.0 s` de corte y puesta al día automática al reconectar) frente a **Sincronización ocasional** en visitas técnicas.",
                     "Siga las 2 reglas de oro: (1) descargue y guarde `oscar-backup-key.txt` **fuera de la unidad USB**, y (2) pulse SIEMPRE `Expulsar unidad USB de forma segura` y espere `SAFE_TO_UNPLUG` antes de desconectar el cable.",
-                    "Para reemplazo total de servidor, revise la lista en Usuarios y acceso {{icon:users}}, cree el USB sin conexión con `oscar-4.0.0-autoinstall-usb-creator.zip` (Vídeo `#31`, con hoja PDF de entrega técnica) y ejecute `sudo bash oscar.sh usb-backup restore --source <ruta-usb> --key-file oscar-backup-key.txt`.",
+                    "Para reemplazo total de servidor, revise la lista en Usuarios y acceso {{icon:users}}, cree el USB sin conexión con `oscar-<version>-autoinstall-usb-creator.zip` (Vídeo `#31`, con hoja PDF de entrega técnica) y ejecute `sudo bash oscar.sh usb-backup restore --source <ruta-usb> --key-file oscar-backup-key.txt`.",
                 ],
                 keyTerms: [
                     {
@@ -1407,7 +1432,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                 steps: [
                     "Ouvrez Sauvegardes USB {{icon:usb-backups}} (`/usb-backups`) : comparez **Synchronisation continue** (toutes les 15 min avec `0,0 s` d’interruption et rattrapage automatique) et **Synchronisation occasionnelle** lors des visites.",
                     "Respectez les 2 règles d’or : (1) conservez `oscar-backup-key.txt` **séparément du disque USB**, et (2) cliquez TOUJOURS sur `Éjecter en toute sécurité` jusqu’à `SAFE_TO_UNPLUG` avant de débrancher.",
-                    "Pour un remplacement matériel complet, consultez la liste dans Utilisateurs et accès {{icon:users}}, préparez la clé hors ligne avec `oscar-4.0.0-autoinstall-usb-creator.zip` (Vidéo `#31` + fiche technique PDF locale) puis lancez `sudo bash oscar.sh usb-backup restore --source <chemin-usb> --key-file oscar-backup-key.txt`.",
+                    "Pour un remplacement matériel complet, consultez la liste dans Utilisateurs et accès {{icon:users}}, préparez la clé hors ligne avec `oscar-<version>-autoinstall-usb-creator.zip` (Vidéo `#31` + fiche technique PDF locale) puis lancez `sudo bash oscar.sh usb-backup restore --source <chemin-usb> --key-file oscar-backup-key.txt`.",
                 ],
                 keyTerms: [
                     {
@@ -1438,7 +1463,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                 steps: [
                     "Ανοίξτε Αντίγραφα USB {{icon:usb-backups}} (`/usb-backups`) και συγκρίνετε **Συνεχή συγχρονισμό** (κάθε 15 λεπτά με `0,0 s` διακοπή και αυτόματη ενημέρωση επανασύνδεσης) με **Περιστασιακό συγχρονισμό** σε επισκέψεις.",
                     "Τηρείτε τους 2 χρυσούς κανόνες: (1) φυλάξτε το `oscar-backup-key.txt` **ξεχωριστά από τον δίσκο USB**, και (2) πατάτε ΠΑΝΤΑ `Ασφαλής εξαγωγή USB` έως την ένδειξη `SAFE_TO_UNPLUG` πριν αποσυνδέσετε.",
-                    "Για πλήρη αντικατάσταση διακομιστή, χρησιμοποιήστε το `oscar-4.0.0-autoinstall-usb-creator.zip` (Βίντεο `#31` + εκτυπώσιμο φύλλο παράδοσης PDF) και εκτελέστε `sudo bash oscar.sh usb-backup restore --source <διαδρομή-usb> --key-file oscar-backup-key.txt`.",
+                    "Για πλήρη αντικατάσταση διακομιστή, χρησιμοποιήστε το `oscar-<version>-autoinstall-usb-creator.zip` (Βίντεο `#31` + εκτυπώσιμο φύλλο παράδοσης PDF) και εκτελέστε `sudo bash oscar.sh usb-backup restore --source <διαδρομή-usb> --key-file oscar-backup-key.txt`.",
                 ],
                 keyTerms: [
                     {

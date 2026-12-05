@@ -4,7 +4,7 @@ import {Alert, Box, Button, Grid, Paper, Snackbar, SnackbarCloseReason, Stack, T
 import NationalStatsTable from "../_components/national/NationalStatsTable";
 import NationalDatePicker from "../_components/national/NationalDatePicker";
 import TimeRangeSelect from "@/app/_components/national/TimeRangeSelector";
-import React, {useContext, useEffect, useRef, useState} from "react";
+import React, {useContext, useEffect, useMemo, useRef, useState} from "react";
 import {RefreshRounded} from "@mui/icons-material";
 import {useSelector} from "react-redux";
 import {selectNodes} from "@/lib/state/OSHSlice";
@@ -26,6 +26,10 @@ import {
     getObservationStatisticsResult,
     StatisticsCommandStatus,
 } from "@/lib/data/oscar/StatisticsCommands";
+import {
+    fetchNationalHealthSummarySafe,
+    type NationalHealthSummary,
+} from "@/lib/data/oscar/SubsystemDiagnosticsApi";
 
 
 export default function NationalViewPage() {
@@ -47,6 +51,7 @@ export default function NationalViewPage() {
     const [customEndTime, setCustomEndTime] = useState<string | null>();
 
     const [selectedTimeRangeCounts, setSelectedTimeRangeCounts] = useState<INationalTableData[]>([]);
+    const [healthSummaryBySite, setHealthSummaryBySite] = useState<Map<string, NationalHealthSummary>>(new Map());
 
     const nodes = useSelector(selectNodes);
     const laneMap = useSelector(selectLaneMap);
@@ -421,6 +426,54 @@ export default function NationalViewPage() {
         }
     }, [selectedTimeRange]);
 
+    useEffect(() => {
+        if (!nodes || nodes.length === 0 || viewError) {
+            setHealthSummaryBySite(new Map());
+            return;
+        }
+        const controller = new AbortController();
+        void Promise.all(
+            nodes.map(async (node: any) => {
+                const summary = await fetchNationalHealthSummarySafe(node, {
+                    view: activeViewKey,
+                    signal: controller.signal,
+                });
+                return [node.name, summary] as const;
+            }),
+        ).then((entries) => {
+            if (controller.signal.aborted || !mounted.current) {
+                return;
+            }
+            const next = new Map<string, NationalHealthSummary>();
+            for (const [siteName, summary] of entries) {
+                if (summary) {
+                    next.set(siteName, summary);
+                }
+            }
+            setHealthSummaryBySite(next);
+        });
+        return () => controller.abort();
+    }, [nodes, activeViewKey, viewError]);
+
+    const enrichedTimeRangeCounts = useMemo<INationalTableData[]>(() => {
+        if (healthSummaryBySite.size === 0) {
+            return selectedTimeRangeCounts;
+        }
+        return selectedTimeRangeCounts.map((row) => {
+            const summary = healthSummaryBySite.get(row.site);
+            if (!summary) {
+                return row;
+            }
+            return {
+                ...row,
+                activeMaintenanceCount: summary.activeMaintenanceCount,
+                criticalMaintenanceCount: summary.criticalMaintenanceCount,
+                offlineSubsystemsCount: summary.offlineSubsystemsCount,
+                topDtcCodes: summary.topDtcCodes,
+            };
+        });
+    }, [healthSummaryBySite, selectedTimeRangeCounts]);
+
     const fetchAllTimeRangesForNode = async(
         node: any,
         signal?: AbortSignal,
@@ -542,7 +595,7 @@ export default function NationalViewPage() {
             {/* TABLE */}
             <Grid item xs={12}>
                 <Paper variant='outlined' sx={{ height: "100%", padding: 0 }}>
-                    <NationalStatsTable selectedTimeRangeCounts={selectedTimeRangeCounts}/>
+                    <NationalStatsTable selectedTimeRangeCounts={enrichedTimeRangeCounts}/>
                 </Paper>
             </Grid>
 

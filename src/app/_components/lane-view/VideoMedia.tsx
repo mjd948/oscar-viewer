@@ -37,6 +37,7 @@ export default function VideoMedia({currentLane, fillHeight = false}: {
     const [currentPage, setCurrentPage] = useState(0);
     const [laneEntry, setLaneEntry] = useState<LaneMapEntry | null>(null);
     const [streamStartState, setStreamStartState] = useState<"idle" | "preparing" | "error">("idle");
+    const [streamErrorCode, setStreamErrorCode] = useState<401 | 403 | null>(null);
     const [startGeneration, setStartGeneration] = useState(0);
     const previousStopRef = useRef<Promise<void>>(Promise.resolve());
 
@@ -46,6 +47,7 @@ export default function VideoMedia({currentLane, fillHeight = false}: {
             setVideoStreams([]);
             setVideoSource(null);
             setStreamStartState("idle");
+            setStreamErrorCode(null);
             return;
         }
 
@@ -56,6 +58,7 @@ export default function VideoMedia({currentLane, fillHeight = false}: {
         setVideoSource(null);
         setVideoStreams(resolvedStreams);
         setStreamStartState(resolvedStreams.length > 0 ? "preparing" : "idle");
+        setStreamErrorCode(null);
 
         if (resolvedStreams.length === 0)
             console.error(`No video control stream is available for lane ${currentLane}`);
@@ -144,6 +147,14 @@ export default function VideoMedia({currentLane, fillHeight = false}: {
                 );
 
                 if (!response.ok) {
+                    if (response.status === 401 || response.status === 403) {
+                        console.error(`Video stream ${streamId} blocked (HTTP ${response.status})`);
+                        if (!cancelled) {
+                            setStreamErrorCode(response.status as 401 | 403);
+                            setStreamStartState("error");
+                        }
+                        return;
+                    }
                     console.error(`Failed to start video stream ${streamId}`);
                     scheduleStart(Math.min(1000 * startAttempts, 5000));
                     return;
@@ -184,6 +195,7 @@ export default function VideoMedia({currentLane, fillHeight = false}: {
 
         const previousStop = previousStopRef.current;
         setVideoSource(null);
+        setStreamErrorCode(null);
         setStreamStartState("preparing");
         startTask = previousStop.then(() => {
             if (!cancelled)
@@ -208,6 +220,7 @@ export default function VideoMedia({currentLane, fillHeight = false}: {
 
     const retryStreamStart = useCallback(() => {
         setVideoSource(null);
+        setStreamErrorCode(null);
         setStreamStartState("preparing");
         setStartGeneration((generation) => generation + 1);
     }, []);
@@ -275,9 +288,13 @@ export default function VideoMedia({currentLane, fillHeight = false}: {
                         role="alert"
                         alignItems="center"
                         spacing={2}
-                        sx={{minHeight: fillHeight ? 0 : "500px", justifyContent: "center"}}
+                        sx={{minHeight: fillHeight ? 0 : "500px", justifyContent: "center", px: 2}}
                     >
-                        <Typography align="center">{t("liveVideoPlaybackError")}</Typography>
+                        <Typography align="center" sx={{maxWidth: 460}}>
+                            {streamErrorCode
+                                ? t("liveVideoBlockedError", {code: streamErrorCode})
+                                : t("liveVideoPlaybackError")}
+                        </Typography>
                         <Button variant="contained" onClick={retryStreamStart}>
                             {t("retry")}
                         </Button>

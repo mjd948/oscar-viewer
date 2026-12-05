@@ -11,7 +11,13 @@ import {useSelector} from "react-redux";
 import {EventType} from "osh-js/source/core/event/EventType";
 import {RootState} from "@/lib/state/Store";
 import {selectLaneMap} from "@/lib/state/OSCARLaneSlice";
-import {setAlarmTrigger} from "@/lib/state/EventDataSlice";
+import {
+    markLiveAlarmCleared,
+    pruneExpiredLiveAlarms,
+    reportLiveAlarm,
+    selectActiveLiveAlarms,
+    setAlarmTrigger,
+} from "@/lib/state/EventDataSlice";
 import {useAppDispatch} from "@/lib/state/Hooks";
 import {
     acquireSharedConnection,
@@ -32,19 +38,33 @@ let activeSingletonOwner: symbol | null = null;
 
 /**
  * Subscribes once across the application to realtime Gamma, Neutron, and Mobile Detector
- * occupancy alarm streams so audible radiation alarms trigger on every route (including
- * /dashboards, /event-log, /map, and /health) without duplicating listeners when DashboardPage
- * is also mounted.
+ * occupancy alarm streams so audible radiation alarms and the global active-alarm banner
+ * trigger on every route (including /dashboards, /event-log, /map, and /health) without
+ * duplicating listeners when DashboardPage is also mounted.
  */
 export function useGlobalAlarmStreamMonitor(): void {
     const dispatch = useAppDispatch();
     const laneMap = useSelector((state: RootState) =>
         state?.laneSlice ? selectLaneMap(state) : EMPTY_LANE_MAP,
     );
+    const activeLiveAlarms = useSelector((state: RootState) =>
+        state?.eventLogSlice ? selectActiveLiveAlarms(state) : [],
+    );
+    const hasLatchedClearedAlarms = activeLiveAlarms.some((entry) => entry.clearedAt !== null);
     const ownerRef = useRef<symbol | null>(null);
     if (!ownerRef.current) {
         ownerRef.current = Symbol("global-alarm-stream-monitor");
     }
+
+    useEffect(() => {
+        if (!hasLatchedClearedAlarms) {
+            return;
+        }
+        const timer = window.setInterval(() => {
+            dispatch(pruneExpiredLiveAlarms({now: Date.now()}));
+        }, 1_000);
+        return () => window.clearInterval(timer);
+    }, [dispatch, hasLatchedClearedAlarms]);
 
     useEffect(() => {
         const owner = ownerRef.current!;
@@ -60,13 +80,25 @@ export function useGlobalAlarmStreamMonitor(): void {
             lease: SharedConnectionLease;
         }> = [];
         const uniqueSources = new Set<any>();
+        const channelAlarmState = new Map<string, {gamma: boolean; neutron: boolean}>();
+
+        const getChannelState = (laneId: string) => {
+            let state = channelAlarmState.get(laneId);
+            if (!state) {
+                state = {gamma: false, neutron: false};
+                channelAlarmState.set(laneId, state);
+            }
+            return state;
+        };
 
         laneMap.forEach((lane, laneId) => {
             // RS-350/D5 walkers alarm only through occupancies. A phone lane sounds through its live
             // gamma/neutron alarm state; its occupancy arrives when the alarm ends and stays silent.
             const soundOnOccupancy = alarmsOnlyThroughOccupancy(lane);
             (lane.datastreams ?? []).forEach((ds: any) => {
-                const isGammaOrNeutron = isGammaDataStream(ds) || isNeutronDataStream(ds);
+                const isGamma = isGammaDataStream(ds);
+                const isNeutron = isNeutronDataStream(ds);
+                const isGammaOrNeutron = isGamma || isNeutron;
                 const isMobileOccupancy = soundOnOccupancy && isOccupancyDataStream(ds);
                 if (!isGammaOrNeutron && !isMobileOccupancy) {
                     return;
@@ -85,11 +117,39 @@ export function useGlobalAlarmStreamMonitor(): void {
                 const handler = (message: any) => {
                     if (!active) return;
                     const data = message?.values?.[0]?.data;
-                    const alarming = isMobileOccupancy
-                        ? Boolean(data?.gammaAlarm || data?.neutronAlarm) && !(data?.adjudicatedIds?.length > 0)
-                        : data?.alarmState === "Alarm";
-                    if (alarming) {
+                    const now = Date.now();
+                    if (isMobileOccupancy) {
+                        const gammaHit = Boolean(data?.gammaAlarm);
+                        const neutronHit = Boolean(data?.neutronAlarm);
+                        const alarming = (gammaHit || neutronHit) && !(data?.adjudicatedIds?.length > 0);
+                        if (alarming) {
+                            const channel = gammaHit && neutronHit ? "both" : neutronHit ? "neutron" : "gamma";
+                            dispatch(setAlarmTrigger(true));
+                            dispatch(reportLiveAlarm({laneName: laneId, channel, timestamp: now}));
+                            // Mobile occupancy streams emit once per pass (no Background heartbeat),
+                            // so mark cleared immediately to honor the minimum 10s visual latch.
+                            dispatch(markLiveAlarmCleared({laneName: laneId, timestamp: now}));
+                        }
+                        return;
+                    }
+
+                    const alarmState = data?.alarmState;
+                    const state = getChannelState(laneId);
+                    if (alarmState === "Alarm") {
+                        if (isGamma) state.gamma = true;
+                        if (isNeutron) state.neutron = true;
                         dispatch(setAlarmTrigger(true));
+                        dispatch(reportLiveAlarm({
+                            laneName: laneId,
+                            channel: isGamma && isNeutron ? "both" : isNeutron ? "neutron" : "gamma",
+                            timestamp: now,
+                        }));
+                    } else if (alarmState === "Background") {
+                        if (isGamma) state.gamma = false;
+                        if (isNeutron) state.neutron = false;
+                        if (!state.gamma && !state.neutron) {
+                            dispatch(markLiveAlarmCleared({laneName: laneId, timestamp: now}));
+                        }
                     }
                 };
                 rtDS.subscribe(handler, [EventType.DATA]);

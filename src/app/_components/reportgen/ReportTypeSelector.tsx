@@ -4,7 +4,7 @@ import {FormControl, InputLabel, MenuItem, Select, SelectChangeEvent} from '@mui
 import {useState} from "react";
 import {useLanguage} from '@/app/contexts/LanguageContext';
 
-export const reportTypes = [
+export const reportTypes: ReadonlyArray<{labelKey: string; value: string; testId?: string}> = [
     {
         labelKey: "rdsSiteReport",
         value: "RDS_SITE",
@@ -28,8 +28,13 @@ export const reportTypes = [
     {
         labelKey: "eventReport",
         value: "EVENT",
-    }
-]
+    },
+    {
+        labelKey: "subsystemHealthReport",
+        value: "SUBSYSTEM_HEALTH",
+        testId: "report-type-subsystem-health",
+    },
+];
 
 export default function ReportTypeSelect(props: {
     onSelect: (value: string) => void,
@@ -81,7 +86,11 @@ export default function ReportTypeSelect(props: {
 
                 {
                     reportTypes.map((item) => (
-                        <MenuItem key={item.value} value={item.value}>
+                        <MenuItem
+                            key={item.value}
+                            value={item.value}
+                            data-testid={item.testId}
+                        >
                             {t(item.labelKey)}
                         </MenuItem>
                     ))

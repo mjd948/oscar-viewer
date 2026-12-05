@@ -99,6 +99,7 @@ import AddPageDialog from "@/app/_components/layout/AddPageDialog";
 import {getPageIcon} from "@/app/_components/layout/WidgetRegistry";
 import {buildLayoutScopeKey, selectNavPages, setActiveLayoutScope} from "@/lib/state/PageLayoutSlice";
 import {UpsGlobalAlertBanner} from "@/app/_components/health/UpsStatusPanel";
+import GlobalActiveAlarmBanner from "@/app/_components/GlobalActiveAlarmBanner";
 import {
     fetchUpsStatusSafe,
     isUpsAlertState,
@@ -1205,6 +1206,7 @@ export default function Navbar({children}: { children: React.ReactNode }) {
             >
                 <DrawerHeader sx={{ displayPrint: 'none' }}/>
                 <Box sx={{ p: 2, minInlineSize: 0, boxSizing: 'border-box', '@media print': { p: 0 } }}>
+                    <GlobalActiveAlarmBanner onNavigate={(href) => router.push(href)}/>
                     <UpsGlobalAlertBanner status={upsStatus}/>
                     {viewError && (
                         <Alert severity="error" sx={{mb: 2}}>

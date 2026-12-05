@@ -19,7 +19,9 @@ import {
     Typography
 } from "@mui/material";
 import ReportTypeSelect from "@/app/_components/reportgen/ReportTypeSelector";
-import {Download, OpenInNew, TableView} from "@mui/icons-material";
+import {Download, OpenInNew, PrivacyTipRounded, TableView} from "@mui/icons-material";
+import FleetReliabilityExportDialog from "@/app/_components/health/FleetReliabilityExportDialog";
+import {getCachedSessionInfo, subscribeSessionInfo} from "@/lib/data/oscar/AuthSessionApi";
 import React, {useContext, useEffect, useId, useRef, useState} from "react";
 import TimeRangeSelect from "@/app/_components/reportgen/TimeRangeSelector";
 import NationalDatePicker from "@/app/_components/national/NationalDatePicker";
@@ -368,6 +370,24 @@ export function parseJsonPreview(text: string): ExtractPreviewTable {
         };
     }
 
+    if (reportType === "SUBSYSTEM_HEALTH" || (first && first.dtcCode !== undefined)) {
+        const items: any[] = Array.isArray(parsed?.indicators) ? parsed.indicators : records;
+        return {
+            headers: ["DTC Code", "Domain", "Severity", "Target", "State", "Occurrences", "Observed Summary"],
+            rows: items.slice(0, MAX_PREVIEW_ROWS).map((rec) => [
+                String(rec?.dtcCode ?? ""),
+                String(rec?.domain ?? ""),
+                String(rec?.severity ?? ""),
+                String(rec?.targetLabel || rec?.targetUid || ""),
+                String(rec?.state ?? ""),
+                String(rec?.occurrenceCount ?? 0),
+                String(rec?.observedText || rec?.summary || "").replace(/\s+/g, " ").trim(),
+            ]),
+            totalRows: items.length,
+            ...backendMeta,
+        };
+    }
+
     if (reportType === "RDS_SITE" || (first && first.category !== undefined && first.metric !== undefined)) {
         return {
             headers: ["Metric / Volume", "Category", "Value / Used", "Unit", "Details"],
@@ -580,6 +600,15 @@ export default function ReportGeneratorView() {
     const [upSetPreview, setUpSetPreview] = useState<UpSetCoOccurrencePayload | null>(null);
     const [previewTooLargeBytes, setPreviewTooLargeBytes] = useState<number | null>(null);
     const [federatedPassesTruncated, setFederatedPassesTruncated] = useState(false);
+    const [isAdmin, setIsAdmin] = useState<boolean>(() => Boolean(getCachedSessionInfo()?.isAdmin));
+    const [fleetExportOpen, setFleetExportOpen] = useState(false);
+
+    useEffect(() => {
+        setIsAdmin(Boolean(getCachedSessionInfo()?.isAdmin));
+        return subscribeSessionInfo((sess) => {
+            setIsAdmin(Boolean(sess?.isAdmin));
+        });
+    }, []);
 
     const activeTrackerCleanupRef = useRef<(() => void) | null>(null);
 
@@ -1332,6 +1361,35 @@ export default function ReportGeneratorView() {
                                 </Typography>
                             </Box>
                         )}
+
+                        {isAdmin && (
+                            <Paper variant="outlined" sx={{p: 1.5}}>
+                                <Stack spacing={1}>
+                                    <Stack direction="row" spacing={0.75} alignItems="center">
+                                        <PrivacyTipRounded fontSize="small" color="primary" aria-hidden="true"/>
+                                        <Typography variant="subtitle2" fontWeight={700}>
+                                            {t("diagFleetExportTitle")}
+                                        </Typography>
+                                    </Stack>
+                                    <Typography variant="caption" color="text.secondary">
+                                        {t("diagFleetExportReportShortcutDesc")}
+                                    </Typography>
+                                    <Box>
+                                        <Button
+                                            type="button"
+                                            size="small"
+                                            variant="outlined"
+                                            startIcon={<PrivacyTipRounded fontSize="small" aria-hidden="true"/>}
+                                            onClick={() => setFleetExportOpen(true)}
+                                            data-testid="diagnostics-open-fleet-export-btn"
+                                            sx={{textTransform: "none"}}
+                                        >
+                                            {t("diagOpenFleetExportBtn")}
+                                        </Button>
+                                    </Box>
+                                </Stack>
+                            </Paper>
+                        )}
                     </Stack>
                 </Grid>
 
@@ -1714,6 +1772,13 @@ export default function ReportGeneratorView() {
                     {snackMessage}
                 </Alert>
             </Snackbar>
+
+            {isAdmin && (
+                <FleetReliabilityExportDialog
+                    open={fleetExportOpen}
+                    onClose={() => setFleetExportOpen(false)}
+                />
+            )}
         </Box>
     );
 }

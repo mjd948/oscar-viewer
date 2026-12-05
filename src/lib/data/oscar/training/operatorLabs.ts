@@ -241,6 +241,7 @@ export const OPERATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
             "Open Status of Health {{icon:health}} (`/health`, the heart-pulse monitor icon in the left navigation bar) or Dashboard {{icon:dashboard}} (`/`, the four-tile grid icon) and confirm `DemoLane01` shows Online for both the Rapiscan RPM and camera — or click Help {{icon:help}} (the circled `?` icon in the top-right bar) anytime for quick reference.",
             "Click 'Inject Gamma High Fault' or 'Inject Tamper Alarm' below and watch Status of Health {{icon:health}} immediately flag the red detector fault badge (and understand that a faulted lane CANNOT safely clear vehicles until inspected or cleared).",
             "Click 'Clear Faults' to restore normal background (`GB` / `TC`), then click 'Inject Clean Pass' to stream a ~4s non-alarm vehicle pass and verify it appears at row #1 of Events {{icon:events}} (`/event-log`) with Status `None` (without interrupting the Dashboard alarm queue).",
+            "Click any orange or amber Maintenance badge on a lane row — or switch to the `Maintenance Issues` tab on `/health` — to review plain-language diagnostic guidance in your active language before escalating to a supervisor or technician.",
         ],
         keyTerms: [
             {
@@ -275,6 +276,7 @@ export const OPERATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                     "Open Status of Health {{icon:health}} (`/health`, the heart-pulse monitor icon in the left navigation bar) or Dashboard {{icon:dashboard}} (`/`, the four-tile grid icon) and confirm `DemoLane01` shows Online for both the Rapiscan RPM and camera — or click Help {{icon:help}} (the circled `?` icon in the top-right bar) anytime for quick reference.",
                     "Click 'Inject Gamma High Fault' or 'Inject Tamper Alarm' below and watch Status of Health {{icon:health}} immediately flag the red detector fault badge (and understand that a faulted lane CANNOT safely clear vehicles until inspected or cleared).",
                     "Click 'Clear Faults' to restore normal background (`GB` / `TC`), then click 'Inject Clean Pass' to stream a ~4s non-alarm vehicle pass and verify it appears at row #1 of Events {{icon:events}} (`/event-log`) with Status `None` (without interrupting the Dashboard alarm queue).",
+                    "Click any orange or amber Maintenance badge on a lane row — or switch to the `Maintenance Issues` tab on `/health` — to review plain-language diagnostic guidance in your active language before escalating to a supervisor or technician.",
                 ],
                 keyTerms: [
                     {
@@ -310,6 +312,7 @@ export const OPERATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                     "Abra Estado de salud {{icon:health}} (`/health`) o Panel {{icon:dashboard}} (`/`) y confirme que `DemoLane01` aparece En línea para el RPM y la cámara — o abra Ayuda {{icon:help}} (`?`) en cualquier momento.",
                     "Pulse 'Inyectar fallo Gamma Alto' o 'Inyectar alarma de manipulación' abajo y observe cómo Estado de salud {{icon:health}} marca al instante la insignia roja (un carril con fallo NO debe liberar vehículos sin revisión).",
                     "Pulse 'Limpiar fallos' para restablecer el fondo normal (`GB` / `TC`) y luego 'Inyectar paso limpio' (~4 s) para comprobar que aparece en la fila 1 de Eventos {{icon:events}} (`/event-log`) con estado `Ninguno`.",
+                    "Pulse cualquier insignia naranja o ámbar de Mantenimiento en una fila de carril — o cambie a la pestaña `Avisos de mantenimiento` en `/health` — para revisar las orientaciones en lenguaje claro en su idioma activo antes de escalar al supervisor o técnico.",
                 ],
                 keyTerms: [
                     {
@@ -345,6 +348,7 @@ export const OPERATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                     "Ouvrez État de santé {{icon:health}} (`/health`) ou Tableau de bord {{icon:dashboard}} (`/`) et vérifiez que `DemoLane01` est En ligne pour le RPM et la caméra — cliquez sur Aide {{icon:help}} (`?`) à tout moment.",
                     "Cliquez sur « Injecter défaut Gamma haut » ou « Injecter alarme sabotage » ci-dessous et observez le badge rouge apparaître immédiatement dans État de santé {{icon:health}} (une voie en défaut ne doit pas libérer de véhicules sans vérification).",
                     "Cliquez sur « Effacer les défauts » pour rétablir le bruit de fond (`GB` / `TC`), puis « Injecter passage propre » (~4 s) et vérifiez la ligne n° 1 d’Événements {{icon:events}} (`/event-log`) sans perturber le Tableau de bord.",
+                    "Cliquez sur n’importe quel badge orange ou ambre Maintenance d’une ligne de voie — ou ouvrez l’onglet `Avis de maintenance` sur `/health` — pour lire les conseils en langage clair dans votre langue avant d’escalader à un superviseur ou technicien.",
                 ],
                 keyTerms: [
                     {
@@ -380,6 +384,7 @@ export const OPERATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                     "Ανοίξτε την Κατάσταση υγείας {{icon:health}} (`/health`) ή τον Πίνακα ελέγχου {{icon:dashboard}} (`/`) και βεβαιωθείτε ότι η `DemoLane01` είναι Σε σύνδεση — πατήστε Βοήθεια {{icon:help}} (`?`) όποτε χρειαστεί.",
                     "Πατήστε «Έγχυση σφάλματος Gamma High» ή «Έγχυση συναγερμού παραβίασης» παρακάτω και παρατηρήστε την άμεση κόκκινη ένδειξη στην Κατάσταση υγείας {{icon:health}} (μία λωρίδα με σφάλμα δεν πρέπει να εκκαθαρίζει οχήματα χωρίς έλεγχο).",
                     "Πατήστε «Εκκαθάριση σφαλμάτων» για επαναφορά υποβάθρου (`GB` / `TC`) και έπειτα «Έγχυση καθαρής διέλευσης» (~4 δευτ.) και επιβεβαιώστε την εγγραφή στη γραμμή 1 των Συμβάντων {{icon:events}} (`/event-log`).",
+                    "Πατήστε οποιαδήποτε πορτοκαλί ή κεχριμπαρένια ένδειξη Συντήρησης σε γραμμή λωρίδας — ή μεταβείτε στην καρτέλα `Ζητήματα συντήρησης` στο `/health` — για να δείτε οδηγίες σε απλή γλώσσα στην ενεργή σας γλώσσα πριν κλιμακώσετε σε επόπτη ή τεχνικό.",
                 ],
                 keyTerms: [
                     {

@@ -54,7 +54,7 @@ export type DashboardWidgetId = 'laneStatus' | 'eventTable' | 'quickView';
 export type DashboardWidgetVisibility = Record<DashboardWidgetId, boolean>;
 export const DASHBOARD_WIDGETS_STORAGE_KEY = 'oscar.dashboardWidgets.v1';
 export const DEFAULT_DASHBOARD_WIDGET_VISIBILITY: DashboardWidgetVisibility = {
-    laneStatus: true,
+    laneStatus: false,
     eventTable: true,
     quickView: true,
 };
@@ -68,9 +68,15 @@ export function getStoredDashboardWidgetVisibility(): DashboardWidgetVisibility 
         if (!raw) return {...DEFAULT_DASHBOARD_WIDGET_VISIBILITY};
         const parsed = JSON.parse(raw);
         return {
-            laneStatus: typeof parsed?.laneStatus === 'boolean' ? parsed.laneStatus : true,
-            eventTable: typeof parsed?.eventTable === 'boolean' ? parsed.eventTable : true,
-            quickView: typeof parsed?.quickView === 'boolean' ? parsed.quickView : true,
+            laneStatus: typeof parsed?.laneStatus === 'boolean'
+                ? parsed.laneStatus
+                : DEFAULT_DASHBOARD_WIDGET_VISIBILITY.laneStatus,
+            eventTable: typeof parsed?.eventTable === 'boolean'
+                ? parsed.eventTable
+                : DEFAULT_DASHBOARD_WIDGET_VISIBILITY.eventTable,
+            quickView: typeof parsed?.quickView === 'boolean'
+                ? parsed.quickView
+                : DEFAULT_DASHBOARD_WIDGET_VISIBILITY.quickView,
         };
     } catch {
         return {...DEFAULT_DASHBOARD_WIDGET_VISIBILITY};

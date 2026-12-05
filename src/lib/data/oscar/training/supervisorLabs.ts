@@ -379,18 +379,18 @@ export const SUPERVISOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         id: "sup-2",
         trackId: "supervisor",
         badge: "2.3",
-        chipLabel: "6 Reports & UpSet",
+        chipLabel: "7 Reports & UpSet",
         route: "/report",
         pageIconKey: "report",
         videoGuideSlug: "16-national-statistics-and-reports",
         screenshotFile: "40-upset-category-filters-and-other-snm.png",
         screenshotCaption: "Adjudication Report UpSet co-occurrence plot with crimson SNM highlighting and multi-format PDF/CSV/JSON/XLSX export.",
-        title: "All 6 Report Types, 3 Scopes & UpSet SNM Co-Occurrence Analytics",
+        title: "All 7 Report Types, 3 Scopes & UpSet SNM Co-Occurrence Analytics",
         durationEstimate: "5 min",
         whyItMatters:
-            "Report Generator {{icon:report}} (`/report`, three-bar chart icon) turns raw radiation portal activity into executive briefings, shift audits, and multi-pass incident packages across 6 specialized report types, 3 lane scopes, and 4 export formats.",
+            "Report Generator {{icon:report}} (`/report`, three-bar chart icon) turns raw radiation portal activity into executive briefings, shift audits, maintenance work-order packets, and multi-pass incident packages across 7 specialized report types, 3 lane scopes, and 4 export formats.",
         steps: [
-            "Open Report Generator {{icon:report}} (`/report`) and know when to choose each of the **6 report types**: (1) `RDS_SITE` — executive site KPIs, alarm/EML (`9998`/`9999`) rates, faults, and storage health; (2) `LANE` — per-lane KPIs and daily trends; (3) `EVENT` — daily time-series of occupancies, alarms, or State of Health; (4) `ADJUDICATION` — `ALL_LANES` UpSet Alarm & Source-Category Co-Occurrence plot (crimson SNM bars + `Other SNM` roll-up) and disposition/isotope totals; (5) `ADJUDICATION_DETAILS` — line-by-line audit table of every adjudication; (6) `VEHICLE_INCIDENT` — consolidated multi-pass dossier for one Vehicle / Container ID.",
+            "Open Report Generator {{icon:report}} (`/report`) and know when to choose each of the **7 report types**: (1) `RDS_SITE` — executive site KPIs, alarm/EML (`9998`/`9999`) rates, faults, and storage health; (2) `LANE` — per-lane KPIs and daily trends; (3) `EVENT` — daily time-series of occupancies, alarms, or State of Health; (4) `ADJUDICATION` — `ALL_LANES` UpSet Alarm & Source-Category Co-Occurrence plot (crimson SNM bars + `Other SNM` roll-up) and disposition/isotope totals; (5) `ADJUDICATION_DETAILS` — line-by-line audit table of every adjudication; (6) `VEHICLE_INCIDENT` — consolidated multi-pass dossier for one Vehicle / Container ID; (7) `SUBSYSTEM_HEALTH` — streaming subsystem health & maintenance history packet with active/resolved indicators, advisor checks, and technician service notes.",
             "Choose a **Scope** (`Entire Node`, `Operational View`, or `Specific Lanes`) and generate an `ADJUDICATION` PDF report. Inspect the inline preview: confirm the `ALL_LANES` UpSet SNM co-occurrence chart (populated from our seeded `U-235 + Cs-137`, `Pu`, and `Tc-99m` alarms) and the sandbox watermark.",
             "Switch Export Format to **Excel (`.xlsx`)**, **CSV (`.csv`)**, or **JSON (`.json`)**, OR generate a `VEHICLE_INCIDENT` report for `SCFU8572724` to see a complete multi-pass incident package.",
         ],
@@ -414,13 +414,13 @@ export const SUPERVISOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         ],
         translations: {
             en: {
-                chipLabel: "6 Reports & UpSet",
-                title: "All 6 Report Types, 3 Scopes & UpSet SNM Co-Occurrence Analytics",
+                chipLabel: "7 Reports & UpSet",
+                title: "All 7 Report Types, 3 Scopes & UpSet SNM Co-Occurrence Analytics",
                 screenshotCaption: "Adjudication Report UpSet co-occurrence plot with crimson SNM highlighting and multi-format PDF/CSV/JSON/XLSX export.",
                 whyItMatters:
-                    "Report Generator {{icon:report}} (`/report`, three-bar chart icon) turns raw radiation portal activity into executive briefings, shift audits, and multi-pass incident packages across 6 specialized report types, 3 lane scopes, and 4 export formats.",
+                    "Report Generator {{icon:report}} (`/report`, three-bar chart icon) turns raw radiation portal activity into executive briefings, shift audits, maintenance work-order packets, and multi-pass incident packages across 7 specialized report types, 3 lane scopes, and 4 export formats.",
                 steps: [
-                    "Open Report Generator {{icon:report}} (`/report`) and know when to choose each of the **6 report types**: (1) `RDS_SITE` — executive site KPIs, alarm/EML (`9998`/`9999`) rates, faults, and storage health; (2) `LANE` — per-lane KPIs and daily trends; (3) `EVENT` — daily time-series of occupancies, alarms, or State of Health; (4) `ADJUDICATION` — `ALL_LANES` UpSet Alarm & Source-Category Co-Occurrence plot (crimson SNM bars + `Other SNM` roll-up) and disposition/isotope totals; (5) `ADJUDICATION_DETAILS` — line-by-line audit table of every adjudication; (6) `VEHICLE_INCIDENT` — consolidated multi-pass dossier for one Vehicle / Container ID.",
+                    "Open Report Generator {{icon:report}} (`/report`) and know when to choose each of the **7 report types**: (1) `RDS_SITE` — executive site KPIs, alarm/EML (`9998`/`9999`) rates, faults, and storage health; (2) `LANE` — per-lane KPIs and daily trends; (3) `EVENT` — daily time-series of occupancies, alarms, or State of Health; (4) `ADJUDICATION` — `ALL_LANES` UpSet Alarm & Source-Category Co-Occurrence plot (crimson SNM bars + `Other SNM` roll-up) and disposition/isotope totals; (5) `ADJUDICATION_DETAILS` — line-by-line audit table of every adjudication; (6) `VEHICLE_INCIDENT` — consolidated multi-pass dossier for one Vehicle / Container ID; (7) `SUBSYSTEM_HEALTH` — streaming subsystem health & maintenance history packet with active/resolved indicators, advisor checks, and technician service notes.",
                     "Choose a **Scope** (`Entire Node`, `Operational View`, or `Specific Lanes`) and generate an `ADJUDICATION` PDF report. Inspect the inline preview: confirm the `ALL_LANES` UpSet SNM co-occurrence chart (populated from our seeded `U-235 + Cs-137`, `Pu`, and `Tc-99m` alarms) and the sandbox watermark.",
                     "Switch Export Format to **Excel (`.xlsx`)**, **CSV (`.csv`)**, or **JSON (`.json`)**, OR generate a `VEHICLE_INCIDENT` report for `SCFU8572724` to see a complete multi-pass incident package.",
                 ],
@@ -445,13 +445,13 @@ export const SUPERVISOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                 objectiveSummary: "Generate at least 1 report in `/report` (`generatedReportCount >= 1`).",
             },
             es: {
-                chipLabel: "6 informes y UpSet",
-                title: "Los 6 tipos de informes, 3 alcances y análisis UpSet SNM",
+                chipLabel: "7 informes y UpSet",
+                title: "Los 7 tipos de informes, 3 alcances y análisis UpSet SNM",
                 screenshotCaption: "Gráfico UpSet de coocurrencia en Informe de adjudicación con resaltado SNM y exportación PDF/CSV/JSON/XLSX.",
                 whyItMatters:
-                    "Generador de informes {{icon:report}} (`/report`) convierte la operación del portal en informes ejecutivos, auditorías y expedientes multipasada con 6 tipos de informe, 3 alcances y 4 formatos.",
+                    "Generador de informes {{icon:report}} (`/report`) convierte la operación del portal en informes ejecutivos, auditorías, paquetes de mantenimiento y expedientes multipasada con 7 tipos de informe, 3 alcances y 4 formatos.",
                 steps: [
-                    "Abra Generador de informes {{icon:report}} (`/report`) y domine los **6 tipos**: (1) `RDS_SITE` — resumen ejecutivo del sitio, tasas `9998`/`9999`, fallos y disco; (2) `LANE` — KPIs y tendencia por carril; (3) `EVENT` — series diarias de pasos, alarmas o salud; (4) `ADJUDICATION` — gráfico UpSet `ALL_LANES` (barras carmesí SNM + `Other SNM`) y tablas de disposición/isótopos; (5) `ADJUDICATION_DETAILS` — auditoría fila por fila con usuario y notas; (6) `VEHICLE_INCIDENT` — expediente consolidado de un vehículo/contenedor.",
+                    "Abra Generador de informes {{icon:report}} (`/report`) y domine los **7 tipos**: (1) `RDS_SITE` — resumen ejecutivo del sitio, tasas `9998`/`9999`, fallos y disco; (2) `LANE` — KPIs y tendencia por carril; (3) `EVENT` — series diarias de pasos, alarmas o salud; (4) `ADJUDICATION` — gráfico UpSet `ALL_LANES` (barras carmesí SNM + `Other SNM`) y tablas de disposición/isótopos; (5) `ADJUDICATION_DETAILS` — auditoría fila por fila con usuario y notas; (6) `VEHICLE_INCIDENT` — expediente consolidado de un vehículo/contenedor; (7) `SUBSYSTEM_HEALTH` — paquete de salud predictiva e historial de mantenimiento con indicadores, comprobaciones de asesores y notas de servicio.",
                     "Seleccione un **Alcance** (`Nodo completo`, `Vista operativa` o `Carriles específicos`) y genere un informe `ADJUDICATION` en PDF para inspeccionar el gráfico UpSet SNM y la marca de agua del entorno.",
                     "Pruebe también **Excel (`.xlsx`)**, **CSV**, **JSON** o un informe `VEHICLE_INCIDENT` para `SCFU8572724`.",
                 ],
@@ -476,13 +476,13 @@ export const SUPERVISOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                 objectiveSummary: "Generar al menos 1 informe en `/report` (`generatedReportCount >= 1`).",
             },
             fr: {
-                chipLabel: "6 rapports & UpSet",
-                title: "Les 6 types de rapports, 3 périmètres et analytique UpSet SNM",
+                chipLabel: "7 rapports & UpSet",
+                title: "Les 7 types de rapports, 3 périmètres et analytique UpSet SNM",
                 screenshotCaption: "Graphique UpSet de co-occurrence dans le rapport d’adjudication avec mise en avant SNM et exports PDF/CSV/JSON/XLSX.",
                 whyItMatters:
-                    "Générateur de rapports {{icon:report}} (`/report`) produit bilans de direction, audits et dossiers multi-passages selon 6 types de rapports, 3 périmètres et 4 formats.",
+                    "Générateur de rapports {{icon:report}} (`/report`) produit bilans de direction, audits, dossiers de maintenance et dossiers multi-passages selon 7 types de rapports, 3 périmètres et 4 formats.",
                 steps: [
-                    "Ouvrez Générateur de rapports {{icon:report}} (`/report`) et distinguez les **6 types** : (1) `RDS_SITE` — synthèse exécutive du site, taux `9998`/`9999`, défauts et stockage ; (2) `LANE` — KPI par voie ; (3) `EVENT` — séries quotidiennes ; (4) `ADJUDICATION` — graphique UpSet `ALL_LANES` (barres cramoisies SNM + `Other SNM`) et totaux ; (5) `ADJUDICATION_DETAILS` — audit ligne par ligne (opérateur, notes) ; (6) `VEHICLE_INCIDENT` — dossier consolidé d’un véhicule/conteneur.",
+                    "Ouvrez Générateur de rapports {{icon:report}} (`/report`) et distinguez les **7 types** : (1) `RDS_SITE` — synthèse exécutive du site, taux `9998`/`9999`, défauts et stockage ; (2) `LANE` — KPI par voie ; (3) `EVENT` — séries quotidiennes ; (4) `ADJUDICATION` — graphique UpSet `ALL_LANES` (barres cramoisies SNM + `Other SNM`) et totaux ; (5) `ADJUDICATION_DETAILS` — audit ligne par ligne (opérateur, notes) ; (6) `VEHICLE_INCIDENT` — dossier consolidé d’un véhicule/conteneur ; (7) `SUBSYSTEM_HEALTH` — dossier de santé des sous-systèmes et historique de maintenance avec indicateurs, contrôles recommandés et annotations techniques.",
                     "Choisissez un **Périmètre** (`Nœud complet`, `Vue opérationnelle` ou `Voies spécifiques`) et générez un PDF `ADJUDICATION` pour inspecter l’aperçu UpSet SNM et le filigrane bac à sable.",
                     "Testez également **Excel (`.xlsx`)**, **CSV**, **JSON** ou un rapport `VEHICLE_INCIDENT` pour `SCFU8572724`.",
                 ],
@@ -507,13 +507,13 @@ export const SUPERVISOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                 objectiveSummary: "Générer au moins 1 rapport dans `/report` (`generatedReportCount >= 1`).",
             },
             el: {
-                chipLabel: "6 αναφορές & UpSet",
-                title: "Οι 6 τύποι αναφορών, 3 εμβέλειες & ανάλυση UpSet SNM",
+                chipLabel: "7 αναφορές & UpSet",
+                title: "Οι 7 τύποι αναφορών, 3 εμβέλειες & ανάλυση UpSet SNM",
                 screenshotCaption: "Γράφημα συνύπαρξης UpSet στην Αναφορά αξιολόγησης με επισήμανση SNM και εξαγωγή PDF/CSV/JSON/XLSX.",
                 whyItMatters:
-                    "Η Γεννήτρια αναφορών {{icon:report}} (`/report`) παράγει επιτελικές συνόψεις, ελέγχους βάρδιας και φακέλους πολλαπλών διελεύσεων σε 6 τύπους, 3 εμβέλειες και 4 μορφές.",
+                    "Η Γεννήτρια αναφορών {{icon:report}} (`/report`) παράγει επιτελικές συνόψεις, ελέγχους βάρδιας, πακέτα συντήρησης και φακέλους πολλαπλών διελεύσεων σε 7 τύπους, 3 εμβέλειες και 4 μορφές.",
                 steps: [
-                    "Ανοίξτε τη Γεννήτρια αναφορών {{icon:report}} (`/report`) και γνωρίστε τους **6 τύπους**: (1) `RDS_SITE` — επιτελικοί δείκτες σταθμού, ποσοστά `9998`/`9999`, βλάβες και αποθήκευση· (2) `LANE` — δείκτες ανά λωρίδα· (3) `EVENT` — ημερήσιες χρονοσειρές· (4) `ADJUDICATION` — γράφημα UpSet `ALL_LANES` (κόκκινες στήλες SNM + `Other SNM`)· (5) `ADJUDICATION_DETAILS` — αναλυτικός πίνακας ελέγχου ανά εγγραφή· (6) `VEHICLE_INCIDENT` — ενιαίος φάκελος οχήματος/κοντέινερ.",
+                    "Ανοίξτε τη Γεννήτρια αναφορών {{icon:report}} (`/report`) και γνωρίστε τους **7 τύπους**: (1) `RDS_SITE` — επιτελικοί δείκτες σταθμού, ποσοστά `9998`/`9999`, βλάβες και αποθήκευση· (2) `LANE` — δείκτες ανά λωρίδα· (3) `EVENT` — ημερήσιες χρονοσειρές· (4) `ADJUDICATION` — γράφημα UpSet `ALL_LANES` (κόκκινες στήλες SNM + `Other SNM`)· (5) `ADJUDICATION_DETAILS` — αναλυτικός πίνακας ελέγχου ανά εγγραφή· (6) `VEHICLE_INCIDENT` — ενιαίος φάκελος οχήματος/κοντέινερ· (7) `SUBSYSTEM_HEALTH` — πακέτο υγείας υποσυστημάτων και ιστορικού συντήρησης με δείκτες, ελέγχους συμβούλων και σημειώσεις τεχνικών.",
                     "Επιλέξτε **Εμβέλεια** (`Ολόκληρος κόμβος`, `Λειτουργική προβολή` ή `Επιλεγμένες λωρίδες`) και δημιουργήστε ένα PDF `ADJUDICATION` για να δείτε το γράφημα UpSet SNM.",
                     "Δοκιμάστε εξαγωγή σε **Excel (`.xlsx`)**, **CSV**, **JSON** ή δημιουργήστε `VEHICLE_INCIDENT` για `SCFU8572724`.",
                 ],
@@ -911,6 +911,250 @@ export const SUPERVISOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         spotlightSelector: '[data-testid="nav-item-national"]',
         spotlightLabel: "Highlight National Icon",
         objectiveSummary: "Supervisor 2-lane node healthy (`onlineLaneCount >= 2`).",
+        isAutoVerified: (v) => v.onlineLaneCount >= 2,
+    },
+    {
+        id: "sup-health",
+        trackId: "supervisor",
+        badge: "2.6",
+        chipLabel: "Subsystem Health",
+        route: "/health",
+        pageIconKey: "health",
+        videoGuideSlug: "37-predictive-subsystem-health",
+        screenshotFile: "62-predictive-subsystem-health-issues.png",
+        screenshotCaption: "Status of Health (/health) 4-card posture strip, Maintenance Issues tab with grouping controls, plain-language localized diagnostics, and sticky Bulk Triage bar.",
+        title: "Predictive Subsystem Health, Bulk Maintenance Triage & Fleet Diagnostics",
+        durationEstimate: "5 min",
+        whyItMatters:
+            "Early detector drift, failing camera optics, battery decay, and host disk wear appear in Status of Health {{icon:health}} (`/health`) days or weeks before an unplanned lane outage. Grouping issues, bulk-triaging related lanes, and reviewing 14-day fleet trends lets supervisors coordinate maintenance without cluttering the gatehouse Dashboard.",
+        steps: [
+            "Open Status of Health {{icon:health}} (`/health`), scan the top 4-card posture strip (`Live Lanes`, `Maintenance Issues`, `Fleet & Mobile`, `Host & Power`), and click the `Maintenance Issues` posture card or tab (`/health?tab=issues`) to review active subsystem advisories.",
+            "Switch grouping modes (`Flat`, `By Issue Type`, `By Lane`) and expand an issue card to read its plain-language localized title, Observed Telemetry, Possible Causes, Recommended Checks, and the subtle technical code footer chip used when escalating to reachback engineers.",
+            "Select individual row checkboxes or a group-header select-all checkbox to open the sticky Bulk Triage toolbar (`Defer to Maintenance`, `Snooze`, `Dismiss at Baseline`, `Resolve`, `Reopen`), add a shared technician/operator note, and optionally log grouped per-target service annotations across up to 100 indicators at once.",
+            "Open `Fleet Matrix & Mobile` (`/health?tab=fleet`) to inspect the 14-day Fleet Health Matrix and jump into any lane's Long-Term Baseline & Diagnostics trend drawer on `/lane-view`, then open `Host, Power & Rules` (`/health?tab=infrastructure`) to review Host Hardware, UPS, TLS, Historical Rollup Backfill, Assessment Rules & Advisors (with a direct `Manage Rule Packs & Plugins in Extensions` shortcut to `/extensions?tab=diagnostics` for no-code `diagnostics-rules.json` overrides or SPI `.jar`/`.zip` plugins), and the privacy-checked Fleet Reliability Export.",
+            "Click `Maintenance Handoff (NMT)` on `/health?tab=issues` (or `Export Selected Handoff` from the Bulk Triage bar) to export offline Ed25519-signed QR (`OSCAR-MH:1:`), JSON, CSV, and site public-key (`.pem`) packages for NMT field teams, and use the `Import Service Receipt (NMT → OSCAR)` tab (`OSCAR-SR:1:` webcam QR scan, `.json`/`.txt` upload, or paste) with mandatory dry-run preview to close the maintenance loop.",
+        ],
+        keyTerms: [
+            {
+                term: "Predictive Subsystem Health",
+                meaning: "Evidence-first long-term diagnostics on `/health` and `/lane-view` covering 19 built-in indicators across detectors, motion, cameras/OCR, mobile units, host hardware, and operational stability.",
+            },
+            {
+                term: "Bulk Maintenance Triage",
+                meaning: "Multi-select workflow using row or group-header checkboxes and the sticky action bar to Defer, Snooze, Dismiss, Resolve, or Reopen up to 100 indicators atomically with a shared note and optional per-target service annotations.",
+            },
+            {
+                term: "Defer to Maintenance",
+                meaning: "Hides a known pending-repair issue from the main Dashboard indefinitely while keeping it open on `/health` (and automatically re-arming if severity escalates).",
+            },
+            {
+                term: "Fleet Health Matrix",
+                meaning: "Interactive 14/30-day color- and symbol-coded heatmap of all lanes on `/health?tab=fleet` with direct drilldowns to `/lane-view` baseline envelopes and per-lane Maintenance Issues.",
+            },
+        ],
+        commonPitfalls: [
+            "Using `Mark Resolved` instead of `Defer to Maintenance` before a technician physically repairs the lane: `Mark Resolved` resets the watch clock to post-repair data only, whereas `Defer to Maintenance` keeps the pending repair visible on `/health` while silencing Dashboard noise.",
+            "Expecting site names, IPs, usernames, or free-text notes inside `Fleet Reliability Export`: the export is strictly allowlist-only and de-identified, with a mandatory privacy checklist and read-only JSON preview before download.",
+        ],
+        translations: {
+            en: {
+                chipLabel: "Subsystem Health",
+                title: "Predictive Subsystem Health, Bulk Maintenance Triage & Fleet Diagnostics",
+                screenshotCaption: "Status of Health (/health) 4-card posture strip, Maintenance Issues tab with grouping controls, plain-language localized diagnostics, and sticky Bulk Triage bar.",
+                whyItMatters:
+                    "Early detector drift, failing camera optics, battery decay, and host disk wear appear in Status of Health {{icon:health}} (`/health`) days or weeks before an unplanned lane outage. Grouping issues, bulk-triaging related lanes, and reviewing 14-day fleet trends lets supervisors coordinate maintenance without cluttering the gatehouse Dashboard.",
+                steps: [
+                    "Open Status of Health {{icon:health}} (`/health`), scan the top 4-card posture strip (`Live Lanes`, `Maintenance Issues`, `Fleet & Mobile`, `Host & Power`), and click the `Maintenance Issues` posture card or tab (`/health?tab=issues`) to review active subsystem advisories.",
+                    "Switch grouping modes (`Flat`, `By Issue Type`, `By Lane`) and expand an issue card to read its plain-language localized title, Observed Telemetry, Possible Causes, Recommended Checks, and the subtle technical code footer chip used when escalating to reachback engineers.",
+                    "Select individual row checkboxes or a group-header select-all checkbox to open the sticky Bulk Triage toolbar (`Defer to Maintenance`, `Snooze`, `Dismiss at Baseline`, `Resolve`, `Reopen`), add a shared technician/operator note, and optionally log grouped per-target service annotations across up to 100 indicators at once.",
+                    "Open `Fleet Matrix & Mobile` (`/health?tab=fleet`) to inspect the 14-day Fleet Health Matrix and jump into any lane's Long-Term Baseline & Diagnostics trend drawer on `/lane-view`, then open `Host, Power & Rules` (`/health?tab=infrastructure`) to review Host Hardware, UPS, TLS, Historical Rollup Backfill, Assessment Rules & Advisors (with a direct `Manage Rule Packs & Plugins in Extensions` shortcut to `/extensions?tab=diagnostics` for no-code `diagnostics-rules.json` overrides or SPI `.jar`/`.zip` plugins), and the privacy-checked Fleet Reliability Export.",
+                    "Click `Maintenance Handoff (NMT)` on `/health?tab=issues` (or `Export Selected Handoff` from the Bulk Triage bar) to export offline Ed25519-signed QR (`OSCAR-MH:1:`), JSON, CSV, and site public-key (`.pem`) packages for NMT field teams, and use the `Import Service Receipt (NMT → OSCAR)` tab (`OSCAR-SR:1:` webcam QR scan, `.json`/`.txt` upload, or paste) with mandatory dry-run preview to close the maintenance loop.",
+                ],
+                keyTerms: [
+                    {
+                        term: "Predictive Subsystem Health",
+                        meaning: "Evidence-first long-term diagnostics on `/health` and `/lane-view` covering 19 built-in indicators across detectors, motion, cameras/OCR, mobile units, host hardware, and operational stability.",
+                    },
+                    {
+                        term: "Bulk Maintenance Triage",
+                        meaning: "Multi-select workflow using row or group-header checkboxes and the sticky action bar to Defer, Snooze, Dismiss, Resolve, or Reopen up to 100 indicators atomically with a shared note and optional per-target service annotations.",
+                    },
+                    {
+                        term: "Defer to Maintenance",
+                        meaning: "Hides a known pending-repair issue from the main Dashboard indefinitely while keeping it open on `/health` (and automatically re-arming if severity escalates).",
+                    },
+                    {
+                        term: "Fleet Health Matrix",
+                        meaning: "Interactive 14/30-day color- and symbol-coded heatmap of all lanes on `/health?tab=fleet` with direct drilldowns to `/lane-view` baseline envelopes and per-lane Maintenance Issues.",
+                    },
+                ],
+                commonPitfalls: [
+                    "Using `Mark Resolved` instead of `Defer to Maintenance` before a technician physically repairs the lane: `Mark Resolved` resets the watch clock to post-repair data only, whereas `Defer to Maintenance` keeps the pending repair visible on `/health` while silencing Dashboard noise.",
+                    "Expecting site names, IPs, usernames, or free-text notes inside `Fleet Reliability Export`: the export is strictly allowlist-only and de-identified, with a mandatory privacy checklist and read-only JSON preview before download.",
+                ],
+                objectiveSummary: "Review Status of Health (`/health`) posture strip, grouped Bulk Triage, Fleet Matrix, and Host/Power diagnostics (`onlineLaneCount >= 2`).",
+            },
+            es: {
+                chipLabel: "Salud predictiva",
+                title: "Salud predictiva de subsistemas, triaje masivo y diagnóstico de flota",
+                screenshotCaption: "Estado de salud (/health) con franja superior de 4 tarjetas, Avisos de mantenimiento agrupados, diagnósticos claros y barra fija de triaje masivo.",
+                whyItMatters:
+                    "La deriva temprana de detectores, el deterioro óptico de cámaras, el desgaste de baterías y del disco aparecen en Estado de salud {{icon:health}} (`/health`) días o semanas antes de una caída inesperada. Agrupar avisos, gestionar lotes y revisar la flota de 14 días permite coordinar el mantenimiento sin saturar el Panel de garita.",
+                steps: [
+                    "Abra Estado de salud {{icon:health}} (`/health`), revise la franja superior de 4 tarjetas (`Carriles en vivo`, `Mantenimiento`, `Flota y móviles`, `Servidor y energía`) y entre en `Avisos de mantenimiento` (`/health?tab=issues`).",
+                    "Alterne el agrupamiento (`Lista`, `Por tipo de aviso`, `Por carril`) y despliegue una tarjeta para leer el título en lenguaje claro, telemetría observada, posibles causas, comprobaciones recomendadas y la etiqueta discreta de código técnico al pie para soporte especializado.",
+                    "Marque casillas por fila o la casilla de cabecera de grupo para abrir la barra fija de **Triaje masivo** (`Diferir a mantenimiento`, `Posponer`, `Descartar en la línea base`, `Resolver`, `Reabrir`), añada una nota compartida y active opcionalmente la anotación de servicio agrupada por carril/objetivo (hasta 100 avisos por lote).",
+                    "Consulte `Matriz de flota y móviles` (`/health?tab=fleet`) para revisar la Matriz de salud de la flota de 14 días y abrir el panel de tendencias en `/lane-view`; luego visite `Servidor, energía y reglas` (`/health?tab=infrastructure`) para comprobar hardware, UPS, TLS, indexación histórica, Reglas y asesores (con acceso directo `Gestionar paquetes de reglas y complementos en Extensiones` a `/extensions?tab=diagnostics` para paquetes `diagnostics-rules.json` o complementos SPI `.jar`/`.zip`) y la Exportación de fiabilidad de flota verificada.",
+                    "Pulse `Entrega de mantenimiento (NMT)` en `/health?tab=issues` (o `Exportar entrega seleccionada` en la barra de Triaje masivo) para exportar paquetes QR (`OSCAR-MH:1:`), JSON, CSV firmados con Ed25519 y la clave pública `.pem`, e importe recibos de servicio NMT (`OSCAR-SR:1:` por cámara, archivo `.json`/`.txt` o texto pegado) con vista previa obligatoria antes de aplicar cambios.",
+                ],
+                keyTerms: [
+                    {
+                        term: "Salud predictiva de subsistemas",
+                        meaning: "Diagnóstico continuo basado en evidencia en `/health` y `/lane-view` con 19 indicadores integrados para detectores, movimiento, cámaras/OCR, unidades móviles, servidor y estabilidad.",
+                    },
+                    {
+                        term: "Triaje masivo de mantenimiento",
+                        meaning: "Selección múltiple por fila o grupo con barra fija para diferir, posponer, descartar, resolver o reabrir hasta 100 avisos en un lote con nota compartida y anotaciones de servicio opcionales.",
+                    },
+                    {
+                        term: "Diferir a mantenimiento",
+                        meaning: "Oculta un aviso pendiente de reparación del Panel principal de forma indefinida mientras sigue abierto en `/health` (reactivándose automáticamente si la gravedad empeora).",
+                    },
+                    {
+                        term: "Matriz de salud de la flota",
+                        meaning: "Mapa de calor interactivo de 14/30 días codificado por color y símbolo en `/health?tab=fleet` con acceso directo a tendencias `/lane-view` y avisos por carril.",
+                    },
+                ],
+                commonPitfalls: [
+                    "Marcar `Resolver` antes de reparar físicamente el equipo: `Resolver` reinicia la vigilancia solo para datos nuevos tras la reparación; use `Diferir a mantenimiento` mientras el equipo espera intervención.",
+                    "Esperar nombres de sitio, IP, usuarios o texto libre en la `Exportación de fiabilidad de flota`: se rige por lista permitida anónima con verificación de privacidad y vista previa JSON obligatoria.",
+                ],
+                objectiveSummary: "Revisar la franja de estado en `/health`, el triaje masivo agrupado, la Matriz de flota y los diagnósticos de servidor y energía (`onlineLaneCount >= 2`).",
+            },
+            fr: {
+                chipLabel: "Santé prédictive",
+                title: "Santé prédictive des sous-systèmes, tri groupé et diagnostic de flotte",
+                screenshotCaption: "État de santé (/health) : bandeau de synthèse à 4 cartes, Avis de maintenance groupés, diagnostics en langage clair et barre d’actions groupées.",
+                whyItMatters:
+                    "Dérive détecteur, dégradation optique caméra, usure batterie et disque apparaissent dans État de santé {{icon:health}} (`/health`) plusieurs jours ou semaines avant une panne. Regrouper les avis, les traiter par lot et suivre la matrice 14 jours évite d’encombrer le Tableau de bord.",
+                steps: [
+                    "Ouvrez État de santé {{icon:health}} (`/health`), parcourez le bandeau à 4 cartes (`Voies en direct`, `Maintenance`, `Flotte et mobiles`, `Hôte et énergie`) et basculez sur `Avis de maintenance` (`/health?tab=issues`).",
+                    "Changez de regroupement (`Liste`, `Par type d’avis`, `Par voie`) et dépliez une fiche pour lire son intitulé en langage clair, la télémétrie observée, les causes possibles, les vérifications recommandées et la puce discrète de code technique en pied de carte pour l’assistance experte.",
+                    "Cochez des lignes ou la case d’en-tête d’un groupe pour ouvrir la barre fixe de **Tri groupé** (`Différer en maintenance`, `Reporter`, `Ignorer au niveau actuel`, `Résoudre`, `Rouvrir`), saisissez une note partagée et enregistrez si souhaité un marqueur d’intervention par voie/cible (jusqu’à 100 avis par lot).",
+                    "Ouvrez `Matrice flotte et mobiles` (`/health?tab=fleet`) pour inspecter la Matrice de santé de la flotte sur 14 jours et accéder au tiroir de tendances `/lane-view`, puis ouvrez `Hôte, énergie et règles` (`/health?tab=infrastructure`) pour consulter le matériel hôte, l’onduleur (UPS), TLS, l’indexation historique, les Règles et conseillers (avec raccourci direct `Gérer les packs de règles et greffons dans Extensions` vers `/extensions?tab=diagnostics` pour les packs `diagnostics-rules.json` ou greffons SPI `.jar`/`.zip`) et l’Export fiabilité de flotte vérifié.",
+                    "Cliquez sur `Transfert maintenance (NMT)` dans `/health?tab=issues` (ou `Exporter le transfert sélectionné` dans la barre de Tri groupé) pour exporter hors ligne des paquets QR (`OSCAR-MH:1:`), JSON, CSV signés Ed25519 et la clé publique `.pem`, puis utilisez `Importer un reçu d'intervention (NMT → OSCAR)` (`OSCAR-SR:1:` caméra, fichier `.json`/`.txt` ou texte) avec aperçu de simulation obligatoire.",
+                ],
+                keyTerms: [
+                    {
+                        term: "Santé prédictive des sous-systèmes",
+                        meaning: "Diagnostic continu fondé sur les preuves sur `/health` et `/lane-view` couvrant 19 indicateurs intégrés (détecteurs, mouvement, caméras/OCR, mobiles, hôte et stabilité).",
+                    },
+                    {
+                        term: "Tri groupé de maintenance",
+                        meaning: "Sélection multiple par ligne ou par groupe avec barre fixe pour différer, reporter, ignorer, résoudre ou rouvrir jusqu’à 100 avis d’un coup avec note partagée et marqueurs d’intervention.",
+                    },
+                    {
+                        term: "Différer en maintenance",
+                        meaning: "Masque durablement un avis en attente de réparation sur le Tableau de bord tout en le gardant ouvert dans `/health` (réarmement automatique si la gravité augmente).",
+                    },
+                    {
+                        term: "Matrice de santé de la flotte",
+                        meaning: "Carte thermique interactive 14/30 jours par couleur et symbole sur `/health?tab=fleet` avec accès direct aux courbes `/lane-view` et aux avis par voie.",
+                    },
+                ],
+                commonPitfalls: [
+                    "Cliquer sur `Résoudre` au lieu de `Différer en maintenance` avant l’intervention physique : `Résoudre` remet la surveillance à zéro sur les nouvelles données, alors que `Différer en maintenance` maintient le suivi ouvert sur `/health`.",
+                    "Chercher des noms de site, adresses IP ou notes libres dans l’`Export fiabilité de flotte` : cet export repose strictement sur liste blanche anonymisée avec contrôle de confidentialité et aperçu JSON en lecture seule.",
+                ],
+                objectiveSummary: "Examiner le bandeau `/health`, le tri groupé, la Matrice de flotte et les diagnostics Hôte/Énergie (`onlineLaneCount >= 2`).",
+            },
+            el: {
+                chipLabel: "Προγνωστική υγεία",
+                title: "Προγνωστική υγεία υποσυστημάτων, μαζική διαλογή & διαγνωστικά στόλου",
+                screenshotCaption: "Κατάσταση υγείας (/health) με λωρίδα 4 καρτών, ομαδοποιημένα Ζητήματα συντήρησης, διαγνωστικά σε απλή γλώσσα και σταθερή γραμμή μαζικών ενεργειών.",
+                whyItMatters:
+                    "Η πρώιμη απόκλιση ανιχνευτών, η φθορά καμερών, μπαταριών και δίσκου εμφανίζονται στην Κατάσταση υγείας {{icon:health}} (`/health`) ημέρες ή εβδομάδες πριν από απρογραμμάτιστη διακοπή. Η ομαδοποίηση, η μαζική διαλογή και ο πίνακας στόλου 14 ημερών συντονίζουν τη συντήρηση χωρίς να επιβαρύνουν τον Πίνακα ελέγχου.",
+                steps: [
+                    "Ανοίξτε την Κατάσταση υγείας {{icon:health}} (`/health`), ελέγξτε την επάνω λωρίδα 4 καρτών (`Ζωντανές λωρίδες`, `Συντήρηση`, `Στόλος & κινητά`, `Διακομιστής & ισχύς`) και μεταβείτε στην καρτέλα `Ζητήματα συντήρησης` (`/health?tab=issues`).",
+                    "Εναλλάξτε την ομαδοποίηση (`Λίστα`, `Κατά τύπο ζητήματος`, `Κατά λωρίδα`) και αναπτύξτε μια κάρτα για να δείτε τον τίτλο σε απλή γλώσσα, την παρατηρούμενη τηλεμετρία, τις πιθανές αιτίες, τους προτεινόμενους ελέγχους και τη διακριτική ετικέτα τεχνικού κωδικού στο υποσέλιδο για τεχνική κλιμάκωση.",
+                    "Επιλέξτε πλαίσια γραμμών ή το πλαίσιο επιλογής όλων σε μια ομάδα για να εμφανιστεί η σταθερή γραμμή **Μαζικής διαλογής** (`Αναβολή για συντήρηση`, `Προσωρινή αναβολή`, `Απόρριψη στο τρέχον επίπεδο`, `Επίλυση`, `Επανάνοιγμα`), προσθέστε κοινή σημείωση και καταγράψτε προαιρετικά ομαδοποιημένες σημειώσεις συντήρησης ανά στόχο (έως 100 δείκτες ανά δέσμη).",
+                    "Επισκεφθείτε `Πίνακας στόλου & κινητά` (`/health?tab=fleet`) για τον Πίνακα υγείας στόλου 14 ημερών και τη συρταρωτή ενότητα τάσεων στο `/lane-view`, και έπειτα `Διακομιστής, ισχύς & κανόνες` (`/health?tab=infrastructure`) για το υλικό, UPS, TLS, ιστορική ευρετηρίαση, Κανόνες αξιολόγησης & συμβούλους (με άμεση συντόμευση `Διαχείριση πακέτων κανόνων & προσθέτων στις Επεκτάσεις` στο `/extensions?tab=diagnostics` για πακέτα `diagnostics-rules.json` ή πρόσθετα SPI `.jar`/`.zip`) και την ελεγμένη για απόρρητο Εξαγωγή αξιοπιστίας στόλου.",
+                    "Πατήστε `Παράδοση συντήρησης (NMT)` στο `/health?tab=issues` (ή `Εξαγωγή επιλεγμένης παράδοσης` από τη Μαζική διαλογή) για εξαγωγή υπογεγραμμένων πακέτων QR (`OSCAR-MH:1:`), JSON, CSV Ed25519 και του δημόσιου κλειδιού `.pem`, και εισαγάγετε αποδείξεις συντήρησης NMT (`OSCAR-SR:1:` με κάμερα, αρχείο `.json`/`.txt` ή επικόλληση) με υποχρεωτική δοκιμαστική προεπισκόπηση.",
+                ],
+                keyTerms: [
+                    {
+                        term: "Προγνωστική υγεία υποσυστημάτων",
+                        meaning: "Τεκμηριωμένα μακροπρόθεσμα διαγνωστικά σε `/health` και `/lane-view` με 19 ενσωματωμένους δείκτες για ανιχνευτές, κίνηση, κάμερες/OCR, κινητές μονάδες, διακομιστή και σταθερότητα.",
+                    },
+                    {
+                        term: "Μαζική διαλογή συντήρησης",
+                        meaning: "Πολλαπλή επιλογή ανά γραμμή ή ομάδα με σταθερή γραμμή ενεργειών για μαζική αναβολή, απόρριψη, επίλυση ή επανάνοιγμα έως 100 δεικτών με κοινή σημείωση και προαιρετικές καταχωρίσεις συντήρησης.",
+                    },
+                    {
+                        term: "Αναβολή για συντήρηση",
+                        meaning: "Αποκρύπτει επ’ αόριστον ένα γνωστό θέμα σε αναμονή επισκευής από τον Πίνακα ελέγχου, κρατώντας το ανοικτό στο `/health` (με αυτόματη επανενεργοποίηση αν επιδεινωθεί).",
+                    },
+                    {
+                        term: "Πίνακας υγείας στόλου",
+                        meaning: "Διαδραστικός θερμικός χάρτης 14/30 ημερών με χρώματα και σύμβολα στο `/health?tab=fleet` και άμεση μετάβαση στις τάσεις `/lane-view` και στα ζητήματα ανά λωρίδα.",
+                    },
+                ],
+                commonPitfalls: [
+                    "Χρήση `Επίλυση` αντί `Αναβολή για συντήρηση` πριν από την πραγματική επισκευή: η `Επίλυση` μηδενίζει την παρακολούθηση μόνο για νέα δεδομένα, ενώ η `Αναβολή για συντήρηση` διατηρεί την εκκρεμότητα ορατή στο `/health`.",
+                    "Αναζήτηση ονομάτων εγκατάστασης, IP ή ελεύθερου κειμένου στην `Εξαγωγή αξιοπιστίας στόλου`: εξάγει αυστηρά ανωνυμοποιημένα πεδία με λίστα ελέγχου απορρήτου και προεπισκόπηση JSON πριν τη λήψη.",
+                ],
+                objectiveSummary: "Έλεγχος της λωρίδας `/health`, της ομαδοποιημένης μαζικής διαλογής, του Πίνακα στόλου και των διαγνωστικών διακομιστή/ισχύος (`onlineLaneCount >= 2`).",
+            },
+        },
+        spotlights: [
+            {
+                id: "health",
+                selector: '[data-testid="nav-item-health"]',
+                label: "Highlight Status of Health Icon",
+                labels: {
+                    es: "Resaltar icono de Estado de salud",
+                    fr: "Mettre en évidence l’icône État de santé",
+                    el: "Επισήμανση εικονιδίου Κατάστασης υγείας",
+                },
+                iconKey: "health",
+            },
+            {
+                id: "health-posture-issues",
+                selector: '[data-testid="health-posture-issues"], [data-testid="health-tab-issues"]',
+                label: "Highlight Maintenance Issues Tab",
+                labels: {
+                    es: "Resaltar pestaña Avisos de mantenimiento",
+                    fr: "Mettre en évidence l’onglet Avis de maintenance",
+                    el: "Επισήμανση καρτέλας Ζητήματα συντήρησης",
+                },
+                iconKey: "health",
+            },
+            {
+                id: "health-posture-fleet",
+                selector: '[data-testid="health-posture-fleet"], [data-testid="health-tab-fleet"]',
+                label: "Highlight Fleet & Mobile Tab",
+                labels: {
+                    es: "Resaltar pestaña Flota y móviles",
+                    fr: "Mettre en évidence l’onglet Flotte et mobiles",
+                    el: "Επισήμανση καρτέλας Στόλος & κινητά",
+                },
+                iconKey: "health",
+            },
+            {
+                id: "health-posture-infrastructure",
+                selector: '[data-testid="health-posture-infrastructure"], [data-testid="health-tab-infrastructure"]',
+                label: "Highlight Host, Power & Rules Tab",
+                labels: {
+                    es: "Resaltar pestaña Servidor, energía y reglas",
+                    fr: "Mettre en évidence l’onglet Hôte, énergie et règles",
+                    el: "Επισήμανση καρτέλας Διακομιστής, ισχύς & κανόνες",
+                },
+                iconKey: "health",
+            },
+        ],
+        spotlightSelector: '[data-testid="nav-item-health"]',
+        spotlightLabel: "Highlight Status of Health Icon",
+        objectiveSummary: "Review Status of Health (`/health`) posture strip, grouped Bulk Triage, Fleet Matrix, and Host/Power diagnostics (`onlineLaneCount >= 2`).",
         isAutoVerified: (v) => v.onlineLaneCount >= 2,
     },
 ];

@@ -1,0 +1,170 @@
+/*
+ * Copyright (c) 2026. Botts Innovative Research, Inc.
+ * All Rights Reserved
+ */
+
+/* Non-exclusive expandable DTC triage rows & group disclosures (modern-web-guidance: accordion) */
+.oscar-dtc-details {
+    border: 1px solid var(--dtc-border-color, rgba(128, 128, 128, 0.28));
+    border-inline-start-width: 4px;
+    border-inline-start-color: var(--dtc-accent-color, var(--dtc-border-color, rgba(128, 128, 128, 0.4)));
+    border-radius: 8px;
+    background: var(--dtc-surface-bg, transparent);
+}
+
+.oscar-dtc-summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.625rem 0.875rem;
+    cursor: pointer;
+    user-select: none;
+    min-block-size: 40px;
+}
+
+.oscar-dtc-summary::-webkit-details-marker {
+    display: none;
+}
+
+/* Rotated disclosure chevron immediately before label text */
+.oscar-dtc-summary::before {
+    content: "";
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    flex-shrink: 0;
+    border-inline-end: 2px solid currentColor;
+    border-block-end: 2px solid currentColor;
+    transform-origin: center;
+    rotate: -45deg;
+    opacity: 0.78;
+}
+
+.oscar-dtc-summary:dir(rtl)::before {
+    rotate: 135deg;
+}
+
+.oscar-dtc-details[open] > .oscar-dtc-summary::before {
+    rotate: 45deg;
+}
+
+.oscar-dtc-summary:focus-visible {
+    outline: 2px solid var(--dtc-focus-color, #1976d2);
+    outline-offset: -2px;
+    border-radius: 6px;
+}
+
+.oscar-dtc-body {
+    padding: 0.75rem 0.875rem 0.875rem;
+    border-top: 1px solid var(--dtc-divider-color, rgba(128, 128, 128, 0.2));
+}
+
+/* Group disclosure container (By Issue Type / By Lane) */
+.oscar-dtc-group {
+    border: 1px solid var(--dtc-divider-color, rgba(128, 128, 128, 0.25));
+    border-radius: 10px;
+    background: var(--dtc-group-bg, transparent);
+}
+
+.oscar-dtc-group-summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.625rem 0.875rem;
+    cursor: pointer;
+    user-select: none;
+    min-block-size: 40px;
+    font-weight: 600;
+}
+
+.oscar-dtc-group-summary::-webkit-details-marker {
+    display: none;
+}
+
+.oscar-dtc-group-summary::before {
+    content: "";
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    flex-shrink: 0;
+    border-inline-end: 2px solid currentColor;
+    border-block-end: 2px solid currentColor;
+    transform-origin: center;
+    rotate: -45deg;
+    opacity: 0.82;
+}
+
+.oscar-dtc-group-summary:dir(rtl)::before {
+    rotate: 135deg;
+}
+
+.oscar-dtc-group[open] > .oscar-dtc-group-summary::before {
+    rotate: 45deg;
+}
+
+.oscar-dtc-group-summary:focus-visible {
+    outline: 2px solid var(--dtc-focus-color, #1976d2);
+    outline-offset: -2px;
+    border-radius: 8px;
+}
+
+.oscar-dtc-group-body {
+    padding: 0.625rem 0.75rem 0.75rem;
+    border-top: 1px solid var(--dtc-divider-color, rgba(128, 128, 128, 0.18));
+}
+
+.oscar-dtc-details[data-selected="true"] {
+    box-shadow: inset 0 0 0 1px var(--dtc-focus-color, #1976d2);
+}
+
+/* Contextual sticky bulk triage action toolbar (appears only when >= 1 issue is selected) */
+.oscar-dtc-bulk-bar {
+    position: sticky;
+    top: 8px;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--dtc-bulk-border-color, #1976d2);
+    border-radius: 8px;
+    background: var(--dtc-bulk-bg, #ffffff);
+    box-shadow: var(--dtc-bulk-shadow, 0 2px 8px rgba(15, 23, 42, 0.08));
+}
+
+.oscar-dtc-bulk-bar:focus-within {
+    outline: 1px solid var(--dtc-bulk-border-color, #1976d2);
+}
+
+.oscar-dtc-bulk-separator {
+    display: inline-block;
+    inline-size: 1px;
+    block-size: 1.25rem;
+    border-inline-start: 1px solid var(--dtc-divider-color, rgba(128, 128, 128, 0.35));
+    flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .oscar-dtc-summary::before,
+    .oscar-dtc-group-summary::before {
+        transition: rotate 0.2s ease;
+    }
+}
+
+@media (forced-colors: active) {
+    .oscar-dtc-details,
+    .oscar-dtc-group,
+    .oscar-dtc-bulk-bar {
+        border-color: CanvasText;
+    }
+
+    .oscar-dtc-details[data-selected="true"] {
+        outline: 2px solid Highlight;
+    }
+
+    .oscar-dtc-bulk-separator {
+        border-inline-start-color: CanvasText;
+    }
+}
