@@ -58,6 +58,11 @@ import {
     ReportOutputFormat,
     sendCommand,
 } from "@/lib/data/oscar/OSCARCommands";
+import {
+    appendAdjudicationProvenance,
+    computeDwellSeconds,
+    createAdjudicationBatchId,
+} from "@/lib/data/oscar/adjudication/AdjudicationMetadata";
 import {isAdjudicationControlStream} from "@/lib/data/oscar/Utilities";
 import {
     buildNodeBucketBaseUrl,
@@ -292,6 +297,13 @@ export default function VehiclePassComparisonDialog({
     const knownPassKeysRef = useRef<Set<string>>(new Set());
     const profilesLoadedRef = useRef<boolean>(false);
     const profileFetchAbortRef = useRef<AbortController | null>(null);
+    const dialogOpenedAtRef = useRef<number>(Date.now());
+
+    useEffect(() => {
+        if (open) {
+            dialogOpenedAtRef.current = Date.now();
+        }
+    }, [open]);
 
     const [thumbnailsByKey, setThumbnailsByKey] = useState<
         Record<string, {url: string; source: "ocr" | "retained"}>
@@ -731,6 +743,18 @@ export default function VehiclePassComparisonDialog({
         setSubmittingBatch(true);
         setBatchStatus(null);
         const targetVehicleId = batchVehicleId.trim() || result?.formattedVehicleId || vehicleId.trim();
+        const dwellSec = computeDwellSeconds(dialogOpenedAtRef.current);
+        const batchFeedback = selectedPasses.length > 1
+            ? appendAdjudicationProvenance(notes, {
+                mode: "BULK_UI",
+                batchId: createAdjudicationBatchId(),
+                batchSize: selectedPasses.length,
+                ...(dwellSec !== undefined ? {dwellSec} : {}),
+            })
+            : appendAdjudicationProvenance(notes, {
+                mode: "EVENT_DETAILS",
+                ...(dwellSec !== undefined ? {dwellSec} : {}),
+            });
         let successCount = 0;
         let failCount = 0;
 
@@ -746,7 +770,7 @@ export default function VehiclePassComparisonDialog({
                     node,
                     csId,
                     generateAdjudicationCommandJSON(
-                        notes,
+                        batchFeedback,
                         adjCode,
                         isotopes,
                         secondaryStatus || "NONE",

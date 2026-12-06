@@ -1,6 +1,8 @@
 # OSCAR Viewer
 
-OSCAR Viewer (`4.1.2`) is the web operator and administration interface for [ORNL/oscar](https://github.com/ORNL/oscar), supporting real-time radiation portal and mobile detector monitoring, Predictive Subsystem Health ("Long-Term Status of Health") with browser-uploadable diagnostic rule packs & SPI advisors (`/extensions?tab=diagnostics`), alarm adjudication, fail-closed Operational Views, multi-format reports, Cargo NII (WCO UFF) radiograph inspection, UPS power visibility, and administration across four languages (`en`, `es`, `fr`, `el`).
+OSCAR Viewer (`4.2.0`) is the four-language (`en`, `es`, `fr`, `el`) web operator and administration interface for [ORNL/oscar](https://github.com/ORNL/oscar), supporting real-time radiation portal and mobile detector monitoring, alarm adjudication with bulk guardrails, fail-closed Operational Views, multi-format streaming reports, Cargo NII (WCO UFF) radiograph inspection, and UPS power visibility.
+
+It also provides Predictive Subsystem Health ("Long-Term Status of Health") with Automated Post-Maintenance Before/After Verification, Seasonal & Year-over-Year Analysis, Cross-Site Equipment & Firmware Reliability Benchmarking, a Visual 20-Rule Threshold Editor (`/extensions?tab=diagnostics`), instant sub-50 ms Multi-Year Operational Analytics (`/national-view` & `/dashboards`), Admin Operator Assessment & Multi-Port Oversight (`/national-view` & `/users`), and a detached Zero-SSH Host Administration Console (`/health?tab=infrastructure`).
 
 ## Architecture & Toolchain
 

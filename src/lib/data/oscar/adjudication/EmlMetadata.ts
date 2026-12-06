@@ -5,6 +5,7 @@ import {
     EXTENDED_OCCUPANCY_GAMMA_CODE,
     EXTENDED_OCCUPANCY_GAMMA_MARKER,
 } from "./models/AdjudicationConstants";
+import {parseAdjudicationProvenance} from "./AdjudicationMetadata";
 
 export const EML_METADATA_PREFIX = "EML_METADATA:";
 
@@ -80,7 +81,7 @@ export function parseAdjudicationFeedbackWithEmlMetadata(rawFeedback: unknown): 
     summaryText: string;
     emlMetadata: EmlMetadataSummary | null;
 } {
-    const text = typeof rawFeedback === "string" ? rawFeedback : String(rawFeedback ?? "");
+    const text = parseAdjudicationProvenance(rawFeedback).cleanText;
     const markerIndex = text.indexOf(EML_METADATA_PREFIX);
     if (markerIndex < 0) {
         return {summaryText: text, emlMetadata: null};

@@ -149,6 +149,49 @@ export interface IndicatorDrilldownLinks {
     eventLog?: string | null;
 }
 
+export type PostMaintenanceVerificationStatus =
+    | "VERIFIED_IMPROVED"
+    | "UNCHANGED_ESCALATE"
+    | "WORSENED_ESCALATE"
+    | "PENDING_POST_WINDOW"
+    | "INSUFFICIENT_DATA";
+
+export type PostMaintenanceMetricOutcome =
+    | "IMPROVED"
+    | "UNCHANGED"
+    | "WORSENED"
+    | "INSUFFICIENT_DATA";
+
+export interface PostMaintenanceMetricDelta {
+    metricKey: string;
+    label: string;
+    unit: string;
+    higherIsBetter: boolean;
+    preValue: number | null;
+    postValue: number | null;
+    deltaAbsolute: number | null;
+    deltaPct: number | null;
+    outcome: PostMaintenanceMetricOutcome;
+}
+
+export interface PostMaintenanceVerification {
+    annotationId: string;
+    status: PostMaintenanceVerificationStatus;
+    preWindowHours: number;
+    postWindowHours: number;
+    daysElapsedSinceService: number;
+    primaryMetricKey: string | null;
+    primaryMetricLabel: string | null;
+    preValue: number | null;
+    postValue: number | null;
+    deltaPct: number | null;
+    unit: string | null;
+    improved: boolean;
+    escalateRecommended: boolean;
+    summary: string;
+    metricDeltas: PostMaintenanceMetricDelta[];
+}
+
 export interface DiagnosticIndicator {
     indicatorId: string;
     dtcCode: string;
@@ -179,7 +222,10 @@ export interface DiagnosticIndicator {
     sparkline?: IndicatorSparkline | null;
     recentFaultTimestamps?: string[];
     drilldownLinks?: IndicatorDrilldownLinks | null;
+    postMaintenanceVerification?: PostMaintenanceVerification | null;
 }
+
+export type DiagnosticIndicatorEntry = DiagnosticIndicator;
 
 export interface ServiceAnnotation {
     annotationId: string;
@@ -191,7 +237,10 @@ export interface ServiceAnnotation {
     summary: string;
     author?: string | null;
     linkedIndicatorIds?: string[];
+    verification?: PostMaintenanceVerification | null;
 }
+
+export type ServiceAnnotationEntry = ServiceAnnotation;
 
 export interface DiagnosticAdvisorMetadata {
     advisorId: string;
@@ -285,6 +334,13 @@ export interface SubsystemDiagnosticsResponse {
     backfill?: BackfillStatus | null;
 }
 
+export interface NationalDtcTrendItem {
+    dtcCode: string;
+    activeCount: number;
+    ratePer1000Hours: number;
+    trendDirection: "UP" | "STABLE" | "DOWN";
+}
+
 export interface NationalHealthSummary {
     schemaVersion: number;
     generatedAt: string;
@@ -298,6 +354,187 @@ export interface NationalHealthSummary {
     mobileWarningsCount: number;
     hostWarningsCount: number;
     topDtcCodes: string[];
+    laneCount?: number;
+    observedHours30d?: number;
+    rpmUptimePct30d?: number | null;
+    cameraUptimePct30d?: number | null;
+    dtcRatePer1000LaneHours?: number | null;
+    topDtcTrends?: NationalDtcTrendItem[];
+    equipmentFamilyCounts?: Record<string, number>;
+}
+
+export type OperationalAnalyticsGranularity = "daily" | "monthly";
+export type OperationalAnalyticsQueryGranularity = "auto" | "daily" | "monthly";
+export type OperationalAnalyticsWindowDays = 30 | 90 | 365 | 1825 | 3650;
+export type OperationalAnalyticsSpeedComplianceMethod =
+    | "EXACT_SAMPLE_COUNT"
+    | "HOURLY_MODAL_ESTIMATE"
+    | "MIXED";
+
+export interface OperationalAnalyticsSiteSummary {
+    totalOccupancies: number;
+    gammaAlarms: number;
+    neutronAlarms: number;
+    gammaNeutronAlarms: number;
+    totalAlarms: number;
+    alarmRatePct: number;
+    gammaAlarmRatePct: number;
+    neutronAlarmRatePct: number;
+    rpmUptimePct: number;
+    cameraUptimePct: number;
+    rpmDisconnects: number;
+    cameraDisconnects: number;
+    observedLaneHours: number;
+    speedSamplesValid: number;
+    speedArtifactsExcludedGt100: number;
+    speedMissingOrZero: number;
+    speedAbove8KphCount: number;
+    speedAbove8KphPct: number;
+    speedComplianceMethod: OperationalAnalyticsSpeedComplianceMethod;
+    modalSpeedKph: number | null;
+}
+
+export interface OperationalAnalyticsSeriesBucket {
+    bucketKey: string;
+    bucketStartUtc: string;
+    occupancies: number;
+    gammaAlarms: number;
+    neutronAlarms: number;
+    gammaNeutronAlarms: number;
+    totalAlarms: number;
+    alarmRatePct: number;
+    rpmUptimePct: number;
+    cameraUptimePct: number;
+    speedAbove8KphPct: number;
+    modalSpeedKph: number | null;
+}
+
+export interface OperationalAnalyticsShiftHeatmap {
+    timezone: string;
+    days: string[];
+    occupanciesByDayHour: number[][];
+    alarmsByDayHour: number[][];
+    peakDay: string | null;
+    peakHour: number | null;
+    peakHourOccupancies: number;
+}
+
+export interface OperationalAnalyticsSpeedBin {
+    speedKph: number;
+    sampleCount: number;
+}
+
+export interface OperationalAnalyticsLaneRow {
+    laneUid: string;
+    laneLabel: string;
+    equipmentFamily: string;
+    observedHours: number;
+    occupancies: number;
+    gammaAlarms: number;
+    neutronAlarms: number;
+    gammaNeutronAlarms: number;
+    alarmRatePct: number;
+    rpmUptimePct: number;
+    cameraUptimePct: number;
+    rpmOfflineSeconds: number;
+    cameraOfflineSeconds: number;
+    rpmDisconnects: number;
+    cameraDisconnects: number;
+    speedSamplesValid: number;
+    speedAbove8KphPct: number;
+    speedArtifactsExcludedGt100: number;
+    modalSpeedKph: number | null;
+}
+
+export interface OperationalAnalyticsPayload {
+    schemaVersion: number;
+    generatedAt: string;
+    windowStartUtc: string;
+    windowEndUtc: string;
+    windowDays: number;
+    granularity: OperationalAnalyticsGranularity;
+    monthsCovered: number;
+    laneCount: number;
+    siteSummary: OperationalAnalyticsSiteSummary;
+    series: OperationalAnalyticsSeriesBucket[];
+    shiftHeatmap: OperationalAnalyticsShiftHeatmap;
+    speedDistribution: OperationalAnalyticsSpeedBin[];
+    lanes: OperationalAnalyticsLaneRow[];
+    backfill?: Record<string, unknown>;
+}
+
+export interface FetchOperationalAnalyticsParams {
+    start?: string | null;
+    end?: string | null;
+    windowDays?: number;
+    granularity?: OperationalAnalyticsQueryGranularity;
+    laneUID?: string | readonly string[] | null;
+    signal?: AbortSignal;
+    timeoutMs?: number;
+}
+
+export interface FleetBenchmarkPortalModelRow {
+    equipmentFamily: string;
+    driverModel: string;
+    siteCount: number;
+    unitCount: number;
+    operatingHours: number;
+    totalDtcRatePer1000Hours: number;
+    estimatedMtbfHours: number | null;
+    diurnalSwingP50Pct: number | null;
+    rpmUptimePct: number | null;
+    cameraUptimePct: number | null;
+    topDtcRatesPer1000Hours: Record<string, number>;
+}
+
+export interface FleetBenchmarkMobileModelFirmwareRow {
+    equipmentFamily: string;
+    deviceModel: string;
+    firmwareVersion: string;
+    siteCount: number;
+    unitCount: number;
+    operatingHours: number;
+    totalDtcRatePer1000Hours: number;
+    coldStartStabP95MedianSec: number | null;
+    batteryDecaySlopePctPer30d: number | null;
+    k40DriftP50Pct: number | null;
+    topDtcRatesPer1000Hours: Record<string, number>;
+}
+
+export interface FleetBenchmarkClimateTagRow {
+    climateTag: string;
+    siteCount: number;
+    operatingHours: number;
+    totalDtcRatePer1000Hours: number;
+    rpmUptimePct: number | null;
+    cameraUptimePct: number | null;
+    topDtcRatesPer1000Hours: Record<string, number>;
+}
+
+export interface FleetBenchmarkSiteComparisonRow {
+    sitePseudonym: string;
+    laneCountBucket: string;
+    dailyThroughputTier: string;
+    climateTags: string[];
+    oscarVersion: string;
+    operatingHours: number;
+    totalDtcRatePer1000Hours: number;
+    rpmUptimePct: number | null;
+    cameraUptimePct: number | null;
+}
+
+export interface FleetBenchmarkAggregation {
+    schemaVersion: number;
+    generatedAt: string;
+    exportsAccepted: number;
+    privacyGatePassedAll: boolean;
+    totalOperatingLaneHours: number;
+    totalOperatingMobileHours: number;
+    climateBandsRepresented: string[];
+    byPortalModel: FleetBenchmarkPortalModelRow[];
+    byMobileModelFirmware: FleetBenchmarkMobileModelFirmwareRow[];
+    byClimateTag: FleetBenchmarkClimateTagRow[];
+    siteComparisons: FleetBenchmarkSiteComparisonRow[];
 }
 
 export interface LaneTrendBucket {
@@ -340,6 +577,66 @@ export interface FaultBarcodeTick {
     severity: DiagnosticSeverity | string;
 }
 
+export interface LaneSeasonalMonthPoint {
+    month: string;
+    year: number;
+    monthOfYear: number;
+    cleanHours: number;
+    gammaBgMedian?: number | null;
+    quietGammaBgMedian?: number | null;
+    peakGammaBgMedian?: number | null;
+    peakToQuietDeltaPct?: number | null;
+    sitePeerGammaMedian?: number | null;
+    gammaFanoMedian?: number | null;
+    quietGammaFanoMedian?: number | null;
+    peakGammaFanoMedian?: number | null;
+    neutronBgMedian?: number | null;
+    neutronFanoMedian?: number | null;
+}
+
+export interface LaneSeasonalYoyComparison {
+    monthOfYear: number;
+    latestMonth: string;
+    priorMonth: string;
+    latestQuietGamma?: number | null;
+    priorQuietGamma?: number | null;
+    yoyBaselineDriftPct?: number | null;
+    peerNormalizedDriftPct?: number | null;
+    latestPeakFano?: number | null;
+    priorPeakFano?: number | null;
+    yoyPeakFanoDelta?: number | null;
+    latestPeakToQuietDeltaPct?: number | null;
+    priorPeakToQuietDeltaPct?: number | null;
+}
+
+export interface LaneSeasonalAnalysis {
+    timeZoneId: string;
+    quietWindowLocal: string;
+    peakWindowLocal: string;
+    monthsAvailable: number;
+    yearsSpanned: number;
+    sufficientForSeasonal: boolean;
+    sufficientForYoy: boolean;
+    peerMode: "SITE_MEDIAN" | "SELF_BASELINE" | string;
+    latestAnnualAmplitudePct?: number | null;
+    priorAnnualAmplitudePct?: number | null;
+    yoyAmplitudeDeltaPct?: number | null;
+    sitePeerAnnualAmplitudePct?: number | null;
+    peerAmplitudeRatio?: number | null;
+    yoyQuietBaselineDriftPct?: number | null;
+    yoyPeerNormalizedDriftPct?: number | null;
+    yoyPeakFanoDelta?: number | null;
+    latestPeakFanoMedian?: number | null;
+    priorPeakFanoMedian?: number | null;
+    latestQuietFanoMedian?: number | null;
+    latestPeakToQuietDeltaPct?: number | null;
+    priorPeakToQuietDeltaPct?: number | null;
+    yoyNeutronBaselineDriftPct?: number | null;
+    matchedYoyMonthCount: number;
+    monthlySeries: LaneSeasonalMonthPoint[];
+    yoyMonthComparisons: LaneSeasonalYoyComparison[];
+}
+
 export interface LaneHealthTrendsResponse {
     schemaVersion: number;
     laneUid: string;
@@ -350,6 +647,7 @@ export interface LaneHealthTrendsResponse {
     laneSeries: LaneTrendBucket[];
     sitePeerRibbon: SitePeerRibbonBucket[];
     diurnalMatrix?: DiurnalMatrix | null;
+    seasonalAnalysis?: LaneSeasonalAnalysis | null;
     faultBarcodeTicks: FaultBarcodeTick[];
     serviceAnnotations: ServiceAnnotation[];
     indicators: DiagnosticIndicator[];
@@ -864,12 +1162,17 @@ export async function createServiceAnnotation(
 
 export async function previewFleetReliabilityExport(
     body: FleetExportRequest,
-    options?: {signal?: AbortSignal},
+    options?: {signal?: AbortSignal; node?: INode | null},
 ): Promise<FleetExportPreviewResponse> {
     let lastError = "Fleet export preview endpoint unavailable";
-    for (const base of DIAGNOSTICS_BASES) {
+    const bases = resolveNodeDiagnosticsBases(options?.node);
+    const authHeaders: Record<string, string> =
+        options?.node && typeof options.node.getBasicAuthHeader === "function"
+            ? {...options.node.getBasicAuthHeader()}
+            : {};
+    for (const base of bases) {
         const url = `${base}/fleet-export/preview`;
-        const res = await fetch(url, buildPostInit(url, body, options?.signal));
+        const res = await fetch(url, buildPostInit(url, body, options?.signal, authHeaders));
         if (res.status === 404) {
             lastError = await parseErrorMessage(res);
             continue;
@@ -974,4 +1277,228 @@ export async function fetchAssessmentRules(options?: {
     } catch {
         return null;
     }
+}
+
+export class DiagnosticsApiError extends Error {
+    status: number | null;
+    code: "unauthorized" | "forbidden" | "unsupported" | "timeout" | "aborted" | "network" | "error";
+
+    constructor(
+        message: string,
+        code: "unauthorized" | "forbidden" | "unsupported" | "timeout" | "aborted" | "network" | "error",
+        status: number | null = null,
+    ) {
+        super(message);
+        this.name = "DiagnosticsApiError";
+        this.code = code;
+        this.status = status;
+    }
+}
+
+function buildAuthHeadersForNode(node?: INode | null): Record<string, string> {
+    if (node && typeof node.getBasicAuthHeader === "function") {
+        return {...node.getBasicAuthHeader()};
+    }
+    return {};
+}
+
+function buildOperationalAnalyticsQuery(params?: FetchOperationalAnalyticsParams): string {
+    const query = new URLSearchParams();
+    if (params?.start && params.start.trim().length > 0) {
+        query.set("start", params.start.trim());
+    }
+    if (params?.end && params.end.trim().length > 0) {
+        query.set("end", params.end.trim());
+    }
+    if (typeof params?.windowDays === "number" && Number.isFinite(params.windowDays) && params.windowDays > 0) {
+        query.set("windowDays", String(Math.round(params.windowDays)));
+    }
+    if (params?.granularity && params.granularity.trim().length > 0) {
+        query.set("granularity", params.granularity.trim());
+    }
+    if (typeof params?.laneUID === "string" && params.laneUID.trim().length > 0) {
+        query.set("laneUID", params.laneUID.trim());
+    } else if (Array.isArray(params?.laneUID)) {
+        const cleaned = params.laneUID.map((u) => String(u ?? "").trim()).filter(Boolean);
+        if (cleaned.length > 0) {
+            query.set("laneUID", cleaned.join(","));
+        }
+    }
+    const qs = query.toString();
+    return qs ? `?${qs}` : "";
+}
+
+export async function fetchOperationalAnalytics(
+    node?: INode | null,
+    params?: FetchOperationalAnalyticsParams,
+): Promise<OperationalAnalyticsPayload> {
+    const bases = resolveNodeDiagnosticsBases(node);
+    const query = buildOperationalAnalyticsQuery(params);
+    const headers: Record<string, string> = {
+        Accept: "application/json",
+        ...buildAuthHeadersForNode(node),
+    };
+
+    const controller = new AbortController();
+    let timedOut = false;
+    const onExternalAbort = () => controller.abort(params?.signal?.reason);
+    if (params?.signal) {
+        if (params.signal.aborted) {
+            controller.abort(params.signal.reason);
+        } else {
+            params.signal.addEventListener("abort", onExternalAbort, {once: true});
+        }
+    }
+    const timeoutMs = typeof params?.timeoutMs === "number" && Number.isFinite(params.timeoutMs) && params.timeoutMs > 0
+        ? params.timeoutMs
+        : 20_000;
+    const timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+    }, timeoutMs);
+
+    let sawNotFound = false;
+    try {
+        for (const base of bases) {
+            const url = `${base}/operational-analytics${query}`;
+            const res = await fetch(url, buildGetInit(url, headers, {
+                signal: controller.signal,
+                priority: "auto",
+            }));
+            if (res.status === 404) {
+                sawNotFound = true;
+                continue;
+            }
+            if (res.status === 401) {
+                throw new DiagnosticsApiError("Authentication required", "unauthorized", 401);
+            }
+            if (res.status === 403) {
+                throw new DiagnosticsApiError("Permission denied", "forbidden", 403);
+            }
+            if (!res.ok) {
+                throw new DiagnosticsApiError(await parseErrorMessage(res), "error", res.status);
+            }
+            const data = await res.json();
+            if (data && typeof data === "object" && data.siteSummary && Array.isArray(data.series)) {
+                return data as OperationalAnalyticsPayload;
+            }
+            throw new DiagnosticsApiError("Invalid operational analytics payload", "error", res.status);
+        }
+
+        if (sawNotFound) {
+            throw new DiagnosticsApiError(
+                "Operational analytics endpoint is not supported on this OSCAR node",
+                "unsupported",
+                404,
+            );
+        }
+        throw new DiagnosticsApiError("Operational analytics endpoint unavailable", "error", null);
+    } catch (err: unknown) {
+        if (err instanceof DiagnosticsApiError) {
+            throw err;
+        }
+        if (timedOut) {
+            throw new DiagnosticsApiError("Operational analytics request timed out", "timeout", null);
+        }
+        if (params?.signal?.aborted || (err instanceof DOMException && err.name === "AbortError")) {
+            throw new DiagnosticsApiError("Operational analytics request aborted", "aborted", null);
+        }
+        throw new DiagnosticsApiError(err instanceof Error ? err.message : String(err), "network", null);
+    } finally {
+        clearTimeout(timer);
+        if (params?.signal) {
+            params.signal.removeEventListener("abort", onExternalAbort);
+        }
+    }
+}
+
+export async function fetchOperationalAnalyticsSafe(
+    node?: INode | null,
+    params?: FetchOperationalAnalyticsParams,
+): Promise<OperationalAnalyticsPayload | null> {
+    try {
+        return await fetchOperationalAnalytics(node, params);
+    } catch {
+        return null;
+    }
+}
+
+export async function fetchServiceAnnotationVerificationsSafe(
+    node?: INode | null,
+    options?: {signal?: AbortSignal},
+): Promise<PostMaintenanceVerification[] | null> {
+    try {
+        const bases = resolveNodeDiagnosticsBases(node);
+        const headers: Record<string, string> = {
+            Accept: "application/json",
+            ...buildAuthHeadersForNode(node),
+        };
+        for (const base of bases) {
+            const url = `${base}/service-annotations/verifications`;
+            const res = await fetch(url, buildGetInit(url, headers, {
+                signal: options?.signal,
+                priority: "low",
+            }));
+            if (res.status === 404) {
+                continue;
+            }
+            if (!res.ok) {
+                return null;
+            }
+            const data = await res.json();
+            if (Array.isArray(data)) {
+                return data as PostMaintenanceVerification[];
+            }
+            if (data && typeof data === "object" && Array.isArray(data.verifications)) {
+                return data.verifications as PostMaintenanceVerification[];
+            }
+            return null;
+        }
+        return null;
+    } catch {
+        return null;
+    }
+}
+
+export async function aggregateFleetBenchmarks(
+    node: INode | null | undefined,
+    exportsList: Array<Record<string, unknown>>,
+    options?: {signal?: AbortSignal},
+): Promise<FleetBenchmarkAggregation> {
+    const bases = resolveNodeDiagnosticsBases(node);
+    const authHeaders = buildAuthHeadersForNode(node);
+    let lastError = "Fleet benchmark aggregation endpoint unavailable";
+    let sawNotFound = false;
+
+    for (const base of bases) {
+        const url = `${base}/fleet-benchmark/aggregate`;
+        const res = await fetch(
+            url,
+            buildPostInit(url, {exports: exportsList}, options?.signal, authHeaders),
+        );
+        if (res.status === 404) {
+            sawNotFound = true;
+            lastError = await parseErrorMessage(res);
+            continue;
+        }
+        if (res.status === 401) {
+            throw new DiagnosticsApiError("Authentication required", "unauthorized", 401);
+        }
+        if (res.status === 403) {
+            throw new DiagnosticsApiError("Administrator privileges required", "forbidden", 403);
+        }
+        if (!res.ok) {
+            throw new DiagnosticsApiError(await parseErrorMessage(res), "error", res.status);
+        }
+        const data = await res.json();
+        if (data && typeof data === "object" && typeof data.exportsAccepted === "number") {
+            return data as FleetBenchmarkAggregation;
+        }
+        throw new DiagnosticsApiError("Invalid fleet benchmark response", "error", res.status);
+    }
+
+    if (sawNotFound) {
+        throw new DiagnosticsApiError(lastError, "unsupported", 404);
+    }
+    throw new DiagnosticsApiError(lastError, "error", null);
 }

@@ -42,6 +42,18 @@ export interface INationalTableData {
     criticalMaintenanceCount?: number | null;
     offlineSubsystemsCount?: number | null;
     topDtcCodes?: string[];
+    laneCount?: number | null;
+    observedHours30d?: number | null;
+    rpmUptimePct30d?: number | null;
+    cameraUptimePct30d?: number | null;
+    dtcRatePer1000LaneHours?: number | null;
+    topDtcTrends?: Array<{
+        dtcCode: string;
+        activeCount: number;
+        ratePer1000Hours: number;
+        trendDirection: "UP" | "STABLE" | "DOWN";
+    }>;
+    equipmentFamilyCounts?: Record<string, number>;
 }
 
 

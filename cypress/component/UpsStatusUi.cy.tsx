@@ -235,7 +235,7 @@ describe("UPS status client helpers and UI", () => {
     });
 
     it("surfaces Video Guide #36 and the 4-locale UPS glossary entry in HelpDialog", () => {
-        expect(VIDEO_GUIDES_CATALOG.length).to.equal(37);
+        expect(VIDEO_GUIDES_CATALOG.length).to.equal(40);
         const guide36 = getVideoGuideBySlug("36-ups-monitoring-and-controlled-shutdown");
         expect(guide36?.badge).to.equal("36");
         expect(guide36?.track).to.equal("A");
@@ -307,7 +307,7 @@ describe("UPS status client helpers and UI", () => {
         // Switch back to English and verify Guide #36 inside Track A plays with 4 caption tracks
         cy.get('[data-testid="set-ups-help-locale-en"]').click({force: true});
         cy.get('[role="tab"]').eq(3).click();
-        cy.contains("Browse & Play All 37 Workflow Video Guides Inline").should("be.visible");
+        cy.contains("Browse & Play All 40 Workflow Video Guides Inline").should("be.visible");
         cy.get('[data-testid="help-video-track-A"] > summary').click();
         cy.get('[data-testid="help-catalog-watch-36"]').should("be.visible").click();
         cy.get('[data-testid="help-video-element"] source')

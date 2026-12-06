@@ -8,7 +8,7 @@
 import React, {useContext} from "react";
 import {useSelector} from "react-redux";
 import {Alert, Button, Stack, Typography} from "@mui/material";
-import {CloseRounded, ListAltRounded, OpenInNewRounded} from "@mui/icons-material";
+import {CloseRounded, OpenInNewRounded} from "@mui/icons-material";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import {useAppDispatch} from "@/lib/state/Hooks";
@@ -19,8 +19,11 @@ import {
     dismissLiveAlarm,
     type LiveAlarmType,
     selectActiveLiveAlarms,
+    setSelectedEvent,
 } from "@/lib/state/EventDataSlice";
+import {setEventPreview, setSelectedRowId} from "@/lib/state/EventPreviewSlice";
 import {setCurrentLane} from "@/lib/state/LaneViewSlice";
+import {buildEventDetailsHref} from "@/lib/data/oscar/EventLookup";
 import "./GlobalActiveAlarmBanner.css";
 
 export interface GlobalActiveAlarmBannerProps {
@@ -47,9 +50,31 @@ function buildLaneViewHref(scopedHref: (path: string) => string, laneName: strin
     return `${base}${sep}name=${encodeURIComponent(laneName)}`;
 }
 
+function buildEventHref(
+    scopedHref: (path: string) => string,
+    eventId?: string | null,
+    nodeId?: string | null,
+): string {
+    const normalized = eventId?.trim();
+    if (!normalized) {
+        return scopedHref("/event-details");
+    }
+    try {
+        return scopedHref(buildEventDetailsHref(normalized, nodeId));
+    } catch {
+        return scopedHref("/event-details");
+    }
+}
+
 /**
  * High-visibility, non-blocking global active radiation alarm banner rendered across
  * every OSCAR route while one or more lanes report an active live alarm.
+ *
+ * Two-stage primary CTA:
+ * - Stage 1 (alarm in progress): links directly to live lane monitoring (`/lane-view`).
+ * - Stage 2 (occupancy alarm event available): switches automatically to direct alarm
+ *   inspection (`/event-details`), seeding Redux state for instant rendering even before
+ *   the persisted ConSys observation ID finishes resolving.
  */
 export default function GlobalActiveAlarmBanner({
     onNavigate,
@@ -69,8 +94,10 @@ export default function GlobalActiveAlarmBanner({
     }
 
     const primary = alarms[0];
-    const primaryHref = buildLaneViewHref(scopedHref, primary.laneName);
-    const queueHref = scopedHref("/");
+    const resolvedEventId = primary.eventId?.trim() || primary.eventData?.occupancyObsId?.trim() || null;
+    const isEventReady = Boolean(resolvedEventId || primary.eventData);
+    const primaryLaneHref = buildLaneViewHref(scopedHref, primary.laneName);
+    const primaryEventHref = buildEventHref(scopedHref, resolvedEventId, primary.nodeId);
 
     const headline = alarms.length === 1
         ? t("globalAlarmSingle", {
@@ -97,8 +124,17 @@ export default function GlobalActiveAlarmBanner({
         }
     };
 
-    const handleOpenQueue = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-        dispatch(dismissAllLiveAlarms());
+    const handleOpenEvent = (
+        event: React.MouseEvent<HTMLAnchorElement>,
+        alarm: ActiveLiveAlarm,
+        href: string,
+    ) => {
+        if (alarm.eventData) {
+            dispatch(setEventPreview({isOpen: false, eventData: alarm.eventData}));
+            dispatch(setSelectedRowId(alarm.eventData.id));
+            dispatch(setSelectedEvent(alarm.eventData));
+        }
+        dispatch(dismissLiveAlarm(alarm.laneName));
         if (onNavigate) {
             event.preventDefault();
             onNavigate(href);
@@ -108,6 +144,27 @@ export default function GlobalActiveAlarmBanner({
     const handleDismissAll = () => {
         dispatch(dismissAllLiveAlarms());
     };
+
+    const primaryButtonSx = {
+        textTransform: "none",
+        fontWeight: 700,
+        whiteSpace: "nowrap",
+        borderColor: "rgba(255, 255, 255, 0.72)",
+        minBlockSize: "28px",
+        minInlineSize: "28px",
+        "@media (pointer: coarse)": {
+            minBlockSize: "44px",
+            minInlineSize: "44px",
+        },
+        "&:hover": {
+            borderColor: "#ffffff",
+            bgcolor: "rgba(255, 255, 255, 0.14)",
+        },
+        "&:focus-visible": {
+            outline: "2px solid #ffffff",
+            outlineOffset: "2px",
+        },
+    } as const;
 
     return (
         <Alert
@@ -119,66 +176,39 @@ export default function GlobalActiveAlarmBanner({
             data-testid="global-active-alarm-banner"
             action={
                 <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-                    <Button
-                        component="a"
-                        href={primaryHref}
-                        color="inherit"
-                        size="small"
-                        variant="outlined"
-                        endIcon={<OpenInNewRounded fontSize="small" aria-hidden="true"/>}
-                        onClick={(event: React.MouseEvent<HTMLAnchorElement>) =>
-                            handleOpenLane(event, primary.laneName, primaryHref)
-                        }
-                        data-testid="global-alarm-open-lane-btn"
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: 700,
-                            whiteSpace: "nowrap",
-                            borderColor: "rgba(255, 255, 255, 0.72)",
-                            minBlockSize: "28px",
-                            minInlineSize: "28px",
-                            "@media (pointer: coarse)": {
-                                minBlockSize: "44px",
-                                minInlineSize: "44px",
-                            },
-                            "&:hover": {
-                                borderColor: "#ffffff",
-                                bgcolor: "rgba(255, 255, 255, 0.14)",
-                            },
-                        }}
-                    >
-                        {t("globalAlarmOpenLane", {lane: primary.laneName})}
-                    </Button>
-                    <Button
-                        component="a"
-                        href={queueHref}
-                        color="inherit"
-                        size="small"
-                        variant="outlined"
-                        startIcon={<ListAltRounded fontSize="small" aria-hidden="true"/>}
-                        onClick={(event: React.MouseEvent<HTMLAnchorElement>) =>
-                            handleOpenQueue(event, queueHref)
-                        }
-                        data-testid="global-alarm-open-queue-btn"
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: 700,
-                            whiteSpace: "nowrap",
-                            borderColor: "rgba(255, 255, 255, 0.72)",
-                            minBlockSize: "28px",
-                            minInlineSize: "28px",
-                            "@media (pointer: coarse)": {
-                                minBlockSize: "44px",
-                                minInlineSize: "44px",
-                            },
-                            "&:hover": {
-                                borderColor: "#ffffff",
-                                bgcolor: "rgba(255, 255, 255, 0.14)",
-                            },
-                        }}
-                    >
-                        {t("globalAlarmOpenQueue")}
-                    </Button>
+                    {isEventReady ? (
+                        <Button
+                            component="a"
+                            href={primaryEventHref}
+                            color="inherit"
+                            size="small"
+                            variant="outlined"
+                            endIcon={<OpenInNewRounded fontSize="small" aria-hidden="true"/>}
+                            onClick={(event: React.MouseEvent<HTMLAnchorElement>) =>
+                                handleOpenEvent(event, primary, primaryEventHref)
+                            }
+                            data-testid="global-alarm-open-event-btn"
+                            sx={primaryButtonSx}
+                        >
+                            {t("globalAlarmOpenEvent", {lane: primary.laneName})}
+                        </Button>
+                    ) : (
+                        <Button
+                            component="a"
+                            href={primaryLaneHref}
+                            color="inherit"
+                            size="small"
+                            variant="outlined"
+                            endIcon={<OpenInNewRounded fontSize="small" aria-hidden="true"/>}
+                            onClick={(event: React.MouseEvent<HTMLAnchorElement>) =>
+                                handleOpenLane(event, primary.laneName, primaryLaneHref)
+                            }
+                            data-testid="global-alarm-open-lane-btn"
+                            sx={primaryButtonSx}
+                        >
+                            {t("globalAlarmOpenLane", {lane: primary.laneName})}
+                        </Button>
+                    )}
                     <Button
                         type="button"
                         color="inherit"
@@ -196,6 +226,10 @@ export default function GlobalActiveAlarmBanner({
                             "@media (pointer: coarse)": {
                                 minBlockSize: "44px",
                                 minInlineSize: "44px",
+                            },
+                            "&:focus-visible": {
+                                outline: "2px solid #ffffff",
+                                outlineOffset: "2px",
                             },
                         }}
                     >

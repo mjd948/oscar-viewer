@@ -9,6 +9,7 @@ import {
 } from "@/lib/data/oscar/Utilities";
 import {getGammaGrossCount, getNeutronGrossCount} from "@/app/utils/ChartUtils";
 import {isTrainingSandboxRuntimeActive, SANDBOX_WATERMARK_TEXT} from "@/lib/data/oscar/TrainingSandboxApi";
+import {parseAdjudicationProvenance} from "@/lib/data/oscar/adjudication/AdjudicationMetadata";
 
 export const ALARM_TRANSFER_SCHEMA = "org.oscar.alarm-transfer";
 export const ALARM_TRANSFER_VERSION = 1;
@@ -536,7 +537,7 @@ function buildPayload(
             adjudicationCode: asFiniteNumber(adjudication?.adjudicationCode?.code),
             adjudicationLabel: compactText(adjudication?.adjudicationCode?.label, 96),
             isotopes: adjudication?.isotopes?.slice(0, 16).map(value => String(value).slice(0, 64)),
-            feedback: compactText(adjudication?.feedback, 256),
+            feedback: compactText(parseAdjudicationProvenance(adjudication?.feedback).cleanText, 256),
         },
         series: {
             timeOrigin: new Date(origin).toISOString(),

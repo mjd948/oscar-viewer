@@ -61,6 +61,10 @@ import ControlStream from "osh-js/source/core/consysapi/controlstream/ControlStr
 import {buildEventBoundedPhenomenonTime} from "@/lib/data/oscar/EventLookup";
 import {isAdjudicationControlStream} from "@/lib/data/oscar/Utilities";
 import {generateAdjudicationCommandJSON, sendCommand} from "@/lib/data/oscar/OSCARCommands";
+import {
+    appendAdjudicationProvenance,
+    computeDwellSeconds,
+} from "@/lib/data/oscar/adjudication/AdjudicationMetadata";
 import SecondaryInspectionSelect from "./SecondaryInspectionSelect";
 import UploadFileRoundedIcon from '@mui/icons-material/UploadFileRounded';
 import InsertDriveFileRoundedIcon from '@mui/icons-material/InsertDriveFileRounded';
@@ -163,6 +167,17 @@ export default function AdjudicationDetail(props: {
     const [ocrResults, setOcrResults] = useState<IVehicleOcrResult[]>([]);
     const [feedback, setFeedback] = useState<string>("");
     const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const eventOpenedAtRef = useRef<number>(Date.now());
+
+    useEffect(() => {
+        eventOpenedAtRef.current = Date.now();
+    }, [
+        props.event?.occupancyObsId,
+        props.event?.laneId,
+        props.event?.startTime,
+        props.event?.endTime,
+        props.event?.occupancyCount,
+    ]);
 
     const [openDialog, setOpenDialog] = useState(false);
     const [openConfirmDialog, setOpenConfirmDialog] = useState(false);
@@ -1077,11 +1092,16 @@ export default function AdjudicationDetail(props: {
             ];
             let allFiles = [...alreadyUploadedPaths, ...(newFileNames || [])]
 
+            const feedbackWithProvenance = appendAdjudicationProvenance(tempAdjData.feedback ?? "", {
+                mode: "EVENT_DETAILS",
+                dwellSec: computeDwellSeconds(eventOpenedAtRef.current),
+            });
+
             const response = await sendCommand(
                 currLaneEntry.parentNode,
                 adjControlStream.properties.id,
                 generateAdjudicationCommandJSON(
-                    tempAdjData.feedback,
+                    feedbackWithProvenance,
                     tempAdjData.adjudicationCode,
                     tempAdjData.isotopes,
                     tempAdjData.secondaryInspectionStatus,
@@ -1123,6 +1143,7 @@ export default function AdjudicationDetail(props: {
             setShouldFetchLogs(true);
             setRelatedSearchNonce(previous => previous + 1);
             setOpenSnack(true);
+            eventOpenedAtRef.current = Date.now();
             resetForm();
         } catch (error) {
             setAdjSnackMsg(t('adjudicationSubmitFailed'))

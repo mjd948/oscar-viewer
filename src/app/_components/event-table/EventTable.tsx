@@ -150,6 +150,7 @@ import {
     BulkAdjudicationValues,
     runWithConcurrency,
 } from "@/lib/data/oscar/BulkAdjudication";
+import {isNeutronAlarmStatus} from "@/lib/data/oscar/adjudication/AdjudicationMetadata";
 import {
     buildEventDetailsHref,
     createEventFromOccupancyObservation,
@@ -1534,6 +1535,23 @@ export default function EventTable({
     };
 
     const selectedCount = allFilteredSelected ? Math.max(0, allFilteredTotal - excludedKeys.size) : selectedKeys.size;
+
+    const selectedNeutronCount = useMemo(() => {
+        if (allFilteredSelected) {
+            return activePageSourceRows
+                .filter(row => row.status !== "None" && !row.adjudicatedIds?.length)
+                .filter(row => !excludedKeys.has(eventSelectionKey(row)) && !postSelectionKeys.has(eventSelectionKey(row)))
+                .reduce((sum, row) => sum + (isNeutronAlarmStatus(row.status) ? 1 : 0), 0);
+        }
+        let count = 0;
+        for (const key of selectedKeys) {
+            const event = eventCacheRef.current.get(key);
+            if (event && isNeutronAlarmStatus(event.status)) {
+                count += 1;
+            }
+        }
+        return count;
+    }, [activePageSourceRows, allFilteredSelected, excludedKeys, postSelectionKeys, selectedKeys]);
 
     const unreadVisibleCount = useMemo(
         () => (isAlarmTable ? rows.reduce((sum, row) => sum + (isRowUnread(row) ? 1 : 0), 0) : 0),
@@ -3740,6 +3758,7 @@ export default function EventTable({
                     })}
                 open={bulkDialogOpen}
                 count={selectedCount}
+                neutronCount={selectedNeutronCount}
                 allFiltered={allFilteredSelected}
                 vehicleSearchTruncated={Boolean(isVehicleSearchMode && vehicleSearchResult?.truncated)}
                 t={t}

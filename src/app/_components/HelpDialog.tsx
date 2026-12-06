@@ -147,7 +147,7 @@ interface LocalizedHelpContent {
 
 const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
     en: {
-        dialogTitle: 'OSCAR 4.1.2 Operator Quick Guide & Glossary',
+        dialogTitle: 'OSCAR 4.2.0 Operator Quick Guide & Glossary',
         dialogSubtitle: 'Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.',
         tabs: {
             pages: 'Console Pages',
@@ -167,7 +167,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Status of Health (`/health`)',
-                summary: 'Summary-first 4-tab console (`Live Lanes`, `Maintenance Issues`, `Fleet Matrix & Mobile`, and `Host, Power & Rules`) backed by a compact top posture strip. Filter live lanes with clickable status ovals, search by lane/node, and jump straight from a lane’s Maintenance badge to compact grouped diagnostics (`Flat`, `By Issue Type`, `By Lane`). Every card renders plain-language localized titles, observed telemetry, possible causes, recommended checks, and advisor text across all 4 languages (`en`, `es`, `fr`, `el`) with a subtle technical code footer chip; use row or group-header checkboxes to open the sticky Bulk Triage toolbar (`Defer to Maintenance`, `Snooze`, `Dismiss at Baseline`, `Resolve`, `Reopen`, or `Export Selected Handoff`) with a shared note and optional grouped per-target service annotations. Use `Maintenance Handoff (NMT)` to export offline Ed25519-signed QR/JSON/CSV maintenance packages and site public key (`.pem`), and import closed-loop NMT Service Receipts (`OSCAR-SR:1:` webcam QR, file, or text) with dry-run preview. Inspect the 14/30-day 50-Lane Fleet Health Matrix and mobile units, or review Host Hardware, UPS battery status, TLS certificate health, Historical Rollup Backfill, Assessment Rules & Advisors, and Fleet Reliability Export.',
+                summary: 'Summary-first 4-tab console (`Live Lanes`, `Maintenance Issues`, `Fleet Matrix & Mobile`, and `Host, Power & Rules`) backed by a compact top posture strip. Filter live lanes with clickable status ovals, search by lane/node, and jump straight from a lane’s Maintenance badge to compact grouped diagnostics (`Flat`, `By Issue Type`, `By Lane`). Every card renders plain-language localized titles, observed telemetry, possible causes, recommended checks, and advisor text across all 4 languages (`en`, `es`, `fr`, `el`) with a subtle technical code footer chip; use row or group-header checkboxes to open the sticky Bulk Triage toolbar (`Defer to Maintenance`, `Snooze`, `Dismiss at Baseline`, `Resolve`, `Reopen`, or `Export Selected Handoff`) with a shared note and optional grouped per-target service annotations, plus automated 7-day Post-Maintenance Before/After Verification outcome chips (`Improved`, `Unchanged — Escalate`, `Worsened — Escalate`, `Pending 7d Window`). Use `Maintenance Handoff (NMT)` to export offline Ed25519-signed QR/JSON/CSV maintenance packages and site public key (`.pem`), and import closed-loop NMT Service Receipts (`OSCAR-SR:1:` webcam QR, file, or text) with dry-run preview. Inspect the 14/30-day 50-Lane Fleet Health Matrix, mobile units, and Cross-Site Fleet Benchmark launcher, or open `/health?tab=infrastructure` for Host Hardware, UPS battery status, TLS certificate health, Historical Rollup Backfill, Assessment Rules & Advisors, Fleet Reliability Export, and the detached Zero-SSH Host Administration Console.',
             },
             {
                 title: 'Map (`/map`)',
@@ -175,7 +175,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'National (`/national-view`)',
-                summary: 'Multi-node summary grid comparing occupancies, gamma/neutron alarms, faults, Active Maintenance indicator counts, and Offline Subsystems across local and federated OSCAR nodes.',
+                summary: 'Multi-node executive hub combining Site Statistics (occupancies, gamma/neutron alarms, faults, Active Maintenance, and Offline Subsystems across local and federated nodes), sub-50 ms 1y/5y/10y Multi-Year Operational Analytics (`/national-view?tab=analytics`), Admin Operator Oversight (`/national-view?tab=oversight`), and privacy-gated Cross-Site Equipment & Firmware Reliability Benchmarking (`/national-view?tab=benchmark`).',
             },
             {
                 title: 'Report Generator (`/report`)',
@@ -187,7 +187,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Users & Access (`/users`)',
-                summary: 'Self-service registration for offline FIDO2 / WebAuthn Passkeys (Face ID, Touch ID, Windows Hello, YubiKey) and local password changes (independent from Headscale + Caddy + Authentik Zero-Trust remote credentials). Administrators manage Users & Roles (`Administrator`, `Operator`, `Viewer`), Bulk CSV/Paste enrollment with 1-tap setup QR codes (`/login/enroll?token=oscar_inv_...`), Operational View user scoping, phone-free temporary passwords, Federation Service Tokens (`oscar_fed_...`), corporate or self-hosted (`ORNL/oscar-federation-hub`) OIDC / Trusted Tunnel SSO (`X-Authentik-Groups`, private-CA PEM), and the Backup & Hardware Replacement checklist.',
+                summary: 'Self-service registration for offline FIDO2 / WebAuthn Passkeys (Face ID, Touch ID, Windows Hello, YubiKey) and local password changes (independent from Headscale + Caddy + Authentik Zero-Trust remote credentials). Administrators manage Users & Roles (`Administrator`, `Operator`, `Viewer`), Bulk CSV/Paste enrollment with 1-tap setup QR codes (`/login/enroll?token=oscar_inv_...`), Operational View user scoping, phone-free temporary passwords, Federation Service Tokens (`oscar_fed_...`), corporate or self-hosted (`ORNL/oscar-federation-hub`) OIDC / Trusted Tunnel SSO (`X-Authentik-Groups`, private-CA PEM), the Admin Operator Oversight panel (`/users?tab=oversight`), and the Backup & Hardware Replacement checklist.',
             },
             {
                 title: 'Servers (`/servers`)',
@@ -199,7 +199,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Runtime Extensions (`/extensions`)',
-                summary: 'Upgrade-safe administrator hub for hot-swapping regional OCR model and Unicode plate-rule packs, air-gapped `.pmtiles` v3 basemaps, spectroscopy isotope libraries, trusted enterprise X.509 CA certificates, disposition policy packs, EML plugins, optional read-only SMBv2/SMBv3 Cargo NII (WCO UFF 2.0 / 3.0) shares, and Predictive Maintenance rule packs (`diagnostics-rules.json`) or Java SPI `.jar`/`.zip` diagnostic advisors (`/extensions?tab=diagnostics`) while keeping OSCAR’s built-in defaults intact.',
+                summary: 'Upgrade-safe administrator hub for hot-swapping regional OCR model and Unicode plate-rule packs, air-gapped `.pmtiles` v3 basemaps, spectroscopy isotope libraries, trusted enterprise X.509 CA certificates, disposition policy packs, Enhanced Machine Learning (EML) plugins, optional read-only SMBv2/SMBv3 Cargo NII (WCO UFF 2.0 / 3.0) shares, and Predictive Maintenance rules — including the Visual 20-Rule Threshold Editor, `diagnostics-rules.json` packs, and Java SPI `.jar`/`.zip` diagnostic advisors (`/extensions?tab=diagnostics`) — while keeping OSCAR’s built-in defaults intact.',
             },
         ],
         reportsIntro: 'Every request generates a fresh report and overwrites earlier files with the same parameters. CSV, JSON, and Excel stream complete multi-year results without truncation; PDF detail tables cap at 10,000 rows with a warning notice, and multi-year Event PDFs roll up automatically to monthly summaries:',
@@ -230,7 +230,15 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Subsystem Health & Maintenance History Report (`SUBSYSTEM_HEALTH`)',
-                summary: 'Streaming maintenance work-order package bundling active and resolved diagnostic indicators, advisor recommended checks, per-lane uptime, flapping, and diurnal summaries, mobile unit and host/UPS health snapshots, and technician service annotations in PDF, CSV, JSON, or Excel (`.xlsx`).',
+                summary: 'Streaming maintenance work-order package bundling active and resolved diagnostic indicators, advisor recommended checks, per-lane uptime, flapping, and diurnal summaries, mobile unit and host/UPS health snapshots, technician service annotations, and automated 7-day Post-Maintenance Before/After Verification metric deltas in PDF, CSV, JSON, or Excel (`.xlsx`).',
+            },
+            {
+                title: 'Operational Analytics & Uptime SLA Report (`OPERATIONAL_ANALYTICS`)',
+                summary: 'Instant multi-year streaming analytics report built from persisted hourly rollups (zero DuckDB opens or SQL index growth), delivering 1-year, 5-year, and 10-year traffic volume, alarm rates, 24×7 shift-staffing heatmaps, `99.x%` RPM/camera uptime SLAs, and `> 8 kph` transit speed compliance in PDF, CSV, JSON, or Excel (`.xlsx`).',
+            },
+            {
+                title: 'Operator Assessment & Oversight Report (`OPERATOR_ASSESSMENT`)',
+                summary: 'Administrator-only streaming oversight package compiled from compact monthly operator rollups detailing per-operator triage latency, bulk-adjudication share and justification audit trails, Neutron bulk confirmations, multi-reviewer revisions, and active fault/rainfall context in PDF, CSV, JSON, or Excel (`.xlsx`).',
             },
         ],
         formatsTitle: 'Supported Export Formats',
@@ -380,12 +388,36 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
                 term: 'NMT Maintenance Handoff (Ed25519 Signed QR/JSON/CSV & Service Receipt)',
                 meaning: 'Air-gap-safe closed-loop handoff on `/health?tab=issues` (`Maintenance Handoff (NMT)` or `Export Selected Handoff` from Bulk Triage). Exports Ed25519-signed multi-frame QR codes (`OSCAR-MH:1:`), signed `.json`, CSV worklists, and the site `.pem` public key for NMT field tooling, and imports NMT Service Receipts (`OSCAR-SR:1:` webcam QR scan, `.json`/`.txt` upload, or pasted text) through a mandatory dry-run preview with duplicate-import protection before updating indicators and creating service annotations.',
             },
+            {
+                term: 'Operator Assessment & Multi-Port Oversight (`/national-view`, `/users`, `OPERATOR_ASSESSMENT`)',
+                meaning: 'Administrator oversight workspace on `/national-view?tab=oversight` and `/users?tab=oversight` backed by compact monthly operator rollups, plus the streaming `OPERATOR_ASSESSMENT` report (`PDF`/`CSV`/`JSON`/`XLSX`). Tracks alarm triage latency, bulk-adjudication patterns, multi-reviewer revisions, and active fault/rainfall context alongside bulk-adjudication guardrails (mandatory written justification at `>= 5` alarms and explicit Neutron confirmation).',
+            },
+            {
+                term: 'Multi-Year Operational Analytics & Uptime SLAs (`/national-view`, `/dashboards`, `OPERATIONAL_ANALYTICS`)',
+                meaning: 'Sub-50 ms 1-year, 5-year, and 10-year analytics on `/national-view?tab=analytics`, the opt-in `/dashboards` Operational Analytics widget, and streaming `OPERATIONAL_ANALYTICS` reports (`PDF`/`CSV`/`JSON`/`XLSX`). Computes traffic volume, alarm rates, 24×7 shift-staffing heatmaps, `99.x%` RPM/camera uptime SLAs, and `> 8 kph` transit speed compliance directly from persisted hourly rollups with zero DuckDB opens or SQL index growth.',
+            },
+            {
+                term: 'Post-Maintenance Before/After Verification (`/health`, `/lane-view`, `SUBSYSTEM_HEALTH`)',
+                meaning: 'Automated 7-day pre-service versus 7-day post-service telemetry delta verification attached to technician service annotations, indicator history, and `SUBSYSTEM_HEALTH` reports. Displays verified outcome chips (`Improved`, `Unchanged — Escalate`, `Worsened — Escalate`, or `Pending 7d Window`) so supervisors can confirm repairs or escalate unresolved faults.',
+            },
+            {
+                term: 'Cross-Site Equipment & Firmware Reliability Benchmarking (`/national-view`, `/health`)',
+                meaning: 'Privacy-gated offline aggregator for multi-site `oscar-fleet-health-export-*.json` files paired with normalized federated live reliability roll-ups across `/national-view?tab=benchmark` and `/health?tab=fleet`. Compares portal equipment models, mobile detector firmware, and climate bands while rejecting any payload containing restricted identifiers.',
+            },
+            {
+                term: 'Visual 20-Rule Predictive Maintenance Threshold Editor (`/extensions?tab=diagnostics`)',
+                meaning: 'Browser-based rule tuning interface in `/extensions?tab=diagnostics` rendered dynamically from `activeRuleCatalog`. Provides per-rule toggle switches and `[min, max]`-bounded numeric controls for all 20 built-in and custom rules, saving upgrade-safe delta-only packs without hand-editing JSON.',
+            },
+            {
+                term: 'Zero-SSH Host Administration Console (`/health?tab=infrastructure`)',
+                meaning: 'Detached, zero-`docker.sock` administrator console in `/health?tab=infrastructure` providing browser GUI parity for routine host maintenance: UPS policy and non-destructive dry-run, TLS Root CA `.crt` download and SAN refresh, cold-tier archive verify and Legal Retention Holds, Host Readiness (`host-check`), Host Health telemetry, redacted last-200-line container logs, read-only Sensor-LAN discovery, Zero-Trust Federation Hub enrollment, and CAS RPM Proxy status.',
+            },
         ],
         linksIntro: 'Open the full administrator manual in SensorHub Admin or watch the bite-sized how-to video guides:',
         adminLinkLabel: 'Open SensorHub Admin & In-UI Operator Manual (`/sensorhub/admin`)',
         adminLinkDesc: 'Requires administrator sign-in. Select OSCAR Service or any sensor module and open its README tab for the localized manual.',
         videoGuidesLinkLabel: 'Open OSCAR How-To Video Guides (`ORNL/oscar-video-guides`)',
-        videoGuidesLinkDesc: '37 bite-sized (< 2 min) narrated/captioned screen recordings covering Ubuntu Server Bare-Metal Autoinstall USB (recommended production deployment) plus manual Ubuntu Server and Windows 11 + WSL 2 field setup, Zero-Trust Federation Hub, native UPS monitoring & graceful controlled shutdown, Predictive Subsystem Health & Bulk Maintenance Triage (/health), launching & using the Hands-On Training Sandbox, Custom Dashboards (/dashboards), Mobile Radiation Detectors (RS-350 & Kromek D5), per-lane WebRelay RPM Lights & Sound control, USB NVMe backups, pluggable extensions, offline .pmtiles maps, WCO Cargo UFF 16-bit X-ray inspection, lane setup, adjudication, EML, Vehicle OCR, Users & Passkeys, federation, support bundles, and multi-format reports.',
+        videoGuidesLinkDesc: '40 bite-sized (< 2 min) narrated/captioned screen recordings covering Ubuntu Server Bare-Metal Autoinstall USB (recommended production deployment) plus manual Ubuntu Server and Windows 11 + WSL 2 field setup, Zero-Trust Federation Hub, native UPS monitoring & graceful controlled shutdown, Predictive Subsystem Health, Post-Maintenance Verification & Bulk Maintenance Triage (/health), Operator Assessment & Bulk Adjudication Oversight (/national-view, /users), Multi-Year Operational Analytics & Cross-Site Fleet Benchmarking (/national-view), Visual 20-Rule Predictive Maintenance Editor & Zero-SSH Host Administration (/extensions, /health), launching & using the Hands-On Training Sandbox, Custom Dashboards (/dashboards), Mobile Radiation Detectors (RS-350 & Kromek D5), per-lane WebRelay RPM Lights & Sound control, USB NVMe backups, pluggable extensions, offline .pmtiles maps, WCO Cargo UFF 16-bit X-ray inspection, lane setup, adjudication, EML, Vehicle OCR, Users & Passkeys, federation, support bundles, and multi-format reports.',
         supportBundleTitle: 'Troubleshooting & Support Bundle (`.zip`)',
         supportBundleDesc: 'Downloads a single diagnostic `.zip` combining recent browser console/network diagnostics with OSCAR server logs, module states, and JVM/storage health. If the server cannot be reached or fails to start, run `./oscar.sh support-bundle` (Linux) or `oscar.bat support-bundle` (Windows) on the host.',
         supportBundlePrivacyNote: 'Privacy & security: collected only to diagnose technical issues; passwords, tokens, session cookies, RTSP credentials, and private keys are automatically scrubbed.',
@@ -396,7 +428,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         closeLabel: 'Close',
     },
     es: {
-        dialogTitle: 'Guía rápida y glosario del operador de OSCAR 4.1.2',
+        dialogTitle: 'Guía rápida y glosario del operador de OSCAR 4.2.0',
         dialogSubtitle: 'Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.',
         tabs: {
             pages: 'Páginas de consola',
@@ -416,7 +448,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Estado de salud (`/health`)',
-                summary: 'Consola de 4 pestañas orientada a resumen (`Carriles en vivo`, `Avisos de mantenimiento`, `Matriz de flota y móviles` y `Servidor, energía y reglas`) con una franja superior compacta de estado. Filtre carriles en vivo con etiquetas clicables y búsqueda, y salte desde la insignia de mantenimiento de un carril a diagnósticos agrupados (`Lista`, `Por tipo de aviso`, `Por carril`). Cada tarjeta presenta títulos en lenguaje claro, telemetría observada, posibles causas, comprobaciones recomendadas y textos de asesores en los 4 idiomas (`en`, `es`, `fr`, `el`) con una etiqueta discreta de código técnico al pie; use las casillas por fila o de cabecera de grupo para abrir la barra fija de Triaje masivo (`Diferir a mantenimiento`, `Posponer`, `Descartar en la línea base`, `Resolver`, `Reabrir` o `Exportar entrega seleccionada`) con nota compartida y anotaciones de servicio agrupadas por objetivo. Use `Entrega de mantenimiento (NMT)` para exportar paquetes QR/JSON/CSV firmados con Ed25519 y la clave pública `.pem`, e importar recibos de servicio NMT (`OSCAR-SR:1:` por cámara, archivo o texto) con vista previa previa. Revise la Matriz de salud de la flota 14/30 días y unidades móviles, o consulte el hardware del servidor, estado UPS, certificado TLS, indexación histórica, Reglas de evaluación y asesores y Exportación de fiabilidad de flota.',
+                summary: 'Consola de 4 pestañas orientada a resumen (`Carriles en vivo`, `Avisos de mantenimiento`, `Matriz de flota y móviles` y `Servidor, energía y reglas`) con una franja superior compacta de estado. Filtre carriles en vivo con etiquetas clicables y búsqueda, y salte desde la insignia de mantenimiento de un carril a diagnósticos agrupados (`Lista`, `Por tipo de aviso`, `Por carril`). Cada tarjeta presenta títulos en lenguaje claro, telemetría observada, posibles causas, comprobaciones recomendadas y textos de asesores en los 4 idiomas (`en`, `es`, `fr`, `el`) con una etiqueta discreta de código técnico al pie; use las casillas por fila o de cabecera de grupo para abrir la barra fija de Triaje masivo (`Diferir a mantenimiento`, `Posponer`, `Descartar en la línea base`, `Resolver`, `Reabrir` o `Exportar entrega seleccionada`) con nota compartida y anotaciones de servicio agrupadas por objetivo, junto con etiquetas de Verificación posmantenimiento de 7 días (`Mejorado`, `Sin cambios — Escalar`, `Empeorado — Escalar`, `Ventana pendiente de 7 d`). Use `Entrega de mantenimiento (NMT)` para exportar paquetes QR/JSON/CSV firmados con Ed25519 y la clave pública `.pem`, e importar recibos de servicio NMT (`OSCAR-SR:1:` por cámara, archivo o texto) con vista previa previa. Revise la Matriz de salud de la flota 14/30 días, unidades móviles y acceso a Comparativa de flota, o abra `/health?tab=infrastructure` para el hardware del servidor, estado UPS, certificado TLS, indexación histórica, Reglas de evaluación y asesores, Exportación de fiabilidad de flota y la Consola de administración del host sin SSH.',
             },
             {
                 title: 'Mapa (`/map`)',
@@ -424,7 +456,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Nacional (`/national-view`)',
-                summary: 'Resumen multinodo de ocupaciones, alarmas gamma/neutrones, fallos, recuentos de Mantenimiento activo y Subsistemas sin conexión en nodos locales y federados.',
+                summary: 'Centro ejecutivo multinodo que reúne Estadísticas por sitio (ocupaciones, alarmas gamma/neutrones, fallos, Mantenimiento activo y Subsistemas sin conexión en nodos locales y federados), Analítica operativa multianual en menos de 50 ms (`/national-view?tab=analytics`), Supervisión de operadores para administradores (`/national-view?tab=oversight`) y Comparativa de fiabilidad de equipos y firmware entre sitios con control de privacidad (`/national-view?tab=benchmark`).',
             },
             {
                 title: 'Generador de informes (`/report`)',
@@ -436,7 +468,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Usuarios y acceso (`/users`)',
-                summary: 'Gestión personal para registrar llaves de acceso FIDO2 / WebAuthn sin internet (Face ID, Touch ID, Windows Hello, YubiKey) y cambiar contraseñas locales (independientes del acceso remoto Zero-Trust Headscale + Caddy + Authentik). Los administradores gestionan Usuarios y roles (`Administrador`, `Operador`, `Visor`), inscripción masiva CSV/pegado con códigos QR (`/login/enroll?token=oscar_inv_...`), alcance por Vista operativa, tokens de federación (`oscar_fed_...`), SSO OIDC / túnel (`ORNL/oscar-federation-hub`, `X-Authentik-Groups`, CA PEM privada) y la lista de copia de seguridad y reemplazo de hardware.',
+                summary: 'Gestión personal para registrar llaves de acceso FIDO2 / WebAuthn sin internet (Face ID, Touch ID, Windows Hello, YubiKey) y cambiar contraseñas locales (independientes del acceso remoto Zero-Trust Headscale + Caddy + Authentik). Los administradores gestionan Usuarios y roles (`Administrador`, `Operador`, `Visor`), inscripción masiva CSV/pegado con códigos QR (`/login/enroll?token=oscar_inv_...`), alcance por Vista operativa, tokens de federación (`oscar_fed_...`), SSO OIDC / túnel (`ORNL/oscar-federation-hub`, `X-Authentik-Groups`, CA PEM privada), el panel de Supervisión de operadores (`/users?tab=oversight`) y la lista de copia de seguridad y reemplazo de hardware.',
             },
             {
                 title: 'Servidores (`/servers`)',
@@ -448,7 +480,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Extensiones de ejecución (`/extensions`)',
-                summary: 'Centro administrativo persistente ante actualizaciones para cambiar en caliente modelos y reglas regionales OCR, mapas regionales sin conexión `.pmtiles` v3, bibliotecas de espectroscopia secundaria, certificados CA X.509, paquetes de códigos de adjudicación, complementos EML, recursos SMBv2/SMBv3 opcionales de solo lectura para Carga NII (WCO UFF 2.0 / 3.0) y paquetes de reglas (`diagnostics-rules.json`) o asesores Java SPI `.jar`/`.zip` de Mantenimiento predictivo (`/extensions?tab=diagnostics`) conservando los valores predeterminados integrados.',
+                summary: 'Centro administrativo persistente ante actualizaciones para cambiar en caliente modelos y reglas regionales OCR, mapas regionales sin conexión `.pmtiles` v3, bibliotecas de espectroscopia secundaria, certificados CA X.509, paquetes de códigos de adjudicación, complementos de Aprendizaje Automático Mejorado (EML), recursos SMBv2/SMBv3 opcionales de solo lectura para Carga NII (WCO UFF 2.0 / 3.0) y reglas de Mantenimiento predictivo — incluido el Editor visual de umbrales de 20 reglas, paquetes `diagnostics-rules.json` y asesores Java SPI `.jar`/`.zip` (`/extensions?tab=diagnostics`) — conservando los valores predeterminados integrados.',
             },
         ],
         reportsIntro: 'Cada solicitud genera un archivo nuevo y sobrescribe cualquier archivo previo con los mismos parámetros. CSV, JSON y Excel transmiten resultados multianuales completos sin truncar; las tablas detalladas en PDF se limitan a 10.000 filas con aviso y los informes de eventos multianuales en PDF se agrupan automáticamente por mes:',
@@ -479,7 +511,15 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Informe de estado de subsistemas e historial de mantenimiento (`SUBSYSTEM_HEALTH`)',
-                summary: 'Paquete de mantenimiento en flujo continuo con indicadores de diagnóstico activos y resueltos, comprobaciones recomendadas por asesores, resúmenes de disponibilidad, oscilación y deriva diurna por carril, estado de unidades móviles y servidor/UPS y anotaciones técnicas en PDF, CSV, JSON o Excel (`.xlsx`).',
+                summary: 'Paquete de mantenimiento en flujo continuo con indicadores de diagnóstico activos y resueltos, comprobaciones recomendadas por asesores, resúmenes de disponibilidad, oscilación y deriva diurna por carril, estado de unidades móviles y servidor/UPS, anotaciones técnicas y variaciones verificadas de 7 días de Verificación posmantenimiento en PDF, CSV, JSON o Excel (`.xlsx`).',
+            },
+            {
+                title: 'Informe de analítica operativa y disponibilidad SLA (`OPERATIONAL_ANALYTICS`)',
+                summary: 'Informe multianual instantáneo en flujo continuo generado a partir de resúmenes horarios persistidos (sin aperturas de DuckDB ni crecimiento de índices SQL), con volumen de tráfico a 1, 5 y 10 años, tasas de alarma, mapas de calor de turnos 24×7, disponibilidad SLA de `99,x %` para RPM/cámaras y cumplimiento de velocidad `> 8 km/h` en PDF, CSV, JSON o Excel (`.xlsx`).',
+            },
+            {
+                title: 'Informe de evaluación y supervisión de operadores (`OPERATOR_ASSESSMENT`)',
+                summary: 'Informe en flujo continuo reservado a administradores, compilado desde resúmenes mensuales compactos, con latencia de triaje por operador, proporción y justificaciones de adjudicación masiva, confirmaciones de neutrones, revisiones multi-revisor y contexto activo de fallos o lluvia en PDF, CSV, JSON o Excel (`.xlsx`).',
             },
         ],
         formatsTitle: 'Formatos de exportación compatibles',
@@ -629,12 +669,36 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
                 term: 'Entrega de mantenimiento NMT (QR/JSON/CSV firmado Ed25519 y recibo de servicio)',
                 meaning: 'Intercambio de circuito cerrado apto para entornos sin conexión en `/health?tab=issues` (`Entrega de mantenimiento (NMT)` o `Exportar entrega seleccionada` desde Triaje masivo). Exporta códigos QR multiparte firmados con Ed25519 (`OSCAR-MH:1:`), `.json` firmado, listas CSV y la clave pública `.pem`, e importa recibos de servicio NMT (`OSCAR-SR:1:` por cámara, archivo `.json`/`.txt` o texto pegado) mediante una vista previa de simulación obligatoria con protección contra duplicados antes de actualizar indicadores y registrar anotaciones técnicas.',
             },
+            {
+                term: 'Evaluación y supervisión multipuerto de operadores (`/national-view`, `/users`, `OPERATOR_ASSESSMENT`)',
+                meaning: 'Espacio administrativo de supervisión en `/national-view?tab=oversight` y `/users?tab=oversight` respaldado por resúmenes mensuales compactos, junto con el informe en flujo `OPERATOR_ASSESSMENT` (`PDF`/`CSV`/`JSON`/`XLSX`). Supervisa latencia de triaje, adjudicación masiva, revisiones multi-revisor y contexto de fallos/lluvia, aplicando salvaguardas de adjudicación masiva (justificación obligatoria en `>= 5` alarmas y confirmación explícita de neutrones).',
+            },
+            {
+                term: 'Analítica operativa multianual y SLA de disponibilidad (`/national-view`, `/dashboards`, `OPERATIONAL_ANALYTICS`)',
+                meaning: 'Analítica en menos de 50 ms a 1, 5 y 10 años en `/national-view?tab=analytics`, el widget opcional de `/dashboards` y los informes en flujo `OPERATIONAL_ANALYTICS` (`PDF`/`CSV`/`JSON`/`XLSX`). Calcula volumen de tráfico, tasas de alarma, mapas de calor de turnos 24×7, disponibilidad SLA de `99,x %` para RPM/cámaras y cumplimiento de velocidad `> 8 km/h` desde resúmenes horarios sin aperturas de DuckDB ni crecimiento de índices SQL.',
+            },
+            {
+                term: 'Verificación posmantenimiento Antes/Después (`/health`, `/lane-view`, `SUBSYSTEM_HEALTH`)',
+                meaning: 'Verificación automática de variaciones de telemetría de 7 días previos frente a 7 días posteriores en anotaciones de servicio, historial de indicadores e informes `SUBSYSTEM_HEALTH`. Muestra etiquetas de resultado verificado (`Mejorado`, `Sin cambios — Escalar`, `Empeorado — Escalar` o `Ventana pendiente de 7 d`) para confirmar reparaciones o escalar fallos persistentes.',
+            },
+            {
+                term: 'Comparativa de fiabilidad de equipos y firmware entre sitios (`/national-view`, `/health`)',
+                meaning: 'Agregador sin conexión con control obligatorio de privacidad para archivos multisitio `oscar-fleet-health-export-*.json` junto con resúmenes federados normalizados en `/national-view?tab=benchmark` y `/health?tab=fleet`. Compara modelos de pórtico, firmware de detectores móviles y zonas climáticas rechazando cualquier paquete con identificadores restringidos.',
+            },
+            {
+                term: 'Editor visual de umbrales de 20 reglas de mantenimiento predictivo (`/extensions?tab=diagnostics`)',
+                meaning: 'Interfaz visual en `/extensions?tab=diagnostics` generada dinámicamente desde `activeRuleCatalog`. Ofrece interruptores por regla y controles numéricos acotados `[mín, máx]` para las 20 reglas integradas y personalizadas, guardando paquetes diferenciales seguros ante actualizaciones sin editar JSON manualmente.',
+            },
+            {
+                term: 'Consola de administración del host sin SSH (`/health?tab=infrastructure`)',
+                meaning: 'Consola administrativa separada sin `docker.sock` en `/health?tab=infrastructure` con paridad web para mantenimiento rutinario del host: política UPS y simulación no destructiva, descarga del certificado raíz TLS `.crt` y actualización SAN, verificación del nivel frío y Retenciones legales, preparación del host (`host-check`), telemetría de hardware, últimas 200 líneas censuradas de registros de contenedores, descubrimiento de solo lectura en LAN de sensores, inscripción en el Centro de Federación Zero-Trust y estado del proxy CAS RPM.',
+            },
         ],
         linksIntro: 'Abra el manual completo de administración o consulte las videoguías prácticas:',
         adminLinkLabel: 'Abrir administración de SensorHub y manual integrado (`/sensorhub/admin`)',
         adminLinkDesc: 'Requiere cuenta de administrador. Seleccione el Servicio OSCAR o cualquier módulo y abra la pestaña README.',
         videoGuidesLinkLabel: 'Abrir videoguías prácticas de OSCAR (`ORNL/oscar-video-guides`)',
-        videoGuidesLinkDesc: '37 vídeos cortos (< 2 min) con subtítulos sobre instalación mediante USB de autoinstalación en servidor físico Ubuntu Server (despliegue recomendado para producción), así como instalación manual en Ubuntu Server y Windows 11 + WSL 2, Hub Zero-Trust de Federación, monitoreo UPS nativo y apagado controlado, salud predictiva de subsistemas y triaje masivo (/health), entorno práctico de formación, paneles personalizados (/dashboards), detectores móviles (RS-350 y Kromek D5), luces y sonido RPM por carril (WebRelay-Quad), copias USB NVMe, extensiones, mapas .pmtiles sin conexión, radiografías WCO UFF de carga de 16 bits, carriles, adjudicación, EML, OCR de vehículos, usuarios y Passkeys, federación, soporte e informes.',
+        videoGuidesLinkDesc: '40 vídeos cortos (< 2 min) con subtítulos sobre instalación mediante USB de autoinstalación en servidor físico Ubuntu Server (despliegue recomendado para producción), así como instalación manual en Ubuntu Server y Windows 11 + WSL 2, Hub Zero-Trust de Federación, monitoreo UPS nativo y apagado controlado, salud predictiva de subsistemas, verificación posmantenimiento y triaje masivo (/health), evaluación y supervisión de operadores (/national-view, /users), analítica operativa multianual y comparativa de flota entre sitios (/national-view), editor visual de 20 reglas y administración del host sin SSH (/extensions, /health), entorno práctico de formación, paneles personalizados (/dashboards), detectores móviles (RS-350 y Kromek D5), luces y sonido RPM por carril (WebRelay-Quad), copias USB NVMe, extensiones, mapas .pmtiles sin conexión, radiografías WCO UFF de carga de 16 bits, carriles, adjudicación, EML, OCR de vehículos, usuarios y Passkeys, federación, soporte e informes.',
         supportBundleTitle: 'Diagnóstico y paquete de soporte (`.zip`)',
         supportBundleDesc: 'Descarga un archivo `.zip` de diagnóstico que combina eventos recientes del navegador con registros del servidor OSCAR, estado de módulos y salud de JVM/almacenamiento. Si el servidor no responde o no arranca, ejecute `./oscar.sh support-bundle` (Linux) u `oscar.bat support-bundle` (Windows) en el servidor.',
         supportBundlePrivacyNote: 'Privacidad y seguridad: se recopila únicamente para diagnosticar incidencias técnicas; contraseñas, tokens, cookies de sesión, credenciales RTSP y claves privadas se redactan automáticamente.',
@@ -645,7 +709,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         closeLabel: 'Cerrar',
     },
     fr: {
-        dialogTitle: 'Guide rapide opérateur et glossaire OSCAR 4.1.2',
+        dialogTitle: 'Guide rapide opérateur et glossaire OSCAR 4.2.0',
         dialogSubtitle: 'Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.',
         tabs: {
             pages: 'Pages de la console',
@@ -665,7 +729,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'État de santé (`/health`)',
-                summary: 'Console structurée en 4 onglets (`Voies en direct`, `Avis de maintenance`, `Matrice flotte et mobiles` et `Hôte, énergie et règles`) avec bandeau supérieur de synthèse compact. Filtrez les voies en direct à l’aide de pastilles cliquables et de la recherche, et accédez depuis le badge Maintenance d’une voie aux diagnostics groupés (`Liste`, `Par type d’avis`, `Par voie`). Chaque fiche affiche intitulés en langage clair, télémétrie observée, causes possibles, vérifications recommandées et textes conseillers dans les 4 langues (`en`, `es`, `fr`, `el`) avec une puce discrète de code technique en pied de carte ; cochez des lignes ou l’en-tête d’un groupe pour ouvrir la barre fixe de Tri groupé (`Différer en maintenance`, `Reporter`, `Ignorer au niveau actuel`, `Résoudre`, `Rouvrir` ou `Exporter le transfert sélectionné`) avec note partagée et marqueurs d’intervention groupés par cible. Utilisez `Transfert maintenance (NMT)` pour exporter hors ligne des paquets QR/JSON/CSV signés Ed25519 et la clé publique `.pem`, et importer les reçus d’intervention NMT (`OSCAR-SR:1:` par caméra, fichier ou texte) avec aperçu de simulation. Consultez la Matrice de santé de la flotte 14/30 jours et les unités mobiles, ou vérifiez le matériel hôte, l’état onduleur (UPS), le certificat TLS, l’indexation historique, les Règles d’évaluation et conseillers et l’Export fiabilité de flotte.',
+                summary: 'Console structurée en 4 onglets (`Voies en direct`, `Avis de maintenance`, `Matrice flotte et mobiles` et `Hôte, énergie et règles`) avec bandeau supérieur de synthèse compact. Filtrez les voies en direct à l’aide de pastilles cliquables et de la recherche, et accédez depuis le badge Maintenance d’une voie aux diagnostics groupés (`Liste`, `Par type d’avis`, `Par voie`). Chaque fiche affiche intitulés en langage clair, télémétrie observée, causes possibles, vérifications recommandées et textes conseillers dans les 4 langues (`en`, `es`, `fr`, `el`) avec une puce discrète de code technique en pied de carte ; cochez des lignes ou l’en-tête d’un groupe pour ouvrir la barre fixe de Tri groupé (`Différer en maintenance`, `Reporter`, `Ignorer au niveau actuel`, `Résoudre`, `Rouvrir` ou `Exporter le transfert sélectionné`) avec note partagée et marqueurs d’intervention groupés par cible, plus les pastilles automatiques de Vérification post-maintenance sur 7 jours (`Amélioré`, `Inchangé — Escalader`, `Dégradé — Escalader`, `Fenêtre 7 j en attente`). Utilisez `Transfert maintenance (NMT)` pour exporter hors ligne des paquets QR/JSON/CSV signés Ed25519 et la clé publique `.pem`, et importer les reçus d’intervention NMT (`OSCAR-SR:1:` par caméra, fichier ou texte) avec aperçu de simulation. Consultez la Matrice de santé de la flotte 14/30 jours, les unités mobiles et le raccourci Comparatif de flotte, ou ouvrez `/health?tab=infrastructure` pour le matériel hôte, l’état onduleur (UPS), le certificat TLS, l’indexation historique, les Règles d’évaluation et conseillers, l’Export fiabilité de flotte et la Console d’administration hôte sans SSH.',
             },
             {
                 title: 'Carte (`/map`)',
@@ -673,7 +737,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'National (`/national-view`)',
-                summary: 'Synthèse multi-nœuds comparant occupations, alarmes gamma/neutrons, défauts, compteurs de Maintenance active et Sous-systèmes hors ligne sur les nœuds locaux et fédérés.',
+                summary: 'Centre de pilotage multi-nœuds combinant Statistiques des sites (occupations, alarmes gamma/neutrons, défauts, Maintenance active et Sous-systèmes hors ligne sur les nœuds locaux et fédérés), Analyse opérationnelle pluriannuelle en moins de 50 ms (`/national-view?tab=analytics`), Suivi des opérateurs pour administrateurs (`/national-view?tab=oversight`) et Comparatif inter-sites de fiabilité des équipements et firmwares avec contrôle de confidentialité (`/national-view?tab=benchmark`).',
             },
             {
                 title: 'Générateur de rapports (`/report`)',
@@ -685,7 +749,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Utilisateurs et accès (`/users`)',
-                summary: 'Gestion du compte personnel pour enregistrer des clés d’accès FIDO2 / WebAuthn hors ligne (Face ID, Touch ID, Windows Hello, YubiKey) et modifier le mot de passe local (indépendant de l’accès distant Zero-Trust Headscale + Caddy + Authentik). Les administrateurs gèrent Utilisateurs et rôles (`Administrateur`, `Opérateur`, `Lecteur`), l’inscription groupée CSV avec codes QR (`/login/enroll?token=oscar_inv_...`), le périmètre par Vue opérationnelle, les jetons de fédération (`oscar_fed_...`), la politique SSO OIDC / tunnel (`ORNL/oscar-federation-hub`, `X-Authentik-Groups`, CA PEM privée) et la liste de sauvegarde et remplacement matériel.',
+                summary: 'Gestion du compte personnel pour enregistrer des clés d’accès FIDO2 / WebAuthn hors ligne (Face ID, Touch ID, Windows Hello, YubiKey) et modifier le mot de passe local (indépendant de l’accès distant Zero-Trust Headscale + Caddy + Authentik). Les administrateurs gèrent Utilisateurs et rôles (`Administrateur`, `Opérateur`, `Lecteur`), l’inscription groupée CSV avec codes QR (`/login/enroll?token=oscar_inv_...`), le périmètre par Vue opérationnelle, les jetons de fédération (`oscar_fed_...`), la politique SSO OIDC / tunnel (`ORNL/oscar-federation-hub`, `X-Authentik-Groups`, CA PEM privée), le panneau Suivi des opérateurs (`/users?tab=oversight`) et la liste de sauvegarde et remplacement matériel.',
             },
             {
                 title: 'Serveurs (`/servers`)',
@@ -697,7 +761,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Extensions d’exécution (`/extensions`)',
-                summary: 'Espace administrateur persistant lors des mises à niveau pour remplacer à chaud les modèles et règles OCR régionaux, les fonds de carte `.pmtiles` v3 hors ligne, les bibliothèques spectroscopiques, les certificats CA X.509, les packs de codes d’adjudication, les modules EML, les partages SMBv2/SMBv3 optionnels en lecture seule pour le Fret NII (OMD UFF 2.0 / 3.0) ainsi que les packs de règles (`diagnostics-rules.json`) et greffons Java SPI `.jar`/`.zip` de Maintenance prédictive (`/extensions?tab=diagnostics`) tout en conservant les valeurs par défaut intégrées.',
+                summary: 'Espace administrateur persistant lors des mises à niveau pour remplacer à chaud les modèles et règles OCR régionaux, les fonds de carte `.pmtiles` v3 hors ligne, les bibliothèques spectroscopiques, les certificats CA X.509, les packs de codes d’adjudication, les modules d’Apprentissage Automatique Amélioré (EML), les partages SMBv2/SMBv3 optionnels en lecture seule pour le Fret NII (OMD UFF 2.0 / 3.0) ainsi que les règles de Maintenance prédictive — dont l’Éditeur visuel des seuils des 20 règles, les packs `diagnostics-rules.json` et les greffons Java SPI `.jar`/`.zip` (`/extensions?tab=diagnostics`) — tout en conservant les valeurs par défaut intégrées.',
             },
         ],
         reportsIntro: 'Chaque demande génère un nouveau fichier et remplace tout rapport antérieur portant les mêmes paramètres. CSV, JSON et Excel diffusent des résultats pluriannuels complets sans troncature ; les tableaux détaillés PDF sont plafonnés à 10 000 lignes avec un avertissement, et les rapports d’événements PDF pluriannuels sont regroupés automatiquement par mois :',
@@ -728,7 +792,15 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Rapport de santé des sous-systèmes et maintenance (`SUBSYSTEM_HEALTH`)',
-                summary: 'Dossier de maintenance diffusé en continu regroupant indicateurs actifs et résolus, vérifications recommandées par les conseillers, disponibilité, battements et dérives diurnes par voie, bilans unités mobiles et hôte/UPS ainsi que les annotations techniques en PDF, CSV, JSON ou Excel (`.xlsx`).',
+                summary: 'Dossier de maintenance diffusé en continu regroupant indicateurs actifs et résolus, vérifications recommandées par les conseillers, disponibilité, battements et dérives diurnes par voie, bilans unités mobiles et hôte/UPS, annotations techniques et écarts vérifiés sur 7 jours de Vérification post-maintenance en PDF, CSV, JSON ou Excel (`.xlsx`).',
+            },
+            {
+                title: 'Rapport d’analyse opérationnelle et SLA de disponibilité (`OPERATIONAL_ANALYTICS`)',
+                summary: 'Rapport pluriannuel instantané diffusé en continu à partir des cumuls horaires persistés (sans ouverture DuckDB ni croissance d’index SQL), incluant trafic sur 1, 5 et 10 ans, taux d’alarme, cartes thermiques d’équipes 24×7, SLA de disponibilité à `99,x %` des RPM/caméras et conformité vitesse `> 8 km/h` en PDF, CSV, JSON ou Excel (`.xlsx`).',
+            },
+            {
+                title: 'Rapport d’évaluation et suivi des opérateurs (`OPERATOR_ASSESSMENT`)',
+                summary: 'Dossier de supervision diffusé en continu réservé aux administrateurs, compilé à partir des agrégats mensuels compacts, détaillant la latence de tri par opérateur, la part et les justifications d’adjudication groupée, les confirmations neutroniques, les révisions multi-relecteurs et le contexte actif de défauts/pluie en PDF, CSV, JSON ou Excel (`.xlsx`).',
             },
         ],
         formatsTitle: 'Formats d’exportation pris en charge',
@@ -878,12 +950,36 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
                 term: 'Transfert maintenance NMT (QR/JSON/CSV signé Ed25519 et reçu d’intervention)',
                 meaning: 'Échange hors ligne en boucle fermée depuis `/health?tab=issues` (`Transfert maintenance (NMT)` ou `Exporter le transfert sélectionné` depuis le Tri groupé). Exporte des QR multi-trames signés Ed25519 (`OSCAR-MH:1:`), JSON signé, listes CSV et la clé publique `.pem`, et importe les reçus d’intervention NMT (`OSCAR-SR:1:` par caméra, fichier `.json`/`.txt` ou texte collé) avec aperçu de simulation obligatoire et protection anti-doublon avant mise à jour des indicateurs et création d’annotations techniques.',
             },
+            {
+                term: 'Évaluation et suivi multi-ports des opérateurs (`/national-view`, `/users`, `OPERATOR_ASSESSMENT`)',
+                meaning: 'Espace administrateur de supervision dans `/national-view?tab=oversight` et `/users?tab=oversight` alimenté par des agrégats mensuels compacts, accompagné du rapport en continu `OPERATOR_ASSESSMENT` (`PDF`/`CSV`/`JSON`/`XLSX`). Suit la latence de tri, les adjudications groupées, les révisions multi-relecteurs et le contexte défauts/pluie, avec garde-fous d’adjudication groupée (justification obligatoire dès `>= 5` alarmes et confirmation explicite des alarmes neutroniques).',
+            },
+            {
+                term: 'Analyse opérationnelle pluriannuelle et SLA de disponibilité (`/national-view`, `/dashboards`, `OPERATIONAL_ANALYTICS`)',
+                meaning: 'Analyse en moins de 50 ms sur 1, 5 et 10 ans dans `/national-view?tab=analytics`, le widget facultatif `/dashboards` et les rapports en continu `OPERATIONAL_ANALYTICS` (`PDF`/`CSV`/`JSON`/`XLSX`). Calcule trafic, taux d’alarme, cartes thermiques d’équipes 24×7, SLA de disponibilité à `99,x %` des RPM/caméras et conformité vitesse `> 8 km/h` depuis les cumuls horaires sans ouverture DuckDB ni croissance d’index SQL.',
+            },
+            {
+                term: 'Vérification post-maintenance Avant / Après (`/health`, `/lane-view`, `SUBSYSTEM_HEALTH`)',
+                meaning: 'Vérification automatique des écarts télémétriques sur 7 jours avant et 7 jours après intervention, attachée aux annotations techniques, à l’historique des indicateurs et aux rapports `SUBSYSTEM_HEALTH`. Affiche les pastilles de résultat vérifié (`Amélioré`, `Inchangé — Escalader`, `Dégradé — Escalader` ou `Fenêtre 7 j en attente`) pour confirmer les réparations ou escalader les défauts persistants.',
+            },
+            {
+                term: 'Comparatif inter-sites de fiabilité des équipements et firmwares (`/national-view`, `/health`)',
+                meaning: 'Agrégateur hors ligne à contrôle de confidentialité obligatoire pour les fichiers multi-sites `oscar-fleet-health-export-*.json`, complété par des synthèses fédérées normalisées dans `/national-view?tab=benchmark` et `/health?tab=fleet`. Compare modèles de portiques, firmwares mobiles et zones climatiques en rejetant tout fichier contenant des identifiants restreints.',
+            },
+            {
+                term: 'Éditeur visuel des seuils des 20 règles de maintenance prédictive (`/extensions?tab=diagnostics`)',
+                meaning: 'Interface de réglage dans `/extensions?tab=diagnostics` générée dynamiquement depuis `activeRuleCatalog`. Propose interrupteurs par règle et champs numériques bornés `[min, max]` pour les 20 règles intégrées et personnalisées, enregistrant des packs différentiels résistants aux mises à niveau sans éditer de JSON à la main.',
+            },
+            {
+                term: 'Console d’administration hôte sans SSH (`/health?tab=infrastructure`)',
+                meaning: 'Console administrateur détachée sans `docker.sock` dans `/health?tab=infrastructure` offrant une parité web pour la maintenance courante de l’hôte : politique UPS et simulation non destructive, téléchargement du certificat racine TLS `.crt` et actualisation SAN, vérification d’archive froide et Gels légaux de conservation, contrôle de préparation (`host-check`), télémétrie matérielle, 200 dernières lignes expurgées des journaux de conteneurs, découverte lecture seule du LAN capteurs, enrôlement au Hub de fédération Zero-Trust et état du proxy CAS RPM.',
+            },
         ],
         linksIntro: 'Ouvrez le manuel complet d’administration ou consultez les guides vidéo pratiques :',
         adminLinkLabel: 'Ouvrir l’administration SensorHub et le manuel intégré (`/sensorhub/admin`)',
         adminLinkDesc: 'Connexion administrateur requise. Sélectionnez le Service OSCAR ou un module et ouvrez l’onglet README.',
         videoGuidesLinkLabel: 'Ouvrir les guides vidéo pratiques OSCAR (`ORNL/oscar-video-guides`)',
-        videoGuidesLinkDesc: '37 courtes vidéos (< 2 min) sous-titrées couvrant la clé USB d’installation automatique Ubuntu Server sur serveur physique (déploiement recommandé en production) ainsi que l’installation manuelle Ubuntu Server et Windows 11 + WSL 2, le Hub Zero-Trust de fédération, la surveillance onduleur (UPS) et l’arrêt contrôlé, la santé prédictive des sous-systèmes et le tri groupé (/health), le bac à sable de formation, les tableaux de bord personnalisés (/dashboards), les détecteurs mobiles (RS-350 et Kromek D5), les feux et sirène RPM par voie (WebRelay-Quad), les sauvegardes USB NVMe, les extensions, les cartes .pmtiles hors ligne, les radiographies OMD UFF 16 bits, les voies, l’adjudication, l’EML, l’OCR véhicules, les utilisateurs et Passkeys, la fédération, l’assistance et les rapports.',
+        videoGuidesLinkDesc: '40 courtes vidéos (< 2 min) sous-titrées couvrant la clé USB d’installation automatique Ubuntu Server sur serveur physique (déploiement recommandé en production) ainsi que l’installation manuelle Ubuntu Server et Windows 11 + WSL 2, le Hub Zero-Trust de fédération, la surveillance onduleur (UPS) et l’arrêt contrôlé, la santé prédictive des sous-systèmes, la vérification post-maintenance et le tri groupé (/health), l’évaluation et le suivi des opérateurs (/national-view, /users), l’analyse opérationnelle pluriannuelle et le comparatif inter-sites (/national-view), l’éditeur visuel des 20 règles et l’administration hôte sans SSH (/extensions, /health), le bac à sable de formation, les tableaux de bord personnalisés (/dashboards), les détecteurs mobiles (RS-350 et Kromek D5), les feux et sirène RPM par voie (WebRelay-Quad), les sauvegardes USB NVMe, les extensions, les cartes .pmtiles hors ligne, les radiographies OMD UFF 16 bits, les voies, l’adjudication, l’EML, l’OCR véhicules, les utilisateurs et Passkeys, la fédération, l’assistance et les rapports.',
         supportBundleTitle: 'Dépannage et archive d’assistance (`.zip`)',
         supportBundleDesc: 'Télécharge une archive `.zip` réunissant les diagnostics récents du navigateur et les journaux du serveur OSCAR, l’état des modules et la santé JVM/stockage. Si le serveur est injoignable ou ne démarre pas, exécutez `./oscar.sh support-bundle` (Linux) ou `oscar.bat support-bundle` (Windows) sur l’hôte.',
         supportBundlePrivacyNote: 'Confidentialité et sécurité : collecté uniquement pour le diagnostic technique ; mots de passe, jetons, cookies de session, identifiants RTSP et clés privées sont automatiquement masqués.',
@@ -894,7 +990,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         closeLabel: 'Fermer',
     },
     el: {
-        dialogTitle: 'Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.1.2',
+        dialogTitle: 'Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.2.0',
         dialogSubtitle: 'Αναφορά σε απλή γλώσσα για τις ροές εργασίας κονσόλας, τις αναφορές πολλαπλών μορφών και την ορολογία πυλών ακτινοβολίας.',
         tabs: {
             pages: 'Σελίδες κονσόλας',
@@ -914,7 +1010,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Κατάσταση υγείας (`/health`)',
-                summary: 'Κονσόλα 4 καρτελών προσανατολισμένη στη σύνοψη (`Ζωντανές λωρίδες`, `Ζητήματα συντήρησης`, `Πίνακας στόλου & κινητά` και `Διακομιστής, ισχύς & κανόνες`) με συμπαγή επάνω λωρίδα συνολικής εικόνας. Φιλτράρετε τις ζωντανές λωρίδες με διαδραστικά φίλτρα και αναζήτηση, και μεταβείτε από την ένδειξη Συντήρησης μιας λωρίδας σε ομαδοποιημένα διαγνωστικά (`Λίστα`, `Κατά τύπο ζητήματος`, `Κατά λωρίδα`). Κάθε κάρτα προβάλλει τίτλους σε απλή γλώσσα, παρατηρούμενη τηλεμετρία, πιθανές αιτίες, προτεινόμενους ελέγχους και οδηγίες συμβούλων και στις 4 γλώσσες (`en`, `es`, `fr`, `el`) με διακριτική ετικέτα τεχνικού κωδικού στο υποσέλιδο· επιλέξτε πλαίσια γραμμών ή επικεφαλίδας ομάδας για τη σταθερή γραμμή Μαζικής διαλογής (`Αναβολή για συντήρηση`, `Προσωρινή αναβολή`, `Απόρριψη στο τρέχον επίπεδο`, `Επίλυση`, `Επανάνοιγμα` ή `Εξαγωγή επιλεγμένης παράδοσης`) με κοινή σημείωση και προαιρετικές ομαδοποιημένες σημειώσεις συντήρησης ανά στόχο. Χρησιμοποιήστε `Παράδοση συντήρησης (NMT)` για εξαγωγή υπογεγραμμένων πακέτων QR/JSON/CSV Ed25519 και του δημόσιου κλειδιού `.pem`, και εισαγωγή αποδείξεων συντήρησης NMT (`OSCAR-SR:1:` μέσω κάμερας, αρχείου ή κειμένου) με δοκιμαστική προεπισκόπηση. Επιθεωρήστε τον Πίνακα υγείας στόλου 14/30 ημερών και τις κινητές μονάδες, ή ελέγξτε το υλικό διακομιστή, την κατάσταση UPS, το πιστοποιητικό TLS, την ιστορική ευρετηρίαση, τους Κανόνες αξιολόγησης & συμβούλους και την Εξαγωγή αξιοπιστίας στόλου.',
+                summary: 'Κονσόλα 4 καρτελών προσανατολισμένη στη σύνοψη (`Ζωντανές λωρίδες`, `Ζητήματα συντήρησης`, `Πίνακας στόλου & κινητά` και `Διακομιστής, ισχύς & κανόνες`) με συμπαγή επάνω λωρίδα συνολικής εικόνας. Φιλτράρετε τις ζωντανές λωρίδες με διαδραστικά φίλτρα και αναζήτηση, και μεταβείτε από την ένδειξη Συντήρησης μιας λωρίδας σε ομαδοποιημένα διαγνωστικά (`Λίστα`, `Κατά τύπο ζητήματος`, `Κατά λωρίδα`). Κάθε κάρτα προβάλλει τίτλους σε απλή γλώσσα, παρατηρούμενη τηλεμετρία, πιθανές αιτίες, προτεινόμενους ελέγχους και οδηγίες συμβούλων και στις 4 γλώσσες (`en`, `es`, `fr`, `el`) με διακριτική ετικέτα τεχνικού κωδικού στο υποσέλιδο· επιλέξτε πλαίσια γραμμών ή επικεφαλίδας ομάδας για τη σταθερή γραμμή Μαζικής διαλογής (`Αναβολή για συντήρηση`, `Προσωρινή αναβολή`, `Απόρριψη στο τρέχον επίπεδο`, `Επίλυση`, `Επανάνοιγμα` ή `Εξαγωγή επιλεγμένης παράδοσης`) με κοινή σημείωση και προαιρετικές ομαδοποιημένες σημειώσεις συντήρησης ανά στόχο, μαζί με αυτοματοποιημένες ετικέτες 7ήμερης Επαλήθευσης μετά τη συντήρηση (`Βελτιώθηκε`, `Αμετάβλητο — Κλιμάκωση`, `Επιδείνωση — Κλιμάκωση`, `Εκκρεμές παράθυρο 7 ημ.`). Χρησιμοποιήστε `Παράδοση συντήρησης (NMT)` για εξαγωγή υπογεγραμμένων πακέτων QR/JSON/CSV Ed25519 και του δημόσιου κλειδιού `.pem`, και εισαγωγή αποδείξεων συντήρησης NMT (`OSCAR-SR:1:` μέσω κάμερας, αρχείου ή κειμένου) με δοκιμαστική προεπισκόπηση. Επιθεωρήστε τον Πίνακα υγείας στόλου 14/30 ημερών, τις κινητές μονάδες και τη συντόμευση Σύγκρισης στόλου, ή ανοίξτε το `/health?tab=infrastructure` για υλικό διακομιστή, κατάσταση UPS, πιστοποιητικό TLS, ιστορική ευρετηρίαση, Κανόνες αξιολόγησης & συμβούλους, Εξαγωγή αξιοπιστίας στόλου και την Κονσόλα διαχείρισης κεντρικού υπολογιστή χωρίς SSH.',
             },
             {
                 title: 'Χάρτης (`/map`)',
@@ -922,7 +1018,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Εθνική προβολή (`/national-view`)',
-                summary: 'Συγκεντρωτικός πίνακας πολλαπλών κόμβων που συγκρίνει διελεύσεις, συναγερμούς γάμμα/νετρονίων, βλάβες, μετρητές Ενεργής συντήρησης και Υποσυστήματα εκτός σύνδεσης σε τοπικούς και ομόσπονδους κόμβους.',
+                summary: 'Επιτελικό κέντρο πολλαπλών κόμβων που συνδυάζει Στατιστικά εγκαταστάσεων (διελεύσεις, συναγερμοί γάμμα/νετρονίων, βλάβες, Ενεργή συντήρηση και Υποσυστήματα εκτός σύνδεσης σε τοπικούς και ομόσπονδους κόμβους), πολυετή Λειτουργική ανάλυση σε < 50 ms (`/national-view?tab=analytics`), Εποπτεία χειριστών για διαχειριστές (`/national-view?tab=oversight`) και Διατοπική σύγκριση αξιοπιστίας εξοπλισμού και υλικολογισμικού με έλεγχο απορρήτου (`/national-view?tab=benchmark`).',
             },
             {
                 title: 'Δημιουργία αναφορών (`/report`)',
@@ -934,7 +1030,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Χρήστες & πρόσβαση (`/users`)',
-                summary: 'Αυτοδιαχείριση λογαριασμού για εγγραφή κλειδιών πρόσβασης FIDO2 / WebAuthn εκτός δικτύου (Face ID, Touch ID, Windows Hello, YubiKey) και αλλαγή τοπικού κωδικού (ανεξάρτητου από την απομακρυσμένη πρόσβαση Zero-Trust Headscale + Caddy + Authentik). Οι διαχειριστές διαχειρίζονται Χρήστες & ρόλους (`Διαχειριστής`, `Χειριστής`, `Θεατής`), μαζική εγγραφή CSV με κωδικούς QR (`/login/enroll?token=oscar_inv_...`), ανάθεση Λειτουργικών προβολών, διακριτικά ομοσπονδίας (`oscar_fed_...`), πολιτική SSO OIDC / σήραγγας (`ORNL/oscar-federation-hub`, `X-Authentik-Groups`, ιδιωτική CA PEM) και τη λίστα αντιγράφων ασφαλείας & αντικατάστασης υλικού.',
+                summary: 'Αυτοδιαχείριση λογαριασμού για εγγραφή κλειδιών πρόσβασης FIDO2 / WebAuthn εκτός δικτύου (Face ID, Touch ID, Windows Hello, YubiKey) και αλλαγή τοπικού κωδικού (ανεξάρτητου από την απομακρυσμένη πρόσβαση Zero-Trust Headscale + Caddy + Authentik). Οι διαχειριστές διαχειρίζονται Χρήστες & ρόλους (`Διαχειριστής`, `Χειριστής`, `Θεατής`), μαζική εγγραφή CSV με κωδικούς QR (`/login/enroll?token=oscar_inv_...`), ανάθεση Λειτουργικών προβολών, διακριτικά ομοσπονδίας (`oscar_fed_...`), πολιτική SSO OIDC / σήραγγας (`ORNL/oscar-federation-hub`, `X-Authentik-Groups`, ιδιωτική CA PEM), την καρτέλα Εποπτείας χειριστών (`/users?tab=oversight`) και τη λίστα αντιγράφων ασφαλείας & αντικατάστασης υλικού.',
             },
             {
                 title: 'Διακομιστές (`/servers`)',
@@ -946,7 +1042,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Επεκτάσεις εκτέλεσης (`/extensions`)',
-                summary: 'Μόνιμο κέντρο διαχειριστή (προστατευμένο σε αναβαθμίσεις) για άμεση αντικατάσταση μοντέλων/κανόνων OCR, τοπικών χαρτών `.pmtiles` v3 εκτός δικτύου, βιβλιοθηκών φασματοσκοπίας ισοτόπων, πιστοποιητικών CA X.509, πακέτων κωδίκων αξιολόγησης, προσθέτων EML, προαιρετικών κοινόχρηστων πόρων SMBv2/SMBv3 μόνο ανάγνωσης για Φορτίο NII (WCO UFF 2.0 / 3.0) καθώς και πακέτων κανόνων (`diagnostics-rules.json`) ή προσθέτων Java SPI `.jar`/`.zip` Προβλεπτικής Συντήρησης (`/extensions?tab=diagnostics`) διατηρώντας τις ενσωματωμένες προεπιλογές.',
+                summary: 'Μόνιμο κέντρο διαχειριστή (προστατευμένο σε αναβαθμίσεις) για άμεση αντικατάσταση μοντέλων/κανόνων OCR, τοπικών χαρτών `.pmtiles` v3 εκτός δικτύου, βιβλιοθηκών φασματοσκοπίας ισοτόπων, πιστοποιητικών CA X.509, πακέτων κωδίκων αξιολόγησης, προσθέτων Ενισχυμένης Μηχανικής Μάθησης (EML), προαιρετικών κοινόχρηστων πόρων SMBv2/SMBv3 μόνο ανάγνωσης για Φορτίο NII (WCO UFF 2.0 / 3.0) καθώς και κανόνων Προβλεπτικής Συντήρησης — συμπεριλαμβανομένου του Οπτικού επεξεργαστή ορίων 20 κανόνων, πακέτων `diagnostics-rules.json` και προσθέτων Java SPI `.jar`/`.zip` (`/extensions?tab=diagnostics`) — διατηρώντας τις ενσωματωμένες προεπιλογές.',
             },
         ],
         reportsIntro: 'Κάθε αίτημα δημιουργεί νέο αρχείο και αντικαθιστά τυχόν προηγούμενο αρχείο με τις ίδιες παραμέτρους. Οι μορφές CSV, JSON και Excel εξάγουν πλήρη πολυετή αποτελέσματα χωρίς περικοπή· οι αναλυτικοί πίνακες PDF περιορίζονται στις 10.000 γραμμές με προειδοποίηση, ενώ οι πολυετείς αναφορές συμβάντων PDF συνοψίζονται αυτόματα ανά μήνα:',
@@ -977,7 +1073,15 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Αναφορά υγείας υποσυστημάτων & ιστορικού συντήρησης (`SUBSYSTEM_HEALTH`)',
-                summary: 'Πακέτο συντήρησης συνεχούς ροής με ενεργούς και επιλυμένους διαγνωστικούς δείκτες, προτεινόμενους ελέγχους συμβούλων, συνόψεις διαθεσιμότητας, αστάθειας και ημερήσιας απόκλισης ανά λωρίδα, εικόνα κινητών μονάδων και διακομιστή/UPS και σημειώσεις τεχνικών σε PDF, CSV, JSON ή Excel (`.xlsx`).',
+                summary: 'Πακέτο συντήρησης συνεχούς ροής με ενεργούς και επιλυμένους διαγνωστικούς δείκτες, προτεινόμενους ελέγχους συμβούλων, συνόψεις διαθεσιμότητας, αστάθειας και ημερήσιας απόκλισης ανά λωρίδα, εικόνα κινητών μονάδων και διακομιστή/UPS, σημειώσεις τεχνικών και αυτοματοποιημένες 7ήμερες μεταβολές Επαλήθευσης μετά τη συντήρηση σε PDF, CSV, JSON ή Excel (`.xlsx`).',
+            },
+            {
+                title: 'Αναφορά λειτουργικής ανάλυσης & διαθεσιμότητας SLA (`OPERATIONAL_ANALYTICS`)',
+                summary: 'Άμεση πολυετής αναφορά ροής από διατηρούμενες ωριαίες συγκεντρώσεις (χωρίς ανοίγματα DuckDB ή αύξηση ευρετηρίων SQL), με όγκο κυκλοφορίας 1, 5 και 10 ετών, ποσοστά συναγερμών, θερμικούς χάρτες βαρδιών 24×7, διαθεσιμότητα SLA `99,x%` για RPM/κάμερες και συμμόρφωση ταχύτητας `> 8 km/h` σε PDF, CSV, JSON ή Excel (`.xlsx`).',
+            },
+            {
+                title: 'Αναφορά αξιολόγησης & εποπτείας χειριστών (`OPERATOR_ASSESSMENT`)',
+                summary: 'Αναφορά εποπτείας ροής αποκλειστικά για διαχειριστές, από συμπαγείς μηνιαίες συνόψεις χειριστών, με καθυστέρηση διαλογής ανά χειριστή, ποσοστό και αιτιολογήσεις μαζικής αξιολόγησης, επιβεβαιώσεις νετρονίων, αναθεωρήσεις πολλαπλών ελεγκτών και ενεργό πλαίσιο βλαβών/βροχόπτωσης σε PDF, CSV, JSON ή Excel (`.xlsx`).',
             },
         ],
         formatsTitle: 'Υποστηριζόμενες μορφές εξαγωγής',
@@ -1127,12 +1231,36 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
                 term: 'Παράδοση συντήρησης NMT (υπογεγραμμένα QR/JSON/CSV Ed25519 & απόδειξη συντήρησης)',
                 meaning: 'Ροή παράδοσης κλειστού βρόχου εκτός δικτύου στο `/health?tab=issues` (`Παράδοση συντήρησης (NMT)` ή `Εξαγωγή επιλεγμένης παράδοσης` από τη Μαζική διαλογή). Εξάγει πολυπλαισιακούς κωδικούς QR με υπογραφή Ed25519 (`OSCAR-MH:1:`), υπογεγραμμένο `.json`, λίστες CSV και το δημόσιο κλειδί `.pem`, και εισάγει αποδείξεις συντήρησης NMT (`OSCAR-SR:1:` μέσω κάμερας, αρχείου `.json`/`.txt` ή επικολλημένου κειμένου) με υποχρεωτική δοκιμαστική προεπισκόπηση και προστασία διπλότυπων πριν ενημερωθούν οι δείκτες και καταγραφούν σημειώσεις συντήρησης.',
             },
+            {
+                term: 'Αξιολόγηση & πολυλιμενική εποπτεία χειριστών (`/national-view`, `/users`, `OPERATOR_ASSESSMENT`)',
+                meaning: 'Χώρος εποπτείας διαχειριστών στις `/national-view?tab=oversight` και `/users?tab=oversight` με συμπαγείς μηνιαίες συνόψεις, μαζί με την αναφορά ροής `OPERATOR_ASSESSMENT` (`PDF`/`CSV`/`JSON`/`XLSX`). Παρακολουθεί καθυστέρηση διαλογής, μαζικές αξιολογήσεις, αναθεωρήσεις πολλαπλών ελεγκτών και πλαίσιο βλαβών/βροχόπτωσης, επιβάλλοντας προστατευτικά όρια μαζικής αξιολόγησης (υποχρεωτική αιτιολόγηση από `>= 5` συναγερμούς και ρητή επιβεβαίωση νετρονίων).',
+            },
+            {
+                term: 'Πολυετής λειτουργική ανάλυση & SLA διαθεσιμότητας (`/national-view`, `/dashboards`, `OPERATIONAL_ANALYTICS`)',
+                meaning: 'Ανάλυση < 50 ms για 1, 5 και 10 έτη στο `/national-view?tab=analytics`, το προαιρετικό widget στο `/dashboards` και τις αναφορές ροής `OPERATIONAL_ANALYTICS` (`PDF`/`CSV`/`JSON`/`XLSX`). Υπολογίζει κυκλοφορία, ποσοστά συναγερμών, θερμικούς χάρτες βαρδιών 24×7, διαθεσιμότητα SLA `99,x%` για RPM/κάμερες και συμμόρφωση ταχύτητας `> 8 km/h` από ωριαίες συγκεντρώσεις χωρίς ανοίγματα DuckDB ή αύξηση ευρετηρίων SQL.',
+            },
+            {
+                term: 'Επαλήθευση Πριν/Μετά τη συντήρηση (`/health`, `/lane-view`, `SUBSYSTEM_HEALTH`)',
+                meaning: 'Αυτοματοποιημένη σύγκριση μεταβολών τηλεμετρίας 7 ημερών πριν έναντι 7 ημερών μετά σε σημειώσεις συντήρησης, ιστορικό δεικτών και αναφορές `SUBSYSTEM_HEALTH`. Εμφανίζει ετικέτες επαληθευμένου αποτελέσματος (`Βελτιώθηκε`, `Αμετάβλητο — Κλιμάκωση`, `Επιδείνωση — Κλιμάκωση` ή `Εκκρεμές παράθυρο 7 ημ.`) για επιβεβαίωση επισκευών ή κλιμάκωση επίμονων βλαβών.',
+            },
+            {
+                term: 'Διατοπική σύγκριση αξιοπιστίας εξοπλισμού & υλικολογισμικού (`/national-view`, `/health`)',
+                meaning: 'Συγκεντρωτής εκτός σύνδεσης με υποχρεωτική πύλη ελέγχου απορρήτου για αρχεία πολλών εγκαταστάσεων `oscar-fleet-health-export-*.json` μαζί με κανονικοποιημένες ομοσπονδιακές συνόψεις αξιοπιστίας σε `/national-view?tab=benchmark` και `/health?tab=fleet`. Συγκρίνει μοντέλα πυλών, υλικολογισμικό κινητών και κλιματικές ζώνες απορρίπτοντας πακέτα με περιορισμένα αναγνωριστικά.',
+            },
+            {
+                term: 'Οπτικός επεξεργαστής ορίων 20 κανόνων προβλεπτικής συντήρησης (`/extensions?tab=diagnostics`)',
+                meaning: 'Οπτική διεπαφή ρύθμισης στο `/extensions?tab=diagnostics` από το `activeRuleCatalog`. Παρέχει διακόπτες ενεργοποίησης και αριθμητικά όρια `[min, max]` για όλους τους 20 ενσωματωμένους και προσαρμοσμένους κανόνες, αποθηκεύοντας ασφαλή σε αναβαθμίσεις πακέτα διαφορών χωρίς χειροκίνητη επεξεργασία JSON.',
+            },
+            {
+                term: 'Κονσόλα διαχείρισης κεντρικού υπολογιστή χωρίς SSH (`/health?tab=infrastructure`)',
+                meaning: 'Απομονωμένη κονσόλα διαχειριστή χωρίς `docker.sock` στο `/health?tab=infrastructure` για καθημερινή συντήρηση από τον περιηγητή: πολιτική UPS & μη καταστροφική δοκιμή, λήψη πιστοποιητικού ρίζας TLS `.crt` & ανανέωση SAN, επαλήθευση ψυχρού αρχείου & Νομικές δεσμεύσεις διατήρησης, έλεγχος ετοιμότητας (`host-check`), τηλεμετρία υλικού, 200 τελευταίες αποκρυμμένες γραμμές καταγραφών κοντέινερ, ανακάλυψη LAN αισθητήρων μόνο ανάγνωσης, εγγραφή στον Κόμβο Ομοσπονδίας Zero-Trust και κατάσταση διαμεσολαβητή CAS RPM.',
+            },
         ],
         linksIntro: 'Ανοίξτε το πλήρες εγχειρίδιο διαχειριστή ή παρακολουθήστε τους σύντομους βιντεοοδηγούς:',
         adminLinkLabel: 'Άνοιγμα διαχείρισης SensorHub & ενσωματωμένου εγχειριδίου (`/sensorhub/admin`)',
         adminLinkDesc: 'Απαιτείται σύνδεση διαχειριστή. Επιλέξτε την Υπηρεσία OSCAR ή οποιαδήποτε μονάδα και ανοίξτε την καρτέλα README.',
         videoGuidesLinkLabel: 'Άνοιγμα βιντεοοδηγών εργασιών OSCAR (`ORNL/oscar-video-guides`)',
-        videoGuidesLinkDesc: '37 σύντομα βίντεο (< 2 λεπ.) με υπότιτλους για USB αυτόματης εγκατάστασης Ubuntu Server σε φυσικό διακομιστή (προτεινόμενη εγκατάσταση παραγωγής), καθώς και χειροκίνητη εγκατάσταση σε Ubuntu Server και Windows 11 + WSL 2, Zero-Trust Federation Hub, εγγενή παρακολούθηση UPS & ελεγχόμενο τερματισμό, προγνωστική υγεία υποσυστημάτων & μαζική διαλογή (/health), περιβάλλον εκπαίδευσης, προσαρμοσμένους πίνακες (/dashboards), κινητούς ανιχνευτές (RS-350 & Kromek D5), έλεγχο φώτων & ήχου RPM ανά λωρίδα (WebRelay-Quad), αντίγραφα USB NVMe, επεκτάσεις, χάρτες .pmtiles εκτός σύνδεσης, ακτινογραφίες φορτίου WCO UFF 16-bit, λωρίδες, αξιολόγηση, EML, OCR οχημάτων, χρήστες & Passkeys, ομοσπονδία, πακέτα υποστήριξης και αναφορές.',
+        videoGuidesLinkDesc: '40 σύντομα βίντεο (< 2 λεπ.) με υπότιτλους για USB αυτόματης εγκατάστασης Ubuntu Server σε φυσικό διακομιστή (προτεινόμενη εγκατάσταση παραγωγής), καθώς και χειροκίνητη εγκατάσταση σε Ubuntu Server και Windows 11 + WSL 2, Zero-Trust Federation Hub, εγγενή παρακολούθηση UPS & ελεγχόμενο τερματισμό, προγνωστική υγεία υποσυστημάτων, επαλήθευση μετά τη συντήρηση & μαζική διαλογή (/health), αξιολόγηση & εποπτεία χειριστών (/national-view, /users), πολυετή λειτουργική ανάλυση & διατοπικές συγκρίσεις στόλου (/national-view), οπτικό επεξεργαστή 20 κανόνων & διαχείριση χωρίς SSH (/extensions, /health), περιβάλλον εκπαίδευσης, προσαρμοσμένους πίνακες (/dashboards), κινητούς ανιχνευτές (RS-350 & Kromek D5), έλεγχο φώτων & ήχου RPM ανά λωρίδα (WebRelay-Quad), αντίγραφα USB NVMe, επεκτάσεις, χάρτες .pmtiles εκτός σύνδεσης, ακτινογραφίες φορτίου WCO UFF 16-bit, λωρίδες, αξιολόγηση, EML, OCR οχημάτων, χρήστες & Passkeys, ομοσπονδία, πακέτα υποστήριξης και αναφορές.',
         supportBundleTitle: 'Αντιμετώπιση προβλημάτων & πακέτο υποστήριξης (`.zip`)',
         supportBundleDesc: 'Λήψη ενιαίου διαγνωστικού αρχείου `.zip` που συνδυάζει συμβάντα του περιηγητή με αρχεία καταγραφής διακομιστή OSCAR, κατάσταση μονάδων και υγεία JVM/αποθήκευσης. Εάν ο διακομιστής δεν αποκρίνεται ή δεν εκκινεί, εκτελέστε `./oscar.sh support-bundle` (Linux) ή `oscar.bat support-bundle` (Windows) στον κεντρικό υπολογιστή.',
         supportBundlePrivacyNote: 'Απόρρητο & ασφάλεια: συλλέγονται αποκλειστικά για τεχνική διάγνωση· κωδικοί, διακριτικά, cookies συνεδρίας, διαπιστευτήρια RTSP και ιδιωτικά κλειδιά αφαιρούνται αυτόματα.',

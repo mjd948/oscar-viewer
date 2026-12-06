@@ -36,6 +36,7 @@ import {
     MonitorHeartRounded,
 } from "@mui/icons-material";
 import {useLanguage} from "@/app/contexts/LanguageContext";
+import {getIntlLocale} from "@/app/utils/LocaleUtils";
 import {
     getCachedSessionInfo,
     subscribeSessionInfo,
@@ -45,15 +46,19 @@ import {
     type DiagnosticIndicator,
     fetchLaneHealthTrendsSafe,
     type LaneHealthTrendsResponse,
+    sanitizeTargetForTestId,
     type ServiceAnnotationCategory,
 } from "@/lib/data/oscar/SubsystemDiagnosticsApi";
 import {
+    formatDiagnosticTimestamp,
     formatDtcTitle,
     formatEquipmentFamily,
 } from "@/lib/data/oscar/diagnosticsI18n";
 import LanePeerEnvelopeChart from "./LanePeerEnvelopeChart";
 import DiurnalClockHeatmap from "./DiurnalClockHeatmap";
 import EventBurstBarcode from "./EventBurstBarcode";
+import SeasonalYoyAnalysisCard from "@/app/_components/health/SeasonalYoyAnalysisCard";
+import PostMaintenanceVerificationPanel from "@/app/_components/health/PostMaintenanceVerificationBadge";
 
 export function isActiveCheckEngineIndicator(ind: DiagnosticIndicator): boolean {
     const severe = ind.severity === "MAINTENANCE" || ind.severity === "CRITICAL";
@@ -96,7 +101,8 @@ export default function LaneLongTermHealthSection({
     onActiveIssueSummary,
     expandRequestToken = 0,
 }: LaneLongTermHealthSectionProps) {
-    const {t} = useLanguage();
+    const {language, t} = useLanguage();
+    const intlLocale = getIntlLocale(language);
     const dialogTitleId = useId();
     const categorySelectId = useId();
     const sectionRef = useRef<HTMLDivElement | null>(null);
@@ -396,12 +402,80 @@ export default function LaneLongTermHealthSection({
                             laneLabel={displayLabel}
                         />
 
+                        <SeasonalYoyAnalysisCard
+                            analysis={trends.seasonalAnalysis}
+                            laneLabel={displayLabel}
+                        />
+
                         <EventBurstBarcode
                             ticks={trends.faultBarcodeTicks ?? []}
                             windowStartUtc={windowStartUtc}
                             windowEndUtc={windowEndUtc}
                             laneLabel={displayLabel}
                         />
+
+                        {(trends.serviceAnnotations ?? []).length > 0 && (
+                            <Paper
+                                variant="outlined"
+                                sx={{p: 1.5, borderRadius: 1.5}}
+                                data-testid="lane-service-annotations-list"
+                            >
+                                <Stack spacing={1.25}>
+                                    <Stack direction="row" spacing={0.75} alignItems="center">
+                                        <BuildRounded fontSize="small" color="primary" aria-hidden="true"/>
+                                        <Typography variant="subtitle2" component="h3" fontWeight={700}>
+                                            {t("diagServiceHistoryTitle")}
+                                        </Typography>
+                                    </Stack>
+                                    <Stack spacing={1}>
+                                        {(trends.serviceAnnotations ?? []).map((ann) => {
+                                            const categoryMeta = SERVICE_CATEGORIES.find((cat) => cat.value === ann.category);
+                                            return (
+                                                <Box
+                                                    key={ann.annotationId}
+                                                    data-testid={`lane-service-annotation-${sanitizeTargetForTestId(ann.annotationId)}`}
+                                                    sx={{
+                                                        p: 1.25,
+                                                        borderRadius: 1.25,
+                                                        border: "1px solid",
+                                                        borderColor: "divider",
+                                                    }}
+                                                >
+                                                    <Stack spacing={0.75}>
+                                                        <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                                                            <Chip
+                                                                size="small"
+                                                                variant="outlined"
+                                                                color="primary"
+                                                                label={categoryMeta ? t(categoryMeta.labelKey) : ann.category}
+                                                                sx={{fontWeight: 600}}
+                                                            />
+                                                            <Typography variant="caption" color="text.secondary">
+                                                                {formatDiagnosticTimestamp(ann.serviceTimeUtc, intlLocale)}
+                                                            </Typography>
+                                                            {ann.author && (
+                                                                <Typography variant="caption" color="text.secondary">
+                                                                    {`· ${ann.author}`}
+                                                                </Typography>
+                                                            )}
+                                                        </Stack>
+                                                        <Typography variant="body2">
+                                                            {ann.summary}
+                                                        </Typography>
+                                                        {ann.verification && (
+                                                            <PostMaintenanceVerificationPanel
+                                                                verification={ann.verification}
+                                                                compact
+                                                            />
+                                                        )}
+                                                    </Stack>
+                                                </Box>
+                                            );
+                                        })}
+                                    </Stack>
+                                </Stack>
+                            </Paper>
+                        )}
                     </Stack>
                 </Collapse>
             </Stack>

@@ -155,6 +155,7 @@ function validateWidgetSpecificConfig(
         case 'event-details':
         case 'event-lookup':
         case 'subsystem-maintenance':
+        case 'operational-analytics':
             return true;
     }
 }

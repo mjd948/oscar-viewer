@@ -19,6 +19,8 @@ export interface GatewayTlsStatus {
     trustCertificateSubject?: string;
     trustCertificateSha256?: string;
     chainLength?: number;
+    sans?: string[];
+    subjectAltNames?: string[];
 }
 
 const DIAGNOSTICS_BASES = ['/sensorhub/oscar/diagnostics', '/oscar/diagnostics'];

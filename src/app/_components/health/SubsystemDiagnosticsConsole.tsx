@@ -66,7 +66,9 @@ import {
     type DiagnosticSeverity,
     type IndicatorSparkline,
     MAX_BULK_ACK_BATCH_SIZE,
+    type PostMaintenanceVerification,
     sanitizeTargetForTestId,
+    type ServiceAnnotation,
     type ServiceAnnotationCategory,
     type SubsystemDiagnosticsResponse,
 } from "@/lib/data/oscar/SubsystemDiagnosticsApi";
@@ -91,6 +93,7 @@ import FleetReliabilityExportDialog from "./FleetReliabilityExportDialog";
 import MaintenanceHandoffDialog from "./MaintenanceHandoffDialog";
 import HistoricalBackfillBanner, {HistoricalBackfillFooter} from "./HistoricalBackfillBanner";
 import AssessmentRulesPanel from "./AssessmentRulesPanel";
+import PostMaintenanceVerificationPanel, {PostMaintenanceVerificationChip} from "./PostMaintenanceVerificationBadge";
 import {useSubsystemDiagnostics} from "./useSubsystemDiagnostics";
 import "./SubsystemDiagnosticsConsole.css";
 
@@ -681,16 +684,53 @@ export default function SubsystemDiagnosticsConsole({
 
     const weatherNotice = formatWeatherNotice(data.activeWeatherNotice, t, language);
 
-    const openAckDialog = (indicator: DiagnosticIndicator) => {
+    const verificationByIndicatorId = new Map<string, PostMaintenanceVerification>();
+    const indicatorById = new Map<string, DiagnosticIndicator>();
+    for (const ind of data.indicators ?? []) {
+        indicatorById.set(ind.indicatorId, ind);
+    }
+    for (const ann of data.serviceAnnotations ?? []) {
+        if (!ann?.verification || !Array.isArray(ann.linkedIndicatorIds)) {
+            continue;
+        }
+        for (const indId of ann.linkedIndicatorIds) {
+            if (!verificationByIndicatorId.has(indId)) {
+                verificationByIndicatorId.set(indId, ann.verification);
+            }
+        }
+    }
+
+    const visibleServiceAnnotations: ServiceAnnotation[] = (data.serviceAnnotations ?? []).filter((ann) => {
+        if (!laneFilter) {
+            return true;
+        }
+        const normalizedFilter = laneFilter.trim().toLowerCase();
+        return (
+            String(ann.targetLabel ?? "").trim().toLowerCase() === normalizedFilter
+            || String(ann.targetUid ?? "").trim().toLowerCase() === normalizedFilter
+        );
+    });
+
+    const formatServiceCategoryLabel = (cat: ServiceAnnotationCategory): string => {
+        const match = SERVICE_CATEGORIES.find((item) => item.value === cat);
+        return match ? t(match.labelKey) : cat;
+    };
+
+    const openAckDialog = (
+        indicator: DiagnosticIndicator,
+        overrideAction?: DiagnosticAckAction,
+        overrideNote?: string,
+    ) => {
         setAckTarget(indicator);
         setAckAction(
-            indicator.state === "ACTIVE"
+            overrideAction
+            ?? (indicator.state === "ACTIVE"
                 ? "SNOOZE_7D"
                 : indicator.state === "DEFERRED_MAINTENANCE"
                     ? "RESOLVE"
-                    : "REOPEN",
+                    : "REOPEN"),
         );
-        setAckNote(indicator.ack?.note ?? "");
+        setAckNote(overrideNote ?? indicator.ack?.note ?? "");
         setAckCreateAnnotation(false);
         setAckServiceCategory("CALIBRATION");
         setAckError(null);
@@ -980,6 +1020,10 @@ export default function SubsystemDiagnosticsConsole({
         const isOpen = isIndicatorExpanded(ind.indicatorId);
         const isSelected = canAcknowledge && selectedIds.has(ind.indicatorId);
         const disableSelect = !isSelected && isSelectionAtCap;
+        const verification = ind.postMaintenanceVerification ?? verificationByIndicatorId.get(ind.indicatorId) ?? null;
+        const canReopenFromVerification = Boolean(
+            canAcknowledge && (ind.state === "RESOLVED" || ind.state === "DEFERRED_MAINTENANCE"),
+        );
 
         const surfaceBg = isDeferred
             ? (theme.palette.mode === "dark" ? "rgba(41, 182, 246, 0.06)" : "rgba(2, 136, 209, 0.03)")
@@ -1093,6 +1137,9 @@ export default function SubsystemDiagnosticsConsole({
                                 data-testid={isDeferred ? "dtc-state-deferred-maintenance" : undefined}
                                 sx={isDeferred ? {fontWeight: 600, flexShrink: 0} : {flexShrink: 0}}
                             />
+                        )}
+                        {verification && (
+                            <PostMaintenanceVerificationChip verification={verification}/>
                         )}
                         <Typography
                             variant="body2"
@@ -1303,6 +1350,16 @@ export default function SubsystemDiagnosticsConsole({
                                         note: ind.ack.note ? ` — ${ind.ack.note}` : "",
                                     })}
                                 </Typography>
+                            )}
+
+                            {verification && (
+                                <PostMaintenanceVerificationPanel
+                                    verification={verification}
+                                    hideChip
+                                    compact={compact}
+                                    canReopen={canReopenFromVerification}
+                                    onReopen={() => openAckDialog(ind, "REOPEN", verification.summary || undefined)}
+                                />
                             )}
 
                             {/* Subtle technical reference footer for reachback engineers */}
@@ -2038,6 +2095,108 @@ export default function SubsystemDiagnosticsConsole({
                                 );
                             })}
                         </Stack>
+                    )}
+
+                    {/* Recent Maintenance Service Log & Post-Maintenance Verification */}
+                    {!compact && visibleServiceAnnotations.length > 0 && (
+                        <Paper
+                            variant="outlined"
+                            sx={{p: 1.5, borderRadius: 1.5}}
+                            data-testid="service-annotations-verification-section"
+                        >
+                            <Stack spacing={1.25}>
+                                <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap>
+                                    <Stack direction="row" spacing={0.75} alignItems="center">
+                                        <BuildCircleRounded fontSize="small" color="primary" aria-hidden="true"/>
+                                        <Typography variant="subtitle2" component="h3" fontWeight={700}>
+                                            {t("diagServiceHistoryTitle")}
+                                        </Typography>
+                                        <Chip
+                                            size="small"
+                                            variant="outlined"
+                                            label={String(visibleServiceAnnotations.length)}
+                                            sx={{height: 20, fontSize: "0.72rem", fontWeight: 700}}
+                                        />
+                                    </Stack>
+                                    <Typography variant="caption" color="text.secondary">
+                                        {t("diagServiceHistorySubtitle")}
+                                    </Typography>
+                                </Stack>
+
+                                <Stack spacing={1.25}>
+                                    {visibleServiceAnnotations.map((ann) => {
+                                        const linkedIndicators = (ann.linkedIndicatorIds ?? [])
+                                            .map((id) => indicatorById.get(id))
+                                            .filter((item): item is DiagnosticIndicator => Boolean(item));
+                                        const reopenCandidate = linkedIndicators.find(
+                                            (item) => item.state === "RESOLVED" || item.state === "DEFERRED_MAINTENANCE",
+                                        );
+                                        return (
+                                            <Box
+                                                key={ann.annotationId}
+                                                data-testid={`service-annotation-row-${sanitizeTargetForTestId(ann.annotationId)}`}
+                                                sx={{
+                                                    p: 1.25,
+                                                    borderRadius: 1.25,
+                                                    border: "1px solid",
+                                                    borderColor: "divider",
+                                                }}
+                                            >
+                                                <Stack spacing={1}>
+                                                    <Stack
+                                                        direction={{xs: "column", sm: "row"}}
+                                                        spacing={1}
+                                                        alignItems={{xs: "flex-start", sm: "center"}}
+                                                        justifyContent="space-between"
+                                                        flexWrap="wrap"
+                                                        useFlexGap
+                                                    >
+                                                        <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                                                            <Chip
+                                                                size="small"
+                                                                variant="outlined"
+                                                                color="primary"
+                                                                label={formatServiceCategoryLabel(ann.category)}
+                                                                sx={{fontWeight: 600}}
+                                                            />
+                                                            <Typography variant="subtitle2" fontWeight={700}>
+                                                                {formatTargetLabel(ann.targetUid, ann.targetLabel, t)}
+                                                            </Typography>
+                                                            <Typography variant="caption" color="text.secondary">
+                                                                {formatDiagnosticTimestamp(ann.serviceTimeUtc, intlLocale)}
+                                                            </Typography>
+                                                            {ann.author && (
+                                                                <Typography variant="caption" color="text.secondary">
+                                                                    {`· ${ann.author}`}
+                                                                </Typography>
+                                                            )}
+                                                        </Stack>
+                                                    </Stack>
+                                                    <Typography variant="body2" color="text.primary">
+                                                        {ann.summary}
+                                                    </Typography>
+                                                    {ann.verification && (
+                                                        <PostMaintenanceVerificationPanel
+                                                            verification={ann.verification}
+                                                            canReopen={Boolean(canAcknowledge && reopenCandidate)}
+                                                            onReopen={
+                                                                reopenCandidate
+                                                                    ? () => openAckDialog(
+                                                                        reopenCandidate,
+                                                                        "REOPEN",
+                                                                        ann.verification?.summary || undefined,
+                                                                    )
+                                                                    : undefined
+                                                            }
+                                                        />
+                                                    )}
+                                                </Stack>
+                                            </Box>
+                                        );
+                                    })}
+                                </Stack>
+                            </Stack>
+                        </Paper>
                     )}
 
                     {/* Fleet Health Matrix Heatmap (full mode only) */}

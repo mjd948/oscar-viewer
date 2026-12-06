@@ -1,0 +1,697 @@
+/*
+ * Copyright (c) 2026. Botts Innovative Research, Inc.
+ * All Rights Reserved
+ */
+
+import React from 'react';
+import { configureStore } from '@reduxjs/toolkit';
+import { Provider } from 'react-redux';
+import { ThemeProvider } from '@mui/material';
+import { getTheme } from '../../src/app/style/theme';
+import { LanguageProvider } from '../../src/app/contexts/LanguageContext';
+import { DataSourceContext } from '../../src/app/contexts/DataSourceContext';
+import laneReducer, { setLaneMap } from '../../src/lib/state/OSCARLaneSlice';
+import HostAdminConsole from '../../src/app/_components/health/HostAdminConsole';
+import HealthPage from '../../src/app/health/page';
+import type { HostAdminStatus, HostAdminTaskResult } from '../../src/lib/data/oscar/HostAdminApi';
+import type { GatewayTlsStatus } from '../../src/lib/data/oscar/GatewayTlsApi';
+import type { OscarSessionInfo } from '../../src/lib/data/oscar/AuthSessionApi';
+
+const ACTIVE_STATUS: HostAdminStatus = {
+    schemaVersion: 1,
+    agentActive: true,
+    hostOs: 'linux',
+    hostArch: 'x86_64',
+    oscarVersion: '4.2.0',
+    lastHeartbeatUtc: '2026-12-05T15:00:00Z',
+    staleHeartbeat: false,
+    sandboxMode: false,
+    hostAdminEnabled: true,
+    busy: false,
+    activeRequestId: null,
+    activeAction: null,
+    supportedActions: [
+        'ups-status',
+        'ups-configure',
+        'ups-disable',
+        'ups-dry-run',
+        'tls-refresh',
+        'archive-status',
+        'archive-verify',
+        'archive-hold-list',
+        'archive-hold-create',
+        'archive-hold-release',
+        'host-check',
+        'host-health-refresh',
+        'container-logs',
+        'discover-devices',
+        'remote-access-status',
+        'remote-access-enroll',
+        'rpm-proxy-status',
+        'rpm-proxy-restart',
+        'rpm-proxy-stop',
+    ],
+    recentTasks: [
+        {
+            requestId: 'req-prev-1',
+            action: 'host-check',
+            state: 'SUCCEEDED',
+            requestedBy: 'admin',
+            requestedAtUtc: '2026-12-05T14:50:00Z',
+            completedAtUtc: '2026-12-05T14:50:04Z',
+            exitCode: 0,
+            summary: 'Host readiness checks passed.',
+        },
+    ],
+    latestByAction: {},
+};
+
+const SAMPLE_TLS_STATUS: GatewayTlsStatus = {
+    available: true,
+    status: 'OK',
+    daysRemaining: 280,
+    notBefore: '2026-01-01T00:00:00Z',
+    notAfter: '2027-09-10T00:00:00Z',
+    subject: 'CN=oscar.site.local',
+    issuer: 'CN=OSCAR Site Root CA',
+    selfSigned: false,
+    downloadAvailable: true,
+    trustCertificateIsCa: true,
+    trustCertificateSubject: 'CN=OSCAR Site Root CA',
+    trustCertificateSha256: 'AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99',
+    chainLength: 2,
+    sans: ['oscar.site.local', '10.10.20.5'],
+};
+
+function makeSession(isAdmin: boolean): OscarSessionInfo {
+    return {
+        username: isAdmin ? 'admin' : 'operator1',
+        displayName: isAdmin ? 'Site Admin' : 'Lane Operator',
+        roles: isAdmin ? ['admin'] : ['operator'],
+        primaryRole: isAdmin ? 'admin' : 'operator',
+        isAdmin,
+        canAdjudicate: true,
+        isReadOnly: false,
+        allowedViews: [],
+        mustChangePassword: false,
+        keepSignedIn: true,
+        authSource: 'local',
+        rpId: 'localhost',
+        rpIdSupported: true,
+        passkeyUserId: 'u-1',
+        passkeyCount: 0,
+        idleTimeoutSeconds: 0,
+        absoluteTimeoutSeconds: 0,
+    };
+}
+
+describe('HostAdminConsole (ORNL/oscar#177 Zero-SSH Admin GUI)', () => {
+    beforeEach(() => {
+        window.localStorage.clear();
+        window.localStorage.setItem('language', 'en');
+    });
+
+    it('executes UPS policy save + non-destructive dry-run (with zero live shutdown button), TLS Root CA download + SAN refresh, Archive verify + Legal Hold create/release', () => {
+        const submittedActions: Array<{ action: string; params: Record<string, unknown> }> = [];
+        let reqSeq = 0;
+        const resultsByReqId = new Map<string, HostAdminTaskResult>();
+        let archiveVerifyPollCount = 0;
+
+        cy.intercept('GET', '**/oscar/host-admin/status', {
+            statusCode: 200,
+            body: ACTIVE_STATUS,
+        }).as('hostAdminStatus');
+
+        cy.intercept('POST', '**/oscar/host-admin/action', (req) => {
+            expect(req.headers['x-requested-with']).to.equal('XMLHttpRequest');
+            const body = req.body as { action: string; params: Record<string, unknown> };
+            submittedActions.push(body);
+            reqSeq += 1;
+            const requestId = `req-${reqSeq}`;
+
+            if (body.action === 'ups-configure') {
+                resultsByReqId.set(requestId, {
+                    requestId,
+                    action: 'ups-configure',
+                    state: 'SUCCEEDED',
+                    exitCode: 0,
+                    summary: 'UPS policy updated.',
+                    redactedOutput: 'Updated driver=nut minBatteryPct=30 minRuntimeSeconds=420',
+                });
+            } else if (body.action === 'ups-dry-run') {
+                resultsByReqId.set(requestId, {
+                    requestId,
+                    action: 'ups-dry-run',
+                    state: 'SUCCEEDED',
+                    exitCode: 0,
+                    summary: 'Dry-run shutdown sequence verified.',
+                    redactedOutput: '[DRY-RUN] Would run PostgreSQL CHECKPOINT and stop containers.',
+                });
+            } else if (body.action === 'tls-refresh') {
+                resultsByReqId.set(requestId, {
+                    requestId,
+                    action: 'tls-refresh',
+                    state: 'SUCCEEDED',
+                    exitCode: 0,
+                    summary: 'Gateway TLS refreshed preserving Root CA.',
+                    redactedOutput: 'Preserved existing Site Root CA. SANs applied: oscar-north.local, 10.20.30.40',
+                });
+            } else if (body.action === 'archive-verify') {
+                resultsByReqId.set(requestId, {
+                    requestId,
+                    action: 'archive-verify',
+                    state: 'SUCCEEDED',
+                    exitCode: 0,
+                    summary: 'All 128 Parquet archive shards verified.',
+                    redactedOutput: 'Verified 128 shards, 0 checksum mismatches.',
+                });
+            } else if (body.action === 'archive-hold-create') {
+                resultsByReqId.set(requestId, {
+                    requestId,
+                    action: 'archive-hold-create',
+                    state: 'SUCCEEDED',
+                    exitCode: 0,
+                    summary: 'Legal retention hold created.',
+                    data: { holdId: '11111111-2222-4333-8444-555555555555' },
+                    redactedOutput: 'Retention hold created: 11111111-2222-4333-8444-555555555555',
+                });
+            } else if (body.action === 'archive-hold-release') {
+                resultsByReqId.set(requestId, {
+                    requestId,
+                    action: 'archive-hold-release',
+                    state: 'SUCCEEDED',
+                    exitCode: 0,
+                    summary: 'Legal hold released.',
+                    redactedOutput: 'Released hold 11111111-2222-4333-8444-555555555555',
+                });
+            }
+
+            req.reply({
+                statusCode: 202,
+                body: {
+                    requestId,
+                    action: body.action,
+                    state: 'QUEUED',
+                    requestedBy: 'admin',
+                    requestedAtUtc: '2026-12-05T15:01:00Z',
+                },
+            });
+        }).as('hostAdminAction');
+
+        cy.intercept('GET', '**/oscar/host-admin/results/*', (req) => {
+            const reqId = req.url.split('/').pop() || '';
+            const finalRes = resultsByReqId.get(reqId);
+            if (finalRes?.action === 'archive-verify') {
+                archiveVerifyPollCount += 1;
+                if (archiveVerifyPollCount === 1) {
+                    req.reply({
+                        statusCode: 200,
+                        body: { ...finalRes, state: 'RUNNING', summary: 'Verifying Parquet shards...' },
+                    });
+                    return;
+                }
+            }
+            req.reply({
+                statusCode: 200,
+                body: finalRes ?? { requestId: reqId, action: 'unknown', state: 'SUCCEEDED', exitCode: 0 },
+            });
+        }).as('hostAdminResult');
+
+        cy.mount(
+            <ThemeProvider theme={getTheme('light')}>
+                <LanguageProvider>
+                    <HostAdminConsole
+                        gatewayTlsStatus={SAMPLE_TLS_STATUS}
+                        defaultExpandedSections={['ups', 'tls', 'archive']}
+                    />
+                </LanguageProvider>
+            </ThemeProvider>
+        );
+
+        cy.wait('@hostAdminStatus');
+
+        // Header shows Connected + OS/Arch + zero-docker.sock security note
+        cy.get('[data-testid="host-admin-console"]').should('be.visible');
+        cy.get('[data-testid="host-admin-agent-status"]').should('contain.text', 'Connected');
+        cy.get('[data-testid="host-admin-console"]').should('contain.text', 'docker.sock');
+
+        // Section 1: UPS Policy Save + Non-Destructive Dry-Run + ZERO live shutdown button
+        cy.get('[data-testid="host-admin-ups-section"]').within(() => {
+            cy.get('[data-testid="host-admin-ups-min-battery"] input').clear().type('30');
+            cy.get('[data-testid="host-admin-ups-min-runtime"] input').clear().type('420');
+            cy.get('[data-testid="host-admin-ups-name"] input').clear().type('apc-rack-1');
+            cy.get('[data-testid="host-admin-ups-save-btn"]').click();
+        });
+
+        cy.get('[data-testid="host-admin-confirm-dialog"]').should('have.attr', 'open');
+        cy.get('[data-testid="host-admin-confirm-ok-btn"]').click();
+        cy.wait('@hostAdminAction');
+        cy.wait('@hostAdminResult');
+        cy.get('[data-testid="host-admin-ups-result"]').should('contain.text', 'minBatteryPct=30');
+
+        // Non-destructive Dry-Run (no live shutdown button anywhere!)
+        cy.get('[data-testid="host-admin-ups-dry-run-btn"]').click();
+        cy.wait('@hostAdminAction');
+        cy.wait('@hostAdminResult');
+        cy.get('[data-testid="host-admin-ups-result"]').should('contain.text', '[DRY-RUN]');
+        cy.get('[data-testid="host-admin-ups-section"]').find('button').each(($btn) => {
+            const txt = $btn.text().toLowerCase();
+            expect(txt).to.not.match(/^(shut\s?down now|live shutdown|power\s?off host)$/);
+        });
+
+        // Section 2: TLS Root CA 1-click download + active SANs + fingerprint + safe SAN refresh
+        cy.get('[data-testid="host-admin-tls-section"]').within(() => {
+            cy.get('[data-testid="host-admin-tls-fingerprint"]')
+                .should('contain.text', 'AA:BB:CC:DD:EE:FF:00:11');
+            cy.get('[data-testid="host-admin-tls-active-sans"]')
+                .should('contain.text', 'oscar.site.local')
+                .and('contain.text', '10.10.20.5');
+            cy.get('[data-testid="host-admin-tls-download-ca-btn"]')
+                .should('have.attr', 'href', '/sensorhub/oscar/diagnostics/tls-certificate');
+            cy.get('[data-testid="host-admin-tls-sans-input"] textarea')
+                .first()
+                .clear()
+                .type('oscar-north.local, 10.20.30.40');
+            cy.get('[data-testid="host-admin-tls-refresh-btn"]').click();
+        });
+
+        cy.get('[data-testid="host-admin-confirm-dialog"]').should('have.attr', 'open');
+        cy.get('[data-testid="host-admin-confirm-dialog"]').should('contain.text', 'Root CA');
+        cy.get('[data-testid="host-admin-confirm-ok-btn"]').click();
+        cy.wait('@hostAdminAction');
+        cy.wait('@hostAdminResult');
+        cy.get('[data-testid="host-admin-tls-result"]').should('contain.text', 'Preserved existing Site Root CA');
+
+        // Section 3: Archive Verify (multi-poll RUNNING -> SUCCEEDED) + Create Legal Hold + Release Hold
+        cy.get('[data-testid="host-admin-archive-purge-cli-note"]').should('contain.text', 'archive purge');
+        cy.get('[data-testid="host-admin-archive-verify-btn"]').click();
+        cy.wait('@hostAdminAction');
+        cy.get('[data-testid="host-admin-archive-verify-result"]').should('contain.text', 'Verified 128 shards');
+
+        cy.get('[data-testid="host-admin-archive-hold-open-create-btn"]').click();
+        cy.get('[data-testid="host-admin-create-hold-dialog"]').should('have.attr', 'open');
+        cy.get('[data-testid="host-admin-create-hold-dialog"]').within(() => {
+            cy.get('[data-testid="host-admin-create-hold-store-key"] input').type('obs-gamma-2026');
+            cy.get('[data-testid="host-admin-create-hold-id-scope"] input').clear().type('7');
+            cy.get('[data-testid="host-admin-create-hold-generation"] input')
+                .type('aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee');
+            cy.get('[data-testid="host-admin-create-hold-reason"] textarea')
+                .first()
+                .type('Regulatory inspection hold');
+            cy.get('[data-testid="host-admin-create-hold-submit-btn"]').click();
+        });
+        cy.wait('@hostAdminAction');
+        cy.wait('@hostAdminResult');
+
+        // Verify semantic table headers & Release Hold confirmation
+        cy.get('[data-testid="host-admin-archive-holds-table"]').should('have.attr', 'tabindex', '0');
+        cy.get('[data-testid="host-admin-archive-holds-table"]').should('contain.text', '11111111-2222-4333-8444-555555555555');
+        cy.get('[data-testid="host-admin-archive-holds-table"] th[scope="col"]').should('have.length', 5);
+        cy.get('[data-testid="host-admin-release-hold-11111111-2222-4333-8444-555555555555"]').click();
+        cy.get('[data-testid="host-admin-confirm-dialog"]').should('have.attr', 'open');
+        cy.get('[data-testid="host-admin-confirm-ok-btn"]').click();
+        cy.wait('@hostAdminAction');
+        cy.wait('@hostAdminResult');
+
+        cy.then(() => {
+            const upsSave = submittedActions.find((a) => a.action === 'ups-configure');
+            expect(upsSave?.params).to.deep.equal({
+                driver: 'auto',
+                minBatteryPct: 30,
+                minRuntimeSeconds: 420,
+                autoShutdown: true,
+                poweroffHost: false,
+                upsName: 'apc-rack-1',
+            });
+            const tlsReq = submittedActions.find((a) => a.action === 'tls-refresh');
+            expect(tlsReq?.params).to.deep.equal({ sanList: ['oscar-north.local', '10.20.30.40'] });
+            const createHold = submittedActions.find((a) => a.action === 'archive-hold-create');
+            expect(createHold?.params).to.deep.equal({
+                storeKey: 'obs-gamma-2026',
+                idScope: 7,
+                generation: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+                reason: 'Regulatory inspection hold',
+            });
+            const releaseHold = submittedActions.find((a) => a.action === 'archive-hold-release');
+            expect(releaseHold?.params).to.deep.equal({
+                holdId: '11111111-2222-4333-8444-555555555555',
+            });
+        });
+    });
+
+    it('renders Host Readiness checklist, Redacted Container Logs (oscar/postgres/gateway), Sensor-LAN discovery, and Zero-Trust Hub enrollment with masked password authKey', () => {
+        const submittedActions: Array<{ action: string; params: Record<string, unknown> }> = [];
+        let reqSeq = 0;
+        const results = new Map<string, HostAdminTaskResult>();
+
+        cy.intercept('GET', '**/oscar/host-admin/status', {
+            statusCode: 200,
+            body: ACTIVE_STATUS,
+        }).as('hostAdminStatus');
+
+        cy.intercept('POST', '**/oscar/host-admin/action', (req) => {
+            const body = req.body as { action: string; params: Record<string, unknown> };
+            submittedActions.push(body);
+            reqSeq += 1;
+            const requestId = `req-s2-${reqSeq}`;
+
+            if (body.action === 'host-check') {
+                results.set(requestId, {
+                    requestId,
+                    action: 'host-check',
+                    state: 'SUCCEEDED',
+                    exitCode: 0,
+                    summary: '2 passed, 1 warning, 1 failure',
+                    data: {
+                        passCount: 2,
+                        warnCount: 1,
+                        failCount: 1,
+                        checks: [
+                            { status: 'PASS', message: 'Docker Engine 27.x healthy' },
+                            { status: 'PASS', message: 'PostgreSQL /dev/shm >= 1 GiB' },
+                            { status: 'WARN', message: 'NTP drift 120ms' },
+                            { status: 'FAIL', message: 'UPS daemon not configured' },
+                        ],
+                    },
+                    redactedOutput: '[PASS] Docker Engine 27.x healthy\n[WARN] NTP drift 120ms',
+                });
+            } else if (body.action === 'container-logs') {
+                const svc = String(body.params.service || 'oscar');
+                results.set(requestId, {
+                    requestId,
+                    action: 'container-logs',
+                    state: 'SUCCEEDED',
+                    exitCode: 0,
+                    summary: `Fetched ${svc} logs`,
+                    data: { service: svc, tail: body.params.tail, lineCount: 2 },
+                    redactedOutput: `2026-12-05T15:00:00Z [${svc}] INFO Server ready\n2026-12-05T15:00:01Z [${svc}] auth=[REDACTED]`,
+                });
+            } else if (body.action === 'discover-devices') {
+                results.set(requestId, {
+                    requestId,
+                    action: 'discover-devices',
+                    state: 'SUCCEEDED',
+                    exitCode: 0,
+                    summary: 'Found 2 sensor-LAN devices.',
+                    data: {
+                        devices: [
+                            { kind: 'Rapiscan RPM', endpoint: '192.168.50.11:1600', details: 'Lane 1 Portal Controller' },
+                            { kind: 'RTSP Camera', endpoint: 'rtsp://192.168.50.21:554/stream1', details: 'Entry Overview Camera' },
+                        ],
+                    },
+                    redactedOutput: 'Rapiscan RPM 192.168.50.11:1600\nRTSP rtsp://192.168.50.21:554/stream1',
+                });
+            } else if (body.action === 'remote-access-enroll') {
+                results.set(requestId, {
+                    requestId,
+                    action: 'remote-access-enroll',
+                    state: 'SUCCEEDED',
+                    exitCode: 0,
+                    summary: 'Site enrolled with Federation Hub.',
+                    redactedOutput: 'Tunnel active for port-alpha.hub.example.org (key shredded).',
+                });
+            } else if (body.action === 'rpm-proxy-restart') {
+                results.set(requestId, {
+                    requestId,
+                    action: 'rpm-proxy-restart',
+                    state: 'SUCCEEDED',
+                    exitCode: 0,
+                    summary: 'CAS RPM proxy restarted.',
+                    redactedOutput: 'oscar-rpm-proxy restarted.',
+                });
+            }
+
+            req.reply({
+                statusCode: 202,
+                body: { requestId, action: body.action, state: 'QUEUED' },
+            });
+        }).as('hostAdminAction');
+
+        cy.intercept('GET', '**/oscar/host-admin/results/*', (req) => {
+            const reqId = req.url.split('/').pop() || '';
+            req.reply({ statusCode: 200, body: results.get(reqId) });
+        }).as('hostAdminResult');
+
+        cy.mount(
+            <ThemeProvider theme={getTheme('dark')}>
+                <LanguageProvider>
+                    <HostAdminConsole
+                        gatewayTlsStatus={SAMPLE_TLS_STATUS}
+                        defaultExpandedSections={['host', 'discover', 'remote']}
+                    />
+                </LanguageProvider>
+            </ThemeProvider>
+        );
+
+        cy.wait('@hostAdminStatus');
+
+        // Section 4: Host Readiness Checklist
+        cy.get('[data-testid="host-admin-host-check-btn"]').click();
+        cy.wait('@hostAdminAction');
+        cy.wait('@hostAdminResult');
+        cy.get('[data-testid="host-admin-host-check-list"]')
+            .should('contain.text', 'Docker Engine 27.x healthy')
+            .and('contain.text', 'NTP drift 120ms')
+            .and('contain.text', 'UPS daemon not configured');
+
+        // Section 4: Redacted Container Logs (default oscar, then switch to postgres & gateway)
+        cy.get('[data-testid="host-admin-logs-tail"] input').should('have.value', '200');
+        cy.get('[data-testid="host-admin-logs-fetch-btn"]').click();
+        cy.wait('@hostAdminAction');
+        cy.wait('@hostAdminResult');
+        cy.get('[data-testid="host-admin-logs-output"]').should('have.attr', 'tabindex', '0');
+        cy.get('[data-testid="host-admin-logs-output"]').should('contain.text', '[oscar] INFO Server ready');
+
+        cy.get('[data-testid="host-admin-logs-service"]').click();
+        cy.get('li[data-value="postgres"]').click();
+        cy.get('[data-testid="host-admin-logs-tail"] input').clear().type('50');
+        cy.get('[data-testid="host-admin-logs-fetch-btn"]').click();
+        cy.wait('@hostAdminAction');
+        cy.wait('@hostAdminResult');
+        cy.get('[data-testid="host-admin-logs-output"]').should('contain.text', '[postgres] INFO Server ready');
+
+        cy.get('[data-testid="host-admin-logs-service"]').click();
+        cy.get('li[data-value="gateway"]').click();
+        cy.get('[data-testid="host-admin-logs-fetch-btn"]').click();
+        cy.wait('@hostAdminAction');
+        cy.wait('@hostAdminResult');
+        cy.get('[data-testid="host-admin-logs-output"]').should('contain.text', '[gateway] INFO Server ready');
+
+        // Section 5: Read-Only Sensor-LAN Discovery
+        cy.get('[data-testid="host-admin-discover-iface"] input').type('eth1');
+        cy.get('[data-testid="host-admin-discover-btn"]').click();
+        cy.wait('@hostAdminAction');
+        cy.wait('@hostAdminResult');
+        cy.get('[data-testid="host-admin-discover-results"]')
+            .should('contain.text', 'Rapiscan RPM')
+            .and('contain.text', '192.168.50.11:1600')
+            .and('contain.text', 'rtsp://192.168.50.21:554/stream1');
+
+        // Section 6: Zero-Trust Hub Enrollment (confirming authKey is type="password" and shredded/cleared!)
+        cy.get('[data-testid="host-admin-remote-auth-key-input"]').should('have.attr', 'type', 'password');
+        cy.get('[data-testid="host-admin-remote-domain"] input').type('hub.example.org');
+        cy.get('[data-testid="host-admin-remote-service"] input').type('port-alpha');
+        cy.get('[data-testid="host-admin-remote-login-url"] input').type('https://vpn.hub.example.org');
+        cy.get('[data-testid="host-admin-remote-auth-key-input"]').type('tskey-ephemeral-single-use-9999');
+        cy.get('[data-testid="host-admin-remote-enroll-btn"]').click();
+
+        // Confirmation dialog must NOT leak the authKey
+        cy.get('[data-testid="host-admin-confirm-dialog"]').should('have.attr', 'open');
+        cy.get('[data-testid="host-admin-confirm-dialog"]')
+            .should('contain.text', 'port-alpha')
+            .and('not.contain.text', 'tskey-ephemeral-single-use-9999');
+        cy.get('[data-testid="host-admin-confirm-ok-btn"]').click();
+        cy.wait('@hostAdminAction');
+        cy.wait('@hostAdminResult');
+        cy.get('[data-testid="host-admin-remote-result"]').should('contain.text', 'key shredded');
+        cy.get('[data-testid="host-admin-remote-auth-key-input"]').should('have.value', '');
+
+        // CAS RPM Proxy Restart with confirm
+        cy.get('[data-testid="host-admin-rpm-proxy-restart-btn"]').click();
+        cy.get('[data-testid="host-admin-confirm-dialog"]').should('have.attr', 'open');
+        cy.get('[data-testid="host-admin-confirm-ok-btn"]').click();
+        cy.wait('@hostAdminAction');
+        cy.wait('@hostAdminResult');
+        cy.get('[data-testid="host-admin-rpm-proxy-result"]').should('contain.text', 'oscar-rpm-proxy restarted');
+
+        // Accessibility audit: ZERO headings inside <summary>
+        cy.get('summary').each(($summary) => {
+            expect($summary.find('h1, h2, h3, h4, h5, h6').length).to.equal(0);
+        });
+
+        cy.then(() => {
+            const enroll = submittedActions.find((a) => a.action === 'remote-access-enroll');
+            expect(enroll?.params).to.deep.equal({
+                domain: 'hub.example.org',
+                service: 'port-alpha',
+                loginUrl: 'https://vpn.hub.example.org',
+                authKey: 'tskey-ephemeral-single-use-9999',
+            });
+        });
+    });
+
+    it('renders graceful CLI-fallback banner when agentActive is false while keeping 1-click Root CA download active', () => {
+        cy.intercept('GET', '**/oscar/host-admin/status', {
+            statusCode: 200,
+            body: {
+                ...ACTIVE_STATUS,
+                agentActive: false,
+                lastHeartbeatUtc: null,
+            },
+        }).as('offlineStatus');
+
+        cy.mount(
+            <ThemeProvider theme={getTheme('light')}>
+                <LanguageProvider>
+                    <HostAdminConsole
+                        gatewayTlsStatus={SAMPLE_TLS_STATUS}
+                        defaultExpandedSections={['ups', 'tls']}
+                    />
+                </LanguageProvider>
+            </ThemeProvider>
+        );
+
+        cy.wait('@offlineStatus');
+
+        cy.get('[data-testid="host-admin-agent-status"]').should('contain.text', 'Offline');
+        cy.get('[data-testid="host-admin-cli-fallback-banner"]')
+            .should('be.visible')
+            .and('contain.text', 'oscar.sh host-admin install-agent');
+        cy.get('[data-testid="host-admin-ups-save-btn"]').should('be.disabled');
+        cy.get('[data-testid="host-admin-ups-dry-run-btn"]').should('be.disabled');
+        cy.get('[data-testid="host-admin-tls-refresh-btn"]').should('be.disabled');
+        // 1-click Root CA download still works offline!
+        cy.get('[data-testid="host-admin-tls-download-ca-btn"]')
+            .should('be.visible')
+            .and('have.attr', 'href', '/sensorhub/oscar/diagnostics/tls-certificate');
+    });
+
+    it('mounts lazily on /health?tab=infrastructure for Administrators ONLY with zero host-admin calls for non-admins', () => {
+        let hostAdminCalls = 0;
+        cy.intercept('GET', '**/oscar/host-admin/**', (req) => {
+            hostAdminCalls += 1;
+            req.reply({ statusCode: 200, body: ACTIVE_STATUS });
+        }).as('hostAdminAny');
+        cy.intercept('GET', '**/oscar/diagnostics/subsystems*', {
+            statusCode: 200,
+            body: {
+                schemaVersion: 1,
+                generatedAt: '2026-12-05T15:00:00Z',
+                windowDays: 30,
+                indicators: [],
+                advisors: [],
+                serviceAnnotations: [],
+                correlatedOutageGroups: [],
+                mobileUnits: [],
+            },
+        });
+        cy.intercept('GET', '**/oscar/diagnostics/tls-status', { statusCode: 200, body: SAMPLE_TLS_STATUS });
+        cy.intercept('GET', '**/oscar/diagnostics/ups-status', { statusCode: 200, body: { configured: false, status: 'UNCONFIGURED' } });
+
+        window.history.replaceState({}, '', '/health?tab=infrastructure');
+        const store = configureStore({ reducer: { laneSlice: laneReducer } });
+        store.dispatch(setLaneMap(new Map()));
+
+        // Mount as non-admin operator on ?tab=infrastructure -> ZERO host-admin requests & NO console rendered
+        cy.mount(
+            <Provider store={store as any}>
+                <ThemeProvider theme={getTheme('light')}>
+                    <LanguageProvider>
+                        <DataSourceContext.Provider
+                            value={{
+                                laneMapRef: { current: new Map() },
+                                laneMapReady: true,
+                                readyLaneNames: new Set(),
+                                activeViewKey: null,
+                                viewError: null,
+                                currentSession: makeSession(false),
+                                scopedHref: (p: string) => p,
+                            } as any}
+                        >
+                            <HealthPage />
+                        </DataSourceContext.Provider>
+                    </LanguageProvider>
+                </ThemeProvider>
+            </Provider>
+        );
+
+        cy.get('[data-testid="health-panel-infrastructure"]').should('be.visible');
+        cy.get('[data-testid="host-admin-console"]').should('not.exist');
+        cy.then(() => {
+            expect(hostAdminCalls).to.equal(0);
+        });
+    });
+
+    it('delays /host-admin/status fetch for Admins until the Infrastructure tab is active and handles 409 Conflict cleanly', () => {
+        let hostAdminCalls = 0;
+        cy.intercept('GET', '**/oscar/host-admin/status', (req) => {
+            hostAdminCalls += 1;
+            req.reply({ statusCode: 200, body: ACTIVE_STATUS });
+        }).as('hostAdminStatus');
+        cy.intercept('POST', '**/oscar/host-admin/action', {
+            statusCode: 409,
+            body: { error: 'Another host administration task is already in progress' },
+        }).as('conflictAction');
+        cy.intercept('GET', '**/oscar/diagnostics/subsystems*', {
+            statusCode: 200,
+            body: {
+                schemaVersion: 1,
+                generatedAt: '2026-12-05T15:00:00Z',
+                windowDays: 30,
+                indicators: [],
+                advisors: [],
+                serviceAnnotations: [],
+                correlatedOutageGroups: [],
+                mobileUnits: [],
+            },
+        });
+        cy.intercept('GET', '**/oscar/diagnostics/tls-status', { statusCode: 200, body: SAMPLE_TLS_STATUS });
+        cy.intercept('GET', '**/oscar/diagnostics/ups-status', { statusCode: 200, body: { configured: false, status: 'UNCONFIGURED' } });
+        cy.intercept('GET', '**/oscar/webrelay/status', { statusCode: 200, body: { isAdmin: true, lanes: [] } });
+
+        window.history.replaceState({}, '', '/health?tab=live');
+        const store = configureStore({ reducer: { laneSlice: laneReducer } });
+        store.dispatch(setLaneMap(new Map()));
+
+        cy.mount(
+            <Provider store={store as any}>
+                <ThemeProvider theme={getTheme('light')}>
+                    <LanguageProvider>
+                        <DataSourceContext.Provider
+                            value={{
+                                laneMapRef: { current: new Map() },
+                                laneMapReady: true,
+                                readyLaneNames: new Set(),
+                                activeViewKey: null,
+                                viewError: null,
+                                currentSession: makeSession(true),
+                                scopedHref: (p: string) => p,
+                            } as any}
+                        >
+                            <HealthPage />
+                        </DataSourceContext.Provider>
+                    </LanguageProvider>
+                </ThemeProvider>
+            </Provider>
+        );
+
+        // On live tab, ZERO host-admin calls
+        cy.get('[data-testid="health-tab-live"]').should('have.attr', 'aria-selected', 'true');
+        cy.get('[data-testid="host-admin-console"]').should('not.exist');
+        cy.then(() => {
+            expect(hostAdminCalls).to.equal(0);
+        });
+
+        // Switch to Infrastructure tab -> lazily mounts HostAdminConsole & fetches status
+        cy.get('[data-testid="health-tab-infrastructure"]').click();
+        cy.wait('@hostAdminStatus');
+        cy.get('[data-testid="host-admin-console"]').should('be.visible');
+
+        // Trigger a 409 Conflict -> accessible role="alert" busy error
+        cy.get('[data-testid="host-admin-ups-dry-run-btn"]').click();
+        cy.wait('@conflictAction');
+        cy.get('[data-testid="host-admin-global-error"]')
+            .should('be.visible')
+            .and('have.attr', 'role', 'alert');
+    });
+});

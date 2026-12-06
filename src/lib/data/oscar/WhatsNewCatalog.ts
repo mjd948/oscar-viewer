@@ -4,8 +4,21 @@
  */
 
 import { Locale } from '@/app/contexts/LanguageContext';
+import enCatalog from '@/locales/en.json';
+import esCatalog from '@/locales/es.json';
+import frCatalog from '@/locales/fr.json';
+import elCatalog from '@/locales/el.json';
 
-export const CURRENT_WHATS_NEW_RELEASE_ID = '4.1.2';
+type LocaleCatalogKey = keyof typeof enCatalog;
+
+const localizedFromCatalog = (key: LocaleCatalogKey): Record<Locale, string> => ({
+    en: enCatalog[key],
+    es: esCatalog[key],
+    fr: frCatalog[key],
+    el: elCatalog[key],
+});
+
+export const CURRENT_WHATS_NEW_RELEASE_ID = '4.2.0';
 export const OSCAR_LAST_SEEN_RELEASE_KEY = 'oscar.ui.lastSeenReleaseVersion.v1';
 export const OSCAR_OPEN_WHATS_NEW_EVENT = 'oscar:open-help-whats-new';
 
@@ -130,6 +143,100 @@ export const WHATS_NEW_UI_STRINGS: Record<Locale, WhatsNewUiStrings> = {
 };
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
+    {
+        version: '4.2.0',
+        codename: 'Ramen',
+        titles: localizedFromCatalog('whatsNew420ReleaseTitle'),
+        subtitles: localizedFromCatalog('whatsNew420ReleaseSubtitle'),
+        items: [
+            {
+                id: 'operator-assessment-oversight',
+                audience: 'admin',
+                titles: localizedFromCatalog('whatsNew420OperatorAssessmentTitle'),
+                summaries: localizedFromCatalog('whatsNew420OperatorAssessmentSummary'),
+                helpTab: 1,
+                route: '/national-view?tab=oversight',
+                routeLabels: localizedFromCatalog('whatsNew420OperatorAssessmentRouteLabel'),
+                videoGuideSlug: '38-operator-assessment-and-bulk-oversight',
+            },
+            {
+                id: 'multi-year-operational-analytics',
+                audience: 'all',
+                titles: localizedFromCatalog('whatsNew420OperationalAnalyticsTitle'),
+                summaries: localizedFromCatalog('whatsNew420OperationalAnalyticsSummary'),
+                helpTab: 1,
+                route: '/national-view?tab=analytics',
+                routeLabels: localizedFromCatalog('whatsNew420OperationalAnalyticsRouteLabel'),
+                videoGuideSlug: '39-multi-year-operational-analytics-and-fleet-benchmarking',
+            },
+            {
+                id: 'post-maintenance-verification',
+                audience: 'all',
+                titles: localizedFromCatalog('whatsNew420PostMaintVerificationTitle'),
+                summaries: localizedFromCatalog('whatsNew420PostMaintVerificationSummary'),
+                helpTab: 2,
+                route: '/health?tab=issues',
+                routeLabels: localizedFromCatalog('whatsNew420PostMaintVerificationRouteLabel'),
+                videoGuideSlug: '37-predictive-subsystem-health',
+            },
+            {
+                id: 'cross-site-fleet-benchmarking',
+                audience: 'admin',
+                titles: localizedFromCatalog('whatsNew420FleetBenchmarkTitle'),
+                summaries: localizedFromCatalog('whatsNew420FleetBenchmarkSummary'),
+                helpTab: 2,
+                route: '/national-view?tab=benchmark',
+                routeLabels: localizedFromCatalog('whatsNew420FleetBenchmarkRouteLabel'),
+                videoGuideSlug: '39-multi-year-operational-analytics-and-fleet-benchmarking',
+            },
+            {
+                id: 'visual-20-rule-threshold-editor',
+                audience: 'admin',
+                titles: localizedFromCatalog('whatsNew420VisualRuleEditorTitle'),
+                summaries: localizedFromCatalog('whatsNew420VisualRuleEditorSummary'),
+                helpTab: 2,
+                route: '/extensions?tab=diagnostics',
+                routeLabels: localizedFromCatalog('whatsNew420VisualRuleEditorRouteLabel'),
+                videoGuideSlug: '40-visual-diagnostic-rule-editor-and-host-admin-console',
+            },
+            {
+                id: 'zero-ssh-host-admin-console',
+                audience: 'admin',
+                titles: localizedFromCatalog('whatsNew420ZeroSshHostAdminTitle'),
+                summaries: localizedFromCatalog('whatsNew420ZeroSshHostAdminSummary'),
+                helpTab: 2,
+                route: '/health?tab=infrastructure',
+                routeLabels: localizedFromCatalog('whatsNew420ZeroSshHostAdminRouteLabel'),
+                videoGuideSlug: '40-visual-diagnostic-rule-editor-and-host-admin-console',
+            },
+        ],
+    },
+    {
+        version: '4.1.3',
+        codename: 'Beignet',
+        titles: localizedFromCatalog('whatsNew413ReleaseTitle'),
+        subtitles: localizedFromCatalog('whatsNew413ReleaseSubtitle'),
+        items: [
+            {
+                id: 'seasonal-yoy-analysis-rule-20',
+                audience: 'all',
+                titles: localizedFromCatalog('whatsNew413SeasonalTitle'),
+                summaries: localizedFromCatalog('whatsNew413SeasonalSummary'),
+                helpTab: 0,
+                route: '/health?tab=issues',
+                routeLabels: localizedFromCatalog('whatsNew413SeasonalRouteLabel'),
+            },
+            {
+                id: 'two-phase-global-alarm-banner',
+                audience: 'operator',
+                titles: localizedFromCatalog('whatsNew413AlarmBannerTitle'),
+                summaries: localizedFromCatalog('whatsNew413AlarmBannerSummary'),
+                helpTab: 0,
+                route: '/',
+                routeLabels: localizedFromCatalog('whatsNew413AlarmBannerRouteLabel'),
+            },
+        ],
+    },
     {
         version: '4.1.2',
         codename: 'Beignet',

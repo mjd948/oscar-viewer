@@ -191,6 +191,59 @@ export interface DiagnosticsExtensionStatus {
     lastError: string;
 }
 
+export interface DiagnosticsRuleParamCatalogItem {
+    name: string;
+    type: 'DOUBLE' | 'INT' | 'BOOLEAN';
+    defaultValue: number | boolean;
+    effectiveValue: number | boolean;
+    minValue: number | null;
+    maxValue: number | null;
+    unit: string;
+    description: string;
+}
+
+export interface DiagnosticsRuleCatalogItem {
+    ruleId: string;
+    targetDtc: string;
+    displayName: string;
+    description: string;
+    source: 'builtin' | 'extension';
+    enabled: boolean;
+    parameters: DiagnosticsRuleParamCatalogItem[];
+}
+
+export interface DiagnosticsExportPack {
+    schema: string;
+    version: number;
+    packId: string;
+    packVersion: string;
+    displayName: string;
+    description: string;
+    usageNote?: string;
+    disabledRuleIds: string[];
+    ruleParameterOverrides: Record<string, Record<string, number>>;
+    activeRuleCatalog: DiagnosticsRuleCatalogItem[];
+}
+
+export interface DiagnosticsDeltaPackPayload {
+    schema: string;
+    version: number;
+    packId: string;
+    packVersion: string;
+    displayName: string;
+    description: string;
+    disabledRuleIds: string[];
+    ruleParameterOverrides: Record<string, Record<string, number>>;
+}
+
+export interface DiagnosticsRuleParamValidationResult {
+    valid: boolean;
+    numericValue?: number;
+    errorCode?: 'required' | 'notNumber' | 'notInteger' | 'belowMin' | 'aboveMax';
+    min?: number;
+    max?: number;
+}
+
 export interface RuntimeExtensionsFullStatus {
     ocr: OcrExtensionStatus;
     maps: OfflineMapsAdminStatus;
@@ -349,4 +402,171 @@ export async function downloadExtensionArtifact(subpath: string, fallbackFileNam
     } finally {
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
+}
+
+export function toBooleanRuleParam(value: number | boolean | string | undefined): boolean {
+    if (typeof value === 'boolean') return value;
+    if (typeof value === 'number') return value !== 0;
+    if (typeof value === 'string') {
+        const lower = value.trim().toLowerCase();
+        return lower === 'true' || lower === '1';
+    }
+    return false;
+}
+
+export function validateDiagnosticsRuleParam(
+    param: DiagnosticsRuleParamCatalogItem,
+    rawValue: string | boolean
+): DiagnosticsRuleParamValidationResult {
+    if (param.type === 'BOOLEAN') {
+        const boolVal = typeof rawValue === 'boolean' ? rawValue : toBooleanRuleParam(rawValue);
+        return { valid: true, numericValue: boolVal ? 1 : 0 };
+    }
+    const text = typeof rawValue === 'string' ? rawValue.trim() : String(rawValue ?? '').trim();
+    if (!text) {
+        return { valid: false, errorCode: 'required' };
+    }
+    const num = Number(text);
+    if (!Number.isFinite(num)) {
+        return { valid: false, errorCode: 'notNumber' };
+    }
+    if (param.type === 'INT' && !Number.isInteger(num)) {
+        return { valid: false, errorCode: 'notInteger' };
+    }
+    if (param.minValue !== null && typeof param.minValue === 'number' && num < param.minValue) {
+        return { valid: false, errorCode: 'belowMin', min: param.minValue };
+    }
+    if (param.maxValue !== null && typeof param.maxValue === 'number' && num > param.maxValue) {
+        return { valid: false, errorCode: 'aboveMax', max: param.maxValue };
+    }
+    return { valid: true, numericValue: num };
+}
+
+export function isDiagnosticsRuleParamModified(
+    param: DiagnosticsRuleParamCatalogItem,
+    rawValue: string | boolean
+): boolean {
+    if (param.type === 'BOOLEAN') {
+        return toBooleanRuleParam(rawValue) !== toBooleanRuleParam(param.defaultValue);
+    }
+    const checked = validateDiagnosticsRuleParam(param, rawValue);
+    if (!checked.valid || typeof checked.numericValue !== 'number') {
+        return true;
+    }
+    const defaultNum = Number(param.defaultValue);
+    if (!Number.isFinite(defaultNum)) {
+        return true;
+    }
+    if (param.type === 'INT') {
+        return Math.round(checked.numericValue) !== Math.round(defaultNum);
+    }
+    return Math.abs(checked.numericValue - defaultNum) > 1e-9;
+}
+
+/**
+ * Constructs a minimal, upgrade-safe delta-only `org.oscar.diagnostics-pack` v1 JSON payload.
+ * Contains ONLY disabled rule IDs and parameters whose values differ from built-in defaults,
+ * omitting unmodified defaults and omitting `activeRuleCatalog`.
+ */
+export function buildDiagnosticsDeltaPack(
+    meta: Partial<Pick<DiagnosticsExportPack, 'packId' | 'packVersion' | 'displayName' | 'description'>>,
+    catalog: DiagnosticsRuleCatalogItem[],
+    draftEnabled: Record<string, boolean>,
+    draftParams: Record<string, Record<string, string | boolean>>
+): DiagnosticsDeltaPackPayload {
+    const disabledRuleIds: string[] = [];
+    const ruleParameterOverrides: Record<string, Record<string, number>> = {};
+
+    for (const rule of catalog) {
+        const enabled = draftEnabled[rule.ruleId] ?? rule.enabled;
+        if (!enabled) {
+            disabledRuleIds.push(rule.ruleId);
+        }
+
+        const ruleDraft = draftParams[rule.ruleId] ?? {};
+        const overridesForRule: Record<string, number> = {};
+        for (const param of rule.parameters ?? []) {
+            const rawVal =
+                Object.prototype.hasOwnProperty.call(ruleDraft, param.name)
+                    ? ruleDraft[param.name]
+                    : param.type === 'BOOLEAN'
+                        ? toBooleanRuleParam(param.effectiveValue)
+                        : String(param.effectiveValue);
+
+            if (!isDiagnosticsRuleParamModified(param, rawVal)) {
+                continue;
+            }
+            const checked = validateDiagnosticsRuleParam(param, rawVal);
+            if (checked.valid && typeof checked.numericValue === 'number') {
+                overridesForRule[param.name] =
+                    param.type === 'INT' ? Math.round(checked.numericValue) : checked.numericValue;
+            }
+        }
+
+        if (Object.keys(overridesForRule).length > 0) {
+            ruleParameterOverrides[rule.ruleId] = overridesForRule;
+        }
+    }
+
+    return {
+        schema: 'org.oscar.diagnostics-pack',
+        version: 1,
+        packId: meta.packId?.trim() || 'oscar-site-diagnostics-pack',
+        packVersion: meta.packVersion?.trim() || '1.0.0',
+        displayName: meta.displayName?.trim() || 'OSCAR Site Predictive Maintenance Pack',
+        description:
+            meta.description?.trim()
+            || 'Site-tuned predictive maintenance threshold overrides and disabled rules.',
+        disabledRuleIds,
+        ruleParameterOverrides,
+    };
+}
+
+export async function fetchDiagnosticsExportPack(
+    options?: { signal?: AbortSignal }
+): Promise<DiagnosticsExportPack> {
+    const res = await requestExtensionsEndpoint('/diagnostics/export', {
+        method: 'GET',
+        cache: 'no-store',
+        signal: options?.signal,
+    });
+    const parsed = await parseJsonOrThrow<Partial<DiagnosticsExportPack>>(
+        res,
+        'Unable to load active predictive maintenance rule catalog'
+    );
+    return {
+        schema: typeof parsed.schema === 'string' ? parsed.schema : 'org.oscar.diagnostics-pack',
+        version: typeof parsed.version === 'number' ? parsed.version : 1,
+        packId: typeof parsed.packId === 'string' ? parsed.packId : 'oscar-site-diagnostics-pack',
+        packVersion: typeof parsed.packVersion === 'string' ? parsed.packVersion : '1.0.0',
+        displayName: typeof parsed.displayName === 'string' ? parsed.displayName : 'OSCAR Site Predictive Maintenance Pack',
+        description: typeof parsed.description === 'string' ? parsed.description : '',
+        usageNote: typeof parsed.usageNote === 'string' ? parsed.usageNote : undefined,
+        disabledRuleIds: Array.isArray(parsed.disabledRuleIds) ? parsed.disabledRuleIds : [],
+        ruleParameterOverrides:
+            parsed.ruleParameterOverrides && typeof parsed.ruleParameterOverrides === 'object'
+                ? parsed.ruleParameterOverrides
+                : {},
+        activeRuleCatalog: Array.isArray(parsed.activeRuleCatalog) ? parsed.activeRuleCatalog : [],
+    };
+}
+
+export async function uploadDiagnosticsRulePackJson(
+    pack: DiagnosticsDeltaPackPayload,
+    fileName = 'oscar-site-diagnostics-pack.json'
+): Promise<RuntimeExtensionsFullStatus> {
+    const params = new URLSearchParams({ fileName });
+    const res = await requestExtensionsEndpoint(`/diagnostics/upload?${params.toString()}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'OSCAR-Viewer',
+            'X-File-Name': fileName,
+        },
+        body: JSON.stringify(pack, null, 2),
+    });
+    return parseJsonOrThrow<RuntimeExtensionsFullStatus>(
+        res,
+        'Unable to save predictive maintenance rule pack'
+    );
 }

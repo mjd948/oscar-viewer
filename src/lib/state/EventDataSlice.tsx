@@ -1,5 +1,5 @@
 import {createSelector, createSlice, PayloadAction} from "@reduxjs/toolkit";
-import {enableMapSet} from "immer";
+import {current, enableMapSet, isDraft} from "immer";
 import {REHYDRATE} from "redux-persist";
 import {RootState} from "@/lib/state/Store";
 import {EventTableData} from "@/lib/data/oscar/TableHelpers";
@@ -14,9 +14,14 @@ export interface ActiveLiveAlarm {
     detectedAt: number;
     lastSeenAlarmAt: number;
     clearedAt: number | null;
+    eventData?: EventTableData | null;
+    eventId?: string | null;
+    nodeId?: string | null;
+    eventReadyAt?: number | null;
 }
 
 export const LIVE_ALARM_MIN_LATCH_MS = 10_000;
+export const LIVE_ALARM_EVENT_READY_LATCH_MS = 15_000;
 
 export interface IEventDataState {
     selectedEvent: EventTableData | null;
@@ -54,6 +59,34 @@ function mergeAlarmType(
     return "Gamma & Neutron";
 }
 
+function withEventObservationId(
+    event: EventTableData,
+    occupancyObsId: string,
+): EventTableData {
+    const source = isDraft(event) ? current(event) : event;
+    return Object.assign(
+        Object.create(Object.getPrototypeOf(source)),
+        source,
+        {occupancyObsId},
+    ) as EventTableData;
+}
+
+function isLiveAlarmExpired(
+    entry: ActiveLiveAlarm,
+    now: number,
+    customMinLatchMs?: number,
+): boolean {
+    if (entry.clearedAt === null) {
+        return false;
+    }
+    if (entry.eventReadyAt != null) {
+        const latchMs = customMinLatchMs ?? LIVE_ALARM_EVENT_READY_LATCH_MS;
+        return now - entry.eventReadyAt >= latchMs;
+    }
+    const latchMs = customMinLatchMs ?? LIVE_ALARM_MIN_LATCH_MS;
+    return now - entry.detectedAt >= latchMs;
+}
+
 export const Slice = createSlice({
     name: "EventDataState",
     initialState,
@@ -84,11 +117,11 @@ export const Slice = createSlice({
                 state.activeLiveAlarms = {};
             }
             const existing = state.activeLiveAlarms[laneName];
-            if (existing) {
+            if (existing && existing.clearedAt === null) {
                 state.activeLiveAlarms[laneName] = {
+                    ...existing,
                     laneName,
                     alarmType: mergeAlarmType(existing.alarmType, action.payload.channel),
-                    detectedAt: existing.detectedAt,
                     lastSeenAlarmAt: now,
                     clearedAt: null,
                 };
@@ -99,8 +132,72 @@ export const Slice = createSlice({
                     detectedAt: now,
                     lastSeenAlarmAt: now,
                     clearedAt: null,
+                    eventData: null,
+                    eventId: null,
+                    nodeId: null,
+                    eventReadyAt: null,
                 };
             }
+        },
+        attachLiveAlarmEvent(
+            state,
+            action: PayloadAction<{
+                laneName: string;
+                channel: "gamma" | "neutron" | "both";
+                eventData: EventTableData;
+                eventId?: string | null;
+                nodeId?: string | null;
+                timestamp?: number;
+            }>,
+        ) {
+            const laneName = action.payload?.laneName?.trim();
+            if (!laneName || !action.payload?.eventData) return;
+            const now = typeof action.payload.timestamp === "number" && Number.isFinite(action.payload.timestamp)
+                ? action.payload.timestamp
+                : Date.now();
+            if (!state.activeLiveAlarms) {
+                state.activeLiveAlarms = {};
+            }
+            const existing = state.activeLiveAlarms[laneName];
+            const normalizedEventId = action.payload.eventId?.trim()
+                || action.payload.eventData.occupancyObsId?.trim()
+                || null;
+            const normalizedNodeId = action.payload.nodeId?.trim() || null;
+            const eventData = normalizedEventId && action.payload.eventData.occupancyObsId !== normalizedEventId
+                ? withEventObservationId(action.payload.eventData, normalizedEventId)
+                : action.payload.eventData;
+            const continuingInProgress = Boolean(existing && existing.eventReadyAt == null);
+            state.activeLiveAlarms[laneName] = {
+                laneName,
+                alarmType: mergeAlarmType(continuingInProgress ? existing?.alarmType : undefined, action.payload.channel),
+                detectedAt: continuingInProgress && existing ? existing.detectedAt : now,
+                lastSeenAlarmAt: now,
+                clearedAt: continuingInProgress ? (existing?.clearedAt ?? now) : now,
+                eventData,
+                eventId: normalizedEventId,
+                nodeId: normalizedNodeId,
+                eventReadyAt: now,
+            };
+        },
+        updateLiveAlarmEventId(
+            state,
+            action: PayloadAction<{
+                laneName: string;
+                eventLocalId: number;
+                eventId: string;
+                nodeId?: string | null;
+            }>,
+        ) {
+            const laneName = action.payload?.laneName?.trim();
+            const eventId = action.payload?.eventId?.trim();
+            if (!laneName || !eventId || !state.activeLiveAlarms) return;
+            const entry = state.activeLiveAlarms[laneName];
+            if (!entry?.eventData || entry.eventData.id !== action.payload.eventLocalId) return;
+            entry.eventId = eventId;
+            if (action.payload.nodeId !== undefined) {
+                entry.nodeId = action.payload.nodeId?.trim() || null;
+            }
+            entry.eventData = withEventObservationId(entry.eventData, eventId);
         },
         markLiveAlarmCleared(
             state,
@@ -116,7 +213,7 @@ export const Slice = createSlice({
             if (existing.clearedAt === null) {
                 existing.clearedAt = now;
             }
-            if (now - existing.detectedAt >= LIVE_ALARM_MIN_LATCH_MS) {
+            if (isLiveAlarmExpired(existing, now)) {
                 delete state.activeLiveAlarms[laneName];
             }
         },
@@ -128,11 +225,11 @@ export const Slice = createSlice({
             const now = typeof action.payload?.now === "number" && Number.isFinite(action.payload.now)
                 ? action.payload.now
                 : Date.now();
-            const minLatchMs = typeof action.payload?.minLatchMs === "number" && Number.isFinite(action.payload.minLatchMs)
+            const customMinLatchMs = typeof action.payload?.minLatchMs === "number" && Number.isFinite(action.payload.minLatchMs)
                 ? action.payload.minLatchMs
-                : LIVE_ALARM_MIN_LATCH_MS;
+                : undefined;
             for (const [laneName, entry] of Object.entries(state.activeLiveAlarms)) {
-                if (entry.clearedAt !== null && now - entry.detectedAt >= minLatchMs) {
+                if (isLiveAlarmExpired(entry, now, customMinLatchMs)) {
                     delete state.activeLiveAlarms[laneName];
                 }
             }
@@ -185,6 +282,8 @@ export const {
     setAdjudicatedEventId,
     setAlarmTrigger,
     reportLiveAlarm,
+    attachLiveAlarmEvent,
+    updateLiveAlarmEventId,
     markLiveAlarmCleared,
     pruneExpiredLiveAlarms,
     dismissLiveAlarm,

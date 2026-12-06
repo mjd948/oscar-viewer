@@ -4,10 +4,12 @@ import React, {useEffect, useRef, useState} from "react";
 import {
     Alert,
     Button,
+    Checkbox,
     Dialog,
     DialogActions,
     DialogContent,
     DialogTitle,
+    FormControlLabel,
     LinearProgress,
     Stack,
     TextField,
@@ -16,6 +18,10 @@ import {
 import AdjudicationSelect from "@/app/_components/adjudication/AdjudicationSelect";
 import SecondaryInspectionSelect from "@/app/_components/adjudication/SecondaryInspectionSelect";
 import {AdjudicationCode, AdjudicationCodes} from "@/lib/data/oscar/adjudication/models/AdjudicationConstants";
+import {
+    BULK_JUSTIFICATION_THRESHOLD,
+    computeDwellSeconds,
+} from "@/lib/data/oscar/adjudication/AdjudicationMetadata";
 import {BulkAdjudicationValues} from "@/lib/data/oscar/BulkAdjudication";
 import {INode} from "@/lib/data/osh/Node";
 
@@ -28,6 +34,8 @@ interface Props {
     open: boolean;
     count: number;
     allFiltered: boolean;
+    neutronCount?: number;
+    hasNeutronAlarms?: boolean;
     vehicleSearchTruncated?: boolean;
     nodes?: INode[];
     t: (key: string, values?: Record<string, unknown>) => string;
@@ -44,6 +52,8 @@ export default function BulkAdjudicationDialog({
     open,
     count,
     allFiltered,
+    neutronCount = 0,
+    hasNeutronAlarms = false,
     vehicleSearchTruncated = false,
     nodes = [],
     t,
@@ -54,13 +64,22 @@ export default function BulkAdjudicationDialog({
     const [feedback, setFeedback] = useState("");
     const [vehicleId, setVehicleId] = useState("");
     const [secondaryInspection, setSecondaryInspection] = useState("NONE");
+    const [neutronConfirmed, setNeutronConfirmed] = useState(false);
     const [running, setRunning] = useState(false);
     const [cancelling, setCancelling] = useState(false);
     const [progress, setProgress] = useState({complete: 0, total: 0});
     const [summary, setSummary] = useState<BulkAdjudicationSummary | null>(null);
     const [error, setError] = useState("");
     const abortControllerRef = useRef<AbortController | null>(null);
+    const openedAtRef = useRef<number>(Date.now());
     const mountedRef = useRef(true);
+
+    const effectiveNeutronCount = Math.max(0, Math.floor(neutronCount ?? 0));
+    const includesNeutron = effectiveNeutronCount > 0 || Boolean(hasNeutronAlarms);
+    const requiresJustification = count >= BULK_JUSTIFICATION_THRESHOLD;
+    const missingJustification = requiresJustification && feedback.trim().length === 0;
+    const missingNeutronConfirmation = includesNeutron && !neutronConfirmed;
+    const submitDisabled = running || !code.code || count === 0 || missingJustification || missingNeutronConfirmation;
 
     useEffect(() => {
         mountedRef.current = true;
@@ -77,10 +96,12 @@ export default function BulkAdjudicationDialog({
             abortControllerRef.current = null;
             return;
         }
+        openedAtRef.current = Date.now();
         setCode(AdjudicationCodes.codes[0]);
         setFeedback("");
         setVehicleId("");
         setSecondaryInspection("NONE");
+        setNeutronConfirmed(false);
         setCancelling(false);
         setProgress({complete: 0, total: 0});
         setSummary(null);
@@ -89,7 +110,9 @@ export default function BulkAdjudicationDialog({
 
     const submit = async (retryFailures = false) => {
         if (!code.code || running) return;
+        if (!retryFailures && (missingJustification || missingNeutronConfirmation)) return;
         const expectedTotal = retryFailures && summary ? summary.failed : count;
+        const dwellSec = computeDwellSeconds(openedAtRef.current);
         const controller = new AbortController();
         abortControllerRef.current = controller;
         setRunning(true);
@@ -99,7 +122,13 @@ export default function BulkAdjudicationDialog({
         setError("");
         try {
             const result = await onSubmit(
-                {adjudicationCode: code, feedback, vehicleId, secondaryInspectionStatus: secondaryInspection},
+                {
+                    adjudicationCode: code,
+                    feedback,
+                    vehicleId,
+                    secondaryInspectionStatus: secondaryInspection,
+                    ...(dwellSec !== undefined ? {dwellSec} : {}),
+                },
                 retryFailures,
                 (complete, total) => {
                     if (!mountedRef.current) return;
@@ -144,6 +173,26 @@ export default function BulkAdjudicationDialog({
                             ? t("bulkAdjudicationAllFilteredWarning", {count})
                             : t("bulkAdjudicationSelectedWarning", {count})}
                     </Alert>
+                    {includesNeutron && (
+                        <Alert
+                            severity="error"
+                            data-testid="bulk-neutron-warning-alert"
+                            sx={{ "& .MuiAlert-message": { textWrap: "pretty" } }}
+                        >
+                            {effectiveNeutronCount > 0
+                                ? t("bulkAdjudicationNeutronWarning", {count: effectiveNeutronCount})
+                                : t("bulkAdjudicationNeutronWarningGeneric")}
+                        </Alert>
+                    )}
+                    {requiresJustification && (
+                        <Alert
+                            severity="info"
+                            data-testid="bulk-justification-required-alert"
+                            sx={{ "& .MuiAlert-message": { textWrap: "pretty" } }}
+                        >
+                            {t("bulkAdjudicationJustificationRequired", {threshold: BULK_JUSTIFICATION_THRESHOLD})}
+                        </Alert>
+                    )}
                     {vehicleSearchTruncated && (
                         <Alert
                             severity="warning"
@@ -167,7 +216,37 @@ export default function BulkAdjudicationDialog({
                             spellCheck: false,
                         }}
                     />
-                    <TextField label={t("notes")} value={feedback} onChange={event => setFeedback(event.target.value)} multiline minRows={3} />
+                    <TextField
+                        label={t("notes")}
+                        value={feedback}
+                        onChange={event => setFeedback(event.target.value)}
+                        multiline
+                        minRows={3}
+                        required={requiresJustification}
+                        error={missingJustification}
+                        helperText={
+                            requiresJustification
+                                ? t("bulkAdjudicationJustificationHelper", {threshold: BULK_JUSTIFICATION_THRESHOLD})
+                                : undefined
+                        }
+                        inputProps={{"data-testid": "bulk-adjudication-notes-input"}}
+                    />
+                    {includesNeutron && (
+                        <FormControlLabel
+                            control={
+                                <Checkbox
+                                    checked={neutronConfirmed}
+                                    onChange={event => setNeutronConfirmed(event.target.checked)}
+                                    data-testid="bulk-neutron-confirm-checkbox"
+                                />
+                            }
+                            label={
+                                effectiveNeutronCount > 0
+                                    ? t("bulkAdjudicationNeutronConfirmLabel", {count: effectiveNeutronCount})
+                                    : t("bulkAdjudicationNeutronConfirmLabelGeneric")
+                            }
+                        />
+                    )}
                     {running && (
                         <Stack spacing={0.5}>
                             <LinearProgress
@@ -193,7 +272,13 @@ export default function BulkAdjudicationDialog({
                     {running ? t("cancel") : (summary ? t("close") : t("cancel"))}
                 </Button>
                 {Boolean(summary?.failed) && <Button disabled={running} onClick={() => submit(true)}>{t("retryFailed")}</Button>}
-                <Button variant="contained" color="success" disabled={running || !code.code || count === 0} onClick={() => submit(false)}>
+                <Button
+                    variant="contained"
+                    color="success"
+                    disabled={submitDisabled}
+                    data-testid="bulk-adjudication-submit-btn"
+                    onClick={() => submit(false)}
+                >
                     {t("adjudicateCount", {count})}
                 </Button>
             </DialogActions>

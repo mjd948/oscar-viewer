@@ -50,8 +50,10 @@ import QrCode2RoundedIcon from '@mui/icons-material/QrCode2Rounded';
 import CloudRoundedIcon from '@mui/icons-material/CloudRounded';
 import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
 import SystemUpdateAltRoundedIcon from '@mui/icons-material/SystemUpdateAltRounded';
+import AssessmentRoundedIcon from '@mui/icons-material/AssessmentRounded';
 import Link from 'next/link';
 import SystemUpdateCard from '@/app/_components/update/SystemUpdateCard';
+import OperatorOversightPanel from '@/app/_components/national/OperatorOversightPanel';
 import { Locale, useLanguage } from '@/app/contexts/LanguageContext';
 import { DataSourceContext } from '@/app/contexts/DataSourceContext';
 import { getIntlLocale } from '@/app/utils/LocaleUtils';
@@ -103,6 +105,7 @@ interface UsersUiCopy {
         policy: string;
         recovery: string;
         systemUpdate: string;
+        operatorOversight: string;
     };
     roles: Record<OscarRoleId, { label: string; desc: string }>;
     accountSummaryTitle: string;
@@ -246,6 +249,7 @@ const COPY: Record<Locale, UsersUiCopy> = {
             policy: 'Sign-In & SSO Policy',
             recovery: 'Backup & Hardware Recovery',
             systemUpdate: 'System Update',
+            operatorOversight: 'Operator Oversight',
         },
         roles: {
             admin: {
@@ -401,6 +405,7 @@ const COPY: Record<Locale, UsersUiCopy> = {
             policy: 'Política de sesión y SSO',
             recovery: 'Copia y reemplazo de equipo',
             systemUpdate: 'Actualización del sistema',
+            operatorOversight: 'Supervisión de operadores',
         },
         roles: {
             admin: {
@@ -556,6 +561,7 @@ const COPY: Record<Locale, UsersUiCopy> = {
             policy: 'Politique de session et SSO',
             recovery: 'Sauvegarde et remplacement matériel',
             systemUpdate: 'Mise à jour système',
+            operatorOversight: 'Suivi des opérateurs',
         },
         roles: {
             admin: {
@@ -711,6 +717,7 @@ const COPY: Record<Locale, UsersUiCopy> = {
             policy: 'Πολιτική συνεδρίας & SSO',
             recovery: 'Αντίγραφα & αντικατάσταση υλικού',
             systemUpdate: 'Ενημέρωση συστήματος',
+            operatorOversight: 'Εποπτεία χειριστών',
         },
         roles: {
             admin: {
@@ -1268,7 +1275,7 @@ export default function UsersAccessManager() {
         const hostname = typeof window !== 'undefined' ? window.location.hostname : 'oscar.local';
         const lines = [
             '========================================================================',
-            `OSCAR 4.1.2 — NON-IT INSTALL, BACKUP & HARDWARE REPLACEMENT CHECKLIST`,
+            `OSCAR 4.2.0 — NON-IT INSTALL, BACKUP & HARDWARE REPLACEMENT CHECKLIST`,
             `Generated: ${new Date().toISOString()} | Node: ${hostname}`,
             '========================================================================',
             '',
@@ -1287,7 +1294,7 @@ export default function UsersAccessManager() {
             '     * Encrypted Zero-Trust WireGuard remote-access tunnel state & config (remote-access/)',
             '',
             '3. FULL HARDWARE REPLACEMENT (IF SERVER FAILS):',
-            '   Step A: Extract oscar-4.1.2.zip on the replacement Ubuntu 24.04/26.04 LTS or Windows 11 PC.',
+            '   Step A: Extract oscar-4.2.0.zip on the replacement Ubuntu 24.04/26.04 LTS or Windows 11 PC.',
             '   Step B: Attach your backup drive and place secrets/backup-key.txt in place.',
             '   Step C: Run:',
             '           Linux:   sudo bash oscar.sh restore --backup <BACKUP_ID> --confirm <BACKUP_ID>',
@@ -1319,6 +1326,9 @@ export default function UsersAccessManager() {
         } else if (qTab === 'recovery') {
             appliedInitialTabQueryRef.current = true;
             setActiveTab(4);
+        } else if (qTab === 'oversight' || qTab === 'operator-oversight') {
+            appliedInitialTabQueryRef.current = true;
+            setActiveTab(6);
         }
     }, [isAdmin]);
     const rpSupported = passkeyData ? passkeyData.rpIdSupported : Boolean(session?.rpIdSupported);
@@ -1386,6 +1396,14 @@ export default function UsersAccessManager() {
                             iconPosition="start"
                             label={copy.tabs.systemUpdate}
                             data-testid="users-tab-system-update"
+                        />
+                    )}
+                    {isAdmin && (
+                        <Tab
+                            icon={<AssessmentRoundedIcon fontSize="small" />}
+                            iconPosition="start"
+                            label={copy.tabs.operatorOversight}
+                            data-testid="users-tab-operator-oversight"
                         />
                     )}
                 </Tabs>
@@ -2488,7 +2506,7 @@ export default function UsersAccessManager() {
                                                 3. Drop-In Hardware Replacement
                                             </Typography>
                                             <Typography variant="body2" color="text.secondary">
-                                                If a server PC fails, extract <code>oscar-4.1.2.zip</code> on replacement hardware, supply <code>backup-key.txt</code>, and run <code>oscar restore</code>. All users, Passkeys, alarms, and the Zero-Trust WireGuard tunnel come back online automatically.
+                                                If a server PC fails, extract <code>oscar-4.2.0.zip</code> on replacement hardware, supply <code>backup-key.txt</code>, and run <code>oscar restore</code>. All users, Passkeys, alarms, and the Zero-Trust WireGuard tunnel come back online automatically.
                                             </Typography>
                                         </CardContent>
                                     </Card>
@@ -2579,6 +2597,15 @@ export default function UsersAccessManager() {
                                 </Card>
                             )}
                         </Stack>
+                    )}
+
+                    {/* ========================================================= */}
+                    {/* TAB 6: OPERATOR OVERSIGHT & ASSESSMENT (ADMIN ONLY)       */}
+                    {/* ========================================================= */}
+                    {isAdmin && activeTab === 6 && (
+                        <OperatorOversightPanel
+                            reportHref={scopedHref('/report?reportType=OPERATOR_ASSESSMENT')}
+                        />
                     )}
                 </Box>
             </Paper>

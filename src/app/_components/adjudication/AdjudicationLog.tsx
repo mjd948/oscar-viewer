@@ -13,7 +13,7 @@ const CargoUffViewerDialog = dynamic(
 import {EventTableData} from "@/lib/data/oscar/TableHelpers";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import {DataGrid, GridColDef} from "@mui/x-data-grid";
-import { Box, Stack, Typography} from "@mui/material";
+import { Box, Chip, Stack, Typography} from "@mui/material";
 import {LaneMapEntry} from "@/lib/data/oscar/LaneCollection";
 import {isAdjudicationControlStream} from "@/lib/data/oscar/Utilities";
 import ControlStream from "osh-js/source/core/consysapi/controlstream/ControlStream";
@@ -28,6 +28,7 @@ import {
     isSyntheticAdjudicationMarker,
     parseAdjudicationFeedbackWithEmlMetadata,
 } from "@/lib/data/oscar/adjudication/EmlMetadata";
+import {parseAdjudicationProvenance} from "@/lib/data/oscar/adjudication/AdjudicationMetadata";
 import ControlStreamFilter from "osh-js/source/core/consysapi/controlstream/ControlStreamFilter";
 import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 import {useLanguage} from "@/app/contexts/LanguageContext";
@@ -500,7 +501,8 @@ export default function AdjudicationLog(props: {
             flex: 1,
             type: 'string',
             renderCell: (params) => {
-                const {summaryText, emlMetadata} = parseAdjudicationFeedbackWithEmlMetadata(params.value);
+                const {cleanText, provenance} = parseAdjudicationProvenance(params.value);
+                const {summaryText, emlMetadata} = parseAdjudicationFeedbackWithEmlMetadata(cleanText);
                 const maxLength = 50;
 
                 const truncated = summaryText.length > maxLength
@@ -509,20 +511,45 @@ export default function AdjudicationLog(props: {
                 const dialogText = emlMetadata
                     ? `${summaryText}\n\n${JSON.stringify(emlMetadata, null, 2)}`
                     : summaryText;
+                const isBulk = provenance?.mode === "BULK_UI";
+                const bulkChipLabel = isBulk
+                    ? (provenance.batchSize && provenance.batchSize > 0
+                        ? t("bulkProvenanceBadge", {count: provenance.batchSize})
+                        : t("bulkProvenanceBadgeGeneric"))
+                    : null;
 
                 return (
-                    <div style={{ whiteSpace: "normal", wordWrap: "break-word" }}>
-                        {truncated}
-                        {(summaryText.length > maxLength || emlMetadata !== null) && (
-                            <button
-                                className="no-print"
-                                style={{ color: "#1976d2", border: "none", background: "none", cursor: "pointer" }}
-                                onClick={() => setFeedbackDialog({ open: true, text: dialogText })}
-                            >
-                                {t('readMore')}
-                            </button>
+                    <Stack
+                        direction="row"
+                        spacing={0.75}
+                        alignItems="center"
+                        flexWrap="wrap"
+                        useFlexGap
+                        sx={{ whiteSpace: "normal", wordWrap: "break-word", py: 0.5 }}
+                    >
+                        {bulkChipLabel && (
+                            <Chip
+                                size="small"
+                                variant="outlined"
+                                color="info"
+                                label={bulkChipLabel}
+                                data-testid="adjudication-bulk-provenance-chip"
+                                sx={{ height: 20, fontSize: "0.7rem" }}
+                            />
                         )}
-                    </div>
+                        <span>
+                            {truncated}
+                            {(summaryText.length > maxLength || emlMetadata !== null) && (
+                                <button
+                                    className="no-print"
+                                    style={{ color: "#1976d2", border: "none", background: "none", cursor: "pointer" }}
+                                    onClick={() => setFeedbackDialog({ open: true, text: dialogText })}
+                                >
+                                    {t('readMore')}
+                                </button>
+                            )}
+                        </span>
+                    </Stack>
                 );
             }
         },

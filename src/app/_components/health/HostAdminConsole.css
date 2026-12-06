@@ -1,0 +1,119 @@
+/*
+ * Copyright (c) 2026. Botts Innovative Research, Inc.
+ * All Rights Reserved
+ */
+
+.oscar-host-admin-dialog {
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    border-radius: 12px;
+    padding: 0;
+    max-inline-size: min(560px, calc(100vw - 2rem));
+    inline-size: 100%;
+    color: inherit;
+    background: var(--mui-palette-background-paper, #1e1e1e);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.4);
+}
+
+@media (prefers-color-scheme: light) {
+    .oscar-host-admin-dialog {
+        background: var(--mui-palette-background-paper, #ffffff);
+    }
+}
+
+/* Mandatory scroll containment for native modal <dialog> (modern-web-guidance: dialog) */
+.oscar-host-admin-dialog:modal {
+    overscroll-behavior: contain;
+}
+
+.oscar-host-admin-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+.oscar-host-admin-dialog-body {
+    padding: 1.5rem;
+}
+
+.oscar-host-admin-pre {
+    margin: 0;
+    padding: 0.75rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid rgba(128, 128, 128, 0.28);
+    background: rgba(128, 128, 128, 0.08);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    max-block-size: 320px;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.oscar-host-admin-pre:focus-visible {
+    outline: 2px solid #1976d2;
+    outline-offset: 2px;
+}
+
+.oscar-host-admin-table-wrap {
+    overflow: auto;
+    max-inline-size: 100%;
+    max-block-size: 340px;
+    border: 1px solid rgba(128, 128, 128, 0.25);
+    border-radius: 8px;
+}
+
+.oscar-host-admin-table-wrap:focus-visible {
+    outline: 2px solid #1976d2;
+    outline-offset: 2px;
+}
+
+.oscar-host-admin-table {
+    inline-size: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.84rem;
+}
+
+.oscar-host-admin-table thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    text-align: start;
+    font-weight: 700;
+    padding: 0.55rem 0.75rem;
+    border-block-end: 1px solid rgba(128, 128, 128, 0.28);
+    white-space: nowrap;
+}
+
+.oscar-host-admin-table tbody td {
+    padding: 0.5rem 0.75rem;
+    border-block-end: 1px solid rgba(128, 128, 128, 0.16);
+    vertical-align: top;
+}
+
+.oscar-host-admin-table tbody tr:last-child td {
+    border-block-end: 0;
+}
+
+.oscar-host-admin-details {
+    border: 1px solid rgba(128, 128, 128, 0.24);
+    border-radius: 8px;
+    padding: 0.55rem 0.85rem;
+}
+
+.oscar-host-admin-details > summary {
+    cursor: pointer;
+    font-size: 0.84rem;
+    font-weight: 600;
+    min-block-size: 28px;
+    display: inline-flex;
+    align-items: center;
+    user-select: none;
+}
+
+.oscar-host-admin-details > summary:focus-visible {
+    outline: 2px solid #1976d2;
+    outline-offset: 2px;
+    border-radius: 4px;
+}

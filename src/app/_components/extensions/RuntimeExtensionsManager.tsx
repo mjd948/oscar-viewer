@@ -53,6 +53,7 @@ import {
     submitRuntimeExtensionAction,
     uploadRuntimeExtensionWithProgress,
 } from '@/lib/data/oscar/RuntimeExtensionsApi';
+import DiagnosticsVisualRuleEditor from '@/app/_components/extensions/DiagnosticsVisualRuleEditor';
 import './RuntimeExtensionsManager.css';
 
 interface ExtUiCopy {
@@ -529,6 +530,7 @@ export default function RuntimeExtensionsManager() {
     const [uffTesting, setUffTesting] = React.useState(false);
     const [uffSaving, setUffSaving] = React.useState(false);
     const [uffTestResult, setUffTestResult] = React.useState<CargoUffConnectionTestResult | null>(null);
+    const [diagnosticsRefreshNonce, setDiagnosticsRefreshNonce] = React.useState(0);
 
     const tabRefs = React.useRef<Record<ExtensionDomain, HTMLButtonElement | null>>({
         ocr: null,
@@ -749,6 +751,9 @@ export default function RuntimeExtensionsManager() {
         try {
             const updated = await submitRuntimeExtensionAction(action.domain, action.payload);
             setStatus(updated);
+            if (action.domain === 'diagnostics') {
+                setDiagnosticsRefreshNonce((n) => n + 1);
+            }
             setSuccessMsg(`${copy.tabs[action.domain]}: updated.`);
         } catch (err: any) {
             setErrorMsg(err?.message || 'Action failed');
@@ -775,6 +780,9 @@ export default function RuntimeExtensionsManager() {
                 setUploadPercent(pct);
             });
             setStatus(updated);
+            if (domain === 'diagnostics') {
+                setDiagnosticsRefreshNonce((n) => n + 1);
+            }
             setMapDisplayName('');
             setSuccessMsg(`Activated "${file.name}" for ${copy.tabs[domain]}.`);
         } catch (err: any) {
@@ -2289,6 +2297,14 @@ export default function RuntimeExtensionsManager() {
                             >
                                 <div className="oscar-ext-panel-inner">
                                     <Grid container spacing={3}>
+                                        <Grid item xs={12}>
+                                            <DiagnosticsVisualRuleEditor
+                                                active={activeTab === 'diagnostics'}
+                                                refreshNonce={diagnosticsRefreshNonce}
+                                                onStatusUpdated={(updated) => setStatus(updated)}
+                                            />
+                                        </Grid>
+
                                         <Grid item xs={12} md={6}>
                                             <Card variant="outlined">
                                                 <CardContent>

@@ -15,6 +15,7 @@ import HealthPage from "../../src/app/health/page";
 import SubsystemDiagnosticsConsole from "../../src/app/_components/health/SubsystemDiagnosticsConsole";
 import IsotopeSelect, {isotopeChoices, isotopeGroups} from "../../src/app/_components/adjudication/IsotopeSelect";
 import GlobalActiveAlarmBanner from "../../src/app/_components/GlobalActiveAlarmBanner";
+import GlobalAlarmStreamMonitor from "../../src/app/hooks/useGlobalAlarmStreamMonitor";
 import LaneStatusItem from "../../src/app/_components/dashboard/LaneStatusItem";
 import CollapsedLaneExceptionStrip from "../../src/app/_components/dashboard/CollapsedLaneExceptionStrip";
 import {EventPreview} from "../../src/app/_components/event-preview/EventPreview";
@@ -22,11 +23,14 @@ import ChartTimeHighlight from "../../src/app/_components/event-preview/ChartTim
 import EventTable from "../../src/app/_components/event-table/EventTable";
 import {EventTableData} from "../../src/lib/data/oscar/TableHelpers";
 import eventDataReducer, {
+    attachLiveAlarmEvent,
+    LIVE_ALARM_EVENT_READY_LATCH_MS,
     LIVE_ALARM_MIN_LATCH_MS,
     markLiveAlarmCleared,
     pruneExpiredLiveAlarms,
     reportLiveAlarm,
     selectActiveLiveAlarms,
+    updateLiveAlarmEventId,
 } from "../../src/lib/state/EventDataSlice";
 import eventPreviewReducer, {setEventPreview} from "../../src/lib/state/EventPreviewSlice";
 import eventDetailsReducer from "../../src/lib/state/EventDetailsSlice";
@@ -645,10 +649,8 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
         cy.get('[data-testid="global-alarm-open-lane-btn"]')
             .should("have.attr", "href", "/lane-view?view=north-gate&name=Lane12")
             .and("contain.text", "Watch Live: Lane12");
-        cy.get('[data-testid="global-alarm-open-queue-btn"]')
-            .should("be.visible")
-            .and("have.attr", "href", "/?view=north-gate")
-            .and("contain.text", "Alarm Queue");
+        cy.get('[data-testid="global-alarm-open-queue-btn"]').should("not.exist");
+        cy.get('[data-testid="global-alarm-open-event-btn"]').should("not.exist");
 
         // Lane card has pulsing highlight, data-alarm-active="true", and ALARM badge
         cy.get('[data-testid="lane-health-card-Lane12"]')
@@ -669,19 +671,22 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
         cy.get('[data-testid="global-active-alarm-banner"]').should("not.exist");
     });
 
-    it("routes Alarm Queue button on GlobalActiveAlarmBanner to scoped Dashboard (/) and dismisses live alarms", () => {
+    it("transitions GlobalActiveAlarmBanner from Stage 1 (Watch Live) to Stage 2 (Inspect Alarm) when occupancy event completes, upgrades deep-link on eventId resolution, and seeds Redux event state on click", () => {
         const store = configureStore({
             reducer: {
                 eventLogSlice: eventDataReducer,
+                eventPreview: eventPreviewReducer,
                 laneViewSlice: laneViewReducer,
             },
+            middleware: (getDefaultMiddleware) => getDefaultMiddleware({serializableCheck: false}),
         });
+        const t0 = 1_700_000_020_000;
         store.dispatch(reportLiveAlarm({
-            laneName: "Lane12",
+            laneName: "Lane 1",
             channel: "gamma",
-            timestamp: 1_700_000_020_000,
+            timestamp: t0,
         }));
-        const onNavigate = cy.stub().as("queueNavigate");
+        const onNavigate = cy.stub().as("eventNavigate");
 
         cy.mount(
             <Provider store={store as any}>
@@ -700,13 +705,382 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
             </Provider>,
         );
 
-        cy.get('[data-testid="global-alarm-open-queue-btn"]')
+        // Stage 1: in-progress alarm links to live lane monitoring, never Alarm Queue or Event Details
+        cy.get('[data-testid="global-alarm-open-lane-btn"]')
             .should("be.visible")
-            .and("have.attr", "href", "/?view=north-gate")
-            .and("contain.text", "Alarm Queue")
+            .and("have.attr", "href", "/lane-view?view=north-gate&name=Lane%201")
+            .and("contain.text", "Watch Live: Lane 1");
+        cy.get('[data-testid="global-alarm-open-queue-btn"]').should("not.exist");
+        cy.get('[data-testid="global-alarm-open-event-btn"]').should("not.exist");
+
+        // Stage 2: occupancy alarm completes -> switches automatically to Inspect Alarm
+        const completedEvent = new EventTableData(
+            101,
+            "Lane 1",
+            {
+                occupancyCount: "101",
+                startTime: "2026-12-04T12:00:00.000Z",
+                endTime: "2026-12-04T12:00:08.000Z",
+                maxGamma: 620,
+                maxNeutron: 2,
+                gammaAlarm: true,
+                neutronAlarm: false,
+                adjudicatedIds: [],
+                videoPaths: [],
+            },
+            null as any,
+            "foi-lane1",
+            "Local Node",
+            false,
+        );
+
+        cy.then(() => {
+            store.dispatch(attachLiveAlarmEvent({
+                laneName: "Lane 1",
+                channel: "gamma",
+                eventData: completedEvent,
+                eventId: null,
+                nodeId: "node-local",
+                timestamp: t0 + 8_000,
+            }));
+        });
+
+        cy.get('[data-testid="global-alarm-open-lane-btn"]').should("not.exist");
+        cy.get('[data-testid="global-alarm-open-queue-btn"]').should("not.exist");
+        cy.get('[data-testid="global-alarm-open-event-btn"]')
+            .should("be.visible")
+            .and("have.attr", "href", "/event-details?view=north-gate")
+            .and("contain.text", "Inspect Alarm: Lane 1");
+
+        // Background ConSys ID resolution upgrades href to direct deep-link
+        cy.then(() => {
+            store.dispatch(updateLiveAlarmEventId({
+                laneName: "Lane 1",
+                eventLocalId: completedEvent.id,
+                eventId: "obs-alarm-77",
+                nodeId: "node-local",
+            }));
+        });
+
+        cy.get('[data-testid="global-alarm-open-event-btn"]')
+            .should("have.attr", "href", "/event-details?eventId=obs-alarm-77&nodeId=node-local&view=north-gate")
             .click();
-        cy.get("@queueNavigate").should("have.been.calledWith", "/?view=north-gate");
+
+        cy.get("@eventNavigate").should(
+            "have.been.calledWith",
+            "/event-details?eventId=obs-alarm-77&nodeId=node-local&view=north-gate",
+        );
         cy.get('[data-testid="global-active-alarm-banner"]').should("not.exist");
+        cy.then(() => {
+            const state = store.getState() as any;
+            expect(state.eventPreview.eventPreview.isOpen).to.equal(false);
+            expect(state.eventPreview.eventPreview.eventData?.id).to.equal(101);
+            expect(state.eventPreview.eventPreview.eventData?.occupancyObsId).to.equal("obs-alarm-77");
+            expect(state.eventPreview.selectedRowId).to.equal(101);
+            expect(state.eventLogSlice.selectedEvent?.id).to.equal(101);
+            expect(state.eventLogSlice.selectedEvent?.occupancyObsId).to.equal("obs-alarm-77");
+        });
+    });
+
+    it("supports Stage 2 fallback navigation to /event-details with Redux event state before eventId resolves", () => {
+        const store = configureStore({
+            reducer: {
+                eventLogSlice: eventDataReducer,
+                eventPreview: eventPreviewReducer,
+                laneViewSlice: laneViewReducer,
+            },
+            middleware: (getDefaultMiddleware) => getDefaultMiddleware({serializableCheck: false}),
+        });
+        const pendingIdEvent = new EventTableData(
+            202,
+            "Lane 1",
+            {
+                occupancyCount: "202",
+                startTime: "2026-12-04T12:05:00.000Z",
+                endTime: "2026-12-04T12:05:06.000Z",
+                maxGamma: 480,
+                maxNeutron: 12,
+                gammaAlarm: true,
+                neutronAlarm: true,
+                adjudicatedIds: [],
+                videoPaths: [],
+            },
+            null as any,
+            "foi-lane1",
+            "Local Node",
+            false,
+        );
+        store.dispatch(attachLiveAlarmEvent({
+            laneName: "Lane 1",
+            channel: "both",
+            eventData: pendingIdEvent,
+            eventId: null,
+            nodeId: "node-local",
+            timestamp: 1_700_000_050_000,
+        }));
+        const onNavigate = cy.stub().as("fallbackEventNavigate");
+
+        cy.mount(
+            <Provider store={store as any}>
+                <ThemeProvider theme={getTheme("light")}>
+                    <LanguageProvider>
+                        <DataSourceContext.Provider
+                            value={{
+                                scopedHref: (path: string) =>
+                                    path.includes("?") ? `${path}&view=north-gate` : `${path}?view=north-gate`,
+                            } as any}
+                        >
+                            <GlobalActiveAlarmBanner onNavigate={onNavigate}/>
+                        </DataSourceContext.Provider>
+                    </LanguageProvider>
+                </ThemeProvider>
+            </Provider>,
+        );
+
+        cy.get('[data-testid="global-alarm-open-event-btn"]')
+            .should("be.visible")
+            .and("have.attr", "href", "/event-details?view=north-gate")
+            .and("contain.text", "Inspect Alarm: Lane 1")
+            .click();
+
+        cy.get("@fallbackEventNavigate").should("have.been.calledWith", "/event-details?view=north-gate");
+        cy.get('[data-testid="global-active-alarm-banner"]').should("not.exist");
+        cy.then(() => {
+            const state = store.getState() as any;
+            expect(state.eventPreview.eventPreview.isOpen).to.equal(false);
+            expect(state.eventPreview.eventPreview.eventData?.id).to.equal(202);
+            expect(state.eventPreview.selectedRowId).to.equal(202);
+            expect(state.eventLogSlice.selectedEvent?.id).to.equal(202);
+        });
+    });
+
+    it("honors LIVE_ALARM_EVENT_READY_LATCH_MS after eventReadyAt, clears stale eventData on a new live alarm, and transitions fixed-lane streams in GlobalAlarmStreamMonitor", () => {
+        const store = configureStore({
+            reducer: {
+                eventLogSlice: eventDataReducer,
+                eventPreview: eventPreviewReducer,
+                laneSlice: laneReducer,
+                laneViewSlice: laneViewReducer,
+            },
+            middleware: (getDefaultMiddleware) => getDefaultMiddleware({serializableCheck: false}),
+        });
+
+        const t0 = 1_700_000_100_000;
+        const firstEvent = new EventTableData(
+            303,
+            "Lane 1",
+            {
+                occupancyCount: "303",
+                startTime: "2026-12-04T12:10:00.000Z",
+                endTime: "2026-12-04T12:10:04.000Z",
+                maxGamma: 550,
+                maxNeutron: 1,
+                gammaAlarm: true,
+                neutronAlarm: false,
+                adjudicatedIds: [],
+                videoPaths: [],
+            },
+            "obs-first-303",
+            "foi-lane1",
+            "Local Node",
+            false,
+        );
+
+        // 1. Stage 2 latch honors LIVE_ALARM_EVENT_READY_LATCH_MS from eventReadyAt
+        store.dispatch(reportLiveAlarm({laneName: "Lane 1", channel: "gamma", timestamp: t0}));
+        store.dispatch(attachLiveAlarmEvent({
+            laneName: "Lane 1",
+            channel: "gamma",
+            eventData: firstEvent,
+            eventId: "obs-first-303",
+            nodeId: "node-local",
+            timestamp: t0 + 4_000,
+        }));
+        // Delayed Background tick past LIVE_ALARM_MIN_LATCH_MS from detectedAt must not expire Stage 2
+        store.dispatch(markLiveAlarmCleared({laneName: "Lane 1", timestamp: t0 + 11_000}));
+        expect(selectActiveLiveAlarms(store.getState() as any)).to.have.length(1);
+        store.dispatch(pruneExpiredLiveAlarms({now: t0 + 4_000 + LIVE_ALARM_EVENT_READY_LATCH_MS - 1}));
+        expect(selectActiveLiveAlarms(store.getState() as any)).to.have.length(1);
+        store.dispatch(pruneExpiredLiveAlarms({now: t0 + 4_000 + LIVE_ALARM_EVENT_READY_LATCH_MS}));
+        expect(selectActiveLiveAlarms(store.getState() as any)).to.have.length(0);
+
+        // 2. Starting a new live alarm on the same lane clears stale Stage 2 event metadata
+        store.dispatch(attachLiveAlarmEvent({
+            laneName: "Lane 1",
+            channel: "gamma",
+            eventData: firstEvent,
+            eventId: "obs-first-303",
+            nodeId: "node-local",
+            timestamp: t0 + 30_000,
+        }));
+        store.dispatch(reportLiveAlarm({
+            laneName: "Lane 1",
+            channel: "neutron",
+            timestamp: t0 + 32_000,
+        }));
+        const resetAlarms = selectActiveLiveAlarms(store.getState() as any);
+        expect(resetAlarms).to.have.length(1);
+        expect(resetAlarms[0].alarmType).to.equal("Neutron");
+        expect(resetAlarms[0].clearedAt).to.equal(null);
+        expect(resetAlarms[0].eventData).to.equal(null);
+        expect(resetAlarms[0].eventId).to.equal(null);
+        expect(resetAlarms[0].nodeId).to.equal(null);
+        expect(resetAlarms[0].eventReadyAt).to.equal(null);
+        // Clear before mounting GlobalAlarmStreamMonitor
+        store.dispatch(markLiveAlarmCleared({laneName: "Lane 1", timestamp: t0 + 33_000}));
+        store.dispatch(pruneExpiredLiveAlarms({now: t0 + 50_000}));
+        expect(selectActiveLiveAlarms(store.getState() as any)).to.have.length(0);
+
+        // 3. End-to-end fixed RPM lane GlobalAlarmStreamMonitor Stage 1 -> Stage 2 + ID resolution
+        class MockRealtimeSource {
+            properties: Record<string, any>;
+            eventSubscriptionMap: Record<string, Array<(msg: any) => void>> = {};
+
+            constructor(streamId: string) {
+                this.properties = {resource: `/datastreams/${streamId}/observations`};
+            }
+
+            subscribe(handler: (msg: any) => void, events: string[]) {
+                events.forEach((evt) => {
+                    this.eventSubscriptionMap[evt] = this.eventSubscriptionMap[evt] ?? [];
+                    this.eventSubscriptionMap[evt].push(handler);
+                });
+            }
+
+            connect() {
+                return Promise.resolve();
+            }
+
+            disconnect() {
+                return Promise.resolve();
+            }
+
+            emitData(data: any) {
+                Object.values(this.eventSubscriptionMap).flat().forEach((fn) => fn({values: [{data}]}));
+            }
+        }
+
+        const gammaSource = new MockRealtimeSource("gamma-lane1");
+        const occSource = new MockRealtimeSource("occ-lane1");
+        const startTime = "2026-12-04T12:15:00.000Z";
+        const endTime = "2026-12-04T12:15:05.000Z";
+
+        cy.intercept("GET", "/sensorhub/api/observations*", {
+            statusCode: 200,
+            body: {
+                items: [
+                    {
+                        id: "obs-live-901",
+                        properties: {
+                            "datastream@id": "occ-lane1",
+                            result: {startTime, endTime},
+                        },
+                    },
+                ],
+            },
+        }).as("resolveLiveAlarmObsId");
+
+        const fixedLane = {
+            laneName: "Lane 1",
+            isRS350Backpack: false,
+            parentNode: {
+                id: "node-local",
+                name: "Local Node",
+                getConnectedSystemsEndpoint: () => "/sensorhub/api",
+                getBasicAuthHeader: () => ({}),
+            },
+            systems: [{properties: {id: "sys-rpm-1", properties: {uid: "urn:osh:rpm:lane1"}}}],
+            datastreams: [
+                {
+                    properties: {
+                        id: "gamma-lane1",
+                        "system@id": "sys-rpm-1",
+                        observedProperties: [{definition: ALARM_DEF}, {definition: GAMMA_COUNT_DEF}],
+                    },
+                },
+                {
+                    properties: {
+                        id: "occ-lane1",
+                        "system@id": "sys-rpm-1",
+                        observedProperties: [{definition: OCCUPANCY_PILLAR_DEF}],
+                    },
+                },
+            ],
+            datasourcesRealtime: [gammaSource, occSource],
+            lookupSystemIdFromDataStreamId: () => "sys-rpm-1",
+        } as any;
+
+        store.dispatch(setLaneMap(new Map([["Lane 1", fixedLane]])));
+
+        cy.mount(
+            <Provider store={store as any}>
+                <ThemeProvider theme={getTheme("light")}>
+                    <LanguageProvider>
+                        <DataSourceContext.Provider
+                            value={{
+                                scopedHref: (path: string) =>
+                                    path.includes("?") ? `${path}&view=north-gate` : `${path}?view=north-gate`,
+                            } as any}
+                        >
+                            <GlobalAlarmStreamMonitor/>
+                            <GlobalActiveAlarmBanner/>
+                        </DataSourceContext.Provider>
+                    </LanguageProvider>
+                </ThemeProvider>
+            </Provider>,
+        );
+
+        // Wait for GlobalAlarmStreamMonitor to subscribe to both Gamma and Occupancy realtime streams
+        cy.wrap(null).should(() => {
+            expect(Object.values(gammaSource.eventSubscriptionMap).flat().length).to.be.greaterThan(0);
+            expect(Object.values(occSource.eventSubscriptionMap).flat().length).to.be.greaterThan(0);
+        });
+
+        // Already-adjudicated occupancy must be ignored (no false Stage 2 banner)
+        cy.then(() => {
+            occSource.emitData({
+                occupancyCount: "900",
+                startTime,
+                endTime,
+                maxGamma: 710,
+                maxNeutron: 0,
+                gammaAlarm: true,
+                neutronAlarm: false,
+                adjudicatedIds: ["adj-already-closed"],
+                videoPaths: [],
+            });
+        });
+        cy.get('[data-testid="global-active-alarm-banner"]').should("not.exist");
+
+        // Emit Gamma "Alarm" -> Stage 1 Watch Live
+        cy.then(() => {
+            gammaSource.emitData({alarmState: "Alarm"});
+        });
+        cy.get('[data-testid="global-alarm-open-lane-btn"]')
+            .should("be.visible")
+            .and("contain.text", "Watch Live: Lane 1");
+
+        // Emit completed alarming occupancy -> Stage 2 Inspect Alarm + resolved eventId href
+        cy.then(() => {
+            occSource.emitData({
+                occupancyCount: "901",
+                startTime,
+                endTime,
+                maxGamma: 710,
+                maxNeutron: 0,
+                gammaAlarm: true,
+                neutronAlarm: false,
+                adjudicatedIds: [],
+                videoPaths: [],
+            });
+        });
+
+        cy.wait("@resolveLiveAlarmObsId");
+        cy.get('[data-testid="global-alarm-open-lane-btn"]').should("not.exist");
+        cy.get('[data-testid="global-alarm-open-event-btn"]')
+            .should("be.visible")
+            .and("contain.text", "Inspect Alarm: Lane 1")
+            .and("have.attr", "href", "/event-details?eventId=obs-live-901&nodeId=node-local&view=north-gate");
     });
 
     it("renders Unadjudicated Alarms title on Dashboard alarmtable, EventPreview header with lane name, and explicit Gamma/Neutron CPS Y-axis labels", () => {

@@ -1,11 +1,21 @@
 "use client";
 
-import {Alert, Box, Button, Grid, Paper, Snackbar, SnackbarCloseReason, Stack, Typography} from "@mui/material";
+import {Alert, Box, Button, Grid, Paper, Snackbar, SnackbarCloseReason, Stack, Tab, Tabs, Typography} from "@mui/material";
 import NationalStatsTable from "../_components/national/NationalStatsTable";
 import NationalDatePicker from "../_components/national/NationalDatePicker";
 import TimeRangeSelect from "@/app/_components/national/TimeRangeSelector";
+import OperatorOversightPanel from "@/app/_components/national/OperatorOversightPanel";
+import OperationalAnalyticsPanel from "@/app/_components/national/OperationalAnalyticsPanel";
+import FleetBenchmarkPanel from "@/app/_components/national/FleetBenchmarkPanel";
 import React, {useContext, useEffect, useMemo, useRef, useState} from "react";
-import {RefreshRounded} from "@mui/icons-material";
+import {
+    AssessmentRounded,
+    BarChartRounded,
+    CompareArrowsRounded,
+    InsightsRounded,
+    RefreshRounded,
+} from "@mui/icons-material";
+import {getCachedSessionInfo, subscribeSessionInfo} from "@/lib/data/oscar/AuthSessionApi";
 import {useSelector} from "react-redux";
 import {selectNodes} from "@/lib/state/OSHSlice";
 import {INationalTableData} from "../../../types/new-types";
@@ -55,7 +65,44 @@ export default function NationalViewPage() {
 
     const nodes = useSelector(selectNodes);
     const laneMap = useSelector(selectLaneMap);
-    const {activeViewKey, laneMapReady, viewError} = useContext(DataSourceContext);
+    const {activeViewKey, laneMapReady, viewError, currentSession, scopedHref} = useContext(DataSourceContext);
+    const [sessionIsAdmin, setSessionIsAdmin] = useState<boolean>(() => Boolean(getCachedSessionInfo()?.isAdmin));
+    const [activeNationalTab, setActiveNationalTab] = useState<"stats" | "analytics" | "oversight" | "benchmark">(() => {
+        if (typeof window === "undefined") return "stats";
+        const tabParam = new URLSearchParams(window.location.search).get("tab")?.trim().toLowerCase();
+        if (tabParam === "analytics" || tabParam === "operational-analytics") return "analytics";
+        if (tabParam === "oversight" || tabParam === "operator-oversight") return "oversight";
+        if (tabParam === "benchmark" || tabParam === "fleet-benchmark") return "benchmark";
+        return "stats";
+    });
+
+    useEffect(() => {
+        setSessionIsAdmin(Boolean(getCachedSessionInfo()?.isAdmin));
+        return subscribeSessionInfo((sess) => {
+            setSessionIsAdmin(Boolean(sess?.isAdmin));
+        });
+    }, []);
+
+    const isAdmin = Boolean(currentSession?.isAdmin || sessionIsAdmin);
+    const effectiveNationalTab: "stats" | "analytics" | "oversight" | "benchmark" =
+        !isAdmin && (activeNationalTab === "oversight" || activeNationalTab === "benchmark")
+            ? "stats"
+            : activeNationalTab;
+
+    const laneUidsByNodeId = useMemo(() => {
+        if (!activeViewKey) return undefined;
+        const map = new Map<string, string[]>();
+        for (const node of nodes) {
+            const uids = Array.from(laneMap.values())
+                .filter((lane) => lane.parentNode.id === node.id)
+                .map((lane) => lane.laneSystem?.properties?.properties?.uid)
+                .filter((uid): uid is string => typeof uid === "string");
+            if (uids.length > 0) {
+                map.set(node.id, uids);
+            }
+        }
+        return map;
+    }, [activeViewKey, laneMap, nodes]);
     const idVal = useRef(0);
     const mounted = useRef(true);
     const refreshAbortController = useRef<AbortController | null>(null);
@@ -470,6 +517,13 @@ export default function NationalViewPage() {
                 criticalMaintenanceCount: summary.criticalMaintenanceCount,
                 offlineSubsystemsCount: summary.offlineSubsystemsCount,
                 topDtcCodes: summary.topDtcCodes,
+                laneCount: summary.laneCount,
+                observedHours30d: summary.observedHours30d,
+                rpmUptimePct30d: summary.rpmUptimePct30d,
+                cameraUptimePct30d: summary.cameraUptimePct30d,
+                dtcRatePer1000LaneHours: summary.dtcRatePer1000LaneHours,
+                topDtcTrends: summary.topDtcTrends,
+                equipmentFamilyCounts: summary.equipmentFamilyCounts,
             };
         });
     }, [healthSummaryBySite, selectedTimeRangeCounts]);
@@ -558,46 +612,125 @@ export default function NationalViewPage() {
                 </Stack>
             </Grid>
 
-            {/* OPTIONS */}
-            <Grid item container xs={12} spacing={2} alignItems={"center"}>
-                <Grid item xs={12} sm={(selectedTimeRange === 'custom') ? 12 : 6} md={"auto"}>
-                    <TimeRangeSelect
-                        onSelect={handleTimeRange}
-                        timeRange={selectedTimeRange}
-                        disabled={statisticsBusy}
-                    />
-                </Grid>
-                {selectedTimeRange === 'custom' && (
-                    <Grid item xs={12} sm={12} md={"auto"}>
-                        <NationalDatePicker
-                            onCustomStartChange={handleCustomStartTime}
-                            onCustomEndChange={handleCustomEndTime}
-                            disabled={statisticsBusy}
-                        />
-                    </Grid>
-
-                )}
-                <Grid item xs={12} sm={(selectedTimeRange === 'custom') ? 12 : 6} md={"auto"}>
-                    <Button
-                        variant="contained"
-                        size="large"
-                        onClick={handleRefreshStats}
-                        startIcon={<RefreshRounded/>}
-                        disabled={statisticsBusy || Boolean(viewError)}
-                        aria-busy={statisticsBusy}
-                        fullWidth
-                    >
-                        {statisticsBusy ? t('refreshingStats') : t('refreshStats')}
-                    </Button>
-                </Grid>
-            </Grid>
-
-            {/* TABLE */}
+            {/* TAB STRIP: SITE STATISTICS | OPERATIONAL ANALYTICS | [ADMIN] OPERATOR OVERSIGHT | [ADMIN] FLEET BENCHMARK */}
             <Grid item xs={12}>
-                <Paper variant='outlined' sx={{ height: "100%", padding: 0 }}>
-                    <NationalStatsTable selectedTimeRangeCounts={enrichedTimeRangeCounts}/>
+                <Paper variant="outlined" sx={{borderRadius: 2}}>
+                    <Tabs
+                        value={effectiveNationalTab}
+                        onChange={(_e, next: "stats" | "analytics" | "oversight" | "benchmark") => setActiveNationalTab(next)}
+                        variant="scrollable"
+                        scrollButtons="auto"
+                        sx={{px: 1}}
+                    >
+                        <Tab
+                            value="stats"
+                            icon={<BarChartRounded fontSize="small"/>}
+                            iconPosition="start"
+                            label={t("nationalTabSiteStatistics")}
+                            data-testid="national-tab-site-statistics"
+                        />
+                        <Tab
+                            value="analytics"
+                            icon={<InsightsRounded fontSize="small"/>}
+                            iconPosition="start"
+                            label={t("nationalTabOperationalAnalytics")}
+                            data-testid="national-tab-operational-analytics"
+                        />
+                        {isAdmin && (
+                            <Tab
+                                value="oversight"
+                                icon={<AssessmentRounded fontSize="small"/>}
+                                iconPosition="start"
+                                label={t("nationalTabOperatorOversight")}
+                                data-testid="national-tab-operator-oversight"
+                            />
+                        )}
+                        {isAdmin && (
+                            <Tab
+                                value="benchmark"
+                                icon={<CompareArrowsRounded fontSize="small"/>}
+                                iconPosition="start"
+                                label={t("nationalTabFleetBenchmark")}
+                                data-testid="national-tab-fleet-benchmark"
+                            />
+                        )}
+                    </Tabs>
                 </Paper>
             </Grid>
+
+            {effectiveNationalTab === "stats" && (
+                <>
+                    {/* OPTIONS */}
+                    <Grid item container xs={12} spacing={2} alignItems={"center"}>
+                        <Grid item xs={12} sm={(selectedTimeRange === 'custom') ? 12 : 6} md={"auto"}>
+                            <TimeRangeSelect
+                                onSelect={handleTimeRange}
+                                timeRange={selectedTimeRange}
+                                disabled={statisticsBusy}
+                            />
+                        </Grid>
+                        {selectedTimeRange === 'custom' && (
+                            <Grid item xs={12} sm={12} md={"auto"}>
+                                <NationalDatePicker
+                                    onCustomStartChange={handleCustomStartTime}
+                                    onCustomEndChange={handleCustomEndTime}
+                                    disabled={statisticsBusy}
+                                />
+                            </Grid>
+
+                        )}
+                        <Grid item xs={12} sm={(selectedTimeRange === 'custom') ? 12 : 6} md={"auto"}>
+                            <Button
+                                variant="contained"
+                                size="large"
+                                onClick={handleRefreshStats}
+                                startIcon={<RefreshRounded/>}
+                                disabled={statisticsBusy || Boolean(viewError)}
+                                aria-busy={statisticsBusy}
+                                fullWidth
+                            >
+                                {statisticsBusy ? t('refreshingStats') : t('refreshStats')}
+                            </Button>
+                        </Grid>
+                    </Grid>
+
+                    {/* TABLE */}
+                    <Grid item xs={12}>
+                        <Paper variant='outlined' sx={{ height: "100%", padding: 0 }}>
+                            <NationalStatsTable selectedTimeRangeCounts={enrichedTimeRangeCounts}/>
+                        </Paper>
+                    </Grid>
+                </>
+            )}
+
+            {effectiveNationalTab === "analytics" && (
+                <Grid item xs={12}>
+                    <OperationalAnalyticsPanel
+                        nodes={nodes}
+                        laneUidsByNodeId={laneUidsByNodeId}
+                        reportHref={scopedHref ? scopedHref("/report?reportType=OPERATIONAL_ANALYTICS") : "/report?reportType=OPERATIONAL_ANALYTICS"}
+                    />
+                </Grid>
+            )}
+
+            {isAdmin && effectiveNationalTab === "oversight" && (
+                <Grid item xs={12}>
+                    <OperatorOversightPanel
+                        nodes={nodes}
+                        laneUidsByNodeId={laneUidsByNodeId}
+                        reportHref={scopedHref ? scopedHref("/report?reportType=OPERATOR_ASSESSMENT") : "/report?reportType=OPERATOR_ASSESSMENT"}
+                    />
+                </Grid>
+            )}
+
+            {isAdmin && effectiveNationalTab === "benchmark" && (
+                <Grid item xs={12}>
+                    <FleetBenchmarkPanel
+                        nodes={nodes}
+                        healthSummaryBySite={healthSummaryBySite}
+                    />
+                </Grid>
+            )}
 
             {/* SNACKBAR */}
             <Grid item xs={12}>

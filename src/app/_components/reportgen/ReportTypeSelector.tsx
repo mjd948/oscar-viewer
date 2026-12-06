@@ -1,10 +1,18 @@
 "use client";
 
 import {FormControl, InputLabel, MenuItem, Select, SelectChangeEvent} from '@mui/material';
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import {useLanguage} from '@/app/contexts/LanguageContext';
+import {getCachedSessionInfo, subscribeSessionInfo} from '@/lib/data/oscar/AuthSessionApi';
 
-export const reportTypes: ReadonlyArray<{labelKey: string; value: string; testId?: string}> = [
+export interface ReportTypeOption {
+    labelKey: string;
+    value: string;
+    testId?: string;
+    adminOnly?: boolean;
+}
+
+export const reportTypes: ReadonlyArray<ReportTypeOption> = [
     {
         labelKey: "rdsSiteReport",
         value: "RDS_SITE",
@@ -34,13 +42,39 @@ export const reportTypes: ReadonlyArray<{labelKey: string; value: string; testId
         value: "SUBSYSTEM_HEALTH",
         testId: "report-type-subsystem-health",
     },
+    {
+        labelKey: "operationalAnalyticsReport",
+        value: "OPERATIONAL_ANALYTICS",
+        testId: "report-type-operational-analytics",
+    },
+    {
+        labelKey: "operatorAssessmentReport",
+        value: "OPERATOR_ASSESSMENT",
+        testId: "report-type-operator-assessment",
+        adminOnly: true,
+    },
 ];
 
 export default function ReportTypeSelect(props: {
     onSelect: (value: string) => void,
-    report: string | null
+    report: string | null,
+    isAdmin?: boolean,
 }) {
     const {t} = useLanguage();
+    const [sessionIsAdmin, setSessionIsAdmin] = useState<boolean>(() => Boolean(getCachedSessionInfo()?.isAdmin));
+
+    useEffect(() => {
+        if (props.isAdmin !== undefined) return;
+        setSessionIsAdmin(Boolean(getCachedSessionInfo()?.isAdmin));
+        return subscribeSessionInfo((sess) => {
+            setSessionIsAdmin(Boolean(sess?.isAdmin));
+        });
+    }, [props.isAdmin]);
+
+    const effectiveIsAdmin = props.isAdmin !== undefined ? props.isAdmin : sessionIsAdmin;
+    const visibleReportTypes = reportTypes.filter(
+        (item) => !item.adminOnly || effectiveIsAdmin || item.value === props.report,
+    );
 
 
     const handleChange = (event: SelectChangeEvent) => {
@@ -85,7 +119,7 @@ export default function ReportTypeSelect(props: {
             >
 
                 {
-                    reportTypes.map((item) => (
+                    visibleReportTypes.map((item) => (
                         <MenuItem
                             key={item.value}
                             value={item.value}

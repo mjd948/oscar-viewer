@@ -6,12 +6,18 @@ import {AdjudicationCode} from "@/lib/data/oscar/adjudication/models/Adjudicatio
 import {generateAdjudicationCommandJSON, sendCommand} from "@/lib/data/oscar/OSCARCommands";
 import {buildEventBoundedPhenomenonTime} from "@/lib/data/oscar/EventLookup";
 import {isAdjudicationControlStream, isOccupancyDataStream} from "@/lib/data/oscar/Utilities";
+import {
+    appendAdjudicationProvenance,
+    createAdjudicationBatchId,
+    parseAdjudicationProvenance,
+} from "@/lib/data/oscar/adjudication/AdjudicationMetadata";
 
 export interface BulkAdjudicationValues {
     adjudicationCode: AdjudicationCode;
     feedback: string;
     secondaryInspectionStatus: string;
     vehicleId: string;
+    dwellSec?: number;
 }
 
 export interface BulkAdjudicationOutcome {
@@ -23,6 +29,8 @@ export interface BulkAdjudicationOutcome {
 export interface BulkAdjudicationOptions {
     signal?: AbortSignal;
     commandTimeoutMs?: number;
+    batchId?: string;
+    batchSize?: number;
 }
 
 export interface RunWithConcurrencyOptions<T, R> {
@@ -279,13 +287,39 @@ async function adjudicateOneEventInternal(
     }
 }
 
+function withBulkProvenanceValues(
+    values: BulkAdjudicationValues,
+    batchSize: number,
+    options?: BulkAdjudicationOptions,
+): BulkAdjudicationValues {
+    const existing = parseAdjudicationProvenance(values.feedback ?? "");
+    if (existing.provenance?.mode === "BULK_UI" && existing.provenance.batchId) {
+        return values;
+    }
+    const batchId = options?.batchId ?? createAdjudicationBatchId();
+    const resolvedBatchSize = Math.max(1, Math.floor(options?.batchSize ?? batchSize));
+    const feedback = appendAdjudicationProvenance(values.feedback ?? "", {
+        mode: "BULK_UI",
+        batchId,
+        batchSize: resolvedBatchSize,
+        ...(typeof values.dwellSec === "number" && Number.isFinite(values.dwellSec) && values.dwellSec >= 0
+            ? {dwellSec: Math.round(values.dwellSec)}
+            : {}),
+    });
+    return {
+        ...values,
+        feedback,
+    };
+}
+
 export async function adjudicateOneEvent(
     event: EventTableData,
     laneMap: Map<string, LaneMapEntry>,
     values: BulkAdjudicationValues,
     options?: BulkAdjudicationOptions,
 ): Promise<BulkAdjudicationOutcome> {
-    return adjudicateOneEventInternal(event, laneMap, values, undefined, options);
+    const stampedValues = withBulkProvenanceValues(values, 1, options);
+    return adjudicateOneEventInternal(event, laneMap, stampedValues, undefined, options);
 }
 
 export async function adjudicateEvents(
@@ -296,10 +330,11 @@ export async function adjudicateEvents(
     options?: BulkAdjudicationOptions,
 ): Promise<BulkAdjudicationOutcome[]> {
     const index = buildBulkAdjudicationIndex(laneMap);
+    const stampedValues = withBulkProvenanceValues(values, events.length, options);
     return runWithConcurrency(
         events,
         BULK_ADJUDICATION_CONCURRENCY,
-        event => adjudicateOneEventInternal(event, laneMap, values, index, options),
+        event => adjudicateOneEventInternal(event, laneMap, stampedValues, index, options),
         onProgress,
         {
             signal: options?.signal,

@@ -42,6 +42,10 @@ import { setEventData } from "@/lib/state/EventDetailsSlice";
 import EventMedia from "@/app/_components/event-preview/EventMedia";
 import SecondaryInspectionSelect from "@/app/_components/adjudication/SecondaryInspectionSelect";
 import {generateAdjudicationCommandJSON, sendCommand} from "@/lib/data/oscar/OSCARCommands";
+import {
+    appendAdjudicationProvenance,
+    computeDwellSeconds,
+} from "@/lib/data/oscar/adjudication/AdjudicationMetadata";
 import ObservationFilter from "osh-js/source/core/consysapi/observation/ObservationFilter";
 import ControlStream from "osh-js/source/core/consysapi/controlstream/ControlStream";
 import {isAdjudicationControlStream} from "@/lib/data/oscar/Utilities";
@@ -114,6 +118,7 @@ export function EventPreview() {
     const [secondaryInspection, setSecondaryInspection] = useState<"NONE" | "COMPLETED"| "REQUESTED" | "">("");
 
     const previewEventIdentityKey = getEventPreviewIdentityKey(eventPreview.eventData);
+    const previewOpenedAtRef = useRef<number>(Date.now());
     const [syncedPreviewIdentityKey, setSyncedPreviewIdentityKey] = useState<string>(previewEventIdentityKey);
     if (syncedPreviewIdentityKey !== previewEventIdentityKey) {
         setSyncedPreviewIdentityKey(previewEventIdentityKey);
@@ -122,6 +127,10 @@ export function EventPreview() {
         setVehicleIdAutoFilled(false);
         setOcrResults([]);
     }
+
+    useEffect(() => {
+        previewOpenedAtRef.current = Date.now();
+    }, [previewEventIdentityKey]);
 
     useEffect(() => {
         if (vehicleIdTouched || vehicleId.trim().length > 0) return;
@@ -306,11 +315,16 @@ export function EventPreview() {
                 comboData.occupancyObsId = resolvedObsId;
             }
 
+            const feedbackWithProvenance = appendAdjudicationProvenance(comboData.feedback ?? "", {
+                mode: "QUICK_VIEW",
+                dwellSec: computeDwellSeconds(previewOpenedAtRef.current),
+            });
+
             const response = await sendCommand(
                 currLaneEntry.parentNode,
                 adjControlStream.properties.id,
                 generateAdjudicationCommandJSON(
-                    comboData.feedback,
+                    feedbackWithProvenance,
                     comboData.adjudicationCode,
                     comboData.isotopes,
                     comboData.secondaryInspectionStatus,

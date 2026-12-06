@@ -33,6 +33,7 @@ export interface LocalizedWeatherNotice {
 
 const BUILTIN_DTC_TITLE_KEYS: Record<string, string> = {
     "DIAG-GAMMA-DIURNAL": "diagDtcTitleGammaDiurnal",
+    "DIAG-GAMMA-SEASONAL": "diagDtcTitleGammaSeasonal",
     "DIAG-GAMMA-DRIFT": "diagDtcTitleGammaDrift",
     "DIAG-GAMMA-ALIGNMENT": "diagDtcTitleGammaAlignment",
     "DIAG-GAMMA-HV-SHORT": "diagDtcTitleGammaHvShort",
@@ -56,6 +57,7 @@ const BUILTIN_DTC_TITLE_KEYS: Record<string, string> = {
 const BUILTIN_RULE_DESC_KEYS: Record<string, string> = {
     "DIAG-WEATHER-RAINFALL": "diagRuleDescWeatherRainfall",
     "DIAG-GAMMA-DIURNAL": "diagRuleDescGammaDiurnal",
+    "DIAG-GAMMA-SEASONAL": "diagRuleDescGammaSeasonal",
     "DIAG-GAMMA-DRIFT": "diagRuleDescGammaDrift",
     "DIAG-GAMMA-ALIGNMENT": "diagRuleDescGammaAlignment",
     "DIAG-GAMMA-HV-SHORT": "diagRuleDescGammaHvShort",
@@ -134,6 +136,10 @@ const REFERENCE_TAG_KEYS: Record<string, string> = {
     WEBRELAY: "diagTagWebRelay",
     "WEBRELAY-STATUS": "diagTagWebRelay",
     "THERMAL-SWING": "diagTagThermalSwing",
+    "SEASONAL-STABILITY": "diagTagSeasonalStability",
+    "YOY-AGING": "diagTagYoyAging",
+    "THERMAL-SENSITIVITY": "diagTagThermalSensitivity",
+    "FANO-TREND": "diagTagFanoTrend",
     "CABINET-ENVIRONMENT": "diagTagCabinetEnvironment",
     "QUALIFIED-TECH-REVIEW": "diagTagQualifiedTechReview",
     "BASELINE-DRIFT": "diagTagBaselineDrift",
@@ -447,6 +453,71 @@ function hasTag(indicator: DiagnosticIndicator, ...tags: string[]): boolean {
     return tags.some((candidate) => set.has(candidate.toUpperCase()));
 }
 
+interface SeasonalTriggerFlags {
+    yoyBaselineDrift: boolean;
+    seasonalAmplitude: boolean;
+    seasonalAmplitudeGrowth: boolean;
+    yoyFanoDegradation: boolean;
+}
+
+function parseSeasonalTriggerPath(metrics: MetricsMap): Set<string> {
+    const raw = strMetric(metrics, "triggerPath");
+    if (!raw) {
+        return new Set();
+    }
+    return new Set(
+        raw
+            .split(/[,+|;/\s]+/)
+            .map((tok) => tok.trim().toUpperCase())
+            .filter(Boolean),
+    );
+}
+
+function resolveSeasonalTriggers(metrics: MetricsMap): SeasonalTriggerFlags {
+    const tokens = parseSeasonalTriggerPath(metrics);
+    const hasSpecificToken =
+        tokens.has("YOY_BASELINE_DRIFT")
+        || tokens.has("SEASONAL_AMPLITUDE")
+        || tokens.has("SEASONAL_AMPLITUDE_GROWTH")
+        || tokens.has("YOY_FANO_DEGRADATION");
+
+    const peerNormDrift = numMetric(metrics, "yoyPeerNormalizedDriftPct") ?? numMetric(metrics, "peerNormalizedDriftPct");
+    const quietDrift = numMetric(metrics, "yoyQuietBaselineDriftPct")
+        ?? numMetric(metrics, "yoyBaselineDriftPct")
+        ?? numMetric(metrics, "driftPct");
+    const effectiveDrift = peerNormDrift ?? quietDrift;
+    const latestAmp = numMetric(metrics, "latestAnnualAmplitudePct") ?? numMetric(metrics, "annualAmplitudePct");
+    const yoyAmpDelta = numMetric(metrics, "yoyAmplitudeDeltaPct");
+    const yoyFanoDelta = numMetric(metrics, "yoyPeakFanoDelta");
+
+    const yoyBaselineDrift = tokens.has("YOY_BASELINE_DRIFT")
+        || boolMetric(metrics, "yoyBaselineDrift")
+        || boolMetric(metrics, "yoyDriftTriggered")
+        || (!hasSpecificToken && triggerActive(metrics, "yoyBaselineDrift", () => effectiveDrift !== null && Math.abs(effectiveDrift) > 0));
+
+    const seasonalAmplitudeGrowth = tokens.has("SEASONAL_AMPLITUDE_GROWTH")
+        || boolMetric(metrics, "seasonalAmplitudeGrowth")
+        || boolMetric(metrics, "yoyAmplitudeGrowth")
+        || (!hasSpecificToken && triggerActive(metrics, "seasonalAmplitudeGrowth", () => yoyAmpDelta !== null && yoyAmpDelta > 0));
+
+    const seasonalAmplitude = tokens.has("SEASONAL_AMPLITUDE")
+        || boolMetric(metrics, "seasonalAmplitude")
+        || boolMetric(metrics, "seasonalAmplitudeTriggered")
+        || (!hasSpecificToken && triggerActive(metrics, "seasonalAmplitude", () => latestAmp !== null && latestAmp > 0 && !seasonalAmplitudeGrowth));
+
+    const yoyFanoDegradation = tokens.has("YOY_FANO_DEGRADATION")
+        || boolMetric(metrics, "yoyFanoDegradation")
+        || boolMetric(metrics, "yoyPeakFanoDegradation")
+        || (!hasSpecificToken && triggerActive(metrics, "yoyFanoDegradation", () => yoyFanoDelta !== null && yoyFanoDelta > 0));
+
+    return {
+        yoyBaselineDrift,
+        seasonalAmplitude,
+        seasonalAmplitudeGrowth,
+        yoyFanoDegradation,
+    };
+}
+
 // ---------------------------------------------------------------------------
 // Layer 1: Observed Telemetry Universal Localization
 // ---------------------------------------------------------------------------
@@ -528,6 +599,116 @@ function buildObservedFromMetrics(
                 peakClause,
                 channelsClause,
             });
+        }
+
+        case "DIAG-GAMMA-SEASONAL": {
+            const flags = resolveSeasonalTriggers(metrics);
+            const parts: string[] = [];
+
+            if (flags.yoyBaselineDrift) {
+                const peerNormDrift = numMetric(metrics, "yoyPeerNormalizedDriftPct") ?? numMetric(metrics, "peerNormalizedDriftPct");
+                const quietDrift = numMetric(metrics, "yoyQuietBaselineDriftPct")
+                    ?? numMetric(metrics, "yoyBaselineDriftPct")
+                    ?? numMetric(metrics, "driftPct");
+                const effectiveDrift = peerNormDrift ?? quietDrift;
+                const matchedMonths = numMetric(metrics, "matchedYoyMonthCount")
+                    ?? numMetric(metrics, "matchedMonths")
+                    ?? numMetric(metrics, "monthsAvailable");
+                if (effectiveDrift !== null) {
+                    const direction = effectiveDrift >= 0 ? t("diagDirIncreased") : t("diagDirDecreased");
+                    const absPct = fmt1(Math.abs(effectiveDrift));
+                    if (peerNormDrift !== null && matchedMonths !== null && matchedMonths > 0) {
+                        parts.push(t("diagObsSeasonalYoyDriftPeerMonths", {
+                            direction,
+                            pct: absPct,
+                            months: fmt0(matchedMonths),
+                        }));
+                    } else if (matchedMonths !== null && matchedMonths > 0) {
+                        parts.push(t("diagObsSeasonalYoyDriftMonths", {
+                            direction,
+                            pct: absPct,
+                            months: fmt0(matchedMonths),
+                        }));
+                    } else {
+                        parts.push(t("diagObsSeasonalYoyDrift", {
+                            direction,
+                            pct: absPct,
+                        }));
+                    }
+                } else {
+                    parts.push(t("diagObsSeasonalYoyDriftGeneric"));
+                }
+            }
+
+            if (flags.seasonalAmplitude) {
+                const latestAmp = numMetric(metrics, "latestAnnualAmplitudePct") ?? numMetric(metrics, "annualAmplitudePct");
+                const peerRatio = numMetric(metrics, "peerAmplitudeRatio") ?? numMetric(metrics, "peerRatio");
+                if (latestAmp !== null) {
+                    if (peerRatio !== null && peerRatio > 0) {
+                        parts.push(t("diagObsSeasonalAmplitudePeer", {
+                            ampPct: fmt1(latestAmp),
+                            ratio: fmt1(peerRatio),
+                        }));
+                    } else {
+                        parts.push(t("diagObsSeasonalAmplitude", {
+                            ampPct: fmt1(latestAmp),
+                        }));
+                    }
+                } else {
+                    parts.push(t("diagObsSeasonalAmplitudeGeneric"));
+                }
+            }
+
+            if (flags.seasonalAmplitudeGrowth) {
+                const yoyAmpDelta = numMetric(metrics, "yoyAmplitudeDeltaPct");
+                const priorAmp = numMetric(metrics, "priorAnnualAmplitudePct");
+                const latestAmp = numMetric(metrics, "latestAnnualAmplitudePct") ?? numMetric(metrics, "annualAmplitudePct");
+                if (yoyAmpDelta !== null && priorAmp !== null && latestAmp !== null) {
+                    parts.push(t("diagObsSeasonalAmpGrowthDetailed", {
+                        deltaPct: fmt1(Math.abs(yoyAmpDelta)),
+                        priorPct: fmt1(priorAmp),
+                        latestPct: fmt1(latestAmp),
+                    }));
+                } else if (yoyAmpDelta !== null) {
+                    parts.push(t("diagObsSeasonalAmpGrowth", {
+                        deltaPct: fmt1(Math.abs(yoyAmpDelta)),
+                    }));
+                } else {
+                    parts.push(t("diagObsSeasonalAmpGrowthGeneric"));
+                }
+            }
+
+            if (flags.yoyFanoDegradation) {
+                const yoyFanoDelta = numMetric(metrics, "yoyPeakFanoDelta");
+                const priorFano = numMetric(metrics, "priorPeakFanoMedian") ?? numMetric(metrics, "priorPeakFano");
+                const latestFano = numMetric(metrics, "latestPeakFanoMedian") ?? numMetric(metrics, "latestPeakFano");
+                if (yoyFanoDelta !== null && priorFano !== null && latestFano !== null) {
+                    parts.push(t("diagObsSeasonalFanoDetailed", {
+                        delta: fmt2(Math.abs(yoyFanoDelta)),
+                        prior: fmt2(priorFano),
+                        latest: fmt2(latestFano),
+                    }));
+                } else if (yoyFanoDelta !== null) {
+                    parts.push(t("diagObsSeasonalFanoDelta", {
+                        delta: fmt2(Math.abs(yoyFanoDelta)),
+                    }));
+                } else if (latestFano !== null) {
+                    parts.push(t("diagObsSeasonalFanoLatest", {
+                        latest: fmt2(latestFano),
+                    }));
+                } else {
+                    parts.push(t("diagObsSeasonalFanoGeneric"));
+                }
+            }
+
+            if (parts.length === 0) {
+                const monthsAvailable = numMetric(metrics, "monthsAvailable");
+                if (monthsAvailable !== null && monthsAvailable > 0) {
+                    return t("diagObsSeasonalSummaryFallback", {months: fmt0(monthsAvailable)});
+                }
+                return null;
+            }
+            return t("diagObsSeasonalPrefix", {details: parts.join("; ")});
         }
 
         case "DIAG-GAMMA-DRIFT": {
@@ -1020,6 +1201,39 @@ function resolveRapiscanGuidance(
                     : t("diagAdvRapDiurnalReachback"),
             };
         }
+        case "DIAG-GAMMA-SEASONAL": {
+            const flags = resolveSeasonalTriggers(metrics);
+            const hasFano = flags.yoyFanoDegradation || (!hasMetricsObject(indicator) && hasTag(indicator, "FANO-TREND"));
+            const hasDrift = flags.yoyBaselineDrift || (!hasMetricsObject(indicator) && hasTag(indicator, "YOY-AGING"));
+            const hasThermal = flags.seasonalAmplitude
+                || flags.seasonalAmplitudeGrowth
+                || (!hasMetricsObject(indicator) && hasTag(indicator, "THERMAL-SENSITIVITY", "SEASONAL-STABILITY"));
+            const causes: string[] = [];
+            if (hasDrift) {
+                causes.push(t("diagAdvRapSeasonalCauseAging"));
+            }
+            if (hasThermal) {
+                causes.push(t("diagAdvRapSeasonalCauseThermal"));
+            }
+            if (hasFano) {
+                causes.push(t("diagAdvRapSeasonalCauseFano"));
+            }
+            if (causes.length === 0) {
+                causes.push(t("diagAdvRapSeasonalCauseAging"), t("diagAdvRapSeasonalCauseThermal"));
+            }
+            return {
+                operatorImpact: hasFano
+                    ? t("diagAdvRapSeasonalImpactFano")
+                    : t("diagAdvRapSeasonalImpact"),
+                possibleCauses: causes,
+                recommendedChecks: [
+                    t("diagAdvRapSeasonalCheck1"),
+                    t("diagAdvRapSeasonalCheck2"),
+                    t("diagAdvRapSeasonalCheck3"),
+                ],
+                reachbackNotes: t("diagAdvRapSeasonalReachback"),
+            };
+        }
         case "DIAG-GAMMA-DRIFT": {
             const postTamper = boolMetric(metrics, "postTamper") || hasTag(indicator, "POST-TAMPER-DRIFT");
             const causes: string[] = [];
@@ -1261,6 +1475,7 @@ function resolveAspectGuidance(
                 reachbackNotes: t("diagAdvAspNetReachback"),
             };
         case "DIAG-GAMMA-DIURNAL":
+        case "DIAG-GAMMA-SEASONAL":
         case "DIAG-GAMMA-DRIFT":
         case "DIAG-GAMMA-ALIGNMENT":
         case "DIAG-GAMMA-HV-SHORT":
@@ -1610,6 +1825,13 @@ function resolveGenericGuidance(
                 possibleCauses: [t("diagAdvGenDiurnalCause")],
                 recommendedChecks: [t("diagAdvGenDiurnalCheck")],
                 reachbackNotes: null,
+            };
+        case "DIAG-GAMMA-SEASONAL":
+            return {
+                operatorImpact: t("diagAdvGenSeasonalImpact"),
+                possibleCauses: [t("diagAdvGenSeasonalCause1"), t("diagAdvGenSeasonalCause2")],
+                recommendedChecks: [t("diagAdvGenSeasonalCheck1"), t("diagAdvGenSeasonalCheck2")],
+                reachbackNotes: t("diagAdvGenSeasonalReachback"),
             };
         case "DIAG-GAMMA-DRIFT":
             return {
