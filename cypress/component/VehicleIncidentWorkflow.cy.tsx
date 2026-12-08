@@ -1611,4 +1611,235 @@ describe("Consolidated Vehicle ID Search, Multi-Occupancy Comparison, Linked Adj
         cy.get('[data-testid="vehicle-load-profiles-btn"]').should("not.exist");
         cy.get('[data-testid="vehicle-pass-row-1"]').should("contain.text", "Code 4: NORM Confirmed");
     });
+
+    it("scopes VehiclePassComparisonDialog open-alarm selection and Batch Adjudicate strictly to visible UpSet-filtered passes", () => {
+        const primaryNode = makeFakeNode({
+            id: "node-upset-compare",
+            name: "Primary Gate",
+            address: "198.51.100.30",
+            port: 8282,
+            isDefaultNode: true,
+            adjControlStreamId: "cs-adj-upset-cmp",
+            reportControlStreamId: "cs-rep-upset-cmp",
+        });
+
+        const laneEntry: any = {
+            laneName: "Lane1",
+            parentNode: primaryNode,
+            isRS350Backpack: false,
+            systems: [{properties: {id: "sys-lane1", uid: "urn:osh:lane1"}}],
+            datastreams: [
+                {
+                    properties: {
+                        id: "ds-occ-lane1",
+                        "system@id": "sys-lane1",
+                        observedProperties: [{definition: OCCUPANCY_PILLAR_DEF}],
+                    },
+                },
+            ],
+            controlStreams: [
+                {
+                    properties: {
+                        id: "cs-adj-upset-cmp",
+                        controlledProperties: [{definition: ADJ_DEF}],
+                    },
+                },
+            ],
+            datastreamSourceMap: new Map(),
+            findDataStreamByObsProperty: () => null,
+            lookupSystemIdFromDataStreamId: () => "sys-lane1",
+        };
+        const laneMap = new Map<string, any>([["Lane1", laneEntry]]);
+
+        const makePass = (
+            obsId: string,
+            occCount: number,
+            startIso: string,
+            endIso: string,
+            gammaAlarm: boolean,
+            neutronAlarm: boolean,
+        ): VehiclePassItem => {
+            const eventRow = new EventTableData(
+                occCount,
+                "Lane1",
+                startIso,
+                endIso,
+                gammaAlarm ? 2250 : 210,
+                neutronAlarm ? 29 : 1,
+                gammaAlarm && neutronAlarm ? "Gamma & Neutron" : neutronAlarm ? "Neutron" : "Gamma",
+                1,
+                "ds-occ-lane1",
+                "Primary Gate",
+                "sys-lane1",
+                [],
+                [],
+                obsId,
+            );
+            return {
+                compositeKey: `node-upset-compare:ds-occ-lane1:${obsId}`,
+                nodeId: "node-upset-compare",
+                nodeName: "Primary Gate",
+                node: primaryNode,
+                laneEntry,
+                laneUid: "urn:osh:lane1",
+                laneName: "Lane1",
+                datastreamId: "ds-occ-lane1",
+                occupancyObsId: obsId,
+                occupancyCount: occCount,
+                systemType: "Rapiscan RPM",
+                startTime: startIso,
+                endTime: endIso,
+                samplingTime: startIso,
+                durationSeconds: 6,
+                gammaAlarm,
+                neutronAlarm,
+                alarmCategoryCode: "",
+                alarmStatusLabel: neutronAlarm ? "Neutron" : "Gamma",
+                emlAutoReleased: false,
+                maxGammaCount: gammaAlarm ? 2250 : 210,
+                maxNeutronCount: neutronAlarm ? 29 : 1,
+                neutronBackground: 1,
+                vehicleId: "MSKU 907032 3",
+                normalizedVehicleId: "MSKU9070323",
+                vehicleIdSource: "ocr",
+                ocr: null,
+                eml: null,
+                confirmedIsotopes: [],
+                videoPaths: [],
+                webIdAnalyses: [],
+                adjudications: [],
+                radiationProfile: [],
+                eventRow,
+            };
+        };
+
+        const passes: VehiclePassItem[] = [
+            makePass(
+                "obs-cmp-gamma",
+                501,
+                "2026-11-14T16:00:00.000Z",
+                "2026-11-14T16:00:06.000Z",
+                true,
+                false,
+            ),
+            makePass(
+                "obs-cmp-neutron",
+                502,
+                "2026-11-14T16:04:00.000Z",
+                "2026-11-14T16:04:06.000Z",
+                false,
+                true,
+            ),
+        ];
+
+        const initialResult: FederatedVehicleSearchResult = {
+            rawVehicleId: "MSKU 907032 3",
+            normalizedVehicleId: "MSKU9070323",
+            formattedVehicleId: "MSKU 907032 3",
+            matchMode: "equals",
+            passes,
+            summary: summarizeVehiclePasses(passes),
+            truncated: false,
+            unreachableNodes: [],
+        };
+
+        const postedObsIds: string[] = [];
+        cy.window().then((win) => {
+            cy.stub(win, "fetch").callsFake(async (input: RequestInfo | URL, init?: RequestInit) => {
+                const url = String(input);
+                if (url.includes("/controlstreams/cs-adj-upset-cmp/commands") && (init?.method ?? "GET").toUpperCase() === "POST") {
+                    const parsed = JSON.parse(String(init?.body ?? "{}"));
+                    postedObsIds.push(parsed?.parameters?.occupancyObsId ?? "");
+                    return new Response(JSON.stringify({statusCode: "COMPLETED"}), {
+                        status: 200,
+                        headers: {"Content-Type": "application/json"},
+                    });
+                }
+                if (url.includes("/adjudication/vehicle-search")) {
+                    return new Response(
+                        JSON.stringify({
+                            vehicleId: "MSKU9070323",
+                            normalizedVehicleId: "MSKU9070323",
+                            matchMode: "equals",
+                            passes: [],
+                        }),
+                        {status: 200, headers: {"Content-Type": "application/json"}},
+                    );
+                }
+                return new Response(JSON.stringify({enabled: false}), {
+                    status: 404,
+                    headers: {"Content-Type": "application/json"},
+                });
+            });
+        });
+
+        const store = createFullTestStore([primaryNode]);
+        const mockRouter: any = {
+            push: cy.stub(),
+            replace: cy.stub(),
+            prefetch: cy.stub(),
+            back: cy.stub(),
+            forward: cy.stub(),
+            refresh: cy.stub(),
+        };
+
+        cy.mount(
+            <AppRouterContext.Provider value={mockRouter}>
+                <Provider store={store}>
+                    <LanguageProvider>
+                        <DataSourceContext.Provider
+                            value={{
+                                laneMapRef: {current: laneMap},
+                                laneMapReady: true,
+                                readyLaneNames: new Set(["Lane1"]),
+                                activeViewKey: null,
+                                scopedHref: (href: string) => href,
+                            } as any}
+                        >
+                            <VehiclePassComparisonDialog
+                                open
+                                onClose={() => {}}
+                                vehicleId="MSKU 907032 3"
+                                matchMode="equals"
+                                laneMap={laneMap}
+                                nodes={[primaryNode]}
+                                initialResult={initialResult}
+                            />
+                        </DataSourceContext.Provider>
+                    </LanguageProvider>
+                </Provider>
+            </AppRouterContext.Provider>,
+        );
+
+        // Both open passes are initially visible and auto-selected (2)
+        cy.get('[data-testid="vehicle-pass-row-1"]').should("be.visible");
+        cy.get('[data-testid="vehicle-pass-row-2"]').should("be.visible");
+        cy.get('[data-testid="vehicle-batch-submit-btn"]').should("contain.text", "2");
+
+        // Filter via UpSet plot to Gamma-only pass -> hidden Neutron pass must be pruned from selection
+        cy.get('[data-testid="vehicle-history-upset-plot"] [data-testid="upset-col-btn-Gamma"]').click();
+        cy.get('[data-testid="vehicle-pass-row-1"]').should("be.visible").and("contain.text", "Gamma");
+        cy.get('[data-testid="vehicle-pass-row-2"]').should("not.exist");
+        cy.get('[data-testid="vehicle-batch-submit-btn"]').should("contain.text", "1");
+
+        // Toggle "Select all open alarms" off and back on -> stays strictly scoped to the 1 visible pass
+        cy.get('[data-testid="vehicle-pass-table-region"] thead input[type="checkbox"]').click();
+        cy.get('[data-testid="vehicle-batch-submit-btn"]').should("be.disabled").and("contain.text", "0");
+        cy.get('[data-testid="vehicle-pass-table-region"] thead input[type="checkbox"]').click();
+        cy.get('[data-testid="vehicle-batch-submit-btn"]').should("not.be.disabled").and("contain.text", "1");
+
+        // Batch adjudicate -> MUST submit ONLY obs-cmp-gamma and NEVER hidden obs-cmp-neutron
+        cy.get('[data-testid="vehicle-pass-comparison-dialog"]')
+            .contains("label", "Adjudicate")
+            .parent()
+            .find(".MuiSelect-select")
+            .click();
+        cy.get('[role="listbox"] li').contains("Code 1").click();
+        cy.get('[data-testid="vehicle-batch-submit-btn"]').click();
+
+        cy.wrap(null).should(() => {
+            expect(postedObsIds).to.deep.equal(["obs-cmp-gamma"]);
+            expect(postedObsIds).to.not.include("obs-cmp-neutron");
+        });
+    });
 });

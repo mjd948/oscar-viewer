@@ -1,0 +1,215 @@
+{
+  "rules": {
+    "oscar.builtin.weather.rainfall-washout": {
+      "displayName": "降雨氡冲刷分类器",
+      "description": "检测所有通道协同出现的伽马本底升高（>=15%），同时伴随平稳的中子计数以及典型的 2–4 小时 Pb-214 衰变拖尾。",
+      "params": {
+        "gammaRiseFactor": "判定为降雨氡冲刷所需的全通道协同伽马升高比值（相对事件前基线）",
+        "neutronFlatTolerancePct": "判定为降雨氡冲刷时允许的最大中子本底偏差（%）"
+      }
+    },
+    "oscar.builtin.gamma.diurnal-oscillation": {
+      "displayName": "伽马昼夜周期振荡",
+      "description": "标记反复出现的 24 小时温度/PMT 昼夜伽马本底波动（超过阈值且偏离同站点其他通道的昼夜变化特征）。",
+      "params": {
+        "diurnalAmplitudeThresholdPct": "触发维护复核的昼夜伽马本底峰值相对均值振荡百分比",
+        "minConsecutiveDays": "7 天内触发规则所需的最少连续标记天数",
+        "minFlaggedDays": "7 天内触发规则所需的最少非连续标记天数"
+      }
+    },
+    "oscar.builtin.gamma.baseline-drift": {
+      "displayName": "伽马基线漂移与多月老化缓变",
+      "description": "结合 14 天双侧 Page-Hinkley 阶跃偏移检测（含防拆事件后关联分析）以及 60–180 天同站点归一化 PMT/高压缓慢老化漂移检测。",
+      "params": {
+        "shortTermShiftThresholdPct": "触发提示级基线漂移的 14 天持续基线偏移百分比",
+        "maintenanceShiftThresholdPct": "将严重级别升级为维护级的 14 天持续基线偏移百分比",
+        "longTermRampThresholdPct": "触发渐进式 PMT/高压老化提示的 60–180 天同站点归一化缓变漂移百分比",
+        "longTermMinCleanDays": "评估多月缓变漂移前所需的最少无降雨洁净天数"
+      }
+    },
+    "oscar.builtin.gamma.channel-alignment": {
+      "displayName": "伽马通道与立柱一致性",
+      "description": "检测单个伽马探测器或主立柱/从立柱相对同组相邻通道出现持续偏差（24 小时内累计 >=12 小时）。",
+      "params": {
+        "gammaAlignmentDivergencePct": "单个伽马探测器或立柱相对同组相邻通道的偏差百分比",
+        "minDivergentHours24h": "24 小时内超过偏差阈值的最少小时数"
+      }
+    },
+    "oscar.builtin.gamma.hv-short-and-gl": {
+      "displayName": "伽马高压打火、对地短路与反复伽马偏低故障",
+      "description": "检测双向高压尖峰、过高 Fano 噪声、孤立定标器卡死/失活以及反复出现的伽马偏低 (GL) 故障。",
+      "params": {
+        "highFanoThreshold": "指示高压打火或电子噪声的独立 Fano 比值（方差与均值之比）阈值",
+        "pairedFanoThreshold": "伴随双向通道尖峰时的 Fano 比值阈值",
+        "minBadHours24h": "24 小时内触发高压短路或噪声诊断故障码 (DTC) 所需的最少异常小时数",
+        "gammaLow7dThreshold": "7 天内触发维护复核的最少伽马偏低 (GL) 故障次数",
+        "gammaLow24hThreshold": "24 小时内触发维护复核的最少伽马偏低 (GL) 故障次数"
+      }
+    },
+    "oscar.builtin.gamma.background-suppression": {
+      "displayName": "伽马本底抑制",
+      "description": "标记反复出现 >=10% 本底抑制下降并伴随次阈值伽马报警的情况，提示存在屏蔽干扰或停放车辆。",
+      "params": {
+        "minDipEvents7d": "7 天内 >=10% 本底抑制下降事件的最少次数",
+        "minSubThresholdAlarms7d": "7 天内伴随本底抑制下降的次阈值伽马报警最少次数"
+      }
+    },
+    "oscar.builtin.gamma.high-fault-repeat": {
+      "displayName": "反复非降雨伽马偏高故障",
+      "description": "检测降雨氡冲刷窗口之外反复出现且快速恢复的伽马偏高故障，并报告班次时段聚集特征（例如邻近的货物非侵入式查验 (NII) X 射线干扰）。",
+      "params": {
+        "gammaHigh7dThreshold": "7 天内非降雨伽马偏高故障的最少次数",
+        "gammaHigh24hThreshold": "24 小时内非降雨伽马偏高故障的最少次数"
+      }
+    },
+    "oscar.builtin.neutron.corona-and-spikes": {
+      "displayName": "中子高压电晕与受潮放电",
+      "description": "识别单通道 He-3 中子脉冲尖峰突发，以及清晨时段（04:00–08:00 UTC）湿度周期反相升高现象。",
+      "params": {
+        "minChannelSpikes7d": "7 天内跨越 >=2 个不同小时的单通道中子尖峰突发最少次数",
+        "singleHourSpikeThreshold": "7 天内单小时中子尖峰突发计数阈值",
+        "morningCoronaRatio": "清晨（04:00–08:00 UTC）与正午中子本底比值阈值",
+        "minMorningCoronaDays": "7 天内出现清晨反相中子本底升高的最少天数"
+      }
+    },
+    "oscar.builtin.neutron.baseline-drift": {
+      "displayName": "中子基线与 Fano 比值漂移",
+      "description": "检测持续 14 天的中子本底计数率偏移，或长时间出现异常的中子 Fano 比值。",
+      "params": {
+        "shiftThresholdPct": "持续 14 天中子本底偏移百分比阈值",
+        "minAbsoluteDeltaNps": "与百分比偏移联合判定所需的最小中子计数率绝对变化量 (nps)",
+        "abnormalFanoHoursThreshold": "14 天内中子 Fano 比值异常（>3.0 或 <0.15）的最少小时数"
+      }
+    },
+    "oscar.builtin.neutron.rf-gamma-crosstalk": {
+      "displayName": "主立柱射频伽马致中子串扰",
+      "description": "检测同时发生的伽马与中子报警，且中子计数严格集中于主立柱（n1+n2 >= 4x n3+n4）。",
+      "params": {
+        "minEvents7d": "7 天内仅主立柱出现的伽马诱发中子报警事件最少次数"
+      }
+    },
+    "oscar.builtin.tamper.switch-chatter": {
+      "displayName": "机柜防拆开关抖动",
+      "description": "识别单通道防拆开关快速抖动（24 小时内 >=5 次状态跳变且中位驻留时长 <30 秒），在站点交流断电期间自动抑制。",
+      "params": {
+        "minTransitions24h": "24 小时内单通道防拆状态跳变的最少次数",
+        "maxMedianDwellSec": "用于区分开关抖动与机柜维护作业的最大中位驻留时长（秒）"
+      }
+    },
+    "oscar.builtin.power.tamper-and-battery-survival": {
+      "displayName": "站点交流断电与通道备用电池续航",
+      "description": "关联分析多通道同步触发防拆报警（<=30 秒）、5–9 小时备用电池耗尽特征以及 <120 分钟的备用电池过早掉电现象。",
+      "params": {
+        "minSimultaneousLanes": "判定为站点交流电源中断所需在 30 秒内同步触发防拆的最少通道数",
+        "shortBatterySurvivalThresholdMin": "备用电池续航时长阈值（分钟），低于该值将标记电池容量老化"
+      }
+    },
+    "oscar.builtin.occupancy.speed-and-alarm-anomaly": {
+      "displayName": "通行传感器、测速传感器与报警率异常",
+      "description": "检测失效的通行传感器（相比活跃相邻通道 48 小时 0 次通行）、每次通行必报警的卡滞状态、<1 秒的幽灵通行触发、测速传感器读数缺失、众数车速过高，以及经同站点归一化后仍偏高的伽马报警率。",
+      "params": {
+        "modalSpeedThresholdKph": "众数通行车速阈值，超过该值将标记最小可探测活度 (MDQ) 灵敏度下降",
+        "gammaAlarmRateThresholdPct": "进行同站点 NORM 缩放前的 7 天基线伽马报警率阈值",
+        "ghostOccupancy24hThreshold": "24 小时内 <1 秒幽灵通行的最少次数",
+        "missingSpeedRatioThreshold": "7 天内缺失车速读数的通行占比阈值",
+        "stuckAlarmRatio24h": "触发卡滞持续报警维护复核的 24 小时通行报警占比"
+      }
+    },
+    "oscar.builtin.camera.optics-rtsp-and-ocr": {
+      "displayName": "摄像机 RTSP 频繁断连、夜间光学性能与 OCR 置信度",
+      "description": "检测 RTSP 频繁断开抖动、夜间低照度红外退化、OCR P50 置信度下降以及 WebRelay 控制错误突发。",
+      "params": {
+        "cameraDrops24hThreshold": "24 小时内触发频繁断连告警的 RTSP 摄像机断开次数",
+        "cameraOfflineSec24hThreshold": "24 小时内触发告警的摄像机累计离线秒数",
+        "ocrConfidenceDropRatio": "近期与基线 OCR P50 置信度比值，低于该值将标记光学或 OCR 退化",
+        "webrelayErrors24hThreshold": "24 小时内 WebRelay 控制或轮询错误次数"
+      }
+    },
+    "oscar.builtin.mobile.stabilization-and-battery": {
+      "displayName": "便携式能谱仪电池、稳峰与校准",
+      "description": "监测 RS-350 和 Kromek D5 的电池续航衰减、K-40 稳峰耗时与失锁、能量分辨率 (FWHM)、RTC 时钟偏移以及 GPS 定位丢失。",
+      "params": {
+        "minEstimatedRuntimeMin": "触发提示前的便携设备满电最短续航时间（分钟）",
+        "runtimeDecay30dThresholdPct": "30 天电池续航衰减百分比阈值",
+        "maxStabilizationP95Sec": "冷启动 K-40 稳峰 P95 耗时阈值（秒）",
+        "maxK40DriftPct": "K-40 峰位绝对漂移百分比阈值",
+        "maxRtcSkewSec": "便携设备最大 RTC 时钟偏移（秒）"
+      }
+    },
+    "oscar.builtin.network.correlated-outage-and-uplink": {
+      "displayName": "多通道关联网络中断与上行链路健康",
+      "description": "聚类识别 <=3 秒内 >=3 个通道同时离线的情况，并标记主机网卡链路降速/错误、NTP 时钟漂移、货物 WCO UFF SMB 传输停滞以及零信任隧道频繁断连。",
+      "params": {
+        "nicErrors24hThreshold": "24 小时内主机网卡硬件 RX/TX 错误数（在关联突发期间亦结合 RX 丢包判定）",
+        "ntpOffsetMsThreshold": "标记同步漂移前允许的最大主机 NTP 时钟偏移 (ms)",
+        "uffSmbLatencyMsThreshold": "货物 UFF SMB P95 延迟阈值 (ms)",
+        "tunnelDrops24hThreshold": "24 小时内零信任联邦隧道断开次数"
+      }
+    },
+    "oscar.builtin.host.storage-thermal-and-tls": {
+      "displayName": "主机 SMART 磨损、过热降频、磁盘耗尽预测与 TLS 到期",
+      "description": "评估 NVMe/USB SSD 的 SMART 磨损与介质错误、CPU 过热降频、预计达到 85% 磁盘使用率的剩余天数、已验证备份过期状态以及网关 TLS 证书到期时间。",
+      "params": {
+        "nvmeWearThresholdPct": "NVMe 或 USB SSD 的 SMART 已用寿命百分比告警阈值",
+        "diskUsedThresholdPct": "主机磁盘使用率告警阈值",
+        "diskProjectionDaysThreshold": "预计达到 85% 磁盘使用率的剩余天数告警阈值",
+        "thermalThrottleHours24h": "24 小时内发生 CPU 过热降频的小时数",
+        "tlsExpiryDaysThreshold": "网关 HTTPS TLS 证书剩余有效天数告警阈值"
+      }
+    },
+    "oscar.builtin.ups.power-quality-and-runtime": {
+      "displayName": "主机 UPS 电能质量与电池续航衰减",
+      "description": "评估 UPS 更换电池标志、输入电压欠压突发、反复切换至电池供电以及 30 天满电续航退化情况。",
+      "params": {
+        "brownouts30dThreshold": "30 天内 UPS 输入欠压（<105V）次数",
+        "outages7dThreshold": "7 天内 UPS 切换至电池供电次数",
+        "runtimeDecay30dThresholdPct": "30 天内 UPS 满电续航衰减百分比"
+      }
+    },
+    "oscar.builtin.controller.config-and-reboot": {
+      "displayName": "控制器配置漂移、通道掩码减少与孤立重启",
+      "description": "检测 SG2 探测器通道掩码减少、控制器设置参数更改、时钟偏移以及日间孤立重启，同时过滤 >=3 个通道同步进行的站点跨日翻转。",
+      "params": {
+        "siteRolloverMinLanes": "同一 UTC 小时内被视为全站午夜翻转或计划重启的最少同步复位通道数",
+        "clockSkewMinutesThreshold": "控制器午夜翻转时钟偏移阈值（分钟）",
+        "maintenanceReboots7dThreshold": "7 天内将严重级别升级为维护级 (MAINTENANCE) 的孤立通道重启次数"
+      }
+    },
+    "oscar.builtin.gamma.seasonal-and-yoy": {
+      "displayName": "伽马探测器季节性与同比稳定性",
+      "description": "评估多年同日历月黎明前静默期基线漂移、过高或不断扩大的年度季节性伽马波幅，以及经同站点归一化后的小时内平稳 1 Hz 峰值窗口 Fano 噪声同比退化。",
+      "params": {
+        "yoyBaselineDriftThresholdPct": "触发提示级复核的同日历月黎明前静默期伽马基线同比漂移百分比",
+        "seasonalAmplitudeThresholdPct": "触发热稳定性复核的年度季节性伽马本底峰谷波幅（占年度中位数的百分比）",
+        "seasonalGrowthThresholdPct": "触发复核的年度季节性伽马波幅相对同站点变化的同比扩大值（百分点）",
+        "yoyFanoDeltaThreshold": "匹配月份间小时内平稳 1 Hz 峰值窗口伽马 Fano 比值的最小同比增幅",
+        "yoyFanoAbsoluteFloor": "与同比增幅联合判定所需的最新小时内平稳 1 Hz 峰值窗口伽马 Fano 比值下限",
+        "minMonthsForSeasonal": "评估季节性波幅前在 12 个月窗口内所需的最少洁净日历月数"
+      }
+    }
+  },
+  "units": {
+    "ratio": "比值",
+    "%": "%",
+    "days": "天",
+    "hours": "小时",
+    "months": "个月",
+    "min": "分钟",
+    "s": "秒",
+    "ms": "毫秒",
+    "faults": "次故障",
+    "events": "次事件",
+    "alarms": "次报警",
+    "spikes": "次尖峰",
+    "nps": "nps",
+    "cps": "cps",
+    "transitions": "次跳变",
+    "lanes": "个通道",
+    "kph": "km/h",
+    "occupancies": "次通行",
+    "drops": "次断连",
+    "errors": "次错误",
+    "packets": "个数据包",
+    "reboots": "次重启"
+  }
+}

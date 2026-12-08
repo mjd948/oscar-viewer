@@ -694,4 +694,364 @@ describe('HostAdminConsole (ORNL/oscar#177 Zero-SSH Admin GUI)', () => {
             .should('be.visible')
             .and('have.attr', 'role', 'alert');
     });
+
+    it('supports Expand/Collapse All, Refresh Status, UPS status/disable, TLS chain download, Archive status/holds list/direct release, and client-side form validations', () => {
+        const submittedActions: Array<{ action: string; params: Record<string, unknown> }> = [];
+        let reqSeq = 0;
+        let statusFetches = 0;
+        const resultsByReqId = new Map<string, HostAdminTaskResult>();
+
+        cy.intercept('GET', '**/oscar/host-admin/status', (req) => {
+            statusFetches += 1;
+            req.reply({
+                statusCode: 200,
+                body: {
+                    ...ACTIVE_STATUS,
+                    sandboxMode: true,
+                    staleHeartbeat: true,
+                },
+            });
+        }).as('hostAdminStatus');
+
+        cy.intercept('POST', '**/oscar/host-admin/action', (req) => {
+            const body = req.body as { action: string; params: Record<string, unknown> };
+            submittedActions.push(body);
+            reqSeq += 1;
+            const requestId = `req-val-${reqSeq}`;
+
+            if (body.action === 'ups-status') {
+                resultsByReqId.set(requestId, {
+                    requestId,
+                    action: 'ups-status',
+                    state: 'SUCCEEDED',
+                    exitCode: 0,
+                    summary: 'UPS online 98% charge.',
+                    redactedOutput: 'battery.charge: 98',
+                });
+            } else if (body.action === 'ups-disable') {
+                resultsByReqId.set(requestId, {
+                    requestId,
+                    action: 'ups-disable',
+                    state: 'SUCCEEDED',
+                    exitCode: 0,
+                    summary: 'UPS monitoring disabled.',
+                    redactedOutput: 'Disabled oscar-ups.timer.',
+                });
+            } else if (body.action === 'archive-status') {
+                resultsByReqId.set(requestId, {
+                    requestId,
+                    action: 'archive-status',
+                    state: 'SUCCEEDED',
+                    exitCode: 0,
+                    summary: 'Cold tier healthy.',
+                    redactedOutput: 'Shards: 128, Sealed: 128',
+                });
+            } else if (body.action === 'archive-hold-list') {
+                resultsByReqId.set(requestId, {
+                    requestId,
+                    action: 'archive-hold-list',
+                    state: 'SUCCEEDED',
+                    exitCode: 0,
+                    summary: 'Listed 1 active hold.',
+                    data: {
+                        holds: [
+                            {
+                                holdId: '22222222-3333-4444-8555-666666666666',
+                                storeKey: 'obs-neutron-2026',
+                                idScope: 3,
+                                reason: 'Audit retention',
+                            },
+                        ],
+                    },
+                    redactedOutput: '1 active hold.',
+                });
+            } else if (body.action === 'archive-hold-release') {
+                resultsByReqId.set(requestId, {
+                    requestId,
+                    action: 'archive-hold-release',
+                    state: 'SUCCEEDED',
+                    exitCode: 0,
+                    summary: 'Direct UUID hold released.',
+                    redactedOutput: `Released ${String(body.params.holdId)}`,
+                });
+            }
+
+            req.reply({
+                statusCode: 202,
+                body: { requestId, action: body.action, state: 'QUEUED' },
+            });
+        }).as('hostAdminAction');
+
+        cy.intercept('GET', '**/oscar/host-admin/results/*', (req) => {
+            const reqId = req.url.split('/').pop() || '';
+            req.reply({ statusCode: 200, body: resultsByReqId.get(reqId) });
+        }).as('hostAdminResult');
+
+        cy.mount(
+            <ThemeProvider theme={getTheme('light')}>
+                <LanguageProvider>
+                    <HostAdminConsole
+                        gatewayTlsStatus={SAMPLE_TLS_STATUS}
+                        defaultExpandedSections={['ups']}
+                    />
+                </LanguageProvider>
+            </ThemeProvider>
+        );
+
+        cy.wait('@hostAdminStatus');
+        cy.get('[data-testid="host-admin-cli-only-notice"]').should('be.visible');
+
+        // Expand all -> all 6 section toggles become aria-expanded="true", then collapse all, then expand again
+        cy.get('[data-testid="host-admin-expand-all-btn"]').click();
+        cy.get('[data-testid="host-admin-tls-section-toggle"]').should('have.attr', 'aria-expanded', 'true');
+        cy.get('[data-testid="host-admin-archive-section-toggle"]').should('have.attr', 'aria-expanded', 'true');
+        cy.get('[data-testid="host-admin-remote-section-toggle"]').should('have.attr', 'aria-expanded', 'true');
+
+        // Refresh Status triggers another status call
+        cy.get('[data-testid="host-admin-refresh-status-btn"]').click();
+        cy.wait('@hostAdminStatus');
+        cy.then(() => {
+            expect(statusFetches).to.be.greaterThan(1);
+        });
+
+        // UPS validation error (battery < 10) blocks submit
+        cy.get('[data-testid="host-admin-ups-min-battery"] input').clear().type('5');
+        cy.get('[data-testid="host-admin-ups-save-btn"]').click();
+        cy.get('[data-testid="host-admin-ups-error"]').should('be.visible').and('have.attr', 'role', 'alert');
+
+        // UPS disable (with confirm dialog) then status (verifying both actions & result precedence)
+        cy.get('[data-testid="host-admin-ups-disable-btn"]').click();
+        cy.get('[data-testid="host-admin-confirm-dialog"]').should('have.attr', 'open');
+        cy.get('[data-testid="host-admin-confirm-ok-btn"]').click();
+        cy.wait('@hostAdminAction');
+        cy.wait('@hostAdminResult');
+        cy.get('[data-testid="host-admin-ups-result"]').should('contain.text', 'Disabled oscar-ups.timer.');
+
+        cy.get('[data-testid="host-admin-ups-status-btn"]').click();
+        cy.wait('@hostAdminAction');
+        cy.wait('@hostAdminResult');
+        cy.get('[data-testid="host-admin-ups-result"]').should('contain.text', 'battery.charge: 98');
+
+        // TLS chain download button & invalid SAN validation error
+        cy.get('[data-testid="host-admin-tls-download-chain-btn"]')
+            .should('be.visible')
+            .and('have.attr', 'href', '/sensorhub/oscar/diagnostics/tls-certificate?scope=chain');
+        cy.get('[data-testid="host-admin-tls-sans-input"] textarea').first().clear().type('bad san!@#');
+        cy.get('[data-testid="host-admin-tls-refresh-btn"]').click();
+        cy.get('[data-testid="host-admin-tls-error"]').should('be.visible').and('have.attr', 'role', 'alert');
+
+        // Archive status + hold list + create-hold validation error + direct UUID release validation & confirm
+        cy.get('[data-testid="host-admin-archive-status-btn"]').click();
+        cy.wait('@hostAdminAction');
+        cy.wait('@hostAdminResult');
+        cy.get('[data-testid="host-admin-archive-status-result"]').should('contain.text', 'Shards: 128');
+
+        cy.get('[data-testid="host-admin-archive-holds-refresh-btn"]').click();
+        cy.wait('@hostAdminAction');
+        cy.wait('@hostAdminResult');
+        cy.get('[data-testid="host-admin-archive-holds-table"]').should('contain.text', '22222222-3333-4444-8555-666666666666');
+
+        cy.get('[data-testid="host-admin-archive-hold-open-create-btn"]').click();
+        cy.get('[data-testid="host-admin-create-hold-dialog"]').should('have.attr', 'open');
+        cy.get('[data-testid="host-admin-create-hold-submit-btn"]').click();
+        cy.get('[data-testid="host-admin-create-hold-error"]').should('be.visible').and('have.attr', 'role', 'alert');
+        cy.get('[data-testid="host-admin-create-hold-cancel-btn"]').click();
+        cy.get('[data-testid="host-admin-create-hold-dialog"]').should('not.have.attr', 'open');
+
+        // Direct release by invalid UUID -> error; valid UUID -> confirm -> action
+        cy.get('[data-testid="host-admin-archive-hold-release-id-input"] input').type('not-a-uuid');
+        cy.get('[data-testid="host-admin-archive-hold-release-btn"]').click();
+        cy.get('[data-testid="host-admin-archive-error"]').should('be.visible').and('have.attr', 'role', 'alert');
+
+        cy.get('[data-testid="host-admin-archive-hold-release-id-input"] input')
+            .clear()
+            .type('33333333-4444-4555-8666-777777777777');
+        cy.get('[data-testid="host-admin-archive-hold-release-btn"]').click();
+        cy.get('[data-testid="host-admin-confirm-dialog"]').should('have.attr', 'open');
+        cy.get('[data-testid="host-admin-confirm-ok-btn"]').click();
+        cy.wait('@hostAdminAction');
+        cy.wait('@hostAdminResult');
+        cy.get('[data-testid="host-admin-archive-hold-release-result"]')
+            .should('contain.text', '33333333-4444-4555-8666-777777777777');
+
+        cy.then(() => {
+            expect(submittedActions.map((a) => a.action)).to.deep.equal([
+                'ups-disable',
+                'ups-status',
+                'archive-status',
+                'archive-hold-list',
+                'archive-hold-release',
+            ]);
+        });
+    });
+
+    it('supports Host Health refresh, allowDhcp flag, logs/discover/remote validations, authKey toggle, RPM proxy status/stop, and Recent Tasks audit inspection', () => {
+        const submittedActions: Array<{ action: string; params: Record<string, unknown> }> = [];
+        let reqSeq = 0;
+        const resultsByReqId = new Map<string, HostAdminTaskResult>();
+
+        cy.intercept('GET', '**/oscar/host-admin/status', {
+            statusCode: 200,
+            body: ACTIVE_STATUS,
+        }).as('hostAdminStatus');
+
+        cy.intercept('POST', '**/oscar/host-admin/action', (req) => {
+            const body = req.body as { action: string; params: Record<string, unknown> };
+            submittedActions.push(body);
+            reqSeq += 1;
+            const requestId = `req-ops-${reqSeq}`;
+
+            if (body.action === 'host-check') {
+                resultsByReqId.set(requestId, {
+                    requestId,
+                    action: 'host-check',
+                    state: 'SUCCEEDED',
+                    exitCode: 0,
+                    summary: 'DHCP allowed check passed.',
+                    redactedOutput: '[PASS] DHCP allowed',
+                });
+            } else if (body.action === 'host-health-refresh') {
+                resultsByReqId.set(requestId, {
+                    requestId,
+                    action: 'host-health-refresh',
+                    state: 'SUCCEEDED',
+                    exitCode: 0,
+                    summary: 'Host telemetry refreshed.',
+                    redactedOutput: 'Refreshed /run/oscar-host/health.json',
+                });
+            } else if (body.action === 'remote-access-status') {
+                resultsByReqId.set(requestId, {
+                    requestId,
+                    action: 'remote-access-status',
+                    state: 'SUCCEEDED',
+                    exitCode: 0,
+                    summary: 'Tunnel healthy.',
+                    redactedOutput: 'WireGuard handshake 12s ago',
+                });
+            } else if (body.action === 'rpm-proxy-status') {
+                resultsByReqId.set(requestId, {
+                    requestId,
+                    action: 'rpm-proxy-status',
+                    state: 'SUCCEEDED',
+                    exitCode: 0,
+                    summary: 'CAS RPM proxy running.',
+                    redactedOutput: 'oscar-rpm-proxy: Up 4 hours',
+                });
+            } else if (body.action === 'rpm-proxy-stop') {
+                resultsByReqId.set(requestId, {
+                    requestId,
+                    action: 'rpm-proxy-stop',
+                    state: 'SUCCEEDED',
+                    exitCode: 0,
+                    summary: 'CAS RPM proxy stopped.',
+                    redactedOutput: 'oscar-rpm-proxy stopped.',
+                });
+            }
+
+            req.reply({
+                statusCode: 202,
+                body: { requestId, action: body.action, state: 'QUEUED' },
+            });
+        }).as('hostAdminAction');
+
+        cy.intercept('GET', '**/oscar/host-admin/results/*', (req) => {
+            const reqId = req.url.split('/').pop() || '';
+            if (reqId === 'req-prev-1') {
+                req.reply({
+                    statusCode: 200,
+                    body: {
+                        requestId: 'req-prev-1',
+                        action: 'host-check',
+                        state: 'SUCCEEDED',
+                        exitCode: 0,
+                        summary: 'Host readiness checks passed.',
+                        redactedOutput: '[PASS] Inspected prior host-check log output',
+                    },
+                });
+                return;
+            }
+            req.reply({ statusCode: 200, body: resultsByReqId.get(reqId) });
+        }).as('hostAdminResult');
+
+        cy.mount(
+            <ThemeProvider theme={getTheme('dark')}>
+                <LanguageProvider>
+                    <HostAdminConsole
+                        gatewayTlsStatus={SAMPLE_TLS_STATUS}
+                        defaultExpandedSections={['host', 'discover', 'remote']}
+                    />
+                </LanguageProvider>
+            </ThemeProvider>
+        );
+
+        cy.wait('@hostAdminStatus');
+
+        // Host check with allowDhcp=true & Host Health refresh with ensureInstalled=false
+        cy.get('[data-testid="host-admin-host-check-allow-dhcp"] input').click();
+        cy.get('[data-testid="host-admin-host-check-btn"]').click();
+        cy.wait('@hostAdminAction');
+        cy.wait('@hostAdminResult');
+
+        cy.get('[data-testid="host-admin-host-health-ensure-installed"] input').click();
+        cy.get('[data-testid="host-admin-host-health-refresh-btn"]').click();
+        cy.wait('@hostAdminAction');
+        cy.wait('@hostAdminResult');
+        cy.get('[data-testid="host-admin-host-health-result"]').should('contain.text', 'health.json');
+
+        // Logs tail out-of-range validation error
+        cy.get('[data-testid="host-admin-logs-tail"] input').clear().type('999');
+        cy.get('[data-testid="host-admin-logs-fetch-btn"]').click();
+        cy.get('[data-testid="host-admin-logs-error"]').should('be.visible').and('have.attr', 'role', 'alert');
+
+        // Discover invalid interface validation error
+        cy.get('[data-testid="host-admin-discover-iface"] input').type('-bad;iface');
+        cy.get('[data-testid="host-admin-discover-btn"]').click();
+        cy.get('[data-testid="host-admin-discover-error"]').should('be.visible').and('have.attr', 'role', 'alert');
+
+        // Remote status + invalid enrollment validation + AuthKey show/hide toggle
+        cy.get('[data-testid="host-admin-remote-status-btn"]').click();
+        cy.wait('@hostAdminAction');
+        cy.wait('@hostAdminResult');
+        cy.get('[data-testid="host-admin-remote-result"]').should('contain.text', 'WireGuard handshake');
+
+        cy.get('[data-testid="host-admin-remote-enroll-btn"]').click();
+        cy.get('[data-testid="host-admin-remote-error"]').should('be.visible').and('have.attr', 'role', 'alert');
+
+        cy.get('[data-testid="host-admin-remote-auth-key-input"]').should('have.attr', 'type', 'password');
+        cy.get('[data-testid="host-admin-remote-auth-key"] button').should('have.attr', 'aria-pressed', 'false').click();
+        cy.get('[data-testid="host-admin-remote-auth-key-input"]').should('have.attr', 'type', 'text');
+        cy.get('[data-testid="host-admin-remote-auth-key"] button').should('have.attr', 'aria-pressed', 'true');
+
+        // CAS RPM Proxy stop confirmation then status (verifying both actions & result precedence)
+        cy.get('[data-testid="host-admin-rpm-proxy-stop-btn"]').click();
+        cy.get('[data-testid="host-admin-confirm-dialog"]').should('have.attr', 'open');
+        cy.get('[data-testid="host-admin-confirm-ok-btn"]').click();
+        cy.wait('@hostAdminAction');
+        cy.wait('@hostAdminResult');
+        cy.get('[data-testid="host-admin-rpm-proxy-result"]').should('contain.text', 'oscar-rpm-proxy stopped.');
+
+        cy.get('[data-testid="host-admin-rpm-proxy-status-btn"]').click();
+        cy.wait('@hostAdminAction');
+        cy.wait('@hostAdminResult');
+        cy.get('[data-testid="host-admin-rpm-proxy-result"]').should('contain.text', 'Up 4 hours');
+
+        // Recent Tasks audit strip expand + inspect previous task output
+        cy.get('[data-testid="host-admin-recent-tasks-toggle"]').click();
+        cy.get('[data-testid="host-admin-recent-tasks"]').should('contain.text', 'Host readiness checks passed.');
+        cy.get('[data-testid="host-admin-recent-tasks"]').contains('button', 'Inspect').click();
+        cy.wait('@hostAdminResult');
+        cy.get('[data-testid="host-admin-inspected-task-result"]')
+            .should('be.visible')
+            .and('contain.text', 'Inspected prior host-check log output');
+
+        cy.then(() => {
+            expect(submittedActions).to.deep.equal([
+                { action: 'host-check', params: { allowDhcp: true } },
+                { action: 'host-health-refresh', params: { ensureInstalled: false } },
+                { action: 'remote-access-status', params: {} },
+                { action: 'rpm-proxy-stop', params: {} },
+                { action: 'rpm-proxy-status', params: {} },
+            ]);
+        });
+    });
 });

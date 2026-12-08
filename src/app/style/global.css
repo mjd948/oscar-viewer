@@ -1,3 +1,32 @@
+:root {
+  color-scheme: light dark;
+  --oscar-code-bg-light: rgba(15, 23, 42, 0.08);
+  --oscar-code-bg-dark: rgba(148, 163, 184, 0.22);
+  --oscar-code-fg-light: #0f172a;
+  --oscar-code-fg-dark: #e2e8f0;
+  --oscar-link-light: #1976d2;
+  --oscar-link-dark: #90caf9;
+  --oscar-code-bg: var(--oscar-code-bg-light);
+  --oscar-code-fg: var(--oscar-code-fg-light);
+  --oscar-link-color: var(--oscar-link-light);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --oscar-code-bg: var(--oscar-code-bg-dark);
+    --oscar-code-fg: var(--oscar-code-fg-dark);
+    --oscar-link-color: var(--oscar-link-dark);
+  }
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --oscar-code-bg: light-dark(var(--oscar-code-bg-light), var(--oscar-code-bg-dark));
+    --oscar-code-fg: light-dark(var(--oscar-code-fg-light), var(--oscar-code-fg-dark));
+    --oscar-link-color: light-dark(var(--oscar-link-light), var(--oscar-link-dark));
+  }
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -58,9 +87,29 @@ a, a:hover, a:focus, a:active {
 .oscar-coach-code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.9em;
-  background-color: rgba(15, 23, 42, 0.08);
+  background-color: var(--oscar-code-bg);
+  color: var(--oscar-code-fg);
   padding: 1px 5px;
   border-radius: 4px;
+}
+
+.oscar-inline-link {
+  color: var(--oscar-link-color);
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+@media (forced-colors: active) {
+  .oscar-coach-code {
+    background-color: Canvas;
+    color: CanvasText;
+    border: 1px solid ButtonBorder;
+  }
+
+  .oscar-inline-link {
+    color: LinkText;
+  }
 }
 
 [data-oscar-coach-spotlight="true"] {

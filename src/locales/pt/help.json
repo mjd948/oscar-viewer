@@ -1,0 +1,734 @@
+{
+  "helpDialog": {
+    "content": {
+      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.3.3",
+      "dialogSubtitle": "Referência em linguagem clara para fluxos de trabalho do console, relatórios multiformato e terminologia de portais de radiação.",
+      "tabs": {
+        "pages": "Páginas do Console",
+        "reports": "Relatórios e Exportações",
+        "glossary": "Principais Termos Explicados",
+        "links": "Manual e Guias em Vídeo"
+      },
+      "pagesIntro": "Use o menu lateral esquerdo de navegação para alternar entre as visões de operador do OSCAR:",
+      "pages": [
+        {
+          "title": "Painel (`/`)",
+          "summary": "Mapa do site em tempo real, feed de Alarmes Não Adjudicados com Pré-visualização de Evento (gráficos `Gama (CPS)` / `Nêutrons (CPS)` e seletor de isótopos agrupado com NORM primeiro), Banner Global de Alarme Ativo em todas as rotas com destaque pulsante da faixa, personalização de layout e gaveta de adjudicação rápida. O Estado das Faixas inicia recolhido como a Faixa de Exceções do Painel para manter a tabela de Alarmes Não Adjudicados visível acima da dobra em portais de 50 faixas, exibindo apenas alarmes/problemas ativos ou um selo Todos os Subsistemas Nominais com expansão em 1 clique. Alarmes não lidos aparecem em negrito com um marcador e sincronizam por faixa entre estações de trabalho; filtre com Somente não lidos ou janelas rápidas de tempo (`15m`, `1h`, `24h`, `15d`) e reconheça linhas individualmente, em lote ou em toda a sua Visão Operacional ativa. Abra qualquer bloco de faixa para a Visão de Faixa ao vivo (`/lane-view`): quando uma câmera oferece um substream opcional de baixa largura de banda, o seletor `Qualidade do vídeo` no canto (`Auto` / `Alta` / `Baixa`) permite manter `Auto` (redução automática em enlaces celulares ou WAN fracos sem travamentos) ou fixar `Alta` / `Baixa` manualmente; quedas breves de rede exibem um selo não bloqueante `Carregando vídeo ao vivo em buffer…` sobre o último quadro em vez de reiniciar a reprodução."
+        },
+        {
+          "title": "Eventos (`/event-log`)",
+          "summary": "Registro histórico pesquisável de todas as ocupações, alarmes e falhas em nós locais e federados. Pesquise por ID de Veículo ou Contêiner ISO 6346 (ou cole um UUID WCO UFF / nome de arquivo `.uff` quando a Inspeção Não Intrusiva de Carga (NII) estiver habilitada) para abrir a Comparação Multipassagem ou a inspeção de Radiografia de Carga de 16 bits, filtre por UUID do Evento, faixa, janela de tempo, Código de Adjudicação (`Código 9998`, `Código 9999`, `1–11` ou personalizado) ou regras aninhadas E/OU, e adjudique em lote os alarmes selecionados."
+        },
+        {
+          "title": "Estado de Saúde (`/health`)",
+          "summary": "Console de 4 abas com foco em resumo (`Faixas ao Vivo`, `Problemas de Manutenção`, `Matriz da Frota e Móveis` e `Host, Energia e Regras`) apoiado por uma barra superior compacta de postura. Filtre faixas ao vivo com indicadores ovais clicáveis de status, pesquise por faixa/nó e acesse diretamente do selo de Manutenção de uma faixa os diagnósticos agrupados compactos (`Lista`, `Por Tipo de Problema`, `Por Faixa`). Cada cartão apresenta títulos em linguagem clara, telemetria observada, possíveis causas, verificações recomendadas e textos de consultores em todos os 4 idiomas (`en`, `es`, `fr`, `el`) com uma etiqueta discreta de código técnico no rodapé; use as caixas de seleção por linha ou no cabeçalho do grupo para abrir a barra fixa de Triagem em Lote (`Encaminhar para Manutenção`, `Adiar`, `Descartar na Linha de Base`, `Resolver`, `Reabrir` ou `Exportar Repasse Selecionado`) com nota compartilhada e anotações de serviço opcionais agrupadas por alvo, além de selos automatizados de Verificação Pós-Manutenção Antes/Depois de 7 dias (`Melhorado`, `Inalterado — Escalar`, `Piorado — Escalar`, `Janela Pendente de 7d`). Use `Repasse de Manutenção (NMT)` para exportar pacotes de manutenção offline assinados com Ed25519 em QR/JSON/CSV e a chave pública do site (`.pem`), e importe Recibos de Serviço NMT em circuito fechado (`OSCAR-SR:1:` via QR na webcam, arquivo ou texto) com pré-visualização de simulação. Inspecione a Matriz de Saúde da Frota de 50 Faixas em 14/30 dias, unidades móveis e o iniciador de Comparativo de Frota entre Sites, ou abra `/health?tab=infrastructure` para Hardware do Host, status da bateria UPS, saúde do certificado TLS, Preenchimento Retroativo de Consolidações Históricas, Regras de Avaliação e Consultores, Exportação de Confiabilidade da Frota e o Console de Administração do Host sem SSH separado."
+        },
+        {
+          "title": "Mapa (`/map`)",
+          "summary": "Diagrama georreferenciado do site em tela cheia ou mapa em blocos (incluindo mapas base regionais vetoriais/raster `.pmtiles` em ambiente isolado sob `Offline: <Nome da Camada>`) com marcadores de faixa ao vivo codificados por cor e trilhas de detectores móveis em patrulha. Os pop-ups de marcadores trazem links resilientes (`Ver faixa` / `Ver evento`) que permanecem responsivos durante atualizações ao vivo de múltiplas faixas."
+        },
+        {
+          "title": "Nacional (`/national-view`)",
+          "summary": "Central executiva multinó que combina Estatísticas do Site (ocupações, alarmes de gama/nêutrons, falhas, Manutenção Ativa e Subsistemas Offline em nós locais e federados), Analítica Operacional Multianual em menos de 50 ms para 1a/5a/10a (`/national-view?tab=analytics`), Supervisão de Operadores pelo Administrador (`/national-view?tab=oversight`) e Comparativo entre Sites de Confiabilidade de Equipamentos e Firmware com controle de privacidade (`/national-view?tab=benchmark`)."
+        },
+        {
+          "title": "Gerador de Relatórios (`/report`)",
+          "summary": "Emissão sob demanda de relatórios para Nó Inteiro, Visão Operacional ou Faixas Específicas nos formatos PDF, CSV, JSON e Excel (`.xlsx`)."
+        },
+        {
+          "title": "Transferência de Alarme (`/alarm-transfer`)",
+          "summary": "Exportação e importação offline de código QR e `.oscar-alarm.json` para compartilhar resumos compactos verificados de alarmes e curvas de contagem em ambiente isolado."
+        },
+        {
+          "title": "Usuários e Acesso (`/users`)",
+          "summary": "Registro em autoatendimento de Chaves de Acesso (Passkeys) FIDO2 / WebAuthn offline (Face ID, Touch ID, Windows Hello, YubiKey) e alteração de senha local (independente das credenciais remotas Zero-Trust de Headscale + Caddy + Authentik). Administradores gerenciam Usuários e Funções (`Administrador`, `Operador`, `Visualizador`), cadastro em lote via CSV/colagem com códigos QR de configuração em 1 toque (`/login/enroll?token=oscar_inv_...`), escopo de usuários por Visão Operacional, senhas temporárias sem telefone, Tokens de Serviço de Federação (`oscar_fed_...`), SSO OIDC / Túnel Confiável corporativo ou auto-hospedado (`ORNL/oscar-federation-hub`, `X-Authentik-Groups`, PEM de CA privada), o painel de Supervisão de Operadores (`/users?tab=oversight`) e a lista de verificação de Backup e Substituição de Hardware."
+        },
+        {
+          "title": "Servidores (`/servers`)",
+          "summary": "Conecte sites OSCAR remotos federados via HTTPS (porta 443) para a Visão Nacional (`/national-view`) e a Pesquisa Multipassagem de Veículos (`/event-log`): clique em \"Usar Token de Federação (oscar_fed_...)\" (ou escolha Token de Serviço de Federação) e cole o token gerado no site remoto em Usuários e Acesso -> Tokens de Federação."
+        },
+        {
+          "title": "Backups USB (`/usb-backups`)",
+          "summary": "Gerenciador administrativo para backups incrementais sem tempo de inatividade (`0,0 s` de indisponibilidade) em um SSD externo USB 3.x NVMe (`NTFS` padrão), com suporte a Sincronização Contínua em Segundo Plano (com atualização automática ao reconectar), Sincronização em Visita Ocasional, Ejeção Segura em 1 clique, verificação SHA-256 e download externo de `oscar-backup-key.txt`."
+        },
+        {
+          "title": "Extensões de Execução (`/extensions`)",
+          "summary": "Central administrativa resistente a atualizações para troca a quente de modelos regionais de OCR e pacotes de regras Unicode de placas, mapas base `.pmtiles` v3 em ambiente isolado, bibliotecas de isótopos de espectroscopia, certificados CA X.509 corporativos confiáveis, pacotes de política de disposição, plugins de Aprendizado de Máquina Aprimorado (EML), compartilhamentos opcionais SMBv2/SMBv3 somente leitura de Inspeção Não Intrusiva de Carga (NII) (WCO UFF 2.0 / 3.0) e regras de Manutenção Preditiva — incluindo o Editor Visual de Limiares de 20 Regras, pacotes `diagnostics-rules.json` e consultores de diagnóstico Java SPI `.jar`/`.zip` (`/extensions?tab=diagnostics`) — preservando intactos os padrões integrados do OSCAR."
+        }
+      ],
+      "reportsIntro": "Cada solicitação gera um novo relatório e sobrescreve arquivos anteriores com os mesmos parâmetros. CSV, JSON e Excel transmitem resultados multianuais completos sem truncamento; tabelas detalhadas em PDF são limitadas a 10.000 linhas com aviso de alerta, e PDFs multianuais de Eventos são consolidados automaticamente em resumos mensais:",
+      "reports": [
+        {
+          "title": "Relatório de Site RDS (`RDS_SITE`)",
+          "summary": "Resumo executivo de indicadores-chave do site, taxas de alarme e disposição automatizada (`Código 9998: Alarme de Gama por Ocupação Prolongada`, `Código 9999: EML Sem Ameaça` e `Revisão do Operador Necessária`), totais de falhas, capacidade de armazenamento e tabela resumo por faixa."
+        },
+        {
+          "title": "Relatório de Faixa (`LANE`)",
+          "summary": "Indicadores operacionais por faixa, taxas de alarme e disposição automatizada (`9998`/`9999`), detalhamento de falhas e atividade em série temporal diária para o escopo selecionado."
+        },
+        {
+          "title": "Relatório de Eventos (`EVENT`)",
+          "summary": "Gráficos e tabelas em série temporal para Alarmes e Ocupações, Somente Alarmes ou Estado de Saúde (`Gama Alto`, `Gama Baixo`, `Nêutron Alto`, `Ocupação Prolongada`, `Violação`). PDFs multianuais de Eventos consolidam automaticamente séries diárias em resumos mensais, enquanto CSV, JSON e Excel preservam todas as linhas diárias."
+        },
+        {
+          "title": "Relatório de Adjudicação (`ADJUDICATION`)",
+          "summary": "Inicia com o gráfico UpSet de Coocorrência de Alarmes e Categorias de Fonte para Todas as Faixas Selecionadas (`ALL_LANES`) (categorias preenchidas primeiro, com interseções raras de SNM agrupadas em uma barra carmesim `Outro SNM` somando o total exato de SNM), além de tabelas consolidadas de Disposição e Resultados de Isótopos, seguidas pelos detalhamentos por faixa."
+        },
+        {
+          "title": "Extrato Detalhado de Adjudicação (`ADJUDICATION_DETAILS`)",
+          "summary": "Tabela de auditoria linha a linha de cada adjudicação enviada (Hora de Envio, Faixa, Nome de Usuário, Contagem de Ocupações, Código, Comentário, Inspeção Secundária, Isótopos, ID do Veículo, Caminhos de Arquivos, ID de Ocupação). CSV, JSON e Excel transmitem todas as linhas correspondentes sem truncamento; tabelas detalhadas em PDF têm limite de 10.000 linhas com faixa de aviso."
+        },
+        {
+          "title": "Relatório de Incidente de Veículo (`VEHICLE_INCIDENT`)",
+          "summary": "Pacote consolidado de incidente multipassagem que correlaciona reescaneamentos de confirmação e passagens secundárias espectroscópicas (RS350 / WebID) para um ID de Veículo ou Contêiner ISO 6346 em nós locais e federados, incluindo classificações de Aprendizado de Máquina Aprimorado (EML), gráficos de perfil de radiação, evidências de OCR e trilha de auditoria de disposição."
+        },
+        {
+          "title": "Relatório de Saúde de Subsistemas e Histórico de Manutenção (`SUBSYSTEM_HEALTH`)",
+          "summary": "Pacote em fluxo de ordens de serviço de manutenção reunindo indicadores de diagnóstico ativos e resolvidos, verificações recomendadas por consultores, resumos por faixa de disponibilidade, oscilação e padrão diurno, instantâneos de saúde de unidades móveis e host/UPS, anotações de serviço de técnicos e deltas automatizados da Verificação Pós-Manutenção Antes/Depois de 7 dias em PDF, CSV, JSON ou Excel (`.xlsx`)."
+        },
+        {
+          "title": "Relatório de Analítica Operacional e SLA de Disponibilidade (`OPERATIONAL_ANALYTICS`)",
+          "summary": "Relatório instantâneo em fluxo de analítica multianual gerado a partir de consolidações horárias persistidas (sem abrir o DuckDB e sem crescimento de índices SQL), fornecendo volume de tráfego em 1, 5 e 10 anos, taxas de alarme, mapas de calor de escala de turnos 24×7, SLAs de disponibilidade de `99,x%` de RPM/câmeras e conformidade de velocidade de trânsito `> 8 kph` em PDF, CSV, JSON ou Excel (`.xlsx`)."
+        },
+        {
+          "title": "Relatório de Avaliação e Supervisão de Operadores (`OPERATOR_ASSESSMENT`)",
+          "summary": "Pacote de supervisão em fluxo exclusivo para administradores, compilado a partir de consolidações mensais compactas de operadores, detalhando latência de triagem por operador, proporção de adjudicação em lote e trilhas de auditoria de justificativas, confirmações em lote de Nêutrons, revisões por múltiplos avaliadores e contexto ativo de falhas/chuva em PDF, CSV, JSON ou Excel (`.xlsx`)."
+        }
+      ],
+      "formatsTitle": "Formatos de Exportação Suportados",
+      "formats": [
+        {
+          "title": "PDF (`.pdf`)",
+          "summary": "Documento executivo formatado com cartões de KPI, gráficos e tabelas estilizadas pré-visualizadas diretamente no navegador. Tabelas detalhadas são limitadas a 10.000 linhas com aviso de truncamento, e PDFs multianuais de Eventos consolidam-se automaticamente em resumos mensais."
+        },
+        {
+          "title": "CSV (`.csv`)",
+          "summary": "Transmite resultados multianuais completos e sem truncamento como texto universal separado por vírgulas com cabeçalhos de metadados; pré-visualiza em linha (até o limite de pré-visualização do navegador) e abre em qualquer planilha ou script."
+        },
+        {
+          "title": "JSON (`.json`)",
+          "summary": "Transmite cargas multianuais completas, sem truncamento e legíveis por máquina, contendo metadados do relatório, seções, cabeçalhos e linhas tipadas."
+        },
+        {
+          "title": "Excel (`.xlsx`)",
+          "summary": "Transmite pastas de trabalho OpenXML multianuais completas e sem truncamento, com uma planilha de Metadados e planilhas formatadas dedicadas para cada seção do relatório."
+        }
+      ],
+      "glossaryIntro": "Definições em linguagem clara dos termos técnicos utilizados em todo o OSCAR:",
+      "glossaryTermHeader": "Termo / Sigla",
+      "glossaryMeaningHeader": "Significado em Linguagem Clara",
+      "glossary": [
+        {
+          "term": "Ocupação",
+          "meaning": "Uma passagem completa de um veículo, contêiner ou pedestre por uma faixa de detecção entre a entrada (`GS`) e a saída (`GX`)."
+        },
+        {
+          "term": "CPS (Contagens por Segundo)",
+          "meaning": "Taxa bruta de contagem do detector de radiação medida em cada intervalo de amostragem durante a radiação de fundo ou ocupação."
+        },
+        {
+          "term": "NSIGMA (N-Sigma)",
+          "meaning": "Número de desvios-padrão (σ) que a taxa de contagem gama sobe acima da radiação de fundo recente; usado para acionar alarmes de gama de forma consistente."
+        },
+        {
+          "term": "NORM",
+          "meaning": "Material Radioativo de Ocorrência Natural — carga benigna contendo isótopos naturais (como potássio-40 em fertilizantes, areia sanitária para gatos ou cerâmica, ou tório/urânio em granito)."
+        },
+        {
+          "term": "EML e Código 9999",
+          "meaning": "Aprendizado de Máquina Aprimorado (Enhanced Machine Learning) — algoritmo Rapiscan que compara janelas de energia gama para distinguir carga NORM benigna de fontes de ameaça. Alarmes NORM sem ameaça são adjudicados automaticamente como `Código 9999: EML Sem Ameaça`."
+        },
+        {
+          "term": "Ocupação Prolongada (`Fault - Extended Occupancy`) e Código 9998",
+          "meaning": "Quando um veículo permanece em uma faixa por pelo menos o limiar configurado (padrão de 1 min), o OSCAR emite `Fault - Extended Occupancy`. Se terminar apenas com alarme de gama (sem alarme de nêutrons), o OSCAR o suprime da fila ao vivo do Painel e o adjudica automaticamente como `Código 9998: Alarme de Gama por Ocupação Prolongada`. Alarmes de nêutrons nunca são adjudicados automaticamente."
+        },
+        {
+          "term": "WebID e DRF",
+          "meaning": "WebID é o serviço Sandia Full Spectrum de identificação de isótopos para espectros enviados (`N42`/SPC). A DRF (Função de Resposta do Detector) especifica o modelo e a geometria do detector."
+        },
+        {
+          "term": "Códigos de Arquivo Diário (`GB`, `GS`, `GA`, `NS`, `GX`, `SG1`–`SG3`, `SN1`–`SN2`)",
+          "meaning": "Códigos brutos de registro CSV diário do RPM: `GB`/`NB` = fundo de gama/nêutrons, `GS` = início de ocupação, `GC`/`NC` = perfil de contagem, `GA`/`NA`/`NS` = alarme de gama/nêutrons, `GX` = fim de ocupação, `TT`/`TC` = falha/limpeza de violação, `SG1`–`SG3`/`SN1`–`SN2` = parâmetros diários de configuração de gama/nêutrons."
+        },
+        {
+          "term": "UUID do Evento",
+          "meaning": "Identificador globalmente exclusivo atribuído a cada evento de ocupação para pesquisa exata, transferência por QR e referência cruzada."
+        },
+        {
+          "term": "Visão Operacional (`?view=<key>`)",
+          "meaning": "Filtro nomeado de estação de trabalho (como `north-gate`) selecionável no menu Visão por Escopo da barra superior (ou por URLs `?view=<key>`) que limita Painel, Eventos, Estado de Saúde, Mapa e Relatórios às faixas atribuídas conforme as permissões da conta."
+        },
+        {
+          "term": "Mídia Retida de 5 Quadros",
+          "meaning": "Cinco instantâneos JPEG espaçados uniformemente (`frame-01.jpg`–`frame-05.jpg`) extraídos de cada clipe de alarme. Após 30 dias, os quadros secundários são removidos enquanto o quadro-chave central (`frame-03.jpg`) é mantido."
+        },
+        {
+          "term": "Camada Fria Parquet (`PARQUET_PRIMARY`)",
+          "meaning": "Modo padrão de armazenamento no qual janelas concluídas de 30 minutos de preparação no PostgreSQL em todos os 25 fluxos persistidos (incluindo OCR de veículos e detectores móveis; `dailyFile` bruto permanece apenas ao vivo) são exportadas diretamente para arquivos Apache Parquet V2 compactados com ZSTD: telemetria de alta taxa de gravação única (`RAW_TELEMETRY`) e eventos pesquisáveis com filtros Bloom (`RAW_EVENTS`, compactados diária e mensalmente) para consultas multianuais rápidas."
+        },
+        {
+          "term": "OCR de Contêineres e Placas (`ocrConfig`)",
+          "meaning": "OCR opcional em segundo plano por faixa (desativado por padrão). Quando habilitado, o OSCAR amostra quadros de ocupação dentro dos limites de CPU/memória, arquiva candidatos no `PARQUET_PRIMARY`, retém recortes JPEG de evidência por 365 dias junto com `frame-03.jpg` (preservando eventos retidos e adjudicados), preenche automaticamente códigos verificados de contêiner ISO 6346 ou placas de alta confiança nos campos vazios de ID do Veículo e exibe sugestões clicáveis."
+        },
+        {
+          "term": "Chaves de Acesso (WebAuthn / FIDO2) e Sessões Persistentes",
+          "meaning": "Login com chave pública resistente a phishing usando Face ID, Touch ID, Windows Hello ou chaves físicas de segurança (como YubiKey), verificado localmente sem dependência de internet. As sessões persistem após reinicializações do navegador, do servidor e `oscar upgrade` até o logout explícito ou revogação administrativa; instalações que proíbem dispositivos pessoais podem usar senhas locais individuais."
+        },
+        {
+          "term": "Tokens de Serviço de Federação (`oscar_fed_...`)",
+          "meaning": "Credenciais Bearer / MQTT com escopo definido criadas em Usuários e Acesso (`/users`) para Visão Nacional multissite (`/national-view`) e Pesquisa Multipassagem de Veículos (`/event-log`) sem compartilhar senhas humanas (emitidos com escopo somente leitura `Visualizador` ou `Operador` e colados em `/servers`)."
+        },
+        {
+          "term": "Extensões de Execução Plugáveis e Pacotes Regionais (`/extensions`)",
+          "meaning": "Central administrativa resistente a atualizações para troca a quente de pacotes regionais de modelos/regras de placas OCR, mapas base regionais `.pmtiles` offline, bibliotecas de isótopos de espectroscopia de inspeção secundária, certificados CA X.509 corporativos confiáveis, pacotes de política de disposição, plugins EML, compartilhamentos opcionais de Inspeção Não Intrusiva de Carga (NII) (WCO UFF) e pacotes de regras de Manutenção Preditiva (`diagnostics-rules.json`) ou consultores de diagnóstico Java SPI `.jar`/`.zip` (`/extensions?tab=diagnostics`) sem sobrescrever os padrões integrados."
+        },
+        {
+          "term": "Backups USB NVMe Contínuos e Ocasionais (`/usb-backups`)",
+          "meaning": "Backup incremental sem tempo de inatividade (`0,0 s` de indisponibilidade) em um SSD externo USB 3.x NVMe (`NTFS` padrão, legível em Windows, macOS e Linux). Suporta Sincronização Contínua em Segundo Plano (com atualização automática ao reconectar), Sincronização em Visita Ocasional, Ejeção Segura em 1 clique, cópia delta para notebook e recuperação em hardware limpo (`oscar usb-backup restore`)."
+        },
+        {
+          "term": "WCO UFF 2.0 / 3.0 e Radiografias de Carga HEMD (`/extensions` -> Carga NII)",
+          "meaning": "Pacotes Unified File Format (`.uff`) de raios X de carga da Organização Mundial das Aduanas (desativados por padrão para manter a tela limpa). Os operadores sempre podem inspecionar arquivos `.uff` locais na Inspeção Secundária ou navegar em um compartilhamento SMBv2/SMBv3 somente leitura configurado pelo administrador por scanner, janela de tempo, UUID UFF ou correspondência aproximada de contêiner com 1 caractere — com revisão de janela/nível de 16 bits e de material HEMD (`Z_eff`) alinhada às contagens do RPM, indexação particionada com avisos de truncamento e vinculação de adjudicação sem download."
+        },
+        {
+          "term": "Sandbox de Treinamento Prático e Academia Guiada (`oscar-sandbox`)",
+          "meaning": "Ambiente prático efêmero isolado na porta `:8444` (`sudo bash oscar.sh sandbox start` / `.\\oscar.bat sandbox start`) que nunca grava no PostgreSQL de produção, nos arquivos Parquet nem na configuração do site. Inclui simulador integrado de RPM, câmera, OCR, Cargo UFF, WebRelay e RS-350, Guia de Treinamento em 4 idiomas com injeção de cenários em 1 clique, SensorHub Admin em Administração em Painel Dividido, temporizador de sessão com extensão `+2h`, Certificado de Conclusão em PDF de 1 página e limpeza total (`< 2 s`) ao sair."
+        },
+        {
+          "term": "Luzes e Som do RPM (`webRelayConfig` — WebRelay-Quad)",
+          "meaning": "Controle opcional de relé de rede por faixa (desativado por padrão) para unidades ControlByWeb WebRelay-Quad que acionam sinalizadores luminosos nos pilares do RPM, alarmes sonoros e relés auxiliares opcionais de contato seco. Suporta filtragem Automática (`AUTO`) (suprimindo `Código 9999` e opcionalmente `Código 9998`, pulsando alertas de Gama/Nêutrons em alarmes acionáveis e retornando com segurança ao modo direto em hardware quando parado), Modo Direto, Silenciado e controles manuais ao vivo para Administradores em `/health`, `/lane-view` e `/sensorhub/admin`."
+        },
+        {
+          "term": "Proxy de Borda RPM Lado a Lado com CAS (`oscar-rpm-proxy`)",
+          "meaning": "Pilha Docker isolada opcional (`sudo bash oscar.sh rpm-proxy` / `.\\oscar.bat rpm-proxy`) para operar o OSCAR lado a lado com uma Estação Central de Alarmes (CAS) existente. Distribui `1–50` fluxos TCP de cliente único de RPMs Rapiscan com latência `< 1 ms` via modo de Portas Mapeadas ou IP Virtual Transparente, reproduz quadros de configuração em cache, mantém a CAS conectada durante reinicializações/atualizações do OSCAR e propaga desconexões físicas do RPM em `<= 4,0 s`."
+        },
+        {
+          "term": "Painéis Personalizados (/dashboards)",
+          "meaning": "Espaço de trabalho opcional do operador (`/dashboards`) para criar, organizar e compartilhar murais com múltiplos widgets a partir de modelos iniciais (`Mural Multifaixa`, `Visão Geral de Alarmes e Mapa`, `Visão Geral de Estatísticas`) ou grades em branco de 12 colunas. Define o escopo de layouts por operador e Visão Operacional, aplica limites seguros para escala por página (`<= 4` transmissões de vídeo ao vivo, `<= 6` gráficos ao vivo, importação JSON `<= 512 KiB`, atualização estatística `>= 60 s` ou manual) e mantém inalterado o Painel `/` integrado."
+        },
+        {
+          "term": "Sistema de Detector Móvel",
+          "meaning": "Módulo de sistema dedicado a detectores portáteis de radiação em patrulha (`RS-350 Backpack` ANSI N42.42 e `Kromek D5`). Exibe trilhas GPS ao vivo de patrulha e marcadores georreferenciados de alarme em `/map`, renderiza espectros de energia gama de 1.024 canais e telemetria de taxa de dose (além do fallback `Ambiente interno / GPS indisponível`) em `/lane-view` e oculta opções exclusivas de portal fixo como câmera, OCR, WebRelay e Ocupação Prolongada."
+        },
+        {
+          "term": "UPS (Fonte de Alimentação Ininterrupta) e Desligamento Gracioso Controlado",
+          "meaning": "Monitor opcional de bateria de backup (`oscar.sh ups configure` no Linux via NUT, `apcupsd` ou USB HID `sysfs`; `oscar.bat ups configure` no Windows via `Win32_Battery`, NUT ou APC) que mantém o OSCAR em execução durante quedas breves de energia e protege registros armazenados em quedas prolongadas. Quando configurado, `/health` exibe ao vivo em modo somente leitura a carga da bateria, autonomia estimada, carga elétrica e limiares de desligamento, enquanto estados ativos de falta de energia ou falha exibem um banner compacto de alerta em todas as páginas do Viewer (zero poluição visual quando não configurado). Ao atingir o limiar configurado, o agente do host encerra o OSCAR graciosamente, executa `CHECKPOINT;` no PostgreSQL, para o banco de dados e sincroniza os discos antes do desligamento opcional do host."
+        },
+        {
+          "term": "Estado de Saúde de Longo Prazo (Saúde Preditiva de Subsistemas)",
+          "meaning": "Espaço contínuo de manutenção em `/health`, `/lane-view`, `/national-view` e no widget `Manutenção de Subsistemas` do painel. Exibe uma Matriz de Saúde da Frota de 50 Faixas em 14/30 dias, indisponibilidades correlacionadas entre múltiplas faixas, cartões somente leitura de Unidades Espectroscópicas Móveis e Hardware do Host, e uma gaveta de tendências por faixa de 7/30/90 dias (Envelope de Pares do Site, Mapa de Calor Diurno UTC, Código de Barras de Rajadas de Eventos e marcadores de Registrar Ação de Manutenção)."
+        },
+        {
+          "term": "Faixa Recolhida de Exceções do Painel (/)",
+          "meaning": "Barra de Estado das Faixas recolhida por padrão no Painel (`/`) que coloca a Tabela de Alarmes Ativos imediatamente acima da dobra em portais de 50 faixas. Exibe apenas etiquetas de problemas com contagem diferente de zero (`Câmeras fora do ar`, `RPMs offline`, `Violações ativas`, `Manutenção`) com janelas de salto rápido — ou um selo compacto `Todos os subsistemas nominais` — e restaura a grade completa de Estado das Faixas em um clique."
+        },
+        {
+          "term": "Indicadores de Manutenção (19 Integrados) e Rearme Inteligente",
+          "meaning": "Dezenove regras integradas baseadas em evidências cobrindo detectores de radiação (incluindo contexto de lavagem de radônio por chuva que suprime alertas falsos de deriva da linha de base preservando as regras de inspeção secundária), movimento da faixa, câmera/OCR, detectores móveis, saúde do host/UPS e estabilidade operacional. Os cartões exibem títulos em linguagem clara, Telemetria Observada, Possíveis Causas, Verificações Recomendadas, orientação de consultores e Notas de Suporte Especializado em todos os 4 idiomas com uma etiqueta discreta de código técnico no rodapé. Os operadores podem agir em um cartão ou selecionar em lote até 100 indicadores pelas caixas de seleção por linha ou no cabeçalho do grupo na barra fixa de Triagem em Lote — aplicando Adiar (`24h`/`7d`/`30d`), Encaminhar para Manutenção (oculta do Painel indefinidamente mantendo aberto em `/health`), Marcar como Resolvido (reinicia o relógio de monitoramento para dados pós-reparo), Reabrir ou Descartar na Linha de Base Atual (o Rearme Inteligente reabre automaticamente se as taxas piorarem ou a gravidade escalar) com nota compartilhada e anotações de serviço opcionais por alvo."
+        },
+        {
+          "term": "Regras de Avaliação e Consultores (/health)",
+          "meaning": "Tabela recolhível somente leitura em `/health` listando cada `SubsystemAssessmentRule` de Camada 1 integrada ou de plugin `ServiceLoader` ativa (versão da regra, origem, prioridade, código alvo e limiares efetivos) ao lado dos pacotes registrados `EquipmentDiagnosticAdvisor` de Camada 2 que adaptam possíveis causas e verificações de campo recomendadas por família de hardware. Administradores podem acessar diretamente `/extensions?tab=diagnostics` (`Gerenciar Pacotes de Regras e Plugins em Extensões`) para trocar a quente pacotes sem código `diagnostics-rules.json` de limiares/ativação ou plugins Java SPI compilados `.jar`/`.zip` resistentes a atualizações em `/var/lib/oscar/extensions/diagnostics/`."
+        },
+        {
+          "term": "Preenchimento Retroativo de Consolidações Históricas (/health)",
+          "meaning": "Processo limitado em segundo plano que varre arquivos Parquet multianuais do mais recente para o mais antigo em fragmentos mensais compactos de diagnóstico, fazendo com que as linhas de base recentes de 90 dias apareçam primeiro sem afetar o monitoramento ao vivo das faixas. O progresso aparece em um banner em `/health` com controles administrativos de Pausar, Retomar, Tentar Novamente e Reconstruir Consolidações Históricas."
+        },
+        {
+          "term": "Exportação de Confiabilidade da Frota (/health, Administradores)",
+          "meaning": "Exportação JSON voluntária, segura para ambientes isolados e estritamente baseada em lista de permissão contendo métricas normalizadas de confiabilidade de subsistemas (horas de operação, taxas de indicadores, distribuições de deriva, desgaste SMART e tendências de UPS) com modos de pseudônimo efêmero ou longitudinal. Os administradores revisam uma lista explícita de privacidade e inspecionam o JSON exato somente leitura antes do download; nomes de sites, endereços IP, nomes de usuário, IDs de veículos/contêineres, mídias e textos livres de operadores são estritamente excluídos."
+        },
+        {
+          "term": "Repasse de Manutenção NMT (QR/JSON/CSV Assinado com Ed25519 e Recibo de Serviço)",
+          "meaning": "Repasse em circuito fechado seguro para ambientes isolados em `/health?tab=issues` (`Repasse de Manutenção (NMT)` ou `Exportar Repasse Selecionado` na Triagem em Lote). Exporta códigos QR multiquadro assinados com Ed25519 (`OSCAR-MH:1:`), `.json` assinado, listas de trabalho CSV e a chave pública `.pem` do site para ferramentas de campo NMT, e importa Recibos de Serviço NMT (`OSCAR-SR:1:` por leitura de QR na webcam, envio de `.json`/`.txt` ou texto colado) passando por uma pré-visualização obrigatória de simulação com proteção contra importação duplicada antes de atualizar indicadores e criar anotações de serviço."
+        },
+        {
+          "term": "Avaliação de Operadores e Supervisão Multiporto (`/national-view`, `/users`, `OPERATOR_ASSESSMENT`)",
+          "meaning": "Espaço de supervisão administrativa em `/national-view?tab=oversight` e `/users?tab=oversight` apoiado por consolidações mensais compactas de operadores, além do relatório em fluxo `OPERATOR_ASSESSMENT` (`PDF`/`CSV`/`JSON`/`XLSX`). Acompanha latência de triagem de alarmes, padrões de adjudicação em lote, revisões por múltiplos avaliadores e contexto ativo de falhas/chuva em conjunto com barreiras de segurança de adjudicação em lote (justificativa escrita obrigatória a partir de `>= 5` alarmes e confirmação explícita de Nêutrons)."
+        },
+        {
+          "term": "Analítica Operacional Multianual e SLAs de Disponibilidade (`/national-view`, `/dashboards`, `OPERATIONAL_ANALYTICS`)",
+          "meaning": "Analítica em menos de 50 ms para 1, 5 e 10 anos em `/national-view?tab=analytics`, no widget opcional de Analítica Operacional em `/dashboards` e nos relatórios em fluxo `OPERATIONAL_ANALYTICS` (`PDF`/`CSV`/`JSON`/`XLSX`). Calcula volume de tráfego, taxas de alarme, mapas de calor de escala de turnos 24×7, SLAs de disponibilidade de `99,x%` de RPM/câmeras e conformidade de velocidade de trânsito `> 8 kph` diretamente a partir de consolidações horárias persistidas, sem abrir o DuckDB e sem crescimento de índices SQL."
+        },
+        {
+          "term": "Verificação Pós-Manutenção Antes/Depois (`/health`, `/lane-view`, `SUBSYSTEM_HEALTH`)",
+          "meaning": "Verificação automatizada do delta de telemetria de 7 dias pré-serviço versus 7 dias pós-serviço vinculada às anotações de serviço de técnicos, ao histórico de indicadores e aos relatórios `SUBSYSTEM_HEALTH`. Exibe selos de resultado verificado (`Melhorado`, `Inalterado — Escalar`, `Piorado — Escalar` ou `Janela Pendente de 7d`) para que supervisores confirmem reparos ou escalem falhas não resolvidas."
+        },
+        {
+          "term": "Comparativo entre Sites de Confiabilidade de Equipamentos e Firmware (`/national-view`, `/health`)",
+          "meaning": "Agregador offline com controle de privacidade para arquivos multissite `oscar-fleet-health-export-*.json` combinados a consolidações federadas ao vivo normalizadas de confiabilidade em `/national-view?tab=benchmark` e `/health?tab=fleet`. Compara modelos de equipamentos de portal, firmware de detectores móveis e faixas climáticas, rejeitando qualquer carga que contenha identificadores restritos."
+        },
+        {
+          "term": "Editor Visual de Limiares de 20 Regras de Manutenção Preditiva (`/extensions?tab=diagnostics`)",
+          "meaning": "Interface de ajuste de regras baseada em navegador em `/extensions?tab=diagnostics` renderizada dinamicamente a partir de `activeRuleCatalog`. Fornece interruptores por regra e controles numéricos limitados em `[mín, máx]` para todas as 20 regras integradas e personalizadas, salvando pacotes somente com deltas resistentes a atualizações sem edição manual de JSON."
+        },
+        {
+          "term": "Console de Administração do Host sem SSH (`/health?tab=infrastructure`)",
+          "meaning": "Console administrativo separado e sem `docker.sock` em `/health?tab=infrastructure` oferecendo paridade em interface gráfica no navegador para manutenção rotineira do host: política de UPS e simulação não destrutiva, download do `.crt` de CA Raiz TLS e atualização de SAN, verificação da camada fria e Retenções Legais, Prontidão do Host (`host-check`), telemetria de Saúde do Host, últimas 200 linhas redigidas de logs de contêineres, descoberta somente leitura na LAN de Sensores, inscrição no Hub de Federação Zero-Trust e status do Proxy CAS RPM."
+        },
+        {
+          "term": "Qualidade Adaptativa de Vídeo ao Vivo (`Auto` / `Alta` / `Baixa`) e Buffer Celular (`/lane-view`)",
+          "meaning": "Quando uma câmera de faixa está configurada com um substream HLS opcional de baixa largura de banda, o seletor `Qualidade do vídeo` no canto permite aos operadores manter `Auto` (redução automática em conexões celulares ou WAN fracas sem travar) ou fixar `Alta` / `Baixa` manualmente. Oscilações breves de rede exibem um selo não bloqueante `Carregando vídeo ao vivo em buffer…` sobre o último quadro em vez de retornar à preparação inicial do stream."
+        }
+      ],
+      "linksIntro": "Abra o manual completo do administrador no SensorHub Admin ou assista aos guias em vídeo curtos e práticos:",
+      "adminLinkLabel": "Abrir SensorHub Admin e Manual Integrado do Operador (`/sensorhub/admin`)",
+      "adminLinkDesc": "Requer login de administrador. Selecione OSCAR Service ou qualquer módulo de sensor e abra a aba README para consultar o manual traduzido.",
+      "videoGuidesLinkLabel": "Abrir Guias em Vídeo Práticos do OSCAR (`ORNL/oscar-video-guides`)",
+      "videoGuidesLinkDesc": "40 gravações de tela curtas (< 2 min) narradas/legendadas abrangendo USB de Autoinstalação Bare-Metal em Ubuntu Server (implantação recomendada para produção), além de configuração manual em campo no Ubuntu Server e Windows 11 + WSL 2, Hub de Federação Zero-Trust, monitoramento nativo de UPS e desligamento gracioso controlado, Saúde Preditiva de Subsistemas, Verificação Pós-Manutenção e Triagem de Manutenção em Lote (/health), Avaliação de Operadores e Supervisão de Adjudicação em Lote (/national-view, /users), Analítica Operacional Multianual e Comparativo de Frota entre Sites (/national-view), Editor Visual de 20 Regras de Manutenção Preditiva e Administração do Host sem SSH (/extensions, /health), inicialização e uso do Sandbox de Treinamento Prático, Painéis Personalizados (/dashboards), Detectores Móveis de Radiação (RS-350 e Kromek D5), controle por faixa de Luzes e Som do RPM via WebRelay, backups USB NVMe, extensões plugáveis, mapas .pmtiles offline, inspeção de radiografia de 16 bits WCO Cargo UFF, configuração de faixas, adjudicação, EML, OCR de veículos, Usuários e Passkeys, federação, pacotes de suporte e relatórios multiformato.",
+      "supportBundleTitle": "Solução de Problemas e Pacote de Suporte (`.zip`)",
+      "supportBundleDesc": "Baixa um único arquivo `.zip` de diagnóstico combinando diagnósticos recentes do console/rede do navegador com logs do servidor OSCAR, estados dos módulos e saúde da JVM/armazenamento. Se o servidor estiver inacessível ou não iniciar, execute `./oscar.sh support-bundle` (Linux) ou `oscar.bat support-bundle` (Windows) no host.",
+      "supportBundlePrivacyNote": "Privacidade e segurança: coletado apenas para diagnosticar problemas técnicos; senhas, tokens, cookies de sessão, credenciais RTSP e chaves privadas são removidos automaticamente.",
+      "supportBundleButtonLabel": "Exportar Pacote de Suporte",
+      "supportBundleCombinedSuccess": "Download de {fileName} concluído (diagnósticos do cliente + servidor, segredos redigidos).",
+      "supportBundleClientFallback": "Pacote do servidor indisponível; diagnósticos do cliente baixados ({fileName}). Execute ./oscar.sh support-bundle ou oscar.bat support-bundle no servidor para obter logs do host/contêiner.",
+      "supportBundleUnexpectedError": "Não foi possível exportar o pacote de suporte do navegador. Execute ./oscar.sh support-bundle ou oscar.bat support-bundle no servidor.",
+      "closeLabel": "Fechar"
+    },
+    "systemUpdateShortcut": {
+      "title": "GitHub sem Login, Canais de Versão e Atualização Offline do Sistema (Administradores)",
+      "desc": "Verifique os lançamentos do GitHub em ORNL/oscar sem conta ou token do GitHub (padrão Estável de Produção — Mais Recente, ou Pré-lançamento de Desenvolvimento opcional), valide somas de verificação SHA-256 e atualize o OSCAR 4.0.0+ localmente com reversão automática — ou envie um arquivo .zip de versão offline.",
+      "button": "Abrir Atualização do Sistema"
+    },
+    "topBarToolsCardTitle": "Controles da Barra Superior do Console e Símbolos Visuais"
+  },
+  "whatsNew": {
+    "ui": {
+      "tabLabel": "Novidades",
+      "heading": "Novidades e Controles Atualizados",
+      "intro": "Revise as atualizações recentes que alteram telas, fluxos de trabalho ou controles e acesse diretamente a seção de Ajuda atualizada, a página do console ou o guia em vídeo legendado.",
+      "newBadge": "Novo",
+      "markReadBtn": "Marcar como lido",
+      "upToDateLabel": "Atualizado",
+      "openHelpSectionBtn": {
+        "0": "Abrir Ajuda de Páginas do Console",
+        "1": "Abrir Ajuda de Relatórios",
+        "2": "Abrir Principais Termos e Glossário",
+        "3": "Abrir Aba de Treinamento e Manual"
+      },
+      "audienceLabels": {
+        "all": "Todos os Usuários",
+        "operator": "Operador",
+        "supervisor": "Supervisor",
+        "admin": "Administrador"
+      },
+      "viewWhatsNewAfterUpgradeBtn": "Recarregar e Ver Novidades"
+    },
+    "releases": {
+      "4.3.3": {
+        "title": "OSCAR 4.3.3 — Qualidade Adaptativa de Vídeo ao Vivo, Buffer Celular, Seletor de Idioma Móvel e Confiabilidade de Mapa/Diagnósticos",
+        "subtitle": "Adiciona controles de qualidade HLS adaptativa de fluxo duplo (Auto / Alta / Baixa) e buffer celular não bloqueante na Visão de Faixa, expõe um botão compacto de idioma amigável ao toque diretamente nas barras superiores móveis estreitas, fortalece os pop-ups ao vivo do Mapa e alinha a telemetria de diagnósticos preditivos nos 11 idiomas.",
+        "items": {
+          "adaptive-hls-video-quality-and-buffering": {
+            "title": "Qualidade Adaptativa de Vídeo ao Vivo (Auto / Alta / Baixa) e Buffer Celular Não Bloqueante (/lane-view)",
+            "summary": "Quando uma câmera está configurada com um substream opcional de baixa largura de banda, o seletor Qualidade do vídeo no canto permite manter Auto (rebaixamento automático em enlaces celulares ou WAN fracos sem travamentos) ou fixar Alta / Baixa manualmente. Quedas breves de rede exibem agora o selo não bloqueante Carregando vídeo ao vivo em buffer… sobre o último quadro em vez de retornar à preparação inicial do stream, aliado a maior tolerância a jitter HLS em WAN e Zero-Trust.",
+            "routeLabel": "Abrir Visão de Faixa"
+          },
+          "mobile-language-selector-and-map-popups": {
+            "title": "Botão de Idioma na Barra Móvel Estreita, Pop-ups de Mapa Resilientes e Telemetria de Diagnósticos em 11 Idiomas",
+            "summary": "Telas móveis estreitas exibem agora um botão compacto de idioma amigável ao toque diretamente na barra superior, ao lado do menu móvel e do seletor em Configurações, para todos os 11 idiomas (incluindo árabe e urdu em RTL). Os pop-ups de faixa e alarme móvel no Mapa usam links semânticos resilientes (Ver faixa / Ver evento) que continuam clicáveis durante atualizações ao vivo, e os cartões de manutenção preditiva leem chaves canônicas de telemetria de host, NIC, armazenamento e energia nos 11 idiomas.",
+            "routeLabel": "Abrir Mapa"
+          }
+        }
+      },
+      "4.1.2": {
+        "title": "OSCAR 4.1.2 (Beignet) — Extensões de Manutenção Preditiva Enviáveis pelo Navegador",
+        "subtitle": "Domínio de Extensão de Execução #8 em /extensions?tab=diagnostics para pacotes de regras de manutenção preditiva e consultores SPI enviáveis pelo navegador, combinados a melhorias de IHM de Alto Desempenho ISA-101 em /lane-view (layout com Eventos primeiro e indicador Check Engine, Perfil Diário de Linha de Base de 24 horas em horário local + Faixa Normal de ±10%) e no Banner Global de Alarme Ativo (Assistir ao Vivo + Fila de Alarmes).",
+        "items": {
+          "diagnostics-runtime-extension": {
+            "title": "Domínio de Extensão de Execução #8: Pacotes de Regras de Manutenção Preditiva e Consultores SPI (/extensions?tab=diagnostics)",
+            "summary": "Abra Manutenção Preditiva em /extensions?tab=diagnostics (ou clique em Gerenciar Pacotes de Regras e Plugins em Extensões dentro de Regras de Avaliação e Consultores em /health) para visualizar contagens de regras/consultores ativos, substituições de limiares e regras desativadas; baixar o modelo inicial de pacote de regras ou exportar a configuração ativa; enviar pacotes sem código diagnostics-rules.json ou plugins Java compilados SubsystemAssessmentRule / EquipmentDiagnosticAdvisor .jar / .zip persistidos em /var/lib/oscar/extensions/diagnostics/; e restaurar as 19 regras integradas e os 6 consultores do OSCAR a qualquer momento sem tempo de inatividade.",
+            "routeLabel": "Abrir Extensões de Manutenção Preditiva"
+          },
+          "isa101-lane-hmi-and-alarm-routing": {
+            "title": "Melhorias de IHM ISA-101: Visão de Faixa com Eventos Primeiro, Perfil Diário de 24h em Horário Local e Roteamento para Fila de Alarmes",
+            "summary": "Em /lane-view, Eventos/Falhas agora aparecem imediatamente abaixo do vídeo ao vivo sem poluição visual de manutenção quando a faixa está saudável (a Saúde de Subsistemas de Longo Prazo recolhe para um resumo Nominal de 1 linha abaixo de Eventos e se expande automaticamente com um banner compacto Check Engine acima de Eventos apenas diante de problemas ativos de Manutenção/Críticos). O Perfil Diário de Linha de Base de 24 Horas usa por padrão o horário local do site com alternador Local/UTC, indicador de conclusão em linguagem clara, Faixa Normal de ±10%, faixa de dispersão dia a dia e Matriz Avançada Dia a Dia recolhível; o Banner Global de Alarme Ativo agora oferece tanto Assistir ao Vivo: <faixa> quanto um botão complementar Fila de Alarmes (/).",
+            "routeLabel": "Abrir Visão de Faixa"
+          }
+        }
+      },
+      "4.1.1": {
+        "title": "OSCAR 4.1.1 (Beignet) — Saúde Preditiva de Subsistemas, Triagem em Lote e Diagnósticos em 4 Idiomas",
+        "subtitle": "Repasse de Manutenção NMT offline (QR/JSON/CSV assinado com Ed25519 e Recibo de Serviço em Circuito Fechado), triagem de manutenção com seleção múltipla em lote, diagnósticos universais em 4 idiomas, Laboratório 2.6 da Academia de Treinamento de Saúde Preditiva de Subsistemas, guias atualizados com 37 vídeos / 64 capturas de tela, Faixa Recolhida de Exceções do Painel, Gaveta de Tendências da Faixa, relatórios SUBSYSTEM_HEALTH e Exportação de Confiabilidade da Frota.",
+        "items": {
+          "nmt-maintenance-handoff": {
+            "title": "Repasse de Manutenção NMT: QR/JSON/CSV Assinado com Ed25519 e Recibo de Serviço em Circuito Fechado (/health)",
+            "summary": "Clique em Repasse de Manutenção (NMT) em /health?tab=issues (ou em Exportar Repasse Selecionado na barra de Triagem em Lote) para exportar códigos QR multiquadro assinados com Ed25519 (OSCAR-MH:1:), JSON assinado, listas de trabalho CSV e a chave pública do site (.pem). Feche o circuito de manutenção lendo os quadros QR de Recibo de Serviço NMT (OSCAR-SR:1:) com uma webcam, enviando arquivos .json/.txt ou colando o texto do recibo com uma pré-visualização obrigatória de simulação antes de atualizar indicadores e registrar anotações de serviço de técnicos.",
+            "routeLabel": "Abrir Problemas de Manutenção"
+          },
+          "bulk-maintenance-triage-and-4lang-diagnostics": {
+            "title": "Triagem de Manutenção em Lote com Seleção Múltipla, Diagnósticos Universais em 4 Idiomas e Laboratório de Treinamento 2.6 (/health)",
+            "summary": "Selecione caixas de seleção de problemas individuais ou caixas de selecionar tudo no cabeçalho do grupo em /health?tab=issues para abrir a barra fixa de Triagem em Lote (Encaminhar para Manutenção, Adiar, Descartar na Linha de Base, Resolver, Reabrir) com nota compartilhada e anotações de serviço opcionais agrupadas por alvo para até 100 indicadores de uma só vez. Cada cartão de problema agora exibe títulos em linguagem clara, telemetria observada, possíveis causas, verificações recomendadas e textos de consultores em en, es, fr e el com uma etiqueta discreta de código técnico no rodapé — acompanhado pelo novo Laboratório 2.6 de Supervisor e pelo Guia em Vídeo #37.",
+            "routeLabel": "Abrir Estado de Saúde"
+          },
+          "predictive-subsystem-health": {
+            "title": "Estado de Saúde de Longo Prazo: 19 Indicadores Integrados de Manutenção, Matriz de 50 Faixas e Rearme Inteligente (/health)",
+            "summary": "Monitore 19 indicadores de diagnóstico integrados baseados em evidências cobrindo detectores de radiação, movimento de faixa, óptica de câmera/OCR, detectores móveis, hardware do host e estabilidade operacional. Inspecione a Matriz de Saúde da Frota de 14/30 dias, indisponibilidades correlacionadas entre múltiplas faixas, Unidades Espectroscópicas Móveis e cartões somente leitura de Hardware do Host, e adie ou descarte indicadores com Rearme Inteligente caso as taxas piorem.",
+            "routeLabel": "Abrir Estado de Saúde"
+          },
+          "collapsed-dashboard-exception-strip": {
+            "title": "Faixa Recolhida de Exceções do Painel (/) — Alarmes Ativos Acima da Dobra",
+            "summary": "O Estado das Faixas agora inicia recolhido no Painel (/) para que a Tabela de Alarmes Ativos fique imediatamente acima da dobra em portais de 50 faixas. Apenas etiquetas de problemas com contagem diferente de zero (Câmeras fora do ar, RPMs offline, Violações ativas, Manutenção) aparecem com janelas de salto rápido — ou um selo compacto Todos os Subsistemas Nominais — enquanto Expandir Estado das Faixas restaura a grade completa em um clique.",
+            "routeLabel": "Abrir Painel"
+          },
+          "lane-long-term-trends-and-backfill": {
+            "title": "Gaveta de Tendências da Faixa (/lane-view), Regras de Avaliação e Consultores e Preenchimento Retroativo Histórico (/health)",
+            "summary": "Expanda Linha de Base e Diagnósticos de Longo Prazo em /lane-view para visualizar gráficos de Envelope de Pares do Site de 7/30/90 dias (com traços por canal g1–g4 / n1–n4), Mapas de Calor Diurnos UTC, Códigos de Barras de Rajadas de Eventos e marcadores de Registrar Ação de Manutenção. Em /health, revise as Regras de Avaliação de Camada 1 e Consultores de Camada 2 registrados e acompanhe o Preenchimento Retroativo de Consolidações Históricas do mais recente para o mais antigo com controles administrativos de Pausar/Retomar/Reconstruir.",
+            "routeLabel": "Abrir Visão de Faixa"
+          },
+          "subsystem-health-report-and-fleet-export": {
+            "title": "Relatório de Saúde de Subsistemas (SUBSYSTEM_HEALTH) e Exportação de Confiabilidade da Frota Segura para Ambientes Isolados",
+            "summary": "Gere relatórios em fluxo de Saúde de Subsistemas e Histórico de Manutenção (SUBSYSTEM_HEALTH) em PDF, CSV, JSON e Excel (.xlsx) a partir de /report, e compare Manutenção Ativa e Subsistemas Offline entre sites em /national-view. Administradores também podem pré-visualizar e baixar pacotes JSON voluntários e desidentificados de Confiabilidade da Frota em /health sem nenhum identificador de site, veículo, mídia ou operador.",
+            "routeLabel": "Abrir Gerador de Relatórios"
+          }
+        }
+      },
+      "4.0.4": {
+        "title": "OSCAR 4.0.4 (Beignet) — Atualização de Experiência do Usuário e Controles",
+        "subtitle": "Relatórios multianuais em fluxo, banners de Cargo UFF particionado, visibilidade de energia UPS, ferramentas de treinamento, detectores móveis e aprimoramentos de Passkey.",
+        "items": {
+          "year10-reports-uff-and-ups": {
+            "title": "Relatórios Multianuais em Fluxo, Banners de Cargo UFF Particionado e Visibilidade de Energia UPS",
+            "summary": "Relatórios em CSV, JSON e Excel transmitem resultados multianuais completos sem truncamento, enquanto tabelas detalhadas em PDF são limitadas a 10.000 linhas com aviso claro e PDFs multianuais de Eventos consolidam-se automaticamente em resumos mensais. Compartilhamentos Cargo UFF particionados e visões com limite exibem banners transparentes de indexação e truncamento, e unidades UPS configuradas exibem a saúde da bateria ao vivo em /health, além de um alerta global de falta de energia em todas as páginas.",
+            "routeLabel": "Abrir Gerador de Relatórios"
+          },
+          "training-sandbox-extend-and-video-34": {
+            "title": "Sandbox de Treinamento Prático: Inicialização em 1 Clique, Temporizador Estender +2h e Vídeo de Início Rápido #34",
+            "summary": "Qualquer usuário autenticado pode iniciar o sandbox de prática isolado em :8444 (ou subdomínio de túnel remoto) em Ajuda (?) → Manual e Guias em Vídeo, praticar todos os 22 laboratórios por função com segurança e impacto zero nos dados ao vivo, e clicar em Estender +2h diretamente no banner de contagem regressiva do Guia de Treinamento (até o máximo de 8 horas) sem reiniciar."
+          },
+          "custom-widget-dashboards": {
+            "title": "Painéis Personalizados com Widgets Opcionais (/dashboards)",
+            "summary": "Crie layouts personalizados multipágina de sala de controle com blocos de câmeras ao vivo, gráficos de gama/nêutrons, tabelas de alarmes, KPIs e cartões de status de faixas — com escopo na sua conta de usuário e na Visão Operacional, além de exportação/importação JSON.",
+            "routeLabel": "Abrir Painéis"
+          },
+          "mobile-radiation-detectors": {
+            "title": "Detectores Móveis de Radiação (RS-350 Backpack e Kromek D5) no Mapa e na Visão de Faixa",
+            "summary": "Acompanhe patrulhas a pé e com mochila por trilhas GPS ao vivo e marcadores de alarme em pontos críticos no Mapa (/map), e inspecione espectros gama ao vivo de 1.024 canais mais o status de fallback interno sem GPS na Visão de Faixa (/lane-view).",
+            "routeLabel": "Abrir Mapa"
+          },
+          "android-passkey-and-email-invites": {
+            "title": "Diagnósticos de Passkey Móvel (Android 11–17) e Convites de Integração por E-mail em 1 Clique (/users)",
+            "summary": "O retorno em linha de Passkey agora aparece diretamente abaixo de Adicionar uma Passkey, com orientação de Forçar parada do Chrome no Android após a importação da CA Raiz. Administradores podem enviar e-mails de integração em 2 etapas diretamente de Usuários e Acesso reunindo o link de Passkey em 1 toque e o vídeo de início rápido do Sandbox de Treinamento.",
+            "routeLabel": "Abrir Usuários e Acesso"
+          },
+          "zero-login-github-system-update": {
+            "title": "Atualização do Sistema via GitHub Releases sem Login e Canais Estável/Desenvolvimento (/users?tab=update)",
+            "summary": "Administradores podem verificar atualizações do OSCAR 4.0+ anonimamente (sem login nem token do GitHub), escolher Estável de Produção ou Pré-lançamento de Desenvolvimento opcional, validar somas de verificação SHA-256 e atualizar localmente com reversão automática — ou enviar um arquivo .zip de versão offline.",
+            "routeLabel": "Abrir Atualização do Sistema"
+          },
+          "headscale-caddy-authentik-ztna": {
+            "title": "Acesso Remoto Zero-Trust Auto-Hospedado: Headscale + Caddy + Authentik (/users)",
+            "summary": "Acesso remoto atualizado para uma pilha Docker Compose auto-hospedada com Headscale + Caddy + Authentik com HTTPS automático, SSO forward-auth direto via Authentik (X-Authentik-Username / X-Authentik-Groups), revogação instantânea de acesso no Caddy e Passkeys locais offline preservadas quando a WAN estiver fora do ar.",
+            "routeLabel": "Abrir Usuários e Acesso"
+          }
+        }
+      },
+      "3.12.0": {
+        "title": "OSCAR 3.12 — Adições Anteriores Relevantes para Operadores",
+        "subtitle": "Controles WebRelay por faixa, revisão de radiografia de 16 bits Cargo UFF e backups USB NVMe Contínuos.",
+        "items": {
+          "webrelay-lights-sound": {
+            "title": "Controles por Faixa de Luzes e Som do RPM via WebRelay (/health e /lane-view)",
+            "summary": "Inspecione ao vivo o estado dos sinalizadores Vermelho/Amarelo/Verde e da sirene por faixa e acione testes manuais ou silenciamento quando habilitado.",
+            "routeLabel": "Abrir Estado de Saúde"
+          },
+          "cargo-uff-inspection": {
+            "title": "Inspeção de Radiografia de 16 Bits WCO Cargo UFF e Backups USB (/event-log e /usb-backups)",
+            "summary": "Visualize radiografias progressivas de 16 bits correspondentes por ID de contêiner ISO 6346 dentro de Detalhes do Evento e gerencie backups criptografados de arquivos em USB NVMe em /usb-backups.",
+            "routeLabel": "Abrir Backups USB"
+          }
+        }
+      }
+    }
+  },
+  "videoGuides": {
+    "ui": {
+      "contextualStripLabel": "Guias em vídeo para esta página:",
+      "watchButtonLabel": "Assistir #{badge} ({durationLabel})",
+      "watchButtonAriaLabelWithContext": "{visibleLabel} — {guideTitle} ({contextTitle})",
+      "watchButtonAriaLabelSimple": "{visibleLabel} — {guideTitle}",
+      "closeVideoLabel": "Fechar vídeo",
+      "captionsNote": "1080p H.264 · legendas ocultas sincronizadas (.vtt) em 4 idiomas (English, Español, Français, Ελληνικά) incluídas; zero dados carregados até a reprodução.",
+      "localCatalogCardTitle": "Guias em Vídeo Práticos Integrados (`/video-guides/index.html`)",
+      "localCatalogCardDesc": "40 gravações de tela de fluxo de trabalho compactadas em 1080p (< 2 min cada, ~105 MiB no total) incluídas diretamente no OSCAR para estações offline e isoladas, com legendas ocultas sincronizadas.",
+      "openLocalCatalogButtonLabel": "Abrir Página Local de Guias em Vídeo",
+      "openGithubCatalogButtonLabel": "ORNL/oscar-video-guides (GitHub)",
+      "inAppCatalogHeading": "Navegar e Reproduzir Todos os 40 Guias em Vídeo no Aplicativo",
+      "inAppCatalogHint": "Expanda uma trilha abaixo e selecione qualquer fluxo de trabalho para reproduzi-lo diretamente nesta caixa de diálogo.",
+      "tracks": {
+        "A": "Trilha A — Implantação via CLI, Hub Zero-Trust, Proteção UPS, Pré-Configuração em Campo, Armazenamento e Regressão (01–03, 22–23, 26, 31, 35–36)",
+        "B": "Trilha B — Configuração no SensorHub Admin (04–07)",
+        "C": "Trilha C — Console OSCAR Viewer, Saúde Preditiva, Supervisão de Operadores, Analítica Multianual, Comparativos de Frota, Regras Visuais, Administração do Host sem SSH, Painéis, Detectores Móveis, Backups USB, Extensões, Cargo UFF, Sandbox e Federação (08–21, 24–25, 27–30, 32–34, 37–40)"
+      }
+    },
+    "entries": {
+      "01-deployment-init-and-credentials": {
+        "title": "Inicializar Implantação do OSCAR, Credenciais de Admin e TLS",
+        "summary": "Extraia um arquivo de versão limpo, inicialize credenciais de administrador e certificados TLS SAN com oscar init e verifique a inicialização saudável."
+      },
+      "02-clean-directory-upgrade": {
+        "title": "Atualizar o OSCAR em um Diretório de Versão Limpo",
+        "summary": "Verifique um snapshot pré-atualização, copie apenas .env, secrets/ e tls/ para uma pasta de versão recém-extraída e execute oscar upgrade."
+      },
+      "03-archive-and-snapshot-backup": {
+        "title": "Verificar Arquivos da Camada Fria Parquet e Backup de Snapshot Único",
+        "summary": "Inspecione o status de geração da camada fria PARQUET_PRIMARY, verifique recibos de paridade SHA-256 e execute um backup coordenado de snapshot único."
+      },
+      "04-admin-oscar-service-and-custom-codes": {
+        "title": "Configurar Retenção do OSCAR Service e Códigos de Disposição Personalizados",
+        "summary": "Abra Services -> OSCAR Service no SensorHub Admin para revisar a retenção de mídia de 5 JPEGs, limiares de pressão de armazenamento e códigos de disposição personalizados."
+      },
+      "05-admin-lane-spreadsheet-sync": {
+        "title": "Sincronizar Configuração Multifaixa por Planilha (config.csv)",
+        "summary": "Importe ou baixe config.csv no OSCAR Service para provisionar endpoints de RPM, câmeras RTSP e atribuições de OperationalViews em lote."
+      },
+      "06-admin-manual-lane-and-site-diagram": {
+        "title": "Configurar um Sistema de Faixa e Diagrama Georreferenciado do Site",
+        "summary": "Inspecione as coordenadas do Sistema de Faixa, o Limiar de Ocupação Prolongada e as opções de câmera/RPM e, em seguida, envie um Diagrama do Site georreferenciado."
+      },
+      "07-admin-eml-plugin-setup": {
+        "title": "Enviar Plugin Externo EML VM-250 e Habilitar EML por Faixa",
+        "summary": "Envie um plugin .jar licenciado de Aprendizado de Máquina Aprimorado (EML) VM-250 no OSCAR Service e habilite EML por faixa para adjudicação automática de Código 9999."
+      },
+      "08-viewer-signin-language-and-nodes": {
+        "title": "Entrar no OSCAR Viewer, Trocar Idioma e Gerenciar Nós",
+        "summary": "Autentique-se com Manter conectado ou Passkey offline, alterne o idioma ao vivo entre todos os 11 idiomas pela barra superior (incluindo o botão compacto de idioma em telas móveis estreitas, o menu móvel e Configurações), abra o Guia Rápido do Operador (?) e gerencie nós federados."
+      },
+      "09-dashboard-monitoring-and-quick-adjudication": {
+        "title": "Monitorar o Painel ao Vivo de 50 Faixas e Inspecionar Linhas de Alarme",
+        "summary": "Monitore blocos de faixas em tempo real e linhas de ocupação de alarmes não lidos no Painel, personalize painéis e inicie a revisão rápida de alarmes."
+      },
+      "10-operational-views-scoping": {
+        "title": "Definir Escopo das Faixas da Estação com Visões Operacionais Fail-Closed",
+        "summary": "Aplique URLs de estação de trabalho ?view=<key> para restringir Painel, Eventos, Estado de Saúde e Relatórios às faixas de portal atribuídas."
+      },
+      "11-live-lane-video-and-charts": {
+        "title": "Inspecionar Transmissão de Câmera da Faixa ao Vivo e Formas de Onda de Gama/Nêutrons",
+        "summary": "Abra a Visão de Faixa ao Vivo a partir de um bloco de faixa para monitorar vídeo de câmera com baixa latência — com alternância adaptativa Auto / Alta / Baixa quando houver substream de baixa largura de banda e buffer celular não bloqueante — junto aos traços sincronizados de taxa de contagem de gama e nêutrons."
+      },
+      "12-event-log-filtering-and-adjudication-codes": {
+        "title": "Filtrar Registro de Eventos por ID do Veículo, Código de Adjudicação e UUID do Evento",
+        "summary": "Pesquise ocupações históricas por ID de Veículo / Contêiner ISO 6346, UUID do Evento, janela de tempo e Código de Adjudicação (incluindo 9998 e 9999)."
+      },
+      "13-event-details-adjudication-and-daily-file": {
+        "title": "Revisar Mídia Retida de 5 Quadros, Saída de Arquivo Diário e Adjudicar",
+        "summary": "Inspecione evidências JPEG retidas de 5 quadros, perfis de radiação, espectros espectroscópicos e registros brutos de Arquivo Diário do RPM e, em seguida, envie uma adjudicação."
+      },
+      "14-airgapped-alarm-qr-transfer": {
+        "title": "Exportar QR de Alarme Assinado e Verificar Offline em Transferência Isolada",
+        "summary": "Exporte um código QR compacto de alarme ou pacote .oscar-alarm.json e verifique sua integridade criptográfica e curvas de contagem em uma estação isolada."
+      },
+      "15-status-of-health-and-site-map": {
+        "title": "Monitorar Estado de Saúde de RPM/Câmeras e Mapa Georreferenciado do Site",
+        "summary": "Verifique a conectividade ao vivo de RPMs e câmeras, indicadores de falha de Gama/Nêutrons/Violação/Ocupação Prolongada e marcadores de faixa georreferenciados."
+      },
+      "16-national-statistics-and-reports": {
+        "title": "Analisar Estatísticas da Visão Nacional e Gerar Relatórios Multiformato",
+        "summary": "Compare estatísticas multinó na Visão Nacional e gere relatórios operacionais e de adjudicação em PDF, CSV, JSON e Excel (.xlsx)."
+      },
+      "17-vehicle-ocr-and-adjudication": {
+        "title": "Configurar OCR de Veículos, Comparar Trânsitos Multipassagem e Adjudicar",
+        "summary": "Habilite OCR de contêineres/placas por faixa, revise miniaturas de recorte e preenchimento automático de ID do Veículo, compare trânsitos multipassagem e gere Relatórios de Incidente de Veículo."
+      },
+      "18-operator-help-and-support-bundle": {
+        "title": "Usar Flight Recorder, Ajuda (?) e Pacotes de Suporte Redigidos (UI e CLI)",
+        "summary": "Abra Ajuda (?) para exportar o Flight Recorder de 400 eventos do navegador + logs rotativos do servidor, execute oscar.sh / oscar.bat support-bundle offline e verifique a limpeza [REDACTED]."
+      },
+      "19-viewer-users-passkeys-and-access": {
+        "title": "Gerenciar Usuários, Convites QR em Lote, Passkeys Offline e Tokens de Federação",
+        "summary": "Cadastre Passkeys offline, envie uma lista de usuários CSV em lote para gerar mensagens iniciais prontas para envio e códigos QR de configuração em 1 toque, emita Tokens de Federação e baixe a lista de verificação de recuperação de hardware."
+      },
+      "20-multi-node-federation-vehicle-search-and-report": {
+        "title": "Federar Nós Multissite, Pesquisar Veículos Entre Portais e Gerar Relatórios",
+        "summary": "Emita tokens de serviço oscar_fed_* com escopo definido, conecte portais HTTPS remotos em Servidores, correlacione passagens de veículos entre nós e exporte Relatórios de Incidente de Veículo multinó unificados."
+      },
+      "21-federated-sso-passkey-onboarding-and-revocation": {
+        "title": "Integrar Usuários de Passkey SSO Authentik e Revogar Acesso em Todas as Camadas",
+        "summary": "Crie usuários centralizados no Authentik, atribua grupos oscar-admins/operators/viewers, emita links de configuração de Passkey SSO em 1 toque e revogue acesso instantaneamente em Authentik, Caddy + Headscale Zero-Trust e OSCAR."
+      },
+      "22-regression-suite-setup-and-certification": {
+        "title": "Instalar, Configurar e Executar a Suíte de Regressão Ponta a Ponta do OSCAR",
+        "summary": "Instale ORNL/oscar-regression, configure travas de segurança em .env, execute os perfis smoke, full, 3.11.0-release, restore-drill e ui-endurance em 23 cenários e inspecione summary.md."
+      },
+      "23-windows-wsl2-host-readiness-and-ocr-scaling": {
+        "title": "Preparar Hosts Windows 11 WSL 2 e Dimensionar OCR de 100% por Faixa",
+        "summary": "Execute oscar.bat prepare-host, conecte túneis Zero-Trust de saída e dimensione OCR de Contêineres/Placas em 100% com precisão (6 faixas no Windows 11 WSL 2 vs. 50 faixas no Ubuntu 24.04 bare-metal)."
+      },
+      "24-continual-and-occasional-usb-backups": {
+        "title": "Gerenciar Backups USB NVMe Contínuos e Ocasionais e Ejeção Segura em Campo",
+        "summary": "Abra Backups USB (/usb-backups) para configurar sincronização Contínua ou Ocasional com 0,0 s de inatividade em um SSD USB 3.x NVMe NTFS, baixar backup-key.txt e ejetar com segurança para transferência em notebook."
+      },
+      "25-pluggable-runtime-extensions-and-pmtiles": {
+        "title": "Trocar Pacotes Plugáveis de OCR e Mapas Base Regionais .pmtiles Isolados",
+        "summary": "Abra Extensões de Execução (/extensions) para trocar a quente pacotes regionais Unicode de regras de placas OCR e mapas base PMTiles v3 (.pmtiles), renderizar faixas offline no Mapa (/map) e restaurar os padrões originais."
+      },
+      "26-ubuntu-hotel-staging-and-airgapped-cutover": {
+        "title": "Pré-Configurar Ubuntu 24.04 Fora do Local e Migrar para Sub-redes Isoladas do Portal",
+        "summary": "Identifique placas de rede físicas, pré-configure Netplan YAML estático sem derrubar o SSH, expanda o volume raiz LVM de 100 GiB do Ubuntu e inicialize o OSCAR offline; depois faça a virada no local e descubra RPMs/câmeras."
+      },
+      "27-cargo-uff-smb-and-xray-inspection": {
+        "title": "Conectar Compartilhamentos SMB Cargo UFF, Pesquisar por UUID e Inspecionar Radiografias de 16 Bits",
+        "summary": "Conecte um compartilhamento SMBv2/SMBv3 somente leitura de Inspeção Não Intrusiva de Carga (NII) em Extensões de Execução (/extensions), localize escaneamentos WCO UFF 2.0/3.0 sem rótulo por UUID ou OCR aproximado de contêiner, inspecione radiografias TIFF de 16 bits com bandas Z HEMD e vincule escaneamentos a adjudicações."
+      },
+      "28-hands-on-training-sandbox": {
+        "title": "Praticar com Segurança no Sandbox de Treinamento Efêmero e na Academia Guiada",
+        "summary": "Inicie o oscar-sandbox isolado (:8444) sem impacto no banco de produção ou Parquet, percorra laboratórios de Operador, Supervisor e Administrador em Painel Dividido com loopback ao vivo de Rapiscan + RTSP + OCR + Cargo UFF e exporte um Certificado de Conclusão em PDF de 1 página."
+      },
+      "29-lane-webrelay-lights-and-sound": {
+        "title": "Configurar e Controlar Luzes e Som Físicos do RPM por Faixa (WebRelay-Quad)",
+        "summary": "Habilite o controle HTTP/XML ControlByWeb WebRelay-Quad por faixa em Estado de Saúde (/health) ou SensorHub Admin, verifique a filtragem AUTO de ocupação/EML (supressão de Código 9999 e Código 9998) e teste pulsos ao vivo de Gama + Som e Luz de Nêutrons."
+      },
+      "30-zero-login-github-system-update": {
+        "title": "Atualizar o OSCAR pela Interface sem Login no GitHub (GitHub e .zip Offline)",
+        "summary": "Abra Usuários e Acesso -> Atualização do Sistema (/users?tab=update) para verificar lançamentos oficiais de ORNL/oscar no GitHub anonimamente sem login ou token do GitHub, validar o resumo SHA-256, instalar em um diretório irmão limpo com reversão automática ou enviar um pacote .zip isolado."
+      },
+      "31-bare-metal-autoinstall-usb-creator": {
+        "title": "Criar um Pendrive USB de Autoinstalação Ubuntu 24.04/26.04 LTS Isolado (GUI, TUI e CLI)",
+        "summary": "Use o pacote independente oscar-4.0.0-autoinstall-usb-creator.zip no Windows 11 ou Ubuntu — via GUI de desktop, TUI interativa de terminal ou CLI — para combinar uma ISO Ubuntu 24.04 ou 26.04 LTS Server, oscar-4.0.0-ubuntu-x86_64-offline-full.zip, uma senha inicial de administrador web do OSCAR com hash PBKDF2, lanes.csv com configuração autônoma na primeira inicialização e um PDF local imprimível de Folha de Entrega Técnica (nunca gravado no USB)."
+      },
+      "32-custom-widget-dashboards": {
+        "title": "Criar, Personalizar e Compartilhar Painéis Personalizados com Widgets",
+        "summary": "Abra Painéis Personalizados (/dashboards) para iniciar modelos prontos (Mural Multifaixa ou Visão Geral de Alarmes e Mapa), organize widgets dentro das travas de <= 4 vídeos ao vivo e <= 6 gráficos ao vivo e exporte ou importe layouts JSON validados."
+      },
+      "33-mobile-radiation-detectors": {
+        "title": "Configurar e Monitorar Detectores Móveis de Radiação (RS-350 e Kromek D5)",
+        "summary": "Provisione um Sistema de Detector Móvel (RS-350 Backpack ou Kromek D5 portátil) no SensorHub Admin, acompanhe trilhas GPS ao vivo e alarmes em pontos críticos no Mapa (/map) e inspecione espectros gama de 1.024 canais e status de fallback interno na Visão de Faixa (/lane-view)."
+      },
+      "34-start-training-sandbox-and-academy": {
+        "title": "Iniciar o Sandbox de Treinamento e Começar Seu Primeiro Laboratório da Academia Guiada",
+        "summary": "Início rápido para primeira utilização: abra Ajuda (?) → Manual e Guias em Vídeo, inicie o Sandbox de Treinamento Prático isolado (:8444 ou subdomínio de túnel remoto) com impacto zero nos dados ao vivo, abra o Guia de Treinamento para revisar as 3 trilhas de função (23 laboratórios) e Permissões de Função e pratique com segurança no Laboratório 1.2 (Saúde e Falhas)."
+      },
+      "35-federation-hub-setup-site-connect-and-patching": {
+        "title": "Implantar, Conectar e Aplicar Correções no Hub de Federação Zero-Trust",
+        "summary": "Implante o Hub Zero-Trust em Docker Compose (Headscale + Caddy + Authentik), registre e conecte um site OSCAR com uma chave WireGuard de uso único, abra o Portal do Hub e a Política de Login e SSO do OSCAR (X-Authentik-Username / X-Authentik-Groups), envie um convite em 2 etapas de Passkey + Vídeo #34 e aplique correções periódicas de segurança."
+      },
+      "36-ups-monitoring-and-controlled-shutdown": {
+        "title": "Configurar Monitoramento Nativo de UPS, Alertas de Queda de Energia e Desligamento Gracioso Controlado",
+        "summary": "Habilite o monitor nativo de UPS no host do OSCAR (NUT, apcupsd, USB HID sysfs ou Windows Win32_Battery) com telemetria somente leitura no contêiner, simule a sequência ordenada de desligamento protegida por CHECKPOINT do PostgreSQL e verifique o status ao vivo em /health e os banners globais de alerta de falta de energia em todo o OSCAR Viewer."
+      },
+      "37-predictive-subsystem-health": {
+        "title": "Realizar Triagem de Saúde Preditiva de Subsistemas, Verificação Pós-Manutenção e Matriz da Frota",
+        "summary": "Use o console de 4 abas Estado de Saúde (/health) para filtrar Faixas ao Vivo, fazer triagem individual ou em lote de Problemas de Manutenção em linguagem clara, inspecionar selos e deltas automatizados da Verificação Pós-Manutenção Antes/Depois de 7 dias, exportar pacotes assinados de Repasse de Manutenção NMT em QR/JSON/CSV, examinar a Matriz de Saúde da Frota de 14 dias, verificar telemetria de Hardware do Host e todas as 20 Regras de Avaliação integradas, e revisar tendências sazonais e ano a ano de Estabilidade de 10 anos por faixa em /lane-view."
+      },
+      "38-operator-assessment-and-bulk-oversight": {
+        "title": "Auditar Avaliação de Operadores, Salvaguardas de Adjudicação em Lote e Relatórios de Supervisão",
+        "summary": "Use o console administrativo Supervisão de Operadores (/national-view?tab=oversight e /users?tab=oversight) para auditar latência de triagem por operador, tempos de permanência, proporções de adjudicação em lote, agrupamentos de rajadas rápidas, salvaguardas de liberação em lote de Nêutrons, status do preenchimento retroativo de consolidações mensais e relatórios de auditoria em fluxo OPERATOR_ASSESSMENT em PDF, CSV, JSON e Excel."
+      },
+      "39-multi-year-operational-analytics-and-fleet-benchmarking": {
+        "title": "Analisar Analítica Operacional Multianual, SLAs de Disponibilidade e Comparativos de Frota entre Sites",
+        "summary": "Use Analítica Operacional (?tab=analytics) e Comparativo da Frota (?tab=benchmark) na Visão Nacional (/national-view) para inspecionar tendências de tráfego e taxas de alarme de 10 anos em menos de 50 ms, mapas de calor de escala de turnos 24×7, SLAs de disponibilidade de RPM e câmeras por faixa, agregação offline de confiabilidade multissite com controle de privacidade e consolidações federadas ao vivo de confiabilidade de sites."
+      },
+      "40-visual-diagnostic-rule-editor-and-host-admin-console": {
+        "title": "Ajustar Regras de Manutenção Preditiva Visualmente e Operar a Administração do Host sem SSH",
+        "summary": "Use o Editor Visual de Regras e Limiares de Manutenção Preditiva (/extensions?tab=diagnostics) para pesquisar, ativar/desativar e ajustar parâmetros numéricos limitados em todas as 20 regras de diagnóstico integradas sem editar JSON manualmente; em seguida, abra o Console de Administração do Host sem SSH separado (/health?tab=infrastructure) para confirmar segurança sem docker.sock, inspecionar operações permitidas no host e auditar o histórico recente de tarefas."
+      }
+    }
+  },
+  "platformIcons": {
+    "dashboard": {
+      "symbolName": "ícone de grade de quatro blocos",
+      "locationNote": "Símbolo da barra de navegação esquerda: ícone de grade de quatro blocos.",
+      "highlightLabel": "Destacar Ícone do Painel"
+    },
+    "events": {
+      "symbolName": "ícone de triângulo de alerta (!)",
+      "locationNote": "Símbolo da barra de navegação esquerda: ícone de triângulo de alerta (!).",
+      "highlightLabel": "Destacar Ícone de Eventos"
+    },
+    "health": {
+      "symbolName": "ícone de monitor cardíaco",
+      "locationNote": "Símbolo da barra de navegação esquerda: ícone de monitor cardíaco.",
+      "highlightLabel": "Destacar Ícone de Estado de Saúde"
+    },
+    "map": {
+      "symbolName": "ícone de pino de mapa",
+      "locationNote": "Símbolo da barra de navegação esquerda: ícone de pino de mapa.",
+      "highlightLabel": "Destacar Ícone do Mapa"
+    },
+    "national": {
+      "symbolName": "ícone de rede de nós conectados",
+      "locationNote": "Símbolo da barra de navegação esquerda: ícone de rede de nós conectados.",
+      "highlightLabel": "Destacar Ícone Nacional"
+    },
+    "report": {
+      "symbolName": "ícone de gráfico de três barras",
+      "locationNote": "Símbolo da barra de navegação esquerda: ícone de gráfico de três barras.",
+      "highlightLabel": "Destacar Ícone do Gerador de Relatórios"
+    },
+    "alarm-transfer": {
+      "symbolName": "ícone de moldura de leitor QR",
+      "locationNote": "Símbolo da barra de navegação esquerda: ícone de moldura de leitor QR.",
+      "highlightLabel": "Destacar Ícone QR de Transferência de Alarme"
+    },
+    "users": {
+      "symbolName": "ícone de pessoa e engrenagem",
+      "locationNote": "Símbolo da barra de navegação esquerda e da conta na barra superior: ícone de pessoa e engrenagem.",
+      "highlightLabel": "Destacar Ícone de Usuários e Acesso"
+    },
+    "usb-backups": {
+      "symbolName": "ícone de tridente USB",
+      "locationNote": "Símbolo da barra de navegação esquerda (Administradores): ícone de tridente USB.",
+      "highlightLabel": "Destacar Ícone de Backups USB"
+    },
+    "extensions": {
+      "symbolName": "ícone de peça de quebra-cabeça",
+      "locationNote": "Símbolo da barra de navegação esquerda (Administradores): ícone de peça de quebra-cabeça.",
+      "highlightLabel": "Destacar Ícone de Extensões de Execução"
+    },
+    "servers": {
+      "symbolName": "ícone de nuvem",
+      "locationNote": "Símbolo da barra de navegação esquerda: ícone de nuvem.",
+      "highlightLabel": "Destacar Ícone de Nós (Nuvem)"
+    },
+    "help": {
+      "symbolName": "ícone de ponto de interrogação (?) em círculo",
+      "locationNote": "Símbolo da barra superior direita: ícone de ponto de interrogação (?) em círculo.",
+      "highlightLabel": "Destacar Ícone de Ajuda (?)"
+    },
+    "settings": {
+      "symbolName": "ícone de engrenagem",
+      "locationNote": "Símbolo da barra superior direita: ícone de engrenagem.",
+      "highlightLabel": "Destacar Ícone de Engrenagem de Configurações"
+    },
+    "walkthrough": {
+      "symbolName": "ícone de capelo de formatura",
+      "locationNote": "Símbolo da barra superior: ícone de capelo de formatura.",
+      "highlightLabel": "Destacar Ícone do Guia Interativo"
+    },
+    "scoped-view": {
+      "symbolName": "seletor de Visão por Escopo",
+      "locationNote": "Controle da barra superior: menu suspenso seletor de Visão por Escopo.",
+      "highlightLabel": "Destacar Seletor de Visão por Escopo"
+    },
+    "language": {
+      "symbolName": "ícone de globo de idioma",
+      "locationNote": "Símbolo da barra superior direita: seletor de idioma em formato de globo (exibido também como botão compacto amigável ao toque diretamente em barras superiores móveis estreitas, além do menu móvel e de Configurações).",
+      "highlightLabel": "Destacar Seletor de Idioma"
+    },
+    "menu": {
+      "symbolName": "ícone de menu de três linhas",
+      "locationNote": "Símbolo da barra superior esquerda: ícone de menu lateral de três linhas.",
+      "highlightLabel": "Destacar Ícone do Menu de Navegação"
+    },
+    "split-admin": {
+      "symbolName": "ícone de painel dividido",
+      "locationNote": "Botão de ação do Guia de Treinamento: ícone de SensorHub Admin em painel dividido.",
+      "highlightLabel": "Destacar Botão de Administração em Painel Dividido"
+    },
+    "webrelay": {
+      "symbolName": "ícone de megafone / sirene de Luzes e Som",
+      "locationNote": "Controle de Estado de Saúde e Visão de Faixa: botão de megafone / sirene de Luzes e Som.",
+      "highlightLabel": "Destacar Botão de Luzes e Som da Faixa"
+    },
+    "uff": {
+      "symbolName": "ícone de camadas empilhadas de Radiografia 16 bits / UFF",
+      "locationNote": "Barra de pesquisa de Eventos e controle de Inspeção Secundária: ícone de camadas empilhadas de Radiografia de Carga / UFF.",
+      "highlightLabel": "Destacar Controle de Pesquisa / Radiografia Cargo UFF"
+    },
+    "qr": {
+      "symbolName": "ícone de moldura de leitor QR",
+      "locationNote": "Barra de navegação esquerda e controle de compartilhamento em Detalhes do Evento: ícone de moldura de leitor QR.",
+      "highlightLabel": "Destacar Ícone de Transferência QR"
+    }
+  }
+}

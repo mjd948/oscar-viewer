@@ -119,7 +119,9 @@ export default function LaneStatus({
 
     const handleLaneView = (laneName: string) => {
         dispatch(setCurrentLane(laneName));
-        router.push(scopedHref("/lane-view"));
+        const base = scopedHref("/lane-view");
+        const sep = base.includes("?") ? "&" : "?";
+        router.push(`${base}${sep}name=${encodeURIComponent(laneName)}`);
     };
 
     const handleOpenClearTamper = (event: React.MouseEvent<HTMLButtonElement>, laneName: string) => {

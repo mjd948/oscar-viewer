@@ -3,18 +3,41 @@
 import {
   Box,
   ThemeProvider,
-  createTheme,
   useTheme,
   useMediaQuery,
 } from "@mui/material";
 import { ReactNode, Suspense, useEffect, useMemo } from "react";
 import CssBaseline from "@mui/material/CssBaseline";
 import { getTheme } from "@/app/style/theme";
+import { RtlCacheBoundary } from "@/app/style/RtlProvider";
 import "@/app/style/global.css";
 import SuspenseLoad from "./_components/SuspenseLoad";
-import {LanguageProvider} from "@/app/contexts/LanguageContext";
-import {installSupportDiagnosticsRecorder} from "@/lib/data/oscar/SupportDiagnostics";
-import {installTunnelSessionSelfHeal} from "@/lib/data/oscar/TunnelSessionSelfHeal";
+import { LanguageProvider, useLanguage } from "@/app/contexts/LanguageContext";
+import { installSupportDiagnosticsRecorder } from "@/lib/data/oscar/SupportDiagnostics";
+import { installTunnelSessionSelfHeal } from "@/lib/data/oscar/TunnelSessionSelfHeal";
+
+function ThemedAppShell({ children }: { children: ReactNode }) {
+  const { direction } = useLanguage();
+  // Get system preference for dark/light mode
+  const prefersDarkMode = useMediaQuery("(prefers-color-scheme: dark)");
+
+  // Implement custom theme based on system preference and active locale text direction
+  const theme = useMemo(
+    () => getTheme(prefersDarkMode ? "dark" : "light", direction),
+    [prefersDarkMode, direction]
+  );
+
+  return (
+    <RtlCacheBoundary direction={direction}>
+      <ThemeProvider theme={theme}>
+        <Box sx={{ backgroundColor: "background.default" }}>
+          <CssBaseline />
+          {children}
+        </Box>
+      </ThemeProvider>
+    </RtlCacheBoundary>
+  );
+}
 
 export default function Providers({ children }: { children: ReactNode }) {
   useEffect(() => {
@@ -22,24 +45,10 @@ export default function Providers({ children }: { children: ReactNode }) {
     installTunnelSessionSelfHeal();
   }, []);
 
-  // Get system preference for dark/light mode
-  const prefersDarkMode = useMediaQuery("(prefers-color-scheme: dark)");
-
-  // Implement custom theme based on system preference
-  const theme = useMemo(
-    () => createTheme(getTheme(prefersDarkMode ? "dark" : "light")),
-    [prefersDarkMode]
-  );
-
   return (
     <Suspense fallback={<SuspenseLoad fullPage={false} />}>
       <LanguageProvider>
-          <ThemeProvider theme={theme}>
-            <Box sx={{backgroundColor: "background.default"}}>
-              <CssBaseline />
-              {children}
-            </Box>
-          </ThemeProvider>
+        <ThemedAppShell>{children}</ThemedAppShell>
       </LanguageProvider>
     </Suspense>
   );

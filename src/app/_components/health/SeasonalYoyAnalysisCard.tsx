@@ -14,12 +14,11 @@ import {
     LinearProgress,
     Paper,
     Stack,
-    Tab,
-    Tabs,
     Tooltip,
     Typography,
     useTheme,
 } from "@mui/material";
+import OverflowTabs from "@/app/_components/common/OverflowTabs";
 import {
     CalendarMonthRounded,
     CheckCircleOutlineRounded,
@@ -774,34 +773,31 @@ export default function SeasonalYoyAnalysisCard({
 
                 {/* 2-Tab Interactive View */}
                 <Box>
-                    <Tabs
+                    <OverflowTabs<0 | 1>
+                        items={[
+                            {
+                                id: tabBaselineId,
+                                value: 0,
+                                label: t("diagSeasonalTabBaseline"),
+                                testId: "seasonal-tab-baseline",
+                            },
+                            {
+                                id: tabFanoId,
+                                value: 1,
+                                label: t("diagSeasonalTabFano"),
+                                testId: "seasonal-tab-fano",
+                            },
+                        ]}
                         value={activeTab}
-                        onChange={(_e, nextVal: 0 | 1) => setActiveTab(nextVal)}
-                        aria-label={t("diagSeasonalTabsAria")}
-                        variant="scrollable"
-                        scrollButtons="auto"
+                        onChange={(nextVal) => setActiveTab(nextVal)}
+                        ariaLabel={t("diagSeasonalTabsAria")}
                         className="oscar-seasonal-tabs"
-                        sx={{
-                            minHeight: 38,
-                            borderBottom: 1,
-                            borderColor: "divider",
-                        }}
-                    >
-                        <Tab
-                            id={tabBaselineId}
-                            value={0}
-                            label={t("diagSeasonalTabBaseline")}
-                            data-testid="seasonal-tab-baseline"
-                            sx={{textTransform: "none", fontWeight: 600, minHeight: 38, py: 0.75}}
-                        />
-                        <Tab
-                            id={tabFanoId}
-                            value={1}
-                            label={t("diagSeasonalTabFano")}
-                            data-testid="seasonal-tab-fano"
-                            sx={{textTransform: "none", fontWeight: 600, minHeight: 38, py: 0.75}}
-                        />
-                    </Tabs>
+                        moreButtonTestId="seasonal-tabs-more-btn"
+                        moreMenuTestId="seasonal-tabs-more-menu"
+                        moreItemTestIdPrefix="seasonal-more-item"
+                        size="compact"
+                        recheckKey={language}
+                    />
 
                     {/* Tab Panel 1: Baseline & Thermal */}
                     <div

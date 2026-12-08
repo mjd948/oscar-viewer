@@ -1,89 +1,173 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import en from '../../locales/en.json';
-import es from '../../locales/es.json';
-import fr from '../../locales/fr.json';
-import el from '../../locales/el.json';
+import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
+import {
+    DEFAULT_LOCALE,
+    getLocaleMeta,
+    interpolateTemplate,
+    isSupportedLocale,
+    Locale,
+    LocaleDirection,
+    LocaleMetadata,
+    LocaleTier,
+    LocalizedRecord,
+    resolveLocaleFallback,
+} from '@/lib/i18n/localeRegistry';
+import {
+    getEnglishLocaleBundle,
+    getLoadedLocaleBundle,
+    isLocaleBundleLoaded,
+    loadLocaleBundle,
+} from '@/lib/i18n/localeLoader';
 
-export type Locale = 'en' | 'es' | 'fr' | 'el';
-type Translations = Record<string, string>;
+export type { Locale, LocaleDirection, LocaleMetadata, LocaleTier, LocalizedRecord };
+
 type TranslationParams = Record<string, string | number>;
 
-const translations: Record<Locale, Translations> = {
-  en,
-  es,
-  fr,
-  el,
-};
-
 interface LanguageContextProps {
-  language: Locale;
-  setLanguage: (lang: Locale) => void;
-  t: (key: string, params?: TranslationParams) => string;
+    language: Locale;
+    direction: LocaleDirection;
+    localeMeta: LocaleMetadata;
+    setLanguage: (lang: Locale) => void;
+    t: (key: string, params?: TranslationParams) => string;
 }
 
 const LanguageContext = createContext<LanguageContextProps | undefined>(undefined);
 
 export function buildLanguageCookieString(lang: Locale, isHttps: boolean): string {
-  const safeLang: Locale = Object.prototype.hasOwnProperty.call(translations, lang) ? lang : 'en';
-  return `osh-language=${safeLang}; Path=/; Max-Age=31536000; SameSite=Lax${isHttps ? '; Secure' : ''}`;
+    const safeLang: Locale = isSupportedLocale(lang) ? lang : DEFAULT_LOCALE;
+    return `osh-language=${safeLang}; Path=/; Max-Age=31536000; SameSite=Lax${isHttps ? '; Secure' : ''}`;
 }
 
-const persistLanguage = (lang: Locale) => {
-  const safeLang: Locale = Object.prototype.hasOwnProperty.call(translations, lang) ? lang : 'en';
-  localStorage.setItem('language', safeLang);
-  const isHttps = typeof window !== 'undefined' && window.location?.protocol === 'https:';
-  document.cookie = buildLanguageCookieString(safeLang, isHttps);
-  document.documentElement.lang = safeLang;
+const applyDocumentLocaleAttributes = (lang: Locale, dirOverride?: LocaleDirection) => {
+    if (typeof document === 'undefined') {
+        return;
+    }
+    const meta = getLocaleMeta(lang);
+    document.documentElement.lang = meta.code;
+    document.documentElement.dir = dirOverride ?? meta.dir;
 };
 
-export const LanguageProvider = ({ children }: { children: ReactNode }) => {
-  const [language, setLanguageState] = useState<Locale>('en');
-  const [isLoaded, setIsLoaded] = useState(false);
+const persistLanguage = (lang: Locale, dirOverride?: LocaleDirection) => {
+    const safeLang: Locale = resolveLocaleFallback(lang);
+    if (typeof window !== 'undefined') {
+        try {
+            localStorage.setItem('language', safeLang);
+        } catch {
+            // Ignore storage restrictions
+        }
+        const isHttps = window.location?.protocol === 'https:';
+        if (typeof document !== 'undefined') {
+            document.cookie = buildLanguageCookieString(safeLang, isHttps);
+        }
+    }
+    applyDocumentLocaleAttributes(safeLang, dirOverride);
+};
 
-  useEffect(() => {
-    const cookieLanguage = document.cookie
-      .split('; ')
-      .find((cookie) => cookie.startsWith('osh-language='))
-      ?.split('=')[1] as Locale | undefined;
-    const savedLanguage = (localStorage.getItem('language') || cookieLanguage) as Locale;
-    const initialLanguage = savedLanguage && translations[savedLanguage] ? savedLanguage : 'en';
-    setLanguageState(initialLanguage);
-    persistLanguage(initialLanguage);
-    setIsLoaded(true);
-  }, []);
+export const LanguageProvider = ({
+    children,
+    directionOverride,
+}: {
+    children: ReactNode;
+    /** Optional explicit direction override (primarily for RTL layout verification). */
+    directionOverride?: LocaleDirection;
+}) => {
+    const [language, setLanguageState] = useState<Locale>(DEFAULT_LOCALE);
+    const [isLoaded, setIsLoaded] = useState(false);
+    const switchRequestRef = useRef(0);
 
-  const setLanguage = (lang: Locale) => {
-    setLanguageState(lang);
-    persistLanguage(lang);
-  };
+    useEffect(() => {
+        let cancelled = false;
+        const cookieLanguage =
+            typeof document !== 'undefined'
+                ? document.cookie
+                      .split('; ')
+                      .find((cookie) => cookie.startsWith('osh-language='))
+                      ?.split('=')[1]
+                : undefined;
+        let storedLanguage: string | null = null;
+        try {
+            storedLanguage = localStorage.getItem('language');
+        } catch {
+            storedLanguage = null;
+        }
+        const initialLanguage = resolveLocaleFallback(storedLanguage || cookieLanguage);
 
-  const t = (key: string, params: TranslationParams = {}) => {
-    const template = translations[language][key] || translations.en[key] || key;
-    return Object.entries(params).reduce(
-      (text, [name, value]) => text.split(`{${name}}`).join(String(value)),
-      template,
+        const finishInit = () => {
+            if (cancelled) {
+                return;
+            }
+            setLanguageState(initialLanguage);
+            persistLanguage(initialLanguage, directionOverride);
+            setIsLoaded(true);
+        };
+
+        if (isLocaleBundleLoaded(initialLanguage)) {
+            finishInit();
+        } else {
+            loadLocaleBundle(initialLanguage).then(finishInit);
+        }
+
+        return () => {
+            cancelled = true;
+        };
+    }, [directionOverride]);
+
+    useEffect(() => {
+        if (isLoaded) {
+            applyDocumentLocaleAttributes(language, directionOverride);
+        }
+    }, [isLoaded, language, directionOverride]);
+
+    const setLanguage = (lang: Locale) => {
+        const safeLang = resolveLocaleFallback(lang);
+        const reqId = ++switchRequestRef.current;
+        persistLanguage(safeLang, directionOverride);
+
+        if (isLocaleBundleLoaded(safeLang)) {
+            setLanguageState(safeLang);
+            return;
+        }
+
+        loadLocaleBundle(safeLang).then(() => {
+            if (switchRequestRef.current === reqId) {
+                setLanguageState(safeLang);
+            }
+        });
+    };
+
+    const localeMeta = getLocaleMeta(language);
+    const direction: LocaleDirection = directionOverride ?? localeMeta.dir;
+
+    const t = (key: string, params: TranslationParams = {}) => {
+        const activeBundle = getLoadedLocaleBundle(language);
+        const englishBundle = getEnglishLocaleBundle();
+        const template =
+            activeBundle.ui[key] ??
+            activeBundle.diagnostics[key] ??
+            englishBundle.ui[key] ??
+            englishBundle.diagnostics[key] ??
+            key;
+        return interpolateTemplate(template, params);
+    };
+
+    if (!isLoaded) {
+        // Render nothing until locale preference + initial JSON pack are ready
+        // to avoid hydration mismatches and flash-of-English on localized reloads.
+        return null;
+    }
+
+    return (
+        <LanguageContext.Provider value={{ language, direction, localeMeta, setLanguage, t }}>
+            {children}
+        </LanguageContext.Provider>
     );
-  };
-
-  if (!isLoaded) {
-      // Optional: Render nothing or a loader until we know the language preference
-      // returning children immediately would cause a hydration mismatch if server renders 'en' and client renders 'es'
-      return null;
-  }
-
-  return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
-      {children}
-    </LanguageContext.Provider>
-  );
 };
 
 export const useLanguage = () => {
-  const context = useContext(LanguageContext);
-  if (!context) {
-    throw new Error('useLanguage must be used within a LanguageProvider');
-  }
-  return context;
+    const context = useContext(LanguageContext);
+    if (!context) {
+        throw new Error('useLanguage must be used within a LanguageProvider');
+    }
+    return context;
 };

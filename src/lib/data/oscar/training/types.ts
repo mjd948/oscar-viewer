@@ -6,6 +6,10 @@
 import { Locale } from "@/app/contexts/LanguageContext";
 import type { PlatformIconKey } from "@/app/_components/common/PlatformIcons";
 import {
+    getEnglishLocaleBundle,
+    getLoadedTrainingPack,
+} from "@/lib/i18n/localeLoader";
+import {
     SandboxScenarioId,
     SandboxTrackId,
     SandboxVerificationSnapshot,
@@ -82,6 +86,25 @@ export interface TrainingLabDefinition {
     isAutoVerified: (snap: SandboxVerificationSnapshot) => boolean;
 }
 
+export interface TrainingLabMeta {
+    id: string;
+    trackId: SandboxTrackId;
+    badge: string;
+    route: string;
+    pageIconKey?: PlatformIconKey;
+    splitPaneAdmin?: boolean;
+    videoGuideSlug: string;
+    screenshotFile: string;
+    durationEstimate: string;
+    injectActions?: Array<{ scenario: SandboxScenarioId; laneSlot?: 1 | 2 }>;
+    sampleFiles?: Array<{ fileName: string }>;
+    copySnippets?: Array<{ value: string }>;
+    spotlights?: Array<{ id: string; selector: string; iconKey?: PlatformIconKey }>;
+    spotlightSelector?: string;
+    spotlightLabel?: string;
+    isAutoVerified: (snap: SandboxVerificationSnapshot) => boolean;
+}
+
 export interface TrainingTrackDefinition {
     id: SandboxTrackId;
     shortLabel: Record<Locale, string>;
@@ -143,6 +166,33 @@ export interface TrainingCoachUiStrings {
     copiedNotice: string;
     certificateSuccessNotice: string;
     ttlRemainingLabel: (minutes: number) => string;
+    presenceSoloTooltip: string;
+    presenceBadgeBrowsersOnly: (browsers: number) => string;
+    presenceBadgeBrowsersAndUsers: (browsers: number, users: number) => string;
+    presenceMoreParticipants: (count: number) => string;
+    presenceSharedTooltip: (participants: string) => string;
+    sharedPresenceAlertTitle: (browsers: number) => string;
+    sharedPresenceAlertTitleWithUsers: (browsers: number, users: number) => string;
+    sharedPresenceParticipantsLine: (participants: string) => string;
+    sharedPresenceImpactNotice: string;
+    academyPersonalBadge: string;
+    academyTabsCount: (tabs: number) => string;
+    academyBadgeTooltip: (owner: string | null | undefined, idleTtlMinutes: number | null | undefined) => string;
+    academySessionNotice: (owner: string | null | undefined) => string;
+    academySessionLimitsLine: (
+        idleTtlMinutes: number | null | undefined,
+        hardDurationText: string,
+        hardExpiresAt: string | null,
+    ) => string;
+    academyResetSessionBtn: string;
+    academyResettingSessionBtn: string;
+    academyEndSessionBtn: string;
+    academyEndingSessionBtn: string;
+    academyResetConfirmPrompt: string;
+    academyEndConfirmPrompt: string;
+    academyResetConfirmBtn: string;
+    academyEndConfirmBtn: string;
+    academyCancelActionBtn: string;
 }
 
 function countPagesInParsedLayout(parsed: unknown): number {
@@ -197,39 +247,101 @@ export function hasSavedCustomDashboardLayout(): boolean {
     return false;
 }
 
+export function defineTrainingLab(meta: TrainingLabMeta): TrainingLabDefinition {
+    const enPack = getEnglishLocaleBundle().training.labs[meta.id];
+    const translationsProxy = new Proxy({} as Record<Locale, TrainingLabLocalizedCopy>, {
+        get(_target, prop) {
+            if (typeof prop !== "string") return undefined;
+            const entry = getLoadedTrainingPack(prop).labs[meta.id] ?? enPack;
+            return {
+                chipLabel: entry.chipLabel,
+                title: entry.title,
+                screenshotCaption: entry.screenshotCaption,
+                whyItMatters: entry.whyItMatters,
+                steps: entry.steps,
+                keyTerms: entry.keyTerms,
+                commonPitfalls: entry.commonPitfalls,
+                objectiveSummary: entry.objectiveSummary,
+            };
+        },
+    });
+
+    return {
+        id: meta.id,
+        trackId: meta.trackId,
+        badge: meta.badge,
+        route: meta.route,
+        pageIconKey: meta.pageIconKey,
+        splitPaneAdmin: meta.splitPaneAdmin,
+        videoGuideSlug: meta.videoGuideSlug,
+        screenshotFile: meta.screenshotFile,
+        durationEstimate: meta.durationEstimate,
+        spotlightSelector: meta.spotlightSelector,
+        spotlightLabel: meta.spotlightLabel,
+        isAutoVerified: meta.isAutoVerified,
+        chipLabel: enPack.chipLabel,
+        title: enPack.title,
+        screenshotCaption: enPack.screenshotCaption,
+        whyItMatters: enPack.whyItMatters,
+        steps: enPack.steps,
+        keyTerms: enPack.keyTerms,
+        commonPitfalls: enPack.commonPitfalls,
+        objectiveSummary: enPack.objectiveSummary,
+        translations: translationsProxy,
+        injectActions: meta.injectActions?.map((act, idx) => ({
+            ...act,
+            label: enPack.injectActionLabels?.[idx] ?? act.scenario,
+        })),
+        sampleFiles: meta.sampleFiles?.map((sample, idx) => ({
+            ...sample,
+            buttonLabel: enPack.sampleFileLabels?.[idx] ?? sample.fileName,
+        })),
+        copySnippets: meta.copySnippets?.map((snip, idx) => ({
+            ...snip,
+            label: enPack.copySnippetLabels?.[idx] ?? snip.value,
+        })),
+        spotlights: meta.spotlights?.map((sp) => ({
+            ...sp,
+            label: enPack.spotlightLabels?.[sp.id] ?? sp.id,
+        })),
+    };
+}
+
 export function getLocalizedTrainingLab(
     lab: TrainingLabDefinition,
     locale: Locale,
 ): TrainingLabDefinition {
-    const localized = lab.translations?.[locale] ?? lab.translations?.en;
+    const pack = getLoadedTrainingPack(locale).labs[lab.id];
+    const enPack = getEnglishLocaleBundle().training.labs[lab.id];
+    const localized = pack ?? enPack;
     if (!localized) {
         return lab;
     }
     return {
         ...lab,
-        chipLabel: localized.chipLabel,
-        title: localized.title,
-        screenshotCaption: localized.screenshotCaption,
-        whyItMatters: localized.whyItMatters,
-        steps: localized.steps,
-        keyTerms: localized.keyTerms,
-        commonPitfalls: localized.commonPitfalls,
-        objectiveSummary: localized.objectiveSummary,
-        injectActions: lab.injectActions?.map((act) => ({
+        chipLabel: localized.chipLabel ?? enPack?.chipLabel ?? lab.chipLabel,
+        title: localized.title ?? enPack?.title ?? lab.title,
+        screenshotCaption: localized.screenshotCaption ?? enPack?.screenshotCaption ?? lab.screenshotCaption,
+        whyItMatters: localized.whyItMatters ?? enPack?.whyItMatters ?? lab.whyItMatters,
+        steps: localized.steps ?? enPack?.steps ?? lab.steps,
+        keyTerms: localized.keyTerms ?? enPack?.keyTerms ?? lab.keyTerms,
+        commonPitfalls: localized.commonPitfalls ?? enPack?.commonPitfalls ?? lab.commonPitfalls,
+        objectiveSummary: localized.objectiveSummary ?? enPack?.objectiveSummary ?? lab.objectiveSummary,
+        injectActions: lab.injectActions?.map((act, idx) => ({
             ...act,
-            label: act.labels?.[locale] ?? act.label,
+            label: pack?.injectActionLabels?.[idx] ?? enPack?.injectActionLabels?.[idx] ?? act.label,
         })),
-        sampleFiles: lab.sampleFiles?.map((sample) => ({
+        sampleFiles: lab.sampleFiles?.map((sample, idx) => ({
             ...sample,
-            buttonLabel: sample.buttonLabels?.[locale] ?? sample.buttonLabel,
+            buttonLabel: pack?.sampleFileLabels?.[idx] ?? enPack?.sampleFileLabels?.[idx] ?? sample.buttonLabel,
         })),
-        copySnippets: lab.copySnippets?.map((snip) => ({
+        copySnippets: lab.copySnippets?.map((snip, idx) => ({
             ...snip,
-            label: snip.labels?.[locale] ?? snip.label,
+            label: pack?.copySnippetLabels?.[idx] ?? enPack?.copySnippetLabels?.[idx] ?? snip.label,
         })),
         spotlights: lab.spotlights?.map((sp) => ({
             ...sp,
-            label: sp.labels?.[locale] ?? sp.label,
+            label: pack?.spotlightLabels?.[sp.id] ?? enPack?.spotlightLabels?.[sp.id] ?? sp.label,
         })),
     };
 }

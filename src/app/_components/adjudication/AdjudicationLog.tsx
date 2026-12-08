@@ -541,8 +541,7 @@ export default function AdjudicationLog(props: {
                             {truncated}
                             {(summaryText.length > maxLength || emlMetadata !== null) && (
                                 <button
-                                    className="no-print"
-                                    style={{ color: "#1976d2", border: "none", background: "none", cursor: "pointer" }}
+                                    className="no-print oscar-inline-link"
                                     onClick={() => setFeedbackDialog({ open: true, text: dialogText })}
                                 >
                                     {t('readMore')}
@@ -581,15 +580,12 @@ export default function AdjudicationLog(props: {
                                 {isCargoUffAttachmentPath(path) ? (
                                     <button
                                         type="button"
+                                        className="oscar-inline-link"
                                         onClick={() => setOpenUffBucketKey(path)}
                                         data-testid={`adjudication-log-uff-link-${index}`}
                                         style={{
-                                            color: '#1976d2',
                                             textDecoration: 'underline',
-                                            background: 'none',
-                                            border: 'none',
                                             padding: 0,
-                                            cursor: 'pointer',
                                             font: 'inherit',
                                         }}
                                     >
@@ -602,7 +598,8 @@ export default function AdjudicationLog(props: {
                                             href={safeHref}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            style={{ color: '#1976d2', textDecoration: 'underline' }}
+                                            className="oscar-inline-link"
+                                            style={{ textDecoration: 'underline' }}
                                         >
                                             {labels[index]}
                                         </a>

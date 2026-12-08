@@ -9,7 +9,9 @@ import {
     BULK_ADJUDICATION_CONCURRENCY,
     BulkAdjudicationValues,
     DEFAULT_BULK_COMMAND_TIMEOUT_MS,
+    normalizeBulkFailureReason,
     runWithConcurrency,
+    summarizeBulkFailureReasons,
 } from "../../src/lib/data/oscar/BulkAdjudication";
 import {ADJ_DEF, OCCUPANCY_PILLAR_DEF} from "../../src/lib/data/Constants";
 import {AdjudicationCodes} from "../../src/lib/data/oscar/adjudication/models/AdjudicationConstants";
@@ -100,6 +102,8 @@ const FAKE_T = (key: string, values?: Record<string, unknown>) => {
             return `Completed ${values?.complete} of ${values?.total}`;
         case "bulkAdjudicationResult":
             return `${values?.success} succeeded; ${values?.failed} failed.`;
+        case "bulkAdjudicationFailureReasons":
+            return `Failure reasons: ${values?.reasons}`;
         case "bulkAdjudicationFailed":
             return "Bulk adjudication could not be completed.";
         case "adjudicateCount":
@@ -117,7 +121,8 @@ const FAKE_T = (key: string, values?: Record<string, unknown>) => {
 
 describe("BulkAdjudication timeout and cancellation hardening", () => {
     it("aborts a hung sendCommand on per-command timeout without blocking other lanes", async () => {
-        expect(DEFAULT_BULK_COMMAND_TIMEOUT_MS).to.equal(20_000);
+        expect(BULK_ADJUDICATION_CONCURRENCY).to.equal(8);
+        expect(DEFAULT_BULK_COMMAND_TIMEOUT_MS).to.equal(30_000);
 
         const node = createFakeNode();
         const historicalLane = createFakeLane("Lane 44", "ds-hist", "cs-hist", node);
@@ -311,6 +316,35 @@ describe("BulkAdjudication timeout and cancellation hardening", () => {
             "aborted:4",
         ]);
     });
+
+    it("normalizes and aggregates bulk adjudication failure reasons cleanly", () => {
+        expect(summarizeBulkFailureReasons([{ok: true}, {ok: true}])).to.equal(undefined);
+        expect(normalizeBulkFailureReason("")).to.equal("unknown");
+        expect(normalizeBulkFailureReason(undefined)).to.equal("unknown");
+        expect(normalizeBulkFailureReason("  http:503 \n ")).to.equal("http:503");
+
+        const longMessage = "A".repeat(120);
+        const normalizedLong = normalizeBulkFailureReason(longMessage);
+        expect(normalizedLong).to.have.length(80);
+        expect(normalizedLong.endsWith("…")).to.equal(true);
+
+        const reasons = summarizeBulkFailureReasons([
+            {ok: true},
+            {ok: false, error: "timeout"},
+            {ok: false, error: "timeout"},
+            {ok: false, error: "http:503"},
+            {ok: false, error: "aborted"},
+            {ok: false, error: "  Failed   to\tfetch  "},
+            {ok: false},
+        ]);
+        expect(reasons).to.deep.equal({
+            timeout: 2,
+            "http:503": 1,
+            aborted: 1,
+            "Failed to fetch": 1,
+            unknown: 1,
+        });
+    });
 });
 
 describe("BulkAdjudicationDialog progress and cancel resilience", () => {
@@ -484,5 +518,53 @@ describe("BulkAdjudicationDialog progress and cancel resilience", () => {
         cy.get('[data-testid="unmounted"]').should("exist").then(() => {
             expect(activeSignal?.aborted).to.equal(true);
         });
+    });
+
+    it("renders failure reason breakdown inside the warning alert when failed > 0 and clears it after successful retry", () => {
+        const onSubmit = async (
+            _values: BulkAdjudicationValues,
+            retryFailures: boolean,
+        ): Promise<BulkAdjudicationSummary> => {
+            if (!retryFailures) {
+                return {
+                    success: 247,
+                    failed: 257,
+                    failureReasons: {
+                        "http:503": 12,
+                        timeout: 245,
+                    },
+                };
+            }
+            return {success: 257, failed: 0};
+        };
+
+        cy.mount(
+            <LanguageProvider>
+                <BulkAdjudicationDialog
+                    open={true}
+                    count={3}
+                    allFiltered={false}
+                    t={FAKE_T}
+                    onClose={() => {}}
+                    onSubmit={onSubmit}
+                />
+            </LanguageProvider>,
+        );
+
+        selectCode1();
+        cy.contains("button", "Adjudicate 3").click();
+
+        cy.get('[data-testid="bulk-adjudication-summary-alert"]')
+            .should("be.visible")
+            .and("contain.text", "247 succeeded; 257 failed.");
+        cy.get('[data-testid="bulk-adjudication-failure-reasons"]')
+            .should("be.visible")
+            .and("have.text", "Failure reasons: timeout: 245, http:503: 12");
+
+        cy.contains("button", "Retry failed").click();
+        cy.get('[data-testid="bulk-adjudication-summary-alert"]')
+            .should("be.visible")
+            .and("contain.text", "257 succeeded; 0 failed.");
+        cy.get('[data-testid="bulk-adjudication-failure-reasons"]').should("not.exist");
     });
 });

@@ -1,0 +1,215 @@
+{
+  "rules": {
+    "oscar.builtin.weather.rainfall-washout": {
+      "displayName": "Clasificador de lavado de radón por lluvia",
+      "description": "Detecta elevaciones simultáneas del fondo gamma en todos los canales (>=15 %) acompañadas de conteo estable de neutrones y una cola de decaimiento Pb-214 de 2–4 h.",
+      "params": {
+        "gammaRiseFactor": "Razón de aumento gamma simultáneo en todos los canales sobre la línea base previa requerida para clasificar lavado por lluvia",
+        "neutronFlatTolerancePct": "Desviación máxima permitida del fondo de neutrones (%) al clasificar lavado por lluvia"
+      }
+    },
+    "oscar.builtin.gamma.diurnal-oscillation": {
+      "displayName": "Oscilación diaria del fondo gamma",
+      "description": "Señala oscilaciones térmicas o de PMT repetidas en ciclos de 24 horas que superan el umbral y divergen del comportamiento diario de los carriles pares.",
+      "params": {
+        "diurnalAmplitudeThresholdPct": "Porcentaje de oscilación diaria pico-media del fondo gamma que activa la revisión de mantenimiento",
+        "minConsecutiveDays": "Mínimo de días consecutivos marcados dentro de 7 días para activar el aviso",
+        "minFlaggedDays": "Mínimo de días marcados (no consecutivos) dentro de 7 días para activar el aviso"
+      }
+    },
+    "oscar.builtin.gamma.baseline-drift": {
+      "displayName": "Deriva de línea base gamma y rampa de envejecimiento",
+      "description": "Combina detección Page-Hinkley bilateral de cambios bruscos en 14 días (con correlación posmanipulación) y deriva lenta normalizada por pares en 60–180 días por envejecimiento PMT/AT.",
+      "params": {
+        "shortTermShiftThresholdPct": "Porcentaje de desplazamiento sostenido de la línea base en 14 días que genera un aviso de deriva",
+        "maintenanceShiftThresholdPct": "Porcentaje de desplazamiento sostenido de la línea base en 14 días que escala a mantenimiento",
+        "longTermRampThresholdPct": "Porcentaje de deriva lenta normalizada por pares en 60–180 días que genera aviso de envejecimiento PMT/AT",
+        "longTermMinCleanDays": "Mínimo de días limpios sin lluvia requeridos antes de evaluar la deriva lenta multimes"
+      }
+    },
+    "oscar.builtin.gamma.channel-alignment": {
+      "displayName": "Alineación de canales y pilares gamma",
+      "description": "Detecta divergencia de un detector gamma individual o de un pilar maestro/esclavo frente a canales hermanos mantenida durante >=12 horas en 24 h.",
+      "params": {
+        "gammaAlignmentDivergencePct": "Porcentaje de divergencia de un detector gamma o pilar respecto a los canales hermanos",
+        "minDivergentHours24h": "Mínimo de horas en 24 h superando el umbral de divergencia"
+      }
+    },
+    "oscar.builtin.gamma.hv-short-and-gl": {
+      "displayName": "Arco de AT gamma, cortocircuito a masa y Gamma Bajo repetido",
+      "description": "Detecta picos bidireccionales de alta tensión, ruido Fano excesivo, escaladores bloqueados o sin señal y fallos repetidos de Gamma Bajo (GL).",
+      "params": {
+        "highFanoThreshold": "Umbral independiente de razón varianza-media Fano que indica arco de AT o ruido electrónico",
+        "pairedFanoThreshold": "Umbral de razón Fano cuando coincide con picos bidireccionales de canal",
+        "minBadHours24h": "Mínimo de horas anómalas en 24 h para activar el código de cortocircuito de AT o ruido",
+        "gammaLow7dThreshold": "Mínimo de fallos Gamma Bajo (GL) en 7 días para activar revisión de mantenimiento",
+        "gammaLow24hThreshold": "Mínimo de fallos Gamma Bajo (GL) en 24 h para activar revisión de mantenimiento"
+      }
+    },
+    "oscar.builtin.gamma.background-suppression": {
+      "displayName": "Supresión del fondo gamma",
+      "description": "Señala caídas repetidas >=10 % por supresión del fondo combinadas con alarmas gamma subumbral causadas por blindaje o vehículos estacionados.",
+      "params": {
+        "minDipEvents7d": "Mínimo de eventos de caída de supresión del fondo >=10 % en 7 días",
+        "minSubThresholdAlarms7d": "Mínimo de alarmas gamma subumbral en 7 días asociadas a caídas de supresión"
+      }
+    },
+    "oscar.builtin.gamma.high-fault-repeat": {
+      "displayName": "Fallos repetidos de Gamma Alto sin lluvia",
+      "description": "Detecta fallos recurrentes de Gamma Alto de recuperación rápida fuera de ventanas de lluvia e informa agrupaciones por turno (p. ej. rayos X NII adyacentes).",
+      "params": {
+        "gammaHigh7dThreshold": "Mínimo de fallos de Gamma Alto sin lluvia en 7 días",
+        "gammaHigh24hThreshold": "Mínimo de fallos de Gamma Alto sin lluvia en 24 horas"
+      }
+    },
+    "oscar.builtin.neutron.corona-and-spikes": {
+      "displayName": "Descarga corona de AT en neutrones y humedad",
+      "description": "Identifica ráfagas de picos en un solo canal He-3 de neutrones y elevaciones en antifase al amanecer (04:00–08:00 UTC) por ciclo de humedad.",
+      "params": {
+        "minChannelSpikes7d": "Mínimo de ráfagas de picos de neutrones en un solo canal en >=2 horas distintas en 7 días",
+        "singleHourSpikeThreshold": "Umbral de conteo de picos de neutrones en una sola hora durante 7 días",
+        "morningCoronaRatio": "Umbral de razón de fondo de neutrones entre madrugada (04:00–08:00 UTC) y mediodía",
+        "minMorningCoronaDays": "Mínimo de días en 7 días con elevación matutina en antifase de neutrones"
+      }
+    },
+    "oscar.builtin.neutron.baseline-drift": {
+      "displayName": "Deriva de línea base y razón Fano en neutrones",
+      "description": "Detecta desplazamientos sostenidos de 14 días en la tasa de fondo de neutrones o razones de varianza Fano anómalas prolongadas.",
+      "params": {
+        "shiftThresholdPct": "Umbral de desplazamiento porcentual sostenido del fondo de neutrones en 14 días",
+        "minAbsoluteDeltaNps": "Variación absoluta mínima de neutrones (nps) requerida junto con el cambio porcentual",
+        "abnormalFanoHoursThreshold": "Mínimo de horas en 14 días con razón Fano de neutrones anómala (>3,0 o <0,15)"
+      }
+    },
+    "oscar.builtin.neutron.rf-gamma-crosstalk": {
+      "displayName": "Diafonía RF gamma a neutrones en pilar maestro",
+      "description": "Detecta alarmas simultáneas de gamma y neutrones cuando los conteos de neutrones ocurren estrictamente en el pilar maestro (n1+n2 >= 4× n3+n4).",
+      "params": {
+        "minEvents7d": "Mínimo de eventos de alarma de neutrones inducidos por gamma solo en el pilar maestro en 7 días"
+      }
+    },
+    "oscar.builtin.tamper.switch-chatter": {
+      "displayName": "Rebote del interruptor de manipulación del gabinete",
+      "description": "Identifica conmutaciones rápidas de manipulación en un solo carril (>=5 transiciones/24 h con permanencia mediana <30 s), suprimidas durante cortes de CA del sitio.",
+      "params": {
+        "minTransitions24h": "Mínimo de transiciones de manipulación en un solo carril en 24 horas",
+        "maxMedianDwellSec": "Duración mediana máxima (segundos) que distingue rebote del interruptor de mantenimiento del gabinete"
+      }
+    },
+    "oscar.builtin.power.tamper-and-battery-survival": {
+      "displayName": "Pérdida de alimentación CA del sitio y autonomía de batería de respaldo",
+      "description": "Correlaciona avisos simultáneos de manipulación en múltiples carriles (<=30 s), agotamiento en 5–9 h y colapso temprano de batería de respaldo (<120 min).",
+      "params": {
+        "minSimultaneousLanes": "Mínimo de carriles con manipulación en <=30 s para clasificar corte de CA del sitio",
+        "shortBatterySurvivalThresholdMin": "Umbral de supervivencia de batería de respaldo (minutos) por debajo del cual se señala desgaste"
+      }
+    },
+    "oscar.builtin.occupancy.speed-and-alarm-anomaly": {
+      "displayName": "Anomalía de ocupación, sensor de velocidad y tasa de alarmas",
+      "description": "Detecta sensores de ocupación sin señal (0 en 48 h frente a pares activos), alarmas fijas en cada paso, activaciones fantasma <1 s, velocidad faltante o excesiva y tasas altas de alarma gamma.",
+      "params": {
+        "modalSpeedThresholdKph": "Umbral de velocidad modal de tránsito sobre el cual se señala pérdida de sensibilidad MDQ",
+        "gammaAlarmRateThresholdPct": "Umbral base de tasa de alarmas gamma en 7 días antes del ajuste por NORM de pares",
+        "ghostOccupancy24hThreshold": "Mínimo de ocupaciones fantasma <1 s en 24 h",
+        "missingSpeedRatioThreshold": "Fracción de ocupaciones sin lectura de velocidad durante 7 días",
+        "stuckAlarmRatio24h": "Fracción en 24 h de ocupaciones con alarma que activa revisión por bloqueo en alarma"
+      }
+    },
+    "oscar.builtin.camera.optics-rtsp-and-ocr": {
+      "displayName": "Cortes RTSP de cámara, óptica nocturna y confianza OCR",
+      "description": "Detecta desconexiones frecuentes de RTSP, degradación nocturna de luminancia IR, caída en la confianza OCR P50 y ráfagas de errores de control WebRelay.",
+      "params": {
+        "cameraDrops24hThreshold": "Número de desconexiones RTSP de cámara en 24 h que activa alerta de inestabilidad",
+        "cameraOfflineSec24hThreshold": "Segundos acumulados de cámara fuera de línea en 24 h que activan alerta",
+        "ocrConfidenceDropRatio": "Razón de confianza OCR P50 reciente frente a línea base bajo la cual se señala degradación",
+        "webrelayErrors24hThreshold": "Número de errores de control o consulta WebRelay en 24 h"
+      }
+    },
+    "oscar.builtin.mobile.stabilization-and-battery": {
+      "displayName": "Batería, estabilización y calibración de detector móvil",
+      "description": "Supervisa la pérdida de autonomía de batería en RS-350 y Kromek D5, latencia y pérdida de bloqueo K-40, resolución energética (FWHM), desfase RTC y pérdida de GPS.",
+      "params": {
+        "minEstimatedRuntimeMin": "Autonomía móvil mínima con carga completa (minutos) antes de emitir aviso",
+        "runtimeDecay30dThresholdPct": "Umbral de caída porcentual de autonomía de batería en 30 días",
+        "maxStabilizationP95Sec": "Umbral de duración P95 de estabilización K-40 en arranque en frío (segundos)",
+        "maxK40DriftPct": "Umbral absoluto de deriva porcentual del pico K-40",
+        "maxRtcSkewSec": "Desfase máximo del reloj interno RTC móvil (segundos)"
+      }
+    },
+    "oscar.builtin.network.correlated-outage-and-uplink": {
+      "displayName": "Caída correlacionada multi-carril y salud del enlace de red",
+      "description": "Agrupa >=3 carriles que pierden conexión en <=3 s y señala degradación o errores de NIC, desfase NTP, bloqueos SMB de Cargo UFF e inestabilidad del túnel Zero-Trust.",
+      "params": {
+        "nicErrors24hThreshold": "Errores de hardware RX/TX en la NIC del servidor en 24 h (junto con descartes RX en ráfagas)",
+        "ntpOffsetMsThreshold": "Desfase máximo del reloj NTP del servidor (ms) antes de señalar deriva de sincronización",
+        "uffSmbLatencyMsThreshold": "Umbral de latencia P95 del recurso SMB de Cargo UFF (ms)",
+        "tunnelDrops24hThreshold": "Desconexiones del túnel Zero-Trust de federación en 24 h"
+      }
+    },
+    "oscar.builtin.host.storage-thermal-and-tls": {
+      "displayName": "Desgaste SMART del servidor, limitación térmica, disco y vencimiento TLS",
+      "description": "Evalúa desgaste SMART y errores de NVMe/USB SSD, limitación térmica de CPU, días proyectados hasta 85 % de disco, copias verificadas desactualizadas y vencimiento del certificado TLS.",
+      "params": {
+        "nvmeWearThresholdPct": "Umbral de advertencia de porcentaje usado SMART en NVMe o SSD USB",
+        "diskUsedThresholdPct": "Umbral de advertencia de ocupación de disco del servidor",
+        "diskProjectionDaysThreshold": "Umbral de días proyectados restantes hasta alcanzar el 85 % de uso de disco",
+        "thermalThrottleHours24h": "Horas con limitación térmica de CPU en 24 h",
+        "tlsExpiryDaysThreshold": "Umbral de advertencia de días restantes antes del vencimiento del certificado HTTPS TLS"
+      }
+    },
+    "oscar.builtin.ups.power-quality-and-runtime": {
+      "displayName": "Calidad eléctrica del SAI (UPS) y degradación de autonomía",
+      "description": "Evalúa indicadores de reemplazo de batería del SAI, ráfagas de caídas de tensión, transferencias repetidas a batería y degradación de autonomía en 30 días.",
+      "params": {
+        "brownouts30dThreshold": "Caídas de tensión de entrada del SAI (<105 V) en 30 días",
+        "outages7dThreshold": "Transferencias del SAI a batería en 7 días",
+        "runtimeDecay30dThresholdPct": "Porcentaje de caída de autonomía con carga completa del SAI en 30 días"
+      }
+    },
+    "oscar.builtin.controller.config-and-reboot": {
+      "displayName": "Cambio de configuración del controlador, pérdida de máscara y reinicio aislado",
+      "description": "Detecta reducciones de máscara de canales SG2, cambios de parámetros del controlador, desfase horario y reinicios aislados diurnos filtrando reinicios simultáneos de >=3 carriles.",
+      "params": {
+        "siteRolloverMinLanes": "Carriles simultáneos reiniciándose en la misma hora UTC tratados como cambio de día o reinicio planificado del sitio",
+        "clockSkewMinutesThreshold": "Umbral de desfase del reloj del controlador en el cambio de medianoche (minutos)",
+        "maintenanceReboots7dThreshold": "Reinicios aislados de carril en 7 días que escalan la severidad a MANTENIMIENTO"
+      }
+    },
+    "oscar.builtin.gamma.seasonal-and-yoy": {
+      "displayName": "Estabilidad estacional e interanual del detector gamma",
+      "description": "Evalúa la deriva interanual de línea base previa al amanecer del mismo mes, la amplitud estacional anual y su ensanchamiento, y el aumento interanual del ruido Fano 1 Hz en hora punta normalizado por pares.",
+      "params": {
+        "yoyBaselineDriftThresholdPct": "Porcentaje de deriva interanual del mismo mes en línea base gamma previa al amanecer para revisión",
+        "seasonalAmplitudeThresholdPct": "Amplitud estacional anual pico-valle del fondo gamma (% de la mediana anual) para revisión térmica",
+        "seasonalGrowthThresholdPct": "Ensanchamiento interanual de la amplitud estacional gamma (puntos porcentuales) sobre el cambio de pares",
+        "yoyFanoDeltaThreshold": "Aumento interanual mínimo de la razón Fano estacionaria a 1 Hz en hora punta en meses equivalentes",
+        "yoyFanoAbsoluteFloor": "Piso mínimo absoluto de la razón Fano estacionaria a 1 Hz más reciente requerido junto con el delta interanual",
+        "minMonthsForSeasonal": "Mínimo de meses calendario limpios en una ventana de 12 meses antes de evaluar amplitud estacional"
+      }
+    }
+  },
+  "units": {
+    "ratio": "razón",
+    "%": "%",
+    "days": "días",
+    "hours": "horas",
+    "months": "meses",
+    "min": "min",
+    "s": "s",
+    "ms": "ms",
+    "faults": "fallos",
+    "events": "eventos",
+    "alarms": "alarmas",
+    "spikes": "picos",
+    "nps": "nps",
+    "cps": "cps",
+    "transitions": "transiciones",
+    "lanes": "carriles",
+    "kph": "km/h",
+    "occupancies": "ocupaciones",
+    "drops": "cortes",
+    "errors": "errores",
+    "packets": "paquetes",
+    "reboots": "reinicios"
+  }
+}

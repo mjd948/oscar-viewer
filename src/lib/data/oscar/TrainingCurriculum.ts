@@ -5,6 +5,11 @@
 
 import { Locale } from "@/app/contexts/LanguageContext";
 import {
+    getEnglishLocaleBundle,
+    getLoadedTrainingPack,
+} from "@/lib/i18n/localeLoader";
+import { interpolateTemplate } from "@/lib/i18n/localeRegistry";
+import {
     getLocalizedTrainingLab,
     hasSavedCustomDashboardLayout,
     TrainingCoachUiStrings,
@@ -35,307 +40,176 @@ export type {
 
 export { getLocalizedTrainingLab, hasSavedCustomDashboardLayout };
 
-export const TRAINING_COACH_UI: Record<Locale, TrainingCoachUiStrings> = {
-    en: {
-        sandboxBadge: "TRAINING SANDBOX",
-        sandboxBannerNote: "Practice Data Only · Zero Production DB / Parquet Impact · Auto-Wipes on Shutdown",
-        coachButtonLabel: "Training Coach",
-        walkthroughButtonLabel: "Guided Walkthrough",
-        walkthroughButtonHint: "Open step-by-step interactive walkthroughs, 1080p videos, and 1-click :8444 Practice Sandbox launch (100% read-only on live console)",
-        refresherBadge: "READ-ONLY REFRESHER",
-        refresherOrientationSummary: "How This Walkthrough Works & Practice Sandbox Auto-Shutdown",
-        refresherSafeNote: "You are on the live operational console (:443). Browsing steps, key terms, videos, screenshots, and highlighting controls here is 100% read-only and never injects fake alarms or modifies live records. (Clicking actual operational controls on the main page acts on the live site.)",
-        practiceCardTitle: "Need Safe Hands-On Practice? Launch Isolated Sandbox (:8444)",
-        practiceIsolationBullet: "Zero Live Impact: Runs disposable practice lanes (DemoLane01 / DemoLane02) with simulated RPM & camera streams (archive.enabled = false). Nothing on :8444 ever touches live PostgreSQL, Parquet archives, config.json, or physical RPM relays.",
-        practiceShutdownBullet: (m) => `Automatic Shutdown & Wipe (${m} min / ${Math.round((m / 60) * 10) / 10}h): Automatically shuts down after ${m} minutes and permanently erases all practice alarms, uploads, and edits (< 2s) so server RAM is never tied up overnight.`,
-        practiceSignInBullet: "Sign-In, HTTPS & Exports: Opens https://<host>:8444 on LAN/VPN (or https://<site>-sandbox.<hub> with Let's Encrypt HTTPS over remote Federation Hub tunnels) using your existing OSCAR username/password, SSO, or Passkey. All exports carry a TRAINING SANDBOX — NON-OPERATIONAL watermark; download your PDF Completion Record before shutdown.",
-        practiceRunningStatus: (dur, at) => `Practice Sandbox RUNNING · Auto-shuts down & wipes in ${dur}${at ? ` (at ${at})` : ""}`,
-        practiceStoppedStatus: (m) => `Practice Sandbox STOPPED · Auto-shuts down ${m} min after launch (requires ≥ 3.5 GiB free RAM)`,
-        launchPracticeBtn: (b) => `Launch Practice Sandbox (${b})`,
-        startingPracticeBtn: "Starting Practice Sandbox (~20–40s)...",
-        openPracticeBtn: (b) => `Open Practice Sandbox (${b})`,
-        extendSandboxBtn: "Extend +2h",
-        extendingSandboxBtn: "Extending...",
-        resetSandboxBtn: "Reset",
-        stopSandboxBtn: "Stop",
-        practiceBridgeHint: "1-click browser launch can be enabled once on Ubuntu with `sudo bash oscar.sh sandbox enable-ui-bridge`, or started via CLI (`sudo bash oscar.sh sandbox start` / `.\\oscar.bat sandbox start`).",
-        refresherSimulationNote: "Simulated alarm injection & practice sample files activate automatically inside the :8444 Practice Sandbox.",
-        refresherAdminTabLabel: "Open SensorHub Admin (New Tab — Live Console)",
-        activeSandboxShutdownBanner: (dur, at) => `Auto-shutdown in ${dur}${at ? ` (at ${at})` : ""}: all practice alarms, uploads, and lane edits wipe automatically when the timer expires. Export your PDF Completion Record below before shutdown.`,
-        hideCoachLabel: "Minimize Coach",
-        quickInjectLabel: "Inject Event",
-        resetTrackLabel: "Re-Stage Track",
-        certificateButtonLabel: "Download Completion PDF",
-        traineeNamePlaceholder: "Trainee name for PDF record (optional)",
-        watchVideoSummary: "Watch Bite-Sized Video Guide (1080p + Captions)",
-        referenceImageSummary: "Annotated Reference Screenshot & Why It Matters",
-        stepsSummary: "Hands-On Guided Steps & Practice Controls",
-        keyTermsSummary: "Key Terms Explained (Plain-Language Cheat Sheet)",
-        commonPitfallsHeading: "Watch Out / Common Pitfalls:",
-        trackProgressLabel: (done, total) => `Track progress: ${done} of ${total} labs`,
-        overallProgressLabel: (done, total) => `All tracks: ${done}/${total}`,
-        labBadgePrefix: "Lab",
-        nextLabLabel: (badge) => `Next Lab (${badge}) →`,
-        whyItMattersLabel: "Operational Why:",
-        openPageLabel: "Go to Lab Page",
-        openSplitAdminLabel: "Open Split-Pane SensorHub Admin",
-        closeSplitAdminLabel: "Return to Viewer Page",
-        showMeWhereLabel: "Highlight Control on Screen",
-        markCompleteLabel: "Mark Step Completed",
-        verifiedBadgeLabel: "Auto-Verified",
-        completedBadgeLabel: "Completed",
-        pendingBadgeLabel: "In Progress",
-        objectivePrefix: "Outcome Check:",
-        copiedNotice: "Copied to clipboard",
-        certificateSuccessNotice: "Downloaded 1-page PDF Training Completion Record.",
-        ttlRemainingLabel: (m) => `${m}m left`,
+export function getTrainingCoachUi(locale: Locale): TrainingCoachUiStrings {
+    const raw = getLoadedTrainingPack(locale).coachUi;
+    const en = getEnglishLocaleBundle().training.coachUi;
+    const str = (key: string) => raw?.[key] ?? en[key] ?? '';
+
+    return {
+        sandboxBadge: str("sandboxBadge"),
+        sandboxBannerNote: str("sandboxBannerNote"),
+        coachButtonLabel: str("coachButtonLabel"),
+        walkthroughButtonLabel: str("walkthroughButtonLabel"),
+        walkthroughButtonHint: str("walkthroughButtonHint"),
+        refresherBadge: str("refresherBadge"),
+        refresherOrientationSummary: str("refresherOrientationSummary"),
+        refresherSafeNote: str("refresherSafeNote"),
+        practiceCardTitle: str("practiceCardTitle"),
+        practiceIsolationBullet: str("practiceIsolationBullet"),
+        practiceShutdownBullet: (m) =>
+            interpolateTemplate(str("practiceShutdownBullet"), {
+                minutes: m,
+                hours: Math.round((m / 60) * 10) / 10,
+            }),
+        practiceSignInBullet: str("practiceSignInBullet"),
+        practiceRunningStatus: (dur, at) =>
+            interpolateTemplate(str("practiceRunningStatus"), {
+                dur,
+                atSuffix: at ? interpolateTemplate(str("atTimeSuffix"), { at }) : "",
+            }),
+        practiceStoppedStatus: (m) =>
+            interpolateTemplate(str("practiceStoppedStatus"), { ttl: m }),
+        launchPracticeBtn: (b) =>
+            interpolateTemplate(str("launchPracticeBtn"), { badgeLabel: b }),
+        startingPracticeBtn: str("startingPracticeBtn"),
+        openPracticeBtn: (b) =>
+            interpolateTemplate(str("openPracticeBtn"), { badgeLabel: b }),
+        extendSandboxBtn: str("extendSandboxBtn"),
+        extendingSandboxBtn: str("extendingSandboxBtn"),
+        resetSandboxBtn: str("resetSandboxBtn"),
+        stopSandboxBtn: str("stopSandboxBtn"),
+        practiceBridgeHint: str("practiceBridgeHint"),
+        refresherSimulationNote: str("refresherSimulationNote"),
+        refresherAdminTabLabel: str("refresherAdminTabLabel"),
+        activeSandboxShutdownBanner: (dur, at) =>
+            interpolateTemplate(str("activeSandboxShutdownBanner"), {
+                dur,
+                atSuffix: at ? interpolateTemplate(str("atTimeSuffix"), { at }) : "",
+            }),
+        hideCoachLabel: str("hideCoachLabel"),
+        quickInjectLabel: str("quickInjectLabel"),
+        resetTrackLabel: str("resetTrackLabel"),
+        certificateButtonLabel: str("certificateButtonLabel"),
+        traineeNamePlaceholder: str("traineeNamePlaceholder"),
+        watchVideoSummary: str("watchVideoSummary"),
+        referenceImageSummary: str("referenceImageSummary"),
+        stepsSummary: str("stepsSummary"),
+        keyTermsSummary: str("keyTermsSummary"),
+        commonPitfallsHeading: str("commonPitfallsHeading"),
+        trackProgressLabel: (done, total) =>
+            interpolateTemplate(str("trackProgressLabel"), { done, total }),
+        overallProgressLabel: (done, total) =>
+            interpolateTemplate(str("overallProgressLabel"), { done, total }),
+        labBadgePrefix: str("labBadgePrefix"),
+        nextLabLabel: (badge) => interpolateTemplate(str("nextLabLabel"), { badge }),
+        whyItMattersLabel: str("whyItMattersLabel"),
+        openPageLabel: str("openPageLabel"),
+        openSplitAdminLabel: str("openSplitAdminLabel"),
+        closeSplitAdminLabel: str("closeSplitAdminLabel"),
+        showMeWhereLabel: str("showMeWhereLabel"),
+        markCompleteLabel: str("markCompleteLabel"),
+        verifiedBadgeLabel: str("verifiedBadgeLabel"),
+        completedBadgeLabel: str("completedBadgeLabel"),
+        pendingBadgeLabel: str("pendingBadgeLabel"),
+        objectivePrefix: str("objectivePrefix"),
+        copiedNotice: str("copiedNotice"),
+        certificateSuccessNotice: str("certificateSuccessNotice"),
+        ttlRemainingLabel: (m) => interpolateTemplate(str("ttlRemainingLabel"), { minutes: m }),
+        presenceSoloTooltip: str("presenceSoloTooltip"),
+        presenceBadgeBrowsersOnly: (b) =>
+            interpolateTemplate(str("presenceBadgeBrowsersOnly"), { browsers: b }),
+        presenceBadgeBrowsersAndUsers: (b, u) =>
+            interpolateTemplate(str("presenceBadgeBrowsersAndUsers"), { browsers: b, users: u }),
+        presenceMoreParticipants: (c) =>
+            interpolateTemplate(str("presenceMoreParticipants"), { count: c }),
+        presenceSharedTooltip: (p) =>
+            p
+                ? interpolateTemplate(str("presenceSharedTooltipWithParticipants"), { participants: p })
+                : str("presenceSharedTooltipGeneric"),
+        sharedPresenceAlertTitle: (b) =>
+            interpolateTemplate(str("sharedPresenceAlertTitle"), { browsers: b }),
+        sharedPresenceAlertTitleWithUsers: (b, u) =>
+            interpolateTemplate(str("sharedPresenceAlertTitleWithUsers"), { browsers: b, users: u }),
+        sharedPresenceParticipantsLine: (p) =>
+            interpolateTemplate(str("sharedPresenceParticipantsLine"), { participants: p }),
+        sharedPresenceImpactNotice: str("sharedPresenceImpactNotice"),
+        academyPersonalBadge: str("academyPersonalBadge"),
+        academyTabsCount: (t) => interpolateTemplate(str("academyTabsCount"), { tabs: t }),
+        academyBadgeTooltip: (owner, idle) => {
+            const parts = [
+                owner
+                    ? interpolateTemplate(str("academyBadgeOwner"), { owner })
+                    : str("academyBadgeGeneric"),
+            ];
+            if (typeof idle === "number" && idle > 0) {
+                parts.push(interpolateTemplate(str("academyBadgeIdleSegment"), { idle }));
+            }
+            parts.push(str("academyBadgeIsolatedSegment"));
+            return parts.join(" · ");
+        },
+        academySessionNotice: (owner) =>
+            owner
+                ? interpolateTemplate(str("academySessionNoticeWithOwner"), { owner })
+                : str("academySessionNoticeGeneric"),
+        academySessionLimitsLine: (idle, dur, at) => {
+            const hard = interpolateTemplate(str("academyHardTtlSegment"), {
+                dur,
+                atSuffix: at ? interpolateTemplate(str("atTimeSuffix"), { at }) : "",
+            });
+            return typeof idle === "number" && idle > 0
+                ? interpolateTemplate(str("academyIdleAutoStopLine"), { idle, hard })
+                : interpolateTemplate(str("academyHardOnlyLine"), { hard });
+        },
+        academyResetSessionBtn: str("academyResetSessionBtn"),
+        academyResettingSessionBtn: str("academyResettingSessionBtn"),
+        academyEndSessionBtn: str("academyEndSessionBtn"),
+        academyEndingSessionBtn: str("academyEndingSessionBtn"),
+        academyResetConfirmPrompt: str("academyResetConfirmPrompt"),
+        academyEndConfirmPrompt: str("academyEndConfirmPrompt"),
+        academyResetConfirmBtn: str("academyResetConfirmBtn"),
+        academyEndConfirmBtn: str("academyEndConfirmBtn"),
+        academyCancelActionBtn: str("academyCancelActionBtn"),
+    };
+}
+
+export const TRAINING_COACH_UI: Record<Locale, TrainingCoachUiStrings> = new Proxy(
+    {} as Record<Locale, TrainingCoachUiStrings>,
+    {
+        get(_target, prop) {
+            if (typeof prop !== "string") return undefined;
+            return getTrainingCoachUi(prop);
+        },
     },
-    es: {
-        sandboxBadge: "ENTORNO DE PRÁCTICA",
-        sandboxBannerNote: "Solo datos de entrenamiento · Cero impacto en BD / Parquet real · Se borra al apagarse",
-        coachButtonLabel: "Guía de Práctica",
-        walkthroughButtonLabel: "Recorrido guiado",
-        walkthroughButtonHint: "Abrir pasos guiados, videoguías 1080p y lanzamiento en 1 clic del entorno de práctica :8444 (solo lectura en consola real)",
-        refresherBadge: "REPASO SOLO LECTURA",
-        refresherOrientationSummary: "Cómo funciona este recorrido y apagado automático del entorno (:8444)",
-        refresherSafeNote: "Está en la consola operativa real (:443). Consultar pasos, términos clave, vídeos, capturas y resaltar controles aquí es 100 % de solo lectura y nunca inyecta alarmas falsas ni altera datos reales. (Pulsar botones operativos reales en la página principal sí actúa sobre el sitio en vivo).",
-        practiceCardTitle: "¿Desea práctica interactiva segura? Entorno aislado (:8444)",
-        practiceIsolationBullet: "Cero impacto real: Ejecuta carriles desechables (DemoLane01 / DemoLane02) con flujos simulados (archive.enabled = false). Nada en :8444 toca PostgreSQL real, Parquet, config.json ni relés físicos.",
-        practiceShutdownBullet: (m) => `Apagado y borrado automático (${m} min): Se apaga automáticamente tras ${m} minutos y purga todos los datos de práctica (< 2 s) para no consumir RAM durante la noche.`,
-        practiceSignInBullet: "Acceso, HTTPS y exportaciones: Abre https://<host>:8444 en LAN/VPN (o https://<sitio>-sandbox.<hub> con Let's Encrypt en túneles remotos) con su usuario/contraseña, SSO o Passkey actual. Toda exportación lleva marca TRAINING SANDBOX — NON-OPERATIONAL; descargue su PDF de finalización antes del apagado.",
-        practiceRunningStatus: (dur, at) => `Entorno ACTIVO · Se apaga y purga en ${dur}${at ? ` (a las ${at})` : ""}`,
-        practiceStoppedStatus: (m) => `Entorno DETENIDO · Se apaga automáticamente ${m} min después de iniciar (requiere ≥ 3.5 GiB de RAM libre)`,
-        launchPracticeBtn: (b) => `Iniciar entorno de práctica (${b})`,
-        startingPracticeBtn: "Iniciando entorno de práctica (~20–40 s)...",
-        openPracticeBtn: (b) => `Abrir entorno de práctica (${b})`,
-        extendSandboxBtn: "Extender +2h",
-        extendingSandboxBtn: "Extendiendo...",
-        resetSandboxBtn: "Reiniciar",
-        stopSandboxBtn: "Detener",
-        practiceBridgeHint: "El inicio en 1 clic en Ubuntu se habilita una vez con `sudo bash oscar.sh sandbox enable-ui-bridge`, o por CLI (`sudo bash oscar.sh sandbox start` / `.\\oscar.bat sandbox start`).",
-        refresherSimulationNote: "La inyección de alarmas simuladas y los archivos de muestra se activan automáticamente dentro del entorno :8444.",
-        refresherAdminTabLabel: "Abrir SensorHub Admin (nueva pestaña — consola real)",
-        activeSandboxShutdownBanner: (dur, at) => `Apagado automático en ${dur}${at ? ` (a las ${at})` : ""}: todos los datos y ajustes de práctica se borran al expirar el temporizador. Descargue abajo su PDF de finalización antes del apagado.`,
-        hideCoachLabel: "Minimizar guía",
-        quickInjectLabel: "Inyectar evento",
-        resetTrackLabel: "Reiniciar bloque",
-        certificateButtonLabel: "Descargar PDF de finalización",
-        traineeNamePlaceholder: "Nombre del operador para el PDF (opcional)",
-        watchVideoSummary: "Ver videoguía breve (1080p + subtítulos)",
-        referenceImageSummary: "Captura de referencia y relevancia operativa",
-        stepsSummary: "Pasos prácticos guiados y controles",
-        keyTermsSummary: "Términos clave explicados (glosario rápido)",
-        commonPitfallsHeading: "Atención / Errores frecuentes:",
-        trackProgressLabel: (done, total) => `Progreso del bloque: ${done} de ${total} ejercicios`,
-        overallProgressLabel: (done, total) => `Total: ${done}/${total}`,
-        labBadgePrefix: "Ejercicio",
-        nextLabLabel: (badge) => `Siguiente (${badge}) →`,
-        whyItMattersLabel: "Por qué importa:",
-        openPageLabel: "Ir a la página del ejercicio",
-        openSplitAdminLabel: "Abrir SensorHub Admin en vista dividida",
-        closeSplitAdminLabel: "Volver a OSCAR Viewer",
-        showMeWhereLabel: "Resaltar control en pantalla",
-        markCompleteLabel: "Marcar ejercicio completado",
-        verifiedBadgeLabel: "Verificado automáticamente",
-        completedBadgeLabel: "Completado",
-        pendingBadgeLabel: "En curso",
-        objectivePrefix: "Verificación:",
-        copiedNotice: "Copiado al portapapeles",
-        certificateSuccessNotice: "Se descargó el registro PDF de finalización de 1 página.",
-        ttlRemainingLabel: (m) => `${m} min restantes`,
-    },
-    fr: {
-        sandboxBadge: "BAC À SABLE DE FORMATION",
-        sandboxBannerNote: "Données d’exercice uniquement · Zéro impact BD / Parquet réel · Purgé à l’extinction",
-        coachButtonLabel: "Coach Formation",
-        walkthroughButtonLabel: "Parcours guidé",
-        walkthroughButtonHint: "Ouvrir les ateliers guidés, vidéos 1080p et lancement en 1 clic du bac à sable :8444 (lecture seule sur la console réelle)",
-        refresherBadge: "RÉVISION LECTURE SEULE",
-        refresherOrientationSummary: "Fonctionnement du parcours et arrêt automatique du bac à sable (:8444)",
-        refresherSafeNote: "Vous êtes sur la console opérationnelle (:443). Parcourir les étapes, termes clés, vidéos, captures et mettre en évidence les contrôles ici est 100 % en lecture seule et n’injecte jamais de fausses alarmes. (Cliquer sur les vrais boutons de la page principale agit sur le site réel.)",
-        practiceCardTitle: "Pratique interactive sans risque : Bac à sable isolé (:8444)",
-        practiceIsolationBullet: "Zéro impact réel : Exécute des voies jetables (DemoLane01 / DemoLane02) avec flux simulés (archive.enabled = false). Rien sur :8444 ne touche PostgreSQL réel, Parquet, config.json ni les relais physiques.",
-        practiceShutdownBullet: (m) => `Extinction et purge automatiques (${m} min) : S’arrête automatiquement après ${m} minutes et efface toutes les données d’exercice (< 2 s) afin de préserver la RAM du serveur.`,
-        practiceSignInBullet: "Connexion, HTTPS et exports : Ouvre https://<hôte>:8444 sur LAN/VPN (ou https://<site>-sandbox.<hub> avec Let's Encrypt via tunnel distant) avec vos identifiants, SSO ou Passkey habituels. Tous les exports portent le filigrane TRAINING SANDBOX — NON-OPERATIONAL ; téléchargez votre PDF de réussite avant l’extinction.",
-        practiceRunningStatus: (dur, at) => `Bac à sable ACTIF · Arrêt et purge dans ${dur}${at ? ` (à ${at})` : ""}`,
-        practiceStoppedStatus: (m) => `Bac à sable ARRÊTÉ · Extinction automatique ${m} min après lancement (≥ 3,5 Gio de RAM libre requis)`,
-        launchPracticeBtn: (b) => `Lancer le bac à sable (${b})`,
-        startingPracticeBtn: "Démarrage du bac à sable (~20–40 s)...",
-        openPracticeBtn: (b) => `Ouvrir le bac à sable (${b})`,
-        extendSandboxBtn: "Prolonger +2h",
-        extendingSandboxBtn: "Prolongation...",
-        resetSandboxBtn: "Réinitialiser",
-        stopSandboxBtn: "Arrêter",
-        practiceBridgeHint: "Le lancement en 1 clic sous Ubuntu s’active une fois via `sudo bash oscar.sh sandbox enable-ui-bridge`, ou par CLI (`sudo bash oscar.sh sandbox start` / `.\\oscar.bat sandbox start`).",
-        refresherSimulationNote: "L’injection d’alarmes simulées et les fichiers d’exemple s’activent automatiquement dans le bac à sable :8444.",
-        refresherAdminTabLabel: "Ouvrir SensorHub Admin (nouvel onglet — console réelle)",
-        activeSandboxShutdownBanner: (dur, at) => `Extinction automatique dans ${dur}${at ? ` (à ${at})` : ""} : toutes les données d’exercice seront effacées à l’expiration. Téléchargez votre attestation PDF ci-dessous avant l’arrêt.`,
-        hideCoachLabel: "Réduire le coach",
-        quickInjectLabel: "Injecter un événement",
-        resetTrackLabel: "Réinitialiser le parcours",
-        certificateButtonLabel: "Télécharger le PDF de réussite",
-        traineeNamePlaceholder: "Nom du stagiaire pour le PDF (facultatif)",
-        watchVideoSummary: "Voir le guide vidéo court (1080p + sous-titres)",
-        referenceImageSummary: "Capture de référence et intérêt opérationnel",
-        stepsSummary: "Étapes pratiques guidées et commandes",
-        keyTermsSummary: "Termes clés expliqués (aide-mémoire)",
-        commonPitfallsHeading: "Points d’attention / Pièges courants :",
-        trackProgressLabel: (done, total) => `Avancement du parcours : ${done} sur ${total} ateliers`,
-        overallProgressLabel: (done, total) => `Global : ${done}/${total}`,
-        labBadgePrefix: "Atelier",
-        nextLabLabel: (badge) => `Suivant (${badge}) →`,
-        whyItMattersLabel: "Pourquoi c’est essentiel :",
-        openPageLabel: "Ouvrir la page de l’atelier",
-        openSplitAdminLabel: "Ouvrir SensorHub Admin en vue partagée",
-        closeSplitAdminLabel: "Revenir à OSCAR Viewer",
-        showMeWhereLabel: "Mettre en évidence à l’écran",
-        markCompleteLabel: "Marquer comme terminé",
-        verifiedBadgeLabel: "Auto-vérifié",
-        completedBadgeLabel: "Terminé",
-        pendingBadgeLabel: "En cours",
-        objectivePrefix: "Objectif vérifié :",
-        copiedNotice: "Copié dans le presse-papiers",
-        certificateSuccessNotice: "Attestation PDF de formation (1 page) téléchargée.",
-        ttlRemainingLabel: (m) => `${m} min restantes`,
-    },
-    el: {
-        sandboxBadge: "ΠΕΡΙΒΑΛΛΟΝ ΕΚΠΑΙΔΕΥΣΗΣ",
-        sandboxBannerNote: "Μόνο δεδομένα εξάσκησης · Μηδενική επίδραση σε ΒΔ / Parquet · Διαγράφεται στον τερματισμό",
-        coachButtonLabel: "Οδηγός Εκπαίδευσης",
-        walkthroughButtonLabel: "Καθοδηγούμενη περιήγηση",
-        walkthroughButtonHint: "Άνοιγμα καθοδηγούμενων βημάτων, βιντεοοδηγών 1080p και εκκίνησης με 1 κλικ του περιβάλλοντος εξάσκησης :8444 (μόνο ανάγνωση στη ζωντανή κονσόλα)",
-        refresherBadge: "ΕΠΑΝΑΛΗΨΗ ΜΟΝΟ ΑΝΑΓΝΩΣΗΣ",
-        refresherOrientationSummary: "Πώς λειτουργεί η περιήγηση & αυτόματος τερματισμός περιβάλλοντος (:8444)",
-        refresherSafeNote: "Βρίσκεστε στη ζωντανή επιχειρησιακή κονσόλα (:443). Η προβολή βημάτων, όρων, βίντεο, εικόνων και η επισήμανση στοιχείων εδώ είναι 100% μόνο για ανάγνωση και δεν εγχέει ποτέ εικονικούς συναγερμούς. (Τα πραγματικά κουμπιά της κύριας σελίδας επιδρούν στο ζωντανό σύστημα.)",
-        practiceCardTitle: "Θέλετε ασφαλή πρακτική εξάσκηση; Απομονωμένο περιβάλλον (:8444)",
-        practiceIsolationBullet: "Μηδενική επίδραση στην παραγωγή: Εκτελεί αναλώσιμες λωρίδες (DemoLane01 / DemoLane02) με εικονικές ροές (archive.enabled = false). Τίποτα στο :8444 δεν αγγίζει την PostgreSQL παραγωγής, τα Parquet, το config.json ή τα φυσικά ρελέ RPM.",
-        practiceShutdownBullet: (m) => `Αυτόματος τερματισμός & διαγραφή (${m} λεπτά): Τερματίζεται αυτόματα μετά από ${m} λεπτά και διαγράφει μόνιμα όλα τα δεδομένα εξάσκησης (< 2 δευτ.) ώστε να μην δεσμεύεται μνήμη RAM.`,
-        practiceSignInBullet: "Σύνδεση, HTTPS & εξαγωγές: Ανοίγει το https://<host>:8444 σε LAN/VPN (ή https://<site>-sandbox.<hub> με Let's Encrypt σε απομακρυσμένη σήραγγα) με τα υπάρχοντα στοιχεία, SSO ή Passkey σας. Κάθε εξαγωγή φέρει υδατογράφημα TRAINING SANDBOX — NON-OPERATIONAL· κατεβάστε το PDF ολοκλήρωσης πριν από τον τερματισμό.",
-        practiceRunningStatus: (dur, at) => `Περιβάλλον ΕΝΕΡΓΟ · Αυτόματος τερματισμός & εκκαθάριση σε ${dur}${at ? ` (στις ${at})` : ""}`,
-        practiceStoppedStatus: (m) => `Περιβάλλον ΑΝΕΝΕΡΓΟ · Αυτόματος τερματισμός ${m} λεπτά μετά την εκκίνηση (απαιτεί ≥ 3,5 GiB ελεύθερη RAM)`,
-        launchPracticeBtn: (b) => `Εκκίνηση περιβάλλοντος εξάσκησης (${b})`,
-        startingPracticeBtn: "Εκκίνηση περιβάλλοντος εξάσκησης (~20–40 δευτ.)...",
-        openPracticeBtn: (b) => `Άνοιγμα περιβάλλοντος εξάσκησης (${b})`,
-        extendSandboxBtn: "Παράταση +2ώ",
-        extendingSandboxBtn: "Παράταση...",
-        resetSandboxBtn: "Επαναφορά",
-        stopSandboxBtn: "Διακοπή",
-        practiceBridgeHint: "Η εκκίνηση με 1 κλικ σε Ubuntu ενεργοποιείται μία φορά με `sudo bash oscar.sh sandbox enable-ui-bridge`, ή μέσω CLI (`sudo bash oscar.sh sandbox start` / `.\\oscar.bat sandbox start`).",
-        refresherSimulationNote: "Η έγχυση εικονικών συναγερμών και τα δείγματα αρχείων ενεργοποιούνται αυτόματα μέσα στο περιβάλλον :8444.",
-        refresherAdminTabLabel: "Άνοιγμα SensorHub Admin (νέα καρτέλα — ζωντανή κονσόλα)",
-        activeSandboxShutdownBanner: (dur, at) => `Αυτόματος τερματισμός σε ${dur}${at ? ` (στις ${at})` : ""}: όλα τα δεδομένα εξάσκησης διαγράφονται αυτόματα στη λήξη. Εξαγάγετε το PDF ολοκλήρωσης παρακάτω πριν από τον τερματισμό.`,
-        hideCoachLabel: "Ελαχιστοποίηση οδηγού",
-        quickInjectLabel: "Έγχυση συμβάντος",
-        resetTrackLabel: "Επαναφορά ενότητας",
-        certificateButtonLabel: "Λήψη PDF ολοκλήρωσης",
-        traineeNamePlaceholder: "Ονοματεπώνυμο εκπαιδευόμενου για PDF (προαιρετικό)",
-        watchVideoSummary: "Προβολή σύντομου βιντεοοδηγού (1080p + υπότιτλοι)",
-        referenceImageSummary: "Εικόνα αναφοράς & επιχειρησιακή σημασία",
-        stepsSummary: "Καθοδηγούμενα πρακτικά βήματα & ενέργειες",
-        keyTermsSummary: "Βασικοί όροι (γρήγορο γλωσσάριο)",
-        commonPitfallsHeading: "Προσοχή / Συχνές παγίδες:",
-        trackProgressLabel: (done, total) => `Πρόοδος ενότητας: ${done} από ${total} ασκήσεις`,
-        overallProgressLabel: (done, total) => `Σύνολο: ${done}/${total}`,
-        labBadgePrefix: "Άσκηση",
-        nextLabLabel: (badge) => `Επόμενη (${badge}) →`,
-        whyItMattersLabel: "Επιχειρησιακή σημασία:",
-        openPageLabel: "Μετάβαση στη σελίδα άσκησης",
-        openSplitAdminLabel: "Άνοιγμα SensorHub Admin σε διπλή προβολή",
-        closeSplitAdminLabel: "Επιστροφή στο OSCAR Viewer",
-        showMeWhereLabel: "Επισήμανση στοιχείου στην οθόνη",
-        markCompleteLabel: "Σήμανση ως ολοκληρωμένο",
-        verifiedBadgeLabel: "Αυτόματη επαλήθευση",
-        completedBadgeLabel: "Ολοκληρώθηκε",
-        pendingBadgeLabel: "Σε εξέλιξη",
-        objectivePrefix: "Έλεγχος στόχου:",
-        copiedNotice: "Αντιγράφηκε στο πρόχειρο",
-        certificateSuccessNotice: "Λήφθηκε το αρχείο PDF ολοκλήρωσης 1 σελίδας.",
-        ttlRemainingLabel: (m) => `${m} λεπ. ακόμη`,
-    },
-};
+);
+
+function createTrackFieldProxy(
+    trackId: string,
+    field: "shortLabel" | "title" | "subtitle" | "roleScope",
+): Record<Locale, string> {
+    return new Proxy({} as Record<Locale, string>, {
+        get(_target, prop) {
+            if (typeof prop !== "string") return undefined;
+            const tr = getLoadedTrainingPack(prop).tracks[trackId];
+            const enTr = getEnglishLocaleBundle().training.tracks[trackId];
+            return tr?.[field] ?? enTr?.[field] ?? "";
+        },
+    });
+}
+
+function makeTrack(id: "operator" | "supervisor" | "administrator"): TrainingTrackDefinition {
+    return {
+        id,
+        shortLabel: createTrackFieldProxy(id, "shortLabel"),
+        title: createTrackFieldProxy(id, "title"),
+        subtitle: createTrackFieldProxy(id, "subtitle"),
+        roleScope: createTrackFieldProxy(id, "roleScope"),
+    };
+}
 
 export const TRAINING_TRACKS: readonly TrainingTrackDefinition[] = [
-    {
-        id: "operator",
-        shortLabel: {
-            en: "1 · Operator",
-            es: "1 · Operador",
-            fr: "1 · Opérateur",
-            el: "1 · Χειριστής",
-        },
-        title: {
-            en: "Track 1 — Gatehouse Operator & Viewer (8 Labs)",
-            es: "Bloque 1 — Operador de garita y Visor (8 ejercicios)",
-            fr: "Parcours 1 — Opérateur de guérite et Observateur (8 ateliers)",
-            el: "Ενότητα 1 — Χειριστής πύλης & Θεατής (8 ασκήσεις)",
-        },
-        subtitle: {
-            en: "Complete frontline curriculum on DemoLane01: console orientation, shift alerts, fault triage, live waveforms & site/patrol maps, Disposition Codes 1–11, NORM/Extended/Neutron safety, OCR/.n42/QR, 16-bit Cargo X-Ray, and Custom Dashboards.",
-            es: "Formación operativa completa en DemoLane01: orientación, alertas de turno, fallos, curvas y mapa/patrullas, Códigos 1–11, seguridad NORM/Neutrones, OCR/.n42/QR, rayos X UFF 16 bits y Paneles personalizados.",
-            fr: "Formation terrain complète sur DemoLane01 : prise en main, alertes, défauts, courbes et carte/patrouilles, Codes 1–11, sûreté NORM/Neutrons, OCR/.n42/QR, rayons X UFF 16 bits et Tableaux personnalisés.",
-            el: "Πλήρης εκπαίδευση πρώτης γραμμής στη DemoLane01: εισαγωγή, ειδοποιήσεις, βλάβες, καμπύλες & χάρτης/περίπολοι, Κωδικοί 1–11, NORM/Νετρόνια, OCR/.n42/QR, ακτινογραφίες UFF 16-bit και Προσαρμοσμένοι πίνακες.",
-        },
-        roleScope: {
-            en: "Role guide: `Viewer` accounts monitor dashboards, events, maps, and reports (read-only); `Operator` accounts also submit adjudications, attach `.n42`/`.uff` evidence, and transfer QR packets.",
-            es: "Guía de roles: `Visor` supervisa paneles, eventos, mapas e informes (solo lectura); `Operador` además adjudica alarmas, adjunta `.n42`/`.uff` y transfiere códigos QR.",
-            fr: "Rôles : `Observateur` consulte tableaux, événements, cartes et rapports (lecture seule) ; `Opérateur` adjuge les alarmes, joint `.n42`/`.uff` et transfère des QR.",
-            el: "Ρόλοι: `Θεατής` παρακολουθεί πίνακες, συμβάντα, χάρτες & αναφορές (μόνο ανάγνωση)· `Χειριστής` υποβάλλει αξιολογήσεις, `.n42`/`.uff` και μεταφορές QR.",
-        },
-    },
-    {
-        id: "supervisor",
-        shortLabel: {
-            en: "2 · Supervisor",
-            es: "2 · Supervisor",
-            fr: "2 · Superviseur",
-            el: "2 · Επόπτης",
-        },
-        title: {
-            en: "Track 2 — Shift Supervisor & Analyst (6 Labs)",
-            es: "Bloque 2 — Supervisor de turno y analista (6 ejercicios)",
-            fr: "Parcours 2 — Superviseur et analyste (6 ateliers)",
-            el: "Ενότητα 2 — Επόπτης βάρδιας & αναλυτής (6 ασκήσεις)",
-        },
-        subtitle: {
-            en: "Seeds 2 Operational View lanes (`north-gate`, `south-gate`) with SNM/Medical/NORM/multi-pass history: view scoping, deep event auditing & Legal Holds, all 7 report types & UpSet SNM analytics, multi-node federation, Support Bundles, and Predictive Subsystem Health, Bulk Triage & NMT Maintenance Handoff.",
-            es: "Prepara 2 carriles (`north-gate`, `south-gate`) con historial SNM/Médico/NORM/multipasada: vistas, auditoría y retención legal, 7 tipos de informe y UpSet SNM, federación multinodo, paquetes de soporte y Salud predictiva, triaje masivo y Entrega de mantenimiento NMT.",
-            fr: "Prépare 2 voies (`north-gate`, `south-gate`) avec historique SNM/Médical/NORM/multi-passages : vues, audit et gels juridiques, 7 types de rapports et UpSet SNM, fédération, dossiers de support et Santé prédictive, tri groupé et Transfert maintenance NMT.",
-            el: "Προετοιμάζει 2 λωρίδες (`north-gate`, `south-gate`) με ιστορικό SNM/Ιατρικά/NORM: προβολές, έλεγχος & νομική δέσμευση, 7 τύποι αναφορών & UpSet SNM, ομοσπονδία, πακέτα υποστήριξης και Προγνωστική υγεία, μαζική διαλογή & Παράδοση συντήρησης NMT.",
-        },
-        roleScope: {
-            en: "Role guide: Shift Supervisors typically hold `Operator` or `Administrator` privileges across all site views (`All Lanes`) to audit `9998`/`9999` auto-releases, run bulk adjudications, and federate sites.",
-            es: "Guía de roles: los supervisores suelen tener privilegios de `Operador` o `Administrador` en todas las vistas (`Todos los carriles`) para auditar `9998`/`9999`, adjudicar en lote y federar sedes.",
-            fr: "Rôles : les superviseurs disposent généralement des droits `Opérateur` ou `Administrateur` sur toutes les voies pour auditer `9998`/`9999`, adjuger en masse et fédérer les sites.",
-            el: "Ρόλοι: οι επόπτες διαθέτουν συνήθως δικαιώματα `Χειριστή` ή `Διαχειριστή` σε όλες τις λωρίδες για έλεγχο `9998`/`9999`, μαζική αξιολόγηση και ομοσπονδία.",
-        },
-    },
-    {
-        id: "administrator",
-        shortLabel: {
-            en: "3 · Administrator",
-            es: "3 · Administrador",
-            fr: "3 · Administrateur",
-            el: "3 · Διαχειριστής",
-        },
-        title: {
-            en: "Track 3 — System Administrator (9 Labs · Blank Slate)",
-            es: "Bloque 3 — Administrador del sistema (9 ejercicios · Desde cero)",
-            fr: "Parcours 3 — Administrateur système (9 ateliers · Page blanche)",
-            el: "Ενότητα 3 — Διαχειριστής συστήματος (9 ασκήσεις · Από το μηδέν)",
-        },
-        subtitle: {
-            en: "Complete Day-0 to Year-10 lifecycle on a blank-slate sandbox (0 lanes + local Rapiscan/RS-350/RTSP/WebRelay): manual & CSV lane setup, EML/OCR/CAS Proxy, Users/RBAC/Passkeys/SSO, Extensions, WebRelay, Mobile Detectors, USB Backups/DR, and Zero-Login Updates + 10-Year Storage.",
-            es: "Ciclo completo del Día 0 al Año 10 (0 carriles + simuladores locales): carriles manuales/CSV, EML/OCR/Proxy CAS, Usuarios/RBAC/Passkeys/SSO, Extensiones, WebRelay, Detectores móviles, Copias USB/DR y Actualizaciones + Almacenamiento 10 años.",
-            fr: "Cycle complet du Jour 0 à l’An 10 (0 voie + simulateurs locaux) : voies manuelles/CSV, EML/OCR/Proxy CAS, Utilisateurs/RBAC/Passkeys/SSO, Extensions, WebRelay, Détecteurs mobiles, Sauvegardes USB/DR et Mises à jour + Stockage 10 ans.",
-            el: "Πλήρης κύκλος ζωής από Ημέρα 0 έως Έτος 10 (0 λωρίδες + τοπικοί εξομοιωτές): χειροκίνητες/CSV λωρίδες, EML/OCR/CAS Proxy, Χρήστες/RBAC/Passkeys/SSO, Επεκτάσεις, WebRelay, Κινητοί ανιχνευτές, Αντίγραφα USB/DR και Ενημερώσεις + 10ετής αποθήκευση.",
-        },
-        roleScope: {
-            en: "Role guide: Requires `Administrator` role (access to `/sensorhub/admin`, `/users` admin controls, `/extensions`, `/usb-backups`, and System Update). Nothing done on `:8444` ever touches production.",
-            es: "Guía de roles: requiere rol `Administrador` (`/sensorhub/admin`, gestión de `/users`, `/extensions`, `/usb-backups` y Actualización del sistema). Nada en `:8444` afecta a producción.",
-            fr: "Rôles : requiert le rôle `Administrateur` (`/sensorhub/admin`, gestion `/users`, `/extensions`, `/usb-backups` et Mise à jour système). Rien sur `:8444` ne touche la production.",
-            el: "Ρόλοι: απαιτείται ρόλος `Διαχειριστή` (`/sensorhub/admin`, διαχείριση `/users`, `/extensions`, `/usb-backups` και Ενημέρωση συστήματος). Τίποτα στο `:8444` δεν επηρεάζει την παραγωγή.",
-        },
-    },
+    makeTrack("operator"),
+    makeTrack("supervisor"),
+    makeTrack("administrator"),
 ];
 
 export const TRAINING_LABS: readonly TrainingLabDefinition[] = [

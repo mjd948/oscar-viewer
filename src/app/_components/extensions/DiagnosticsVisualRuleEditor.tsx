@@ -48,6 +48,10 @@ import {
     uploadDiagnosticsRulePackJson,
     validateDiagnosticsRuleParam,
 } from '@/lib/data/oscar/RuntimeExtensionsApi';
+import {
+    localizeDiagnosticRule,
+    localizeDiagnosticRuleParam,
+} from '@/lib/data/oscar/DiagnosticsRuleTranslations';
 import './RuntimeExtensionsManager.css';
 
 export interface DiagnosticsVisualRuleEditorProps {
@@ -85,13 +89,15 @@ function buildInitialDraftState(catalog: DiagnosticsRuleCatalogItem[]): {
 function formatDefaultParamValue(
     param: DiagnosticsRuleParamCatalogItem,
     onLabel: string,
-    offLabel: string
+    offLabel: string,
+    localizedUnit?: string
 ): string {
     if (param.type === 'BOOLEAN') {
         return toBooleanRuleParam(param.defaultValue) ? onLabel : offLabel;
     }
     const base = String(param.defaultValue);
-    return param.unit ? `${base} ${param.unit}` : base;
+    const unit = localizedUnit !== undefined ? localizedUnit : param.unit;
+    return unit ? `${base} ${unit}` : base;
 }
 
 export default function DiagnosticsVisualRuleEditor({
@@ -99,7 +105,7 @@ export default function DiagnosticsVisualRuleEditor({
     onStatusUpdated,
     refreshNonce = 0,
 }: DiagnosticsVisualRuleEditorProps) {
-    const { t } = useLanguage();
+    const { language, t } = useLanguage();
     const theme = useTheme();
     const idPrefix = React.useId();
     const formHeadingId = `${idPrefix}-heading`;
@@ -255,13 +261,17 @@ export default function DiagnosticsVisualRuleEditor({
                 return false;
             }
             if (!q) return true;
+            const localizedRule = localizeDiagnosticRule(rule, language);
             const paramText = (rule.parameters ?? [])
-                .map((p) => `${p.name} ${p.description} ${p.unit}`)
+                .map((p) => {
+                    const locParam = localizeDiagnosticRuleParam(rule.ruleId, p, language);
+                    return `${p.name} ${p.description} ${p.unit} ${locParam.description} ${locParam.unit}`;
+                })
                 .join(' ');
-            const haystack = `${rule.displayName} ${rule.ruleId} ${rule.targetDtc} ${rule.description} ${paramText}`.toLowerCase();
+            const haystack = `${rule.displayName} ${localizedRule.displayName} ${rule.ruleId} ${rule.targetDtc} ${rule.description} ${localizedRule.description} ${paramText}`.toLowerCase();
             return haystack.includes(q);
         });
-    }, [catalog, diffSummary, filterMode, searchQuery]);
+    }, [catalog, diffSummary, filterMode, language, searchQuery]);
 
     const handleToggleRule = (ruleId: string, enabled: boolean) => {
         setActionError(null);
@@ -651,6 +661,7 @@ export default function DiagnosticsVisualRuleEditor({
                                 const isRuleModified = diffSummary.modifiedRuleIds.has(rule.ruleId);
                                 const ruleDraft = draftParams[rule.ruleId] ?? {};
                                 const ruleHeadingId = `${idPrefix}-rule-${rule.ruleId}`;
+                                const localizedRule = localizeDiagnosticRule(rule, language);
 
                                 return (
                                     <Paper
@@ -685,7 +696,7 @@ export default function DiagnosticsVisualRuleEditor({
                                                             component="h3"
                                                             fontWeight={700}
                                                         >
-                                                            {rule.displayName}
+                                                            {localizedRule.displayName}
                                                         </Typography>
                                                         {rule.targetDtc && (
                                                             <Chip
@@ -747,7 +758,7 @@ export default function DiagnosticsVisualRuleEditor({
                                                         disabled={!isRuleModified || isBusy}
                                                         onClick={() => handleResetSingleRule(rule)}
                                                         aria-label={t('diagRuleEditorResetRuleAria', {
-                                                            rule: rule.displayName,
+                                                            rule: localizedRule.displayName,
                                                         })}
                                                         data-testid={`rule-reset-${rule.ruleId}`}
                                                     >
@@ -766,7 +777,7 @@ export default function DiagnosticsVisualRuleEditor({
                                                                 data-testid={`rule-toggle-${rule.ruleId}`}
                                                                 inputProps={{
                                                                     'aria-label': t('diagRuleEditorToggleRuleAria', {
-                                                                        rule: rule.displayName,
+                                                                        rule: localizedRule.displayName,
                                                                     }),
                                                                 }}
                                                             />
@@ -782,9 +793,9 @@ export default function DiagnosticsVisualRuleEditor({
                                                 </Stack>
                                             </Stack>
 
-                                            {rule.description && (
+                                            {localizedRule.description && (
                                                 <Typography variant="body2" color="text.secondary">
-                                                    {rule.description}
+                                                    {localizedRule.description}
                                                 </Typography>
                                             )}
 
@@ -797,7 +808,7 @@ export default function DiagnosticsVisualRuleEditor({
                                                 <Box
                                                     sx={{
                                                         display: 'grid',
-                                                        gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+                                                        gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))',
                                                         gap: 1.5,
                                                         pt: 0.5,
                                                     }}
@@ -814,10 +825,16 @@ export default function DiagnosticsVisualRuleEditor({
                                                                 ? toBooleanRuleParam(param.effectiveValue)
                                                                 : String(param.effectiveValue ?? '');
                                                         const paramModified = isDiagnosticsRuleParamModified(param, rawVal);
+                                                        const localizedParam = localizeDiagnosticRuleParam(
+                                                            rule.ruleId,
+                                                            param,
+                                                            language
+                                                        );
                                                         const defaultDisplay = formatDefaultParamValue(
                                                             param,
                                                             t('diagRuleEditorBooleanEnabled'),
-                                                            t('diagRuleEditorBooleanDisabled')
+                                                            t('diagRuleEditorBooleanDisabled'),
+                                                            localizedParam.unit
                                                         );
 
                                                         if (param.type === 'BOOLEAN') {
@@ -838,11 +855,11 @@ export default function DiagnosticsVisualRuleEditor({
                                                                         <Stack
                                                                             direction="row"
                                                                             justifyContent="space-between"
-                                                                            alignItems="center"
+                                                                            alignItems="flex-start"
                                                                             spacing={1}
                                                                         >
                                                                             <FormControlLabel
-                                                                                sx={{ m: 0 }}
+                                                                                sx={{ m: 0, minInlineSize: 0 }}
                                                                                 control={
                                                                                     <Switch
                                                                                         size="small"
@@ -865,7 +882,10 @@ export default function DiagnosticsVisualRuleEditor({
                                                                                     <Typography
                                                                                         variant="body2"
                                                                                         fontWeight={600}
-                                                                                        sx={{ fontFamily: 'monospace' }}
+                                                                                        sx={{
+                                                                                            fontFamily: 'monospace',
+                                                                                            overflowWrap: 'anywhere',
+                                                                                        }}
                                                                                     >
                                                                                         {param.name}
                                                                                     </Typography>
@@ -877,11 +897,12 @@ export default function DiagnosticsVisualRuleEditor({
                                                                                 label={t('diagRuleEditorDefaultBadge', {
                                                                                     value: defaultDisplay,
                                                                                 })}
+                                                                                sx={{ flexShrink: 0 }}
                                                                             />
                                                                         </Stack>
-                                                                        {param.description && (
+                                                                        {localizedParam.description && (
                                                                             <Typography variant="caption" color="text.secondary">
-                                                                                {param.description}
+                                                                                {localizedParam.description}
                                                                             </Typography>
                                                                         )}
                                                                     </Stack>
@@ -893,27 +914,35 @@ export default function DiagnosticsVisualRuleEditor({
                                                         const helperText = paramError
                                                             ? `${paramError}${rangeHelper ? ` (${rangeHelper})` : ''}`
                                                             : rangeHelper;
+                                                        const paramLabelText = localizedParam.description || param.name;
 
                                                         return (
-                                                            <Box key={param.name} sx={{ minInlineSize: 0 }}>
+                                                            <Box
+                                                                key={param.name}
+                                                                sx={{
+                                                                    minInlineSize: 0,
+                                                                    display: 'flex',
+                                                                    flexDirection: 'column',
+                                                                }}
+                                                            >
                                                                 <Stack
                                                                     direction="row"
                                                                     justifyContent="space-between"
-                                                                    alignItems="center"
-                                                                    spacing={0.75}
-                                                                    sx={{ mb: 0.5 }}
+                                                                    alignItems="flex-start"
+                                                                    spacing={1}
+                                                                    sx={{ mb: 0.75, flexGrow: 1 }}
                                                                 >
                                                                     <Typography
                                                                         variant="caption"
                                                                         color="text.secondary"
+                                                                        data-testid={`rule-param-label-${rule.ruleId}-${param.name}`}
                                                                         sx={{
-                                                                            overflow: 'hidden',
-                                                                            textOverflow: 'ellipsis',
-                                                                            whiteSpace: 'nowrap',
+                                                                            lineHeight: 1.35,
+                                                                            minInlineSize: 0,
+                                                                            overflowWrap: 'break-word',
                                                                         }}
-                                                                        title={param.description || param.name}
                                                                     >
-                                                                        {param.description || param.name}
+                                                                        {paramLabelText}
                                                                     </Typography>
                                                                     <Chip
                                                                         size="small"
@@ -922,6 +951,7 @@ export default function DiagnosticsVisualRuleEditor({
                                                                         label={t('diagRuleEditorDefaultBadge', {
                                                                             value: defaultDisplay,
                                                                         })}
+                                                                        data-testid={`rule-param-default-${rule.ruleId}-${param.name}`}
                                                                         sx={{ flexShrink: 0, height: 22 }}
                                                                     />
                                                                 </Stack>
@@ -954,9 +984,9 @@ export default function DiagnosticsVisualRuleEditor({
                                                                         spellCheck: false,
                                                                     }}
                                                                     InputProps={{
-                                                                        endAdornment: param.unit ? (
+                                                                        endAdornment: localizedParam.unit ? (
                                                                             <InputAdornment position="end">
-                                                                                {param.unit}
+                                                                                {localizedParam.unit}
                                                                             </InputAdornment>
                                                                         ) : undefined,
                                                                     }}

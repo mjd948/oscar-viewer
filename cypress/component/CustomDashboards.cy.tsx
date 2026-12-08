@@ -10,6 +10,7 @@ import {Provider} from "react-redux";
 import {configureStore} from "@reduxjs/toolkit";
 
 import {LanguageProvider, Locale, useLanguage} from "../../src/app/contexts/LanguageContext";
+import {preloadAllLocaleBundles} from "../../src/lib/i18n/localeLoader";
 import {DataSourceContext} from "../../src/app/contexts/DataSourceContext";
 import {getTheme} from "../../src/app/style/theme";
 import HelpDialog from "../../src/app/_components/HelpDialog";
@@ -108,6 +109,9 @@ function validExportPayload(pageOverrides: Partial<PageConfig> = {}) {
 }
 
 describe("opt-in custom dashboards: validation, caps, layout scoping, and scale-safe stats", () => {
+    before(() => {
+        cy.wrap(preloadAllLocaleBundles());
+    });
     beforeEach(() => {
         localStorage.clear();
         localStorage.setItem("language", "en");

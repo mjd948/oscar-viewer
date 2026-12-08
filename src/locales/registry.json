@@ -1,0 +1,123 @@
+[
+  {
+    "code": "en",
+    "nativeName": "English",
+    "englishName": "English",
+    "dir": "ltr",
+    "tier": "full",
+    "dayjsLocale": "en",
+    "hasManual": true,
+    "hasPdfManual": true,
+    "hasVideoCaptions": true
+  },
+  {
+    "code": "es",
+    "nativeName": "Español",
+    "englishName": "Spanish",
+    "dir": "ltr",
+    "tier": "full",
+    "dayjsLocale": "es",
+    "hasManual": true,
+    "hasPdfManual": true,
+    "hasVideoCaptions": true
+  },
+  {
+    "code": "fr",
+    "nativeName": "Français",
+    "englishName": "French",
+    "dir": "ltr",
+    "tier": "full",
+    "dayjsLocale": "fr",
+    "hasManual": true,
+    "hasPdfManual": true,
+    "hasVideoCaptions": true
+  },
+  {
+    "code": "el",
+    "nativeName": "Ελληνικά",
+    "englishName": "Greek",
+    "dir": "ltr",
+    "tier": "full",
+    "dayjsLocale": "el",
+    "hasManual": true,
+    "hasPdfManual": true,
+    "hasVideoCaptions": true
+  },
+  {
+    "code": "zh",
+    "nativeName": "中文",
+    "englishName": "Chinese (Simplified)",
+    "dir": "ltr",
+    "tier": "ui",
+    "dayjsLocale": "zh-cn",
+    "hasManual": true,
+    "hasPdfManual": false,
+    "hasVideoCaptions": true
+  },
+  {
+    "code": "hi",
+    "nativeName": "हिन्दी",
+    "englishName": "Hindi",
+    "dir": "ltr",
+    "tier": "ui",
+    "dayjsLocale": "hi",
+    "hasManual": true,
+    "hasPdfManual": false,
+    "hasVideoCaptions": true
+  },
+  {
+    "code": "ar",
+    "nativeName": "العربية",
+    "englishName": "Arabic",
+    "dir": "rtl",
+    "tier": "ui",
+    "dayjsLocale": "ar",
+    "hasManual": true,
+    "hasPdfManual": false,
+    "hasVideoCaptions": true
+  },
+  {
+    "code": "bn",
+    "nativeName": "বাংলা",
+    "englishName": "Bengali",
+    "dir": "ltr",
+    "tier": "ui",
+    "dayjsLocale": "bn",
+    "hasManual": true,
+    "hasPdfManual": false,
+    "hasVideoCaptions": true
+  },
+  {
+    "code": "pt",
+    "nativeName": "Português",
+    "englishName": "Portuguese",
+    "dir": "ltr",
+    "tier": "ui",
+    "dayjsLocale": "pt",
+    "hasManual": true,
+    "hasPdfManual": false,
+    "hasVideoCaptions": true
+  },
+  {
+    "code": "ru",
+    "nativeName": "Русский",
+    "englishName": "Russian",
+    "dir": "ltr",
+    "tier": "ui",
+    "dayjsLocale": "ru",
+    "hasManual": true,
+    "hasPdfManual": false,
+    "hasVideoCaptions": true
+  },
+  {
+    "code": "ur",
+    "nativeName": "اردو",
+    "englishName": "Urdu",
+    "dir": "rtl",
+    "tier": "ui",
+    "dayjsLocale": "ur",
+    "hasManual": true,
+    "hasPdfManual": false,
+    "hasVideoCaptions": true
+  }
+]

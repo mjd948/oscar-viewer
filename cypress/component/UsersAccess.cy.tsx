@@ -138,6 +138,7 @@ describe("Users, Passkeys & Access Control Console", () => {
     });
 
     it("enables Administrators to provision scoped users with temporary passwords and mint Federation Service Tokens", () => {
+        cy.viewport(1440, 900);
         const users: any[] = [
             {
                 username: "admin",
@@ -567,5 +568,471 @@ describe("Users, Passkeys & Access Control Console", () => {
             port: 8443,
         });
         expect(preservedCustomPort.port).to.equal(8443);
+    });
+
+    it("supports self-service passkey rename, password mismatch validation, and IP-access RP warning", () => {
+        let passkeys = [
+            {
+                id: "cGtfeXViaWtleV8wMg",
+                name: "Primary Control Room Key",
+                aaguid: "2fc0579f-8113-47ea-b116-bb5a8db9202a",
+                authenticatorLabel: "YubiKey 5 Series",
+                backupEligible: true,
+                backupState: true,
+                createdAt: 1731800000000,
+                lastUsedAt: 1731850000000,
+            },
+        ];
+
+        cy.intercept({method: "GET", pathname: "/sensorhub/session"}, {
+            statusCode: 200,
+            body: {
+                username: "shift.op",
+                displayName: "Shift Operator",
+                primaryRole: "operator",
+                roles: ["operator"],
+                isAdmin: false,
+                canAdjudicate: true,
+                isReadOnly: false,
+                allowedViews: [],
+                mustChangePassword: false,
+                passkeyUserId: "dXNlcl9zaGlmdA",
+                passkeyCount: 1,
+                authSource: "local",
+                keepSignedIn: false,
+                idleTimeoutSeconds: 1800,
+                absoluteTimeoutSeconds: 28800,
+                rpId: "",
+                rpIdSupported: false,
+            },
+        }).as("getSession");
+
+        cy.intercept({method: "GET", pathname: "/sensorhub/session/account/passkeys"}, (req) => {
+            req.reply({
+                statusCode: 200,
+                body: {
+                    rpId: "",
+                    rpIdSupported: false,
+                    passkeyUserId: "dXNlcl9zaGlmdA",
+                    acceptedCredentialIds: passkeys.map((p) => p.id),
+                    passkeys,
+                },
+            });
+        }).as("getPasskeys");
+
+        cy.intercept("PUT", "/sensorhub/session/account/passkeys/*", (req) => {
+            passkeys = [{...passkeys[0], name: req.body.name}];
+            req.reply({
+                statusCode: 200,
+                body: {
+                    rpId: "",
+                    rpIdSupported: false,
+                    passkeyUserId: "dXNlcl9zaGlmdA",
+                    acceptedCredentialIds: passkeys.map((p) => p.id),
+                    passkeys,
+                },
+            });
+        }).as("renamePasskey");
+
+        cy.mount(
+            <LanguageProvider>
+                <UsersAccessManager />
+            </LanguageProvider>,
+        );
+
+        cy.wait(["@getSession", "@getPasskeys"]);
+        cy.contains("Auto-expires after 30m idle / 8h max").should("be.visible");
+        cy.contains("All Facility Lanes").should("be.visible");
+        cy.contains("Passkeys require opening OSCAR via a domain name").should("be.visible");
+        cy.contains("Synced").should("be.visible");
+
+        // Rename passkey via dialog
+        cy.contains("button", "Rename").click();
+        cy.get('[role="dialog"]').within(() => {
+            cy.get("input").clear().type("Backup Supervisor YubiKey");
+            cy.contains("button", "Save").click();
+        });
+        cy.wait("@renamePasskey").its("request.body").should("deep.equal", {name: "Backup Supervisor YubiKey"});
+        cy.contains("Backup Supervisor YubiKey").should("be.visible");
+
+        // Show/Hide password toggle & mismatch validation
+        cy.contains("button", "Show").should("have.attr", "aria-pressed", "false").click();
+        cy.contains("button", "Hide").should("have.attr", "aria-pressed", "true");
+        cy.get('[data-testid="current-password-input"]').should("have.attr", "type", "text").type("OldSecretPassword!14");
+        cy.get('[data-testid="new-password-input"]').type("NewSecretPassword!14A");
+        cy.get('[data-testid="confirm-password-input"]').type("DifferentPassword!14B");
+        cy.get('[data-testid="update-password-btn"]').click();
+        cy.contains("New password and confirmation do not match.").should("be.visible");
+    });
+
+    it("supports Admin user edit, enable toggle, password reset, session revoke, user delete, and federation token revoke", () => {
+        cy.viewport(1440, 900);
+        let users: any[] = [
+            {
+                username: "admin",
+                displayName: "Primary Supervisor",
+                role: "admin",
+                roles: ["admin"],
+                enabled: true,
+                mustChangePassword: false,
+                allowedViews: [],
+                authSource: "local",
+                passkeyCount: 1,
+                activeSessions: 1,
+                createdAt: 1731700000000,
+                lastLoginAt: 1731850000000,
+            },
+            {
+                username: "lane.op",
+                displayName: "Lane Operator One",
+                role: "operator",
+                roles: ["operator"],
+                enabled: true,
+                mustChangePassword: false,
+                allowedViews: ["north-gate"],
+                authSource: "local",
+                passkeyCount: 0,
+                activeSessions: 2,
+                createdAt: 1731700000000,
+                lastLoginAt: 1731850000000,
+            },
+        ];
+        let federationTokens: any[] = [
+            {
+                id: "fed_site_1",
+                serviceUserId: "svc-fed-1122334455",
+                label: "Partner District HQ",
+                role: "viewer",
+                enabled: true,
+                tokenPrefix: "oscar_fed_1122334455...",
+                createdAt: 1731700000000,
+                expiresAt: 0,
+                lastUsedAt: 1731850000000,
+                createdBy: "admin",
+            },
+        ];
+
+        cy.intercept({method: "GET", pathname: "/sensorhub/session"}, {
+            statusCode: 200,
+            body: {
+                username: "admin",
+                displayName: "Primary Supervisor",
+                primaryRole: "admin",
+                roles: ["admin"],
+                isAdmin: true,
+                canAdjudicate: true,
+                isReadOnly: false,
+                allowedViews: [],
+                mustChangePassword: false,
+                passkeyUserId: "YWRtaW5fdXNlcjAx",
+                passkeyCount: 1,
+                authSource: "local",
+                keepSignedIn: true,
+                idleTimeoutSeconds: 0,
+                absoluteTimeoutSeconds: 0,
+                rpId: "portal.example.test",
+                rpIdSupported: true,
+            },
+        }).as("getAdminSession");
+
+        cy.intercept({method: "GET", pathname: "/sensorhub/session/account/passkeys"}, {
+            statusCode: 200,
+            body: {rpId: "portal.example.test", rpIdSupported: true, passkeyUserId: "YWRtaW5fdXNlcjAx", acceptedCredentialIds: [], passkeys: []},
+        });
+
+        cy.intercept({method: "GET", pathname: "/sensorhub/session/admin/overview"}, (req) => {
+            req.reply({
+                statusCode: 200,
+                body: {
+                    users,
+                    federationTokens,
+                    policy: {
+                        idleTimeoutSeconds: 0,
+                        absoluteTimeoutSeconds: 0,
+                        persistSessions: true,
+                        allowKeepSignedIn: true,
+                        persistentCookieMaxAgeSeconds: 31536000,
+                        sameSite: "Lax",
+                        secureCookie: true,
+                        webAuthnRpId: "",
+                        effectiveRpId: "portal.example.test",
+                        rpIdSupported: true,
+                        oidcEnabled: false,
+                        oidcProviderName: "Organization SSO",
+                        oidcIssuerUrl: "",
+                        oidcClientId: "",
+                        oidcHasClientSecret: false,
+                        oidcScopes: "openid profile email groups",
+                        oidcAdminGroup: "oscar-admins",
+                        oidcOperatorGroup: "oscar-operators",
+                        oidcDefaultRole: "viewer",
+                        trustedTunnelSsoEnabled: false,
+                        trustedTunnelUserHeader: "X-Authentik-Username",
+                        trustedTunnelGroupsHeader: "X-Authentik-Groups",
+                        trustedTunnelHasSharedSecret: false,
+                        trustedTunnelAutoProvisionViewer: false,
+                    },
+                    recovery: {
+                        bootstrapPasswordScrubbed: true,
+                        identityStorePersisted: true,
+                        includedInBackupArchive: "oscar-state.tar.gz",
+                    },
+                },
+            });
+        }).as("getOverview");
+
+        cy.intercept("PUT", "/sensorhub/session/admin/users/lane.op", (req) => {
+            const idx = users.findIndex((u) => u.username === "lane.op");
+            if (idx >= 0) {
+                users[idx] = {...users[idx], ...req.body};
+            }
+            req.reply({statusCode: 200, body: {user: users[idx]}});
+        }).as("updateUser");
+
+        cy.intercept("POST", "/sensorhub/session/admin/users/lane.op/reset-password", (req) => {
+            const idx = users.findIndex((u) => u.username === "lane.op");
+            users[idx] = {...users[idx], mustChangePassword: true};
+            req.reply({
+                statusCode: 200,
+                body: {
+                    user: users[idx],
+                    temporaryPassword: "RSET-PASS-9988-WXYZ",
+                    inviteToken: "oscar_inv_reset1234567_SecretResetToken",
+                    inviteExpiresAt: 1732464800000,
+                },
+            });
+        }).as("resetPassword");
+
+        cy.intercept("POST", "/sensorhub/session/admin/users/lane.op/revoke-sessions", (req) => {
+            const idx = users.findIndex((u) => u.username === "lane.op");
+            users[idx] = {...users[idx], activeSessions: 0};
+            req.reply({statusCode: 200, body: {revokedSessions: 2}});
+        }).as("revokeSessions");
+
+        cy.intercept("DELETE", "/sensorhub/session/admin/users/lane.op", (req) => {
+            users = users.filter((u) => u.username !== "lane.op");
+            req.reply({statusCode: 200, body: {deleted: true}});
+        }).as("deleteUser");
+
+        cy.intercept("DELETE", "/sensorhub/session/admin/federation-tokens/fed_site_1", (req) => {
+            federationTokens = [];
+            req.reply({statusCode: 200, body: {revoked: true}});
+        }).as("revokeFedToken");
+
+        cy.mount(
+            <LanguageProvider>
+                <UsersAccessManager />
+            </LanguageProvider>,
+        );
+
+        cy.wait(["@getAdminSession", "@getOverview"]);
+        cy.contains('[role="tab"]', "Users & Roles").click();
+
+        // Edit user displayName & gate scope
+        cy.contains("tr", "@lane.op").within(() => {
+            cy.contains("button", "Edit").click();
+        });
+        cy.get('[role="dialog"]').within(() => {
+            cy.contains("label", "Full Name / Label").parent().find("input").clear().type("Lane Operator Updated");
+            cy.contains("label", "Restrict to Operational Views").parent().find("input").clear().type("north-gate, south-gate");
+            cy.contains("button", "Save").click();
+        });
+        cy.wait("@updateUser").its("request.body").should("deep.equal", {
+            displayName: "Lane Operator Updated",
+            role: "operator",
+            allowedViews: ["north-gate", "south-gate"],
+        });
+        cy.contains("Lane Operator Updated").should("be.visible");
+        cy.contains("south-gate").should("be.visible");
+
+        // Reset password -> banner with temporary password & QR invite button
+        cy.get('[data-testid="reset-pw-lane.op"]').click();
+        cy.wait("@resetPassword");
+        cy.contains("RSET-PASS-9988-WXYZ").should("be.visible");
+        cy.get('[data-testid="open-single-invite-qr-btn"]').should("be.visible");
+
+        // Revoke active sessions
+        cy.contains("tr", "@lane.op").within(() => {
+            cy.contains("button", "Sign Out Sessions").click();
+        });
+        cy.wait("@revokeSessions");
+        cy.contains("Signed out 2 session(s) for lane.op.").should("be.visible");
+
+        // Toggle user enabled switch
+        cy.contains("tr", "@lane.op").find('input[type="checkbox"]').click();
+        cy.wait("@updateUser").its("request.body").should("deep.equal", {enabled: false});
+        cy.contains("tr", "@lane.op").should("contain.text", "Disabled");
+
+        // Delete user via confirmation dialog
+        cy.contains("tr", "@lane.op").within(() => {
+            cy.contains("button", "Delete").click();
+        });
+        cy.contains("Delete User Account?").should("be.visible");
+        cy.get('[role="dialog"]').contains("button", "Delete").click();
+        cy.wait("@deleteUser");
+        cy.contains("@lane.op").should("not.exist");
+
+        // Revoke existing Federation Token via confirmation dialog
+        cy.contains('[role="tab"]', "Federation Tokens").click();
+        cy.contains("Partner District HQ").should("be.visible");
+        cy.contains("tr", "Partner District HQ").contains("button", "Revoke").click();
+        cy.contains("Revoke Federation Token?").should("be.visible");
+        cy.get('[role="dialog"]').contains("button", "Revoke").click();
+        cy.wait("@revokeFedToken");
+        cy.contains("No federation service tokens issued on this node.").should("be.visible");
+    });
+
+    it("honors ?tab=update routing, Federation Hub shortcut card, OIDC/Kiosk presets, and Backup Recovery -> Update navigation", () => {
+        cy.viewport(1440, 900);
+        window.history.replaceState({}, "", "/users?tab=update");
+
+        cy.intercept({method: "GET", pathname: "/sensorhub/session"}, {
+            statusCode: 200,
+            body: {
+                username: "admin",
+                displayName: "Site Admin",
+                primaryRole: "admin",
+                roles: ["admin"],
+                isAdmin: true,
+                canAdjudicate: true,
+                isReadOnly: false,
+                allowedViews: [],
+                mustChangePassword: false,
+                passkeyUserId: "YWRtaW5fdXNlcjAx",
+                passkeyCount: 0,
+                authSource: "local",
+                keepSignedIn: true,
+                idleTimeoutSeconds: 0,
+                absoluteTimeoutSeconds: 0,
+                rpId: "portal.example.test",
+                rpIdSupported: true,
+            },
+        }).as("getAdminSession");
+
+        cy.intercept({method: "GET", pathname: "/sensorhub/session/account/passkeys"}, {
+            statusCode: 200,
+            body: {rpId: "portal.example.test", rpIdSupported: true, passkeyUserId: "YWRtaW5fdXNlcjAx", acceptedCredentialIds: [], passkeys: []},
+        });
+
+        cy.intercept({method: "GET", pathname: "/sensorhub/oscar/system-update/status"}, {
+            statusCode: 200,
+            body: {
+                agentActive: true,
+                guiUpdateEnabled: true,
+                sandboxMode: false,
+                requiresGitHubLogin: false,
+                backupPossible: true,
+                state: "IDLE",
+                stage: "IDLE",
+                progressPercent: 0,
+                currentVersion: "4.3.0",
+                availableDiskGib: 64.2,
+                linuxCheckCommand: "sudo bash oscar.sh update check",
+                linuxUpgradeCommand: "sudo bash oscar.sh update apply",
+                linuxEnableBridgeCommand: "sudo bash oscar.sh update enable-ui-bridge",
+                windowsCheckCommand: ".\\oscar.bat update check",
+                windowsUpgradeCommand: ".\\oscar.bat update apply",
+                windowsEnableBridgeCommand: ".\\oscar.bat update enable-ui-bridge",
+            },
+        }).as("getSystemUpdateStatus");
+
+        cy.intercept({method: "GET", pathname: "/sensorhub/session/admin/overview"}, {
+            statusCode: 200,
+            body: {
+                users: [],
+                federationTokens: [],
+                policy: {
+                    idleTimeoutSeconds: 0,
+                    absoluteTimeoutSeconds: 0,
+                    persistSessions: true,
+                    allowKeepSignedIn: true,
+                    persistentCookieMaxAgeSeconds: 31536000,
+                    sameSite: "Lax",
+                    secureCookie: true,
+                    webAuthnRpId: "",
+                    effectiveRpId: "portal.example.test",
+                    rpIdSupported: true,
+                    oidcEnabled: false,
+                    oidcProviderName: "Organization SSO",
+                    oidcIssuerUrl: "",
+                    oidcClientId: "",
+                    oidcHasClientSecret: false,
+                    oidcScopes: "openid profile email groups",
+                    oidcAdminGroup: "oscar-admins",
+                    oidcOperatorGroup: "oscar-operators",
+                    oidcDefaultRole: "viewer",
+                    externalIdentityConsoleUrl: "https://hub.example.org/",
+                    trustedTunnelSsoEnabled: false,
+                    trustedTunnelUserHeader: "X-Authentik-Username",
+                    trustedTunnelGroupsHeader: "X-Authentik-Groups",
+                    trustedTunnelHasSharedSecret: false,
+                    trustedTunnelAutoProvisionViewer: false,
+                },
+                recovery: {
+                    bootstrapPasswordScrubbed: true,
+                    identityStorePersisted: true,
+                    includedInBackupArchive: "oscar-state.tar.gz + deployment-secrets.tar.gz.enc",
+                },
+            },
+        }).as("getOverview");
+
+        cy.intercept({method: "PUT", pathname: "/sensorhub/session/admin/policy"}, (req) => {
+            req.reply({
+                statusCode: 200,
+                body: {
+                    ...req.body,
+                    effectiveRpId: "portal.example.test",
+                    rpIdSupported: true,
+                    oidcHasClientSecret: Boolean(req.body.oidcClientSecret && req.body.oidcClientSecret !== "[UNCHANGED]"),
+                    trustedTunnelHasSharedSecret: false,
+                },
+            });
+        }).as("savePolicy");
+
+        cy.mount(
+            <LanguageProvider>
+                <UsersAccessManager />
+            </LanguageProvider>,
+        );
+
+        cy.wait(["@getAdminSession", "@getOverview"]);
+        // ?tab=update opens Tab 5 automatically and shows Federation Hub card with section hash URLs
+        cy.get('[data-testid="federation-hub-updates-card"]').should("be.visible");
+        cy.get('[data-testid="open-hub-updates-btn"]').should("have.attr", "href", "https://hub.example.org/#updates");
+        cy.contains("a", "Sites & Tunnels").should("have.attr", "href", "https://hub.example.org/#sites");
+        cy.contains("a", "Users & Passkey Invites").should("have.attr", "href", "https://hub.example.org/#users");
+
+        // Switch to Sign-In & SSO Policy -> apply Shared Kiosk preset & enable Corporate OIDC
+        cy.contains('[role="tab"]', "Sign-In & SSO Policy").click();
+        cy.contains("Shared Kiosk Shift Timeout").closest(".MuiCard-root").contains("button", "Apply Preset").click();
+        cy.contains("label", "Idle timeout in seconds").parent().find("input").should("have.value", "1800");
+        cy.contains("label", "Maximum session lifetime in seconds").parent().find("input").should("have.value", "28800");
+
+        cy.contains("label", "Enable Organization OIDC Single Sign-On button on /login").click();
+        cy.contains("label", "OIDC Issuer URL (HTTPS)").parent().find("input").type("https://idp.example.org/realms/port");
+        cy.contains("label", "OIDC Client ID").parent().find("input").type("oscar-viewer-client");
+        cy.get('[data-testid="oidc-trusted-ca-path-input"]').type("/opt/oscar/trusted_certificates/idp-ca.crt");
+        cy.contains("button", "Save Security Policy").click();
+
+        cy.wait("@savePolicy").then((interception) => {
+            expect(interception.request.body.idleTimeoutSeconds).to.equal(1800);
+            expect(interception.request.body.absoluteTimeoutSeconds).to.equal(28800);
+            expect(interception.request.body.oidcEnabled).to.equal(true);
+            expect(interception.request.body.oidcIssuerUrl).to.equal("https://idp.example.org/realms/port");
+            expect(interception.request.body.oidcClientId).to.equal("oscar-viewer-client");
+            expect(interception.request.body.oidcTrustedCaCertificatePath).to.equal("/opt/oscar/trusted_certificates/idp-ca.crt");
+        });
+        cy.contains("Session and SSO security policy saved.").should("be.visible");
+
+        // Switch to Backup & Hardware Recovery -> verify USB link & jump back to System Update tab
+        cy.contains('[role="tab"]', "Backup & Hardware Recovery").click();
+        cy.contains("a", "USB NVMe Backups").should("have.attr", "href", "/usb-backups");
+        cy.get('[data-testid="recovery-open-system-update-btn"]').click();
+        cy.get('[data-testid="federation-hub-updates-card"]').should("be.visible");
+
+        // Reset URL so later specs start cleanly
+        cy.then(() => {
+            window.history.replaceState({}, "", "/");
+        });
     });
 });

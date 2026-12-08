@@ -28,6 +28,7 @@ import {INode} from "@/lib/data/osh/Node";
 export interface BulkAdjudicationSummary {
     success: number;
     failed: number;
+    failureReasons?: Record<string, number>;
 }
 
 interface Props {
@@ -153,6 +154,14 @@ export default function BulkAdjudicationDialog({
         }
     };
 
+    const failureReasonsBreakdown = summary && summary.failed > 0 && summary.failureReasons
+        ? Object.entries(summary.failureReasons)
+            .filter(([, reasonCount]) => reasonCount > 0)
+            .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+            .map(([reason, reasonCount]) => `${reason}: ${reasonCount}`)
+            .join(", ")
+        : "";
+
     const handleCancelOrClose = () => {
         if (running) {
             if (cancelling) return;
@@ -260,8 +269,25 @@ export default function BulkAdjudicationDialog({
                         </Stack>
                     )}
                     {summary && (
-                        <Alert severity={summary.failed ? "warning" : "success"}>
-                            {t("bulkAdjudicationResult", {...summary})}
+                        <Alert
+                            severity={summary.failed ? "warning" : "success"}
+                            data-testid="bulk-adjudication-summary-alert"
+                            sx={{ "& .MuiAlert-message": { textWrap: "pretty" } }}
+                        >
+                            <Stack spacing={0.5}>
+                                <Typography variant="body2">
+                                    {t("bulkAdjudicationResult", {success: summary.success, failed: summary.failed})}
+                                </Typography>
+                                {failureReasonsBreakdown && (
+                                    <Typography
+                                        variant="caption"
+                                        component="div"
+                                        data-testid="bulk-adjudication-failure-reasons"
+                                    >
+                                        {t("bulkAdjudicationFailureReasons", {reasons: failureReasonsBreakdown})}
+                                    </Typography>
+                                )}
+                            </Stack>
                         </Alert>
                     )}
                     {error && <Alert severity="error">{error}</Alert>}

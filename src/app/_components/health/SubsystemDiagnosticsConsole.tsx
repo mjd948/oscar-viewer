@@ -26,8 +26,6 @@ import {
     Select,
     Stack,
     Switch,
-    Tab,
-    Tabs,
     TextField,
     ToggleButton,
     ToggleButtonGroup,
@@ -35,6 +33,7 @@ import {
     Typography,
     useTheme,
 } from "@mui/material";
+import OverflowTabs from "@/app/_components/common/OverflowTabs";
 import {
     BuildCircleRounded,
     CheckCircleOutlineRounded,
@@ -1552,39 +1551,43 @@ export default function SubsystemDiagnosticsConsole({
                         </Stack>
                     </Stack>
 
-                    {/* Domain Tabs (single row, scrollable, selection by activation, constant weight) */}
-                    <Box sx={{borderBottom: 1, borderColor: "divider"}}>
-                        <Tabs
-                            value={domain}
-                            onChange={(_e, val: DiagnosticDomain) => {
-                                setDomain(val);
-                                setSelectedIds(new Set());
-                            }}
-                            variant="scrollable"
-                            scrollButtons="auto"
-                            aria-label={t("diagDomainTabsAria")}
-                            data-testid="diagnostics-domain-tabs"
-                            sx={{
-                                minHeight: 40,
-                                "& .MuiTab-root": {
-                                    minHeight: 40,
-                                    textTransform: "none",
-                                    fontWeight: 600,
-                                    whiteSpace: "nowrap",
-                                },
-                                "@media (forced-colors: active)": {
-                                    "& .MuiTab-root.Mui-selected": {
-                                        borderBottom: "3px solid Highlight",
-                                    },
-                                },
-                            }}
-                        >
-                            <Tab value="ALL" label={`${t("diagDomainAll")} (${domainCounts.ALL})`} data-testid="diagnostics-tab-ALL"/>
-                            <Tab value="SENSORS" label={`${t("diagDomainSensors")} (${domainCounts.SENSORS})`} data-testid="diagnostics-tab-SENSORS"/>
-                            <Tab value="NETWORK" label={`${t("diagDomainNetwork")} (${domainCounts.NETWORK})`} data-testid="diagnostics-tab-NETWORK"/>
-                            <Tab value="HOST" label={`${t("diagDomainHost")} (${domainCounts.HOST})`} data-testid="diagnostics-tab-HOST"/>
-                        </Tabs>
-                    </Box>
+                    {/* Domain Tabs (single row with modern overflow menu, constant weight) */}
+                    <OverflowTabs<DiagnosticDomain>
+                        items={[
+                            {
+                                value: "ALL",
+                                label: `${t("diagDomainAll")} (${domainCounts.ALL})`,
+                                testId: "diagnostics-tab-ALL",
+                            },
+                            {
+                                value: "SENSORS",
+                                label: `${t("diagDomainSensors")} (${domainCounts.SENSORS})`,
+                                testId: "diagnostics-tab-SENSORS",
+                            },
+                            {
+                                value: "NETWORK",
+                                label: `${t("diagDomainNetwork")} (${domainCounts.NETWORK})`,
+                                testId: "diagnostics-tab-NETWORK",
+                            },
+                            {
+                                value: "HOST",
+                                label: `${t("diagDomainHost")} (${domainCounts.HOST})`,
+                                testId: "diagnostics-tab-HOST",
+                            },
+                        ]}
+                        value={domain}
+                        onChange={(val) => {
+                            setDomain(val);
+                            setSelectedIds(new Set());
+                        }}
+                        ariaLabel={t("diagDomainTabsAria")}
+                        tablistTestId="diagnostics-domain-tabs"
+                        moreButtonTestId="diagnostics-tabs-more-btn"
+                        moreMenuTestId="diagnostics-tabs-more-menu"
+                        moreItemTestIdPrefix="diagnostics-more-item"
+                        size="compact"
+                        recheckKey={`${language}-${domainCounts.ALL}-${domainCounts.SENSORS}-${domainCounts.NETWORK}-${domainCounts.HOST}`}
+                    />
 
                     {/* Historical rollup backfill progress banner (RUNNING / PAUSED / FAILED) */}
                     {showBackfillBanner && (

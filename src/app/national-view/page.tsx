@@ -1,6 +1,7 @@
 "use client";
 
-import {Alert, Box, Button, Grid, Paper, Snackbar, SnackbarCloseReason, Stack, Tab, Tabs, Typography} from "@mui/material";
+import {Alert, Box, Button, Grid, Paper, Snackbar, SnackbarCloseReason, Stack, Typography} from "@mui/material";
+import OverflowTabs, {type OverflowTabItem} from "@/app/_components/common/OverflowTabs";
 import NationalStatsTable from "../_components/national/NationalStatsTable";
 import NationalDatePicker from "../_components/national/NationalDatePicker";
 import TimeRangeSelect from "@/app/_components/national/TimeRangeSelector";
@@ -46,7 +47,7 @@ export default function NationalViewPage() {
 
     const { isMobile } = useBreakpoint();
 
-    const { t } = useLanguage();
+    const { language, t } = useLanguage();
 
     const[isRefreshing, setIsRefreshing] = useState(false);
     const [isInitialLoading, setIsInitialLoading] = useState(false);
@@ -615,46 +616,47 @@ export default function NationalViewPage() {
             {/* TAB STRIP: SITE STATISTICS | OPERATIONAL ANALYTICS | [ADMIN] OPERATOR OVERSIGHT | [ADMIN] FLEET BENCHMARK */}
             <Grid item xs={12}>
                 <Paper variant="outlined" sx={{borderRadius: 2}}>
-                    <Tabs
+                    <OverflowTabs<"stats" | "analytics" | "oversight" | "benchmark">
+                        items={[
+                            {
+                                value: "stats",
+                                icon: <BarChartRounded fontSize="small"/>,
+                                label: t("nationalTabSiteStatistics"),
+                                testId: "national-tab-site-statistics",
+                            },
+                            {
+                                value: "analytics",
+                                icon: <InsightsRounded fontSize="small"/>,
+                                label: t("nationalTabOperationalAnalytics"),
+                                testId: "national-tab-operational-analytics",
+                            },
+                            ...(isAdmin
+                                ? ([
+                                    {
+                                        value: "oversight",
+                                        icon: <AssessmentRounded fontSize="small"/>,
+                                        label: t("nationalTabOperatorOversight"),
+                                        testId: "national-tab-operator-oversight",
+                                    },
+                                    {
+                                        value: "benchmark",
+                                        icon: <CompareArrowsRounded fontSize="small"/>,
+                                        label: t("nationalTabFleetBenchmark"),
+                                        testId: "national-tab-fleet-benchmark",
+                                    },
+                                ] as OverflowTabItem<"stats" | "analytics" | "oversight" | "benchmark">[])
+                                : []),
+                        ]}
                         value={effectiveNationalTab}
-                        onChange={(_e, next: "stats" | "analytics" | "oversight" | "benchmark") => setActiveNationalTab(next)}
-                        variant="scrollable"
-                        scrollButtons="auto"
+                        onChange={(next) => setActiveNationalTab(next)}
+                        ariaLabel={t("national")}
+                        moreButtonTestId="national-tabs-more-btn"
+                        moreMenuTestId="national-tabs-more-menu"
+                        moreItemTestIdPrefix="national-more-item"
+                        bordered={false}
+                        recheckKey={`${language}-${isAdmin}`}
                         sx={{px: 1}}
-                    >
-                        <Tab
-                            value="stats"
-                            icon={<BarChartRounded fontSize="small"/>}
-                            iconPosition="start"
-                            label={t("nationalTabSiteStatistics")}
-                            data-testid="national-tab-site-statistics"
-                        />
-                        <Tab
-                            value="analytics"
-                            icon={<InsightsRounded fontSize="small"/>}
-                            iconPosition="start"
-                            label={t("nationalTabOperationalAnalytics")}
-                            data-testid="national-tab-operational-analytics"
-                        />
-                        {isAdmin && (
-                            <Tab
-                                value="oversight"
-                                icon={<AssessmentRounded fontSize="small"/>}
-                                iconPosition="start"
-                                label={t("nationalTabOperatorOversight")}
-                                data-testid="national-tab-operator-oversight"
-                            />
-                        )}
-                        {isAdmin && (
-                            <Tab
-                                value="benchmark"
-                                icon={<CompareArrowsRounded fontSize="small"/>}
-                                iconPosition="start"
-                                label={t("nationalTabFleetBenchmark")}
-                                data-testid="national-tab-fleet-benchmark"
-                            />
-                        )}
-                    </Tabs>
+                    />
                 </Paper>
             </Grid>
 

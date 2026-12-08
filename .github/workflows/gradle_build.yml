@@ -24,10 +24,10 @@ jobs:
     timeout-minutes: 25
     steps:
       - name: Checkout code
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v6
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -39,10 +39,11 @@ jobs:
       - name: Audit production and development dependencies
         run: npm run audit:dependencies
 
-      - name: Validate dependency policy and locale catalogs
+      - name: Validate dependency policy, locale catalogs, and UI invariants
         run: |
           npm run validate:dependencies
           npm run validate:locales
+          npm run validate:invariants
 
       - name: Check TypeScript
         run: npm run lint

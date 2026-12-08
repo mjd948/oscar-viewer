@@ -1,6 +1,9 @@
 # OSCAR Viewer
 
-OSCAR Viewer (`4.2.0`) is the four-language (`en`, `es`, `fr`, `el`) web operator and administration interface for [ORNL/oscar](https://github.com/ORNL/oscar), supporting real-time radiation portal and mobile detector monitoring, alarm adjudication with bulk guardrails, fail-closed Operational Views, multi-format streaming reports, Cargo NII (WCO UFF) radiograph inspection, and UPS power visibility.
+> [!IMPORTANT]
+> **Active Development Notice:** This repository is part of [ORNL/oscar](https://github.com/ORNL/oscar), an open-source research and development project from Oak Ridge National Laboratory (ORNL) that is **still under active development**. Features, APIs, workflows, and configuration defaults may evolve between releases; please evaluate releases in a non-operational test environment before field use and report issues via [ORNL/oscar Issues](https://github.com/ORNL/oscar/issues).
+
+OSCAR Viewer (`4.3.0`) is the 11-language (`en`, `es`, `fr`, `el`, `zh`, `hi`, `ar` [RTL], `bn`, `pt`, `ru`, `ur` [RTL]) web operator and administration interface for [ORNL/oscar](https://github.com/ORNL/oscar), supporting real-time radiation portal and mobile detector monitoring, alarm adjudication with bulk guardrails, fail-closed Operational Views, multi-format streaming reports, Cargo NII (WCO UFF) radiograph inspection, and UPS power visibility.
 
 It also provides Predictive Subsystem Health ("Long-Term Status of Health") with Automated Post-Maintenance Before/After Verification, Seasonal & Year-over-Year Analysis, Cross-Site Equipment & Firmware Reliability Benchmarking, a Visual 20-Rule Threshold Editor (`/extensions?tab=diagnostics`), instant sub-50 ms Multi-Year Operational Analytics (`/national-view` & `/dashboards`), Admin Operator Assessment & Multi-Port Oversight (`/national-view` & `/users`), and a detached Zero-SSH Host Administration Console (`/health?tab=infrastructure`).
 

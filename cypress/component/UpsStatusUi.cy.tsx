@@ -12,6 +12,7 @@ import {
 import {
     getContextualVideoGuidesForPath,
     getVideoGuideBySlug,
+    VIDEO_GUIDE_CAPTION_LOCALES,
     VIDEO_GUIDES_CATALOG,
 } from "../../src/lib/data/oscar/VideoGuidesCatalog";
 
@@ -304,7 +305,7 @@ describe("UPS status client helpers and UI", () => {
         cy.contains("UPS (Αδιάλειπτη Παροχή Ισχύος) & ελεγχόμενος ομαλός τερματισμός").should("be.visible");
         cy.get('[data-testid="help-glossary-23-guide-36"]').should("be.visible");
 
-        // Switch back to English and verify Guide #36 inside Track A plays with 4 caption tracks
+        // Switch back to English and verify Guide #36 inside Track A plays with all localized caption tracks
         cy.get('[data-testid="set-ups-help-locale-en"]').click({force: true});
         cy.get('[role="tab"]').eq(3).click();
         cy.contains("Browse & Play All 40 Workflow Video Guides Inline").should("be.visible");
@@ -312,6 +313,6 @@ describe("UPS status client helpers and UI", () => {
         cy.get('[data-testid="help-catalog-watch-36"]').should("be.visible").click();
         cy.get('[data-testid="help-video-element"] source')
             .should("have.attr", "src", "/video-guides/videos/36-ups-monitoring-and-controlled-shutdown.mp4");
-        cy.get('[data-testid="help-video-element"] track').should("have.length", 4);
+        cy.get('[data-testid="help-video-element"] track').should("have.length", VIDEO_GUIDE_CAPTION_LOCALES.length);
     });
 });

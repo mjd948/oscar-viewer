@@ -255,4 +255,132 @@ describe("SystemUpdateCard — Zero-Login GitHub & Offline Bundle Updater", () =
         cy.get('[data-testid="system-update-open-confirm-btn"]').click();
         cy.get('[data-testid="system-update-dialog-prerelease-warning"]').should("be.visible");
     });
+
+    it("ignores stale prior FAILED status.json snapshots until the host agent claims the newly queued requestId", () => {
+        let pollCount = 0;
+
+        cy.intercept("GET", "/sensorhub/oscar/system-update/status", (req) => {
+            pollCount += 1;
+            if (pollCount === 1) {
+                req.reply({
+                    statusCode: 200,
+                    body: {
+                        ...BASE_STATUS,
+                        state: "FAILED",
+                        stage: "FAILED",
+                        message: "Prior run failed due to lock collision",
+                        activeJob: {
+                            requestId: "req-prior-failed",
+                            action: "upgrade-github",
+                            state: "FAILED",
+                            targetVersion: "4.3.5",
+                        },
+                    },
+                });
+                return;
+            }
+            if (pollCount === 2) {
+                // Host agent has not picked up req-new-queued yet; status.json still shows req-prior-failed
+                req.reply({
+                    statusCode: 200,
+                    body: {
+                        ...BASE_STATUS,
+                        state: "FAILED",
+                        stage: "FAILED",
+                        message: "Prior run failed due to lock collision",
+                        activeJob: {
+                            requestId: "req-prior-failed",
+                            action: "upgrade-github",
+                            state: "FAILED",
+                            targetVersion: "4.3.5",
+                        },
+                    },
+                });
+                return;
+            }
+            // Host agent claims req-new-queued and progresses cleanly
+            req.reply({
+                statusCode: 200,
+                body: {
+                    ...BASE_STATUS,
+                    state: "RUNNING",
+                    stage: "DOWNLOADING",
+                    progressPercent: 38,
+                    targetVersion: "4.3.5",
+                    activeJob: {
+                        requestId: "req-new-queued",
+                        action: "upgrade-github",
+                        state: "RUNNING",
+                        stage: "DOWNLOADING",
+                        progressPercent: 38,
+                        targetVersion: "4.3.5",
+                    },
+                },
+            });
+        }).as("getStatusStale");
+
+        cy.intercept("POST", "/sensorhub/oscar/system-update/check", {
+            statusCode: 200,
+            body: {
+                ...BASE_STATUS,
+                latestRelease: {
+                    checkedAt: "2026-12-08T01:00:00Z",
+                    requiresGitHubLogin: false,
+                    latestVersion: "4.3.5",
+                    currentVersion: "4.3.4",
+                    tagName: "v4.3.5",
+                    releaseTitle: "Release v4.3.5",
+                    releasePageUrl: "https://github.com/ORNL/oscar/releases/tag/v4.3.5",
+                    assetFileName: "oscar-4.3.5.zip",
+                    downloadUrl: "https://github.com/ORNL/oscar/releases/download/v4.3.5/oscar-4.3.5.zip",
+                    assetAvailable: true,
+                    expectedSha256: SAMPLE_SHA256,
+                    downloadBytes: 98_566_144,
+                    comparison: 1,
+                    updateAvailable: true,
+                    upToDate: false,
+                    inPlaceCompatible: true,
+                },
+            },
+        }).as("checkGitHubStale");
+
+        cy.intercept("POST", "/sensorhub/oscar/system-update/apply", {
+            statusCode: 200,
+            body: {
+                ...BASE_STATUS,
+                state: "QUEUED",
+                stage: "QUEUED",
+                progressPercent: 5,
+                targetVersion: "4.3.5",
+                activeJob: {
+                    requestId: "req-new-queued",
+                    action: "upgrade-github",
+                    state: "QUEUED",
+                    targetVersion: "4.3.5",
+                },
+            },
+        }).as("applyStale");
+
+        cy.mount(
+            <LanguageProvider>
+                <SystemUpdateCard isAdmin={true} />
+            </LanguageProvider>,
+        );
+
+        cy.wait("@getStatusStale");
+        cy.get('[data-testid="system-update-check-btn"]').click();
+        cy.wait("@checkGitHubStale");
+        cy.get('[data-testid="system-update-open-confirm-btn"]').click();
+        cy.get('[data-testid="system-update-confirm-start-btn"]').click();
+        cy.wait("@applyStale");
+
+        // Poll #2 returns stale req-prior-failed; dialog must NOT flash a failed alert.
+        cy.wait("@getStatusStale");
+        cy.get('[data-testid="system-update-failed-alert"]').should("not.exist");
+
+        // Poll #3 returns req-new-queued RUNNING at 38%.
+        cy.wait("@getStatusStale");
+        cy.get('[data-testid="system-update-native-progress"]').should("have.attr", "value", "38");
+        cy.get('[data-testid="system-update-failed-alert"]').should("not.exist");
+    });
 });

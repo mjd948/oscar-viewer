@@ -112,12 +112,16 @@ export default function StatusTable({currentLane, entry}: StatusTableProps){
             field: 'laneId',
             headerName: t('laneId'),
             type: 'string',
+            sortable: false,
+            filterable: false,
             minWidth: 100,
             flex: 1,
         },
         {
             field: 'timestamp',
             headerName: t('timestamp'),
+            sortable: false,
+            filterable: false,
             valueFormatter: (params) => (new Date(params)).toLocaleString(locale, {
                 year: 'numeric',
                 month: 'numeric',
@@ -132,6 +136,8 @@ export default function StatusTable({currentLane, entry}: StatusTableProps){
         {
             field: 'status',
             headerName: t('status'),
+            sortable: false,
+            filterable: false,
             valueFormatter: (value) => {
                 const status = String(value ?? '');
                 return t(`status.${status.toLowerCase().replace(/[ -]/g, '')}`);
@@ -500,6 +506,9 @@ export default function StatusTable({currentLane, entry}: StatusTableProps){
                 localeText={getDataGridLocaleText(language)}
                 rows={data}
                 paginationMode="server"
+                filterMode="server"
+                sortingMode="server"
+                disableColumnFilter
                 loading={loading}
                 paginationModel={paginationModel}
                 onPaginationModelChange={setPaginationModel}
@@ -507,11 +516,7 @@ export default function StatusTable({currentLane, entry}: StatusTableProps){
                 columns={columns}
                 pageSizeOptions={[15]}
                 slots={{ toolbar: CustomToolbar }}
-                initialState={{
-                    sorting: {
-                        sortModel: [{field: 'timestamp', sort: 'desc'}]
-                    }
-                }}
+                slotProps={{ toolbar: { hideClientFilterButton: true } }}
                 autosizeOnMount
                 getCellClassName={(params: GridCellParams<any, any, string>) => {
                     // Assign className for styling to 'Status' column based on value

@@ -49,7 +49,8 @@ export default function WebIdAnalysis(props: {
                 {truncated}
                 {fullText.length > MAX_CELL_LENGTH && (
                     <button
-                        style={{ color: "#1976d2", border: "none", background: "none", cursor: "pointer", paddingLeft: 4 }}
+                        className="oscar-inline-link"
+                        style={{ paddingLeft: 4 }}
                         onClick={() => setExpandDialog({ open: true, title: headerName, text: fullText })}
                     >
                         {t('readMore')}

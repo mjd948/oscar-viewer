@@ -212,6 +212,7 @@ describe('RuntimeExtensionsManager & PMTiles Helpers', () => {
     });
 
     it('renders all 6 accessible tabs, navigates via keyboard arrows, and confirms reset via native dialog', () => {
+        cy.viewport(2100, 900);
         cy.intercept({ method: 'GET', pathname: '/sensorhub/session' }, {
             statusCode: 200,
             body: {
@@ -302,6 +303,7 @@ describe('RuntimeExtensionsManager & PMTiles Helpers', () => {
     });
 
     it('polls every 2s during async Cargo UFF indexing and displays truncation notice when capped', () => {
+        cy.viewport(2100, 900);
         cy.clock();
         cy.intercept({ method: 'GET', pathname: '/sensorhub/session' }, {
             statusCode: 200,
@@ -418,6 +420,7 @@ describe('RuntimeExtensionsManager & PMTiles Helpers', () => {
         });
 
         it('renders Tab #8 shipped defaults (19 rules, 6 advisors), 4-language tab labels, and artifact download/health links', () => {
+            cy.viewport(2100, 900);
             cy.intercept({ method: 'GET', pathname: '/sensorhub/session' }, {
                 statusCode: 200,
                 body: ADMIN_SESSION,
@@ -740,6 +743,886 @@ describe('RuntimeExtensionsManager & PMTiles Helpers', () => {
                 cy.get('[data-testid="diagnostics-kpi-rules"]').should('contain.text', '19 built-in + 0 custom');
                 cy.get('[data-testid="diagnostics-reset-default-btn"]').should('not.exist');
             });
+        });
+    });
+
+    describe('Desktop Overflow Menu (Strategy 2: tabs + menu)', () => {
+        beforeEach(() => {
+            window.localStorage.setItem('language', 'en');
+            cy.intercept({ method: 'GET', pathname: '/sensorhub/session' }, {
+                statusCode: 200,
+                body: ADMIN_SESSION,
+            }).as('sessionMe');
+
+            cy.intercept('GET', '**/oscar/extensions/status', {
+                statusCode: 200,
+                body: MOCK_STATUS,
+            }).as('extStatus');
+        });
+
+        it('shows external ⋯ trigger on narrow viewports, selects Predictive Maintenance from menu, reveals tab inside tablist, and keeps focus on the selected tab', () => {
+            cy.viewport(1024, 720);
+
+            cy.mount(
+                <LanguageProvider>
+                    <RuntimeExtensionsManager />
+                </LanguageProvider>
+            );
+
+            cy.wait(['@sessionMe', '@extStatus']);
+
+            // Trigger must sit outside role="tablist" and expose menu button semantics
+            cy.get('[data-testid="ext-tabs-more-btn"]')
+                .should('be.visible')
+                .and('have.attr', 'aria-haspopup', 'menu')
+                .and('have.attr', 'aria-expanded', 'false')
+                .and('have.attr', 'aria-label', 'More extension categories')
+                .then(($btn) => {
+                    expect($btn.closest('[role="tablist"]').length).to.equal(0);
+                });
+
+            // Predictive Maintenance (Tab #8) is clipped out of sight at 1024px while OCR is selected
+            cy.get('[data-testid="extensions-tab-diagnostics"]')
+                .should('have.class', 'oscar-overflow-tab--clipped')
+                .and('not.be.visible');
+
+            // Open overflow menu via pointer click -> shows overflowed Predictive Maintenance item
+            cy.get('[data-testid="ext-tabs-more-btn"]').click();
+            cy.get('[data-testid="ext-tabs-more-btn"]').should('have.attr', 'aria-expanded', 'true');
+            cy.get('[data-testid="ext-tabs-more-menu"]').should('be.visible');
+            cy.get('[data-testid="ext-more-item-ocr"]').should('have.attr', 'hidden');
+            cy.get('[data-testid="ext-more-item-diagnostics"]')
+                .should('be.visible')
+                .and('contain.text', 'Predictive Maintenance')
+                .click();
+
+            // Menu closes, Tab #8 is selected & revealed inside tablist bounds, panel activates, and focus stays on Tab #8
+            cy.get('[data-testid="ext-tabs-more-btn"]').should('have.attr', 'aria-expanded', 'false');
+            cy.get('[data-testid="ext-tabs-more-menu"]').should('not.be.visible');
+            cy.get('[data-testid="extensions-tab-diagnostics"]')
+                .should('be.visible')
+                .and('have.attr', 'aria-selected', 'true')
+                .then(($tab) => {
+                    const tabEl = $tab[0];
+                    const listEl = tabEl.closest('[role="tablist"]') as HTMLElement;
+                    const tabRect = tabEl.getBoundingClientRect();
+                    const listRect = listEl.getBoundingClientRect();
+                    expect(tabRect.left).to.be.at.least(listRect.left - 1);
+                    expect(tabRect.right).to.be.at.most(listRect.right + 1);
+                    expect(document.activeElement).to.equal(tabEl);
+                });
+            cy.get('[data-testid="diagnostics-extension-panel"]').should('be.visible');
+
+            // Preceding displaced tab (Cargo NII) is now listed in the overflow menu
+            cy.get('[data-testid="ext-tabs-more-btn"]').click();
+            cy.get('[data-testid="ext-more-item-uff"]').should('be.visible');
+            cy.get('[data-testid="ext-more-item-diagnostics"]').should('have.attr', 'hidden');
+        });
+
+        it('supports ArrowDown keyboard open/navigation and Escape close restoring focus to trigger', () => {
+            cy.viewport(960, 720);
+
+            cy.mount(
+                <LanguageProvider>
+                    <RuntimeExtensionsManager />
+                </LanguageProvider>
+            );
+
+            cy.wait(['@sessionMe', '@extStatus']);
+
+            cy.get('[data-testid="ext-tabs-more-btn"]').should('be.visible').focus().type('{downarrow}');
+            cy.get('[data-testid="ext-tabs-more-btn"]').should('have.attr', 'aria-expanded', 'true');
+            cy.get('[data-testid="ext-tabs-more-menu"]').should('be.visible');
+
+            // Focus lands on the first visible overflowed menu item inside the popover
+            cy.focused()
+                .should('be.visible')
+                .and('have.attr', 'data-testid')
+                .and('match', /^ext-more-item-/);
+
+            // End jumps to the last overflowed item (Predictive Maintenance)
+            cy.focused().type('{end}');
+            cy.focused().should('have.attr', 'data-testid', 'ext-more-item-diagnostics');
+
+            // Escape closes menu and restores focus to the ⋯ trigger button
+            cy.focused().type('{esc}');
+            cy.get('[data-testid="ext-tabs-more-btn"]').should('have.attr', 'aria-expanded', 'false');
+            cy.get('[data-testid="ext-tabs-more-menu"]').should('not.be.visible');
+            cy.focused().should('have.attr', 'data-testid', 'ext-tabs-more-btn');
+        });
+
+        it('hides the ⋯ button on wide viewports where all 8 tabs fit and localizes aria-label across 4 languages', () => {
+            cy.viewport(2200, 900);
+
+            const LocaleHarness = () => {
+                const { setLanguage } = useLanguage();
+                return (
+                    <div>
+                        {(['en', 'es', 'fr', 'el'] as Locale[]).map((loc) => (
+                            <button
+                                key={loc}
+                                type="button"
+                                data-testid={`overflow-set-locale-${loc}`}
+                                onClick={() => setLanguage(loc)}
+                            >
+                                {loc}
+                            </button>
+                        ))}
+                        <RuntimeExtensionsManager />
+                    </div>
+                );
+            };
+
+            cy.mount(
+                <LanguageProvider>
+                    <LocaleHarness />
+                </LanguageProvider>
+            );
+
+            cy.wait(['@sessionMe', '@extStatus']);
+
+            // Wide viewport: all 8 tabs fit and ⋯ trigger is hidden
+            cy.get('[data-testid="extensions-tab-diagnostics"]').should('be.visible');
+            cy.get('[data-testid="ext-tabs-more-btn"]').should('not.be.visible').and('have.attr', 'hidden');
+
+            // Narrow viewport: ⋯ trigger appears with localized 4-language aria-label
+            cy.viewport(960, 720);
+            cy.get('[data-testid="ext-tabs-more-btn"]')
+                .should('be.visible')
+                .and('have.attr', 'aria-label', 'More extension categories');
+
+            cy.get('[data-testid="overflow-set-locale-es"]').click({ force: true });
+            cy.get('[data-testid="ext-tabs-more-btn"]')
+                .should('have.attr', 'aria-label', 'Más categorías de extensiones');
+
+            cy.get('[data-testid="overflow-set-locale-fr"]').click({ force: true });
+            cy.get('[data-testid="ext-tabs-more-btn"]')
+                .should('have.attr', 'aria-label', 'Autres catégories d’extensions');
+
+            cy.get('[data-testid="overflow-set-locale-el"]').click({ force: true });
+            cy.get('[data-testid="ext-tabs-more-btn"]')
+                .should('have.attr', 'aria-label', 'Περισσότερες κατηγορίες επεκτάσεων');
+        });
+    });
+
+    describe('Characterization Coverage Across All 8 Extension Domains', () => {
+        let originalUrl = '';
+
+        beforeEach(() => {
+            window.localStorage.setItem('language', 'en');
+            originalUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+            cy.viewport(2200, 900);
+            cy.intercept({ method: 'GET', pathname: '/sensorhub/session' }, {
+                statusCode: 200,
+                body: ADMIN_SESSION,
+            }).as('sessionMe');
+        });
+
+        afterEach(() => {
+            if (originalUrl) {
+                window.history.replaceState({}, '', originalUrl);
+            }
+        });
+
+        it('switches cleanly across all 8 extension tabs and honors ?tab= query params', () => {
+            window.history.replaceState({}, '', '/extensions?tab=trusted-certs');
+            cy.intercept('GET', '**/oscar/extensions/status', {
+                statusCode: 200,
+                body: MOCK_STATUS,
+            }).as('extStatus');
+            cy.intercept('GET', '**/oscar/extensions/diagnostics/export', {
+                statusCode: 200,
+                body: {
+                    schema: 'org.oscar.diagnostics-pack',
+                    version: 1,
+                    packId: 'default',
+                    packVersion: '1.0.0',
+                    displayName: 'Default',
+                    description: '',
+                    disabledRuleIds: [],
+                    ruleParameterOverrides: {},
+                    activeRuleCatalog: [],
+                },
+            }).as('diagExport');
+
+            cy.mount(
+                <LanguageProvider>
+                    <RuntimeExtensionsManager />
+                </LanguageProvider>
+            );
+
+            cy.wait(['@sessionMe', '@extStatus']);
+
+            // Initial query param selects trusted-certs
+            cy.get('[data-testid="ext-tab-trusted-certs"]').should('have.attr', 'aria-selected', 'true');
+            cy.contains('Composite TLS Truststore Status').should('be.visible');
+
+            const domainChecks: Array<{ tabTestId: string; expectedHeading: string }> = [
+                { tabTestId: 'ext-tab-ocr', expectedHeading: 'Active OCR Engine & Plate Rules' },
+                { tabTestId: 'ext-tab-maps', expectedHeading: 'Active Basemap Configuration' },
+                { tabTestId: 'ext-tab-spectroscopy', expectedHeading: 'Active Secondary Spectroscopy Engine' },
+                { tabTestId: 'ext-tab-trusted-certs', expectedHeading: 'Composite TLS Truststore Status' },
+                { tabTestId: 'ext-tab-policy-packs', expectedHeading: 'Active Disposition Codes & Policy' },
+                { tabTestId: 'ext-tab-eml', expectedHeading: 'EML Alarm Assessment Runtime' },
+                { tabTestId: 'ext-tab-uff', expectedHeading: 'Cargo NII Share Status' },
+                { tabTestId: 'extensions-tab-diagnostics', expectedHeading: 'Active Predictive Maintenance Rules & Advisors' },
+            ];
+
+            domainChecks.forEach(({ tabTestId, expectedHeading }) => {
+                cy.get(`[data-testid="${tabTestId}"]`).click();
+                cy.get(`[data-testid="${tabTestId}"]`).should('have.attr', 'aria-selected', 'true');
+                cy.contains(expectedHeading).should('be.visible');
+            });
+        });
+
+        it('handles OCR template download, upload, cancel-reset, and confirm-reset flows', () => {
+            const customOcrStatus = {
+                ...MOCK_STATUS,
+                ocr: {
+                    ...MOCK_STATUS.ocr,
+                    activeSource: 'custom',
+                    customActive: true,
+                    fileName: 'regional-ocr-pack.zip',
+                    engineId: 'CustomRegionalOcrEngine',
+                    versionId: '2.0.0',
+                    plateRuleSetId: 'eu-latin-v2',
+                    plateRuleDescription: 'Regional EU Plate Rules',
+                },
+            };
+
+            cy.intercept('GET', '**/oscar/extensions/status', {
+                statusCode: 200,
+                body: MOCK_STATUS,
+            }).as('extStatus');
+
+            cy.intercept('GET', '**/oscar/extensions/templates/ocr-pack.zip', {
+                statusCode: 200,
+                headers: { 'content-type': 'application/zip' },
+                body: 'PK-mock',
+            }).as('ocrTemplate');
+
+            cy.intercept('POST', '**/oscar/extensions/ocr/upload*', (req) => {
+                expect(req.url).to.include('/ocr/upload?filename=regional-ocr-pack.zip');
+                expect(req.headers['x-requested-with']).to.equal('OSCAR-Viewer');
+                req.reply({ statusCode: 200, body: customOcrStatus });
+            }).as('uploadOcr');
+
+            let resetCount = 0;
+            cy.intercept('POST', '**/oscar/extensions/ocr/action', (req) => {
+                resetCount += 1;
+                expect(req.body).to.deep.equal({ action: 'reset' });
+                req.reply({ statusCode: 200, body: MOCK_STATUS });
+            }).as('resetOcr');
+
+            cy.mount(
+                <LanguageProvider>
+                    <RuntimeExtensionsManager />
+                </LanguageProvider>
+            );
+
+            cy.wait(['@sessionMe', '@extStatus']);
+
+            cy.get('[data-testid="ext-ocr-template-btn"]').click();
+            cy.wait('@ocrTemplate');
+
+            cy.get('[data-testid="ext-upload-btn-ocr"]')
+                .closest('.oscar-ext-dropzone')
+                .find('input[type="file"]')
+                .selectFile(
+                    {
+                        contents: Cypress.Buffer.from('mock-zip'),
+                        fileName: 'regional-ocr-pack.zip',
+                        mimeType: 'application/zip',
+                    },
+                    { force: true }
+                );
+
+            cy.wait('@uploadOcr');
+            cy.contains('Activated "regional-ocr-pack.zip" for OCR Models & Engines.').should('be.visible');
+            cy.contains('CustomRegionalOcrEngine (v2.0.0)').should('be.visible');
+
+            // Cancel dialog does NOT invoke reset API
+            cy.get('[data-testid="ext-ocr-reset-btn"]').click();
+            cy.get('dialog[open]').should('be.visible').contains('button', 'Cancel').click();
+            cy.get('dialog[open]').should('not.exist');
+            cy.then(() => {
+                expect(resetCount).to.equal(0);
+            });
+
+            // Confirm dialog invokes reset API
+            cy.get('[data-testid="ext-ocr-reset-btn"]').click();
+            cy.get('[data-testid="ext-dialog-confirm-btn"]').click();
+            cy.wait('@resetOcr');
+            cy.contains('OCR Models & Engines: updated.').should('be.visible');
+            cy.get('[data-testid="ext-ocr-reset-btn"]').should('not.exist');
+        });
+
+        it('handles Offline Maps upload options, default basemap toggle, pack activation, and pack deletion', () => {
+            const twoPackStatus = {
+                ...MOCK_STATUS,
+                maps: {
+                    ...MOCK_STATUS.maps,
+                    storedPacks: [
+                        ...MOCK_STATUS.maps.storedPacks,
+                        {
+                            fileName: 'west-port.pmtiles',
+                            displayName: 'West Port',
+                            sizeBytes: 10485760,
+                            sha256: '111222333',
+                            header: null,
+                            uploadedAt: '2026-11-20T12:00:00Z',
+                        },
+                    ],
+                },
+            };
+
+            cy.intercept('GET', '**/oscar/extensions/status', {
+                statusCode: 200,
+                body: twoPackStatus,
+            }).as('extStatus');
+
+            cy.intercept('POST', '**/oscar/extensions/maps/upload*', (req) => {
+                expect(req.url).to.include('filename=north-corridor.pmtiles');
+                expect(req.url).to.include('displayName=North+Corridor');
+                expect(req.url).to.include('defaultBasemap=false');
+                req.reply({ statusCode: 200, body: twoPackStatus });
+            }).as('uploadMap');
+
+            cy.intercept('POST', '**/oscar/extensions/maps/action', (req) => {
+                if (req.body.action === 'set-default') {
+                    req.reply({
+                        statusCode: 200,
+                        body: {
+                            ...twoPackStatus,
+                            maps: { ...twoPackStatus.maps, defaultBasemap: req.body.defaultBasemap },
+                        },
+                    });
+                } else if (req.body.action === 'activate') {
+                    req.reply({
+                        statusCode: 200,
+                        body: {
+                            ...twoPackStatus,
+                            maps: {
+                                ...twoPackStatus.maps,
+                                activeFileName: req.body.fileName,
+                                displayName: 'West Port',
+                            },
+                        },
+                    });
+                } else if (req.body.action === 'delete-pack') {
+                    req.reply({
+                        statusCode: 200,
+                        body: {
+                            ...twoPackStatus,
+                            maps: {
+                                ...twoPackStatus.maps,
+                                storedPacks: twoPackStatus.maps.storedPacks.filter(
+                                    (p) => p.fileName !== req.body.fileName
+                                ),
+                            },
+                        },
+                    });
+                }
+            }).as('mapAction');
+
+            cy.mount(
+                <LanguageProvider>
+                    <RuntimeExtensionsManager />
+                </LanguageProvider>
+            );
+
+            cy.wait(['@sessionMe', '@extStatus']);
+            cy.get('[data-testid="ext-tab-maps"]').click();
+
+            // Toggle active default basemap checkbox
+            cy.contains('label', 'Use as default basemap on Map view').find('input[type="checkbox"]').click();
+            cy.wait('@mapAction').its('request.body').should('deep.equal', {
+                action: 'set-default',
+                defaultBasemap: false,
+            });
+
+            // Activate non-active stored pack
+            cy.contains('tr', 'west-port.pmtiles').contains('button', 'Activate').click();
+            cy.wait('@mapAction').its('request.body').should('deep.equal', {
+                action: 'activate',
+                fileName: 'west-port.pmtiles',
+            });
+
+            // Delete stored pack via native confirmation dialog
+            cy.get('button[aria-label="Delete west-port.pmtiles"]').click();
+            cy.get('dialog[open]').should('contain.text', 'Delete west-port.pmtiles?');
+            cy.get('[data-testid="ext-dialog-confirm-btn"]').click();
+            cy.wait('@mapAction').its('request.body').should('deep.equal', {
+                action: 'delete-pack',
+                fileName: 'west-port.pmtiles',
+            });
+
+            // Upload a PMTiles file with custom display name and defaultBasemap unchecked
+            cy.contains('label', 'Optional Layer Display Name')
+                .parent()
+                .find('input')
+                .type('North Corridor');
+            cy.contains('label', 'Make active default basemap immediately upon upload')
+                .find('input[type="checkbox"]')
+                .click();
+            cy.get('[data-testid="ext-upload-btn-maps"]')
+                .closest('.oscar-ext-dropzone')
+                .find('input[type="file"]')
+                .selectFile(
+                    {
+                        contents: Cypress.Buffer.from('pmtiles-mock'),
+                        fileName: 'north-corridor.pmtiles',
+                        mimeType: 'application/octet-stream',
+                    },
+                    { force: true }
+                );
+            cy.wait('@uploadMap');
+            // Display name input resets after successful upload
+            cy.contains('label', 'Optional Layer Display Name')
+                .parent()
+                .find('input')
+                .should('have.value', '');
+        });
+
+        it('handles Spectroscopy template download, override upload, mode toggle, and reset', () => {
+            const customSpecStatus = {
+                ...MOCK_STATUS,
+                spectroscopy: {
+                    ...MOCK_STATUS.spectroscopy,
+                    activeSource: 'custom',
+                    customActive: true,
+                    fileName: 'site-isotopes.json',
+                    algorithmId: 'LocalPhotopeakEngine',
+                    executionMode: 'override',
+                    isotopeCount: 42,
+                },
+            };
+
+            cy.intercept('GET', '**/oscar/extensions/status', {
+                statusCode: 200,
+                body: MOCK_STATUS,
+            }).as('extStatus');
+
+            cy.intercept('GET', '**/oscar/extensions/templates/isotope-library.json', {
+                statusCode: 200,
+                headers: { 'content-type': 'application/json' },
+                body: { isotopes: [] },
+            }).as('specTemplate');
+
+            cy.intercept('POST', '**/oscar/extensions/spectroscopy/upload*', (req) => {
+                expect(req.url).to.include('filename=site-isotopes.json');
+                expect(req.url).to.include('executionMode=override');
+                req.reply({ statusCode: 200, body: customSpecStatus });
+            }).as('uploadSpec');
+
+            cy.intercept('POST', '**/oscar/extensions/spectroscopy/action', (req) => {
+                if (req.body.action === 'set-mode') {
+                    req.reply({
+                        statusCode: 200,
+                        body: {
+                            ...customSpecStatus,
+                            spectroscopy: {
+                                ...customSpecStatus.spectroscopy,
+                                executionMode: req.body.executionMode,
+                            },
+                        },
+                    });
+                } else {
+                    req.reply({ statusCode: 200, body: MOCK_STATUS });
+                }
+            }).as('specAction');
+
+            cy.mount(
+                <LanguageProvider>
+                    <RuntimeExtensionsManager />
+                </LanguageProvider>
+            );
+
+            cy.wait(['@sessionMe', '@extStatus']);
+            cy.get('[data-testid="ext-tab-spectroscopy"]').click();
+
+            cy.contains('button', 'Download Isotope Library Template (.json)').click();
+            cy.wait('@specTemplate');
+
+            cy.contains('label', 'Always run locally in Override Mode').find('input[type="checkbox"]').click();
+            cy.get('[data-testid="ext-upload-btn-spectroscopy"]')
+                .closest('.oscar-ext-dropzone')
+                .find('input[type="file"]')
+                .selectFile(
+                    {
+                        contents: Cypress.Buffer.from('{"isotopes":[]}'),
+                        fileName: 'site-isotopes.json',
+                        mimeType: 'application/json',
+                    },
+                    { force: true }
+                );
+            cy.wait('@uploadSpec');
+            cy.contains('42').should('be.visible');
+
+            cy.contains('button', 'Switch Mode to Fallback').click();
+            cy.wait('@specAction').its('request.body').should('deep.equal', {
+                action: 'set-mode',
+                executionMode: 'fallback',
+            });
+
+            cy.get('[role="tabpanel"]:not([hidden])').contains('button', 'Reset to Shipped Default').click();
+            cy.get('[data-testid="ext-dialog-confirm-btn"]').click();
+            cy.wait('@specAction').its('request.body').should('deep.equal', { action: 'reset' });
+        });
+
+        it('handles Trusted CA upload, single certificate removal, and truststore reset', () => {
+            const withCertStatus = {
+                ...MOCK_STATUS,
+                trustedCerts: {
+                    ...MOCK_STATUS.trustedCerts,
+                    activeSource: 'custom',
+                    customActive: true,
+                    customCertificateCount: 1,
+                    customCertificates: [
+                        {
+                            id: 'cert-1',
+                            fileName: 'agency-root-ca.pem',
+                            subject: 'CN=Agency Root CA',
+                            issuer: 'CN=Agency Root CA',
+                            serialHex: '01AB',
+                            notBefore: '2025-01-01T00:00:00Z',
+                            notAfter: '2035-01-01T00:00:00Z',
+                            sha256Fingerprint: 'deadbeef1234',
+                            caCertificate: true,
+                        },
+                    ],
+                },
+            };
+
+            cy.intercept('GET', '**/oscar/extensions/status', {
+                statusCode: 200,
+                body: MOCK_STATUS,
+            }).as('extStatus');
+
+            cy.intercept('POST', '**/oscar/extensions/trusted-certs/upload*', (req) => {
+                expect(req.url).to.include('filename=agency-root-ca.pem');
+                req.reply({ statusCode: 200, body: withCertStatus });
+            }).as('uploadCert');
+
+            cy.intercept('POST', '**/oscar/extensions/trusted-certs/action', (req) => {
+                if (req.body.action === 'delete-cert') {
+                    req.reply({
+                        statusCode: 200,
+                        body: {
+                            ...withCertStatus,
+                            trustedCerts: {
+                                ...withCertStatus.trustedCerts,
+                                customCertificateCount: 0,
+                                customCertificates: [],
+                            },
+                        },
+                    });
+                } else {
+                    req.reply({ statusCode: 200, body: MOCK_STATUS });
+                }
+            }).as('certAction');
+
+            cy.mount(
+                <LanguageProvider>
+                    <RuntimeExtensionsManager />
+                </LanguageProvider>
+            );
+
+            cy.wait(['@sessionMe', '@extStatus']);
+            cy.get('[data-testid="ext-tab-trusted-certs"]').click();
+            cy.contains('140').should('be.visible');
+
+            cy.get('[data-testid="ext-upload-btn-trusted-certs"]')
+                .closest('.oscar-ext-dropzone')
+                .find('input[type="file"]')
+                .selectFile(
+                    {
+                        contents: Cypress.Buffer.from('-----BEGIN CERTIFICATE-----\nMOCK\n-----END CERTIFICATE-----'),
+                        fileName: 'agency-root-ca.pem',
+                        mimeType: 'application/x-pem-file',
+                    },
+                    { force: true }
+                );
+            cy.wait('@uploadCert');
+            cy.contains('CN=Agency Root CA').should('be.visible');
+            cy.contains('2035-01-01').should('be.visible');
+
+            cy.get('button[aria-label="Remove certificate agency-root-ca.pem"]').click();
+            cy.get('dialog[open]').should('contain.text', 'Remove agency-root-ca.pem?');
+            cy.get('[data-testid="ext-dialog-confirm-btn"]').click();
+            cy.wait('@certAction').its('request.body').should('deep.equal', {
+                action: 'delete-cert',
+                fileName: 'agency-root-ca.pem',
+            });
+
+            cy.get('[role="tabpanel"]:not([hidden])').contains('button', 'Reset to Shipped Default').click();
+            cy.get('[data-testid="ext-dialog-confirm-btn"]').click();
+            cy.wait('@certAction').its('request.body').should('deep.equal', { action: 'reset' });
+        });
+
+        it('handles Policy Packs template download, export, upload, and reset', () => {
+            cy.intercept('GET', '**/oscar/extensions/status', {
+                statusCode: 200,
+                body: MOCK_STATUS,
+            }).as('extStatus');
+
+            cy.intercept('GET', '**/oscar/extensions/templates/policy-pack.json', {
+                statusCode: 200,
+                headers: { 'content-type': 'application/json' },
+                body: { packId: 'template', codes: [] },
+            }).as('policyTemplate');
+
+            cy.intercept('GET', '**/oscar/extensions/policy-packs/export', {
+                statusCode: 200,
+                headers: { 'content-type': 'application/json' },
+                body: { packId: 'port-authority-v1', codes: [] },
+            }).as('policyExport');
+
+            cy.intercept('POST', '**/oscar/extensions/policy-packs/upload*', (req) => {
+                expect(req.url).to.include('filename=custom-policy.json');
+                req.reply({ statusCode: 200, body: MOCK_STATUS });
+            }).as('uploadPolicy');
+
+            cy.intercept('POST', '**/oscar/extensions/policy-packs/action', (req) => {
+                expect(req.body).to.deep.equal({ action: 'reset' });
+                req.reply({
+                    statusCode: 200,
+                    body: {
+                        ...MOCK_STATUS,
+                        policyPacks: {
+                            ...MOCK_STATUS.policyPacks,
+                            activeSource: 'builtin',
+                            customActive: false,
+                            activePack: null,
+                            effectiveCustomCodes: [],
+                        },
+                    },
+                });
+            }).as('resetPolicy');
+
+            cy.mount(
+                <LanguageProvider>
+                    <RuntimeExtensionsManager />
+                </LanguageProvider>
+            );
+
+            cy.wait(['@sessionMe', '@extStatus']);
+            cy.get('[data-testid="ext-tab-policy-packs"]').click();
+            cy.contains('Port Secondary Inspection').should('be.visible');
+            cy.contains('Code 101').should('be.visible');
+
+            cy.contains('button', 'Download Template (.json)').click();
+            cy.wait('@policyTemplate');
+
+            cy.contains('button', 'Export Active Policy (.json)').click();
+            cy.wait('@policyExport');
+
+            cy.get('[data-testid="ext-upload-btn-policy-packs"]')
+                .closest('.oscar-ext-dropzone')
+                .find('input[type="file"]')
+                .selectFile(
+                    {
+                        contents: Cypress.Buffer.from('{"packId":"custom"}'),
+                        fileName: 'custom-policy.json',
+                        mimeType: 'application/json',
+                    },
+                    { force: true }
+                );
+            cy.wait('@uploadPolicy');
+
+            cy.get('[role="tabpanel"]:not([hidden])').contains('button', 'Reset to Shipped Default').click();
+            cy.get('[data-testid="ext-dialog-confirm-btn"]').click();
+            cy.wait('@resetPolicy');
+            cy.contains('Effective Custom Codes (0):').should('be.visible');
+        });
+
+        it('handles EML plugin upload and confirmed unload', () => {
+            const loadedEmlStatus = {
+                ...MOCK_STATUS,
+                eml: {
+                    loaded: true,
+                    customActive: true,
+                    activeSource: 'custom',
+                    fileName: 'ernie-vm250-bundle.zip',
+                    sha256: 'abc999',
+                    versionId: '4.2.1',
+                    collimatedModelId: 'vm250-collimated',
+                    uncollimatedModelId: 'vm250-uncollimated',
+                    loadedAt: '2026-12-01T00:00:00Z',
+                    lastError: '',
+                },
+            };
+
+            cy.intercept('GET', '**/oscar/extensions/status', {
+                statusCode: 200,
+                body: MOCK_STATUS,
+            }).as('extStatus');
+
+            cy.intercept('POST', '**/oscar/extensions/eml/upload*', (req) => {
+                expect(req.url).to.include('filename=ernie-vm250-bundle.zip');
+                req.reply({ statusCode: 200, body: loadedEmlStatus });
+            }).as('uploadEml');
+
+            cy.intercept('POST', '**/oscar/extensions/eml/action', (req) => {
+                expect(req.body).to.deep.equal({ action: 'unload' });
+                req.reply({ statusCode: 200, body: MOCK_STATUS });
+            }).as('unloadEml');
+
+            cy.mount(
+                <LanguageProvider>
+                    <RuntimeExtensionsManager />
+                </LanguageProvider>
+            );
+
+            cy.wait(['@sessionMe', '@extStatus']);
+            cy.get('[data-testid="ext-tab-eml"]').click();
+            cy.contains('No external EML alarm assessment archive is currently loaded.').should('be.visible');
+
+            cy.get('[data-testid="ext-upload-btn-eml"]')
+                .closest('.oscar-ext-dropzone')
+                .find('input[type="file"]')
+                .selectFile(
+                    {
+                        contents: Cypress.Buffer.from('eml-mock'),
+                        fileName: 'ernie-vm250-bundle.zip',
+                        mimeType: 'application/zip',
+                    },
+                    { force: true }
+                );
+            cy.wait('@uploadEml');
+            cy.contains('vm250-collimated / vm250-uncollimated').should('be.visible');
+
+            cy.contains('button', 'Unload EML Plugin').click();
+            cy.get('dialog[open]').should('contain.text', 'Unload EML Plugin?');
+            cy.get('[data-testid="ext-dialog-confirm-btn"]').click();
+            cy.wait('@unloadEml');
+            cy.contains('No external EML alarm assessment archive is currently loaded.').should('be.visible');
+        });
+
+        it('handles Cargo NII SMB configuration save, password reveal toggle, refresh index, and disable', () => {
+            const enabledUffStatus = {
+                ...MOCK_STATUS,
+                uff: {
+                    ...MOCK_STATUS.uff,
+                    enabled: true,
+                    customActive: true,
+                    activeSource: 'custom',
+                    sourceType: 'smb',
+                    shareUrl: '\\\\nas.example.test\\oscar-uff',
+                    subPath: 'daily',
+                    domain: 'PORTDOMAIN',
+                    username: 'nii-reader',
+                    passwordConfigured: true,
+                    correlationWindowMinutes: 90,
+                    allowFuzzyOcrMatch: false,
+                    indexedCount: 128,
+                    uff2Count: 40,
+                    uff3Count: 88,
+                    scanners: ['EAGLE-P60'],
+                    lastRefreshAt: '2026-12-06T12:00:00Z',
+                    lastRefreshDurationMs: 250,
+                },
+            };
+
+            cy.intercept('GET', '**/oscar/extensions/status', {
+                statusCode: 200,
+                body: MOCK_STATUS,
+            }).as('extStatus');
+
+            cy.intercept('POST', '**/oscar/extensions/uff/action', (req) => {
+                if (req.body.action === 'save-config') {
+                    req.reply({ statusCode: 200, body: enabledUffStatus });
+                } else if (req.body.action === 'refresh') {
+                    req.reply({ statusCode: 200, body: enabledUffStatus });
+                } else if (req.body.action === 'reset') {
+                    req.reply({ statusCode: 200, body: MOCK_STATUS });
+                }
+            }).as('uffAction');
+
+            cy.mount(
+                <LanguageProvider>
+                    <RuntimeExtensionsManager />
+                </LanguageProvider>
+            );
+
+            cy.wait(['@sessionMe', '@extStatus']);
+            cy.get('[data-testid="ext-tab-uff"]').click();
+
+            cy.get('[data-testid="uff-ext-enabled-checkbox"]').find('input[type="checkbox"]').click();
+            cy.get('[data-testid="uff-ext-share-url"]').type('\\\\nas.example.test\\oscar-uff');
+            cy.get('[data-testid="uff-ext-subpath"]').type('daily');
+            cy.get('[data-testid="uff-ext-domain"]').type('PORTDOMAIN');
+            cy.get('[data-testid="uff-ext-username"]').type('nii-reader');
+            cy.get('[data-testid="uff-ext-password"]').type('synthetic-pass-only');
+            cy.get('[data-testid="uff-ext-password"]').should('have.attr', 'type', 'password');
+            cy.get('button[aria-label="Show SMB password"]').click();
+            cy.get('[data-testid="uff-ext-password"]').should('have.attr', 'type', 'text');
+            cy.get('[data-testid="uff-ext-window-min"]').type('{selectall}90');
+            cy.get('[data-testid="uff-ext-fuzzy-checkbox"]').find('input[type="checkbox"]').click();
+
+            cy.get('[data-testid="uff-ext-save-btn"]').click();
+            cy.wait('@uffAction').its('request.body').should('deep.equal', {
+                action: 'save-config',
+                enabled: true,
+                sourceType: 'smb',
+                shareUrl: '\\\\nas.example.test\\oscar-uff',
+                subPath: 'daily',
+                localPath: '',
+                domain: 'PORTDOMAIN',
+                username: 'nii-reader',
+                password: 'synthetic-pass-only',
+                correlationWindowMinutes: 90,
+                allowFuzzyOcrMatch: false,
+            });
+
+            cy.get('[data-testid="uff-ext-password"]').should('have.value', '');
+            cy.get('[data-testid="uff-ext-indexed-count"]').should('contain.text', '128');
+            cy.contains('EAGLE-P60').should('be.visible');
+
+            cy.get('[data-testid="uff-ext-refresh-index-btn"]').click();
+            cy.wait('@uffAction').its('request.body').should('deep.equal', { action: 'refresh' });
+
+            cy.get('[data-testid="uff-ext-disable-btn"]').click();
+            cy.wait('@uffAction').its('request.body').should('deep.equal', { action: 'reset' });
+            cy.get('[data-testid="uff-ext-disabled-note"]').should('be.visible');
+
+            // Toggle to Local Host Directory mode and confirm local path input renders
+            cy.get('[data-testid="uff-ext-source-local"]').check();
+            cy.get('[data-testid="uff-ext-local-path"]').should('be.visible');
+        });
+
+        it('surfaces upload validation errors in an accessible alert banner', () => {
+            cy.intercept('GET', '**/oscar/extensions/status', {
+                statusCode: 200,
+                body: MOCK_STATUS,
+            }).as('extStatus');
+
+            cy.intercept('POST', '**/oscar/extensions/ocr/upload*', {
+                statusCode: 400,
+                body: { error: 'Invalid OCR manifest checksum' },
+            }).as('uploadOcrFail');
+
+            cy.mount(
+                <LanguageProvider>
+                    <RuntimeExtensionsManager />
+                </LanguageProvider>
+            );
+
+            cy.wait(['@sessionMe', '@extStatus']);
+            cy.get('[data-testid="ext-upload-btn-ocr"]')
+                .closest('.oscar-ext-dropzone')
+                .find('input[type="file"]')
+                .selectFile(
+                    {
+                        contents: Cypress.Buffer.from('corrupt'),
+                        fileName: 'bad-ocr.zip',
+                        mimeType: 'application/zip',
+                    },
+                    { force: true }
+                );
+
+            cy.wait('@uploadOcrFail');
+            cy.get('[role="alert"]').should('be.visible').and('contain.text', 'Invalid OCR manifest checksum');
         });
     });
 });

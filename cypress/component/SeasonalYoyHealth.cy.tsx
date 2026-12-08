@@ -26,16 +26,22 @@ import {
     resolveLocalizedGuidance,
     type TranslateFn,
 } from "../../src/lib/data/oscar/diagnosticsI18n";
-import enCatalog from "../../src/locales/en.json";
-import esCatalog from "../../src/locales/es.json";
-import frCatalog from "../../src/locales/fr.json";
-import elCatalog from "../../src/locales/el.json";
+import enUiCatalog from "../../src/locales/en/ui.json";
+import enDiagCatalog from "../../src/locales/en/diagnostics.json";
+import esUiCatalog from "../../src/locales/es/ui.json";
+import esDiagCatalog from "../../src/locales/es/diagnostics.json";
+import frUiCatalog from "../../src/locales/fr/ui.json";
+import frDiagCatalog from "../../src/locales/fr/diagnostics.json";
+import elUiCatalog from "../../src/locales/el/ui.json";
+import elDiagCatalog from "../../src/locales/el/diagnostics.json";
 
-const CATALOGS: Record<Locale, Record<string, string>> = {
+const enCatalog: Record<string, string> = {...enUiCatalog, ...enDiagCatalog};
+
+const CATALOGS: Record<string, Record<string, string>> = {
     en: enCatalog,
-    es: esCatalog,
-    fr: frCatalog,
-    el: elCatalog,
+    es: {...esUiCatalog, ...esDiagCatalog},
+    fr: {...frUiCatalog, ...frDiagCatalog},
+    el: {...elUiCatalog, ...elDiagCatalog},
 };
 
 function makeTranslator(locale: Locale): TranslateFn {

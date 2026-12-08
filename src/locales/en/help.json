@@ -1,0 +1,734 @@
+{
+  "helpDialog": {
+    "content": {
+      "dialogTitle": "OSCAR 4.3.3 Operator Quick Guide & Glossary",
+      "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
+      "tabs": {
+        "pages": "Console Pages",
+        "reports": "Reports & Exports",
+        "glossary": "Key Terms Explained",
+        "links": "Manual & Video Guides"
+      },
+      "pagesIntro": "Use the left navigation drawer to switch between OSCAR operator views:",
+      "pages": [
+        {
+          "title": "Dashboard (`/`)",
+          "summary": "Real-time site map, Unadjudicated Alarms feed with Event Preview (`Gamma (CPS)` / `Neutron (CPS)` charts and grouped NORM-first isotope selector), Global Active-Alarm Banner across every route with pulsing lane highlight, layout customization, and quick adjudication drawer. Lane Status starts collapsed as the Dashboard Exception Strip so the Unadjudicated Alarms table sits above the fold on 50-lane portals, showing only active alarms/issues or an All Subsystems Nominal badge with 1-click expand. Unread alarms appear in bold with a dot and sync per lane across workstations; filter with Unread only or quick time windows (`15m`, `1h`, `24h`, `15d`) and acknowledge rows individually, in bulk, or across your active Operational View. Open any lane tile for live Lane View (`/lane-view`): when a camera includes an optional low-bandwidth substream, use the corner `Video quality` selector (`Auto` / `High` / `Low`) to let playback step down automatically on weak cellular or WAN links without stalling or pin a tier manually; brief network dips show a non-blocking `Buffering live video…` badge over the last frame instead of resetting playback."
+        },
+        {
+          "title": "Events (`/event-log`)",
+          "summary": "Searchable historical log of all occupancies, alarms, and faults across local and federated nodes. Search by Vehicle or ISO 6346 Container ID (or paste a WCO UFF UUID / `.uff` filename when Cargo NII is enabled) to launch Multi-Pass Comparison or 16-bit Cargo X-Ray inspection, filter by Event UUID, lane, time window, Adjudication Code (`Code 9998`, `Code 9999`, `1–11`, or custom), or nested AND/OR rules, and bulk-adjudicate selected alarms."
+        },
+        {
+          "title": "Status of Health (`/health`)",
+          "summary": "Summary-first 4-tab console (`Live Lanes`, `Maintenance Issues`, `Fleet Matrix & Mobile`, and `Host, Power & Rules`) backed by a compact top posture strip. Filter live lanes with clickable status ovals, search by lane/node, and jump straight from a lane’s Maintenance badge to compact grouped diagnostics (`Flat`, `By Issue Type`, `By Lane`). Every card renders plain-language localized titles, observed telemetry, possible causes, recommended checks, and advisor text across all 4 languages (`en`, `es`, `fr`, `el`) with a subtle technical code footer chip; use row or group-header checkboxes to open the sticky Bulk Triage toolbar (`Defer to Maintenance`, `Snooze`, `Dismiss at Baseline`, `Resolve`, `Reopen`, or `Export Selected Handoff`) with a shared note and optional grouped per-target service annotations, plus automated 7-day Post-Maintenance Before/After Verification outcome chips (`Improved`, `Unchanged — Escalate`, `Worsened — Escalate`, `Pending 7d Window`). Use `Maintenance Handoff (NMT)` to export offline Ed25519-signed QR/JSON/CSV maintenance packages and site public key (`.pem`), and import closed-loop NMT Service Receipts (`OSCAR-SR:1:` webcam QR, file, or text) with dry-run preview. Inspect the 14/30-day 50-Lane Fleet Health Matrix, mobile units, and Cross-Site Fleet Benchmark launcher, or open `/health?tab=infrastructure` for Host Hardware, UPS battery status, TLS certificate health, Historical Rollup Backfill, Assessment Rules & Advisors, Fleet Reliability Export, and the detached Zero-SSH Host Administration Console."
+        },
+        {
+          "title": "Map (`/map`)",
+          "summary": "Full-screen georeferenced site diagram or tile map (including air-gapped regional `.pmtiles` vector/raster basemaps under `Offline: <Layer Name>`) with live color-coded lane markers and roving mobile-detector tracks. Marker popups provide resilient `View Lane` and `View Event` links that remain responsive across live multi-lane status updates."
+        },
+        {
+          "title": "National (`/national-view`)",
+          "summary": "Multi-node executive hub combining Site Statistics (occupancies, gamma/neutron alarms, faults, Active Maintenance, and Offline Subsystems across local and federated nodes), sub-50 ms 1y/5y/10y Multi-Year Operational Analytics (`/national-view?tab=analytics`), Admin Operator Oversight (`/national-view?tab=oversight`), and privacy-gated Cross-Site Equipment & Firmware Reliability Benchmarking (`/national-view?tab=benchmark`)."
+        },
+        {
+          "title": "Report Generator (`/report`)",
+          "summary": "On-demand reporting across Entire Node, Operational View, or Specific Lanes in PDF, CSV, JSON, and Excel (`.xlsx`) formats."
+        },
+        {
+          "title": "Alarm Transfer (`/alarm-transfer`)",
+          "summary": "Air-gapped QR code and `.oscar-alarm.json` export/import for sharing verified compact alarm summaries and count curves offline."
+        },
+        {
+          "title": "Users & Access (`/users`)",
+          "summary": "Self-service registration for offline FIDO2 / WebAuthn Passkeys (Face ID, Touch ID, Windows Hello, YubiKey) and local password changes (independent from Headscale + Caddy + Authentik Zero-Trust remote credentials). Administrators manage Users & Roles (`Administrator`, `Operator`, `Viewer`), Bulk CSV/Paste enrollment with 1-tap setup QR codes (`/login/enroll?token=oscar_inv_...`), Operational View user scoping, phone-free temporary passwords, Federation Service Tokens (`oscar_fed_...`), corporate or self-hosted (`ORNL/oscar-federation-hub`) OIDC / Trusted Tunnel SSO (`X-Authentik-Groups`, private-CA PEM), the Admin Operator Oversight panel (`/users?tab=oversight`), and the Backup & Hardware Replacement checklist."
+        },
+        {
+          "title": "Servers (`/servers`)",
+          "summary": "Connect federated remote OSCAR sites over HTTPS (port 443) for National View (`/national-view`) and Multi-Pass Vehicle Search (`/event-log`): click \"Use Federation Token (oscar_fed_...)\" (or choose Federation Service Token) and paste the token minted on the remote site under Users & Access -> Federation Tokens."
+        },
+        {
+          "title": "USB Backups (`/usb-backups`)",
+          "summary": "Administrator manager for zero-downtime (`0.0 s` outage) incremental backups to an external USB 3.x NVMe SSD (`NTFS` default), supporting Continual Background Sync (with automatic reconnect catch-up), Occasional Visit Sync, 1-click Safely Eject, SHA-256 verification, and off-site `oscar-backup-key.txt` download."
+        },
+        {
+          "title": "Runtime Extensions (`/extensions`)",
+          "summary": "Upgrade-safe administrator hub for hot-swapping regional OCR model and Unicode plate-rule packs, air-gapped `.pmtiles` v3 basemaps, spectroscopy isotope libraries, trusted enterprise X.509 CA certificates, disposition policy packs, Enhanced Machine Learning (EML) plugins, optional read-only SMBv2/SMBv3 Cargo NII (WCO UFF 2.0 / 3.0) shares, and Predictive Maintenance rules — including the Visual 20-Rule Threshold Editor, `diagnostics-rules.json` packs, and Java SPI `.jar`/`.zip` diagnostic advisors (`/extensions?tab=diagnostics`) — while keeping OSCAR’s built-in defaults intact."
+        }
+      ],
+      "reportsIntro": "Every request generates a fresh report and overwrites earlier files with the same parameters. CSV, JSON, and Excel stream complete multi-year results without truncation; PDF detail tables cap at 10,000 rows with a warning notice, and multi-year Event PDFs roll up automatically to monthly summaries:",
+      "reports": [
+        {
+          "title": "RDS Site Report (`RDS_SITE`)",
+          "summary": "Executive site KPI summary, alarm and automated disposition rates (`Code 9998: Extended Occupancy Gamma Alarm`, `Code 9999: EML Non-Threat`, and `Operator Review Required`), fault totals, storage capacity, and per-lane summary table."
+        },
+        {
+          "title": "Lane Report (`LANE`)",
+          "summary": "Per-lane operational KPIs, alarm and automated disposition (`9998`/`9999`) rates, fault breakdown, and daily time-series activity for the selected scope."
+        },
+        {
+          "title": "Event Report (`EVENT`)",
+          "summary": "Time-series charts and tables for Alarms & Occupancies, Alarms Only, or State of Health (`Gamma High`, `Gamma Low`, `Neutron High`, `Extended Occupancy`, `Tamper`). Multi-year Event PDFs automatically roll up daily series into monthly summaries while CSV, JSON, and Excel retain full daily rows."
+        },
+        {
+          "title": "Adjudication Report (`ADJUDICATION`)",
+          "summary": "Starts with the All Selected Lanes (`ALL_LANES`) UpSet Alarm & Source-Category Co-Occurrence chart (populated categories first, with rare SNM intersections rolled into a crimson `Other SNM` bar summing to the exact SNM total) plus summed Disposition and Isotope Results tables, followed by per-lane breakdowns."
+        },
+        {
+          "title": "Adjudication Details Extract (`ADJUDICATION_DETAILS`)",
+          "summary": "Line-by-line audit table of every submitted adjudication (Submission Time, Lane, Username, Occupancy Count, Code, Feedback, Secondary Inspection, Isotopes, Vehicle ID, File Paths, Occupancy ID). CSV, JSON, and Excel stream every matching row untruncated; PDF detail tables cap at 10,000 rows with a warning banner."
+        },
+        {
+          "title": "Vehicle Incident Report (`VEHICLE_INCIDENT`)",
+          "summary": "Consolidated multi-pass incident package correlating confirmation re-scans and spectroscopic (RS350 / WebID) secondary passes for a Vehicle or ISO 6346 Container ID across local and federated nodes, including Enhanced Machine Learning (EML) classifications, radiation profile charts, OCR evidence, and disposition audit trail."
+        },
+        {
+          "title": "Subsystem Health & Maintenance History Report (`SUBSYSTEM_HEALTH`)",
+          "summary": "Streaming maintenance work-order package bundling active and resolved diagnostic indicators, advisor recommended checks, per-lane uptime, flapping, and diurnal summaries, mobile unit and host/UPS health snapshots, technician service annotations, and automated 7-day Post-Maintenance Before/After Verification metric deltas in PDF, CSV, JSON, or Excel (`.xlsx`)."
+        },
+        {
+          "title": "Operational Analytics & Uptime SLA Report (`OPERATIONAL_ANALYTICS`)",
+          "summary": "Instant multi-year streaming analytics report built from persisted hourly rollups (zero DuckDB opens or SQL index growth), delivering 1-year, 5-year, and 10-year traffic volume, alarm rates, 24×7 shift-staffing heatmaps, `99.x%` RPM/camera uptime SLAs, and `> 8 kph` transit speed compliance in PDF, CSV, JSON, or Excel (`.xlsx`)."
+        },
+        {
+          "title": "Operator Assessment & Oversight Report (`OPERATOR_ASSESSMENT`)",
+          "summary": "Administrator-only streaming oversight package compiled from compact monthly operator rollups detailing per-operator triage latency, bulk-adjudication share and justification audit trails, Neutron bulk confirmations, multi-reviewer revisions, and active fault/rainfall context in PDF, CSV, JSON, or Excel (`.xlsx`)."
+        }
+      ],
+      "formatsTitle": "Supported Export Formats",
+      "formats": [
+        {
+          "title": "PDF (`.pdf`)",
+          "summary": "Formatted executive document with KPI cards, charts, and styled tables previewed directly in the browser. Detail tables cap at 10,000 rows with a truncation warning notice, and multi-year Event PDFs automatically roll up into monthly summaries."
+        },
+        {
+          "title": "CSV (`.csv`)",
+          "summary": "Streams full, untruncated multi-year results as universal comma-separated text with metadata headers; previews inline (up to the browser preview limit) and opens in any spreadsheet or script."
+        },
+        {
+          "title": "JSON (`.json`)",
+          "summary": "Streams full, untruncated multi-year machine-readable payloads containing report metadata, sections, headers, and typed rows."
+        },
+        {
+          "title": "Excel (`.xlsx`)",
+          "summary": "Streams full, untruncated multi-year OpenXML workbooks with a Metadata sheet and dedicated formatted worksheets for each report section."
+        }
+      ],
+      "glossaryIntro": "Plain-language definitions of technical terms used across OSCAR:",
+      "glossaryTermHeader": "Term / Acronym",
+      "glossaryMeaningHeader": "Plain-Language Meaning",
+      "glossary": [
+        {
+          "term": "Occupancy",
+          "meaning": "One complete passage of a vehicle, container, or pedestrian through a detection lane between entry (`GS`) and exit (`GX`)."
+        },
+        {
+          "term": "CPS (Counts Per Second)",
+          "meaning": "Raw radiation detector count rate measured each sampling interval during background or occupancy."
+        },
+        {
+          "term": "NSIGMA (N-Sigma)",
+          "meaning": "Number of standard deviations (σ) that the gamma count rate rises above recent background; used to trigger gamma alarms consistently."
+        },
+        {
+          "term": "NORM",
+          "meaning": "Naturally Occurring Radioactive Material — benign cargo containing natural isotopes (such as potassium-40 in fertilizer, kitty litter, or ceramics, or thorium/uranium in granite)."
+        },
+        {
+          "term": "EML & Code 9999",
+          "meaning": "Enhanced Machine Learning — Rapiscan algorithm comparing gamma energy windows to distinguish benign NORM cargo from threat sources. Non-threat NORM alarms are auto-adjudicated as `Code 9999: EML Non-Threat`."
+        },
+        {
+          "term": "Extended Occupancy (`Fault - Extended Occupancy`) & Code 9998",
+          "meaning": "When a vehicle stays in a lane at least as long as the configured threshold (default 1 min), OSCAR raises `Fault - Extended Occupancy`. If it finishes with a gamma-only alarm (no neutron alarm), OSCAR suppresses it from the live Dashboard queue and auto-adjudicates it as `Code 9998: Extended Occupancy Gamma Alarm`. Neutron alarms are never auto-adjudicated."
+        },
+        {
+          "term": "WebID & DRF",
+          "meaning": "WebID is the Sandia Full Spectrum isotope identification service for uploaded spectra (`N42`/SPC). The DRF (Detector Response Function) specifies the detector model and geometry."
+        },
+        {
+          "term": "Daily File Codes (`GB`, `GS`, `GA`, `NS`, `GX`, `SG1`–`SG3`, `SN1`–`SN2`)",
+          "meaning": "Raw RPM daily CSV record codes: `GB`/`NB` = gamma/neutron background, `GS` = occupancy start, `GC`/`NC` = count profile, `GA`/`NA`/`NS` = gamma/neutron alarm, `GX` = occupancy end, `TT`/`TC` = tamper fault/clear, `SG1`–`SG3`/`SN1`–`SN2` = daily gamma/neutron setup parameters."
+        },
+        {
+          "term": "Event UUID",
+          "meaning": "Globally unique identifier assigned to each occupancy event for exact searching, QR transfer, and cross-referencing."
+        },
+        {
+          "term": "Operational View (`?view=<key>`)",
+          "meaning": "Named workstation filter (such as `north-gate`) selectable from the top-bar Scoped View menu (or `?view=<key>` URLs) that limits Dashboard, Events, Status of Health, Map, and Reports to assigned lanes based on account permissions."
+        },
+        {
+          "term": "Retained 5-Frame Media",
+          "meaning": "Five evenly spaced JPEG snapshots (`frame-01.jpg`–`frame-05.jpg`) extracted from each alarm clip. After 30 days, secondary frames are pruned while the midpoint keyframe (`frame-03.jpg`) is kept."
+        },
+        {
+          "term": "Parquet Cold Tier (`PARQUET_PRIMARY`)",
+          "meaning": "Standard storage mode where completed 30-minute PostgreSQL staging windows across all 25 persisted streams (including vehicle OCR and mobile detectors; raw `dailyFile` remains live-only) export directly into ZSTD-compressed Apache Parquet V2 archives: write-once high-rate telemetry (`RAW_TELEMETRY`) and Bloom-indexed searchable events (`RAW_EVENTS`, compacted daily and monthly) for fast multi-year queries."
+        },
+        {
+          "term": "Container & License Plate OCR (`ocrConfig`)",
+          "meaning": "Optional per-lane background OCR (off by default). When enabled, OSCAR samples occupancy frames within CPU/memory limits, archives candidates to `PARQUET_PRIMARY`, retains JPEG evidence crops for 365 days alongside `frame-03.jpg` (preserving held and adjudicated events), auto-fills verified ISO 6346 container codes or high-confidence plates into blank Vehicle ID fields, and displays clickable suggestion chips."
+        },
+        {
+          "term": "Passkeys (WebAuthn / FIDO2) & Persistent Sessions",
+          "meaning": "Phishing-resistant public-key sign-in using Face ID, Touch ID, Windows Hello, or hardware security keys (such as YubiKey) verified locally with zero internet dependency. Sessions persist across browser restarts, server reboots, and `oscar upgrade` until explicit Log Out or administrator revocation; facilities prohibiting personal devices can use individual local passwords."
+        },
+        {
+          "term": "Federation Service Tokens (`oscar_fed_...`)",
+          "meaning": "Scoped Bearer / MQTT credentials created in Users & Access (`/users`) for multi-site National View (`/national-view`) and Multi-Pass Vehicle Search (`/event-log`) without sharing human passwords (issued with read-only `Viewer` or `Operator` scope and pasted on `/servers`)."
+        },
+        {
+          "term": "Pluggable Runtime Extensions & Regional Packs (`/extensions`)",
+          "meaning": "Upgrade-safe administrator hub for hot-swapping regional OCR model/plate-rule packs, offline regional `.pmtiles` vector/raster basemaps, secondary-inspection spectroscopy isotope libraries, trusted enterprise X.509 CA certificates, disposition policy packs, EML plugins, optional Cargo NII (WCO UFF) shares, and Predictive Maintenance rule packs (`diagnostics-rules.json`) or Java SPI `.jar`/`.zip` diagnostic advisors (`/extensions?tab=diagnostics`) without overwriting built-in defaults."
+        },
+        {
+          "term": "Continual & Occasional USB NVMe Backups (`/usb-backups`)",
+          "meaning": "Zero-downtime (`0.0 s` outage) incremental backup to an external USB 3.x NVMe SSD (`NTFS` default, readable on Windows, macOS, and Linux). Supports Continual Background Sync (with automatic catch-up on reconnect), Occasional Visit Sync, 1-click Safely Eject, laptop delta copy, and cold-iron recovery (`oscar usb-backup restore`)."
+        },
+        {
+          "term": "WCO UFF 2.0 / 3.0 & HEMD Cargo Radiographs (`/extensions` -> Cargo NII)",
+          "meaning": "World Customs Organization Unified File Format (`.uff`) cargo X-ray packages (off by default for zero screen clutter). Operators can always inspect local `.uff` files in Secondary Inspection, or browse an administrator-configured read-only SMBv2/SMBv3 share by scanner, time window, UFF UUID, or 1-character fuzzy container match — with 16-bit window/level and HEMD (`Z_eff`) material review aligned to RPM counts, sharded indexing with truncation notices, and zero-download adjudication linking."
+        },
+        {
+          "term": "Hands-On Training Sandbox & Guided Academy (`oscar-sandbox`)",
+          "meaning": "Isolated ephemeral `:8444` practice environment (`sudo bash oscar.sh sandbox start` / `.\\oscar.bat sandbox start`) that never writes to production PostgreSQL, Parquet archives, or site configuration. Includes a built-in RPM, camera, OCR, Cargo UFF, WebRelay, and RS-350 simulator, a 4-language Training Coach with 1-click scenario injection, Split-Pane SensorHub Admin, an Extend `+2h` session timer, 1-page PDF Completion Record, and full cleanup (`< 2 s`) on exit."
+        },
+        {
+          "term": "RPM Lights & Sound (`webRelayConfig` — WebRelay-Quad)",
+          "meaning": "Optional per-lane network relay control (off by default) for ControlByWeb WebRelay-Quad units driving RPM pillar beacons, audible sounders, and optional auxiliary dry-contact relays. Supports Automatic (`AUTO`) gating (suppressing `Code 9999` and optionally `Code 9998`, pulsing Gamma/Neutron alerts on actionable alarms, and failing safe to hardware pass-through when stopped), Pass-Through, Muted, and live Administrator manual controls in `/health`, `/lane-view`, and `/sensorhub/admin`."
+        },
+        {
+          "term": "Side-by-Side CAS RPM Edge Proxy (`oscar-rpm-proxy`)",
+          "meaning": "Optional isolated Docker stack (`sudo bash oscar.sh rpm-proxy` / `.\\oscar.bat rpm-proxy`) for operating OSCAR alongside an existing Central Alarm Station (CAS). Fans out `1–50` single-client Rapiscan RPM TCP streams at `< 1 ms` latency via Port-Mapped or Transparent Virtual-IP mode, replays cached setup frames, keeps CAS connected across OSCAR restarts/upgrades, and propagates physical RPM disconnects in `<= 4.0 s`."
+        },
+        {
+          "term": "Custom Dashboards (/dashboards)",
+          "meaning": "Opt-in operator workspace (`/dashboards`) for building, arranging, and sharing multi-widget wallboards from starter templates (`Multi-Lane Wallboard`, `Alarm & Map Overview`, `Statistics Overview`) or blank 12-column grids. Scopes layouts per operator and Operational View, enforces scale-safe per-page caps (`<= 4` live video streams, `<= 6` live charts, `<= 512 KiB` JSON import, `>= 60 s` or manual statistics refresh), and leaves the built-in `/` Dashboard unchanged."
+        },
+        {
+          "term": "Mobile Detector System",
+          "meaning": "Dedicated system module for roving radiation walkers (`RS-350 Backpack` ANSI N42.42 and `Kromek D5`). Displays live GPS patrol breadcrumb trails and georeferenced alarm pins on `/map`, renders 1,024-channel gamma energy spectra and dose-rate telemetry (plus `Indoor / GPS unavailable` fallback) in `/lane-view`, and hides fixed-portal camera, OCR, WebRelay, and Extended Occupancy options."
+        },
+        {
+          "term": "UPS (Uninterruptible Power Supply) & Controlled Graceful Shutdown",
+          "meaning": "Optional battery-backup monitor (`oscar.sh ups configure` on Linux via NUT, `apcupsd`, or USB HID `sysfs`; `oscar.bat ups configure` on Windows via `Win32_Battery`, NUT, or APC) that keeps OSCAR running during brief outages and protects stored records during extended power loss. When configured, `/health` displays live read-only battery charge, estimated runtime, load, and shutdown thresholds, while active power-loss or fault states raise a compact alert banner across every Viewer page (zero UI clutter when unconfigured). At the configured threshold, the host agent stops OSCAR gracefully, runs PostgreSQL `CHECKPOINT;`, stops the database, and syncs disks before optional host power-off."
+        },
+        {
+          "term": "Long-Term Status of Health (Predictive Subsystem Health)",
+          "meaning": "Continuous maintenance workspace across `/health`, `/lane-view`, `/national-view`, and the `Subsystem Maintenance` dashboard widget. Displays a 14/30-day 50-Lane Fleet Health Matrix, correlated multi-lane outages, Mobile Spectroscopic Units and read-only Host Hardware cards, and a per-lane 7/30/90-day trend drawer (Site Peer Envelope, UTC Diurnal Clock Heatmap, Event Burst Barcode, and Log Maintenance Action markers)."
+        },
+        {
+          "term": "Collapsed Dashboard Exception Strip (/)",
+          "meaning": "Default-collapsed Lane Status bar on Dashboard (`/`) that puts the Active Alarm Table immediately above the fold on 50-lane portals. Shows only non-zero issue pills (`Cameras down`, `RPMs offline`, `Tampers active`, `Maintenance`) with quick-jump popovers — or a compact `All subsystems nominal` badge — and restores the full Lane Status grid in one click."
+        },
+        {
+          "term": "Maintenance Indicators (19 Built-In) & Smart Re-Arming",
+          "meaning": "Nineteen built-in evidence-first rules across radiation detectors (including rainfall washout context that suppresses false drift alerts while preserving secondary inspection rules), lane motion, camera/OCR, mobile detectors, host health/UPS, and operational stability. Cards render plain-language localized titles, Observed Telemetry, Possible Causes, Recommended Checks, advisor guidance, and Reachback Notes across all 4 languages with a subtle technical code footer chip. Operators can act on one card or bulk-select up to 100 indicators via row or group-header checkboxes in the sticky Bulk Triage bar — applying Snooze (`24h`/`7d`/`30d`), Defer to Maintenance (hides from Dashboard indefinitely while staying open on `/health`), Mark Resolved (resets the watch clock to post-repair data), Reopen, or Dismiss at Current Baseline (Smart Re-Arming reopens automatically if rates worsen or severity escalates) with a shared note and optional per-target service annotations."
+        },
+        {
+          "term": "Assessment Rules & Advisors (/health)",
+          "meaning": "Collapsible read-only inspection table on `/health` listing every active built-in and `ServiceLoader` plugin Layer 1 `SubsystemAssessmentRule` (rule version, source, priority, target code, and effective thresholds) alongside registered Layer 2 `EquipmentDiagnosticAdvisor` packs that tailor possible causes and recommended field checks by hardware family. Administrators can jump straight to `/extensions?tab=diagnostics` (`Manage Rule Packs & Plugins in Extensions`) to hot-swap no-code `diagnostics-rules.json` threshold/toggle packs or compiled Java SPI `.jar`/`.zip` plugins upgrade-safe under `/var/lib/oscar/extensions/diagnostics/`."
+        },
+        {
+          "term": "Historical Rollup Backfill (/health)",
+          "meaning": "Bounded background worker that scans multi-year Parquet archives newest-first into compact monthly diagnostic shards so recent 90-day baselines appear first without affecting live lane monitoring. Progress appears in a banner on `/health` with administrator Pause, Resume, Retry, and Rebuild Historical Rollups controls."
+        },
+        {
+          "term": "Fleet Reliability Export (/health, Administrators)",
+          "meaning": "Voluntary, air-gap-safe, allowlist-only JSON export of normalized subsystem reliability metrics (operating hours, indicator rates, drift distributions, SMART wear, and UPS trends) with ephemeral or longitudinal pseudonym modes. Administrators review an explicit privacy checklist and inspect the exact read-only JSON before downloading; site names, IPs, usernames, vehicle/container IDs, media, and operator free text are strictly excluded."
+        },
+        {
+          "term": "NMT Maintenance Handoff (Ed25519 Signed QR/JSON/CSV & Service Receipt)",
+          "meaning": "Air-gap-safe closed-loop handoff on `/health?tab=issues` (`Maintenance Handoff (NMT)` or `Export Selected Handoff` from Bulk Triage). Exports Ed25519-signed multi-frame QR codes (`OSCAR-MH:1:`), signed `.json`, CSV worklists, and the site `.pem` public key for NMT field tooling, and imports NMT Service Receipts (`OSCAR-SR:1:` webcam QR scan, `.json`/`.txt` upload, or pasted text) through a mandatory dry-run preview with duplicate-import protection before updating indicators and creating service annotations."
+        },
+        {
+          "term": "Operator Assessment & Multi-Port Oversight (`/national-view`, `/users`, `OPERATOR_ASSESSMENT`)",
+          "meaning": "Administrator oversight workspace on `/national-view?tab=oversight` and `/users?tab=oversight` backed by compact monthly operator rollups, plus the streaming `OPERATOR_ASSESSMENT` report (`PDF`/`CSV`/`JSON`/`XLSX`). Tracks alarm triage latency, bulk-adjudication patterns, multi-reviewer revisions, and active fault/rainfall context alongside bulk-adjudication guardrails (mandatory written justification at `>= 5` alarms and explicit Neutron confirmation)."
+        },
+        {
+          "term": "Multi-Year Operational Analytics & Uptime SLAs (`/national-view`, `/dashboards`, `OPERATIONAL_ANALYTICS`)",
+          "meaning": "Sub-50 ms 1-year, 5-year, and 10-year analytics on `/national-view?tab=analytics`, the opt-in `/dashboards` Operational Analytics widget, and streaming `OPERATIONAL_ANALYTICS` reports (`PDF`/`CSV`/`JSON`/`XLSX`). Computes traffic volume, alarm rates, 24×7 shift-staffing heatmaps, `99.x%` RPM/camera uptime SLAs, and `> 8 kph` transit speed compliance directly from persisted hourly rollups with zero DuckDB opens or SQL index growth."
+        },
+        {
+          "term": "Post-Maintenance Before/After Verification (`/health`, `/lane-view`, `SUBSYSTEM_HEALTH`)",
+          "meaning": "Automated 7-day pre-service versus 7-day post-service telemetry delta verification attached to technician service annotations, indicator history, and `SUBSYSTEM_HEALTH` reports. Displays verified outcome chips (`Improved`, `Unchanged — Escalate`, `Worsened — Escalate`, or `Pending 7d Window`) so supervisors can confirm repairs or escalate unresolved faults."
+        },
+        {
+          "term": "Cross-Site Equipment & Firmware Reliability Benchmarking (`/national-view`, `/health`)",
+          "meaning": "Privacy-gated offline aggregator for multi-site `oscar-fleet-health-export-*.json` files paired with normalized federated live reliability roll-ups across `/national-view?tab=benchmark` and `/health?tab=fleet`. Compares portal equipment models, mobile detector firmware, and climate bands while rejecting any payload containing restricted identifiers."
+        },
+        {
+          "term": "Visual 20-Rule Predictive Maintenance Threshold Editor (`/extensions?tab=diagnostics`)",
+          "meaning": "Browser-based rule tuning interface in `/extensions?tab=diagnostics` rendered dynamically from `activeRuleCatalog`. Provides per-rule toggle switches and `[min, max]`-bounded numeric controls for all 20 built-in and custom rules, saving upgrade-safe delta-only packs without hand-editing JSON."
+        },
+        {
+          "term": "Zero-SSH Host Administration Console (`/health?tab=infrastructure`)",
+          "meaning": "Detached, zero-`docker.sock` administrator console in `/health?tab=infrastructure` providing browser GUI parity for routine host maintenance: UPS policy and non-destructive dry-run, TLS Root CA `.crt` download and SAN refresh, cold-tier archive verify and Legal Retention Holds, Host Readiness (`host-check`), Host Health telemetry, redacted last-200-line container logs, read-only Sensor-LAN discovery, Zero-Trust Federation Hub enrollment, and CAS RPM Proxy status."
+        },
+        {
+          "term": "Adaptive Live Video Quality (`Auto` / `High` / `Low`) & Cellular Buffering (`/lane-view`)",
+          "meaning": "When a lane camera is configured with an optional low-bandwidth HLS substream, the corner `Video quality` selector lets operators keep `Auto` (automatic downgrade on weak cellular or WAN links without stalling) or pin `High` / `Low` manually. Brief network dips show a non-blocking `Buffering live video…` badge over the last frame instead of resetting to initial stream preparation."
+        }
+      ],
+      "linksIntro": "Open the full administrator manual in SensorHub Admin or watch the bite-sized how-to video guides:",
+      "adminLinkLabel": "Open SensorHub Admin & In-UI Operator Manual (`/sensorhub/admin`)",
+      "adminLinkDesc": "Requires administrator sign-in. Select OSCAR Service or any sensor module and open its README tab for the localized manual.",
+      "videoGuidesLinkLabel": "Open OSCAR How-To Video Guides (`ORNL/oscar-video-guides`)",
+      "videoGuidesLinkDesc": "40 bite-sized (< 2 min) narrated/captioned screen recordings covering Ubuntu Server Bare-Metal Autoinstall USB (recommended production deployment) plus manual Ubuntu Server and Windows 11 + WSL 2 field setup, Zero-Trust Federation Hub, native UPS monitoring & graceful controlled shutdown, Predictive Subsystem Health, Post-Maintenance Verification & Bulk Maintenance Triage (/health), Operator Assessment & Bulk Adjudication Oversight (/national-view, /users), Multi-Year Operational Analytics & Cross-Site Fleet Benchmarking (/national-view), Visual 20-Rule Predictive Maintenance Editor & Zero-SSH Host Administration (/extensions, /health), launching & using the Hands-On Training Sandbox, Custom Dashboards (/dashboards), Mobile Radiation Detectors (RS-350 & Kromek D5), per-lane WebRelay RPM Lights & Sound control, USB NVMe backups, pluggable extensions, offline .pmtiles maps, WCO Cargo UFF 16-bit X-ray inspection, lane setup, adjudication, EML, Vehicle OCR, Users & Passkeys, federation, support bundles, and multi-format reports.",
+      "supportBundleTitle": "Troubleshooting & Support Bundle (`.zip`)",
+      "supportBundleDesc": "Downloads a single diagnostic `.zip` combining recent browser console/network diagnostics with OSCAR server logs, module states, and JVM/storage health. If the server cannot be reached or fails to start, run `./oscar.sh support-bundle` (Linux) or `oscar.bat support-bundle` (Windows) on the host.",
+      "supportBundlePrivacyNote": "Privacy & security: collected only to diagnose technical issues; passwords, tokens, session cookies, RTSP credentials, and private keys are automatically scrubbed.",
+      "supportBundleButtonLabel": "Export Support Bundle",
+      "supportBundleCombinedSuccess": "Downloaded {fileName} (client + server diagnostics, secrets redacted).",
+      "supportBundleClientFallback": "Server bundle unreachable; downloaded client diagnostics ({fileName}). Run ./oscar.sh support-bundle or oscar.bat support-bundle on the server for host/container logs.",
+      "supportBundleUnexpectedError": "Unable to export the browser support bundle. Run ./oscar.sh support-bundle or oscar.bat support-bundle on the server.",
+      "closeLabel": "Close"
+    },
+    "systemUpdateShortcut": {
+      "title": "Zero-Login GitHub, Release Channels & Offline System Update (Administrators)",
+      "desc": "Check ORNL/oscar GitHub Releases without a GitHub account or token (default Production Stable — Latest, or opt-in Development Pre-release), verify SHA-256 checksums, and upgrade OSCAR 4.0.0+ in place with automatic rollback — or upload an offline release .zip.",
+      "button": "Open System Update"
+    },
+    "topBarToolsCardTitle": "Top-Bar Console Controls & Visual Symbols"
+  },
+  "whatsNew": {
+    "ui": {
+      "tabLabel": "What's New",
+      "heading": "What's New & Updated Controls",
+      "intro": "Review recent upgrades that change screens, workflows, or controls, and jump straight to the updated Help section, console page, or captioned video guide.",
+      "newBadge": "New",
+      "markReadBtn": "Mark as read",
+      "upToDateLabel": "Up to date",
+      "openHelpSectionBtn": {
+        "0": "Open Console Pages Help",
+        "1": "Open Reports Help",
+        "2": "Open Key Terms & Glossary",
+        "3": "Open Training & Manual Tab"
+      },
+      "audienceLabels": {
+        "all": "All Users",
+        "operator": "Operator",
+        "supervisor": "Supervisor",
+        "admin": "Administrator"
+      },
+      "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
+    },
+    "releases": {
+      "4.3.3": {
+        "title": "OSCAR 4.3.3 — Adaptive Live Video Quality, Cellular Buffering, Mobile Language Switcher & Map/Diagnostics Reliability",
+        "subtitle": "Adds dual-stream HLS adaptive quality controls (Auto / High / Low) and non-blocking cellular buffering in Lane View, exposes a compact touch-friendly language button directly in narrow mobile top bars, hardens live Map popup navigation, and aligns 11-language predictive diagnostics telemetry.",
+        "items": {
+          "adaptive-hls-video-quality-and-buffering": {
+            "title": "Adaptive Live Video Quality (Auto / High / Low) & Non-Blocking Cellular Buffering (/lane-view)",
+            "summary": "When a camera is configured with an optional low-bandwidth substream, the corner Video quality selector lets operators keep Auto (automatic downgrade on weak cellular or WAN links without stalling) or pin High / Low manually. Brief network dips now display a non-blocking Buffering live video… badge over the last frame instead of resetting to initial stream preparation, paired with higher WAN/Zero-Trust HLS jitter tolerance.",
+            "routeLabel": "Open Lane View"
+          },
+          "mobile-language-selector-and-map-popups": {
+            "title": "Narrow Mobile Top-Bar Language Button, Resilient Map Popups & 11-Language Diagnostics Telemetry",
+            "summary": "Narrow mobile viewports now expose a compact touch-friendly language button directly in the top bar alongside the mobile menu and Settings selector across all 11 languages (including Arabic and Urdu RTL). Map lane and mobile-alarm popups now use resilient semantic View Lane / View Event links that stay clickable through live multi-lane updates, and predictive maintenance cards read canonical host, NIC, storage, and power telemetry keys across all 11 locales.",
+            "routeLabel": "Open Map"
+          }
+        }
+      },
+      "4.1.2": {
+        "title": "OSCAR 4.1.2 (Beignet) — Browser-Uploadable Predictive Maintenance Extensions",
+        "subtitle": "Runtime Extension Domain #8 on /extensions?tab=diagnostics for browser-uploadable predictive maintenance rule packs & SPI advisors, paired with ISA-101 High-Performance HMI upgrades across /lane-view (Events-first Check Engine Light layout, local-time 24-hour Daily Baseline Profile + ±10% Normal Band) and the Global Active Alarm Banner (Watch Live + Alarm Queue).",
+        "items": {
+          "diagnostics-runtime-extension": {
+            "title": "Runtime Extension Domain #8: Predictive Maintenance Rule Packs & SPI Advisors (/extensions?tab=diagnostics)",
+            "summary": "Open Predictive Maintenance on /extensions?tab=diagnostics (or click Manage Rule Packs & Plugins in Extensions inside Assessment Rules & Advisors on /health) to view active rule/advisor counts, threshold overrides, and disabled rules; download the starter rule pack template or export the active configuration; upload no-code diagnostics-rules.json packs or compiled Java SubsystemAssessmentRule / EquipmentDiagnosticAdvisor .jar / .zip plugins persisted under /var/lib/oscar/extensions/diagnostics/; and restore OSCAR’s 19 built-in rules and 6 advisors anytime with zero downtime.",
+            "routeLabel": "Open Predictive Maintenance Extensions"
+          },
+          "isa101-lane-hmi-and-alarm-routing": {
+            "title": "ISA-101 HMI Upgrades: Events-First Lane View, Local-Time 24h Daily Profile & Alarm Queue Routing",
+            "summary": "On /lane-view, Events/Faults now appear immediately below live video with zero maintenance clutter when a lane is healthy (Long-Term Subsystem Health collapses to a 1-line Nominal summary below Events and auto-expands with a compact Check Engine banner above Events only on active Maintenance/Critical issues). The 24-Hour Daily Baseline Profile defaults to local site time with a Local/UTC toggle, plain-language conclusion pill, ±10% Normal Band, day-to-day spread ribbon, and collapsible Advanced Day-by-Day Matrix; the Global Active Alarm Banner now offers both Watch Live: <lane> and a companion Alarm Queue (/) button.",
+            "routeLabel": "Open Lane View"
+          }
+        }
+      },
+      "4.1.1": {
+        "title": "OSCAR 4.1.1 (Beignet) — Predictive Subsystem Health, Bulk Triage & 4-Language Diagnostics",
+        "subtitle": "Offline NMT Maintenance Handoff (Ed25519 Signed QR/JSON/CSV & Closed-Loop Service Receipt), bulk multi-select maintenance triage, universal 4-language diagnostics, Predictive Subsystem Health Training Academy Lab (2.6), refreshed 37-video / 64-screenshot guides, Collapsed Dashboard Exception Strip, Lane Trend Drawer, SUBSYSTEM_HEALTH reports, and Fleet Reliability Export.",
+        "items": {
+          "nmt-maintenance-handoff": {
+            "title": "NMT Maintenance Handoff: Ed25519 Signed QR/JSON/CSV & Closed-Loop Service Receipt (/health)",
+            "summary": "Click Maintenance Handoff (NMT) on /health?tab=issues (or Export Selected Handoff from the Bulk Triage bar) to export Ed25519-signed multi-frame QR codes (OSCAR-MH:1:), signed JSON, CSV worklists, and the site public key (.pem). Close the maintenance loop by scanning NMT Service Receipt QR frames (OSCAR-SR:1:) with a webcam, uploading .json/.txt files, or pasting receipt text with a mandatory dry-run preview before updating indicators and logging technician service annotations.",
+            "routeLabel": "Open Maintenance Issues"
+          },
+          "bulk-maintenance-triage-and-4lang-diagnostics": {
+            "title": "Bulk Multi-Select Maintenance Triage, Universal 4-Language Diagnostics & Training Lab 2.6 (/health)",
+            "summary": "Select individual issue checkboxes or group-header select-all checkboxes on /health?tab=issues to open the sticky Bulk Triage toolbar (Defer to Maintenance, Snooze, Dismiss at Baseline, Resolve, Reopen) with a shared note and optional grouped per-target service annotations for up to 100 indicators at once. Every issue card now displays plain-language localized titles, observed telemetry, possible causes, recommended checks, and advisor text across en, es, fr, and el with a subtle technical code footer chip — paired with new Supervisor Lab 2.6 and Video Guide #37.",
+            "routeLabel": "Open Status of Health"
+          },
+          "predictive-subsystem-health": {
+            "title": "Long-Term Status of Health: 19 Built-In Maintenance Indicators, 50-Lane Matrix & Smart Re-Arming (/health)",
+            "summary": "Monitor 19 built-in evidence-first diagnostic indicators across radiation detectors, lane motion, camera optics/OCR, mobile detectors, host hardware, and operational stability. Inspect the 14/30-day Fleet Health Matrix, correlated multi-lane outages, Mobile Spectroscopic Units, and read-only Host Hardware cards, and snooze or dismiss indicators with Smart Re-Arming if rates worsen.",
+            "routeLabel": "Open Status of Health"
+          },
+          "collapsed-dashboard-exception-strip": {
+            "title": "Collapsed Dashboard Exception Strip (/) — Active Alarms Above the Fold",
+            "summary": "Lane Status now starts collapsed on Dashboard (/) so the Active Alarm Table sits immediately above the fold on 50-lane portals. Only non-zero issue pills (Cameras down, RPMs offline, Tampers active, Maintenance) appear with quick-jump popovers — or a compact All Subsystems Nominal badge — while Expand Lane Status restores the full grid in one click.",
+            "routeLabel": "Open Dashboard"
+          },
+          "lane-long-term-trends-and-backfill": {
+            "title": "Lane Trend Drawer (/lane-view), Assessment Rules & Advisors & Historical Backfill (/health)",
+            "summary": "Expand Long-Term Baseline & Diagnostics on /lane-view for 7/30/90-day Site Peer Envelope charts (with per-channel g1–g4 / n1–n4 traces), UTC Diurnal Clock Heatmaps, Event Burst Barcodes, and Log Maintenance Action markers. On /health, review registered Layer 1 Assessment Rules and Layer 2 Advisors, and track newest-first Historical Rollup Backfill with admin Pause/Resume/Rebuild controls.",
+            "routeLabel": "Open Lane View"
+          },
+          "subsystem-health-report-and-fleet-export": {
+            "title": "Subsystem Health Report (SUBSYSTEM_HEALTH) & Air-Gap-Safe Fleet Reliability Export",
+            "summary": "Generate streaming Subsystem Health & Maintenance History reports (SUBSYSTEM_HEALTH) in PDF, CSV, JSON, and Excel (.xlsx) from /report, and compare Active Maintenance and Offline Subsystems across sites on /national-view. Administrators can also preview and download voluntary, de-identified Fleet Reliability JSON packages from /health with zero site, vehicle, media, or operator identifiers.",
+            "routeLabel": "Open Report Generator"
+          }
+        }
+      },
+      "4.0.4": {
+        "title": "OSCAR 4.0.4 (Beignet) — User Experience & Controls Update",
+        "subtitle": "Multi-year streaming reports, sharded Cargo UFF banners, UPS power visibility, training tools, mobile detectors, and Passkey enhancements.",
+        "items": {
+          "year10-reports-uff-and-ups": {
+            "title": "Multi-Year Streaming Reports, Sharded Cargo UFF Banners & UPS Power Visibility",
+            "summary": "CSV, JSON, and Excel reports stream full multi-year results untruncated, while PDF detail tables cap at 10,000 rows with a clear warning notice and multi-year Event PDFs roll up automatically to monthly summaries. Sharded Cargo UFF shares and capped views show transparent indexing and truncation banners, and configured UPS units surface live battery health on /health plus a global power-loss alert across every page.",
+            "routeLabel": "Open Report Generator"
+          },
+          "training-sandbox-extend-and-video-34": {
+            "title": "Hands-On Training Sandbox: 1-Click Launch, Extend +2h Timer & Quick-Start Video #34",
+            "summary": "Any signed-in user can launch the isolated :8444 practice sandbox (or remote tunnel subdomain) from Help (?) → Manual & Video Guides, practice all 22 role labs safely with zero impact on live data, and click Extend +2h right inside the Training Coach countdown banner (up to 8 hours max) without restarting."
+          },
+          "custom-widget-dashboards": {
+            "title": "Opt-In Custom Widget Dashboards (/dashboards)",
+            "summary": "Build personalized multi-page control-room layouts with live camera tiles, gamma/neutron charts, alarm tables, KPIs, and lane status cards — scoped to your user account and Operational View, with JSON export/import.",
+            "routeLabel": "Open Dashboards"
+          },
+          "mobile-radiation-detectors": {
+            "title": "Mobile Radiation Detectors (RS-350 Backpack & Kromek D5) on Map & Lane View",
+            "summary": "Track walking and backpack patrols with live GPS breadcrumb trails and hotspot alarm pins on Map (/map), and inspect live 1,024-channel gamma spectra plus indoor GPS-lost fallback status in Lane View (/lane-view).",
+            "routeLabel": "Open Map"
+          },
+          "android-passkey-and-email-invites": {
+            "title": "Mobile Passkey Diagnostics (Android 11–17) & 1-Click Onboarding Email Invites (/users)",
+            "summary": "Inline Passkey feedback now appears directly below Add a Passkey with Android Chrome Force-stop guidance after Root CA import. Administrators can send 2-step onboarding emails directly from Users & Access bundling both the 1-tap Passkey link and the Training Sandbox quick-start video.",
+            "routeLabel": "Open Users & Access"
+          },
+          "zero-login-github-system-update": {
+            "title": "Zero-Login GitHub Releases System Update & Stable/Dev Channels (/users?tab=update)",
+            "summary": "Administrators can check for OSCAR 4.0+ updates anonymously (no GitHub login or token), choose Production Stable or opt-in Development Pre-release, verify SHA-256 checksums, and upgrade in place with automatic rollback — or upload an offline release .zip.",
+            "routeLabel": "Open System Update"
+          },
+          "headscale-caddy-authentik-ztna": {
+            "title": "Self-Hosted Zero-Trust Remote Access: Headscale + Caddy + Authentik (/users)",
+            "summary": "Upgraded remote access to a self-hosted Docker Compose Headscale + Caddy + Authentik stack with automatic HTTPS, direct Authentik forward-auth SSO (X-Authentik-Username / X-Authentik-Groups), instant access revocation at Caddy, and preserved local offline Passkeys when WAN is down.",
+            "routeLabel": "Open Users & Access"
+          }
+        }
+      },
+      "3.12.0": {
+        "title": "OSCAR 3.12 — Earlier Major Operator Additions",
+        "subtitle": "Per-lane WebRelay controls, Cargo UFF 16-bit X-ray review, and Continual USB NVMe backups.",
+        "items": {
+          "webrelay-lights-sound": {
+            "title": "Per-Lane WebRelay RPM Lights & Sound Controls (/health & /lane-view)",
+            "summary": "Inspect live Red/Yellow/Green strobe and horn state per lane and trigger manual test/silence actions when enabled.",
+            "routeLabel": "Open Status of Health"
+          },
+          "cargo-uff-inspection": {
+            "title": "WCO Cargo UFF 16-Bit X-Ray Inspection & USB Backups (/event-log & /usb-backups)",
+            "summary": "View progressive 16-bit radiographs matched by ISO 6346 container ID inside Event Details, and manage encrypted USB NVMe archive backups from /usb-backups.",
+            "routeLabel": "Open USB Backups"
+          }
+        }
+      }
+    }
+  },
+  "videoGuides": {
+    "ui": {
+      "contextualStripLabel": "Video guides for this page:",
+      "watchButtonLabel": "Watch #{badge} ({durationLabel})",
+      "watchButtonAriaLabelWithContext": "{visibleLabel} — {guideTitle} ({contextTitle})",
+      "watchButtonAriaLabelSimple": "{visibleLabel} — {guideTitle}",
+      "closeVideoLabel": "Close video",
+      "captionsNote": "1080p H.264 · synchronized closed captions (.vtt) in 4 languages (English, Español, Français, Ελληνικά) included; zero data loaded until played.",
+      "localCatalogCardTitle": "Built-In How-To Video Guides (`/video-guides/index.html`)",
+      "localCatalogCardDesc": "40 compressed 1080p workflow screen recordings (< 2 min each, ~105 MiB total) bundled directly inside OSCAR for offline and air-gapped workstations, with synchronized closed captions.",
+      "openLocalCatalogButtonLabel": "Open Local Video Guide Page",
+      "openGithubCatalogButtonLabel": "ORNL/oscar-video-guides (GitHub)",
+      "inAppCatalogHeading": "Browse & Play All 40 Workflow Video Guides Inline",
+      "inAppCatalogHint": "Expand a track below and select any workflow to play it directly inside this dialog.",
+      "tracks": {
+        "A": "Track A — CLI Deployment, Zero-Trust Hub, UPS Protection, Field Staging, Storage & Regression (01–03, 22–23, 26, 31, 35–36)",
+        "B": "Track B — SensorHub Admin Configuration (04–07)",
+        "C": "Track C — OSCAR Viewer Console, Predictive Health, Operator Oversight, Multi-Year Analytics, Fleet Benchmarks, Visual Rules, Zero-SSH Host Admin, Dashboards, Mobile Detectors, USB Backups, Extensions, Cargo UFF, Sandbox & Federation (08–21, 24–25, 27–30, 32–34, 37–40)"
+      }
+    },
+    "entries": {
+      "01-deployment-init-and-credentials": {
+        "title": "Initialize OSCAR Deployment, Admin Credentials & TLS",
+        "summary": "Extract a clean release archive, initialize administrator credentials and TLS SAN certificates with oscar init, and verify healthy startup."
+      },
+      "02-clean-directory-upgrade": {
+        "title": "Upgrade OSCAR in a Clean Release Directory",
+        "summary": "Verify a pre-upgrade snapshot, copy only .env, secrets/, and tls/ into a newly extracted release folder, and run oscar upgrade."
+      },
+      "03-archive-and-snapshot-backup": {
+        "title": "Verify Parquet Cold-Tier Archives & Single-Snapshot Backup",
+        "summary": "Inspect PARQUET_PRIMARY cold-tier generation status, verify SHA-256 parity receipts, and run a coordinated single-snapshot backup."
+      },
+      "04-admin-oscar-service-and-custom-codes": {
+        "title": "Configure OSCAR Service Retention & Custom Disposition Codes",
+        "summary": "Open Services -> OSCAR Service in SensorHub Admin to review 5-JPEG media retention, storage-pressure thresholds, and custom disposition codes."
+      },
+      "05-admin-lane-spreadsheet-sync": {
+        "title": "Sync Multi-Lane Spreadsheet Configuration (config.csv)",
+        "summary": "Import or download config.csv in OSCAR Service to provision RPM endpoints, RTSP cameras, and OperationalViews assignments in bulk."
+      },
+      "06-admin-manual-lane-and-site-diagram": {
+        "title": "Configure a Lane System & Georeferenced Site Diagram",
+        "summary": "Inspect Lane System coordinates, Extended Occupancy Threshold, and camera/RPM options, then upload a georeferenced Site Diagram."
+      },
+      "07-admin-eml-plugin-setup": {
+        "title": "Upload External EML VM-250 Plugin & Enable Per-Lane EML",
+        "summary": "Upload a licensed Enhanced Machine Learning (EML) VM-250 .jar plugin in OSCAR Service and enable per-lane EML for Code 9999 auto-adjudication."
+      },
+      "08-viewer-signin-language-and-nodes": {
+        "title": "Sign In to OSCAR Viewer, Switch Language & Manage Nodes",
+        "summary": "Authenticate with Keep me signed in or offline Passkey, switch languages live from the top bar (including the compact touch-friendly language button on narrow mobile screens, the mobile menu, and Settings), open the Operator Quick Guide (?), and manage federated nodes."
+      },
+      "09-dashboard-monitoring-and-quick-adjudication": {
+        "title": "Monitor Live 50-Lane Dashboard & Inspect Alarm Rows",
+        "summary": "Monitor real-time lane tiles and unread alarm occupancy rows on the Dashboard, customize panels, and launch rapid alarm review."
+      },
+      "10-operational-views-scoping": {
+        "title": "Scope Workstation Lanes with Fail-Closed Operational Views",
+        "summary": "Apply ?view=<key> workstation URLs to restrict Dashboard, Events, Status of Health, and Reports to assigned portal lanes."
+      },
+      "11-live-lane-video-and-charts": {
+        "title": "Inspect Live Lane Camera Stream & Gamma/Neutron Waveforms",
+        "summary": "Open Live Lane View from a lane tile to monitor low-latency camera video — with adaptive Auto / High / Low quality switching when a low-bandwidth substream is configured and non-blocking cellular buffering — alongside synchronized gamma and neutron count-rate traces."
+      },
+      "12-event-log-filtering-and-adjudication-codes": {
+        "title": "Filter Event Log by Vehicle ID, Adjudication Code & Event UUID",
+        "summary": "Search historical occupancies by Vehicle / ISO 6346 Container ID, Event UUID, time window, and Adjudication Code (including 9998 & 9999)."
+      },
+      "13-event-details-adjudication-and-daily-file": {
+        "title": "Review Retained 5-Frame Media, Daily File Output & Adjudicate",
+        "summary": "Inspect retained 5-frame JPEG evidence, radiation profiles, spectroscopic spectra, and raw RPM Daily File records, then submit an adjudication."
+      },
+      "14-airgapped-alarm-qr-transfer": {
+        "title": "Export Signed Alarm QR & Verify Offline on Air-Gapped Transfer",
+        "summary": "Export a compact alarm QR code or .oscar-alarm.json bundle and verify its cryptographic integrity and count curves on an air-gapped workstation."
+      },
+      "15-status-of-health-and-site-map": {
+        "title": "Monitor RPM/Camera Status of Health & Georeferenced Site Map",
+        "summary": "Check live RPM and camera connectivity, Gamma/Neutron/Tamper/Extended Occupancy fault indicators, and georeferenced lane markers."
+      },
+      "16-national-statistics-and-reports": {
+        "title": "Analyze National View Statistics & Generate Multi-Format Reports",
+        "summary": "Compare multi-node statistics in National View and generate PDF, CSV, JSON, and Excel (.xlsx) operational and adjudication reports."
+      },
+      "17-vehicle-ocr-and-adjudication": {
+        "title": "Configure Vehicle OCR, Compare Multi-Pass Transits & Adjudicate",
+        "summary": "Enable per-lane container/plate OCR, review crop thumbnails and Vehicle ID auto-fill, compare multi-pass transits, and generate Vehicle Incident Reports."
+      },
+      "18-operator-help-and-support-bundle": {
+        "title": "Use Flight Recorder, Help (?) & Redacted Support Bundles (UI & CLI)",
+        "summary": "Open Help (?) to export the 400-event browser Flight Recorder + rolling server logs, run oscar.sh / oscar.bat support-bundle offline, and verify [REDACTED] scrubbing."
+      },
+      "19-viewer-users-passkeys-and-access": {
+        "title": "Manage Users, Bulk QR Invites, Offline Passkeys & Federation Tokens",
+        "summary": "Enroll offline Passkeys, bulk-upload a CSV user list to generate ready-to-send startup messages and 1-tap setup QR codes, mint Federation Tokens, and download the hardware recovery checklist."
+      },
+      "20-multi-node-federation-vehicle-search-and-report": {
+        "title": "Federate Multi-Site Nodes, Search Vehicles Across Portals & Generate Reports",
+        "summary": "Mint scoped oscar_fed_* service tokens, connect remote HTTPS portals on Servers, correlate vehicle passes across nodes, and export unified multi-node Vehicle Incident Reports."
+      },
+      "21-federated-sso-passkey-onboarding-and-revocation": {
+        "title": "Onboard Authentik SSO Passkey Users & Revoke Access Across All Layers",
+        "summary": "Create centralized Authentik users, assign oscar-admins/operators/viewers groups, issue 1-tap SSO Passkey setup links, and instantly revoke access across Authentik, Caddy + Headscale Zero-Trust, and OSCAR."
+      },
+      "22-regression-suite-setup-and-certification": {
+        "title": "Install, Configure & Run the End-to-End OSCAR Regression Suite",
+        "summary": "Install ORNL/oscar-regression, configure .env safety interlocks, run smoke, full, 3.11.0-release, restore-drill, and ui-endurance profiles across 23 scenarios, and inspect summary.md."
+      },
+      "23-windows-wsl2-host-readiness-and-ocr-scaling": {
+        "title": "Prepare Windows 11 WSL 2 Hosts & Right-Size 100% Per-Lane OCR",
+        "summary": "Run oscar.bat prepare-host, attach outbound Zero-Trust tunnels, and size 100% Container/Plate OCR cleanly (6 lanes on Windows 11 WSL 2 vs. 50 lanes on Ubuntu 24.04 bare-metal)."
+      },
+      "24-continual-and-occasional-usb-backups": {
+        "title": "Manage Continual & Occasional USB NVMe Backups & Safe Field Eject",
+        "summary": "Open USB Backups (/usb-backups) to configure Continual or Occasional 0.0 s downtime sync on an NTFS USB 3.x NVMe SSD, download backup-key.txt, and safely eject for laptop offload."
+      },
+      "25-pluggable-runtime-extensions-and-pmtiles": {
+        "title": "Swap Pluggable OCR Packs & Air-Gapped Regional .pmtiles Basemaps",
+        "summary": "Open Runtime Extensions (/extensions) to hot-swap Unicode regional OCR plate-rule packs and PMTiles v3 (.pmtiles) basemaps, render lanes offline on Map (/map), and restore shipped defaults."
+      },
+      "26-ubuntu-hotel-staging-and-airgapped-cutover": {
+        "title": "Stage Ubuntu 24.04 Off-Site & Cut Over to Air-Gapped Portal Subnets",
+        "summary": "Identify physical NICs, pre-stage static Netplan YAML without dropping SSH, expand Ubuntu 100 GiB LVM root and initialize OSCAR offline, then cut over on-site and discover RPMs/cameras."
+      },
+      "27-cargo-uff-smb-and-xray-inspection": {
+        "title": "Connect Cargo UFF SMB Shares, Search by UUID & Inspect 16-Bit Radiographs",
+        "summary": "Connect a read-only SMBv2/SMBv3 Cargo NII share in Runtime Extensions (/extensions), look up unlabelled WCO UFF 2.0/3.0 scans by UUID or fuzzy container OCR, inspect 16-bit TIFF radiographs with HEMD Z-bands, and link scans to adjudications."
+      },
+      "28-hands-on-training-sandbox": {
+        "title": "Practice Safely in the Ephemeral Hands-On Training Sandbox & Guided Academy",
+        "summary": "Launch the isolated oscar-sandbox (:8444) with zero production DB or Parquet impact, walk through Operator, Supervisor, and Split-Pane Administrator labs with live loopback Rapiscan + RTSP + OCR + Cargo UFF, and export a 1-page PDF Completion Record."
+      },
+      "29-lane-webrelay-lights-and-sound": {
+        "title": "Configure & Control Per-Lane Physical RPM Lights & Sound (WebRelay-Quad)",
+        "summary": "Enable per-lane ControlByWeb WebRelay-Quad HTTP/XML control in Status of Health (/health) or SensorHub Admin, verify AUTO occupancy/EML gatekeeping (Code 9999 & Code 9998 suppression), and test live Gamma + Sound and Neutron Light pulses."
+      },
+      "30-zero-login-github-system-update": {
+        "title": "Update OSCAR From the GUI Without a GitHub Login (GitHub & Offline .zip)",
+        "summary": "Open Users & Access -> System Update (/users?tab=update) to check official ORNL/oscar GitHub Releases anonymously without any GitHub login or token, verify the SHA-256 digest, install into a clean sibling directory with automatic rollback, or upload an air-gapped .zip bundle."
+      },
+      "31-bare-metal-autoinstall-usb-creator": {
+        "title": "Build an Air-Gapped Ubuntu 24.04/26.04 LTS Autoinstall USB Drive (GUI, TUI & CLI)",
+        "summary": "Use the standalone oscar-4.0.0-autoinstall-usb-creator.zip on Windows 11 or Ubuntu—via Desktop GUI, interactive terminal TUI, or CLI—to combine an Ubuntu 24.04 or 26.04 LTS Server ISO, oscar-4.0.0-ubuntu-x86_64-offline-full.zip, a PBKDF2-hashed initial OSCAR web admin password, lanes.csv with unattended first-boot setup, and a printable local Technician Handover One-Sheet PDF (never written to USB)."
+      },
+      "32-custom-widget-dashboards": {
+        "title": "Build, Customize & Share Custom Widget Dashboards",
+        "summary": "Open Custom Dashboards (/dashboards) to launch starter templates (Multi-Lane Wallboard or Alarm & Map Overview), arrange widgets within the <= 4 live-video and <= 6 live-chart guardrails, and export or import validated JSON layouts."
+      },
+      "33-mobile-radiation-detectors": {
+        "title": "Configure & Monitor Mobile Radiation Detectors (RS-350 & Kromek D5)",
+        "summary": "Provision a Mobile Detector System (RS-350 Backpack or Kromek D5 walker) in SensorHub Admin, track live GPS breadcrumb trails and hotspot alarms on Map (/map), and inspect 1,024-channel gamma spectra and indoor fallback status in Lane View (/lane-view)."
+      },
+      "34-start-training-sandbox-and-academy": {
+        "title": "Launch the Training Sandbox & Start Your First Guided Academy Lab",
+        "summary": "First-time quick start: open Help (?) → Manual & Video Guides, launch the isolated Hands-On Training Sandbox (:8444 or remote tunnel subdomain) with zero impact on live data, open Training Coach to review the 3 role tracks (23 labs) and Role Permissions, and practice safely in Lab 1.2 (Health & Faults)."
+      },
+      "35-federation-hub-setup-site-connect-and-patching": {
+        "title": "Deploy, Connect & Patch the Zero-Trust Federation Hub",
+        "summary": "Deploy the Docker Compose Zero-Trust Hub (Headscale + Caddy + Authentik), register and connect an OSCAR site with a single-use WireGuard key, open the Hub Portal and OSCAR Sign-In & SSO Policy (X-Authentik-Username / X-Authentik-Groups), send a 2-step Passkey + Video #34 invite, and run periodic security patches."
+      },
+      "36-ups-monitoring-and-controlled-shutdown": {
+        "title": "Configure Native UPS Monitoring, Power-Loss Alerts & Graceful Controlled Shutdown",
+        "summary": "Enable OSCAR’s native host UPS monitor (NUT, apcupsd, USB HID sysfs, or Windows Win32_Battery) with read-only container telemetry, dry-run the PostgreSQL CHECKPOINT-protected ordered shutdown sequence, and verify live /health status and global power-loss alert banners across OSCAR Viewer."
+      },
+      "37-predictive-subsystem-health": {
+        "title": "Triage Predictive Subsystem Health, Post-Maintenance Verification & Fleet Matrix",
+        "summary": "Use the 4-tab Status of Health console (/health) to filter Live Lanes, triage plain-language localized Maintenance Issues individually or in bulk, inspect automated 7-day Post-Maintenance Before/After Verification outcome chips and metric deltas, export signed NMT Maintenance Handoff QR/JSON/CSV packages, scan the 14-day Fleet Health Matrix, verify Host Hardware telemetry and all 20 built-in Assessment Rules, and review per-lane 10-year Seasonal & Year-over-Year Stability trends on /lane-view."
+      },
+      "38-operator-assessment-and-bulk-oversight": {
+        "title": "Audit Operator Assessment, Bulk Adjudication Guardrails & Oversight Reports",
+        "summary": "Use the administrator Operator Oversight console (/national-view?tab=oversight and /users?tab=oversight) to audit per-operator triage latency, dwell times, bulk-adjudication ratios, rapid-burst clusters, Neutron bulk-clearance guardrails, monthly rollup backfill status, and streaming OPERATOR_ASSESSMENT audit reports in PDF, CSV, JSON, and Excel."
+      },
+      "39-multi-year-operational-analytics-and-fleet-benchmarking": {
+        "title": "Analyze Multi-Year Operational Analytics, Uptime SLAs & Cross-Site Fleet Benchmarks",
+        "summary": "Use Operational Analytics (?tab=analytics) and Fleet Benchmark (?tab=benchmark) in National View (/national-view) to inspect sub-50 ms 10-year traffic and alarm-rate trends, 24×7 shift-staffing heatmaps, per-lane RPM and camera uptime SLAs, privacy-gated offline multi-site reliability aggregation, and live federated site reliability roll-ups."
+      },
+      "40-visual-diagnostic-rule-editor-and-host-admin-console": {
+        "title": "Tune Predictive Maintenance Rules Visually & Run Zero-SSH Host Administration",
+        "summary": "Use the Visual Predictive Maintenance Rule & Threshold Editor (/extensions?tab=diagnostics) to search, toggle, and tune bounded numeric parameters across all 20 built-in diagnostic rules without hand-editing JSON, then open the detached Zero-SSH Host Administration Console (/health?tab=infrastructure) to confirm zero-docker.sock security, inspect allowlisted host operations, and audit recent task history."
+      }
+    }
+  },
+  "platformIcons": {
+    "dashboard": {
+      "symbolName": "four-tile grid icon",
+      "locationNote": "Left navigation bar symbol: four-tile grid icon.",
+      "highlightLabel": "Highlight Dashboard Icon"
+    },
+    "events": {
+      "symbolName": "warning-triangle (!) icon",
+      "locationNote": "Left navigation bar symbol: warning-triangle (!) icon.",
+      "highlightLabel": "Highlight Events Icon"
+    },
+    "health": {
+      "symbolName": "heart-pulse monitor icon",
+      "locationNote": "Left navigation bar symbol: heart-pulse monitor icon.",
+      "highlightLabel": "Highlight Status of Health Icon"
+    },
+    "map": {
+      "symbolName": "map-pin icon",
+      "locationNote": "Left navigation bar symbol: map-pin icon.",
+      "highlightLabel": "Highlight Map Icon"
+    },
+    "national": {
+      "symbolName": "connected-nodes network icon",
+      "locationNote": "Left navigation bar symbol: connected-nodes network icon.",
+      "highlightLabel": "Highlight National Icon"
+    },
+    "report": {
+      "symbolName": "three-bar chart icon",
+      "locationNote": "Left navigation bar symbol: three-bar chart icon.",
+      "highlightLabel": "Highlight Report Generator Icon"
+    },
+    "alarm-transfer": {
+      "symbolName": "QR-scanner frame icon",
+      "locationNote": "Left navigation bar symbol: QR-scanner frame icon.",
+      "highlightLabel": "Highlight Alarm Transfer QR Icon"
+    },
+    "users": {
+      "symbolName": "person-and-gear icon",
+      "locationNote": "Left navigation bar & top-bar account symbol: person-and-gear icon.",
+      "highlightLabel": "Highlight Users & Access Icon"
+    },
+    "usb-backups": {
+      "symbolName": "USB trident icon",
+      "locationNote": "Left navigation bar symbol (Administrators): USB trident icon.",
+      "highlightLabel": "Highlight USB Backups Icon"
+    },
+    "extensions": {
+      "symbolName": "puzzle-piece icon",
+      "locationNote": "Left navigation bar symbol (Administrators): puzzle-piece icon.",
+      "highlightLabel": "Highlight Runtime Extensions Icon"
+    },
+    "servers": {
+      "symbolName": "cloud icon",
+      "locationNote": "Left navigation bar symbol: cloud icon.",
+      "highlightLabel": "Highlight Nodes (Cloud) Icon"
+    },
+    "help": {
+      "symbolName": "circled question-mark (?) icon",
+      "locationNote": "Top-right bar symbol: circled question-mark (?) icon.",
+      "highlightLabel": "Highlight Help (?) Icon"
+    },
+    "settings": {
+      "symbolName": "gear icon",
+      "locationNote": "Top-right bar symbol: gear icon.",
+      "highlightLabel": "Highlight Settings Gear Icon"
+    },
+    "walkthrough": {
+      "symbolName": "graduation-cap icon",
+      "locationNote": "Top bar symbol: graduation-cap icon.",
+      "highlightLabel": "Highlight Guided Walkthrough Icon"
+    },
+    "scoped-view": {
+      "symbolName": "Scoped View selector",
+      "locationNote": "Top bar control: Scoped View selector dropdown.",
+      "highlightLabel": "Highlight Scoped View Selector"
+    },
+    "language": {
+      "symbolName": "globe language icon",
+      "locationNote": "Top-right bar symbol: globe language selector (shown as a compact touch-friendly language button directly in narrow mobile top bars, alongside the mobile menu and Settings).",
+      "highlightLabel": "Highlight Language Selector"
+    },
+    "menu": {
+      "symbolName": "three-line menu icon",
+      "locationNote": "Top-left bar symbol: three-line drawer menu icon.",
+      "highlightLabel": "Highlight Navigation Menu Icon"
+    },
+    "split-admin": {
+      "symbolName": "split-pane icon",
+      "locationNote": "Training Coach action button: split-pane SensorHub Admin icon.",
+      "highlightLabel": "Highlight Split-Pane Admin Button"
+    },
+    "webrelay": {
+      "symbolName": "megaphone / siren Lights & Sound icon",
+      "locationNote": "Status of Health & Lane View control: megaphone / siren Lights & Sound button.",
+      "highlightLabel": "Highlight Lane Lights & Sound Button"
+    },
+    "uff": {
+      "symbolName": "stacked-layers 16-bit X-Ray / UFF icon",
+      "locationNote": "Events search bar & Secondary Inspection control: stacked-layers Cargo X-Ray / UFF icon.",
+      "highlightLabel": "Highlight Cargo UFF Search / X-Ray Control"
+    },
+    "qr": {
+      "symbolName": "QR-scanner frame icon",
+      "locationNote": "Left navigation bar & Event Details share control: QR-scanner frame icon.",
+      "highlightLabel": "Highlight QR Transfer Icon"
+    }
+  }
+}

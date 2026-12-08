@@ -3,6 +3,9 @@
  * All Rights Reserved
  */
 
+import { getLoadedAdminPack } from '@/lib/i18n/localeLoader';
+import { interpolateTemplate, type Locale } from '@/lib/i18n/localeRegistry';
+
 export type OscarRoleId = 'admin' | 'operator' | 'viewer';
 
 export interface OscarSessionInfo {
@@ -848,87 +851,43 @@ export function buildTrainingSandboxVideoUrl(baseOrigin: string): string {
 export function buildStartupTextMessage(
     card: EnrolledInviteCard,
     baseOrigin: string,
-    locale: 'en' | 'es' | 'fr' | 'el' = 'en',
+    locale: Locale = 'en',
 ): string {
     const origin = normalizeBaseOrigin(baseOrigin);
     const enrollUrl = buildEnrollmentUrl(origin, card.inviteToken);
     const sandboxVideoUrl = buildTrainingSandboxVideoUrl(origin);
-    const scope = card.user.allowedViews && card.user.allowedViews.length > 0
-        ? card.user.allowedViews.join(', ')
-        : locale === 'es'
-            ? 'Todos los carriles'
-            : locale === 'fr'
-                ? 'Toutes les voies'
-                : locale === 'el'
-                    ? 'Όλες οι λωρίδες'
-                    : 'All Facility Lanes';
+    const copy = getLoadedAdminPack(locale).authInvite;
+    const scope =
+        card.user.allowedViews && card.user.allowedViews.length > 0
+            ? card.user.allowedViews.join(', ')
+            : copy.allFacilityLanes;
     const expDate = card.inviteExpiresAt > 0 ? new Date(card.inviteExpiresAt).toISOString().slice(0, 10) : '';
 
-    if (locale === 'es') {
-        const lines = [
-            `Bienvenido/a a OSCAR (${origin})`,
-            `• Usuario: ${card.user.username} (${card.user.displayName})`,
-            `• Rol: ${card.user.role.toUpperCase()} | Vistas: ${scope}`,
-            `• Paso 1 — Active su Passkey o contraseña en 1 toque (o escanee el código QR):`,
-            `  ${enrollUrl}`,
-            `• Paso 2 — Tras iniciar sesión, vea el vídeo corto (< 1 min) sobre cómo iniciar el Entorno de Práctica y comenzar la formación:`,
-            `  ${sandboxVideoUrl}`,
-        ];
-        if (card.temporaryPassword) {
-            lines.push(`• Código temporal (para estaciones sin teléfono en ${origin}/login): ${card.temporaryPassword}`);
-        }
-        if (expDate) lines.push(`(Invitación de un solo uso válida hasta ${expDate})`);
-        return lines.join('\n');
-    }
-
-    if (locale === 'fr') {
-        const lines = [
-            `Bienvenue sur OSCAR (${origin})`,
-            `• Compte : ${card.user.username} (${card.user.displayName})`,
-            `• Rôle : ${card.user.role.toUpperCase()} | Voies : ${scope}`,
-            `• Étape 1 — Configurez votre clé Passkey ou mot de passe en 1 geste (ou scannez le QR) :`,
-            `  ${enrollUrl}`,
-            `• Étape 2 — Une fois connecté, regardez la courte vidéo (< 1 min) pour lancer le Bac à sable de formation :`,
-            `  ${sandboxVideoUrl}`,
-        ];
-        if (card.temporaryPassword) {
-            lines.push(`• Code temporaire (postes sans téléphone sur ${origin}/login) : ${card.temporaryPassword}`);
-        }
-        if (expDate) lines.push(`(Invitation à usage unique valable jusqu’au ${expDate})`);
-        return lines.join('\n');
-    }
-
-    if (locale === 'el') {
-        const lines = [
-            `Καλώς ήρθατε στο OSCAR (${origin})`,
-            `• Χρήστης: ${card.user.username} (${card.user.displayName})`,
-            `• Ρόλος: ${card.user.role.toUpperCase()} | Λωρίδες: ${scope}`,
-            `• Βήμα 1 — Ρυθμίστε το Passkey ή τον κωδικό σας με 1 άγγιγμα (ή σαρώστε το QR):`,
-            `  ${enrollUrl}`,
-            `• Βήμα 2 — Μετά τη σύνδεση, δείτε το σύντομο βίντεο (< 1 λεπ.) για εκκίνηση του Περιβάλλοντος Εκπαίδευσης:`,
-            `  ${sandboxVideoUrl}`,
-        ];
-        if (card.temporaryPassword) {
-            lines.push(`• Προσωρινός κωδικός (για σταθμούς χωρίς κινητό στο ${origin}/login): ${card.temporaryPassword}`);
-        }
-        if (expDate) lines.push(`(Πρόσκληση μίας χρήσης έως ${expDate})`);
-        return lines.join('\n');
-    }
-
     const lines = [
-        `Welcome to OSCAR (${origin})!`,
-        `• Username: ${card.user.username} (${card.user.displayName})`,
-        `• Role: ${card.user.role.toUpperCase()} | Gates: ${scope}`,
-        `• Step 1 — Set up your Passkey / Password & Sign In (1-tap link or scan QR):`,
+        interpolateTemplate(copy.welcomeLine, { origin }),
+        interpolateTemplate(copy.usernameLine, {
+            username: card.user.username,
+            displayName: card.user.displayName,
+        }),
+        interpolateTemplate(copy.roleScopeLine, {
+            role: card.user.role.toUpperCase(),
+            scope,
+        }),
+        copy.step1Line,
         `  ${enrollUrl}`,
-        `• Step 2 — Once signed in, watch this < 1 min video to launch the Training Sandbox & start hands-on training:`,
+        copy.step2Line,
         `  ${sandboxVideoUrl}`,
     ];
     if (card.temporaryPassword) {
-        lines.push(`• Phone-Free Workstation Code (manual sign-in at ${origin}/login): ${card.temporaryPassword}`);
+        lines.push(
+            interpolateTemplate(copy.tempPasswordLine, {
+                origin,
+                temporaryPassword: card.temporaryPassword,
+            }),
+        );
     }
     if (expDate) {
-        lines.push(`(One-time setup link expires ${expDate})`);
+        lines.push(interpolateTemplate(copy.expiresLine, { expDate }));
     }
     return lines.join('\n');
 }
@@ -937,16 +896,13 @@ export function buildInviteMailtoUrl(
     recipientEmail: string,
     card: EnrolledInviteCard,
     baseOrigin: string,
-    locale: 'en' | 'es' | 'fr' | 'el' = 'en',
+    locale: Locale = 'en',
 ): string {
     const cleanedEmail = (recipientEmail || '').trim();
-    const subject = locale === 'es'
-        ? `Activación de cuenta OSCAR y entorno de práctica (${card.user.username})`
-        : locale === 'fr'
-            ? `Activation du compte OSCAR et bac à sable de formation (${card.user.username})`
-            : locale === 'el'
-                ? `Ενεργοποίηση λογαριασμού OSCAR & περιβάλλοντος εκπαίδευσης (${card.user.username})`
-                : `OSCAR First-Time Passkey Setup & Training Sandbox Guide (${card.user.username})`;
+    const copy = getLoadedAdminPack(locale).authInvite;
+    const subject = interpolateTemplate(copy.mailSubject, {
+        username: card.user.username,
+    });
     const body = buildStartupTextMessage(card, baseOrigin, locale).replace(/\n/g, '\r\n');
     return `mailto:${encodeURIComponent(cleanedEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }

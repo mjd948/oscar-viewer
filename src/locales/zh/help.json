@@ -1,0 +1,734 @@
+{
+  "helpDialog": {
+    "content": {
+      "dialogTitle": "OSCAR 4.3.3 操作员快速指南与术语表",
+      "dialogSubtitle": "以通俗易懂的方式说明控制台工作流、多格式报告以及通道式辐射监测术语。",
+      "tabs": {
+        "pages": "控制台页面",
+        "reports": "报告与导出",
+        "glossary": "核心术语说明",
+        "links": "操作手册与视频指南"
+      },
+      "pagesIntro": "使用左侧导航栏在各个 OSCAR 操作员视图之间切换：",
+      "pages": [
+        {
+          "title": "仪表板 (`/`)",
+          "summary": "提供实时站点地图、带有事件预览（`Gamma (CPS)` / `Neutron (CPS)` 计数曲线及以 NORM 优先分组的同位素选择器）的“未研判报警”列表、覆盖所有页面的全局活动报警横幅（含通道脉冲高亮）、布局自定义以及快速研判抽屉。“通道状态”默认折叠为“仪表板异常状态条”，使 50 通道站点首屏即可直接看到“未研判报警”表格，仅显示当前活动报警/异常项或“全部子系统正常”徽章，并支持一键展开。未读报警以加粗文本加圆点标示，并按通道在各工作站间同步；支持按“仅看未读”或快捷时间窗口（`15m`、`1h`、`24h`、`15d`）筛选，并可逐行、批量或针对当前活动运营视图进行确认。 点击任意通道卡片可打开实时通道视图（`/lane-view`）：当摄像头配置了可选的低带宽子码流时，可通过右上角`视频画质`选择器（`自动` / `高` / `低`）保持`自动`（在弱蜂窝或 WAN 链路上自动降级画质以避免卡顿）或手动固定为`高` / `低`；短暂网络波动会在最后一帧画面上显示非阻塞的`正在缓冲实时视频…`徽章，而不会重置回初始流准备界面。"
+        },
+        {
+          "title": "事件 (`/event-log`)",
+          "summary": "可检索本地及联邦节点全部通行事件、报警与故障的历史日志。支持按车辆号牌或 ISO 6346 集装箱号搜索（启用货物非侵入式查验 (NII) 时还可粘贴 WCO UFF UUID 或 `.uff` 文件名），直接启动多次通行对比或 16 位货物 X 射线影像查验；支持按事件 UUID、通道、时间范围、研判代码（`代码 9998`、`代码 9999`、`1–11` 或自定义代码）及嵌套 AND/OR 规则筛选，并可对所选报警执行批量研判。"
+        },
+        {
+          "title": "健康状态 (`/health`)",
+          "summary": "以摘要优先的 4 标签页控制台（`实时通道`、`维护问题`、`设备群矩阵与移动单元` 及 `主机、电源与规则`），顶部配有紧凑的整体态势条。可通过可点击状态胶囊筛选实时通道、按通道/节点搜索，并直接从通道的“维护”徽章跳转到紧凑分组诊断视图（`平铺`、`按问题类型`、`按通道`）。每张诊断卡片均以全部 4 种语言（`en`、`es`、`fr`、`el`）展示通俗易懂的本地化标题、观测遥测数据、可能原因、建议排查项与诊断顾问说明，并在底部附带低调的技术代码标签；勾选单行或分组标题复选框可打开吸顶“批量处置”工具栏（`转入维护处理`、`暂缓提醒`、`按当前基线忽略`、`标记已解决`、`重新打开` 或 `导出所选交接包`），支持统一备注、可选的按目标分组维护批注，以及自动 7 天维护前后对比验证结果标签（`已改善`、`无变化 — 建议升级处理`、`恶化 — 建议升级处理`、`等待 7 天窗口`）。通过 `维护交接 (NMT)` 可离线导出 Ed25519 签名的 QR/JSON/CSV 维护交接包及站点公钥（`.pem`），并导入闭环 NMT 维护回执（`OSCAR-SR:1:` 摄像头扫码、文件或文本）且提供试运行预览。还可查看 14/30 天 50 通道设备群健康矩阵、移动探测单元和跨站设备群基准对比入口，或打开 `/health?tab=infrastructure` 查看主机硬件、UPS 电池状态、TLS 证书健康度、历史汇总回填、评估规则与诊断顾问、设备群可靠性导出，以及独立的零 SSH 主机管理控制台。"
+        },
+        {
+          "title": "地图 (`/map`)",
+          "summary": "全屏地理配准站点平面图或瓦片地图（包括位于 `Offline: <Layer Name>` 下的离线气隙区域 `.pmtiles` 矢量/栅格底图），实时显示按状态着色的通道标记及巡检移动探测器轨迹。 标记弹窗提供稳定的`查看通道`与`查看事件`链接，在多通道实时状态刷新期间依然保持可点击响应。"
+        },
+        {
+          "title": "全国视图 (`/national-view`)",
+          "summary": "多节点统筹中心，整合站点统计（本地与联邦节点的通行次数、伽马/中子报警、故障、活动维护项与离线子系统）、50 ms 级 1 年/5 年/10 年多年期运营分析（`/national-view?tab=analytics`）、管理员操作员监督面板（`/national-view?tab=oversight`），以及带隐私审核的跨站设备与固件可靠性基准对比（`/national-view?tab=benchmark`）。"
+        },
+        {
+          "title": "报告生成器 (`/report`)",
+          "summary": "按需生成覆盖整个节点、指定运营视图或特定通道的报告，支持 PDF、CSV、JSON 和 Excel（`.xlsx`）格式。"
+        },
+        {
+          "title": "报警移交 (`/alarm-transfer`)",
+          "summary": "通过离线气隙二维码（QR）和 `.oscar-alarm.json` 文件进行导出与导入，在无网络环境下共享经校验的精简报警摘要及计数曲线。"
+        },
+        {
+          "title": "用户与访问 (`/users`)",
+          "summary": "提供离线 FIDO2 / WebAuthn 通行密钥（Face ID、Touch ID、Windows Hello、YubiKey）自助注册及本地密码修改（独立于 Headscale + Caddy + Authentik 零信任远程凭据）。管理员可管理用户与角色（`管理员`、`操作员`、`查看员`）、通过批量 CSV/粘贴导入生成一键配置二维码（`/login/enroll?token=oscar_inv_...`）、配置用户的运营视图访问范围、发放无需手机的临时密码、签发联邦服务令牌（`oscar_fed_...`）、配置企业级或自托管（`ORNL/oscar-federation-hub`）OIDC / 可信隧道 SSO（`X-Authentik-Groups`、私有 CA PEM），并访问管理员操作员监督面板（`/users?tab=oversight`）以及备份与硬件更换检查清单。"
+        },
+        {
+          "title": "服务器 (`/servers`)",
+          "summary": "通过 HTTPS（443 端口）连接联邦远程 OSCAR 站点，以供全国视图（`/national-view`）和多次通行车辆搜索（`/event-log`）使用：点击“使用联邦令牌 (oscar_fed_...)”（或选择“联邦服务令牌”），然后粘贴在远程站点“用户与访问 -> 联邦令牌”中生成的令牌。"
+        },
+        {
+          "title": "USB 备份 (`/usb-backups`)",
+          "summary": "管理员用于管理零停机（`0.0 s` 中断）增量备份至外置 USB 3.x NVMe SSD（默认 `NTFS`）的控制中心，支持持续后台同步（断线重连后自动补齐）、按次现场同步、一键安全弹出、SHA-256 校验以及离线保存 `oscar-backup-key.txt` 密钥下载。"
+        },
+        {
+          "title": "运行时扩展 (`/extensions`)",
+          "summary": "升级安全的管理员扩展中心，支持在不破坏 OSCAR 内置默认配置的前提下热替换区域 OCR 模型与 Unicode 车牌规则包、离线气隙 `.pmtiles` v3 底图、能谱同位素库、受信任的企业 X.509 CA 证书、处置策略包、增强机器学习（EML）插件、可选只读 SMBv2/SMBv3 货物非侵入式查验 (NII)（WCO UFF 2.0 / 3.0）共享目录，以及预测性维护规则——包括可视化 20 条规则阈值编辑器、`diagnostics-rules.json` 规则包和 Java SPI `.jar`/`.zip` 诊断顾问（`/extensions?tab=diagnostics`）。"
+        }
+      ],
+      "reportsIntro": "每次请求均会实时生成新报告，并覆盖相同参数的旧文件。CSV、JSON 和 Excel 可无截断流式导出多年期完整结果；PDF 明细表上限为 10,000 行并附带截断提醒，多年期事件 PDF 则会自动按月汇总：",
+      "reports": [
+        {
+          "title": "RDS 站点报告 (`RDS_SITE`)",
+          "summary": "站点管理层 KPI 摘要，涵盖报警率与自动处置率（`代码 9998：超时通行伽马报警`、`代码 9999：EML 非威胁` 以及 `需操作员复核`）、故障总数、存储容量及各通道汇总表。"
+        },
+        {
+          "title": "通道报告 (`LANE`)",
+          "summary": "所选范围内各通道的运营 KPI、报警率与自动处置（`9998`/`9999`）比率、故障分类明细及每日时间序列活动统计。"
+        },
+        {
+          "title": "事件报告 (`EVENT`)",
+          "summary": "面向“报警与通行”、“仅报警”或“健康状态”（`伽马偏高`、`伽马偏低`、`中子偏高`、`超时通行`、`防拆`）的时间序列图表与数据表。多年期事件 PDF 自动将每日序列按月汇总，而 CSV、JSON 和 Excel 保留完整的逐日记录。"
+        },
+        {
+          "title": "研判报告 (`ADJUDICATION`)",
+          "summary": "首部分为全部所选通道（`ALL_LANES`）的 UpSet 报警与放射源类别共现图（优先展示有数据的类别，罕见 SNM 组合归入深红色 `其他 SNM` 条柱，总计精确等于 SNM 总数）以及汇总的处置与同位素结果表，随后列出各通道明细。"
+        },
+        {
+          "title": "研判明细提取 (`ADJUDICATION_DETAILS`)",
+          "summary": "逐条列出每次提交研判结论的审计表（提交时间、通道、用户名、通行计数、研判代码、反馈意见、二次查验、同位素、车辆编号、文件路径、通行 ID）。CSV、JSON 和 Excel 无截断流式导出全部匹配记录；PDF 明细表上限为 10,000 行并显示提醒横幅。"
+        },
+        {
+          "title": "车辆事件综合报告 (`VEHICLE_INCIDENT`)",
+          "summary": "跨本地与联邦节点关联同一车辆号牌或 ISO 6346 集装箱号的复检重扫及能谱（RS-350 / WebID）二次查验通行记录，形成多次通行事件综合归档包，包含增强机器学习（EML）分类结果、辐射计数曲线图、OCR 抓拍证据和完整研判审计轨迹。"
+        },
+        {
+          "title": "子系统健康与维护历史报告 (`SUBSYSTEM_HEALTH`)",
+          "summary": "流式生成的维护工单数据包，汇总当前活动与已解决的诊断指标、诊断顾问建议检查项、各通道在线率、状态抖动与日周期摘要、移动单元及主机/UPS 健康快照、技术人员维护批注，以及自动 7 天维护前后对比验证的指标变化量，支持 PDF、CSV、JSON 或 Excel（`.xlsx`）导出。"
+        },
+        {
+          "title": "运营分析与在线率 SLA 报告 (`OPERATIONAL_ANALYTICS`)",
+          "summary": "基于持久化按小时汇总数据即时流式生成的多年期分析报告（零 DuckDB 会话占用、零 SQL 索引增长），提供 1 年、5 年和 10 年车流量、报警率、24×7 班次排班热力图、`99.x%` RPM/摄像头在线率 SLA 及 `> 8 kph` 通行速度合规率，支持 PDF、CSV、JSON 或 Excel（`.xlsx`）。"
+        },
+        {
+          "title": "操作员评估与监督报告 (`OPERATOR_ASSESSMENT`)",
+          "summary": "仅限管理员导出的流式监督数据包，基于紧凑的按月操作员汇总数据编排，详述各操作员报警初筛响应延迟、批量研判占比与原因说明审计轨迹、中子报警批量确认记录、多人复核修订以及同期故障/降雨背景，支持 PDF、CSV、JSON 或 Excel（`.xlsx`）。"
+        }
+      ],
+      "formatsTitle": "支持的导出格式",
+      "formats": [
+        {
+          "title": "PDF (`.pdf`)",
+          "summary": "排版精美的汇报文档，内含 KPI 卡片、图表与格式化表格，可在浏览器内直接预览。明细表上限为 10,000 行并附带截断提醒，多年期事件 PDF 自动按月汇总。"
+        },
+        {
+          "title": "CSV (`.csv`)",
+          "summary": "以通用逗号分隔文本无截断流式导出完整多年期数据，附带元数据表头；支持在线预览（不超过浏览器预览上限）并可在任意电子表格软件或脚本中打开。"
+        },
+        {
+          "title": "JSON (`.json`)",
+          "summary": "无截断流式导出完整多年期机器可读数据载荷，包含报告元数据、分节结构、列标题与强类型数据行。"
+        },
+        {
+          "title": "Excel (`.xlsx`)",
+          "summary": "无截断流式导出完整多年期 OpenXML 工作簿，包含独立的元数据工作表以及按报告分节排版的专用工作表。"
+        }
+      ],
+      "glossaryIntro": "OSCAR 中常用专业术语的通俗解释：",
+      "glossaryTermHeader": "术语 / 缩写",
+      "glossaryMeaningHeader": "通俗说明",
+      "glossary": [
+        {
+          "term": "通行 / 通行事件 (Occupancy)",
+          "meaning": "车辆、集装箱或行人从进入（`GS`）到离开（`GX`）监测通道的完整通过过程。"
+        },
+        {
+          "term": "CPS（每秒计数）",
+          "meaning": "在本底测量或通行期间，辐射探测器在每个采样间隔测得的原始计数率。"
+        },
+        {
+          "term": "NSIGMA（N 倍标准差）",
+          "meaning": "伽马计数率高出近期本底的标准差（σ）倍数，用于以一致的标准触发伽马报警。"
+        },
+        {
+          "term": "NORM",
+          "meaning": "天然放射性物质（Naturally Occurring Radioactive Material）——含有天然放射性同位素的无害货物（例如化肥、猫砂或陶瓷中的钾-40，以及花岗岩中的钍或铀）。"
+        },
+        {
+          "term": "EML 与代码 9999",
+          "meaning": "增强机器学习（Enhanced Machine Learning）——Rapiscan 算法通过比较伽马能窗特征，区分无害的 NORM 货物与威胁放射源。判定为非威胁的 NORM 报警将自动研判为 `代码 9999：EML 非威胁`。"
+        },
+        {
+          "term": "超时通行 (`Fault - Extended Occupancy`) 与代码 9998",
+          "meaning": "当车辆在通道内停留时间达到或超过配置阈值（默认 1 分钟）时，OSCAR 会触发 `Fault - Extended Occupancy` 故障。如果通行结束时仅产生伽马报警（无中子报警），OSCAR 会将其从实时仪表板待办队列中屏蔽，并自动研判为 `代码 9998：超时通行伽马报警`。中子报警绝不会被自动研判。"
+        },
+        {
+          "term": "WebID 与 DRF",
+          "meaning": "WebID 是桑迪亚（Sandia）全谱同位素识别服务，用于分析上传的能谱文件（`N42`/SPC）。DRF（探测器响应函数）用于指定探测器型号与几何构型。"
+        },
+        {
+          "term": "日报文件代码 (`GB`、`GS`、`GA`、`NS`、`GX`、`SG1`–`SG3`、`SN1`–`SN2`)",
+          "meaning": "原始 RPM 每日 CSV 记录代码：`GB`/`NB` = 伽马/中子本底，`GS` = 通行开始，`GC`/`NC` = 计数曲线，`GA`/`NA`/`NS` = 伽马/中子报警，`GX` = 通行结束，`TT`/`TC` = 防拆故障/恢复，`SG1`–`SG3`/`SN1`–`SN2` = 每日伽马/中子配置参数。"
+        },
+        {
+          "term": "事件 UUID",
+          "meaning": "分配给每次通行事件的全局唯一标识符，用于精确检索、二维码移交及跨系统关联。"
+        },
+        {
+          "term": "运营视图 (`?view=<key>`)",
+          "meaning": "可在顶部栏“范围视图”菜单（或 `?view=<key>` URL 参数）中选择的命名工作站筛选器（例如 `north-gate`），根据账号权限将仪表板、事件、健康状态、地图和报告限定在所分配的通道范围内。"
+        },
+        {
+          "term": "保留 5 帧抓拍影像",
+          "meaning": "从每次报警视频片段中均匀提取的 5 张 JPEG 抓拍图（`frame-01.jpg`–`frame-05.jpg`）。超过 30 天后，其余辅助帧会被自动清理，仅保留中间关键帧（`frame-03.jpg`）。"
+        },
+        {
+          "term": "Parquet 冷存储层 (`PARQUET_PRIMARY`)",
+          "meaning": "标准存储模式：将全部 25 个持久化数据流（含车辆 OCR 与移动探测器；原始 `dailyFile` 仅限实时保留）已完成的 30 分钟 PostgreSQL 暂存窗口直接导出为 ZSTD 压缩的 Apache Parquet V2 归档文件，包括一次写入的高频遥测数据（`RAW_TELEMETRY`）与带布隆索引的可检索事件（`RAW_EVENTS`，按日和按月合并压缩），以实现高速多年期查询。"
+        },
+        {
+          "term": "集装箱号与车牌 OCR (`ocrConfig`)",
+          "meaning": "可选的按通道后台 OCR 功能（默认关闭）。启用后，OSCAR 在 CPU/内存资源限额内对通行画面采样，将候选识别结果归档至 `PARQUET_PRIMARY`，并与 `frame-03.jpg` 一同保留 JPEG 证据裁剪图 365 天（保留合规锁定及已研判事件），将已校验的 ISO 6346 集装箱号或高置信度车牌号自动填入空白车辆编号栏，并显示可点击的候选建议标签。"
+        },
+        {
+          "term": "通行密钥（WebAuthn / FIDO2）与持久会话",
+          "meaning": "防钓鱼公钥登录方式，支持使用 Face ID、Touch ID、Windows Hello 或硬件安全密钥（如 YubiKey）在本地完成验证，完全不依赖互联网。会话在浏览器重启、服务器重启和 `oscar upgrade` 升级后均保持有效，直至主动退出登录或由管理员吊销；禁止使用个人设备的场所可采用个人本地密码。"
+        },
+        {
+          "term": "联邦服务令牌 (`oscar_fed_...`)",
+          "meaning": "在“用户与访问”（`/users`）中创建的受限 Bearer / MQTT 凭据，用于多站点全国视图（`/national-view`）与多次通行车辆搜索（`/event-log`），无需共享人工账号密码（可按只读 `Viewer` 或 `Operator` 权限范围签发，并粘贴至 `/servers` 页面）。"
+        },
+        {
+          "term": "可插拔运行时扩展与区域扩展包 (`/extensions`)",
+          "meaning": "升级安全的管理员中心，支持在不覆盖内置默认配置的情况下热替换区域 OCR 模型与车牌规则包、离线区域 `.pmtiles` 矢量/栅格底图、二次查验能谱同位素库、受信任企业 X.509 CA 证书、处置策略包、EML 插件、可选货物非侵入式查验 (NII)（WCO UFF）共享目录，以及预测性维护规则包（`diagnostics-rules.json`）或 Java SPI `.jar`/`.zip` 诊断顾问（`/extensions?tab=diagnostics`）。"
+        },
+        {
+          "term": "持续与按次 USB NVMe 备份 (`/usb-backups`)",
+          "meaning": "零停机（`0.0 s` 中断）增量备份至外置 USB 3.x NVMe SSD（默认 `NTFS`，兼容 Windows、macOS 和 Linux 读取）。支持持续后台同步（重连后自动补齐）、按次现场同步、一键安全弹出、笔记本增量拷贝以及裸机冷恢复（`oscar usb-backup restore`）。"
+        },
+        {
+          "term": "WCO UFF 2.0 / 3.0 与 HEMD 货物 X 射线影像 (`/extensions` -> 货物非侵入式查验 (NII))",
+          "meaning": "世界海关组织统一文件格式（`.uff`）货物 X 射线影像包（默认关闭以保持界面简洁）。操作员随时可在二次查验中查看本地 `.uff` 文件，也可在管理员配置的只读 SMBv2/SMBv3 共享目录中按扫描仪、时间窗口、UFF UUID 或 1 字符模糊集装箱号检索，支持与 RPM 计数对齐的 16 位窗宽/窗位调节及 HEMD（`Z_eff`）物质判读、带截断提示的分片索引以及免下载研判关联。"
+        },
+        {
+          "term": "实操培训沙箱与引导式实训学院 (`oscar-sandbox`)",
+          "meaning": "独立隔离的临时 `:8444` 演练环境（`sudo bash oscar.sh sandbox start` / `.\\oscar.bat sandbox start`），绝不写入生产 PostgreSQL、Parquet 归档或站点配置。内置 RPM、摄像头、OCR、Cargo UFF、WebRelay 与 RS-350 模拟器、支持一键场景注入的 4 语言培训向导、分屏 SensorHub 管理界面、延长 `+2h` 会话计时器、单页 PDF 结业记录以及退出时 `< 2 s` 彻底清理机制。"
+        },
+        {
+          "term": "RPM 声光报警控制 (`webRelayConfig` — WebRelay-Quad)",
+          "meaning": "可选的按通道网络继电器控制（默认关闭），通过 ControlByWeb WebRelay-Quad 控制通道式辐射监测仪 (RPM) 立柱警示灯、声光警笛及可选辅助干接点继电器。支持自动（`AUTO`）门控（屏蔽 `代码 9999` 并可选屏蔽 `代码 9998`，对需处置报警触发伽马/中子声光脉冲，停机时安全回退至硬件直通）、直通、静音模式，以及管理员在 `/health`、`/lane-view` 和 `/sensorhub/admin` 中的实时手动控制。"
+        },
+        {
+          "term": "并行部署 CAS RPM 边缘代理 (`oscar-rpm-proxy`)",
+          "meaning": "可选的独立 Docker 组件栈（`sudo bash oscar.sh rpm-proxy` / `.\\oscar.bat rpm-proxy`），用于将 OSCAR 与现有中央报警站（CAS）并行运行。通过端口映射或透明虚拟 IP 模式，以 `< 1 ms` 延迟将 `1–50` 路单客户端 Rapiscan RPM TCP 数据流分发给双方，回放缓存的初始化帧，在 OSCAR 重启/升级期间保持 CAS 不断链，并在 `<= 4.0 s` 内透传物理 RPM 断线状态。"
+        },
+        {
+          "term": "自定义仪表板 (/dashboards)",
+          "meaning": "按需启用的操作员工作区（`/dashboards`），可基于预设模板（`多通道大屏监控`、`报警与地图总览`、`统计总览`）或空白 12 列网格构建、编排并共享多组件监控大屏。布局按操作员与运营视图隔离保存，并强制执行规模安全上限（每页 `<= 4` 路实时视频流、`<= 6` 个实时图表、`<= 512 KiB` JSON 导入、`>= 60 s` 或手动刷新统计），同时保持内置 `/` 仪表板原样不变。"
+        },
+        {
+          "term": "移动探测器系统",
+          "meaning": "面向巡检便携式辐射监测仪（`RS-350 Backpack` ANSI N42.42 与 `Kromek D5`）的专用系统模块。在 `/map` 上显示实时 GPS 巡检轨迹与地理配准报警图钉，在 `/lane-view` 中呈现 1,024 道伽马能谱和剂量率遥测数据（含 `室内 / GPS 不可用` 回退状态），并自动隐藏固定通道专用的摄像头、OCR、WebRelay 和超时通行选项。"
+        },
+        {
+          "term": "UPS（不间断电源）与受控优雅关机",
+          "meaning": "可选的后备电池监控模块（Linux 上通过 `oscar.sh ups configure` 接入 NUT、`apcupsd` 或 USB HID `sysfs`；Windows 上通过 `oscar.bat ups configure` 接入 `Win32_Battery`、NUT 或 APC），在短时断电时维持 OSCAR 持续运行，并在长时间停电时保护已存储记录。配置完成后，`/health` 将以只读方式展示实时电池电量、预计续航、负载与关机阈值；发生市电中断或故障时，所有 Viewer 页面顶部均会显示紧凑告警横幅（未配置时界面零干扰）。达到设定阈值时，主机代理会优雅停止 OSCAR、执行 PostgreSQL `CHECKPOINT;`、关闭数据库并同步落盘，随后按配置执行主机关机。"
+        },
+        {
+          "term": "长期健康状态（预测性子系统健康监测）",
+          "meaning": "贯穿 `/health`、`/lane-view`、`/national-view` 以及仪表板“子系统维护”组件的持续维护工作区。提供 14/30 天 50 通道设备群健康矩阵、多通道关联故障分析、移动能谱单元与只读主机硬件卡片，以及单通道 7/30/90 天趋势抽屉（含站点同类通道包络线、UTC 昼夜热力时钟图、事件突发条码图与“记录维护操作”标记）。"
+        },
+        {
+          "term": "折叠式仪表板异常状态条 (/)",
+          "meaning": "仪表板（`/`）上默认折叠的通道状态栏，使 50 通道站点的“活动报警表”直接呈现在首屏可见区域。仅在存在异常时显示非零问题胶囊（`摄像头离线`、`RPM 离线`、`防拆触发`、`维护项`）及快速跳转浮层——全部正常时仅显示紧凑的 `全部子系统正常` 徽章——并支持一键展开完整通道状态网格。"
+        },
+        {
+          "term": "维护诊断指标（19 项内置）与智能重新触发",
+          "meaning": "内置 19 项以实证为先的诊断规则，覆盖辐射探测器（含降雨氡冲刷上下文感知，可抑制误报的基线漂移告警同时保留二次查验规则）、通道交通运动、摄像头光学/OCR、移动探测器、主机健康/UPS 及运行稳定性。卡片以全部 4 种语言展示通俗易懂的本地化标题、观测遥测、可能原因、建议排查项、诊断顾问指导和远程支援备注，并在底部附带低调的技术代码标签。操作员可通过单行或分组标题复选框处理单项或一次批量选择多达 100 项指标，在吸顶批量处置栏中执行暂缓提醒（`24h`/`7d`/`30d`）、转入维护处理（从仪表板永久隐藏但在 `/health` 保持打开）、标记已解决（将监测计时重置为维修后数据）、重新打开，或按当前基线忽略（若异常率恶化或严重级别升级，“智能重新触发”将自动重新激活该指标），同时支持统一备注与可选的按目标维护批注。"
+        },
+        {
+          "term": "评估规则与诊断顾问 (/health)",
+          "meaning": "`/health` 页面上的可折叠只读检查表，列出所有生效的内置及 `ServiceLoader` 插件第 1 层 `SubsystemAssessmentRule` 评估规则（规则版本、来源、优先级、目标代码与生效阈值），以及按硬件系列定制可能原因与现场排查建议的已注册第 2 层 `EquipmentDiagnosticAdvisor` 诊断顾问包。管理员可直接跳转至 `/extensions?tab=diagnostics`（`在扩展中管理规则包与插件`），在 `/var/lib/oscar/extensions/diagnostics/` 目录下升级安全地热替换免代码 `diagnostics-rules.json` 阈值/开关包或编译后的 Java SPI `.jar`/`.zip` 插件。"
+        },
+        {
+          "term": "历史汇总回填 (/health)",
+          "meaning": "受控后台工作线程，按从新到旧的顺序扫描多年期 Parquet 归档并生成紧凑的按月诊断分片，使最近 90 天基线优先就绪且不影响实时通道监测。进度显示在 `/health` 顶部横幅中，管理员可执行暂停、恢复、重试及重建历史汇总操作。"
+        },
+        {
+          "term": "设备群可靠性导出 (/health，管理员)",
+          "meaning": "自愿、支持气隙环境、严格基于白名单的 JSON 导出功能，用于输出标准化子系统可靠性指标（运行时长、诊断指标发生率、漂移分布、SMART 磨损与 UPS 趋势），支持临时匿名或纵向伪匿名模式。管理员下载前需核对明确的隐私检查清单并审阅完整的只读 JSON 内容；站点名称、IP、用户名、车辆/集装箱号、抓拍媒体及操作员自由文本均被严格排除。"
+        },
+        {
+          "term": "NMT 维护交接（Ed25519 签名 QR/JSON/CSV 与维护回执）",
+          "meaning": "位于 `/health?tab=issues` 的离线气隙闭环交接流程（通过 `维护交接 (NMT)` 或批量处置栏中的 `导出所选交接包` 触发）。支持导出 Ed25519 签名的多帧二维码（`OSCAR-MH:1:`）、签名 `.json`、CSV 工单及供 NMT 现场工具验签的站点 `.pem` 公钥，并通过摄像头扫描二维码（`OSCAR-SR:1:`）、上传 `.json`/`.txt` 文件或粘贴文本导入 NMT 维护回执；导入前强制执行试运行预览并内置防重复导入保护，确认后再更新指标状态并写入维护批注。"
+        },
+        {
+          "term": "操作员评估与多口岸监督 (`/national-view`、`/users`、`OPERATOR_ASSESSMENT`)",
+          "meaning": "位于 `/national-view?tab=oversight` 与 `/users?tab=oversight` 的管理员监督工作区，底层采用紧凑的按月操作员汇总数据，并配套流式 `OPERATOR_ASSESSMENT` 报告（`PDF`/`CSV`/`JSON`/`XLSX`）。跟踪报警研判响应延迟、批量研判模式、多人复核修订与同期故障/降雨背景，同时配合批量研判安全护栏（批量研判 `>= 5` 条报警强制填写书面理由，且中子报警需显式二次确认）。"
+        },
+        {
+          "term": "多年期运营分析与在线率 SLA (`/national-view`、`/dashboards`、`OPERATIONAL_ANALYTICS`)",
+          "meaning": "在 `/national-view?tab=analytics`、可选 `/dashboards` 运营分析组件以及流式 `OPERATIONAL_ANALYTICS` 报告（`PDF`/`CSV`/`JSON`/`XLSX`）中提供 50 ms 级 1 年、5 年与 10 年分析。直接基于持久化按小时汇总数据计算车流量、报警率、24×7 班次排班热力图、`99.x%` RPM/摄像头在线率 SLA 及 `> 8 kph` 通行速度合规率，零 DuckDB 会话占用且零 SQL 索引增长。"
+        },
+        {
+          "term": "维护前后对比验证 (`/health`、`/lane-view`、`SUBSYSTEM_HEALTH`)",
+          "meaning": "附加于技术人员维护批注、指标历史与 `SUBSYSTEM_HEALTH` 报告中的自动 7 天维护前与 7 天维护后遥测差值验证。展示经核验的结果标签（`已改善`、`无变化 — 建议升级处理`、`恶化 — 建议升级处理` 或 `等待 7 天窗口`），帮助主管确认维修效果或升级未解决故障。"
+        },
+        {
+          "term": "跨站设备与固件可靠性基准对比 (`/national-view`、`/health`)",
+          "meaning": "位于 `/national-view?tab=benchmark` 与 `/health?tab=fleet` 的隐私审核型离线聚合工具，用于整合多站点 `oscar-fleet-health-export-*.json` 文件与标准化联邦实时可靠性汇总。支持对比通道式设备型号、移动探测器固件与气候分区，同时自动拒绝任何包含受限标识符的载荷。"
+        },
+        {
+          "term": "可视化 20 条预测性维护规则阈值编辑器 (`/extensions?tab=diagnostics`)",
+          "meaning": "位于 `/extensions?tab=diagnostics`、由 `activeRuleCatalog` 动态渲染的浏览器规则调优界面。为全部 20 条内置及自定义规则提供单条启停开关和带 `[min, max]` 上下限约束的数值控件，无需手写 JSON 即可保存升级安全的增量规则包。"
+        },
+        {
+          "term": "零 SSH 主机管理控制台 (`/health?tab=infrastructure`)",
+          "meaning": "位于 `/health?tab=infrastructure`、无需暴露 `docker.sock` 的独立管理员控制台，为日常主机运维提供浏览器图形界面支持：UPS 策略与无损试运行、TLS 根证书 CA `.crt` 下载与 SAN 刷新、冷存储层归档校验与合规保留锁定、主机就绪检查（`host-check`）、主机健康遥测、脱敏后的容器最近 200 行日志、只读传感器局域网设备发现、零信任联邦中心注册，以及 CAS RPM 代理状态。"
+        },
+        {
+          "term": "自适应实时视频画质（`自动` / `高` / `低`）与蜂窝网络缓冲（`/lane-view`）",
+          "meaning": "当通道摄像头配置了可选的低带宽 HLS 子码流时，画面角落的`视频画质`选择器允许操作员保持`自动`模式（在弱蜂窝或 WAN 链路上自动降低画质以避免播放停滞），或手动固定为`高` / `低`。遇到短暂网络抖动时，系统会在最后一帧画面上方显示非阻塞的`正在缓冲实时视频…`徽章，而不会重置回初始流准备状态。"
+        }
+      ],
+      "linksIntro": "在 SensorHub 管理界面中查阅完整管理员手册，或观看精简操作视频指南：",
+      "adminLinkLabel": "打开 SensorHub 管理界面与内置操作员手册 (`/sensorhub/admin`)",
+      "adminLinkDesc": "需要管理员登录。选择 OSCAR Service 或任意传感器模块，打开其 README 标签页即可阅读本地化手册。",
+      "videoGuidesLinkLabel": "打开 OSCAR 操作视频指南 (`ORNL/oscar-video-guides`)",
+      "videoGuidesLinkDesc": "包含 40 个精简（< 2 分钟）配音/字幕录屏教程，涵盖 Ubuntu Server 裸机自动安装 U 盘（推荐生产部署）、手动 Ubuntu Server 及 Windows 11 + WSL 2 现场部署、零信任联邦中心、原生 UPS 监控与优雅受控关机、预测性子系统健康、维护前后验证与批量维护处置 (/health)、操作员评估与批量研判监督 (/national-view、/users)、多年期运营分析与跨站设备群基准对比 (/national-view)、可视化 20 条预测性维护规则编辑器与零 SSH 主机管理 (/extensions、/health)、启动与使用实操培训沙箱、自定义仪表板 (/dashboards)、移动辐射探测器（RS-350 与 Kromek D5）、按通道 WebRelay RPM 声光报警控制、USB NVMe 备份、可插拔扩展、离线 .pmtiles 地图、WCO Cargo UFF 16 位 X 射线查验、通道配置、研判流程、EML、车辆 OCR、用户与通行密钥、多站点联邦、支持诊断包以及多格式报告。",
+      "supportBundleTitle": "故障排查与支持诊断包 (`.zip`)",
+      "supportBundleDesc": "一键下载单个诊断 `.zip` 压缩包，整合近期浏览器控制台/网络诊断信息、OSCAR 服务器日志、模块运行状态及 JVM/存储健康数据。如果服务器无法访问或未能启动，请在主机上运行 `./oscar.sh support-bundle`（Linux）或 `oscar.bat support-bundle`（Windows）。",
+      "supportBundlePrivacyNote": "隐私与安全：仅用于排查技术故障；密码、令牌、会话 Cookie、RTSP 凭据和私钥均会自动脱敏清除。",
+      "supportBundleButtonLabel": "导出支持诊断包",
+      "supportBundleCombinedSuccess": "已下载 {fileName}（包含客户端与服务器端诊断信息，敏感凭据已脱敏）。",
+      "supportBundleClientFallback": "无法获取服务器诊断包；已下载客户端诊断包（{fileName}）。请在服务器上运行 ./oscar.sh support-bundle 或 oscar.bat support-bundle 获取主机与容器日志。",
+      "supportBundleUnexpectedError": "无法导出浏览器支持诊断包。请在服务器上运行 ./oscar.sh support-bundle 或 oscar.bat support-bundle。",
+      "closeLabel": "关闭"
+    },
+    "systemUpdateShortcut": {
+      "title": "免登录 GitHub、发布通道与离线系统更新（管理员）",
+      "desc": "无需 GitHub 账号或令牌即可检查 ORNL/oscar GitHub Releases 更新（默认“生产稳定版 — 最新”，或按需选择“开发预发布版”），校验 SHA-256 摘要并原地升级 OSCAR 4.0.0+（支持自动回滚），或直接上传离线发布 .zip 包。",
+      "button": "打开系统更新"
+    },
+    "topBarToolsCardTitle": "顶部栏控制台控件与视觉图标"
+  },
+  "whatsNew": {
+    "ui": {
+      "tabLabel": "新增功能",
+      "heading": "新增功能与界面变更",
+      "intro": "查看近期升级中涉及页面、工作流或控件的更新，并直接跳转至对应的帮助章节、控制台页面或带字幕视频指南。",
+      "newBadge": "新增",
+      "markReadBtn": "标记为已读",
+      "upToDateLabel": "已是最新",
+      "openHelpSectionBtn": {
+        "0": "打开控制台页面帮助",
+        "1": "打开报告帮助",
+        "2": "打开核心术语与术语表",
+        "3": "打开培训与手册标签页"
+      },
+      "audienceLabels": {
+        "all": "所有用户",
+        "operator": "操作员",
+        "supervisor": "主管",
+        "admin": "管理员"
+      },
+      "viewWhatsNewAfterUpgradeBtn": "重新加载并查看新增功能"
+    },
+    "releases": {
+      "4.3.3": {
+        "title": "OSCAR 4.3.3 — 自适应实时视频画质、蜂窝网络缓冲、移动端语言切换按钮与地图/诊断可靠性提升",
+        "subtitle": "在通道视图中新增双码流 HLS 自适应画质选择（自动 / 高 / 低）与非阻塞蜂窝网络缓冲，在窄屏移动顶部栏直接提供触控友好的紧凑语言按钮，增强实时地图弹窗导航，并全面对齐 11 种语言的预测性诊断遥测文案。",
+        "items": {
+          "adaptive-hls-video-quality-and-buffering": {
+            "title": "自适应实时视频画质（自动 / 高 / 低）与非阻塞蜂窝网络缓冲 (/lane-view)",
+            "summary": "当摄像头配置了可选的低带宽子码流时，角落的视频画质选择器支持保持自动（在弱蜂窝或 WAN 链路上自动降级而不卡顿）或手动固定为高 / 低。短暂网络波动现会在最后一帧画面上显示非阻塞的“正在缓冲实时视频…”徽章，而不再重置为初始流准备状态，同时增强了 WAN 与 Zero-Trust 链路的 HLS 抖动容错能力。",
+            "routeLabel": "打开通道视图"
+          },
+          "mobile-language-selector-and-map-popups": {
+            "title": "窄屏移动端顶部栏语言按钮、稳定地图弹窗与 11 语言预测性诊断遥测",
+            "summary": "窄屏移动设备现可直接在顶部栏使用触控友好的紧凑语言按钮（与移动端菜单及设置中的选择器并存），覆盖全部 11 种语言（含阿拉伯语与乌尔都语 RTL）。地图上的通道和移动报警弹窗改用稳定的语义链接（查看通道 / 查看事件），在多通道实时更新期间依然可靠可点；预测性维护卡片在全部 11 种语言中准确读取主机、NIC、存储和电源的标准遥测字段。",
+            "routeLabel": "打开地图"
+          }
+        }
+      },
+      "4.1.2": {
+        "title": "OSCAR 4.1.2 (Beignet) — 支持浏览器上传的预测性维护扩展",
+        "subtitle": "在 /extensions?tab=diagnostics 新增第 8 类运行时扩展，支持通过浏览器上传预测性维护规则包与 SPI 诊断顾问；同步在 /lane-view（以事件优先的“故障指示灯”式布局、本地时间 24 小时每日基线曲线与 ±10% 正常波动带）及全局活动报警横幅（实时查看 + 报警队列）引入 ISA-101 高性能 HMI 升级。",
+        "items": {
+          "diagnostics-runtime-extension": {
+            "title": "运行时扩展第 8 类：预测性维护规则包与 SPI 诊断顾问 (/extensions?tab=diagnostics)",
+            "summary": "打开 /extensions?tab=diagnostics 中的“预测性维护”（或点击 /health 页面“评估规则与诊断顾问”中的“在扩展中管理规则包与插件”），即可查看当前生效的规则/顾问数量、阈值覆盖项和已禁用规则；下载入门规则包模板或导出当前生效配置；上传免代码 diagnostics-rules.json 规则包或编译后的 Java SubsystemAssessmentRule / EquipmentDiagnosticAdvisor .jar / .zip 插件（持久化存储于 /var/lib/oscar/extensions/diagnostics/）；并可随时零停机恢复 OSCAR 内置的 19 条规则与 6 位诊断顾问。",
+            "routeLabel": "打开预测性维护扩展"
+          },
+          "isa101-lane-hmi-and-alarm-routing": {
+            "title": "ISA-101 HMI 升级：事件优先通道视图、本地时间 24 小时基线曲线与报警队列直达",
+            "summary": "在 /lane-view 页面，通道健康时“事件/故障”直接呈现在实时视频下方，消除多余维护干扰（“长期子系统健康”默认折叠为事件下方的单行正常摘要，仅在存在活动维护/严重问题时于事件上方自动展开紧凑的故障指示横幅）。24 小时每日基线曲线默认采用站点本地时间，提供本地/UTC 切换、通俗结论徽章、±10% 正常波动带、日际离散色带以及可折叠的逐日高级矩阵；全局活动报警横幅现同时提供“实时查看：<通道>”与配套的“报警队列 (/)”按钮。",
+            "routeLabel": "打开通道视图"
+          }
+        }
+      },
+      "4.1.1": {
+        "title": "OSCAR 4.1.1 (Beignet) — 预测性子系统健康、批量处置与 4 语言诊断",
+        "subtitle": "离线 NMT 维护交接（Ed25519 签名 QR/JSON/CSV 与闭环维护回执）、多选批量维护处置、全套 4 语言诊断、预测性子系统健康实训学院实验 (2.6)、更新后的 37 个视频 / 64 张截图指南、折叠式仪表板异常状态条、通道趋势抽屉、SUBSYSTEM_HEALTH 报告及设备群可靠性导出。",
+        "items": {
+          "nmt-maintenance-handoff": {
+            "title": "NMT 维护交接：Ed25519 签名 QR/JSON/CSV 与闭环维护回执 (/health)",
+            "summary": "在 /health?tab=issues 点击“维护交接 (NMT)”（或在批量处置栏中点击“导出所选交接包”），导出 Ed25519 签名的多帧二维码（OSCAR-MH:1:）、签名 JSON、CSV 维护工单及站点公钥（.pem）。通过摄像头扫描 NMT 维护回执二维码帧（OSCAR-SR:1:）、上传 .json/.txt 文件或粘贴回执文本即可闭环回写，更新指标状态并记录技术人员维护批注前强制提供试运行预览。",
+            "routeLabel": "打开维护问题"
+          },
+          "bulk-maintenance-triage-and-4lang-diagnostics": {
+            "title": "多选批量维护处置、通用 4 语言诊断与实训实验 2.6 (/health)",
+            "summary": "在 /health?tab=issues 勾选单项问题复选框或分组标题全选框，即可打开吸顶批量处置工具栏（转入维护处理、暂缓提醒、按当前基线忽略、标记已解决、重新打开），一次最多对 100 项指标附加统一备注及可选的按目标分组维护批注。每张问题卡片现均支持 en、es、fr、el 4 种语言的通俗标题、观测遥测、可能原因、建议排查项与顾问说明（底部附低调技术代码标签），并配套新增主管实训实验 2.6 与视频指南 #37。",
+            "routeLabel": "打开健康状态"
+          },
+          "predictive-subsystem-health": {
+            "title": "长期健康状态：19 项内置维护指标、50 通道矩阵与智能重新触发 (/health)",
+            "summary": "持续监测覆盖辐射探测器、通道交通运动、摄像头光学/OCR、移动探测器、主机硬件及运行稳定性的 19 项内置实证型诊断指标。查看 14/30 天设备群健康矩阵、多通道关联断线、移动能谱单元与只读主机硬件卡片，并支持在异常率恶化时自动恢复告警的暂缓或忽略操作（智能重新触发）。",
+            "routeLabel": "打开健康状态"
+          },
+          "collapsed-dashboard-exception-strip": {
+            "title": "折叠式仪表板异常状态条 (/) — 首屏直显活动报警",
+            "summary": "仪表板 (/) 上的“通道状态”现默认折叠，使 50 通道站点的“活动报警表”直接位于首屏可见位置。仅显示非零问题胶囊（摄像头离线、RPM 离线、防拆触发、维护项）并附带快速跳转浮层——无异常时仅显示紧凑的“全部子系统正常”徽章——点击“展开通道状态”即可一键还原完整网格。",
+            "routeLabel": "打开仪表板"
+          },
+          "lane-long-term-trends-and-backfill": {
+            "title": "通道趋势抽屉 (/lane-view)、评估规则与顾问及历史回填 (/health)",
+            "summary": "在 /lane-view 展开“长期基线与诊断”，查看 7/30/90 天站点同类通道包络线图（含分通道 g1–g4 / n1–n4 曲线）、UTC 昼夜热力时钟图、事件突发条码图以及“记录维护操作”标记。在 /health 页面可查阅已注册的第 1 层评估规则与第 2 层诊断顾问，并跟踪按时间倒序执行的历史汇总回填进度（管理员支持暂停/恢复/重建）。",
+            "routeLabel": "打开通道视图"
+          },
+          "subsystem-health-report-and-fleet-export": {
+            "title": "子系统健康报告 (SUBSYSTEM_HEALTH) 与气隙安全设备群可靠性导出",
+            "summary": "在 /report 流式生成 PDF、CSV、JSON 和 Excel (.xlsx) 格式的子系统健康与维护历史报告（SUBSYSTEM_HEALTH），并在 /national-view 跨站点对比活动维护项与离线子系统。管理员还可从 /health 预览并下载自愿、去标识化的设备群可靠性 JSON 数据包，严格不含站点、车辆、媒体或操作员身份信息。",
+            "routeLabel": "打开报告生成器"
+          }
+        }
+      },
+      "4.0.4": {
+        "title": "OSCAR 4.0.4 (Beignet) — 用户体验与控制功能更新",
+        "subtitle": "多年期流式报告、分片货物 UFF 提示横幅、UPS 电源可视化、培训工具、移动探测器以及通行密钥增强。",
+        "items": {
+          "year10-reports-uff-and-ups": {
+            "title": "多年期流式报告、分片货物 UFF 提示横幅与 UPS 电源状态可视",
+            "summary": "CSV、JSON 和 Excel 报告可无截断流式输出完整多年期数据；PDF 明细表上限为 10,000 行并附带明确提醒，多年期事件 PDF 自动按月汇总。分片货物 UFF 共享目录与受限视图均展示透明的索引及截断提示横幅；已配置的 UPS 单元会在 /health 显示实时电池健康状态，并在发生断电时于全部页面弹出全局断电告警。",
+            "routeLabel": "打开报告生成器"
+          },
+          "training-sandbox-extend-and-video-34": {
+            "title": "实操培训沙箱：一键启动、延长 +2h 计时器与快速入门视频 #34",
+            "summary": "任何已登录用户均可从“帮助 (?) → 操作手册与视频指南”启动隔离的 :8444 练习沙箱（或远程隧道子域名），零风险演练全部 22 个角色实训实验而不影响生产数据，并可直接在培训向导倒计时横幅中点击“延长 +2h”（最长 8 小时），无需重启。"
+          },
+          "custom-widget-dashboards": {
+            "title": "可选自定义组件仪表板 (/dashboards)",
+            "summary": "利用实时视频窗格、伽马/中子曲线图、报警表、KPI 卡片与通道状态卡片构建个性化多页监控大屏——按当前账号及运营视图隔离保存，并支持 JSON 导出/导入。",
+            "routeLabel": "打开自定义仪表板"
+          },
+          "mobile-radiation-detectors": {
+            "title": "地图与通道视图支持移动辐射探测器（RS-350 背负式与 Kromek D5）",
+            "summary": "在地图 (/map) 上通过实时 GPS 轨迹点与热点报警图钉追踪步行及背负式巡检，并在通道视图 (/lane-view) 中查看实时 1,024 道伽马能谱及室内 GPS 丢失回退状态。",
+            "routeLabel": "打开地图"
+          },
+          "android-passkey-and-email-invites": {
+            "title": "移动端通行密钥诊断（Android 11–17）与一键入职邮件邀请 (/users)",
+            "summary": "“添加通行密钥”下方现直接显示内联诊断反馈，并在导入根证书 CA 后提供 Android Chrome 强制停止操作指引。管理员可直接从“用户与访问”发送两步入职邀请邮件，一并附上免密一键绑定链接与培训沙箱快速入门视频。",
+            "routeLabel": "打开用户与访问"
+          },
+          "zero-login-github-system-update": {
+            "title": "免登录 GitHub Releases 系统更新与稳定版/开发版通道 (/users?tab=update)",
+            "summary": "管理员可匿名检查 OSCAR 4.0+ 更新（无需 GitHub 登录或令牌），自由选择生产稳定版或可选开发预发布版，校验 SHA-256 摘要并原地升级（带自动回滚），或直接上传离线发布 .zip 包。",
+            "routeLabel": "打开系统更新"
+          },
+          "headscale-caddy-authentik-ztna": {
+            "title": "自托管零信任远程访问：Headscale + Caddy + Authentik (/users)",
+            "summary": "将远程访问升级为自托管 Docker Compose Headscale + Caddy + Authentik 架构，支持自动 HTTPS、Authentik 正向认证 SSO（X-Authentik-Username / X-Authentik-Groups）、在 Caddy 侧即时吊销访问权限，并在广域网中断时完整保留本地离线通行密钥登录能力。",
+            "routeLabel": "打开用户与访问"
+          }
+        }
+      },
+      "3.12.0": {
+        "title": "OSCAR 3.12 — 早期重要操作员新增功能",
+        "subtitle": "按通道 WebRelay 控制、货物 UFF 16 位 X 射线影像查验与持续 USB NVMe 备份。",
+        "items": {
+          "webrelay-lights-sound": {
+            "title": "按通道 WebRelay RPM 声光报警控制 (/health 与 /lane-view)",
+            "summary": "按通道查看实时红/黄/绿警示灯与声光警笛状态，并在启用后执行手动测试或消音操作。",
+            "routeLabel": "打开健康状态"
+          },
+          "cargo-uff-inspection": {
+            "title": "WCO 货物 UFF 16 位 X 射线查验与 USB 备份 (/event-log 与 /usb-backups)",
+            "summary": "在事件详情内按 ISO 6346 集装箱号自动关联并查看渐进式 16 位 X 射线影像，并在 /usb-backups 管理加密 USB NVMe 归档备份。",
+            "routeLabel": "打开 USB 备份"
+          }
+        }
+      }
+    }
+  },
+  "videoGuides": {
+    "ui": {
+      "contextualStripLabel": "本页相关视频指南：",
+      "watchButtonLabel": "观看 #{badge} ({durationLabel})",
+      "watchButtonAriaLabelWithContext": "{visibleLabel} — {guideTitle} ({contextTitle})",
+      "watchButtonAriaLabelSimple": "{visibleLabel} — {guideTitle}",
+      "closeVideoLabel": "关闭视频",
+      "captionsNote": "1080p H.264 · 内置 4 种语言同步隐藏字幕 (.vtt)（English、Español、Français、Ελληνικά）；点击播放前不加载任何视频数据。",
+      "localCatalogCardTitle": "内置操作视频指南 (`/video-guides/index.html`)",
+      "localCatalogCardDesc": "内置于 OSCAR 中的 40 个高压缩 1080p 工作流录屏（每个 < 2 分钟，总计约 105 MiB），专为离线及气隙工作站打造，并配备同步隐藏字幕。",
+      "openLocalCatalogButtonLabel": "打开本地视频指南页面",
+      "openGithubCatalogButtonLabel": "ORNL/oscar-video-guides（GitHub）",
+      "inAppCatalogHeading": "在线浏览并内嵌播放全部 40 个工作流视频指南",
+      "inAppCatalogHint": "展开下方任意专题轨道并选择工作流，即可直接在此对话框内播放。",
+      "tracks": {
+        "A": "轨道 A — CLI 部署、零信任联邦中心、UPS 保护、现场预配、存储与回归认证 (01–03、22–23、26、31、35–36)",
+        "B": "轨道 B — SensorHub 管理界面配置 (04–07)",
+        "C": "轨道 C — OSCAR Viewer 控制台、预测性健康、操作员监督、多年期分析、设备群基准、可视化规则、零 SSH 主机管理、自定义仪表板、移动探测器、USB 备份、扩展、货物 UFF、培训沙箱与联邦 (08–21、24–25、27–30、32–34、37–40)"
+      }
+    },
+    "entries": {
+      "01-deployment-init-and-credentials": {
+        "title": "初始化 OSCAR 部署、管理员凭据与 TLS 证书",
+        "summary": "解压全新发布包，使用 oscar init 初始化管理员凭据与 TLS SAN 证书，并验证服务正常启动。"
+      },
+      "02-clean-directory-upgrade": {
+        "title": "在全新发布目录中升级 OSCAR",
+        "summary": "校验升级前快照，仅将 .env、secrets/ 和 tls/ 复制至新解压的发布目录，然后执行 oscar upgrade。"
+      },
+      "03-archive-and-snapshot-backup": {
+        "title": "校验 Parquet 冷存储层归档与单快照备份",
+        "summary": "检查 PARQUET_PRIMARY 冷存储层生成状态，验证 SHA-256 校验回执，并执行协调一致的单快照备份。"
+      },
+      "04-admin-oscar-service-and-custom-codes": {
+        "title": "配置 OSCAR Service 数据保留期与自定义研判代码",
+        "summary": "在 SensorHub 管理界面打开 Services -> OSCAR Service，检查 5 帧 JPEG 媒体保留策略、存储压力阈值和自定义研判代码。"
+      },
+      "05-admin-lane-spreadsheet-sync": {
+        "title": "通过电子表格批量同步多通道配置 (config.csv)",
+        "summary": "在 OSCAR Service 中导入或下载 config.csv，批量配置 RPM 端点、RTSP 摄像头和 OperationalViews 运营视图分配。"
+      },
+      "06-admin-manual-lane-and-site-diagram": {
+        "title": "配置通道系统与地理配准站点平面图",
+        "summary": "检查通道系统坐标、超时通行阈值及摄像头/RPM 参数，随后上传地理配准的站点平面图。"
+      },
+      "07-admin-eml-plugin-setup": {
+        "title": "上传外部 EML VM-250 插件并按通道启用 EML",
+        "summary": "在 OSCAR Service 中上传经授权的增强机器学习（EML）VM-250 .jar 插件，并按通道启用 EML 以实现代码 9999 自动研判。"
+      },
+      "08-viewer-signin-language-and-nodes": {
+        "title": "登录 OSCAR Viewer、切换界面语言与管理节点",
+        "summary": "使用“保持登录”或离线通行密钥完成认证，通过顶部栏实时切换全部 11 种界面语言（包括窄屏移动端的紧凑触控语言按钮、移动端菜单和设置），打开操作员快速指南 (?)，并管理联邦节点。"
+      },
+      "09-dashboard-monitoring-and-quick-adjudication": {
+        "title": "监控 50 通道实时仪表板并查看报警记录",
+        "summary": "在仪表板上监控实时通道卡片与未读报警通行记录，自定义面板布局并快速发起报警研判。"
+      },
+      "10-operational-views-scoping": {
+        "title": "使用默认拒绝的运营视图限定工作站通道范围",
+        "summary": "通过 ?view=<key> 工作站 URL 将仪表板、事件、健康状态与报告严格限定在所分配的通道范围内。"
+      },
+      "11-live-lane-video-and-charts": {
+        "title": "查看通道实时视频流与伽马/中子计数波形",
+        "summary": "从通道卡片打开实时通道视图，同步监控低延迟摄像头画面（配置低带宽子码流时支持自动 / 高 / 低自适应画质切换，并具备非阻塞蜂窝缓冲）及伽马和中子计数率波形。"
+      },
+      "12-event-log-filtering-and-adjudication-codes": {
+        "title": "按车辆编号、研判代码与事件 UUID 筛选事件日志",
+        "summary": "按车辆号牌或 ISO 6346 集装箱号、事件 UUID、时间窗口及研判代码（含 9998 与 9999）检索历史通行事件。"
+      },
+      "13-event-details-adjudication-and-daily-file": {
+        "title": "审阅保留 5 帧影像与日报文件输出并提交研判",
+        "summary": "查验保留的 5 帧 JPEG 抓拍证据、辐射计数曲线、能谱数据及原始 RPM 日报文件记录，随后提交研判结论。"
+      },
+      "14-airgapped-alarm-qr-transfer": {
+        "title": "导出签名报警二维码并在离线气隙终端完成校验",
+        "summary": "导出精简报警二维码或 .oscar-alarm.json 文件包，在离线气隙工作站上校验其密码学完整性及计数曲线。"
+      },
+      "15-status-of-health-and-site-map": {
+        "title": "监控 RPM/摄像头健康状态与地理配准站点地图",
+        "summary": "检查实时 RPM 与摄像头连通性、伽马/中子/防拆/超时通行故障指示灯，以及地理配准通道标记。"
+      },
+      "16-national-statistics-and-reports": {
+        "title": "分析全国视图统计数据并生成多格式报告",
+        "summary": "在全国视图中对比多节点统计数据，并生成 PDF、CSV、JSON 和 Excel (.xlsx) 格式的运营及研判报告。"
+      },
+      "17-vehicle-ocr-and-adjudication": {
+        "title": "配置车辆 OCR、对比多次通行并完成研判",
+        "summary": "按通道启用集装箱/车牌 OCR，查看抓拍裁剪缩略图与车辆编号自动填充，对比多次通行记录并生成车辆事件综合报告。"
+      },
+      "18-operator-help-and-support-bundle": {
+        "title": "使用运行记录器、帮助 (?) 与脱敏支持诊断包（UI 与 CLI）",
+        "summary": "打开帮助 (?) 导出包含 400 条事件的浏览器运行记录器与滚动服务器日志，离线运行 oscar.sh / oscar.bat support-bundle，并确认敏感字段已脱敏为 [REDACTED]。"
+      },
+      "19-viewer-users-passkeys-and-access": {
+        "title": "管理用户、批量二维码邀请、离线通行密钥与联邦令牌",
+        "summary": "注册离线通行密钥，批量上传 CSV 用户清单生成可直接发送的启用消息与一键配置二维码，签发联邦令牌，并下载硬件恢复检查清单。"
+      },
+      "20-multi-node-federation-vehicle-search-and-report": {
+        "title": "多站点联邦互联、跨口岸车辆检索与报告导出",
+        "summary": "签发受限 oscar_fed_* 服务令牌，在“服务器”页面连接远程 HTTPS 站点，跨节点关联车辆多次通行记录，并导出统一的多节点车辆事件综合报告。"
+      },
+      "21-federated-sso-passkey-onboarding-and-revocation": {
+        "title": "Authentik SSO 通行密钥用户入职与全链路即时权限吊销",
+        "summary": "集中创建 Authentik 用户，分配 oscar-admins/operators/viewers 用户组，发放一键 SSO 通行密钥配置链接，并在 Authentik、Caddy + Headscale 零信任及 OSCAR 全链路即时吊销访问权限。"
+      },
+      "22-regression-suite-setup-and-certification": {
+        "title": "安装、配置并运行端到端 OSCAR 回归测试套件",
+        "summary": "安装 ORNL/oscar-regression，配置 .env 安全联锁，在 23 个场景上运行 smoke、full、3.11.0-release、restore-drill 与 ui-endurance 测试套件并检查 summary.md。"
+      },
+      "23-windows-wsl2-host-readiness-and-ocr-scaling": {
+        "title": "准备 Windows 11 WSL 2 主机并合理规划 100% 通道 OCR 规模",
+        "summary": "运行 oscar.bat prepare-host，接入出站零信任隧道，并合理规划 100% 集装箱/车牌 OCR 承载规模（Windows 11 WSL 2 为 6 通道，Ubuntu 24.04 裸机可达 50 通道）。"
+      },
+      "24-continual-and-occasional-usb-backups": {
+        "title": "管理持续与按次 USB NVMe 备份及现场安全弹出",
+        "summary": "打开 USB 备份 (/usb-backups)，在 NTFS 格式 USB 3.x NVMe SSD 上配置零停机（0.0 s）持续或按次同步，下载 backup-key.txt 并安全弹出供笔记本转存。"
+      },
+      "25-pluggable-runtime-extensions-and-pmtiles": {
+        "title": "热替换可插拔 OCR 规则包与离线气隙区域 .pmtiles 底图",
+        "summary": "打开运行时扩展 (/extensions)，热替换 Unicode 区域 OCR 车牌规则包及 PMTiles v3 (.pmtiles) 底图，在地图 (/map) 上离线渲染通道，并演示恢复出厂默认配置。"
+      },
+      "26-ubuntu-hotel-staging-and-airgapped-cutover": {
+        "title": "Ubuntu 24.04 异地预配与气隙口岸子网现场割接",
+        "summary": "识别物理网卡，在不中断 SSH 的前提下预先编排静态 Netplan YAML，扩容 Ubuntu 100 GiB LVM 根分区并离线初始化 OSCAR，随后赴现场割接并发现 RPM 与摄像头。"
+      },
+      "27-cargo-uff-smb-and-xray-inspection": {
+        "title": "接入货物 UFF SMB 共享、按 UUID 检索并查验 16 位 X 射线影像",
+        "summary": "在运行时扩展 (/extensions) 接入只读 SMBv2/SMBv3 货物非侵入式查验 (NII) 共享目录，按 UUID 或模糊集装箱 OCR 检索未标注的 WCO UFF 2.0/3.0 扫描件，使用 HEMD Z 能段查验 16 位 TIFF 影像并关联至研判记录。"
+      },
+      "28-hands-on-training-sandbox": {
+        "title": "在隔离的实操培训沙箱与引导式实训学院中安全演练",
+        "summary": "启动独立隔离的 oscar-sandbox (:8444)，零影响生产数据库与 Parquet 归档，借助内置环回 Rapiscan + RTSP + OCR + Cargo UFF 完成操作员、主管和分屏管理员实训实验，并导出单页 PDF 结业记录。"
+      },
+      "29-lane-webrelay-lights-and-sound": {
+        "title": "配置并控制按通道实体 RPM 声光报警器 (WebRelay-Quad)",
+        "summary": "在健康状态 (/health) 或 SensorHub 管理界面中按通道启用 ControlByWeb WebRelay-Quad HTTP/XML 控制，验证 AUTO 通行/EML 门控（屏蔽代码 9999 与代码 9998），并实时测试伽马声光与中子灯光脉冲。"
+      },
+      "30-zero-login-github-system-update": {
+        "title": "无需 GitHub 登录直接从界面更新 OSCAR（GitHub 在线与离线 .zip）",
+        "summary": "打开用户与访问 -> 系统更新 (/users?tab=update)，无需 GitHub 登录或令牌即可匿名检查官方 ORNL/oscar GitHub Releases，校验 SHA-256 摘要，安装至全新同级目录（带自动回滚），或上传离线气隙 .zip 安装包。"
+      },
+      "31-bare-metal-autoinstall-usb-creator": {
+        "title": "制作气隙 Ubuntu 24.04/26.04 LTS 裸机自动安装 U 盘（GUI、TUI 与 CLI）",
+        "summary": "在 Windows 11 或 Ubuntu 上通过桌面 GUI、交互式终端 TUI 或 CLI 运行独立的 oscar-4.0.0-autoinstall-usb-creator.zip，将 Ubuntu 24.04/26.04 LTS Server ISO、oscar-4.0.0-ubuntu-x86_64-offline-full.zip、PBKDF2 哈希初始 OSCAR Web 管理员密码和 lanes.csv 打包实现首次启动无人值守安装，并在本地生成可打印的单页技术人员交接单 PDF（绝不写入 U 盘）。"
+      },
+      "32-custom-widget-dashboards": {
+        "title": "构建、定制与共享自定义组件仪表板",
+        "summary": "打开自定义仪表板 (/dashboards) 启动预设模板（多通道大屏监控或报警与地图总览），在 <= 4 路实时视频与 <= 6 个实时图表的安全上限内编排组件，并导出或导入经校验的 JSON 布局。"
+      },
+      "33-mobile-radiation-detectors": {
+        "title": "配置并监控移动辐射探测器（RS-350 与 Kromek D5）",
+        "summary": "在 SensorHub 管理界面配置移动探测器系统（RS-350 背负式或 Kromek D5 手持巡检仪），在地图 (/map) 上追踪实时 GPS 巡检轨迹与热点报警，并在通道视图 (/lane-view) 中查验 1,024 道伽马能谱和室内回退状态。"
+      },
+      "34-start-training-sandbox-and-academy": {
+        "title": "启动培训沙箱并开启首个引导式实训学院实验",
+        "summary": "首次上手快速入门：打开帮助 (?) → 操作手册与视频指南，启动隔离的实操培训沙箱（:8444 或远程隧道子域名），零影响生产数据；打开培训向导了解 3 条角色轨道（23 个实验）与角色权限，并在实验 1.2（健康与故障）中安全演练。"
+      },
+      "35-federation-hub-setup-site-connect-and-patching": {
+        "title": "部署、接入并维护零信任联邦中心",
+        "summary": "部署 Docker Compose 零信任联邦中心（Headscale + Caddy + Authentik），使用一次性 WireGuard 密钥注册并接入 OSCAR 站点，打开联邦中心门户与 OSCAR 登录及 SSO 策略（X-Authentik-Username / X-Authentik-Groups），发送两步通行密钥 + 视频 #34 邀请，并执行定期安全补丁更新。"
+      },
+      "36-ups-monitoring-and-controlled-shutdown": {
+        "title": "配置原生 UPS 监控、断电告警与受控优雅关机",
+        "summary": "启用 OSCAR 原生主机 UPS 监控器（NUT、apcupsd、USB HID sysfs 或 Windows Win32_Battery）及只读容器遥测，试运行受 PostgreSQL CHECKPOINT 保护的有序关机流程，并验证 /health 实时状态及 OSCAR Viewer 全站断电告警横幅。"
+      },
+      "37-predictive-subsystem-health": {
+        "title": "排查预测性子系统健康、维护前后对比验证与设备群矩阵",
+        "summary": "使用 4 标签页健康状态控制台 (/health) 筛选实时通道、逐项或批量处置通俗本地化的维护问题、检查自动 7 天维护前后对比验证结果标签及指标差值、导出签名的 NMT 维护交接 QR/JSON/CSV 数据包、浏览 14 天设备群健康矩阵、核查主机硬件遥测与全部 20 条内置评估规则，并在 /lane-view 审阅单通道 10 年季节性与同比稳定性趋势。"
+      },
+      "38-operator-assessment-and-bulk-oversight": {
+        "title": "审计操作员评估、批量研判安全护栏与监督报告",
+        "summary": "使用管理员操作员监督控制台（/national-view?tab=oversight 与 /users?tab=oversight）审计各操作员报警响应延迟、停留时长、批量研判占比、短时突发聚集、中子批量放行护栏、按月汇总回填状态，以及 PDF、CSV、JSON 和 Excel 格式的流式 OPERATOR_ASSESSMENT 审计报告。"
+      },
+      "39-multi-year-operational-analytics-and-fleet-benchmarking": {
+        "title": "分析多年期运营数据、在线率 SLA 与跨站设备群基准对比",
+        "summary": "在全国视图 (/national-view) 中使用运营分析 (?tab=analytics) 与设备群基准 (?tab=benchmark)，查看 50 ms 级 10 年车流量与报警率趋势、24×7 班次排班热力图、各通道 RPM 与摄像头在线率 SLA、隐私审核型离线多站点可靠性聚合，以及实时联邦站点可靠性汇总。"
+      },
+      "40-visual-diagnostic-rule-editor-and-host-admin-console": {
+        "title": "可视化调优预测性维护规则并运行零 SSH 主机管理",
+        "summary": "使用可视化预测性维护规则与阈值编辑器 (/extensions?tab=diagnostics)，无需手写 JSON 即可检索、启停并调整全部 20 条内置诊断规则的受限数值参数；随后打开独立的零 SSH 主机管理控制台 (/health?tab=infrastructure)，验证零 docker.sock 安全机制、检查白名单主机运维操作并审计近期任务历史。"
+      }
+    }
+  },
+  "platformIcons": {
+    "dashboard": {
+      "symbolName": "四格网格图标",
+      "locationNote": "左侧导航栏图标：四格网格图标。",
+      "highlightLabel": "高亮仪表板图标"
+    },
+    "events": {
+      "symbolName": "感叹号警告三角 (!) 图标",
+      "locationNote": "左侧导航栏图标：感叹号警告三角 (!) 图标。",
+      "highlightLabel": "高亮事件图标"
+    },
+    "health": {
+      "symbolName": "心电脉搏监测图标",
+      "locationNote": "左侧导航栏图标：心电脉搏监测图标。",
+      "highlightLabel": "高亮健康状态图标"
+    },
+    "map": {
+      "symbolName": "地图图钉图标",
+      "locationNote": "左侧导航栏图标：地图图钉图标。",
+      "highlightLabel": "高亮地图图标"
+    },
+    "national": {
+      "symbolName": "互联节点网络图标",
+      "locationNote": "左侧导航栏图标：互联节点网络图标。",
+      "highlightLabel": "高亮全国视图图标"
+    },
+    "report": {
+      "symbolName": "三柱条形图图标",
+      "locationNote": "左侧导航栏图标：三柱条形图图标。",
+      "highlightLabel": "高亮报告生成器图标"
+    },
+    "alarm-transfer": {
+      "symbolName": "二维码扫描框图标",
+      "locationNote": "左侧导航栏图标：二维码扫描框图标。",
+      "highlightLabel": "高亮报警移交二维码图标"
+    },
+    "users": {
+      "symbolName": "人物与齿轮图标",
+      "locationNote": "左侧导航栏与顶部账号栏图标：人物与齿轮图标。",
+      "highlightLabel": "高亮用户与访问图标"
+    },
+    "usb-backups": {
+      "symbolName": "USB 三叉图标",
+      "locationNote": "左侧导航栏图标（管理员）：USB 三叉图标。",
+      "highlightLabel": "高亮 USB 备份图标"
+    },
+    "extensions": {
+      "symbolName": "拼图图标",
+      "locationNote": "左侧导航栏图标（管理员）：拼图图标。",
+      "highlightLabel": "高亮运行时扩展图标"
+    },
+    "servers": {
+      "symbolName": "云朵图标",
+      "locationNote": "左侧导航栏图标：云朵图标。",
+      "highlightLabel": "高亮节点（云朵）图标"
+    },
+    "help": {
+      "symbolName": "带圆圈的问号 (?) 图标",
+      "locationNote": "右上角顶部栏图标：带圆圈的问号 (?) 图标。",
+      "highlightLabel": "高亮帮助 (?) 图标"
+    },
+    "settings": {
+      "symbolName": "齿轮图标",
+      "locationNote": "右上角顶部栏图标：齿轮图标。",
+      "highlightLabel": "高亮设置齿轮图标"
+    },
+    "walkthrough": {
+      "symbolName": "学士帽图标",
+      "locationNote": "顶部栏图标：学士帽图标。",
+      "highlightLabel": "高亮引导演练图标"
+    },
+    "scoped-view": {
+      "symbolName": "范围视图选择器",
+      "locationNote": "顶部栏控件：范围视图选择下拉菜单。",
+      "highlightLabel": "高亮范围视图选择器"
+    },
+    "language": {
+      "symbolName": "地球语言图标",
+      "locationNote": "右上角顶部栏图标：地球语言选择器（在窄屏移动顶部栏中直接显示为触控友好的紧凑语言按钮，同时也可在移动端菜单和设置中切换）。",
+      "highlightLabel": "高亮语言选择器"
+    },
+    "menu": {
+      "symbolName": "三横线菜单图标",
+      "locationNote": "左上角顶部栏图标：三横线抽屉菜单图标。",
+      "highlightLabel": "高亮导航菜单图标"
+    },
+    "split-admin": {
+      "symbolName": "分屏图标",
+      "locationNote": "培训向导操作按钮：分屏 SensorHub 管理界面图标。",
+      "highlightLabel": "高亮分屏管理界面按钮"
+    },
+    "webrelay": {
+      "symbolName": "扩音器 / 警笛声光图标",
+      "locationNote": "健康状态与通道视图控件：扩音器 / 警笛声光报警按钮。",
+      "highlightLabel": "高亮通道声光报警按钮"
+    },
+    "uff": {
+      "symbolName": "叠层 16 位 X 射线 / UFF 图标",
+      "locationNote": "事件搜索栏与二次查验控件：叠层货物 X 射线 / UFF 图标。",
+      "highlightLabel": "高亮货物 UFF 搜索 / X 射线控件"
+    },
+    "qr": {
+      "symbolName": "二维码扫描框图标",
+      "locationNote": "左侧导航栏与事件详情共享控件：二维码扫描框图标。",
+      "highlightLabel": "高亮二维码移交图标"
+    }
+  }
+}

@@ -4,13 +4,82 @@
  */
 
 .oscar-training-coach-aside {
+    --coach-bg-light: #f8fafc;
+    --coach-bg-dark: #0f172a;
+    --coach-surface-light: #ffffff;
+    --coach-surface-dark: #1e293b;
+    --coach-surface-subtle-light: #f1f5f9;
+    --coach-surface-subtle-dark: #273549;
+    --coach-glossary-bg-light: #f8fafc;
+    --coach-glossary-bg-dark: #162033;
+    --coach-border-light: #cbd5e1;
+    --coach-border-dark: #334155;
+    --coach-border-subtle-light: #e2e8f0;
+    --coach-border-subtle-dark: #334155;
+    --coach-edge-border-light: rgba(15, 23, 42, 0.14);
+    --coach-edge-border-dark: rgba(148, 163, 184, 0.28);
+    --coach-text-light: #0f172a;
+    --coach-text-dark: #f1f5f9;
+    --coach-text-secondary-light: #334155;
+    --coach-text-secondary-dark: #cbd5e1;
+    --coach-text-muted-light: #475569;
+    --coach-text-muted-dark: #94a3b8;
+    --coach-progress-track-light: #e2e8f0;
+    --coach-progress-track-dark: #334155;
+    --coach-progress-fill-light: #0284c7;
+    --coach-progress-fill-dark: #38bdf8;
+    --coach-role-bg-light: #f0f9ff;
+    --coach-role-bg-dark: #0c2940;
+    --coach-role-border-light: #bae6fd;
+    --coach-role-border-dark: #0369a1;
+    --coach-role-text-light: #0c4a6e;
+    --coach-role-text-dark: #bae6fd;
+    --coach-warn-bg-light: #fffbeb;
+    --coach-warn-bg-dark: #2a2112;
+    --coach-warn-open-bg-light: #fef3c7;
+    --coach-warn-open-bg-dark: #3a2d16;
+    --coach-warn-border-light: #fde68a;
+    --coach-warn-border-dark: #b45309;
+    --coach-warn-text-light: #78350f;
+    --coach-warn-text-dark: #fde68a;
+    --coach-code-bg-light: #e2e8f0;
+    --coach-code-bg-dark: #334155;
+    --coach-code-text-light: #0f172a;
+    --coach-code-text-dark: #e2e8f0;
+    --coach-focus-light: #2563eb;
+    --coach-focus-dark: #60a5fa;
+
+    --coach-bg: var(--coach-bg-light);
+    --coach-surface: var(--coach-surface-light);
+    --coach-surface-subtle: var(--coach-surface-subtle-light);
+    --coach-glossary-bg: var(--coach-glossary-bg-light);
+    --coach-border: var(--coach-border-light);
+    --coach-border-subtle: var(--coach-border-subtle-light);
+    --coach-edge-border: var(--coach-edge-border-light);
+    --coach-text: var(--coach-text-light);
+    --coach-text-secondary: var(--coach-text-secondary-light);
+    --coach-text-muted: var(--coach-text-muted-light);
+    --coach-progress-track: var(--coach-progress-track-light);
+    --coach-progress-fill: var(--coach-progress-fill-light);
+    --coach-role-bg: var(--coach-role-bg-light);
+    --coach-role-border: var(--coach-role-border-light);
+    --coach-role-text: var(--coach-role-text-light);
+    --coach-warn-bg: var(--coach-warn-bg-light);
+    --coach-warn-open-bg: var(--coach-warn-open-bg-light);
+    --coach-warn-border: var(--coach-warn-border-light);
+    --coach-warn-text: var(--coach-warn-text-light);
+    --coach-code-bg: var(--coach-code-bg-light);
+    --coach-code-text: var(--coach-code-text-light);
+    --coach-focus: var(--coach-focus-light);
+
+    color-scheme: light dark;
     inline-size: 420px;
     max-inline-size: 100vw;
     flex: 0 0 420px;
     min-inline-size: 0;
-    border-inline-start: 1px solid rgba(15, 23, 42, 0.14);
-    background-color: #f8fafc;
-    color: #0f172a;
+    border-inline-start: 1px solid var(--coach-edge-border);
+    background-color: var(--coach-bg);
+    color: var(--coach-text);
     display: flex;
     flex-direction: column;
     margin-block-start: 64px;
@@ -20,6 +89,90 @@
     z-index: 10;
 }
 
+.oscar-training-coach-aside[data-color-scheme="light"] {
+    color-scheme: light;
+}
+
+.oscar-training-coach-aside[data-color-scheme="dark"] {
+    color-scheme: dark;
+    --coach-bg: var(--coach-bg-dark);
+    --coach-surface: var(--coach-surface-dark);
+    --coach-surface-subtle: var(--coach-surface-subtle-dark);
+    --coach-glossary-bg: var(--coach-glossary-bg-dark);
+    --coach-border: var(--coach-border-dark);
+    --coach-border-subtle: var(--coach-border-subtle-dark);
+    --coach-edge-border: var(--coach-edge-border-dark);
+    --coach-text: var(--coach-text-dark);
+    --coach-text-secondary: var(--coach-text-secondary-dark);
+    --coach-text-muted: var(--coach-text-muted-dark);
+    --coach-progress-track: var(--coach-progress-track-dark);
+    --coach-progress-fill: var(--coach-progress-fill-dark);
+    --coach-role-bg: var(--coach-role-bg-dark);
+    --coach-role-border: var(--coach-role-border-dark);
+    --coach-role-text: var(--coach-role-text-dark);
+    --coach-warn-bg: var(--coach-warn-bg-dark);
+    --coach-warn-open-bg: var(--coach-warn-open-bg-dark);
+    --coach-warn-border: var(--coach-warn-border-dark);
+    --coach-warn-text: var(--coach-warn-text-dark);
+    --coach-code-bg: var(--coach-code-bg-dark);
+    --coach-code-text: var(--coach-code-text-dark);
+    --coach-focus: var(--coach-focus-dark);
+}
+
+@media (prefers-color-scheme: dark) {
+    .oscar-training-coach-aside:not([data-color-scheme="light"]) {
+        --coach-bg: var(--coach-bg-dark);
+        --coach-surface: var(--coach-surface-dark);
+        --coach-surface-subtle: var(--coach-surface-subtle-dark);
+        --coach-glossary-bg: var(--coach-glossary-bg-dark);
+        --coach-border: var(--coach-border-dark);
+        --coach-border-subtle: var(--coach-border-subtle-dark);
+        --coach-edge-border: var(--coach-edge-border-dark);
+        --coach-text: var(--coach-text-dark);
+        --coach-text-secondary: var(--coach-text-secondary-dark);
+        --coach-text-muted: var(--coach-text-muted-dark);
+        --coach-progress-track: var(--coach-progress-track-dark);
+        --coach-progress-fill: var(--coach-progress-fill-dark);
+        --coach-role-bg: var(--coach-role-bg-dark);
+        --coach-role-border: var(--coach-role-border-dark);
+        --coach-role-text: var(--coach-role-text-dark);
+        --coach-warn-bg: var(--coach-warn-bg-dark);
+        --coach-warn-open-bg: var(--coach-warn-open-bg-dark);
+        --coach-warn-border: var(--coach-warn-border-dark);
+        --coach-warn-text: var(--coach-warn-text-dark);
+        --coach-code-bg: var(--coach-code-bg-dark);
+        --coach-code-text: var(--coach-code-text-dark);
+        --coach-focus: var(--coach-focus-dark);
+    }
+}
+
+@supports (color: light-dark(white, black)) {
+    .oscar-training-coach-aside {
+        --coach-bg: light-dark(var(--coach-bg-light), var(--coach-bg-dark));
+        --coach-surface: light-dark(var(--coach-surface-light), var(--coach-surface-dark));
+        --coach-surface-subtle: light-dark(var(--coach-surface-subtle-light), var(--coach-surface-subtle-dark));
+        --coach-glossary-bg: light-dark(var(--coach-glossary-bg-light), var(--coach-glossary-bg-dark));
+        --coach-border: light-dark(var(--coach-border-light), var(--coach-border-dark));
+        --coach-border-subtle: light-dark(var(--coach-border-subtle-light), var(--coach-border-subtle-dark));
+        --coach-edge-border: light-dark(var(--coach-edge-border-light), var(--coach-edge-border-dark));
+        --coach-text: light-dark(var(--coach-text-light), var(--coach-text-dark));
+        --coach-text-secondary: light-dark(var(--coach-text-secondary-light), var(--coach-text-secondary-dark));
+        --coach-text-muted: light-dark(var(--coach-text-muted-light), var(--coach-text-muted-dark));
+        --coach-progress-track: light-dark(var(--coach-progress-track-light), var(--coach-progress-track-dark));
+        --coach-progress-fill: light-dark(var(--coach-progress-fill-light), var(--coach-progress-fill-dark));
+        --coach-role-bg: light-dark(var(--coach-role-bg-light), var(--coach-role-bg-dark));
+        --coach-role-border: light-dark(var(--coach-role-border-light), var(--coach-role-border-dark));
+        --coach-role-text: light-dark(var(--coach-role-text-light), var(--coach-role-text-dark));
+        --coach-warn-bg: light-dark(var(--coach-warn-bg-light), var(--coach-warn-bg-dark));
+        --coach-warn-open-bg: light-dark(var(--coach-warn-open-bg-light), var(--coach-warn-open-bg-dark));
+        --coach-warn-border: light-dark(var(--coach-warn-border-light), var(--coach-warn-border-dark));
+        --coach-warn-text: light-dark(var(--coach-warn-text-light), var(--coach-warn-text-dark));
+        --coach-code-bg: light-dark(var(--coach-code-bg-light), var(--coach-code-bg-dark));
+        --coach-code-text: light-dark(var(--coach-code-text-light), var(--coach-code-text-dark));
+        --coach-focus: light-dark(var(--coach-focus-light), var(--coach-focus-dark));
+    }
+}
+
 @media (max-width: 1080px) {
     .oscar-training-coach-aside {
         position: fixed;
@@ -27,7 +180,7 @@
         inset-block-start: 64px;
         inset-inline-end: 0;
         block-size: calc(100svh - 64px);
-        box-shadow: -8px 0 28px rgba(15, 23, 42, 0.22);
+        box-shadow: -8px 0 28px rgba(15, 23, 42, 0.36);
         z-index: 1250;
     }
 }
@@ -46,14 +199,14 @@
 .oscar-coach-orientation {
     border: 1px solid #f59e0b;
     border-radius: 8px;
-    background-color: #fffbeb;
+    background-color: var(--coach-warn-bg);
     margin-block-end: 12px;
     min-inline-size: 0;
 }
 
 .oscar-coach-orientation[open] > .oscar-coach-summary {
-    border-block-end: 1px solid #fde68a;
-    background-color: #fef3c7;
+    border-block-end: 1px solid var(--coach-warn-border);
+    background-color: var(--coach-warn-open-bg);
     border-start-start-radius: 8px;
     border-start-end-radius: 8px;
 }
@@ -67,8 +220,8 @@
     margin-block-end: 10px;
     padding: 8px 10px;
     border-radius: 8px;
-    background-color: #ffffff;
-    border: 1px solid #e2e8f0;
+    background-color: var(--coach-surface);
+    border: 1px solid var(--coach-border-subtle);
 }
 
 .oscar-coach-progress-meta {
@@ -78,7 +231,7 @@
     gap: 8px;
     font-size: 0.74rem;
     font-weight: 600;
-    color: #334155;
+    color: var(--coach-text-secondary);
     margin-block-end: 5px;
 }
 
@@ -90,8 +243,8 @@
     inline-size: 100%;
     block-size: 7px;
     border-radius: 1e5px;
-    background: #e2e8f0;
-    box-shadow: inset 0 1px 2px rgb(15 23 42 / 0.08);
+    background: var(--coach-progress-track);
+    box-shadow: inset 0 1px 2px rgb(15 23 42 / 0.14);
 }
 
 .oscar-coach-progress::-webkit-progress-bar {
@@ -99,13 +252,13 @@
 }
 
 .oscar-coach-progress::-webkit-progress-value {
-    background: #0284c7;
+    background: var(--coach-progress-fill);
     border-radius: 1e5px;
     transition: inline-size 0.3s ease;
 }
 
 .oscar-coach-progress::-moz-progress-bar {
-    background: #0284c7;
+    background: var(--coach-progress-fill);
     border-radius: 1e5px;
     transition: inline-size 0.3s ease;
 }
@@ -114,17 +267,17 @@
     padding: 7px 10px;
     margin-block-end: 10px;
     border-radius: 6px;
-    background-color: #f0f9ff;
-    border: 1px solid #bae6fd;
-    color: #0c4a6e;
+    background-color: var(--coach-role-bg);
+    border: 1px solid var(--coach-role-border);
+    color: var(--coach-role-text);
     font-size: 0.74rem;
     line-height: 1.38;
 }
 
 .oscar-coach-accordion {
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--coach-border);
     border-radius: 8px;
-    background-color: #ffffff;
+    background-color: var(--coach-surface);
     margin-block-end: 10px;
     min-inline-size: 0;
 }
@@ -135,7 +288,7 @@
     padding: 8px 12px;
     font-size: 0.83rem;
     font-weight: 600;
-    color: #0f172a;
+    color: var(--coach-text);
     display: flex;
     align-items: center;
     justify-content: flex-start;
@@ -164,8 +317,8 @@
 }
 
 .oscar-coach-accordion[open] > .oscar-coach-summary {
-    border-block-end: 1px solid #e2e8f0;
-    background-color: #f1f5f9;
+    border-block-end: 1px solid var(--coach-border-subtle);
+    background-color: var(--coach-surface-subtle);
     border-start-start-radius: 8px;
     border-start-end-radius: 8px;
 }
@@ -198,7 +351,7 @@
 }
 
 .oscar-coach-summary:focus-visible {
-    outline: 2px solid #2563eb;
+    outline: 2px solid var(--coach-focus);
     outline-offset: -2px;
     border-radius: 8px;
 }
@@ -213,9 +366,9 @@
     margin-block-end: 10px;
     padding: 8px 10px;
     border-radius: 6px;
-    background-color: #fffbeb;
-    border: 1px solid #fde68a;
-    color: #78350f;
+    background-color: var(--coach-warn-bg);
+    border: 1px solid var(--coach-warn-border);
+    color: var(--coach-warn-text);
 }
 
 .oscar-coach-pitfalls-title {
@@ -248,14 +401,14 @@
 .oscar-coach-glossary-item {
     padding: 7px 9px;
     border-radius: 6px;
-    background-color: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background-color: var(--coach-glossary-bg);
+    border: 1px solid var(--coach-border-subtle);
 }
 
 .oscar-coach-glossary-item dt {
     font-size: 0.78rem;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--coach-text);
     margin-block-end: 2px;
 }
 
@@ -263,7 +416,7 @@
     margin: 0;
     font-size: 0.76rem;
     line-height: 1.4;
-    color: #334155;
+    color: var(--coach-text-secondary);
 }
 
 .oscar-coach-figure {
@@ -275,14 +428,14 @@
     margin-block-start: 6px;
     font-size: 0.74rem;
     line-height: 1.38;
-    color: #475569;
+    color: var(--coach-text-muted);
 }
 
-.oscar-coach-code {
+.oscar-training-coach-aside .oscar-coach-code {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 0.9em;
-    background-color: #e2e8f0;
-    color: #0f172a;
+    background-color: var(--coach-code-bg);
+    color: var(--coach-code-text);
     padding: 1px 5px;
     border-radius: 4px;
 }
@@ -296,7 +449,7 @@
     aspect-ratio: 16 / 9;
     border-radius: 6px;
     background-color: #0f172a;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--coach-border);
 }
 
 .oscar-sandbox-admin-split-shell {
@@ -309,6 +462,13 @@
     border-radius: 10px;
     overflow: hidden;
     background-color: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+    .oscar-sandbox-admin-split-shell {
+        border-color: #334155;
+        background-color: #1e293b;
+    }
 }
 
 .oscar-sandbox-admin-iframe {
@@ -342,6 +502,32 @@
 @media (prefers-reduced-motion: reduce) {
     [data-oscar-coach-spotlight="true"] {
         animation: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .oscar-training-coach-aside,
+    .oscar-coach-orientation,
+    .oscar-coach-progress-wrap,
+    .oscar-coach-role-scope,
+    .oscar-coach-accordion,
+    .oscar-coach-pitfalls,
+    .oscar-coach-glossary-item {
+        background-color: Canvas;
+        color: CanvasText;
+        border-color: ButtonBorder;
+    }
+
+    .oscar-coach-progress {
+        border: 1px solid ButtonBorder;
+    }
+
+    .oscar-coach-progress::-webkit-progress-value {
+        background: Highlight;
+    }
+
+    .oscar-coach-progress::-moz-progress-bar {
+        background: Highlight;
     }
 }
 

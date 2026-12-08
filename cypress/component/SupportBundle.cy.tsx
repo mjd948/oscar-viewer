@@ -2,7 +2,10 @@ import React from "react";
 import {strFromU8, strToU8, unzipSync, zipSync} from "fflate";
 import {LanguageProvider, useLanguage} from "../../src/app/contexts/LanguageContext";
 import HelpDialog from "../../src/app/_components/HelpDialog";
-import {getVideoGuideBySlug} from "../../src/lib/data/oscar/VideoGuidesCatalog";
+import {
+    getVideoGuideBySlug,
+    VIDEO_GUIDE_CAPTION_LOCALES,
+} from "../../src/lib/data/oscar/VideoGuidesCatalog";
 import {
     clearSupportDiagnosticEventsForTesting,
     getSupportDiagnosticEventsSnapshot,
@@ -270,7 +273,7 @@ describe("Troubleshooting Support Bundle diagnostics & HelpDialog export", () =>
             .and("have.attr", "preload", "metadata");
         cy.get('[data-testid="help-video-element"] source')
             .should("have.attr", "src", "/video-guides/videos/14-airgapped-alarm-qr-transfer.mp4");
-        cy.get('[data-testid="help-video-element"] track').should("have.length", 4);
+        cy.get('[data-testid="help-video-element"] track').should("have.length", VIDEO_GUIDE_CAPTION_LOCALES.length);
         cy.get('[data-testid="help-video-element"] track[srclang="en"]')
             .should("have.attr", "kind", "captions")
             .and("have.attr", "src", "/video-guides/captions/14-airgapped-alarm-qr-transfer.vtt")
@@ -287,6 +290,14 @@ describe("Troubleshooting Support Bundle diagnostics & HelpDialog export", () =>
             .should("have.attr", "kind", "captions")
             .and("have.attr", "src", "/video-guides/captions/el/14-airgapped-alarm-qr-transfer.vtt")
             .and("have.prop", "default", false);
+        cy.get('[data-testid="help-video-element"] track[srclang="ar"]')
+            .should("have.attr", "kind", "captions")
+            .and("have.attr", "src", "/video-guides/captions/ar/14-airgapped-alarm-qr-transfer.vtt")
+            .and("have.prop", "default", false);
+        cy.get('[data-testid="help-video-element"] track[srclang="zh"]')
+            .should("have.attr", "kind", "captions")
+            .and("have.attr", "src", "/video-guides/captions/zh/14-airgapped-alarm-qr-transfer.vtt")
+            .and("have.prop", "default", false);
         cy.get('[data-testid="help-video-element"]').then(($video) => {
             const videoEl = $video[0] as HTMLVideoElement;
             const modesByLang: Record<string, string> = {};
@@ -294,12 +305,11 @@ describe("Troubleshooting Support Bundle diagnostics & HelpDialog export", () =>
                 const tr = videoEl.textTracks[i]!;
                 modesByLang[tr.language] = tr.mode;
             }
-            expect(modesByLang).to.deep.equal({
-                en: "disabled",
-                es: "showing",
-                fr: "disabled",
-                el: "disabled",
-            });
+            expect(modesByLang).to.deep.equal(
+                Object.fromEntries(
+                    VIDEO_GUIDE_CAPTION_LOCALES.map((loc) => [loc, loc === "es" ? "showing" : "disabled"]),
+                ),
+            );
         });
 
         // Live language switch while video is open updates textTracks immediately

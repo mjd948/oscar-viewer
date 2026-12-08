@@ -11,18 +11,17 @@ import {
     InputAdornment,
     Paper,
     Stack,
-    Tab,
     Table,
     TableBody,
     TableCell,
     TableContainer,
     TableHead,
     TableRow,
-    Tabs,
     TextField,
     Tooltip,
     Typography,
 } from "@mui/material";
+import OverflowTabs from "@/app/_components/common/OverflowTabs";
 import {
     BatteryAlertRounded,
     BuildCircleRounded,
@@ -1047,56 +1046,43 @@ export default function HealthPage() {
                 </Box>
             </Box>
 
-            {/* Single-Row URL-Synced 4-Tab Bar (modern-web-guidance: tabs — selection by activation, constant weight) */}
-            <Box sx={{borderBottom: 1, borderColor: "divider"}}>
-                <Tabs
-                    value={activeTab}
-                    onChange={(_e, next: HealthTabId) => selectHealthTab(next)}
-                    variant="scrollable"
-                    scrollButtons="auto"
-                    aria-label={t("healthTabsAria")}
-                    data-testid="health-page-tabs"
-                    sx={{
-                        minHeight: 44,
-                        "& .MuiTab-root": {
-                            minHeight: 44,
-                            textTransform: "none",
-                            fontWeight: 600,
-                            whiteSpace: "nowrap",
-                        },
-                        "@media (forced-colors: active)": {
-                            "& .MuiTab-root.Mui-selected": {
-                                borderBottom: "3px solid Highlight",
-                            },
-                        },
-                    }}
-                >
-                    <Tab
-                        id={`${tabIdPrefix}-tab-live`}
-                        value="live"
-                        label={t("healthTabLive")}
-                        data-testid="health-tab-live"
-                    />
-                    <Tab
-                        id={`${tabIdPrefix}-tab-issues`}
-                        value="issues"
-                        label={`${t("healthTabIssues")} (${issuesPosture.total})`}
-                        data-testid="health-tab-issues"
-                    />
-                    <Tab
-                        id={`${tabIdPrefix}-tab-fleet`}
-                        value="fleet"
-                        label={t("healthTabFleet")}
-                        data-testid="health-tab-fleet"
-                    />
-                    <Tab
-                        id={`${tabIdPrefix}-tab-infrastructure`}
-                        value="infrastructure"
-                        label={t("healthTabInfrastructure")}
-                        data-testid="health-tab-infrastructure"
-                    />
-                </Tabs>
-            </Box>
+            {/* Single-Row URL-Synced 4-Tab Bar with modern overflow menu (modern-web-guidance: tabs Strategy 2 + menu) */}
+            <OverflowTabs<HealthTabId>
+                items={[
+                    {
+                        id: `${tabIdPrefix}-tab-live`,
+                        value: "live",
+                        label: t("healthTabLive"),
+                        testId: "health-tab-live",
+                    },
+                    {
+                        id: `${tabIdPrefix}-tab-issues`,
+                        value: "issues",
+                        label: `${t("healthTabIssues")} (${issuesPosture.total})`,
+                        testId: "health-tab-issues",
+                    },
+                    {
+                        id: `${tabIdPrefix}-tab-fleet`,
+                        value: "fleet",
+                        label: t("healthTabFleet"),
+                        testId: "health-tab-fleet",
+                    },
+                    {
+                        id: `${tabIdPrefix}-tab-infrastructure`,
+                        value: "infrastructure",
+                        label: t("healthTabInfrastructure"),
+                        testId: "health-tab-infrastructure",
+                    },
+                ]}
+                value={activeTab}
+                onChange={(next) => selectHealthTab(next)}
+                ariaLabel={t("healthTabsAria")}
+                tablistTestId="health-page-tabs"
+                moreButtonTestId="health-tabs-more-btn"
+                moreMenuTestId="health-tabs-more-menu"
+                moreItemTestIdPrefix="health-more-item"
+                recheckKey={`${language}-${issuesPosture.total}`}
+            />
 
             {/* Tab 1: Live Lanes */}
             {activeTab === "live" && (

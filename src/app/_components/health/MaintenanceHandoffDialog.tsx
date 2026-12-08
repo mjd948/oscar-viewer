@@ -26,20 +26,19 @@ import {
     Paper,
     Select,
     Stack,
-    Tab,
     Table,
     TableBody,
     TableCell,
     TableContainer,
     TableHead,
     TableRow,
-    Tabs,
     TextField,
     ToggleButton,
     ToggleButtonGroup,
     Tooltip,
     Typography,
 } from "@mui/material";
+import OverflowTabs from "@/app/_components/common/OverflowTabs";
 import {
     CheckCircleRounded,
     CheckRounded,
@@ -1026,34 +1025,30 @@ export default function MaintenanceHandoffDialog({
             </DialogTitle>
 
             <Box sx={{borderBottom: 1, borderColor: "divider", px: 3}}>
-                <Tabs
-                    value={activeTab}
-                    onChange={(_e, next: HandoffTab) => setActiveTab(next)}
-                    variant="scrollable"
-                    scrollButtons="auto"
-                    aria-label={t("diagHandoffTabsAria")}
-                    data-testid="maintenance-handoff-tabs"
-                    sx={{
-                        minHeight: 42,
-                        "& .MuiTab-root": {
-                            minHeight: 42,
-                            textTransform: "none",
-                            fontWeight: 600,
-                            whiteSpace: "nowrap",
+                <OverflowTabs<HandoffTab>
+                    items={[
+                        {
+                            value: "export",
+                            label: t("diagHandoffTabExport"),
+                            testId: "handoff-tab-export",
                         },
-                    }}
-                >
-                    <Tab
-                        value="export"
-                        label={t("diagHandoffTabExport")}
-                        data-testid="handoff-tab-export"
-                    />
-                    <Tab
-                        value="import"
-                        label={t("diagHandoffTabImport")}
-                        data-testid="handoff-tab-import"
-                    />
-                </Tabs>
+                        {
+                            value: "import",
+                            label: t("diagHandoffTabImport"),
+                            testId: "handoff-tab-import",
+                        },
+                    ]}
+                    value={activeTab}
+                    onChange={(next) => setActiveTab(next)}
+                    ariaLabel={t("diagHandoffTabsAria")}
+                    tablistTestId="maintenance-handoff-tabs"
+                    moreButtonTestId="handoff-tabs-more-btn"
+                    moreMenuTestId="handoff-tabs-more-menu"
+                    moreItemTestIdPrefix="handoff-more-item"
+                    size="compact"
+                    bordered={false}
+                    recheckKey={`${open}-${language}`}
+                />
             </Box>
 
             <DialogContent dividers>

@@ -1,15 +1,36 @@
 /* Modern Web Guidance compliant native <dialog> & <progress> styles */
 dialog.oscar-update-dialog {
+    --upd-bg-light: #ffffff;
+    --upd-bg-dark: #1e293b;
+    --upd-fg-light: #0f172a;
+    --upd-fg-dark: #f8fafc;
+    --upd-bg: var(--upd-bg-light);
+    --upd-fg: var(--upd-fg-light);
+
     padding: 0;
     border: 1px solid rgba(148, 163, 184, 0.35);
     border-radius: 12px;
     max-width: min(640px, calc(100vw - 32px));
     width: 100%;
     max-height: calc(100dvh - 48px);
-    background-color: var(--mui-palette-background-paper, #111827);
-    color: var(--mui-palette-text-primary, #f8fafc);
+    background-color: var(--upd-bg);
+    color: var(--upd-fg);
     box-shadow: 0 24px 48px rgba(0, 0, 0, 0.42);
     color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    dialog.oscar-update-dialog {
+        --upd-bg: var(--upd-bg-dark);
+        --upd-fg: var(--upd-fg-dark);
+    }
+}
+
+@supports (color: light-dark(white, black)) {
+    dialog.oscar-update-dialog {
+        --upd-bg: light-dark(var(--upd-bg-light), var(--upd-bg-dark));
+        --upd-fg: light-dark(var(--upd-fg-light), var(--upd-fg-dark));
+    }
 }
 
 dialog.oscar-update-dialog[open] {

@@ -304,7 +304,7 @@ describe("bounded bulk work", () => {
 
         expect(peak).to.equal(3);
         expect(results).to.deep.equal([0, 2, 4, 6, 8, 10, 12, 14]);
-        expect(BULK_ADJUDICATION_CONCURRENCY).to.equal(24);
+        expect(BULK_ADJUDICATION_CONCURRENCY).to.equal(8);
     });
 });
 

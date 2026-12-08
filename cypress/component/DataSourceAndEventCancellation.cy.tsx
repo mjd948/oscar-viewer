@@ -6,6 +6,7 @@ import ObservationFilter from "osh-js/source/core/sweapi/observation/Observation
 import DataSourceProvider, {DataSourceContext} from "../../src/app/contexts/DataSourceContext";
 import {statusTableEventFromObservation} from "../../src/app/_components/lane-view/StatusTable";
 import {
+    computeActiveAlarmPhenomenonTime,
     EventQueryPlan,
     fetchCollectionDataWithSignal,
     fetchObservationPlanCount,
@@ -1521,5 +1522,116 @@ describe("DataSourceProvider lane-map deduplication and EventTable request cance
             expect(count2).to.equal(7);
             expect(fetchCount).to.equal(1);
         });
+    });
+
+    it("preserves last known or optimistic rowCount on transient refreshCounts error even when advancing cutoff shifts filterKey", () => {
+        let countMode: "initial" | "fail-503" | "recovered" = "initial";
+
+        cy.window().then((win) => {
+            cy.stub(win, "fetch").callsFake((input: RequestInfo | URL) => {
+                const url = String(input);
+                if (url.includes("/observations/count?")) {
+                    if (countMode === "fail-503") {
+                        return Promise.resolve(new Response("Service Unavailable", {status: 503}));
+                    }
+                    const count = countMode === "initial" ? 504 : 257;
+                    return Promise.resolve(new Response(JSON.stringify({count}), {
+                        status: 200,
+                        headers: {"Content-Type": "application/json"},
+                    }));
+                }
+                return Promise.resolve(new Response(JSON.stringify({items: []}), {
+                    status: 200,
+                    headers: {"Content-Type": "application/json"},
+                }));
+            });
+        });
+
+        const fakeNode: any = {
+            id: "node-count-preserve",
+            name: "Local Node",
+            getConnectedSystemsEndpoint: () => "https://node.example/sensorhub/api",
+            getBasicAuthHeader: () => ({}),
+        };
+
+        function CountPreservationHarness() {
+            const queryPlans = useMemo<EventQueryPlan[]>(() => [{
+                key: "unadjudicated-alarms",
+                node: fakeNode,
+                datastreamIds: ["occ-1"],
+                filter: "(gammaAlarm=true OR neutronAlarm=true) AND adjudicatedIdsCount=0",
+            }], []);
+
+            const phenomenonTimeForCutoff = useCallback(
+                (cutoff: string) => computeActiveAlarmPhenomenonTime(cutoff),
+                [],
+            );
+            const fetchPlanRows = useCallback(async () => [] as EventTableData[], []);
+
+            const {rowCount, setRowCount, countQueryError, refreshCounts} = useAbortableEventQueries({
+                queryPlans,
+                pageQueryPlans: queryPlans,
+                page: 0,
+                pageSize: 15,
+                pageLoadedTime: "2026-12-06T20:00:00.000Z",
+                phenomenonTimeForCutoff,
+                fetchPlanRows,
+            });
+
+            return (
+                <div>
+                    <span data-testid="preserve-count">{String(rowCount)}</span>
+                    <span data-testid="preserve-error">{String(countQueryError)}</span>
+                    <button
+                        data-testid="partial-bulk-503"
+                        onClick={() => {
+                            countMode = "fail-503";
+                            setRowCount(previous => Math.max(0, previous - 247));
+                            void refreshCounts("2026-12-06T20:02:00.000Z");
+                        }}
+                    >
+                        Partial Bulk + 503
+                    </button>
+                    <button
+                        data-testid="retry-503"
+                        onClick={() => {
+                            countMode = "fail-503";
+                            void refreshCounts("2026-12-06T20:03:00.000Z");
+                        }}
+                    >
+                        Retry 503
+                    </button>
+                    <button
+                        data-testid="recover-count"
+                        onClick={() => {
+                            countMode = "recovered";
+                            void refreshCounts("2026-12-06T20:04:00.000Z");
+                        }}
+                    >
+                        Recover
+                    </button>
+                </div>
+            );
+        }
+
+        cy.mount(<CountPreservationHarness />);
+        cy.get('[data-testid="preserve-count"]').should("have.text", "504");
+        cy.get('[data-testid="preserve-error"]').should("have.text", "false");
+
+        // Partial bulk adjudication decrements optimistically to 257, advances cutoff (changing
+        // phenomenonTimeForCutoff -> filterKey), and hits HTTP 503: must keep 257 (never 0) and flag countQueryError.
+        cy.get('[data-testid="partial-bulk-503"]').click();
+        cy.get('[data-testid="preserve-error"]').should("have.text", "true");
+        cy.get('[data-testid="preserve-count"]').should("have.text", "257");
+
+        // Another transient 503 on a subsequent cutoff refresh must STILL preserve 257.
+        cy.get('[data-testid="retry-503"]').click();
+        cy.get('[data-testid="preserve-error"]').should("have.text", "true");
+        cy.get('[data-testid="preserve-count"]').should("have.text", "257");
+
+        // Once the server recovers, countQueryError clears and settled count remains accurate.
+        cy.get('[data-testid="recover-count"]').click();
+        cy.get('[data-testid="preserve-error"]').should("have.text", "false");
+        cy.get('[data-testid="preserve-count"]').should("have.text", "257");
     });
 });

@@ -676,9 +676,31 @@ export default function VehiclePassComparisonDialog({
     );
 
     const openAlarmPasses = useMemo(
-        () => passes.filter(isPassOpenAlarm),
-        [passes],
+        () => displayedPassEntries.map(({pass}) => pass).filter(isPassOpenAlarm),
+        [displayedPassEntries],
     );
+
+    // Prune any selected pass keys that are hidden when an UpSet filter narrows displayedPassEntries
+    useEffect(() => {
+        const visibleOpenKeys = new Set(openAlarmPasses.map(p => p.compositeKey));
+        setSelectedPassKeys((prev) => {
+            let changed = false;
+            for (const key of prev) {
+                if (!visibleOpenKeys.has(key)) {
+                    changed = true;
+                    break;
+                }
+            }
+            if (!changed) return prev;
+            const next = new Set<string>();
+            for (const key of prev) {
+                if (visibleOpenKeys.has(key)) {
+                    next.add(key);
+                }
+            }
+            return next;
+        });
+    }, [openAlarmPasses]);
 
     const selectedPasses = useMemo(
         () => openAlarmPasses.filter(p => selectedPassKeys.has(p.compositeKey)),

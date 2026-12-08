@@ -1,0 +1,303 @@
+/*
+ * Copyright (c) 2026. Botts Innovative Research, Inc.
+ * All Rights Reserved
+ */
+
+/* Single-row tablist with external overflow menu trigger (modern-web-guidance: tabs Strategy 2 + menu) */
+.oscar-overflow-tabs-bar {
+    display: flex;
+    align-items: stretch;
+    gap: 0.25rem;
+    min-inline-size: 0;
+}
+
+.oscar-overflow-tabs-bar--bordered {
+    border-block-end: 1px solid var(--ot-divider, rgba(128, 128, 128, 0.25));
+}
+
+.oscar-overflow-tablist {
+    display: flex;
+    flex-wrap: nowrap;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: clip;
+    gap: 0.25rem;
+}
+
+.oscar-overflow-tab {
+    flex: none;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 0.875rem;
+    min-block-size: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--ot-text-muted, inherit);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.oscar-overflow-tabs-bar--compact .oscar-overflow-tab {
+    padding: 0.45rem 0.75rem;
+    min-block-size: 38px;
+    font-size: 0.85rem;
+}
+
+@media (pointer: coarse) {
+    .oscar-overflow-tabs-bar--compact .oscar-overflow-tab {
+        min-block-size: 44px;
+    }
+}
+
+.oscar-overflow-tab:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Keep layout box for IntersectionObserver while removing clipped non-selected tabs from focus & a11y tree */
+.oscar-overflow-tab--clipped:not([aria-selected="true"], :focus) {
+    visibility: hidden;
+}
+
+/* Closest-first displacement of preceding non-selected tabs when an overflowed tab is selected */
+.oscar-overflow-tab--displaced {
+    display: none;
+}
+
+.oscar-overflow-tab:hover:not(:disabled) {
+    color: var(--ot-text, inherit);
+    background: var(--ot-hover, rgba(128, 128, 128, 0.08));
+}
+
+.oscar-overflow-tab:focus-visible {
+    outline: 2px solid var(--ot-accent, #1976d2);
+    outline-offset: -2px;
+    color: var(--ot-text, inherit);
+}
+
+/* Style selected tab from aria-selected with non-color underline shape (WCAG 1.4.1 & Forced Colors) */
+.oscar-overflow-tab[aria-selected="true"] {
+    color: var(--ot-accent, #1976d2);
+}
+
+.oscar-overflow-tab[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    border-block-end: 3px solid currentColor;
+}
+
+@media (forced-colors: active) {
+    .oscar-overflow-tab[aria-selected="true"]::after {
+        border-block-end: 3px solid Highlight;
+    }
+}
+
+.oscar-overflow-tab-icon {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.oscar-overflow-tab-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.oscar-overflow-tab-badge {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* Standalone icon-only overflow trigger placed outside role="tablist" so it never reads as another tab */
+.oscar-overflow-more-btn {
+    flex: none;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 36px;
+    block-size: 34px;
+    margin-block: 4px;
+    padding: 0;
+    border: 1px solid var(--ot-divider, rgba(128, 128, 128, 0.35));
+    border-radius: 8px;
+    background: var(--ot-hover, rgba(128, 128, 128, 0.06));
+    color: var(--ot-text, inherit);
+    font: inherit;
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+}
+
+.oscar-overflow-more-btn[hidden] {
+    display: none;
+}
+
+.oscar-overflow-more-btn:hover {
+    background: var(--ot-selected-bg, rgba(128, 128, 128, 0.14));
+    border-color: var(--ot-text-muted, rgba(128, 128, 128, 0.55));
+}
+
+.oscar-overflow-more-btn:focus-visible {
+    outline: 2px solid var(--ot-accent, #1976d2);
+    outline-offset: 2px;
+}
+
+.oscar-overflow-more-btn[aria-expanded="true"] {
+    background: var(--ot-selected-bg, rgba(25, 118, 210, 0.14));
+    border-color: var(--ot-accent, #1976d2);
+    color: var(--ot-accent, #1976d2);
+}
+
+/* Overflow popup menu popover (modern-web-guidance: menu) */
+.oscar-overflow-more-popover {
+    padding: 0.375rem;
+    min-inline-size: 220px;
+    max-inline-size: min(340px, calc(100vw - 1rem));
+    border: 1px solid var(--ot-divider, rgba(128, 128, 128, 0.32));
+    border-radius: 10px;
+    background: var(--ot-surface, #1e1e1e);
+    color: var(--ot-text, inherit);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+
+@media (prefers-color-scheme: light) {
+    .oscar-overflow-more-popover {
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+    }
+}
+
+@supports not selector(:popover-open) {
+    .oscar-overflow-more-popover:not(.\:popover-open) {
+        display: none;
+    }
+}
+
+/* Implicit anchor positioning via commandfor / showPopover({ source }) when position-area is supported */
+@supports (position-area: block-end) {
+    .oscar-overflow-more-popover {
+        position-area: block-end span-inline-start;
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+        inset: auto;
+        margin: 0;
+        margin-block-start: 0.25rem;
+    }
+}
+
+/* Viewport-relative fixed placement when CSS Anchor Positioning is unsupported (JS supplies left/top) */
+@supports not (position-area: block-end) {
+    .oscar-overflow-more-popover {
+        position: fixed;
+        inset: auto;
+        margin: 0;
+        z-index: 1600;
+    }
+}
+
+/* Smooth <150ms open/close animation with @starting-style and allow-discrete when motion is allowed */
+@media (prefers-reduced-motion: no-preference) {
+    @supports selector(:popover-open) {
+        .oscar-overflow-more-popover {
+            opacity: 0;
+            translate: 0 -0.25rem;
+            transition: opacity, translate, display, overlay;
+            transition-duration: 0.15s;
+            transition-behavior: allow-discrete;
+        }
+
+        .oscar-overflow-more-popover:popover-open {
+            opacity: 1;
+            translate: 0 0;
+            transition-duration: 0.1s;
+        }
+
+        @starting-style {
+            .oscar-overflow-more-popover:popover-open {
+                opacity: 0;
+                translate: 0 -0.25rem;
+            }
+        }
+    }
+}
+
+.oscar-overflow-more-menu {
+    --menu-icon-size: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.oscar-overflow-more-item {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    inline-size: 100%;
+    min-block-size: 40px;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.3;
+    text-align: start;
+    cursor: pointer;
+}
+
+.oscar-overflow-more-item[hidden] {
+    display: none;
+}
+
+.oscar-overflow-more-item:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.oscar-overflow-more-item:hover:not(:disabled) {
+    background: var(--ot-hover, rgba(25, 118, 210, 0.12));
+}
+
+.oscar-overflow-more-item:focus {
+    outline: none;
+}
+
+.oscar-overflow-more-item:focus-visible {
+    background: var(--ot-selected-bg, rgba(25, 118, 210, 0.14));
+    outline: 2px solid var(--ot-accent, #1976d2);
+    outline-offset: -2px;
+}
+
+.oscar-overflow-more-item-icon {
+    flex: none;
+    inline-size: var(--menu-icon-size);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.oscar-overflow-more-item-label {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+.oscar-overflow-more-item-badge {
+    flex: none;
+    margin-inline-start: auto;
+    display: inline-flex;
+    align-items: center;
+}

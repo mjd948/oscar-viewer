@@ -292,6 +292,93 @@ export function escapeHtml(value: string): string {
     ));
 }
 
+/** Validates that a popup navigation target is a strictly same-origin relative path. */
+export function isSafeInternalNavHref(href: string | null | undefined): href is string {
+    if (typeof href !== "string" || href.length === 0) return false;
+    return href.startsWith("/") && !href.startsWith("//") && !/[\u0000-\u001f\u007f]/.test(href);
+}
+
+/** Builds a trailing-slash, operational-view-scoped `/lane-view/?name=...` URL for a lane. */
+export function buildLaneViewMapHref(
+    scopedHref: (path: string) => string,
+    laneName: string,
+): string {
+    const base = scopedHref("/lane-view");
+    const sep = base.includes("?") ? "&" : "?";
+    return `${base}${sep}name=${encodeURIComponent(laneName)}`;
+}
+
+/**
+ * XSS-safe semantic popup markup for a lane map marker.
+ * Uses a native `<a href>` with visible-text-first accessible label so middle-click /
+ * open-in-new-tab, keyboard Enter, and screen readers work natively, while
+ * {@link attachMapPopupNavigation} intercepts plain clicks for SPA routing.
+ */
+export function buildLanePopupHtml(params: {
+    laneName: string;
+    statusText: string;
+    href: string;
+    viewLaneLabel: string;
+    /** Trusted, already-escaped extra rows shown under the status (phone lane readings). */
+    readingsHtml?: string;
+}): string {
+    const safeLane = escapeHtml(params.laneName);
+    const safeStatus = escapeHtml(params.statusText);
+    const rawHref = isSafeInternalNavHref(params.href) ? params.href : "";
+    const safeHref = escapeHtml(rawHref || "#");
+    const safeLabel = escapeHtml(params.viewLaneLabel);
+    const safeAriaLabel = escapeHtml(`${params.viewLaneLabel} — ${params.laneName}`);
+    return (
+        `<div class="point-popup" data-lane-name="${safeLane}">`
+        + `<div class="popup-text-lane">${safeLane}</div><hr/>`
+        + `<h3 class="popup-text-status">${safeStatus}</h3>${params.readingsHtml ?? ""}`
+        + `<a href="${safeHref}" data-nav-href="${escapeHtml(rawHref)}" data-lane-name="${safeLane}"`
+        + ` class="popup-button" aria-label="${safeAriaLabel}">${safeLabel}</a>`
+        + `</div>`
+    );
+}
+
+/**
+ * Attaches a single capture-phase delegated click handler to a Leaflet map container so
+ * `.popup-button[data-nav-href]` links survive repeated `marker.setPopupContent(...)` DOM
+ * replacements (which do not re-fire Leaflet's `popupopen` event) and run before Leaflet's
+ * popup `disableClickPropagation`.
+ */
+export function attachMapPopupNavigation(
+    container: HTMLElement,
+    onNavigate: (href: string, laneName: string | null) => void,
+): () => void {
+    const handleClick = (clickEvt: MouseEvent) => {
+        const target = clickEvt.target as Element | null;
+        const navEl = target?.closest?.<HTMLElement>(".popup-button[data-nav-href]");
+        if (!navEl) return;
+
+        const dest = navEl.getAttribute("data-nav-href");
+        if (!isSafeInternalNavHref(dest)) {
+            clickEvt.preventDefault();
+            return;
+        }
+
+        // Preserve native browser link behavior for open-in-new-tab / context clicks.
+        if (
+            clickEvt.metaKey
+            || clickEvt.ctrlKey
+            || clickEvt.shiftKey
+            || clickEvt.altKey
+            || clickEvt.button !== 0
+        ) {
+            return;
+        }
+
+        clickEvt.preventDefault();
+        clickEvt.stopPropagation();
+        onNavigate(dest, navEl.getAttribute("data-lane-name"));
+    };
+
+    container.addEventListener("click", handleClick, true);
+    return () => container.removeEventListener("click", handleClick, true);
+}
+
 /** Ringed walker glyph; title carries "no data since" when offline. */
 export function walkerIconHtml(state: WalkerState, title: string): string {
     const color = WALKER_COLORS[state];
@@ -300,7 +387,7 @@ export function walkerIconHtml(state: WalkerState, title: string): string {
         + `</div>`;
 }
 
-/** XSS-safe popup markup for a mobile alarm marker; navigation binds via data-nav-href listener. */
+/** XSS-safe popup markup for a mobile alarm marker; navigation binds via delegated capture listener. */
 export function buildMobileAlarmPopupHtml(params: {
     laneName: string;
     kind: string;
@@ -311,11 +398,14 @@ export function buildMobileAlarmPopupHtml(params: {
     const safeLane = escapeHtml(params.laneName);
     const safeKind = escapeHtml(params.kind);
     const safeWhen = escapeHtml(params.when);
-    const safeHref = escapeHtml(params.href);
+    const rawHref = isSafeInternalNavHref(params.href) ? params.href : "";
+    const safeHrefAttr = escapeHtml(rawHref || "#");
+    const safeDataHref = escapeHtml(rawHref);
     const safeButton = escapeHtml(params.viewEventLabel);
-    return `<div class='point-popup'><strong>${safeLane}</strong> — ${safeKind}`
+    const safeAriaLabel = escapeHtml(`${params.viewEventLabel} — ${params.laneName}`);
+    return `<div class="point-popup"><strong>${safeLane}</strong> — ${safeKind}`
         + `<br/><span style="font-size:0.85em">${safeWhen}</span><hr/>`
-        + `<button data-nav-href="${safeHref}" class="popup-button" type="button">${safeButton}</button></div>`;
+        + `<a href="${safeHrefAttr}" data-nav-href="${safeDataHref}" class="popup-button" aria-label="${safeAriaLabel}">${safeButton}</a></div>`;
 }
 
 /** Position stamped on a mobile alarm occupancy by the RS-350/D5 occupancy process, if valid. */

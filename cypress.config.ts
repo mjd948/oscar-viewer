@@ -55,6 +55,8 @@ function configureChromiumLaunch(on: Cypress.PluginEvents) {
 
 export default defineConfig({
     component: {
+        viewportWidth: 1280,
+        viewportHeight: 720,
         setupNodeEvents(on, config) {
             configureChromiumLaunch(on);
             return config;

@@ -23,6 +23,7 @@ export interface ToolbarTimeWindowOption {
 
 export interface CustomToolbarProps {
   activeFilterCount?: number;
+  hideClientFilterButton?: boolean;
   selectedCount?: number;
   rowCount?: number;
   allFilteredSelected?: boolean;
@@ -104,6 +105,7 @@ const separatorSx = {
 
 export default function CustomToolbar({
   activeFilterCount = 0,
+  hideClientFilterButton = false,
   selectedCount = 0,
   rowCount = 0,
   allFilteredSelected = false,
@@ -161,7 +163,7 @@ export default function CustomToolbar({
           >
             {filterLabel}
           </Button>
-        ) : <GridToolbarFilterButton />}
+        ) : !hideClientFilterButton ? <GridToolbarFilterButton /> : null}
         {onOpenSavedQueries && (
           <Button
             type="button"

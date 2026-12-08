@@ -74,8 +74,31 @@ export async function runWithConcurrency<T, R>(
     return results;
 }
 
-export const BULK_ADJUDICATION_CONCURRENCY = 24;
-export const DEFAULT_BULK_COMMAND_TIMEOUT_MS = 20_000;
+export const BULK_ADJUDICATION_CONCURRENCY = 8;
+export const DEFAULT_BULK_COMMAND_TIMEOUT_MS = 30_000;
+
+const MAX_BULK_FAILURE_REASON_LENGTH = 80;
+
+export function normalizeBulkFailureReason(error?: string): string {
+    const normalized = (error ?? "").replace(/\s+/g, " ").trim();
+    if (!normalized) return "unknown";
+    if (normalized.length <= MAX_BULK_FAILURE_REASON_LENGTH) return normalized;
+    return `${normalized.slice(0, MAX_BULK_FAILURE_REASON_LENGTH - 1)}…`;
+}
+
+export function summarizeBulkFailureReasons(
+    outcomes: ReadonlyArray<Pick<BulkAdjudicationOutcome, "ok" | "error">>,
+): Record<string, number> | undefined {
+    const counts: Record<string, number> = {};
+    let hasFailures = false;
+    for (const outcome of outcomes) {
+        if (outcome.ok) continue;
+        const label = normalizeBulkFailureReason(outcome.error);
+        counts[label] = (counts[label] ?? 0) + 1;
+        hasFailures = true;
+    }
+    return hasFailures ? counts : undefined;
+}
 
 class BulkAdjudicationAbortError extends Error {
     constructor() {

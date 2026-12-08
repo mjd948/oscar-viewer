@@ -73,6 +73,21 @@ export interface SandboxVerificationSnapshot {
     mobileDetectorConfigured?: boolean;
 }
 
+export interface SandboxPresenceParticipant {
+    username: string;
+    browserCount: number;
+    activeTrack?: string | null;
+}
+
+export interface SandboxPresenceSnapshot {
+    sessionMode: "shared" | "dedicated";
+    activeBrowsers: number;
+    activeUsers: number;
+    participants: SandboxPresenceParticipant[];
+    truncatedParticipants?: number;
+    ttlSeconds: number;
+}
+
 export interface SandboxActiveStatus {
     sandboxMode: boolean;
     watermark?: string;
@@ -86,9 +101,21 @@ export interface SandboxActiveStatus {
     ttlMinutes?: number;
     canExtend?: boolean;
     archiveEnabled?: boolean;
+    academyMode?: boolean;
+    sessionMode?: "shared" | "dedicated";
+    academyOwner?: string | null;
+    idleTtlMinutes?: number | null;
+    academyControlBase?: string | null;
+    presence?: SandboxPresenceSnapshot | null;
     loopbackEndpoints?: SandboxLoopbackEndpoints;
     samples?: SandboxSampleInfo[];
     verification?: SandboxVerificationSnapshot;
+}
+
+export interface AcademySessionActionResult {
+    ok: boolean;
+    redirectUrl: string;
+    message?: string;
 }
 
 export interface SandboxHostStatus {
@@ -271,6 +298,199 @@ export function setTrainingSandboxRuntimeActiveForTests(active: boolean): void {
 }
 
 const SANDBOX_BASE = "/sensorhub/oscar/sandbox";
+export const SANDBOX_TAB_ID_STORAGE_KEY = "oscar.sandbox.tabId";
+const SANDBOX_TAB_ID_PATTERN = /^[A-Za-z0-9._-]{8,64}$/;
+let inMemoryFallbackTabId: string | null = null;
+
+function generateSandboxTabId(): string {
+    try {
+        if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+            const uuid = crypto.randomUUID();
+            if (SANDBOX_TAB_ID_PATTERN.test(uuid)) {
+                return uuid;
+            }
+        }
+        if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+            const bytes = new Uint8Array(16);
+            crypto.getRandomValues(bytes);
+            const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+            return `tab-${hex}`;
+        }
+    } catch {
+        // Fall through to alphanumeric fallback
+    }
+    const randA = Math.random().toString(36).slice(2, 10).padEnd(8, "0");
+    const randB = Math.random().toString(36).slice(2, 10).padEnd(8, "0");
+    const ts = Date.now().toString(36);
+    return `tab-${ts}-${randA}${randB}`.slice(0, 48);
+}
+
+export function getOrCreateSandboxTabId(): string {
+    if (typeof window !== "undefined") {
+        try {
+            const existing = window.sessionStorage.getItem(SANDBOX_TAB_ID_STORAGE_KEY);
+            if (existing && SANDBOX_TAB_ID_PATTERN.test(existing)) {
+                return existing;
+            }
+            const generated = generateSandboxTabId();
+            window.sessionStorage.setItem(SANDBOX_TAB_ID_STORAGE_KEY, generated);
+            return generated;
+        } catch {
+            // Ignore storage errors in restricted browsing modes
+        }
+    }
+    if (!inMemoryFallbackTabId || !SANDBOX_TAB_ID_PATTERN.test(inMemoryFallbackTabId)) {
+        inMemoryFallbackTabId = generateSandboxTabId();
+    }
+    return inMemoryFallbackTabId;
+}
+
+export function normalizeSameOriginRelativePath(rawPath: string | null | undefined): string | null {
+    if (typeof rawPath !== "string") {
+        return null;
+    }
+    const trimmed = rawPath.trim();
+    if (
+        !trimmed.startsWith("/") ||
+        trimmed.startsWith("//") ||
+        /[\s\\]/.test(trimmed) ||
+        /[\u0000-\u001f\u007f]/.test(trimmed)
+    ) {
+        return null;
+    }
+    return trimmed;
+}
+
+export function isDedicatedAcademySession(
+    status: Pick<SandboxActiveStatus, "academyMode" | "sessionMode" | "presence"> | null | undefined,
+): boolean {
+    if (!status) return false;
+    const effectiveMode = status.sessionMode ?? status.presence?.sessionMode ?? "shared";
+    return Boolean(status.academyMode) || effectiveMode === "dedicated";
+}
+
+export function formatSandboxParticipantList(
+    presence: SandboxPresenceSnapshot | null | undefined,
+    moreLabel: (count: number) => string,
+): string {
+    if (!presence || !Array.isArray(presence.participants) || presence.participants.length === 0) {
+        return "";
+    }
+    const items = presence.participants
+        .filter((p) => p && typeof p.username === "string" && p.username.trim().length > 0)
+        .map((p) => {
+            const name = p.username.trim();
+            return p.browserCount > 1 ? `${name} (${p.browserCount})` : name;
+        });
+    const truncated =
+        typeof presence.truncatedParticipants === "number" && presence.truncatedParticipants > 0
+            ? presence.truncatedParticipants
+            : 0;
+    if (truncated > 0) {
+        items.push(moreLabel(truncated));
+    }
+    return items.join(", ");
+}
+
+export async function postSandboxPresenceHeartbeat(
+    tabId: string,
+    activeTrack?: string,
+    leaving?: boolean,
+): Promise<SandboxPresenceSnapshot | null> {
+    const normalizedTabId = typeof tabId === "string" ? tabId.trim() : "";
+    if (!SANDBOX_TAB_ID_PATTERN.test(normalizedTabId)) {
+        return null;
+    }
+    const body: { tabId: string; activeTrack?: string; leaving?: boolean } = {
+        tabId: normalizedTabId,
+    };
+    if (typeof activeTrack === "string" && activeTrack.trim()) {
+        body.activeTrack = activeTrack.trim();
+    }
+    if (leaving) {
+        body.leaving = true;
+    }
+    try {
+        const response = await fetch(`${SANDBOX_BASE}/presence`, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "X-Requested-With": "XMLHttpRequest",
+            },
+            keepalive: Boolean(leaving),
+            body: JSON.stringify(body),
+        });
+        if (!response.ok) {
+            return null;
+        }
+        const parsed = (await response.json()) as Partial<SandboxPresenceSnapshot> | null;
+        if (!parsed || typeof parsed.activeBrowsers !== "number") {
+            return null;
+        }
+        return {
+            sessionMode: parsed.sessionMode === "dedicated" ? "dedicated" : "shared",
+            activeBrowsers: parsed.activeBrowsers,
+            activeUsers: typeof parsed.activeUsers === "number" ? parsed.activeUsers : 0,
+            participants: Array.isArray(parsed.participants) ? parsed.participants : [],
+            truncatedParticipants:
+                typeof parsed.truncatedParticipants === "number" ? parsed.truncatedParticipants : undefined,
+            ttlSeconds: typeof parsed.ttlSeconds === "number" ? parsed.ttlSeconds : 45,
+        };
+    } catch {
+        return null;
+    }
+}
+
+async function postAcademySessionControl(
+    controlBase: string,
+    action: "reset" | "end",
+    fallbackRedirectUrl: string,
+): Promise<AcademySessionActionResult> {
+    const normalized = normalizeSameOriginRelativePath(controlBase);
+    const trimmedBase = normalized ? normalized.replace(/\/+$/, "") : null;
+    if (
+        !trimmedBase ||
+        !trimmedBase.startsWith("/") ||
+        trimmedBase.startsWith("//") ||
+        trimmedBase.includes("?") ||
+        trimmedBase.includes("#")
+    ) {
+        throw new Error("Invalid Academy session control path.");
+    }
+    const response = await fetch(`${trimmedBase}/${action}`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+            "Accept": "application/json",
+            "X-Requested-With": "XMLHttpRequest",
+        },
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        throw new Error(
+            typeof payload?.error === "string"
+                ? payload.error
+                : `Academy session ${action} failed (${response.status})`,
+        );
+    }
+    const redirectUrl =
+        normalizeSameOriginRelativePath(payload?.redirectUrl) ?? fallbackRedirectUrl;
+    return {
+        ok: true,
+        redirectUrl,
+        message: typeof payload?.message === "string" ? payload.message : undefined,
+    };
+}
+
+export async function resetAcademySession(controlBase: string): Promise<AcademySessionActionResult> {
+    return postAcademySessionControl(controlBase, "reset", "/_academy/starting");
+}
+
+export async function endAcademySession(controlBase: string): Promise<AcademySessionActionResult> {
+    return postAcademySessionControl(controlBase, "end", "/_academy/ended");
+}
 
 export async function fetchSandboxActiveStatus(signal?: AbortSignal): Promise<SandboxActiveStatus> {
     const response = await fetch(`${SANDBOX_BASE}/active`, {

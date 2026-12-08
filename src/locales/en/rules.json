@@ -1,0 +1,215 @@
+{
+  "rules": {
+    "oscar.builtin.weather.rainfall-washout": {
+      "displayName": "Rainfall Radon Washout Classifier",
+      "description": "Detects concerted all-channel gamma background elevation (>=15%) paired with flat neutron counts and a characteristic 2-4h Pb-214 decay tail.",
+      "params": {
+        "gammaRiseFactor": "Concerted all-channel gamma rise ratio above pre-event baseline required to classify rainfall washout",
+        "neutronFlatTolerancePct": "Maximum neutron background deviation (%) permitted while classifying rainfall washout"
+      }
+    },
+    "oscar.builtin.gamma.diurnal-oscillation": {
+      "displayName": "Gamma Diurnal Oscillation",
+      "description": "Flags repeated 24-hour thermal/PMT diurnal gamma background swings exceeding threshold and deviating from site peer diurnal behavior.",
+      "params": {
+        "diurnalAmplitudeThresholdPct": "Peak-to-mean diurnal gamma background oscillation percentage triggering maintenance review",
+        "minConsecutiveDays": "Minimum consecutive flagged days within 7 days required to trigger",
+        "minFlaggedDays": "Minimum non-consecutive flagged days within 7 days required to trigger"
+      }
+    },
+    "oscar.builtin.gamma.baseline-drift": {
+      "displayName": "Gamma Baseline Drift & Multi-Month Aging Ramp",
+      "description": "Combines 14-day two-sided Page-Hinkley step-shift detection (with post-tamper correlation) and 60-180d peer-normalized slow-ramp PMT/HV aging drift detection.",
+      "params": {
+        "shortTermShiftThresholdPct": "Sustained 14-day baseline shift percentage triggering advisory drift",
+        "maintenanceShiftThresholdPct": "Sustained 14-day baseline shift percentage escalating severity to maintenance",
+        "longTermRampThresholdPct": "Sustained 60-180d peer-normalized slow-ramp drift percentage triggering gradual PMT/HV aging advisory",
+        "longTermMinCleanDays": "Minimum clean non-rainfall days required before evaluating multi-month slow-ramp drift"
+      }
+    },
+    "oscar.builtin.gamma.channel-alignment": {
+      "displayName": "Gamma Channel & Pillar Alignment",
+      "description": "Detects single gamma detector or master/slave pillar divergence from sibling channels sustained across >=12 hours in 24h.",
+      "params": {
+        "gammaAlignmentDivergencePct": "Single gamma detector or pillar divergence percentage from siblings",
+        "minDivergentHours24h": "Minimum hours in 24h exceeding divergence threshold"
+      }
+    },
+    "oscar.builtin.gamma.hv-short-and-gl": {
+      "displayName": "Gamma HV Arcing, Ground Short & Repeated Gamma Low",
+      "description": "Detects bidirectional HV spikes, excessive Fano noise, isolated stuck/dead scalers, and repeated Gamma Low (GL) faults.",
+      "params": {
+        "highFanoThreshold": "Standalone Fano variance-to-mean ratio threshold indicating HV arcing or electronic noise",
+        "pairedFanoThreshold": "Fano ratio threshold when paired with bidirectional channel spikes",
+        "minBadHours24h": "Minimum abnormal hours in 24h required to trigger HV short or noise DTC",
+        "gammaLow7dThreshold": "Minimum Gamma Low (GL) faults in 7d triggering maintenance review",
+        "gammaLow24hThreshold": "Minimum Gamma Low (GL) faults in 24h triggering maintenance review"
+      }
+    },
+    "oscar.builtin.gamma.background-suppression": {
+      "displayName": "Gamma Background Suppression",
+      "description": "Flags repeated >=10% background suppression dips paired with sub-threshold gamma alarms indicating shielding interference or parked vehicles.",
+      "params": {
+        "minDipEvents7d": "Minimum >=10% background suppression dip events in 7 days",
+        "minSubThresholdAlarms7d": "Minimum sub-threshold gamma alarms in 7 days paired with suppression dips"
+      }
+    },
+    "oscar.builtin.gamma.high-fault-repeat": {
+      "displayName": "Repeated Non-Rainfall Gamma High Faults",
+      "description": "Detects recurring quick-recovery Gamma High faults outside rainfall washout windows and reports shift-hour clustering (e.g., adjacent NII x-ray).",
+      "params": {
+        "gammaHigh7dThreshold": "Minimum non-rainfall Gamma High faults in 7 days",
+        "gammaHigh24hThreshold": "Minimum non-rainfall Gamma High faults in 24 hours"
+      }
+    },
+    "oscar.builtin.neutron.corona-and-spikes": {
+      "displayName": "Neutron HV Corona & Moisture Discharge",
+      "description": "Identifies single-channel He-3 neutron spike bursts and early-morning (04:00-08:00 UTC) humidity-cycle anti-phase elevation.",
+      "params": {
+        "minChannelSpikes7d": "Minimum single-channel neutron spike bursts across >=2 distinct hours in 7d",
+        "singleHourSpikeThreshold": "Single-hour neutron spike burst count threshold in 7d",
+        "morningCoronaRatio": "Early-morning (04:00-08:00 UTC) to midday neutron background ratio threshold",
+        "minMorningCoronaDays": "Minimum days in 7d with anti-phase morning neutron elevation"
+      }
+    },
+    "oscar.builtin.neutron.baseline-drift": {
+      "displayName": "Neutron Baseline & Fano Drift",
+      "description": "Detects sustained 14-day neutron background rate shifts or prolonged abnormal neutron Fano variance ratios.",
+      "params": {
+        "shiftThresholdPct": "Sustained 14-day neutron background percentage shift threshold",
+        "minAbsoluteDeltaNps": "Minimum absolute neutron rate delta (nps) required alongside percentage shift",
+        "abnormalFanoHoursThreshold": "Minimum hours in 14d with abnormal neutron Fano ratio (>3.0 or <0.15)"
+      }
+    },
+    "oscar.builtin.neutron.rf-gamma-crosstalk": {
+      "displayName": "Master-Pillar RF Gamma-to-Neutron Crosstalk",
+      "description": "Detects simultaneous gamma and neutron alarms where neutron counts occur strictly in the Master pillar (n1+n2 >= 4x n3+n4).",
+      "params": {
+        "minEvents7d": "Minimum master-only gamma-induced neutron alarm events in 7 days"
+      }
+    },
+    "oscar.builtin.tamper.switch-chatter": {
+      "displayName": "Cabinet Tamper Switch Chatter",
+      "description": "Identifies single-lane rapid tamper switch chatter (>=5 transitions/24h with median dwell <30s), suppressed during site AC outages.",
+      "params": {
+        "minTransitions24h": "Minimum single-lane tamper transitions in 24 hours",
+        "maxMedianDwellSec": "Maximum median dwell duration (seconds) distinguishing switch chatter from cabinet service"
+      }
+    },
+    "oscar.builtin.power.tamper-and-battery-survival": {
+      "displayName": "Site AC Power Loss & Portal Backup Battery Survival",
+      "description": "Correlates multi-lane simultaneous tamper onset (<=30s), 5-9h backup depletion signatures, and <120m early backup battery collapse.",
+      "params": {
+        "minSimultaneousLanes": "Minimum lanes firing tamper within 30s to classify site AC power interruption",
+        "shortBatterySurvivalThresholdMin": "Backup battery survival duration threshold (minutes) below which aging battery capacity is flagged"
+      }
+    },
+    "oscar.builtin.occupancy.speed-and-alarm-anomaly": {
+      "displayName": "Occupancy, Speed Sensor & Alarm Rate Anomaly",
+      "description": "Detects dead occupancy sensors (0 occ/48h vs active peers), stuck every-occupancy alarming, ghost <1s triggers, missing speed sensors, excessive modal speed, and peer-normalized high gamma alarm rates.",
+      "params": {
+        "modalSpeedThresholdKph": "Modal transit speed threshold above which MDQ sensitivity degradation is flagged",
+        "gammaAlarmRateThresholdPct": "Baseline 7-day gamma alarm rate threshold before peer NORM scaling",
+        "ghostOccupancy24hThreshold": "Minimum <1s ghost occupancies in 24h",
+        "missingSpeedRatioThreshold": "Fraction of occupancies missing speed readings over 7d",
+        "stuckAlarmRatio24h": "24h fraction of occupancies alarming triggering stuck-alarming maintenance review"
+      }
+    },
+    "oscar.builtin.camera.optics-rtsp-and-ocr": {
+      "displayName": "Camera RTSP Churn, Nighttime Optics & OCR Confidence",
+      "description": "Detects RTSP disconnect churn, nighttime low-luminance IR degradation, declining OCR P50 confidence, and WebRelay control error bursts.",
+      "params": {
+        "cameraDrops24hThreshold": "RTSP camera disconnect count in 24h triggering churn alert",
+        "cameraOfflineSec24hThreshold": "Cumulative camera offline seconds in 24h triggering alert",
+        "ocrConfidenceDropRatio": "Recent-to-baseline OCR P50 confidence ratio below which optics/OCR degradation is flagged",
+        "webrelayErrors24hThreshold": "WebRelay control or poll error count in 24h"
+      }
+    },
+    "oscar.builtin.mobile.stabilization-and-battery": {
+      "displayName": "Mobile Spectroscopic Battery, Stabilization & Calibration",
+      "description": "Monitors RS-350 and Kromek D5 battery runtime decay, K-40 stabilization latency and lock losses, energy resolution (FWHM), RTC skew, and GPS fix loss.",
+      "params": {
+        "minEstimatedRuntimeMin": "Minimum full-charge mobile runtime (minutes) before advisory",
+        "runtimeDecay30dThresholdPct": "30-day battery runtime decay percentage threshold",
+        "maxStabilizationP95Sec": "Cold-start K-40 stabilization P95 duration threshold (seconds)",
+        "maxK40DriftPct": "Absolute K-40 peak drift percentage threshold",
+        "maxRtcSkewSec": "Maximum mobile RTC clock skew (seconds)"
+      }
+    },
+    "oscar.builtin.network.correlated-outage-and-uplink": {
+      "displayName": "Correlated Multi-Lane Network Outage & Uplink Health",
+      "description": "Clusters >=3 lanes dropping offline within <=3s and flags host NIC link downgrade/errors, NTP drift, Cargo UFF SMB stalls, and Zero-Trust tunnel churn.",
+      "params": {
+        "nicErrors24hThreshold": "Host NIC hardware RX/TX errors in 24h (also paired with RX drops during correlated bursts)",
+        "ntpOffsetMsThreshold": "Maximum host NTP clock offset (ms) before flagging synchronization drift",
+        "uffSmbLatencyMsThreshold": "Cargo UFF SMB P95 latency threshold (ms)",
+        "tunnelDrops24hThreshold": "Zero-Trust federation tunnel disconnects in 24h"
+      }
+    },
+    "oscar.builtin.host.storage-thermal-and-tls": {
+      "displayName": "Host SMART Wear, Thermal Throttling, Disk Burn & TLS Expiry",
+      "description": "Evaluates NVMe/USB SSD SMART wear & media errors, CPU thermal throttling, projected days to 85% disk utilization, stale verified backups, and gateway TLS certificate expiration.",
+      "params": {
+        "nvmeWearThresholdPct": "NVMe or USB SSD SMART percentage-used warning threshold",
+        "diskUsedThresholdPct": "Host disk utilization warning threshold",
+        "diskProjectionDaysThreshold": "Projected days remaining until 85% disk utilization warning threshold",
+        "thermalThrottleHours24h": "Hours with CPU thermal throttling in 24h",
+        "tlsExpiryDaysThreshold": "Gateway HTTPS TLS certificate days remaining warning threshold"
+      }
+    },
+    "oscar.builtin.ups.power-quality-and-runtime": {
+      "displayName": "Host UPS Power Quality & Battery Runtime Decay",
+      "description": "Evaluates UPS replace-battery flags, input voltage brownout bursts, repeated on-battery transfers, and 30-day full-charge runtime degradation.",
+      "params": {
+        "brownouts30dThreshold": "UPS input voltage brownouts (<105V) in 30 days",
+        "outages7dThreshold": "UPS on-battery transfers in 7 days",
+        "runtimeDecay30dThresholdPct": "UPS full-charge runtime decay percentage over 30 days"
+      }
+    },
+    "oscar.builtin.controller.config-and-reboot": {
+      "displayName": "Controller Configuration Drift, Mask Drop & Isolated Reboot",
+      "description": "Detects SG2 detector channel mask reductions, controller setup parameter edits, clock skew, and isolated mid-day power cycles while filtering simultaneous >=3-lane site rollovers.",
+      "params": {
+        "siteRolloverMinLanes": "Simultaneous lanes resetting in the same UTC hour treated as site-wide midnight rollover or planned restart",
+        "clockSkewMinutesThreshold": "Controller midnight rollover clock skew threshold (minutes)",
+        "maintenanceReboots7dThreshold": "Isolated lane reboots in 7d escalating severity to MAINTENANCE"
+      }
+    },
+    "oscar.builtin.gamma.seasonal-and-yoy": {
+      "displayName": "Seasonal & Year-over-Year Gamma Detector Stability",
+      "description": "Evaluates multi-year same-calendar-month quiet pre-dawn baseline drift, excessive or widening annual seasonal gamma amplitude, and Year-over-Year stationary within-hour 1 Hz peak-window Fano noise degradation with peer normalization.",
+      "params": {
+        "yoyBaselineDriftThresholdPct": "Same-calendar-month Year-over-Year quiet pre-dawn gamma baseline drift percentage triggering advisory review",
+        "seasonalAmplitudeThresholdPct": "Annual seasonal gamma background peak-to-trough amplitude (% of annual median) triggering thermal stability review",
+        "seasonalGrowthThresholdPct": "Year-over-Year widening of annual seasonal gamma amplitude (percentage points) above peer change triggering review",
+        "yoyFanoDeltaThreshold": "Minimum Year-over-Year increase in stationary within-hour 1 Hz peak-window gamma Fano ratio across matched months",
+        "yoyFanoAbsoluteFloor": "Minimum latest stationary within-hour 1 Hz peak-window gamma Fano ratio floor required alongside YoY delta",
+        "minMonthsForSeasonal": "Minimum clean calendar months within a 12-month window required before evaluating seasonal amplitude"
+      }
+    }
+  },
+  "units": {
+    "ratio": "ratio",
+    "%": "%",
+    "days": "days",
+    "hours": "hours",
+    "months": "months",
+    "min": "min",
+    "s": "s",
+    "ms": "ms",
+    "faults": "faults",
+    "events": "events",
+    "alarms": "alarms",
+    "spikes": "spikes",
+    "nps": "nps",
+    "cps": "cps",
+    "transitions": "transitions",
+    "lanes": "lanes",
+    "kph": "kph",
+    "occupancies": "occupancies",
+    "drops": "drops",
+    "errors": "errors",
+    "packets": "packets",
+    "reboots": "reboots"
+  }
+}

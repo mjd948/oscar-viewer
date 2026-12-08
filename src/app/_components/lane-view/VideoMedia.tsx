@@ -6,7 +6,7 @@ import {generateHLSVideoCommandJSON, sendCommand} from "@/lib/data/oscar/OSCARCo
 import {Box, Button, CircularProgress, Stack, Typography} from "@mui/material";
 import IconButton from "@mui/material/IconButton";
 import NavigateBeforeIcon from "@mui/icons-material/NavigateBefore";
-import HLSVideoComponent from "@/app/_components/lane-view/HLSVideoComponent";
+import HLSVideoComponent, {preloadHlsModule} from "@/app/_components/lane-view/HLSVideoComponent";
 import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import {
     getUniqueVideoControlStreams,
@@ -40,6 +40,10 @@ export default function VideoMedia({currentLane, fillHeight = false}: {
     const [streamErrorCode, setStreamErrorCode] = useState<401 | 403 | null>(null);
     const [startGeneration, setStartGeneration] = useState(0);
     const previousStopRef = useRef<Promise<void>>(Promise.resolve());
+
+    useEffect(() => {
+        preloadHlsModule();
+    }, []);
 
     useEffect(() => {
         if (!laneReady || !currentLane) {

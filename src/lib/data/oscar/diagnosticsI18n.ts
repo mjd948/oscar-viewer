@@ -486,7 +486,9 @@ function resolveSeasonalTriggers(metrics: MetricsMap): SeasonalTriggerFlags {
         ?? numMetric(metrics, "yoyBaselineDriftPct")
         ?? numMetric(metrics, "driftPct");
     const effectiveDrift = peerNormDrift ?? quietDrift;
-    const latestAmp = numMetric(metrics, "latestAnnualAmplitudePct") ?? numMetric(metrics, "annualAmplitudePct");
+    const latestAmp = numMetric(metrics, "seasonalAmplitudePct")
+        ?? numMetric(metrics, "latestAnnualAmplitudePct")
+        ?? numMetric(metrics, "annualAmplitudePct");
     const yoyAmpDelta = numMetric(metrics, "yoyAmplitudeDeltaPct");
     const yoyFanoDelta = numMetric(metrics, "yoyPeakFanoDelta");
 
@@ -641,7 +643,9 @@ function buildObservedFromMetrics(
             }
 
             if (flags.seasonalAmplitude) {
-                const latestAmp = numMetric(metrics, "latestAnnualAmplitudePct") ?? numMetric(metrics, "annualAmplitudePct");
+                const latestAmp = numMetric(metrics, "seasonalAmplitudePct")
+        ?? numMetric(metrics, "latestAnnualAmplitudePct")
+        ?? numMetric(metrics, "annualAmplitudePct");
                 const peerRatio = numMetric(metrics, "peerAmplitudeRatio") ?? numMetric(metrics, "peerRatio");
                 if (latestAmp !== null) {
                     if (peerRatio !== null && peerRatio > 0) {
@@ -661,8 +665,11 @@ function buildObservedFromMetrics(
 
             if (flags.seasonalAmplitudeGrowth) {
                 const yoyAmpDelta = numMetric(metrics, "yoyAmplitudeDeltaPct");
-                const priorAmp = numMetric(metrics, "priorAnnualAmplitudePct");
-                const latestAmp = numMetric(metrics, "latestAnnualAmplitudePct") ?? numMetric(metrics, "annualAmplitudePct");
+                const priorAmp = numMetric(metrics, "priorSeasonalAmplitudePct")
+                    ?? numMetric(metrics, "priorAnnualAmplitudePct");
+                const latestAmp = numMetric(metrics, "seasonalAmplitudePct")
+        ?? numMetric(metrics, "latestAnnualAmplitudePct")
+        ?? numMetric(metrics, "annualAmplitudePct");
                 if (yoyAmpDelta !== null && priorAmp !== null && latestAmp !== null) {
                     parts.push(t("diagObsSeasonalAmpGrowthDetailed", {
                         deltaPct: fmt1(Math.abs(yoyAmpDelta)),
@@ -716,10 +723,32 @@ function buildObservedFromMetrics(
             if (shiftPct === null) return null;
             const baseline = numMetric(metrics, "baselineMean");
             const recent = numMetric(metrics, "recentMean");
+            const peerBaseline = numMetric(metrics, "peerBaselineMean");
+            const peerRecent = numMetric(metrics, "peerRecentMean");
             const direction = shiftPct >= 0 ? t("diagDirIncreased") : t("diagDirDecreased");
             const absPct = fmt1(Math.abs(shiftPct));
             if (boolMetric(metrics, "longTermSlowRamp")) {
                 const cleanDays = numMetric(metrics, "cleanDays") ?? indicator.occurrenceCount;
+                if (boolMetric(metrics, "peerNormalized")) {
+                    if (peerBaseline !== null && peerRecent !== null) {
+                        return t("diagObsGammaDriftSlowRampPeerValues", {
+                            direction,
+                            shiftPct: absPct,
+                            cleanDays: fmt0(cleanDays),
+                            baseline: baseline !== null ? fmt1(baseline) : "—",
+                            recent: recent !== null ? fmt1(recent) : "—",
+                            peerBaseline: fmt1(peerBaseline),
+                            peerRecent: fmt1(peerRecent),
+                        });
+                    }
+                    return t("diagObsGammaDriftSlowRampPeer", {
+                        direction,
+                        shiftPct: absPct,
+                        cleanDays: fmt0(cleanDays),
+                        baseline: baseline !== null ? fmt1(baseline) : "—",
+                        recent: recent !== null ? fmt1(recent) : "—",
+                    });
+                }
                 return t("diagObsGammaDriftSlowRamp", {
                     direction,
                     shiftPct: absPct,
@@ -766,7 +795,6 @@ function buildObservedFromMetrics(
             const badHours = numMetric(metrics, "badHours24h");
             const maxFano = numMetric(metrics, "maxFano");
             const stuckHours = numMetric(metrics, "stuckOrDeadHours");
-            const repeatedGl = boolMetric(metrics, "repeatedGammaLow");
             const gl7d = numMetric(metrics, "gammaLow7d");
             const gl24h = numMetric(metrics, "gammaLow24h");
             const channels = strMetric(metrics, "affectedChannelIds")
@@ -838,23 +866,25 @@ function buildObservedFromMetrics(
             const channel = strMetric(metrics, "coronaChannel") ?? "n1";
             const morningDays = numMetric(metrics, "morningCoronaDays");
             const morningRatio = numMetric(metrics, "morningCoronaRatio");
-            if (spikes !== null && spikes > 0 && morningDays !== null && morningDays > 0) {
+            const hasSpikes = triggerActive(metrics, "singleChannelSpikes", () => spikes !== null && spikes > 0);
+            const hasMorning = triggerActive(metrics, "morningCondensation", () => morningDays !== null && morningDays > 0);
+            if (hasSpikes && hasMorning) {
                 return t("diagObsNeutronCoronaBoth", {
                     channel,
-                    spikes: fmt0(spikes),
-                    days: fmt0(morningDays),
+                    spikes: fmt0(spikes ?? 0),
+                    days: fmt0(morningDays ?? 0),
                     ratio: fmt1(morningRatio ?? 1.5),
                 });
             }
-            if (spikes !== null && spikes > 0) {
+            if (hasSpikes) {
                 return t("diagObsNeutronCoronaSpikes", {
                     channel,
-                    spikes: fmt0(spikes),
+                    spikes: fmt0(spikes ?? 0),
                 });
             }
-            if (morningDays !== null && morningDays > 0) {
+            if (hasMorning) {
                 return t("diagObsNeutronCoronaMorning", {
-                    days: fmt0(morningDays),
+                    days: fmt0(morningDays ?? 0),
                     ratio: fmt1(morningRatio ?? 1.5),
                 });
             }
@@ -862,31 +892,39 @@ function buildObservedFromMetrics(
         }
 
         case "DIAG-NEUTRON-DRIFT": {
+            const parts: string[] = [];
             const shiftPct = numMetric(metrics, "shiftPct");
             const baseline = numMetric(metrics, "baselineMean");
             const recent = numMetric(metrics, "recentMean");
+            if (triggerActive(metrics, "rateShift", () => shiftPct !== null && Math.abs(shiftPct) > 0)) {
+                if (shiftPct !== null && Math.abs(shiftPct) > 0) {
+                    if (baseline !== null && recent !== null) {
+                        parts.push(t("diagObsNeutronDriftShiftRates", {
+                            shiftPct: fmt1(Math.abs(shiftPct)),
+                            baseline: fmt2(baseline),
+                            recent: fmt2(recent),
+                        }));
+                    } else {
+                        parts.push(t("diagObsNeutronDriftShift", {shiftPct: fmt1(Math.abs(shiftPct))}));
+                    }
+                }
+            }
             const abnormalFanoHours = numMetric(metrics, "abnormalFanoHours");
             const worstFano = numMetric(metrics, "worstFano");
-            if (shiftPct !== null && Math.abs(shiftPct) > 0) {
-                if (baseline !== null && recent !== null) {
-                    return t("diagObsNeutronDriftShiftRates", {
-                        shiftPct: fmt1(Math.abs(shiftPct)),
-                        baseline: fmt2(baseline),
-                        recent: fmt2(recent),
-                    });
+            if (triggerActive(metrics, "abnormalFano", () => abnormalFanoHours !== null && abnormalFanoHours > 0)) {
+                if (abnormalFanoHours !== null && abnormalFanoHours > 0) {
+                    if (worstFano !== null && worstFano > 0) {
+                        parts.push(t("diagObsNeutronDriftFanoValue", {
+                            fano: fmt2(worstFano),
+                            hours: fmt0(abnormalFanoHours),
+                        }));
+                    } else {
+                        parts.push(t("diagObsNeutronDriftFano", {hours: fmt0(abnormalFanoHours)}));
+                    }
                 }
-                return t("diagObsNeutronDriftShift", {shiftPct: fmt1(Math.abs(shiftPct))});
             }
-            if (abnormalFanoHours !== null && abnormalFanoHours > 0) {
-                if (worstFano !== null && worstFano > 0) {
-                    return t("diagObsNeutronDriftFanoValue", {
-                        fano: fmt2(worstFano),
-                        hours: fmt0(abnormalFanoHours),
-                    });
-                }
-                return t("diagObsNeutronDriftFano", {hours: fmt0(abnormalFanoHours)});
-            }
-            return null;
+            if (parts.length === 0) return null;
+            return parts.join(" ");
         }
 
         case "DIAG-RF-GAMMA-NEUTRON": {
@@ -923,21 +961,34 @@ function buildObservedFromMetrics(
         case "DIAG-POWER-LOSS-TAMPER": {
             const parts: string[] = [];
             const simulLanes = numMetric(metrics, "simultaneousTamperLanes");
+            const simulLaneLabels = strMetric(metrics, "simultaneousTamperLaneLabels");
             if (simulLanes !== null && simulLanes >= 2) {
-                parts.push(t("diagObsPowerLossSimultaneous", {lanes: fmt0(simulLanes)}));
+                if (simulLaneLabels) {
+                    parts.push(t("diagObsPowerLossSimultaneousWithLabels", {
+                        lanes: fmt0(simulLanes),
+                        laneLabels: simulLaneLabels,
+                    }));
+                } else {
+                    parts.push(t("diagObsPowerLossSimultaneous", {lanes: fmt0(simulLanes)}));
+                }
             }
-            const depletionLanesStr = strMetric(metrics, "batteryDepletionLanes");
+            const depletionLaneLabels = strMetric(metrics, "batteryDepletionLaneLabels");
+            const legacyDepletionStr = strMetric(metrics, "batteryDepletionLanes");
+            const resolvedDepletionLabels = depletionLaneLabels
+                ?? (legacyDepletionStr && !/^\d+$/.test(legacyDepletionStr) ? legacyDepletionStr : null);
             const depletionLanesNum = numMetric(metrics, "batteryDepletionLanes");
-            if (depletionLanesStr) {
-                parts.push(t("diagObsPowerLossDepletionLanes", {lanes: depletionLanesStr}));
+            if (resolvedDepletionLabels) {
+                parts.push(t("diagObsPowerLossDepletionLanes", {lanes: resolvedDepletionLabels}));
             } else if (depletionLanesNum !== null && depletionLanesNum > 0) {
                 parts.push(t("diagObsPowerLossDepletionCount", {count: fmt0(depletionLanesNum)}));
             }
             const survivalMin = numMetric(metrics, "tamperToOfflineMinutes");
-            if (survivalMin !== null) {
-                parts.push(t("diagObsPowerLossShortBattery", {minutes: fmt0(survivalMin)}));
-            } else if (boolMetric(metrics, "shortBatteryRuntime")) {
-                parts.push(t("diagObsPowerLossShortBatteryGeneric"));
+            if (triggerActive(metrics, "shortBatteryRuntime", () => survivalMin !== null)) {
+                if (survivalMin !== null) {
+                    parts.push(t("diagObsPowerLossShortBattery", {minutes: fmt0(survivalMin)}));
+                } else {
+                    parts.push(t("diagObsPowerLossShortBatteryGeneric"));
+                }
             }
             if (parts.length === 0) return null;
             return `${parts.join("; ")}.`;
@@ -1043,12 +1094,51 @@ function buildObservedFromMetrics(
                 parts.push(t("diagObsNetBurst", {lanes: fmt0(burstLanes ?? indicator.occurrenceCount)}));
             }
             const nicSpeed = numMetric(metrics, "nicSpeedMbps");
+            const nicPriorSpeed = numMetric(metrics, "nicPriorSpeedMbps");
+            const nicLinkDowngraded = boolMetric(metrics, "nicLinkDowngraded");
             const nicErrors = numMetric(metrics, "nicErrors24h");
-            if (triggerActive(metrics, "nicDegraded", () => nicSpeed !== null || (nicErrors !== null && nicErrors > 0))) {
-                parts.push(t("diagObsNetNic", {
-                    speedMbps: nicSpeed !== null ? fmt0(nicSpeed) : "—",
-                    errors: fmt0(nicErrors ?? 0),
-                }));
+            const nicCarrierChanges = numMetric(metrics, "nicCarrierChanges24h");
+            const nicDropped = numMetric(metrics, "nicDropped24h");
+            if (triggerActive(metrics, "nicIssue", () =>
+                nicLinkDowngraded
+                || (nicSpeed !== null && nicSpeed > 0 && nicSpeed <= 100)
+                || (nicErrors !== null && nicErrors > 0)
+                || (nicCarrierChanges !== null && nicCarrierChanges >= 3)
+                || (nicDropped !== null && nicDropped > 0)
+            )) {
+                const nicParts: string[] = [];
+                if (nicLinkDowngraded && nicPriorSpeed !== null && nicSpeed !== null) {
+                    nicParts.push(t("diagObsNetNicDowngraded", {
+                        priorMbps: fmt0(nicPriorSpeed),
+                        speedMbps: fmt0(nicSpeed),
+                    }));
+                } else if (nicLinkDowngraded && nicSpeed !== null) {
+                    nicParts.push(t("diagObsNetNicSpeedLow", {speedMbps: fmt0(nicSpeed)}));
+                }
+                if (nicErrors !== null && nicErrors > 0) {
+                    nicParts.push(t("diagObsNetNicErrors", {errors: fmt0(nicErrors)}));
+                }
+                if (nicCarrierChanges !== null && nicCarrierChanges >= 3) {
+                    nicParts.push(t("diagObsNetNicCarrierChanges", {changes: fmt0(nicCarrierChanges)}));
+                }
+                if (nicDropped !== null && nicDropped > 0) {
+                    nicParts.push(t("diagObsNetNicDropped", {dropped: fmt0(nicDropped)}));
+                }
+                if (nicParts.length === 0 && nicCarrierChanges !== null && nicCarrierChanges > 0) {
+                    nicParts.push(t("diagObsNetNicCarrierChanges", {changes: fmt0(nicCarrierChanges)}));
+                }
+                if (nicParts.length > 0) {
+                    parts.push(t("diagObsNetNicIssue", {details: nicParts.join(", ")}));
+                } else if (nicSpeed !== null && nicSpeed > 0 && nicSpeed <= 100) {
+                    parts.push(t("diagObsNetNicIssue", {
+                        details: t("diagObsNetNicSpeedLow", {speedMbps: fmt0(nicSpeed)}),
+                    }));
+                } else {
+                    parts.push(t("diagObsNetNic", {
+                        speedMbps: nicSpeed !== null ? fmt0(nicSpeed) : "—",
+                        errors: fmt0(nicErrors ?? 0),
+                    }));
+                }
             }
             const ntpOffsetMs = numMetric(metrics, "ntpOffsetMs");
             if (triggerActive(metrics, "ntpDrift", () => ntpOffsetMs !== null && Math.abs(ntpOffsetMs) > 0)) {
@@ -1056,7 +1146,9 @@ function buildObservedFromMetrics(
             }
             const uffErrors = numMetric(metrics, "uffErrors");
             const uffLatencyMs = numMetric(metrics, "uffLatencyMs");
-            if (triggerActive(metrics, "uffSmbIssue", () => (uffErrors !== null && uffErrors > 0) || (uffLatencyMs !== null && uffLatencyMs > 0))) {
+            if (triggerActive(metrics, "uffIssue", () =>
+                (uffErrors !== null && uffErrors > 0) || (uffLatencyMs !== null && uffLatencyMs >= 5000)
+            )) {
                 parts.push(t("diagObsNetUff", {
                     errors: fmt0(uffErrors ?? 0),
                     latencyMs: fmt0(uffLatencyMs ?? 0),
@@ -1075,12 +1167,32 @@ function buildObservedFromMetrics(
             const nvmeWear = numMetric(metrics, "nvmeWearPct");
             const nvmeSpare = numMetric(metrics, "nvmeSparePct");
             const nvmeMediaErr = numMetric(metrics, "nvmeMediaErrors");
-            if (triggerActive(metrics, "smartWear", () => nvmeWear !== null || nvmeSpare !== null || (nvmeMediaErr !== null && nvmeMediaErr > 0))) {
-                parts.push(t("diagObsHostSmart", {
-                    wearPct: nvmeWear !== null ? fmt1(nvmeWear) : "—",
-                    sparePct: nvmeSpare !== null ? fmt1(nvmeSpare) : "—",
-                    mediaErrors: nvmeMediaErr !== null ? fmt0(nvmeMediaErr) : "0",
-                }));
+            const usbBackupWear = numMetric(metrics, "usbBackupWearPct");
+            if (triggerActive(metrics, "nvmeIssue", () =>
+                (nvmeWear !== null && nvmeWear >= 80)
+                || (usbBackupWear !== null && usbBackupWear >= 80)
+                || (nvmeSpare !== null && nvmeSpare <= 15)
+                || (nvmeMediaErr !== null && nvmeMediaErr > 0)
+            )) {
+                const hasNvmeMetrics = nvmeWear !== null || nvmeSpare !== null || (nvmeMediaErr !== null && nvmeMediaErr > 0);
+                if (!hasNvmeMetrics && usbBackupWear !== null) {
+                    parts.push(t("diagObsHostSmartUsbOnly", {
+                        usbWearPct: fmt1(usbBackupWear),
+                    }));
+                } else if (usbBackupWear !== null) {
+                    parts.push(t("diagObsHostSmartWithUsb", {
+                        wearPct: nvmeWear !== null ? fmt1(nvmeWear) : "—",
+                        sparePct: nvmeSpare !== null ? fmt1(nvmeSpare) : "—",
+                        mediaErrors: nvmeMediaErr !== null ? fmt0(nvmeMediaErr) : "0",
+                        usbWearPct: fmt1(usbBackupWear),
+                    }));
+                } else {
+                    parts.push(t("diagObsHostSmart", {
+                        wearPct: nvmeWear !== null ? fmt1(nvmeWear) : "—",
+                        sparePct: nvmeSpare !== null ? fmt1(nvmeSpare) : "—",
+                        mediaErrors: nvmeMediaErr !== null ? fmt0(nvmeMediaErr) : "0",
+                    }));
+                }
             }
             const throttleHours = numMetric(metrics, "thermalThrottleHours24h");
             if (triggerActive(metrics, "thermalThrottle", () => throttleHours !== null && throttleHours > 0)) {
@@ -1088,7 +1200,7 @@ function buildObservedFromMetrics(
             }
             const diskUsedPct = numMetric(metrics, "diskUsedPct");
             const diskDaysTo85 = numMetric(metrics, "diskDaysTo85");
-            if (triggerActive(metrics, "diskBurnRate", () => (diskUsedPct !== null && diskUsedPct >= 85) || (diskDaysTo85 !== null && diskDaysTo85 <= 30))) {
+            if (triggerActive(metrics, "diskPressure", () => (diskUsedPct !== null && diskUsedPct >= 85) || (diskDaysTo85 !== null && diskDaysTo85 <= 30))) {
                 if (diskDaysTo85 !== null && diskDaysTo85 > 0) {
                     parts.push(t("diagObsHostDiskProjected", {
                         usedPct: diskUsedPct !== null ? fmt1(diskUsedPct) : "—",
@@ -1107,7 +1219,7 @@ function buildObservedFromMetrics(
                 }));
             }
             const tlsDays = numMetric(metrics, "tlsDaysRemaining");
-            if (triggerActive(metrics, "tlsExpiry", () => tlsDays !== null && tlsDays <= 30)) {
+            if (triggerActive(metrics, "tlsExpiring", () => tlsDays !== null && tlsDays <= 30)) {
                 parts.push(t("diagObsHostTlsExpiry", {
                     days: fmt0(Math.max(0, tlsDays ?? 0)),
                 }));
@@ -1122,12 +1234,12 @@ function buildObservedFromMetrics(
                 parts.push(t("diagObsUpsReplaceBattery"));
             }
             const brownouts = numMetric(metrics, "brownouts30d");
-            if (triggerActive(metrics, "brownouts", () => brownouts !== null && brownouts > 0)) {
+            if (triggerActive(metrics, "brownoutBurst", () => brownouts !== null && brownouts > 0)) {
                 parts.push(t("diagObsUpsBrownouts", {count: fmt0(brownouts ?? 0)}));
             }
             const outages7d = numMetric(metrics, "outages7d");
             const outages30d = numMetric(metrics, "outages30d");
-            if (triggerActive(metrics, "outageBursts", () => (outages7d !== null && outages7d > 0) || (outages30d !== null && outages30d > 0))) {
+            if (triggerActive(metrics, "outageBurst", () => (outages7d !== null && outages7d > 0) || (outages30d !== null && outages30d > 0))) {
                 parts.push(t("diagObsUpsOutages", {
                     count7d: fmt0(outages7d ?? 0),
                     count30d: fmt0(outages30d ?? outages7d ?? 0),
@@ -1257,10 +1369,10 @@ function resolveRapiscanGuidance(
                 reachbackNotes: t("diagAdvRapAlignReachback"),
             };
         case "DIAG-GAMMA-HV-SHORT": {
-            const repeatedGl = boolMetric(metrics, "repeatedGammaLow")
-                || (numMetric(metrics, "gammaLow7d") ?? 0) > 0
+            const repeatedGl = triggerActive(metrics, "repeatedGammaLow", () =>
+                (numMetric(metrics, "gammaLow7d") ?? 0) > 0
                 || (numMetric(metrics, "gammaLow24h") ?? 0) > 0
-                || hasTag(indicator, "GAMMA-LOW-FAULTS");
+                || (!hasMetricsObject(indicator) && hasTag(indicator, "GAMMA-LOW-FAULTS")));
             const causes: string[] = [];
             const checks: string[] = [];
             if (repeatedGl) {
@@ -1332,9 +1444,9 @@ function resolveRapiscanGuidance(
             };
         case "DIAG-POWER-LOSS-TAMPER": {
             const survivalMin = numMetric(metrics, "tamperToOfflineMinutes");
-            const shortRuntime = boolMetric(metrics, "shortBatteryRuntime")
-                || (survivalMin !== null && survivalMin < 120)
-                || hasTag(indicator, "BACKUP-BATTERY-HEALTH");
+            const shortRuntime = triggerActive(metrics, "shortBatteryRuntime", () =>
+                (survivalMin !== null && survivalMin < 120)
+                || (!hasMetricsObject(indicator) && hasTag(indicator, "BACKUP-BATTERY-HEALTH")));
             return {
                 operatorImpact: shortRuntime ? t("diagAdvRapPowerImpactShort") : t("diagAdvRapPowerImpact"),
                 possibleCauses: [
@@ -1527,9 +1639,9 @@ function resolveAspectGuidance(
             };
         case "DIAG-POWER-LOSS-TAMPER": {
             const survivalMin = numMetric(metrics, "tamperToOfflineMinutes");
-            const shortRuntime = boolMetric(metrics, "shortBatteryRuntime")
-                || (survivalMin !== null && survivalMin < 120)
-                || hasTag(indicator, "BACKUP-BATTERY-HEALTH");
+            const shortRuntime = triggerActive(metrics, "shortBatteryRuntime", () =>
+                (survivalMin !== null && survivalMin < 120)
+                || (!hasMetricsObject(indicator) && hasTag(indicator, "BACKUP-BATTERY-HEALTH")));
             return {
                 operatorImpact: shortRuntime ? t("diagAdvAspPowerImpactShort") : t("diagAdvAspPowerImpact"),
                 possibleCauses: [t("diagAdvAspPowerCause1"), t("diagAdvAspPowerCause2")],
@@ -1649,16 +1761,20 @@ function resolveHostUpsGuidance(
     switch (code) {
         case "DIAG-NET-CORRELATED-DROP": {
             const burst = triggerActive(metrics, "correlatedBurst", () => (numMetric(metrics, "burstLanes") ?? 0) > 0);
-            const nic = triggerActive(metrics, "nicDegraded", () =>
-                numMetric(metrics, "nicSpeedMbps") !== null
+            const nicSpeed = numMetric(metrics, "nicSpeedMbps");
+            const nic = triggerActive(metrics, "nicIssue", () =>
+                boolMetric(metrics, "nicLinkDowngraded")
+                || (nicSpeed !== null && nicSpeed > 0 && nicSpeed <= 100)
                 || (numMetric(metrics, "nicErrors24h") ?? 0) > 0
+                || (numMetric(metrics, "nicCarrierChanges24h") ?? 0) >= 3
+                || (numMetric(metrics, "nicDropped24h") ?? 0) > 0
                 || (!hasMetricsObject(indicator) && hasTag(indicator, "NIC-LINK")));
             const ntp = triggerActive(metrics, "ntpDrift", () =>
                 (numMetric(metrics, "ntpOffsetMs") ?? 0) > 0
                 || (!hasMetricsObject(indicator) && hasTag(indicator, "NTP-SYNC")));
-            const uff = triggerActive(metrics, "uffSmbIssue", () =>
+            const uff = triggerActive(metrics, "uffIssue", () =>
                 (numMetric(metrics, "uffErrors") ?? 0) > 0
-                || (numMetric(metrics, "uffLatencyMs") ?? 0) > 0
+                || (numMetric(metrics, "uffLatencyMs") ?? 0) >= 5000
                 || (!hasMetricsObject(indicator) && hasTag(indicator, "CARGO-UFF-SMB")));
             const tunnel = triggerActive(metrics, "tunnelChurn", () =>
                 (numMetric(metrics, "tunnelDrops24h") ?? 0) > 0
@@ -1697,22 +1813,24 @@ function resolveHostUpsGuidance(
             };
         }
         case "DIAG-HOST-STORAGE-THERMAL": {
-            const smart = triggerActive(metrics, "smartWear", () =>
-                numMetric(metrics, "nvmeWearPct") !== null
-                || numMetric(metrics, "nvmeSparePct") !== null
+            const nvmeSpare = numMetric(metrics, "nvmeSparePct");
+            const smart = triggerActive(metrics, "nvmeIssue", () =>
+                (numMetric(metrics, "nvmeWearPct") ?? 0) >= 80
+                || (numMetric(metrics, "usbBackupWearPct") ?? 0) >= 80
+                || (nvmeSpare !== null && nvmeSpare <= 15)
                 || (numMetric(metrics, "nvmeMediaErrors") ?? 0) > 0
                 || (!hasMetricsObject(indicator) && hasTag(indicator, "STORAGE-HEALTH", "HOST-STORAGE", "SMART-WEAR")));
             const thermal = triggerActive(metrics, "thermalThrottle", () =>
                 (numMetric(metrics, "thermalThrottleHours24h") ?? 0) > 0
                 || (!hasMetricsObject(indicator) && hasTag(indicator, "HOST-THERMAL")));
-            const disk = triggerActive(metrics, "diskBurnRate", () =>
+            const disk = triggerActive(metrics, "diskPressure", () =>
                 (numMetric(metrics, "diskUsedPct") ?? 0) >= 85
                 || (numMetric(metrics, "diskDaysTo85") !== null && (numMetric(metrics, "diskDaysTo85") as number) <= 30)
                 || (!hasMetricsObject(indicator) && hasTag(indicator, "STORAGE-CAPACITY")));
             const backup = triggerActive(metrics, "staleBackup", () =>
                 (numMetric(metrics, "backupAgeHours") ?? 0) > 48
                 || (!hasMetricsObject(indicator) && hasTag(indicator, "BACKUP-RECENCY", "BACKUP-HEALTH")));
-            const tls = triggerActive(metrics, "tlsExpiry", () =>
+            const tls = triggerActive(metrics, "tlsExpiring", () =>
                 (numMetric(metrics, "tlsDaysRemaining") !== null && (numMetric(metrics, "tlsDaysRemaining") as number) <= 30)
                 || (!hasMetricsObject(indicator) && hasTag(indicator, "TLS-CERT", "TLS-CERT-EXPIRY")));
 
@@ -1752,8 +1870,8 @@ function resolveHostUpsGuidance(
             const replaceBatt = boolMetric(metrics, "replaceBattery");
             const runtimeDecay = triggerActive(metrics, "runtimeDecay", () =>
                 (numMetric(metrics, "upsRuntimeDecayPct") ?? 0) > 0);
-            const utility = triggerActive(metrics, "brownouts", () => (numMetric(metrics, "brownouts30d") ?? 0) > 0)
-                || triggerActive(metrics, "outageBursts", () =>
+            const utility = triggerActive(metrics, "brownoutBurst", () => (numMetric(metrics, "brownouts30d") ?? 0) > 0)
+                || triggerActive(metrics, "outageBurst", () =>
                     (numMetric(metrics, "outages7d") ?? 0) > 0
                     || (numMetric(metrics, "outages30d") ?? 0) > 0)
                 || (!hasMetricsObject(indicator) && hasTag(indicator, "UTILITY-POWER-QUALITY"));
@@ -1784,9 +1902,9 @@ function resolveHostUpsGuidance(
         }
         case "DIAG-POWER-LOSS-TAMPER": {
             const survivalMin = numMetric(metrics, "tamperToOfflineMinutes");
-            const shortRuntime = boolMetric(metrics, "shortBatteryRuntime")
-                || (survivalMin !== null && survivalMin < 120)
-                || hasTag(indicator, "BACKUP-BATTERY-HEALTH");
+            const shortRuntime = triggerActive(metrics, "shortBatteryRuntime", () =>
+                (survivalMin !== null && survivalMin < 120)
+                || (!hasMetricsObject(indicator) && hasTag(indicator, "BACKUP-BATTERY-HEALTH")));
             return {
                 operatorImpact: shortRuntime ? t("diagAdvHostPowerImpactShort") : t("diagAdvHostPowerImpact"),
                 possibleCauses: [
@@ -1848,9 +1966,9 @@ function resolveGenericGuidance(
                 reachbackNotes: null,
             };
         case "DIAG-GAMMA-HV-SHORT": {
-            const repeatedGl = boolMetric(metrics, "repeatedGammaLow")
-                || (numMetric(metrics, "gammaLow7d") ?? 0) > 0
-                || hasTag(indicator, "GAMMA-LOW-FAULTS");
+            const repeatedGl = triggerActive(metrics, "repeatedGammaLow", () =>
+                (numMetric(metrics, "gammaLow7d") ?? 0) > 0
+                || (!hasMetricsObject(indicator) && hasTag(indicator, "GAMMA-LOW-FAULTS")));
             return {
                 operatorImpact: repeatedGl ? t("diagAdvGenHvImpactGl") : t("diagAdvGenHvImpact"),
                 possibleCauses: [repeatedGl ? t("diagAdvGenHvCauseGl") : t("diagAdvGenHvCause")],
@@ -1909,9 +2027,9 @@ function resolveGenericGuidance(
             };
         case "DIAG-POWER-LOSS-TAMPER": {
             const survivalMin = numMetric(metrics, "tamperToOfflineMinutes");
-            const shortRuntime = boolMetric(metrics, "shortBatteryRuntime")
-                || (survivalMin !== null && survivalMin < 120)
-                || hasTag(indicator, "BACKUP-BATTERY-HEALTH");
+            const shortRuntime = triggerActive(metrics, "shortBatteryRuntime", () =>
+                (survivalMin !== null && survivalMin < 120)
+                || (!hasMetricsObject(indicator) && hasTag(indicator, "BACKUP-BATTERY-HEALTH")));
             return {
                 operatorImpact: shortRuntime ? t("diagAdvGenPowerImpactShort") : t("diagAdvGenPowerImpact"),
                 possibleCauses: [t("diagAdvGenPowerCause")],
@@ -1969,9 +2087,9 @@ function resolveGenericGuidance(
                 reachbackNotes: null,
             };
         case "DIAG-CONFIG-OR-REBOOT": {
-            const maskDisabled = boolMetric(metrics, "detectorMaskDisabled")
-                || Boolean(strMetric(metrics, "latestDetectorMask"))
-                || hasTag(indicator, "DETECTOR-MASK");
+            const maskDisabled = triggerActive(metrics, "detectorMaskDisabled", () =>
+                Boolean(strMetric(metrics, "latestDetectorMask"))
+                || (!hasMetricsObject(indicator) && hasTag(indicator, "DETECTOR-MASK")));
             return {
                 operatorImpact: maskDisabled ? t("diagAdvGenCfgImpactMask") : t("diagAdvGenCfgImpact"),
                 possibleCauses: [t("diagAdvGenCfgCause1"), t("diagAdvGenCfgCause2")],

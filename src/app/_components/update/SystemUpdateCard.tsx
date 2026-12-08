@@ -27,7 +27,9 @@ import ScienceRoundedIcon from '@mui/icons-material/ScienceRounded';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
 import NewReleasesRoundedIcon from '@mui/icons-material/NewReleasesRounded';
-import { Locale, useLanguage } from '@/app/contexts/LanguageContext';
+import { useLanguage } from '@/app/contexts/LanguageContext';
+import { getEnglishLocaleBundle, useLocaleBundle } from '@/lib/i18n/localeLoader';
+import { interpolateTemplate } from '@/lib/i18n/localeRegistry';
 import { normalizeTrustedHttpsConsoleUrl } from '@/lib/data/oscar/AuthSessionApi';
 import {
     OSCAR_OPEN_WHATS_NEW_EVENT,
@@ -96,308 +98,41 @@ interface SystemUpdateCopy {
     stages: Record<string, string>;
 }
 
-const UPDATE_COPY: Record<Locale, SystemUpdateCopy> = {
-    en: {
-        cardTitle: 'Zero-Login GitHub & Offline System Update',
-        cardSubtitle:
-            'Pull, SHA-256 verify, and install the latest official ORNL/oscar release directly from GitHub with zero GitHub login or token — or upload an offline release .zip on air-gapped portals.',
-        zeroLoginBadge: 'No GitHub Login Required',
-        installedLabel: 'Installed Version',
-        agentActiveBadge: 'Host Update Agent: Active',
-        agentInactiveBadge: 'Host Update Agent: CLI Mode',
-        diskSpaceBadge: (gib) => `Free Disk: ${gib.toFixed(1)} GiB`,
-        channelLabel: 'Release Channel',
-        channelStableOption: 'Production (Stable — Latest)',
-        channelDevOption: 'Development (Pre-release — Opt-in)',
-        channelDevOptInNotice:
-            'Development (Pre-release) opt-in is active. OSCAR will discover pre-release Dev builds published on GitHub alongside Production releases. Production operational portals should remain on Production (Stable — Latest).',
-        prereleaseBadge: 'Dev Pre-release',
-        stableReleaseBadge: 'Production Stable',
-        dialogPrereleaseWarning:
-            'This is an opt-in Development pre-release build (not the current Production Latest release). You can return to Production (Stable) at any time and seamlessly promote to the next stable release in place.',
-        checkGitHubBtn: 'Check GitHub for Updates',
-        checkingBtn: 'Checking GitHub Releases…',
-        upToDateBanner: (ver) => `This OSCAR node is running the latest published GitHub release (${ver}).`,
-        updateAvailableBanner: (cur, next) => `Update available: OSCAR ${cur} → ${next} (in-place compatible, zero data loss).`,
-        sandboxReadOnlyAlert:
-            'You are viewing the disposable :8444 Training Sandbox. System Update modifies the operational portal on HTTPS :443 and is intentionally read-only inside the sandbox.',
-        bridgeInactiveHint:
-            'To enable 1-click browser installation on this host, run the one-time host bridge command below (or apply the update directly from the CLI).',
-        releaseNotesTitle: 'Published Release Summary',
-        viewOnGitHubBtn: 'Release Notes on GitHub',
-        sha256Label: 'Expected SHA-256 Digest',
-        sizeLabel: 'Package Size',
-        backupCheckboxLabel: 'Create an encrypted backup snapshot before upgrading',
-        installFromGitHubBtn: (ver) => `Download & Install OSCAR ${ver}`,
-        reinstallFromGitHubBtn: (ver) => `Re-Verify & Reinstall OSCAR ${ver}`,
-        offlineSectionTitle: 'Air-Gapped / Offline Release .zip Upload',
-        offlineSectionDesc:
-            'On isolated portals without internet access, select an official oscar-<version>.zip (or offline-full .zip) downloaded on another workstation.',
-        chooseZipBtn: 'Select Release .zip File',
-        optionalShaLabel: 'Optional Expected SHA-256 Checksum (64 hex chars)',
-        uploadAndInstallBtn: 'Upload & Install Bundle',
-        stageOnlyBtn: 'Upload & Verify Only',
-        dialogConfirmTitle: (ver) => `Upgrade OSCAR to Version ${ver}?`,
-        dialogConfirmBody: (cur, ver) =>
-            `OSCAR will anonymously download oscar-${ver}.zip from ORNL/oscar, verify its SHA-256 cryptographic digest, extract into a clean sibling release directory alongside ${cur}, and restart containers in place.`,
-        dialogSafeGuarantees: [
-            'No GitHub login, OAuth account, or Personal Access Token is used.',
-            'All PostgreSQL observations, Parquet archives, users, Passkeys, TLS certificates, and tunnel settings are retained.',
-            'If container startup or HTTPS health checks fail, the host agent automatically rolls back to your current release directory.',
-        ],
-        cancelBtn: 'Cancel',
-        confirmStartUpgradeBtn: (ver) => `Start Upgrade to ${ver}`,
-        dialogProgressTitle: (ver) => `Upgrading OSCAR to ${ver}`,
-        escBlockedNote: 'Upgrade is actively running on the host; keep this window open while OSCAR restarts and reconnects.',
-        reconnectingStatus: 'OSCAR containers are restarting onto the new release — waiting for HTTPS gateway readiness…',
-        completedBanner: (ver) => `Upgrade to OSCAR ${ver} completed and verified healthy.`,
-        rolledBackBanner: (cur) => `The target upgrade failed health verification and automatically rolled back cleanly to OSCAR ${cur}.`,
-        reloadConsoleBtn: 'Reload Console Now',
-        closeBtn: 'Close',
-        cliFallbackTitle: 'Equivalent Host CLI Commands (Zero GitHub Login)',
+function buildSystemUpdateCopy(raw: Record<string, any>): SystemUpdateCopy {
+    const en = getEnglishLocaleBundle().admin.systemUpdate;
+    const src = raw ?? en;
+    const str = (key: string) => (src?.[key] ?? en[key] ?? '') as string;
+    return {
+        ...(en as unknown as SystemUpdateCopy),
+        ...(src as unknown as SystemUpdateCopy),
         stages: {
-            IDLE: 'Idle',
-            QUEUED: 'Queued for detached host update agent…',
-            CHECKING: 'Checking GitHub Releases metadata and SHA-256 checksum…',
-            BACKING_UP: 'Creating encrypted pre-upgrade backup snapshot…',
-            DOWNLOADING: 'Downloading release archive from GitHub Releases…',
-            VERIFYING_SHA256: 'Verifying SHA-256 cryptographic digest…',
-            EXTRACTING: 'Extracting into clean sibling release directory…',
-            UPGRADING_CONTAINERS: 'Loading container images and migrating runtime services…',
-            WAITING_HEALTHY: 'Verifying HTTPS gateway and SensorHub readiness…',
-            RECONNECTING: 'Reconnecting browser session after container cutover…',
-            ROLLING_BACK: 'Health check failed — rolling back to previous release…',
-            ROLLED_BACK: 'Rolled back cleanly to previous release.',
-            COMPLETED: 'Upgrade completed!',
-            FAILED: 'Update failed before modifying active containers.',
+            ...en.stages,
+            ...(src.stages ?? {}),
         },
-    },
-    es: {
-        cardTitle: 'Actualización del sistema desde GitHub (sin inicio de sesión) y sin conexión',
-        cardSubtitle:
-            'Descargue, verifique con SHA-256 e instale la última versión oficial de ORNL/oscar directamente desde GitHub sin cuenta ni token — o cargue un archivo .zip local en portales aislados.',
-        zeroLoginBadge: 'Sin cuenta de GitHub',
-        installedLabel: 'Versión instalada',
-        agentActiveBadge: 'Agente de actualización: Activo',
-        agentInactiveBadge: 'Agente de actualización: Modo CLI',
-        diskSpaceBadge: (gib) => `Espacio libre: ${gib.toFixed(1)} GiB`,
-        channelLabel: 'Canal de actualización',
-        channelStableOption: 'Producción (Estable — Última oficial)',
-        channelDevOption: 'Desarrollo (Pre-lanzamiento — Opcional)',
-        channelDevOptInNotice:
-            'El canal opcional de Desarrollo (Pre-lanzamiento) está activo. OSCAR buscará versiones preliminares de desarrollo en GitHub además de las versiones de producción. Los portales operativos deben permanecer en Producción (Estable).',
-        prereleaseBadge: 'Pre-lanzamiento Dev',
-        stableReleaseBadge: 'Producción Estable',
-        dialogPrereleaseWarning:
-            'Esta es una versión opcional de pre-lanzamiento de Desarrollo (no la versión estable de Producción). Puede volver a Producción (Estable) en cualquier momento.',
-        checkGitHubBtn: 'Buscar actualizaciones en GitHub',
-        checkingBtn: 'Consultando GitHub Releases…',
-        upToDateBanner: (ver) => `Este nodo OSCAR ejecuta la última versión publicada en GitHub (${ver}).`,
-        updateAvailableBanner: (cur, next) => `Actualización disponible: OSCAR ${cur} → ${next} (compatible sin pérdida de datos).`,
-        sandboxReadOnlyAlert:
-            'Está en el entorno de práctica :8444. La actualización del sistema opera en el portal principal (:443).',
-        bridgeInactiveHint:
-            'Para habilitar la instalación con 1 clic desde el navegador, ejecute una vez el comando del puente del host o actualice por CLI.',
-        releaseNotesTitle: 'Resumen de la versión publicada',
-        viewOnGitHubBtn: 'Ver notas en GitHub',
-        sha256Label: 'Resumen SHA-256 esperado',
-        sizeLabel: 'Tamaño del paquete',
-        backupCheckboxLabel: 'Crear copia de seguridad cifrada antes de actualizar',
-        installFromGitHubBtn: (ver) => `Descargar e instalar OSCAR ${ver}`,
-        reinstallFromGitHubBtn: (ver) => `Verificar y reinstalar OSCAR ${ver}`,
-        offlineSectionTitle: 'Carga de paquete .zip sin conexión (Air-Gapped)',
-        offlineSectionDesc:
-            'En portales sin acceso a internet, seleccione un paquete oficial oscar-<versión>.zip descargado previamente.',
-        chooseZipBtn: 'Seleccionar archivo .zip',
-        optionalShaLabel: 'Suma SHA-256 opcional (64 caracteres hex)',
-        uploadAndInstallBtn: 'Cargar e instalar paquete',
-        stageOnlyBtn: 'Solo cargar y verificar',
-        dialogConfirmTitle: (ver) => `¿Actualizar OSCAR a la versión ${ver}?`,
-        dialogConfirmBody: (cur, ver) =>
-            `OSCAR descargará oscar-${ver}.zip de ORNL/oscar sin credenciales, verificará su SHA-256, lo extraerá junto a ${cur} y actualizará los contenedores.`,
-        dialogSafeGuarantees: [
-            'No requiere cuenta de GitHub, OAuth ni token personal.',
-            'Se conservan todos los datos PostgreSQL, archivos Parquet, cuentas, Passkeys, certificados TLS y túneles.',
-            'Si falla la verificación de salud HTTPS, el agente restaura automáticamente la versión anterior.',
-        ],
-        cancelBtn: 'Cancelar',
-        confirmStartUpgradeBtn: (ver) => `Iniciar actualización a ${ver}`,
-        dialogProgressTitle: (ver) => `Actualizando OSCAR a ${ver}`,
-        escBlockedNote: 'La actualización está en curso; mantenga esta ventana abierta mientras OSCAR se reinicia.',
-        reconnectingStatus: 'Reiniciando contenedores OSCAR — esperando disponibilidad HTTPS…',
-        completedBanner: (ver) => `Actualización a OSCAR ${ver} completada y verificada.`,
-        rolledBackBanner: (cur) => `La actualización falló la prueba de salud y volvió automáticamente a OSCAR ${cur}.`,
-        reloadConsoleBtn: 'Recargar consola ahora',
-        closeBtn: 'Cerrar',
-        cliFallbackTitle: 'Comandos CLI equivalentes en el host',
-        stages: {
-            IDLE: 'Inactivo',
-            QUEUED: 'En cola para el agente del host…',
-            CHECKING: 'Verificando metadatos y SHA-256 en GitHub Releases…',
-            BACKING_UP: 'Creando copia de seguridad cifrada previa…',
-            DOWNLOADING: 'Descargando paquete desde GitHub Releases…',
-            VERIFYING_SHA256: 'Verificando firma criptográfica SHA-256…',
-            EXTRACTING: 'Extrayendo en directorio limpio paralelo…',
-            UPGRADING_CONTAINERS: 'Actualizando imágenes y contenedores en el host…',
-            WAITING_HEALTHY: 'Verificando disponibilidad HTTPS…',
-            RECONNECTING: 'Reconectando sesión del navegador tras el reinicio…',
-            ROLLING_BACK: 'Restaurando automáticamente la versión anterior…',
-            ROLLED_BACK: 'Restaurado a la versión anterior.',
-            COMPLETED: '¡Actualización completada!',
-            FAILED: 'Error antes de modificar los contenedores activos.',
-        },
-    },
-    fr: {
-        cardTitle: 'Mise à jour système GitHub (sans connexion) et hors ligne',
-        cardSubtitle:
-            'Téléchargez, vérifiez par SHA-256 et installez la dernière version officielle ORNL/oscar depuis GitHub sans compte ni jeton — ou importez une archive .zip hors ligne.',
-        zeroLoginBadge: 'Aucun compte GitHub requis',
-        installedLabel: 'Version installée',
-        agentActiveBadge: 'Agent de mise à jour : Actif',
-        agentInactiveBadge: 'Agent de mise à jour : Mode CLI',
-        diskSpaceBadge: (gib) => `Disque libre : ${gib.toFixed(1)} Gio`,
-        channelLabel: 'Canal de mise à jour',
-        channelStableOption: 'Production (Stable — Officielle)',
-        channelDevOption: 'Développement (Pré-version — Optionnel)',
-        channelDevOptInNotice:
-            'L’option Développement (Pré-version) est active. OSCAR recherchera les pré-versions de développement publiées sur GitHub en plus des versions stables. Les portails opérationnels doivent rester sur Production (Stable).',
-        prereleaseBadge: 'Pré-version Dev',
-        stableReleaseBadge: 'Production Stable',
-        dialogPrereleaseWarning:
-            'Il s’agit d’une pré-version de développement optionnelle (et non de la version stable de production). Vous pouvez revenir sur Production (Stable) à tout moment.',
-        checkGitHubBtn: 'Vérifier les mises à jour sur GitHub',
-        checkingBtn: 'Vérification de GitHub Releases…',
-        upToDateBanner: (ver) => `Ce nœud OSCAR exécute déjà la dernière version publiée sur GitHub (${ver}).`,
-        updateAvailableBanner: (cur, next) => `Mise à jour disponible : OSCAR ${cur} → ${next} (sans perte de données).`,
-        sandboxReadOnlyAlert:
-            'Vous êtes dans le bac à sable :8444. La mise à jour système opère uniquement sur le portail opérationnel (:443).',
-        bridgeInactiveHint:
-            'Pour activer l’installation en 1 clic depuis le navigateur, exécutez la commande d’activation ci-dessous ou utilisez le CLI.',
-        releaseNotesTitle: 'Résumé de la version publiée',
-        viewOnGitHubBtn: 'Notes sur GitHub',
-        sha256Label: 'Empreinte SHA-256 attendue',
-        sizeLabel: 'Taille de l’archive',
-        backupCheckboxLabel: 'Créer une sauvegarde chiffrée avant la mise à jour',
-        installFromGitHubBtn: (ver) => `Télécharger et installer OSCAR ${ver}`,
-        reinstallFromGitHubBtn: (ver) => `Revérifier et réinstaller OSCAR ${ver}`,
-        offlineSectionTitle: 'Importation d’archive .zip hors ligne (Air-Gapped)',
-        offlineSectionDesc:
-            'Sur les portails isolés d’Internet, sélectionnez une archive officielle oscar-<version>.zip.',
-        chooseZipBtn: 'Choisir le fichier .zip',
-        optionalShaLabel: 'Empreinte SHA-256 attendue (optionnel, 64 hex)',
-        uploadAndInstallBtn: 'Importer et installer',
-        stageOnlyBtn: 'Importer et vérifier uniquement',
-        dialogConfirmTitle: (ver) => `Mettre à jour OSCAR vers ${ver} ?`,
-        dialogConfirmBody: (cur, ver) =>
-            `OSCAR téléchargera anonymement oscar-${ver}.zip depuis ORNL/oscar, contrôlera son SHA-256, l’extraira à côté de ${cur} et redémarrera les conteneurs.`,
-        dialogSafeGuarantees: [
-            'Aucun identifiant GitHub, OAuth ou jeton personnel n’est requis.',
-            'Toutes les observations PostgreSQL, archives Parquet, comptes, Passkeys et certificats TLS sont préservés.',
-            'En cas d’échec du contrôle de santé HTTPS, retour automatique immédiat vers la version précédente.',
-        ],
-        cancelBtn: 'Annuler',
-        confirmStartUpgradeBtn: (ver) => `Lancer la mise à jour vers ${ver}`,
-        dialogProgressTitle: (ver) => `Mise à jour d’OSCAR vers ${ver}`,
-        escBlockedNote: 'La mise à jour est en cours sur l’hôte ; gardez cette fenêtre ouverte pendant le redémarrage.',
-        reconnectingStatus: 'Redémarrage des conteneurs OSCAR — attente de disponibilité HTTPS…',
-        completedBanner: (ver) => `Mise à jour vers OSCAR ${ver} terminée et vérifiée.`,
-        rolledBackBanner: (cur) => `Échec du contrôle de santé ; retour automatique réussi vers OSCAR ${cur}.`,
-        reloadConsoleBtn: 'Recharger la console',
-        closeBtn: 'Fermer',
-        cliFallbackTitle: 'Commandes CLI équivalentes sur l’hôte',
-        stages: {
-            IDLE: 'Inactif',
-            QUEUED: 'En file d’attente pour l’agent hôte…',
-            CHECKING: 'Vérification des métadonnées et du SHA-256 sur GitHub…',
-            BACKING_UP: 'Création d’une sauvegarde chiffrée préalable…',
-            DOWNLOADING: 'Téléchargement de l’archive depuis GitHub Releases…',
-            VERIFYING_SHA256: 'Vérification de l’empreinte SHA-256…',
-            EXTRACTING: 'Extraction dans un répertoire parallèle propre…',
-            UPGRADING_CONTAINERS: 'Mise à niveau des images et conteneurs…',
-            WAITING_HEALTHY: 'Vérification de disponibilité HTTPS…',
-            RECONNECTING: 'Reconnexion de la session navigateur…',
-            ROLLING_BACK: 'Retour automatique vers la version précédente…',
-            ROLLED_BACK: 'Version précédente restaurée.',
-            COMPLETED: 'Mise à jour terminée !',
-            FAILED: 'Échec avant modification des conteneurs.',
-        },
-    },
-    el: {
-        cardTitle: 'Ενημέρωση συστήματος από GitHub (χωρίς σύνδεση λογαριασμού) & εκτός σύνδεσης',
-        cardSubtitle:
-            'Λήψη, επαλήθευση SHA-256 και εγκατάσταση της νεότερης επίσημης έκδοσης ORNL/oscar απευθείας από το GitHub χωρίς λογαριασμό ή διακριτικό — ή μεταφόρτωση αρχείου .zip εκτός σύνδεσης.',
-        zeroLoginBadge: 'Χωρίς σύνδεση GitHub',
-        installedLabel: 'Εγκατεστημένη έκδοση',
-        agentActiveBadge: 'Υπηρεσία ενημέρωσης: Ενεργή',
-        agentInactiveBadge: 'Υπηρεσία ενημέρωσης: Λειτουργία CLI',
-        diskSpaceBadge: (gib) => `Ελεύθερος χώρος: ${gib.toFixed(1)} GiB`,
-        channelLabel: 'Κανάλι ενημερώσεων',
-        channelStableOption: 'Παραγωγή (Σταθερή — Τελευταία επίσημη)',
-        channelDevOption: 'Ανάπτυξη (Προέκδοση Dev — Προαιρετικό)',
-        channelDevOptInNotice:
-            'Η προαιρετική επιλογή Ανάπτυξης (Προέκδοση Dev) είναι ενεργή. Το OSCAR θα εντοπίζει προεκδόσεις ανάπτυξης στο GitHub μαζί με τις σταθερές εκδόσεις. Οι παραγωγικές πύλες πρέπει να παραμένουν στο κανάλι Παραγωγής (Σταθερή).',
-        prereleaseBadge: 'Προέκδοση Dev',
-        stableReleaseBadge: 'Σταθερή Παραγωγής',
-        dialogPrereleaseWarning:
-            'Πρόκειται για προαιρετική προέκδοση Ανάπτυξης (όχι την τρέχουσα σταθερή έκδοση Παραγωγής). Μπορείτε να επιστρέψετε στο κανάλι Παραγωγής (Σταθερή) ανά πάσα στιγμή.',
-        checkGitHubBtn: 'Έλεγχος GitHub για ενημερώσεις',
-        checkingBtn: 'Έλεγχος εκδόσεων GitHub…',
-        upToDateBanner: (ver) => `Αυτός ο κόμβος OSCAR εκτελεί την τελευταία δημοσιευμένη έκδοση GitHub (${ver}).`,
-        updateAvailableBanner: (cur, next) => `Διαθέσιμη ενημέρωση: OSCAR ${cur} → ${next} (συμβατή χωρίς απώλεια δεδομένων).`,
-        sandboxReadOnlyAlert:
-            'Βρίσκεστε στο περιβάλλον εξάσκησης :8444. Η ενημέρωση συστήματος εκτελείται μόνο στην κύρια πύλη (:443).',
-        bridgeInactiveHint:
-            'Για εγκατάσταση με 1 κλικ από το πρόγραμμα περιήγησης, ενεργοποιήστε τη γέφυρα κεντρικού συστήματος παρακάτω ή χρησιμοποιήστε το CLI.',
-        releaseNotesTitle: 'Σύνοψη δημοσιευμένης έκδοσης',
-        viewOnGitHubBtn: 'Σημειώσεις έκδοσης στο GitHub',
-        sha256Label: 'Αναμενόμενο SHA-256',
-        sizeLabel: 'Μέγεθος πακέτου',
-        backupCheckboxLabel: 'Δημιουργία κρυπτογραφημένου αντιγράφου ασφαλείας πριν από την αναβάθμιση',
-        installFromGitHubBtn: (ver) => `Λήψη & εγκατάσταση OSCAR ${ver}`,
-        reinstallFromGitHubBtn: (ver) => `Επαλήθευση & επανεγκατάσταση OSCAR ${ver}`,
-        offlineSectionTitle: 'Μεταφόρτωση πακέτου .zip εκτός σύνδεσης (Air-Gapped)',
-        offlineSectionDesc:
-            'Σε απομονωμένες πύλες χωρίς πρόσβαση στο διαδίκτυο, επιλέξτε επίσημο αρχείο oscar-<έκδοση>.zip.',
-        chooseZipBtn: 'Επιλογή αρχείου .zip',
-        optionalShaLabel: 'Προαιρετικό SHA-256 (64 δεκαεξαδικοί χαρακτήρες)',
-        uploadAndInstallBtn: 'Μεταφόρτωση & εγκατάσταση',
-        stageOnlyBtn: 'Μόνο μεταφόρτωση & επαλήθευση',
-        dialogConfirmTitle: (ver) => `Αναβάθμιση του OSCAR στην έκδοση ${ver};`,
-        dialogConfirmBody: (cur, ver) =>
-            `Το OSCAR θα πραγματοποιήσει ανώνυμη λήψη του oscar-${ver}.zip από το ORNL/oscar, θα επαληθεύσει το SHA-256, θα το εξαγάγει δίπλα στην ${cur} και θα επανεκκινήσει τα κοντέινερ.`,
-        dialogSafeGuarantees: [
-            'Δεν απαιτείται λογαριασμός GitHub, OAuth ή προσωπικό διακριτικό (PAT).',
-            'Διατηρούνται όλα τα δεδομένα PostgreSQL, αρχεία Parquet, χρήστες, Passkeys και πιστοποιητικά TLS.',
-            'Σε περίπτωση αποτυχίας ελέγχου υγείας HTTPS, γίνεται αυτόματη επαναφορά στην προηγούμενη έκδοση.',
-        ],
-        cancelBtn: 'Ακύρωση',
-        confirmStartUpgradeBtn: (ver) => `Έναρξη αναβάθμισης σε ${ver}`,
-        dialogProgressTitle: (ver) => `Αναβάθμιση OSCAR σε ${ver}`,
-        escBlockedNote: 'Η αναβάθμιση βρίσκεται σε εξέλιξη· κρατήστε αυτό το παράθυρο ανοιχτό κατά την επανεκκίνηση.',
-        reconnectingStatus: 'Επανεκκίνηση κοντέινερ OSCAR — αναμονή ετοιμότητας HTTPS…',
-        completedBanner: (ver) => `Η αναβάθμιση σε OSCAR ${ver} ολοκληρώθηκε επιτυχώς.`,
-        rolledBackBanner: (cur) => `Η αναβάθμιση απέτυχε στον έλεγχο υγείας και επανήλθε αυτόματα στο OSCAR ${cur}.`,
-        reloadConsoleBtn: 'Επαναφόρτωση κονσόλας τώρα',
-        closeBtn: 'Κλείσιμο',
-        cliFallbackTitle: 'Ισοδύναμες εντολές CLI κεντρικού συστήματος',
-        stages: {
-            IDLE: 'Αδράνεια',
-            QUEUED: 'Σε ουρά για την υπηρεσία κεντρικού συστήματος…',
-            CHECKING: 'Έλεγχος μεταδεδομένων και SHA-256 στο GitHub…',
-            BACKING_UP: 'Δημιουργία κρυπτογραφημένου αντιγράφου ασφαλείας…',
-            DOWNLOADING: 'Λήψη πακέτου από το GitHub Releases…',
-            VERIFYING_SHA256: 'Επαλήθευση SHA-256…',
-            EXTRACTING: 'Εξαγωγή σε καθαρό παράλληλο κατάλογο…',
-            UPGRADING_CONTAINERS: 'Αναβάθμιση εικόνων και κοντέινερ…',
-            WAITING_HEALTHY: 'Επαλήθευση ετοιμότητας HTTPS…',
-            RECONNECTING: 'Επανασύνδεση συνεδρίας προγράμματος περιήγησης…',
-            ROLLING_BACK: 'Αυτόματη επαναφορά προηγούμενης έκδοσης…',
-            ROLLED_BACK: 'Επαναφέρθηκε στην προηγούμενη έκδοση.',
-            COMPLETED: 'Η αναβάθμιση ολοκληρώθηκε!',
-            FAILED: 'Αποτυχία πριν από την τροποποίηση κοντέινερ.',
-        },
-    },
-};
+        diskSpaceBadge: (gib: number) =>
+            interpolateTemplate(str('diskSpaceBadge'), { gib: gib.toFixed(1) }),
+        upToDateBanner: (ver: string) =>
+            interpolateTemplate(str('upToDateBanner'), { ver }),
+        updateAvailableBanner: (cur: string, next: string) =>
+            interpolateTemplate(str('updateAvailableBanner'), { cur, next }),
+        installFromGitHubBtn: (ver: string) =>
+            interpolateTemplate(str('installFromGitHubBtn'), { ver }),
+        reinstallFromGitHubBtn: (ver: string) =>
+            interpolateTemplate(str('reinstallFromGitHubBtn'), { ver }),
+        dialogConfirmTitle: (ver: string) =>
+            interpolateTemplate(str('dialogConfirmTitle'), { ver }),
+        dialogConfirmBody: (cur: string, ver: string) =>
+            interpolateTemplate(str('dialogConfirmBody'), { cur, ver }),
+        confirmStartUpgradeBtn: (ver: string) =>
+            interpolateTemplate(str('confirmStartUpgradeBtn'), { ver }),
+        dialogProgressTitle: (ver: string) =>
+            interpolateTemplate(str('dialogProgressTitle'), { ver }),
+        completedBanner: (ver: string) =>
+            interpolateTemplate(str('completedBanner'), { ver }),
+        rolledBackBanner: (cur: string) =>
+            interpolateTemplate(str('rolledBackBanner'), { cur }),
+    };
+}
 
 function formatMegabytes(bytes?: number): string {
     if (!bytes || bytes <= 0) return '—';
@@ -410,7 +145,8 @@ export interface SystemUpdateCardProps {
 
 export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
     const { language } = useLanguage();
-    const copy = UPDATE_COPY[language] || UPDATE_COPY.en;
+    const bundle = useLocaleBundle(language);
+    const copy = buildSystemUpdateCopy(bundle.admin.systemUpdate);
 
     const [status, setStatus] = React.useState<SystemUpdateStatusResponse | null>(null);
     const [loadingStatus, setLoadingStatus] = React.useState(true);
@@ -435,6 +171,7 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
     const [reconnecting, setReconnecting] = React.useState(false);
     const [escAttemptNote, setEscAttemptNote] = React.useState(false);
     const sawContainerRestartRef = React.useRef(false);
+    const activeRequestIdRef = React.useRef<string | null>(null);
 
     const isActivelyUpgrading =
         dialogPhase === 'progress' &&
@@ -449,6 +186,7 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                 setCreateBackupFirst(true);
             }
             if (s.state === 'RUNNING' || s.state === 'QUEUED') {
+                activeRequestIdRef.current = s.activeJob?.requestId || null;
                 setPendingTargetVersion(s.targetVersion || s.latestRelease?.latestVersion || '');
                 setDialogPhase('progress');
             }
@@ -494,6 +232,7 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
             dlg.returnValue = '';
             setEscAttemptNote(false);
             if (!isActivelyUpgrading) {
+                activeRequestIdRef.current = null;
                 setDialogPhase('closed');
             }
         };
@@ -516,20 +255,42 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                 const next = await fetchSystemUpdateStatus();
                 if (cancelled) return;
                 setReconnecting(false);
-                setStatus(next);
 
-                if (
+                const expectedRequestId = activeRequestIdRef.current;
+                const polledRequestId = next.activeJob?.requestId || '';
+                const reachedTargetAfterRestart =
                     sawContainerRestartRef.current &&
-                    pendingTargetVersion &&
+                    Boolean(pendingTargetVersion) &&
                     next.currentVersion === pendingTargetVersion &&
-                    next.state !== 'RUNNING'
-                ) {
+                    next.state !== 'RUNNING';
+
+                // While waiting for the detached host agent to pick up a newly queued request
+                // (for example on Windows' 1-minute Task Scheduler cadence), status.json still
+                // reflects the previous run (such as a prior FAILED or IDLE state). Ignore
+                // mismatched requestId snapshots until the agent claims our request or the
+                // container restarts onto the requested version.
+                if (expectedRequestId && polledRequestId !== expectedRequestId && !reachedTargetAfterRestart) {
+                    return;
+                }
+
+                if (reachedTargetAfterRestart) {
+                    activeRequestIdRef.current = null;
                     setStatus({
                         ...next,
                         state: 'COMPLETED',
                         stage: 'COMPLETED',
                         progressPercent: 100,
                     });
+                    return;
+                }
+
+                setStatus(next);
+                if (
+                    next.state === 'COMPLETED' ||
+                    next.state === 'FAILED' ||
+                    next.state === 'ROLLED_BACK'
+                ) {
+                    activeRequestIdRef.current = null;
                 }
             } catch (err) {
                 if (cancelled) return;
@@ -613,6 +374,7 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                 createBackupFirst,
                 channel: activeChannel,
             });
+            activeRequestIdRef.current = started.activeJob?.requestId || null;
             setStatus(started);
             setDialogPhase('progress');
         } catch (err: any) {
@@ -641,6 +403,7 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                     text: `Verified and staged ${res.stagedFileName} (version ${res.stagedVersion}, SHA-256 ${res.stagedSha256?.slice(0, 16)}…).`,
                 });
             } else {
+                activeRequestIdRef.current = res.activeJob?.requestId || null;
                 setPendingTargetVersion(res.targetVersion || res.stagedVersion || '');
                 setDialogPhase('progress');
             }
@@ -651,7 +414,7 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
         }
     };
 
-    const curVer = status?.currentVersion || '4.2.0';
+    const curVer = status?.currentVersion || '4.3.0';
     const rel = status?.latestRelease;
     const activeStageKey = reconnecting ? 'RECONNECTING' : (status?.stage || status?.state || 'IDLE');
     const activeStageLabel = copy.stages[activeStageKey] || status?.message || activeStageKey;

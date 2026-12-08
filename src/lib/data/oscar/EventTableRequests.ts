@@ -591,7 +591,7 @@ export function useAbortableEventQueries({
         settledTotalCountRef.current = null;
         countSettledRef.current = false;
         setCountQueryError(false);
-        if (previousFilterKey !== null && previousFilterKey !== filterKey) {
+        if (!forcedRefresh && previousFilterKey !== null && previousFilterKey !== filterKey) {
             const knownForFilter = lastKnownCountByFilterRef.current.get(filterKey);
             if (knownForFilter !== undefined) {
                 rowCountRef.current = knownForFilter;
@@ -640,9 +640,13 @@ export function useAbortableEventQueries({
                 || requestId !== countRequestRef.current
             ) return;
             console.error("Error fetching filtered event counts", error);
-            const fallbackKnown = lastKnownCountByFilterRef.current.get(filterKey) ?? 0;
-            rowCountRef.current = fallbackKnown;
-            setRowCount(fallbackKnown);
+            const fallbackKnown = forcedRefresh
+                ? undefined
+                : lastKnownCountByFilterRef.current.get(filterKey);
+            if (fallbackKnown !== undefined) {
+                rowCountRef.current = fallbackKnown;
+                setRowCount(fallbackKnown);
+            }
             setCountQueryError(true);
         } finally {
             if (inFlightTotalCountRef.current?.controller === controller) {

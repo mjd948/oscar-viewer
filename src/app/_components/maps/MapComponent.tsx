@@ -47,7 +47,10 @@ import {useLanguage} from '@/app/contexts/LanguageContext';
 import {EventType} from "osh-js/source/core/event/EventType";
 import {removeRealtimeEventSubscription} from "@/lib/data/oscar/RealtimeEventNotification";
 import {
+    attachMapPopupNavigation,
     buildLaneExtentSignature,
+    buildLanePopupHtml,
+    buildLaneViewMapHref,
     buildMobileAlarmPopupHtml,
     buildSiteDiagramUrl,
     escapeHtml,
@@ -194,12 +197,18 @@ export default function MapComponent({
     const siteDiagramLayersRef = useRef<Map<string, L.ImageOverlay>>(new Map());
     const siteDiagramBoundsRef = useRef<L.LatLngBounds | null>(null);
     const laneMarkerLayersRef = useRef<Map<string, L.Marker>>(new Map());
+    const markerRenderCacheRef = useRef<WeakMap<L.Marker, {iconKey: string; popupHtml: string}>>(new WeakMap());
+    const detachPopupNavigationRef = useRef<(() => void) | null>(null);
     const locationListRef = useRef<LaneMarkerState[]>([]);
     const hasUserAdjustedViewRef = useRef(false);
     const isProgrammaticViewChangeRef = useRef(false);
     const previousLanguageRef = useRef(language);
     const {activeViewKey, laneMapReady, scopedHref} = useContext(DataSourceContext);
     const dispatch = useAppDispatch();
+    const routerRef = useRef(router);
+    routerRef.current = router;
+    const dispatchRef = useRef(dispatch);
+    dispatchRef.current = dispatch;
 
     const nodes = useSelector((state: RootState) => selectNodes(state));
 
@@ -870,27 +879,16 @@ export default function MapComponent({
             };
             view.map.on("dragstart", markUserAdjustedView);
             view.map.on("zoomstart", markUserAdjustedView);
-            const bindPopupNavigation = (popup: any) => {
-                const popupEl: HTMLElement | undefined = popup?.getElement?.();
-                if (!popupEl) return;
-                popupEl.querySelectorAll<HTMLButtonElement>(".popup-button[data-nav-href]").forEach((btn) => {
-                    btn.onclick = (clickEvt) => {
-                        clickEvt.preventDefault();
-                        const dest = btn.getAttribute("data-nav-href");
-                        if (dest && dest.startsWith("/") && !dest.startsWith("//")) router.push(dest);
-                    };
-                });
-            };
-            view.map.on("popupopen", (evt: any) => {
-                const popup = evt?.popup;
-                bindPopupNavigation(popup);
-                // Replacing an open popup's content (a walker re-rendered by its 1 Hz fixes, a phone's
-                // live readings) recreates its buttons; bind the new ones too.
-                if (popup && !popup._oscarNavigationBound) {
-                    popup._oscarNavigationBound = true;
-                    popup.on("contentupdate", () => bindPopupNavigation(popup));
-                }
-            });
+            detachPopupNavigationRef.current?.();
+            detachPopupNavigationRef.current = attachMapPopupNavigation(
+                view.map.getContainer(),
+                (dest, laneName) => {
+                    if (laneName) {
+                        dispatchRef.current(setCurrentLane(laneName));
+                    }
+                    routerRef.current.push(dest);
+                },
+            );
 
             const siteDiagramPane = view.map.createPane(SITE_DIAGRAM_PANE);
             siteDiagramPane.style.zIndex = String(SITE_DIAGRAM_PANE_Z_INDEX);
@@ -913,6 +911,8 @@ export default function MapComponent({
 
         return () =>{
             if(isInit && leafletViewRef.current != null){
+                detachPopupNavigationRef.current?.();
+                detachPopupNavigationRef.current = null;
                 siteDiagramLayersRef.current.clear();
                 siteDiagramBoundsRef.current = null;
                 offlineBoundsRef.current = null;
@@ -984,6 +984,8 @@ export default function MapComponent({
         previousLanguageRef.current = language;
 
         if (leafletViewRef.current) {
+            detachPopupNavigationRef.current?.();
+            detachPopupNavigationRef.current = null;
             siteDiagramLayersRef.current.clear();
             siteDiagramBoundsRef.current = null;
             laneMarkerLayersRef.current.clear();
@@ -1002,6 +1004,7 @@ export default function MapComponent({
         locationList.forEach((laneMarker) => {
             const {laneName, location, status} = laneMarker;
             renderedLaneNames.add(laneName);
+            let iconKey: string;
             let markerIcon: L.Icon | L.DivIcon;
             if (laneMarker.mobile) {
                 const lastSeenAt = walkerLastSeen(laneMarker.lastFixAt, deviceMessageAtRef.current.get(laneName));
@@ -1016,6 +1019,7 @@ export default function MapComponent({
                             time: new Date(note.at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}),
                         })}`
                         : laneName;
+                iconKey = `mobile:${state}:${title}`;
                 markerIcon = L.divIcon({
                     className: 'mobile-unit-marker',
                     iconSize: [30, 30],
@@ -1024,13 +1028,17 @@ export default function MapComponent({
                     html: walkerIconHtml(state, title),
                 });
             } else {
+                const iconUrl = getMarkerIcon(status);
+                iconKey = `fixed:${iconUrl}`;
                 markerIcon = L.icon({
-                    iconUrl: getMarkerIcon(status),
+                    iconUrl,
                     iconSize: LANE_MARKER_ICON_SIZE,
                     iconAnchor: LANE_MARKER_ICON_ANCHOR,
                 });
             }
+            const nextPopupHtml = getContent(laneName, status);
             let marker = laneMarkerLayersRef.current.get(laneName);
+            const cached = marker ? markerRenderCacheRef.current.get(marker) : undefined;
 
             if (!marker) {
                 marker = L.marker([location.lat, location.lon], {
@@ -1044,17 +1052,25 @@ export default function MapComponent({
                     direction: 'center',
                     offset: L.point(-5, -15),
                 });
-                marker.on('click', () => dispatch(setCurrentLane(laneName)));
+                marker.on('click', () => dispatchRef.current(setCurrentLane(laneName)));
+                marker.bindPopup(nextPopupHtml, {offset: L.point(-5, -15)});
                 laneMarkerLayersRef.current.set(laneName, marker);
+                markerRenderCacheRef.current.set(marker, {iconKey, popupHtml: nextPopupHtml});
             } else {
-                marker.setLatLng([location.lat, location.lon]);
-                marker.setIcon(markerIcon);
+                const currentLatLng = marker.getLatLng();
+                if (currentLatLng.lat !== location.lat || currentLatLng.lng !== location.lon) {
+                    marker.setLatLng([location.lat, location.lon]);
+                }
+                if (cached?.iconKey !== iconKey) {
+                    marker.setIcon(markerIcon);
+                }
+                if (!marker.getPopup()) {
+                    marker.bindPopup(nextPopupHtml, {offset: L.point(-5, -15)});
+                } else if (cached?.popupHtml !== nextPopupHtml) {
+                    marker.setPopupContent(nextPopupHtml);
+                }
+                markerRenderCacheRef.current.set(marker, {iconKey, popupHtml: nextPopupHtml});
             }
-
-            if (marker.getPopup())
-                marker.setPopupContent(getContent(status, laneName));
-            else
-                marker.bindPopup(getContent(status, laneName), {offset: L.point(-5, -15)});
         });
 
         laneMarkerLayersRef.current.forEach((marker, laneName) => {
@@ -1063,7 +1079,7 @@ export default function MapComponent({
                 laneMarkerLayersRef.current.delete(laneName);
             }
         });
-    }, [locationList, isInit, language, t, sweepTick]);
+    }, [locationList, isInit, language, scopedHref, t, sweepTick]);
 
     useEffect(() => {
         if (!isInit || !laneExtentSignature)
@@ -1276,21 +1292,17 @@ export default function MapComponent({
         }
     }
 
-    function getContent(status: string, laneName?: string) {
+    function getContent(laneName: string, status: string) {
         const normalizedStatus = typeof status === 'string' && status ? status : 'None';
         const statusKey = normalizedStatus.toLowerCase().replace(/[ -]/g, '');
-        const safeStatus = escapeHtml(t('statusValue', {status: t(`status.${statusKey}`)}));
-        const safeHref = escapeHtml(scopedHref('/lane-view'));
-        const safeLabel = escapeHtml(t('viewLane'));
-        // phone lanes only: counts, dose, model and battery, escaped ("" for every other lane)
-        const readings = laneName ? mobileReadingsHtml(mobileReadingsRef.current.get(laneName), readingLabel, language) : '';
-
-        return (
-            `<div id='popup-data-layer' class='point-popup'><hr/>
-                <h3 class='popup-text-status'>${safeStatus}</h3>${readings}
-                <button data-nav-href="${safeHref}" class="popup-button" type="button">${safeLabel}</button>
-            </div>`
-        );
+        return buildLanePopupHtml({
+            laneName,
+            statusText: t('statusValue', {status: t(`status.${statusKey}`)}),
+            href: buildLaneViewMapHref(scopedHref, laneName),
+            viewLaneLabel: t('viewLane'),
+            // phone lanes only: counts, dose, model and battery, escaped ("" for every other lane)
+            readingsHtml: mobileReadingsHtml(mobileReadingsRef.current.get(laneName), readingLabel, language),
+        });
     }
 
     // The realtime handlers outlive renders; let them build popups with this render's language.
@@ -1308,7 +1320,10 @@ export default function MapComponent({
         const marker = laneMarkerLayersRef.current.get(laneName);
         if (!marker?.getPopup()) return;
         const status = locationListRef.current.find((item) => item.laneName === laneName)?.status ?? 'None';
-        marker.setPopupContent(popupContentRef.current(status, laneName));
+        const html = popupContentRef.current(laneName, status);
+        marker.setPopupContent(html);
+        const cached = markerRenderCacheRef.current.get(marker);
+        if (cached) markerRenderCacheRef.current.set(marker, {...cached, popupHtml: html});
     }
 
     return (

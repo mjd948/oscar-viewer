@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import {useEffect, useState} from 'react';
-import {CSSObject, styled, Theme} from '@mui/material/styles';
+import {CSSObject, styled, Theme, useTheme} from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import MuiDrawer from '@mui/material/Drawer';
 import MuiAppBar, {AppBarProps as MuiAppBarProps} from '@mui/material/AppBar';
@@ -14,6 +14,7 @@ import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import MenuIcon from '@mui/icons-material/Menu';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
@@ -23,6 +24,7 @@ import WarningRoundedIcon from '@mui/icons-material/WarningRounded';
 import LocationOnRoundedIcon from '@mui/icons-material/LocationOnRounded';
 import CloudRoundedIcon from '@mui/icons-material/CloudRounded';
 import ManageAccountsRoundedIcon from '@mui/icons-material/ManageAccountsRounded';
+import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import UsbRoundedIcon from '@mui/icons-material/UsbRounded';
 import ExtensionRoundedIcon from '@mui/icons-material/ExtensionRounded';
 import NotificationsRoundedIcon from '@mui/icons-material/NotificationsRounded';
@@ -84,12 +86,19 @@ import {
 } from "@/lib/data/oscar/WhatsNewCatalog";
 import SchoolRoundedIcon from "@mui/icons-material/SchoolRounded";
 import SplitscreenRoundedIcon from "@mui/icons-material/SplitscreenRounded";
+import GroupRoundedIcon from "@mui/icons-material/GroupRounded";
+import VerifiedUserRoundedIcon from "@mui/icons-material/VerifiedUserRounded";
 import TrainingCoachDock from "@/app/_components/sandbox/TrainingCoachDock";
 import {TRAINING_COACH_UI} from "@/lib/data/oscar/TrainingCurriculum";
 import {
     dispatchSandboxRefreshEvents,
     fetchSandboxActiveStatus,
+    formatSandboxParticipantList,
+    getOrCreateSandboxTabId,
+    isDedicatedAcademySession,
+    postSandboxPresenceHeartbeat,
     SandboxActiveStatus,
+    SandboxTrackId,
     SandboxVerificationSnapshot,
 } from "@/lib/data/oscar/TrainingSandboxApi";
 import {RootState} from "@/lib/state/Store";
@@ -107,7 +116,7 @@ import {
 } from "@/lib/data/oscar/UpsStatusApi";
 
 const drawerWidth = 276;
-const drawerWidthMobile = 236;
+const drawerWidthMobile = 264;
 
 const openedMixin = (theme: Theme): CSSObject => ({
     width: drawerWidth,
@@ -163,14 +172,6 @@ const AppBar = styled(MuiAppBar, {
             duration: theme.transitions.duration.enteringScreen,
         }),
     }),
-    ...((open && !isDesktop) && {
-        width: `calc(100% - ${drawerWidthMobile}px)`,
-        // Entrance transition
-        transition: theme.transitions.create(['transform'], {
-            easing: theme.transitions.easing.sharp,
-            duration: theme.transitions.duration.enteringScreen,
-        }),
-    }),
 }));
 
 const Drawer = styled(MuiDrawer, {shouldForwardProp: (prop) => prop !== 'open'})(
@@ -190,8 +191,15 @@ const Drawer = styled(MuiDrawer, {shouldForwardProp: (prop) => prop !== 'open'})
     }),
 );
 
-export default function Navbar({children}: { children: React.ReactNode }) {
+export default function Navbar({
+    children,
+    onAcademyRedirect,
+}: {
+    children: React.ReactNode;
+    onAcademyRedirect?: (url: string) => void;
+}) {
     const { isDesktop } = useBreakpoint();
+    const theme = useTheme();
 
     const [settingsAnchorEl, setSettingsAnchorEl] = useState<null | HTMLElement>(null); // Anchor element for settings menu
     const settingsMenuOpen = Boolean(settingsAnchorEl); // Open state for settings menu
@@ -239,6 +247,7 @@ export default function Navbar({children}: { children: React.ReactNode }) {
     const scopedHref = dataSourceCtx?.scopedHref ?? ensureTrailingSlashRoute;
     const currentSession = dataSourceCtx?.currentSession ?? null;
     const scopedViewLabelId = React.useId();
+    const drawerScopedViewLabelId = React.useId();
     const scopedViewDropdown = React.useMemo(
         () => resolveScopedViewDropdownState({
             availableViews,
@@ -335,7 +344,10 @@ export default function Navbar({children}: { children: React.ReactNode }) {
             }
         }
         prevSandboxVerificationRef.current = nextVer;
-        setSandboxStatus(next);
+        setSandboxStatus((prev) => ({
+            ...next,
+            presence: next.presence !== undefined ? next.presence : prev.presence,
+        }));
     }, []);
 
     const refreshSandboxStatus = React.useCallback(() => {
@@ -376,6 +388,113 @@ export default function Navbar({children}: { children: React.ReactNode }) {
             if (pollTimer) clearInterval(pollTimer);
         };
     }, [applyNextSandboxStatus]);
+
+    const sandboxActiveTrackRef = React.useRef<SandboxTrackId | undefined>(sandboxStatus.activeTrack);
+    sandboxActiveTrackRef.current = sandboxStatus.activeTrack;
+    const prevHeartbeatTrackRef = React.useRef<SandboxTrackId | undefined>(undefined);
+
+    useEffect(() => {
+        if (!sandboxStatus.sandboxMode) {
+            prevHeartbeatTrackRef.current = undefined;
+            return;
+        }
+        let cancelled = false;
+        let leaveSent = false;
+        const tabId = getOrCreateSandboxTabId();
+        prevHeartbeatTrackRef.current = sandboxActiveTrackRef.current;
+
+        const sendHeartbeat = () => {
+            if (cancelled) return;
+            if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+                return;
+            }
+            leaveSent = false;
+            void postSandboxPresenceHeartbeat(tabId, sandboxActiveTrackRef.current).then((snap) => {
+                if (!cancelled && snap) {
+                    setSandboxStatus((prev) => (prev.sandboxMode ? { ...prev, presence: snap } : prev));
+                }
+            });
+        };
+
+        const sendLeave = () => {
+            if (leaveSent) return;
+            leaveSent = true;
+            void postSandboxPresenceHeartbeat(tabId, sandboxActiveTrackRef.current, true);
+        };
+
+        const onVisibilityChange = () => {
+            if (typeof document !== "undefined" && document.visibilityState === "visible" && !cancelled) {
+                sendHeartbeat();
+            }
+        };
+
+        const onPageShow = (event: PageTransitionEvent) => {
+            if (event.persisted && !cancelled) {
+                sendHeartbeat();
+            }
+        };
+
+        sendHeartbeat();
+        const heartbeatTimer = setInterval(sendHeartbeat, 15_000);
+        if (typeof document !== "undefined") {
+            document.addEventListener("visibilitychange", onVisibilityChange);
+        }
+        if (typeof window !== "undefined") {
+            window.addEventListener("pagehide", sendLeave);
+            window.addEventListener("pageshow", onPageShow);
+        }
+
+        return () => {
+            cancelled = true;
+            clearInterval(heartbeatTimer);
+            if (typeof document !== "undefined") {
+                document.removeEventListener("visibilitychange", onVisibilityChange);
+            }
+            if (typeof window !== "undefined") {
+                window.removeEventListener("pagehide", sendLeave);
+                window.removeEventListener("pageshow", onPageShow);
+            }
+            sendLeave();
+        };
+    }, [sandboxStatus.sandboxMode]);
+
+    useEffect(() => {
+        if (!sandboxStatus.sandboxMode) return;
+        const nextTrack = sandboxStatus.activeTrack;
+        const prevTrack = prevHeartbeatTrackRef.current;
+        prevHeartbeatTrackRef.current = nextTrack;
+        if (!nextTrack || !prevTrack || nextTrack === prevTrack) {
+            return;
+        }
+        if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+            return;
+        }
+        let cancelled = false;
+        const tabId = getOrCreateSandboxTabId();
+        void postSandboxPresenceHeartbeat(tabId, nextTrack).then((snap) => {
+            if (!cancelled && snap) {
+                setSandboxStatus((prev) => (prev.sandboxMode ? { ...prev, presence: snap } : prev));
+            }
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [sandboxStatus.sandboxMode, sandboxStatus.activeTrack]);
+
+    const isAcademySession = isDedicatedAcademySession(sandboxStatus);
+    const presenceSnapshot = sandboxStatus.presence ?? null;
+    const activePresenceBrowsers = presenceSnapshot?.activeBrowsers ?? 0;
+    const activePresenceUsers = presenceSnapshot?.activeUsers ?? 0;
+    const presenceParticipantList = React.useMemo(
+        () => formatSandboxParticipantList(presenceSnapshot, coachUi.presenceMoreParticipants),
+        [presenceSnapshot, coachUi],
+    );
+    const sandboxIndicatorTooltip = React.useMemo(() => {
+        if (!isAcademySession && presenceSnapshot !== null && activePresenceBrowsers <= 1) {
+            return `${coachUi.sandboxBannerNote} · ${coachUi.presenceSoloTooltip}`;
+        }
+        return coachUi.sandboxBannerNote;
+    }, [isAcademySession, presenceSnapshot, activePresenceBrowsers, coachUi]);
 
     useEffect(() => {
         if (!authenticatedUsername) {
@@ -642,8 +761,14 @@ export default function Navbar({children}: { children: React.ReactNode }) {
     const drawerContent = (
         <>
             <DrawerHeader>
-                <IconButton onClick={handleDrawerClose} aria-label={t('closeDrawer')}>
-                    <ChevronLeftIcon/>
+                <IconButton
+                    onClick={handleDrawerClose}
+                    aria-label={t('closeDrawer')}
+                    sx={{ minInlineSize: 44, minBlockSize: 44 }}
+                >
+                    {theme.direction === 'rtl'
+                        ? <ChevronRightIcon aria-hidden="true"/>
+                        : <ChevronLeftIcon aria-hidden="true"/>}
                 </IconButton>
             </DrawerHeader>
             <Divider/>
@@ -792,6 +917,146 @@ export default function Navbar({children}: { children: React.ReactNode }) {
         </>
     )
 
+    const settingsMenuHorizontal = theme.direction === 'rtl' ? 'left' : 'right';
+
+    const mobileDrawerFooter = (
+        <Box
+            data-testid="mobile-drawer-footer"
+            sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}
+        >
+            {scopedViewDropdown.mode === "badge" && activeViewKey && (
+                <Chip
+                    label={t('operationalViewValue', {view: activeViewKey})}
+                    color="primary"
+                    variant="outlined"
+                    size="small"
+                    data-testid="drawer-scoped-view-badge"
+                    sx={{ alignSelf: 'flex-start', maxInlineSize: '100%' }}
+                />
+            )}
+            {scopedViewDropdown.mode === "dropdown" && (
+                <FormControl size="small" fullWidth>
+                    <InputLabel id={drawerScopedViewLabelId}>{t('scopedViewMenuLabel')}</InputLabel>
+                    <Select
+                        labelId={drawerScopedViewLabelId}
+                        label={t('scopedViewMenuLabel')}
+                        value={scopedSelectValue}
+                        displayEmpty={scopedSelectValue === "" && Boolean(activeViewKey)}
+                        renderValue={
+                            scopedSelectValue === "" && activeViewKey
+                                ? () => activeViewKey
+                                : undefined
+                        }
+                        onOpen={() => {
+                            void dataSourceCtx?.refreshOperationalViews?.();
+                        }}
+                        onChange={(event) => {
+                            handleScopedViewChange(event);
+                            handleDrawerClose();
+                        }}
+                        data-testid="drawer-scoped-view-select"
+                        sx={{ minBlockSize: 44 }}
+                    >
+                        {scopedViewDropdown.includeAllLanes && (
+                            <MenuItem value={ALL_LANES_SELECT_VALUE} sx={{ minBlockSize: 44 }}>
+                                {totalCatalogLaneCount > 0
+                                    ? t('scopedViewAllLanesCount', {count: totalCatalogLaneCount})
+                                    : t('scopedViewAllLanes')}
+                            </MenuItem>
+                        )}
+                        {scopedViewDropdown.options.map((option) => (
+                            <MenuItem key={option.key} value={option.key} sx={{ minBlockSize: 44 }}>
+                                {typeof option.laneCount === "number"
+                                    ? t('scopedViewOptionWithCount', {view: option.key, count: option.laneCount})
+                                    : option.key}
+                            </MenuItem>
+                        ))}
+                    </Select>
+                </FormControl>
+            )}
+            {sandboxStatus.sandboxMode && (
+                <Button
+                    size="small"
+                    fullWidth
+                    variant={coachOpen ? "contained" : "outlined"}
+                    color="warning"
+                    startIcon={<SchoolRoundedIcon fontSize="small" aria-hidden="true" />}
+                    onClick={() => {
+                        handleDrawerClose();
+                        setCoachOpen((prev) => !prev);
+                    }}
+                    data-testid="drawer-training-coach-toggle"
+                    sx={{ justifyContent: 'flex-start', textTransform: 'none', fontWeight: 700, minBlockSize: 44 }}
+                >
+                    {coachUi.coachButtonLabel}
+                </Button>
+            )}
+            {!sandboxStatus.sandboxMode && (
+                <Button
+                    size="small"
+                    fullWidth
+                    color={coachOpen ? "primary" : "inherit"}
+                    variant={coachOpen ? "contained" : "outlined"}
+                    startIcon={<SchoolRoundedIcon fontSize="small" aria-hidden="true" />}
+                    aria-pressed={coachOpen}
+                    onClick={() => {
+                        handleDrawerClose();
+                        setCoachOpen((prev) => !prev);
+                    }}
+                    data-testid="drawer-walkthrough-button"
+                    sx={{ justifyContent: 'flex-start', textTransform: 'none', fontWeight: 600, minBlockSize: 44 }}
+                >
+                    {coachUi.walkthroughButtonLabel}
+                </Button>
+            )}
+            <Box>
+                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+                    {t('languageSelector')}
+                </Typography>
+                <LanguageSelector
+                    variant="full"
+                    testId="drawer-language-selector"
+                    fullWidth
+                    onLanguageSelected={handleDrawerClose}
+                />
+            </Box>
+            {authenticatedUsername && (
+                <Button
+                    component={Link}
+                    prefetch={false}
+                    href={scopedHref('/users')}
+                    onClick={handleDrawerClose}
+                    color="inherit"
+                    variant="outlined"
+                    size="small"
+                    fullWidth
+                    startIcon={<ManageAccountsRoundedIcon fontSize="small" aria-hidden="true" />}
+                    data-testid="drawer-user-account-btn"
+                    sx={{ justifyContent: 'flex-start', textTransform: 'none', minBlockSize: 44 }}
+                >
+                    <Typography variant="body2" noWrap sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {t('signedInAs', {username: currentSession?.displayName || authenticatedUsername})}
+                    </Typography>
+                </Button>
+            )}
+            <Button
+                color="inherit"
+                variant="outlined"
+                size="small"
+                fullWidth
+                startIcon={<LogoutRoundedIcon fontSize="small" aria-hidden="true" />}
+                onClick={() => {
+                    handleDrawerClose();
+                    void handleLogout();
+                }}
+                data-testid="drawer-logout-btn"
+                sx={{ justifyContent: 'flex-start', minBlockSize: 44 }}
+            >
+                {t('logOut')}
+            </Button>
+        </Box>
+    );
+
     return (
         <Box sx={{display: 'flex', minInlineSize: 0, maxInlineSize: '100%'}}>
             <CssBaseline/>
@@ -808,27 +1073,29 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                 }}
                 isDesktop={isDesktop}
             >
-                <Toolbar>
+                <Toolbar sx={{ px: { xs: 1, sm: 2 }, minBlockSize: { xs: 56, sm: 64 } }}>
                     <IconButton
                         color="inherit"
                         aria-label={t('openDrawer')}
                         data-testid="navbar-drawer-toggle"
                         onClick={handleDrawerOpen}
-                        edge="start"
                         sx={{
-                            marginRight: 5,
+                            marginInlineEnd: { xs: 0.5, sm: 2, md: 4 },
+                            minInlineSize: 44,
+                            minBlockSize: 44,
+                            flexShrink: 0,
                             ...(drawerOpen && {display: 'none'}),
                         }}
                     >
-                        <MenuIcon/>
+                        <MenuIcon aria-hidden="true"/>
                     </IconButton>
-                    <Stack direction="row" sx={{flex: '1 1 0%', minInlineSize: 0, gap: 1}} alignItems="center" justifyContent="space-between">
-                        <Stack direction="row" spacing={1} alignItems="center" sx={{minInlineSize: 0, flexShrink: 1}}>
+                    <Stack direction="row" sx={{flex: '1 1 0%', minInlineSize: 0, gap: { xs: 0.5, sm: 1 }}} alignItems="center" justifyContent="space-between">
+                        <Stack direction="row" spacing={{ xs: 0.5, sm: 1 }} alignItems="center" sx={{minInlineSize: 0, flexShrink: 1}}>
                             <Typography variant="h6" noWrap component="div" sx={{minInlineSize: 0, flexShrink: 1}}>
                                 {t('appTitle')}
                             </Typography>
                             {sandboxStatus.sandboxMode && (
-                                <Tooltip title={coachUi.sandboxBannerNote} arrow>
+                                <Tooltip title={sandboxIndicatorTooltip} arrow>
                                     <Chip
                                         size="small"
                                         color="warning"
@@ -838,7 +1105,52 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                                                 : coachUi.sandboxBadge
                                         }
                                         data-testid="navbar-sandbox-indicator"
-                                        sx={{fontWeight: 800, flexShrink: 0}}
+                                        sx={{fontWeight: 800, flexShrink: 0, display: { xs: 'none', sm: 'inline-flex' }}}
+                                    />
+                                </Tooltip>
+                            )}
+                            {sandboxStatus.sandboxMode && !isAcademySession && activePresenceBrowsers >= 2 && (
+                                <Tooltip
+                                    title={coachUi.presenceSharedTooltip(presenceParticipantList)}
+                                    arrow
+                                >
+                                    <Chip
+                                        size="small"
+                                        color="warning"
+                                        variant="outlined"
+                                        icon={<GroupRoundedIcon fontSize="small" />}
+                                        label={
+                                            activePresenceUsers >= 2
+                                                ? coachUi.presenceBadgeBrowsersAndUsers(
+                                                      activePresenceBrowsers,
+                                                      activePresenceUsers,
+                                                  )
+                                                : coachUi.presenceBadgeBrowsersOnly(activePresenceBrowsers)
+                                        }
+                                        data-testid="navbar-sandbox-presence-badge"
+                                        sx={{fontWeight: 700, flexShrink: 0, display: { xs: 'none', md: 'inline-flex' }}}
+                                    />
+                                </Tooltip>
+                            )}
+                            {sandboxStatus.sandboxMode && isAcademySession && (
+                                <Tooltip
+                                    title={coachUi.academyBadgeTooltip(
+                                        sandboxStatus.academyOwner,
+                                        sandboxStatus.idleTtlMinutes,
+                                    )}
+                                    arrow
+                                >
+                                    <Chip
+                                        size="small"
+                                        color="success"
+                                        icon={<VerifiedUserRoundedIcon fontSize="small" />}
+                                        label={
+                                            activePresenceBrowsers >= 2
+                                                ? `${coachUi.academyPersonalBadge} · ${coachUi.academyTabsCount(activePresenceBrowsers)}`
+                                                : coachUi.academyPersonalBadge
+                                        }
+                                        data-testid="navbar-academy-session-badge"
+                                        sx={{fontWeight: 800, flexShrink: 0, display: { xs: 'none', sm: 'inline-flex' }}}
                                     />
                                 </Tooltip>
                             )}
@@ -847,10 +1159,10 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                                     size="small"
                                     variant={coachOpen ? "contained" : "outlined"}
                                     color="warning"
-                                    startIcon={<SchoolRoundedIcon fontSize="small" />}
+                                    startIcon={<SchoolRoundedIcon fontSize="small" aria-hidden="true" />}
                                     onClick={() => setCoachOpen((prev) => !prev)}
                                     data-testid="navbar-training-coach-toggle"
-                                    sx={{textTransform: 'none', fontWeight: 700, flexShrink: 0}}
+                                    sx={{textTransform: 'none', fontWeight: 700, flexShrink: 0, display: { xs: 'none', sm: 'inline-flex' }}}
                                 >
                                     {coachUi.coachButtonLabel}
                                 </Button>
@@ -864,7 +1176,7 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                                 alignItems: 'center',
                                 gap: 1,
                                 flex: '1 1 0%',
-                                minWidth: 0,
+                                minInlineSize: 0,
                                 overflow: 'hidden',
                             }}
                         />
@@ -875,16 +1187,17 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                                 variant="outlined"
                                 size="small"
                                 data-testid="navbar-scoped-view-badge"
-                                sx={{flexShrink: 0}}
+                                sx={{flexShrink: 0, display: { xs: 'none', sm: 'inline-flex' }}}
                             />
                         )}
                         {scopedViewDropdown.mode === "dropdown" && (
                             <FormControl
                                 size="small"
                                 sx={{
+                                    display: { xs: 'none', md: 'inline-flex' },
                                     flexShrink: 0,
-                                    minInlineSize: {xs: 136, sm: 184},
-                                    maxInlineSize: {xs: 180, sm: 260},
+                                    minInlineSize: {md: 168, lg: 184},
+                                    maxInlineSize: {md: 220, lg: 260},
                                 }}
                             >
                                 <InputLabel id={scopedViewLabelId}>{t('scopedViewMenuLabel')}</InputLabel>
@@ -929,7 +1242,7 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                                 </Select>
                             </FormControl>
                         )}
-                        <Stack direction="row" alignItems="center" spacing={1} sx={{flexShrink: 0}}>
+                        <Stack direction="row" alignItems="center" spacing={{ xs: 0.25, sm: 1 }} sx={{flexShrink: 0}}>
                             {authenticatedUsername && (
                                 <Button
                                     component={Link}
@@ -937,9 +1250,13 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                                     href={scopedHref('/users')}
                                     color="inherit"
                                     size="small"
-                                    startIcon={<ManageAccountsRoundedIcon fontSize="small" />}
+                                    startIcon={<ManageAccountsRoundedIcon fontSize="small" aria-hidden="true" />}
                                     data-testid="navbar-user-account-btn"
-                                    sx={{textTransform: 'none', maxWidth: {xs: 130, sm: 260}}}
+                                    sx={{
+                                        display: { xs: 'none', sm: 'inline-flex' },
+                                        textTransform: 'none',
+                                        maxInlineSize: { sm: 160, md: 220, lg: 260 },
+                                    }}
                                 >
                                     <Typography variant="body2" noWrap sx={{overflow: 'hidden', textOverflow: 'ellipsis'}}>
                                         {t('signedInAs', {username: currentSession?.displayName || authenticatedUsername})}
@@ -955,7 +1272,12 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                                     sx={{display: {xs: 'none', md: 'inline-flex'}}}
                                 />
                             )}
-                            <Button color="inherit" size="small" onClick={handleLogout}>
+                            <Button
+                                color="inherit"
+                                size="small"
+                                onClick={handleLogout}
+                                sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
+                            >
                                 {t('logOut')}
                             </Button>
                             <LanguageSelector />
@@ -971,6 +1293,7 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                                         data-testid="navbar-walkthrough-button"
                                         onClick={() => setCoachOpen((prev) => !prev)}
                                         sx={{
+                                            display: { xs: 'none', sm: 'inline-flex' },
                                             textTransform: "none",
                                             fontWeight: 600,
                                             flexShrink: 0,
@@ -978,8 +1301,8 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                                             "@media (pointer: coarse)": { minBlockSize: "44px" },
                                             px: { xs: 1, lg: 1.25 },
                                             "& .MuiButton-startIcon": {
-                                                mr: { xs: 0, lg: 0.75 },
-                                                ml: 0,
+                                                marginInlineEnd: { xs: 0, lg: 0.75 },
+                                                marginInlineStart: 0,
                                             },
                                         }}
                                     >
@@ -998,6 +1321,7 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                                         setHelpInitialTab(0);
                                         setHelpDialogOpen(true);
                                     }}
+                                    sx={{ minInlineSize: 44, minBlockSize: 44 }}
                                 >
                                     <Badge
                                         color="info"
@@ -1005,7 +1329,7 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                                         invisible={!whatsNewUnread}
                                         data-testid="navbar-help-whats-new-badge"
                                     >
-                                        <HelpOutlineRoundedIcon />
+                                        <HelpOutlineRoundedIcon aria-hidden="true" />
                                     </Badge>
                                 </IconButton>
                             </Tooltip>
@@ -1016,6 +1340,7 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                                     aria-label={t('openSettings')}
                                     data-testid="navbar-settings-button"
                                     onClick={handleSettingsMenuOpen}
+                                    sx={{ minInlineSize: 44, minBlockSize: 44 }}
                                 >
                                     <Badge
                                         color="warning"
@@ -1061,14 +1386,14 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                 }}
                 anchorOrigin={{
                     vertical: 'bottom',
-                    horizontal: 'right',
+                    horizontal: settingsMenuHorizontal,
                 }}
                 transformOrigin={{
                     vertical: 'top',
-                    horizontal: 'right',
+                    horizontal: settingsMenuHorizontal,
                 }}
                 PaperProps={{
-                    sx: { width: 320, maxWidth: '100%' }
+                    sx: { inlineSize: 320, maxInlineSize: 'calc(100dvw - 16px)' }
                 }}
             >
                 <Box sx={{ px: 2, py: 1.5, borderBottom: 1, borderColor: 'divider' }}>
@@ -1089,7 +1414,7 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                                 />
                             }
                             label={
-                                <Box sx={{marginLeft: 2}}>
+                                <Box sx={{marginInlineStart: 2}}>
                                     <Typography variant="body2" fontWeight={500}>
                                         {t('browserNotificationPermission')}
                                     </Typography>
@@ -1108,7 +1433,7 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                                 />
                             }
                             label={
-                                <Box sx={{marginLeft: 1.5}}>
+                                <Box sx={{marginInlineStart: 1.5}}>
                                     <Typography variant="body2" fontWeight={500}>
                                         {t('visualUnreadAlert')}
                                     </Typography>
@@ -1130,7 +1455,7 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                                 />
                             }
                             label={
-                                <Box sx={{marginLeft: 1.5}}>
+                                <Box sx={{marginInlineStart: 1.5}}>
                                     <Typography variant="body2" fontWeight={500}>
                                         {t('continuousAlarmAudio')}
                                     </Typography>
@@ -1148,7 +1473,7 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                         {t('alarmVolume')}
                     </Typography>
                     <Stack spacing={2} direction="row" sx={{ alignItems: 'center', mt: 1.5 }}>
-                        <VolumeDown fontSize="small" color="action"/>
+                        <VolumeDown fontSize="small" color="action" aria-hidden="true"/>
                         <Slider
                             aria-label={t('alarmVolume')}
                             value={volumeValue}
@@ -1158,8 +1483,19 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                             max={100}
                             size="small"
                         />
-                        <VolumeUp fontSize="small"/>
+                        <VolumeUp fontSize="small" aria-hidden="true"/>
                     </Stack>
+                </Box>
+                <Divider />
+                <Box sx={{ p: 2 }} onClick={(event) => event.stopPropagation()}>
+                    <Typography variant="subtitle2" gutterBottom>
+                        {t('languageSelector')}
+                    </Typography>
+                    <LanguageSelector
+                        variant="full"
+                        testId="settings-language-selector"
+                        fullWidth
+                    />
                 </Box>
             </Menu>
             {isDesktop ? (
@@ -1173,11 +1509,13 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                     sx={{
                         displayPrint: 'none',
                         '& .MuiDrawer-paper': {
-                        width: drawerWidthMobile,
+                            width: drawerWidthMobile,
+                            maxInlineSize: 'calc(100dvw - 48px)',
                         },
                     }}
                 >
                     {drawerContent}
+                    {mobileDrawerFooter}
                 </MuiDrawer>
             )}
 
@@ -1198,7 +1536,7 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                         overflow: 'visible',
                         height: 'auto',
                     },
-                    transition: theme.transitions.create(['margin-left'], {
+                    transition: theme.transitions.create(['margin'], {
                         easing: theme.transitions.easing.sharp,
                         duration: theme.transitions.duration.standard,
                     }),
@@ -1280,6 +1618,7 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                     splitAdminOpen={splitAdminOpen}
                     onToggleSplitAdmin={setSplitAdminOpen}
                     onMinimize={() => setCoachOpen(false)}
+                    onAcademyRedirect={onAcademyRedirect}
                 />
             )}
         </Box>

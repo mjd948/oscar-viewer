@@ -3,30 +3,6 @@
  * All Rights Reserved
  */
 
-/* Selected tab border indicator that remains visible in Forced Colors Mode (modern-web-guidance: tabs, color) */
-.oscar-seasonal-tabs .MuiTabs-indicator {
-    display: none;
-}
-
-.oscar-seasonal-tabs .MuiTab-root {
-    position: relative;
-    min-block-size: 38px;
-}
-
-.oscar-seasonal-tabs .MuiTab-root[aria-selected="true"]::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: 0;
-    border-block-end: 3px solid var(--seasonal-accent-color, #1976d2);
-}
-
-.oscar-seasonal-tabs .MuiTab-root:focus-visible {
-    outline: 2px solid var(--seasonal-focus-color, #1976d2);
-    outline-offset: -2px;
-    border-radius: 4px;
-}
-
 /* Interactive SVG point focus ring (modern-web-guidance: accessibility) */
 .oscar-seasonal-svg-point {
     cursor: pointer;
@@ -186,18 +162,13 @@
 }
 
 @media (forced-colors: active) {
-    .oscar-seasonal-tabs .MuiTab-root[aria-selected="true"]::after {
-        border-block-end-color: Highlight;
-    }
-
     .oscar-seasonal-kpi-tile,
     .oscar-seasonal-table-wrapper {
         border-color: CanvasText;
     }
 
     .oscar-seasonal-svg-point:focus-visible,
-    .oscar-seasonal-table-wrapper:focus-visible,
-    .oscar-seasonal-tabs .MuiTab-root:focus-visible {
+    .oscar-seasonal-table-wrapper:focus-visible {
         outline-color: Highlight;
     }
 }

@@ -27,7 +27,8 @@ import FolderSharedRoundedIcon from '@mui/icons-material/FolderSharedRounded';
 import VisibilityRoundedIcon from '@mui/icons-material/VisibilityRounded';
 import LinkRoundedIcon from '@mui/icons-material/LinkRounded';
 import ClearRoundedIcon from '@mui/icons-material/ClearRounded';
-import { Locale, useLanguage } from '@/app/contexts/LanguageContext';
+import { useLanguage } from '@/app/contexts/LanguageContext';
+import { getEnglishLocaleBundle, useLocaleBundle } from '@/lib/i18n/localeLoader';
 import { getIntlLocale } from '@/app/utils/LocaleUtils';
 import { INode } from '@/lib/data/osh/Node';
 import {
@@ -71,101 +72,6 @@ interface PickerCopy {
     sparseBadge: string;
 }
 
-const PICKER_COPY: Record<Locale, PickerCopy> = {
-    en: {
-        title: 'Browse & Link Cargo NII Scan (SMB / WCO UFF)',
-        subtitle:
-            'Paste a UFF UUID, .uff filename, or share path for unlabelled scans, or browse by portal scanner folder, Container/Plate ID, and alarm time window.',
-        omniboxLabel: 'UFF UUID, .uff Filename, Share Path, or Container / Plate ID',
-        omniboxHint: 'Examples: 67c041a5-3500-415a-b571-1e805de813f5.uff, Z:\\2026\\11\\20\\..., or MSMU6484193',
-        scannerLabel: 'Scanner / Portal',
-        allScanners: 'All Scanners',
-        windowLabel: 'Alarm Time Window',
-        win30m: '±30 min of Alarm',
-        win2h: '±2 hours of Alarm',
-        win24h: '±24 hours of Alarm',
-        winAll: 'All Indexed Scans',
-        searchBtn: 'Find Scans',
-        clearBtn: 'Clear',
-        noMatches: 'No Cargo UFF packages matched the current filter.',
-        inspectBtn: 'Inspect X-Ray',
-        linkBtn: 'Link to Adjudication',
-        linkingLabel: 'Linking...',
-        closeBtn: 'Close',
-        fuzzyBadge: '1-Char OCR Match',
-        sparseBadge: 'No OCR / Unlabelled',
-    },
-    es: {
-        title: 'Explorar y vincular escaneo NII de carga (SMB / WCO UFF)',
-        subtitle:
-            'Pegue un UUID UFF, nombre .uff o ruta de red para escaneos sin OCR, o filtre por escáner, ID de contenedor/placa y ventana temporal.',
-        omniboxLabel: 'UUID UFF, archivo .uff, ruta SMB o ID de contenedor / placa',
-        omniboxHint: 'Ejemplos: 67c041a5-3500-415a-b571-1e805de813f5.uff o MSMU6484193',
-        scannerLabel: 'Escáner / Portal',
-        allScanners: 'Todos los escáneres',
-        windowLabel: 'Ventana temporal',
-        win30m: '±30 min de la alarma',
-        win2h: '±2 horas de la alarma',
-        win24h: '±24 horas de la alarma',
-        winAll: 'Todos los escaneos',
-        searchBtn: 'Buscar',
-        clearBtn: 'Limpiar',
-        noMatches: 'Ningún paquete UFF coincidió con el filtro actual.',
-        inspectBtn: 'Inspeccionar rayos X',
-        linkBtn: 'Vincular a adjudicación',
-        linkingLabel: 'Vinculando...',
-        closeBtn: 'Cerrar',
-        fuzzyBadge: 'Coincidencia OCR ±1',
-        sparseBadge: 'Sin OCR / Sin etiqueta',
-    },
-    fr: {
-        title: 'Parcourir et lier un scan cargo NII (SMB / OMD UFF)',
-        subtitle:
-            'Collez un UUID UFF, un nom .uff ou un chemin réseau pour les scans sans OCR, ou filtrez par portique, ID conteneur/plaque et fenêtre temporelle.',
-        omniboxLabel: 'UUID UFF, fichier .uff, chemin SMB ou ID conteneur / plaque',
-        omniboxHint: 'Exemples : 67c041a5-3500-415a-b571-1e805de813f5.uff ou MSMU6484193',
-        scannerLabel: 'Scanner / Portique',
-        allScanners: 'Tous les scanners',
-        windowLabel: 'Fenêtre temporelle',
-        win30m: '±30 min de l’alarme',
-        win2h: '±2 h de l’alarme',
-        win24h: '±24 h de l’alarme',
-        winAll: 'Tous les scans indexés',
-        searchBtn: 'Rechercher',
-        clearBtn: 'Effacer',
-        noMatches: 'Aucun paquet UFF ne correspond aux critères sélectionnés.',
-        inspectBtn: 'Inspecter rayons X',
-        linkBtn: 'Lier à l’adjudication',
-        linkingLabel: 'Liaison...',
-        closeBtn: 'Fermer',
-        fuzzyBadge: 'Tolérance OCR ±1',
-        sparseBadge: 'Sans OCR',
-    },
-    el: {
-        title: 'Αναζήτηση & Σύνδεση Σάρωσης Φορτίου NII (SMB / WCO UFF)',
-        subtitle:
-            'Επικολλήστε UUID UFF, όνομα αρχείου .uff ή διαδρομή SMB, ή φιλτράρετε ανά σαρωτή, ID εμπορευματοκιβωτίου και χρονικό παράθυρο.',
-        omniboxLabel: 'UUID UFF, αρχείο .uff, διαδρομή SMB ή ID οχήματος',
-        omniboxHint: 'Παράδειγμα: 67c041a5-3500-415a-b571-1e805de813f5.uff ή MSMU6484193',
-        scannerLabel: 'Σαρωτής / Πύλη',
-        allScanners: 'Όλοι οι σαρωτές',
-        windowLabel: 'Χρονικό παράθυρο',
-        win30m: '±30 λεπτά',
-        win2h: '±2 ώρες',
-        win24h: '±24 ώρες',
-        winAll: 'Όλες οι σαρώσεις',
-        searchBtn: 'Αναζήτηση',
-        clearBtn: 'Καθαρισμός',
-        noMatches: 'Δεν βρέθηκαν πακέτα Cargo UFF για το τρέχον φίλτρο.',
-        inspectBtn: 'Επιθεώρηση Ακτινογραφίας',
-        linkBtn: 'Σύνδεση στην Κρίση',
-        linkingLabel: 'Σύνδεση...',
-        closeBtn: 'Κλείσιμο',
-        fuzzyBadge: 'Προσέγγιση OCR ±1',
-        sparseBadge: 'Χωρίς OCR',
-    },
-};
-
 function formatDeltaLabel(deltaSec?: number | null): string {
     if (deltaSec == null || !Number.isFinite(deltaSec)) return '';
     const sign = deltaSec >= 0 ? '+' : '-';
@@ -208,7 +114,8 @@ export default function CargoUffSmbPickerDialog({
 }: CargoUffSmbPickerDialogProps) {
     const { language, t } = useLanguage();
     const locale = getIntlLocale(language);
-    const copy = PICKER_COPY[language] ?? PICKER_COPY.en;
+    const bundle = useLocaleBundle(language);
+    const copy = (bundle.admin.cargoUffPicker ?? getEnglishLocaleBundle().admin.cargoUffPicker) as unknown as PickerCopy;
     const titleId = useId();
     const inputId = useId();
     const hintId = useId();

@@ -391,4 +391,172 @@ describe('DiagnosticsVisualRuleEditor (ORNL/oscar#177)', () => {
         cy.get('[data-testid="diagnostics-visual-rule-editor"]')
             .should('contain.text', 'Οπτικός επεξεργαστής κανόνων και ορίων προβλεπτικής συντήρησης');
     });
+
+    it('translates built-in rule titles, descriptions, parameter labels, and units in el/es/fr, wraps labels without ellipsis truncation, and preserves fallback for custom SPI rules', () => {
+        const localizedCatalog: DiagnosticsRuleCatalogItem[] = [
+            {
+                ruleId: 'oscar.builtin.power.tamper-and-battery-survival',
+                targetDtc: 'DIAG-POWER-LOSS-TAMPER',
+                displayName: 'Site AC Power Loss & Portal Backup Battery Survival',
+                description:
+                    'Correlates multi-lane simultaneous tamper onset (<=30s), 5-9h backup depletion signatures, and <120m early backup battery collapse.',
+                source: 'builtin',
+                enabled: true,
+                parameters: [
+                    {
+                        name: 'minSimultaneousLanes',
+                        type: 'INT',
+                        defaultValue: 2,
+                        effectiveValue: 2,
+                        minValue: 2,
+                        maxValue: 20,
+                        unit: 'lanes',
+                        description: 'Minimum lanes firing tamper within 30s to classify site AC power interruption',
+                    },
+                    {
+                        name: 'shortBatterySurvivalThresholdMin',
+                        type: 'DOUBLE',
+                        defaultValue: 120.0,
+                        effectiveValue: 120.0,
+                        minValue: 15.0,
+                        maxValue: 360.0,
+                        unit: 'min',
+                        description:
+                            'Backup battery survival duration threshold (minutes) below which aging battery capacity is flagged',
+                    },
+                ],
+            },
+            {
+                ruleId: 'oscar.builtin.controller.config-and-reboot',
+                targetDtc: 'DIAG-CONFIG-OR-REBOOT',
+                displayName: 'Controller Configuration Drift, Mask Drop & Isolated Reboot',
+                description:
+                    'Detects SG2 detector channel mask reductions, controller setup parameter edits, clock skew, and isolated mid-day power cycles while filtering simultaneous >=3-lane site rollovers.',
+                source: 'builtin',
+                enabled: true,
+                parameters: [
+                    {
+                        name: 'maintenanceReboots7dThreshold',
+                        type: 'INT',
+                        defaultValue: 3,
+                        effectiveValue: 3,
+                        minValue: 2,
+                        maxValue: 20,
+                        unit: 'reboots',
+                        description: 'Isolated lane reboots in 7d escalating severity to MAINTENANCE',
+                    },
+                ],
+            },
+            {
+                ruleId: 'custom.port.he3-surge',
+                targetDtc: 'DIAG-CUSTOM-HE3',
+                displayName: 'Port Alpha Custom He-3 Surge Rule',
+                description: 'Site-specific third-party SPI detector surge check.',
+                source: 'extension',
+                enabled: true,
+                parameters: [
+                    {
+                        name: 'customBurstWindow',
+                        type: 'INT',
+                        defaultValue: 4,
+                        effectiveValue: 4,
+                        minValue: 1,
+                        maxValue: 60,
+                        unit: 'pulses',
+                        description: 'Site-specific surge burst pulse count',
+                    },
+                ],
+            },
+        ];
+
+        cy.intercept('GET', '**/oscar/extensions/diagnostics/export', {
+            statusCode: 200,
+            body: buildExportPack(localizedCatalog),
+        }).as('exportLocalizedPack');
+
+        const LocaleHarness = () => {
+            const { setLanguage } = useLanguage();
+            return (
+                <div>
+                    {(['en', 'es', 'fr', 'el'] as Locale[]).map((loc) => (
+                        <button
+                            key={loc}
+                            type="button"
+                            data-testid={`set-i18n-loc-${loc}`}
+                            onClick={() => setLanguage(loc)}
+                        >
+                            {loc}
+                        </button>
+                    ))}
+                    <DiagnosticsVisualRuleEditor />
+                </div>
+            );
+        };
+
+        cy.mount(
+            <ThemeProvider theme={getTheme('light')}>
+                <LanguageProvider>
+                    <LocaleHarness />
+                </LanguageProvider>
+            </ThemeProvider>
+        );
+
+        cy.wait('@exportLocalizedPack');
+
+        // Verify long parameter labels wrap cleanly without nowrap/ellipsis truncation
+        cy.get(
+            '[data-testid="rule-param-label-oscar.builtin.power.tamper-and-battery-survival-shortBatterySurvivalThresholdMin"]'
+        ).should(($el) => {
+            const style = window.getComputedStyle($el[0]);
+            expect(style.whiteSpace).to.not.equal('nowrap');
+            expect(style.textOverflow).to.not.equal('ellipsis');
+        });
+
+        // Switch to Greek (el): verify translated rule titles, descriptions, parameter labels, and units
+        cy.get('[data-testid="set-i18n-loc-el"]').click({ force: true });
+        cy.get('[data-testid="visual-rule-card-oscar.builtin.power.tamper-and-battery-survival"]')
+            .should('contain.text', 'Απώλεια ισχύος AC εγκατάστασης & αντοχή εφεδρικής μπαταρίας πύλης')
+            .and('contain.text', 'Συσχετίζει ταυτόχρονη ενεργοποίηση παραβίασης')
+            .and('contain.text', 'Ελάχιστες λωρίδες με ενεργοποίηση παραβίασης εντός 30 δευτ.')
+            .and('contain.text', 'λωρίδες')
+            .and('contain.text', 'λεπτά');
+        cy.get('[data-testid="rule-param-default-oscar.builtin.power.tamper-and-battery-survival-minSimultaneousLanes"]')
+            .should('contain.text', '2 λωρίδες');
+        cy.get('[data-testid="rule-param-oscar.builtin.power.tamper-and-battery-survival-shortBatterySurvivalThresholdMin"]')
+            .should('contain.text', 'λεπτά');
+        cy.get('[data-testid="visual-rule-card-oscar.builtin.controller.config-and-reboot"]')
+            .should('contain.text', 'Αλλαγή ρυθμίσεων ελεγκτή, απώλεια μάσκας & μεμονωμένη επανεκκίνηση')
+            .and('contain.text', 'επανεκκινήσεις');
+
+        // Custom third-party SPI rule falls back cleanly to backend displayName, description, and unit
+        cy.get('[data-testid="visual-rule-card-custom.port.he3-surge"]')
+            .should('contain.text', 'Port Alpha Custom He-3 Surge Rule')
+            .and('contain.text', 'Site-specific third-party SPI detector surge check.')
+            .and('contain.text', '4 pulses');
+
+        // Search works by localized Greek text AND by canonical DTC code
+        cy.get('[data-testid="visual-editor-search-input"]').clear().type('επανεκκίνηση');
+        cy.get('[data-testid^="visual-rule-card-"]').should('have.length', 1);
+        cy.get('[data-testid="visual-rule-card-oscar.builtin.controller.config-and-reboot"]').should('be.visible');
+
+        cy.get('[data-testid="visual-editor-search-input"]').clear().type('DIAG-POWER-LOSS-TAMPER');
+        cy.get('[data-testid^="visual-rule-card-"]').should('have.length', 1);
+        cy.get('[data-testid="visual-rule-card-oscar.builtin.power.tamper-and-battery-survival"]').should('be.visible');
+        cy.get('[data-testid="visual-editor-search-input"]').clear();
+
+        // Switch to Spanish (es) and French (fr)
+        cy.get('[data-testid="set-i18n-loc-es"]').click({ force: true });
+        cy.get('[data-testid="visual-rule-card-oscar.builtin.power.tamper-and-battery-survival"]')
+            .should('contain.text', 'Pérdida de alimentación CA del sitio y autonomía de batería de respaldo')
+            .and('contain.text', '2 carriles');
+        cy.get('[data-testid="visual-rule-card-oscar.builtin.controller.config-and-reboot"]')
+            .should('contain.text', '3 reinicios');
+
+        cy.get('[data-testid="set-i18n-loc-fr"]').click({ force: true });
+        cy.get('[data-testid="visual-rule-card-oscar.builtin.power.tamper-and-battery-survival"]')
+            .should('contain.text', 'Coupure secteur CA du site et autonomie de batterie de secours')
+            .and('contain.text', '2 voies');
+        cy.get('[data-testid="visual-rule-card-oscar.builtin.controller.config-and-reboot"]')
+            .should('contain.text', '3 redémarrages');
+    });
 });

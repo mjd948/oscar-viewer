@@ -32,7 +32,8 @@ import LayersRoundedIcon from '@mui/icons-material/LayersRounded';
 import LinkRoundedIcon from '@mui/icons-material/LinkRounded';
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
-import { Locale, useLanguage } from '@/app/contexts/LanguageContext';
+import { useLanguage } from '@/app/contexts/LanguageContext';
+import { getEnglishLocaleBundle, useLocaleBundle } from '@/lib/i18n/localeLoader';
 import { INode } from '@/lib/data/osh/Node';
 import {
     fetchCargoUffCase,
@@ -96,141 +97,6 @@ interface ViewerCopy {
     closeBtn: string;
     pixelProbeLabel: string;
 }
-
-const VIEWER_COPY: Record<Locale, ViewerCopy> = {
-    en: {
-        title: 'Cargo NII Radiograph & Material Inspector (WCO UFF)',
-        loadingPreview: 'Loading progressive preview...',
-        upgrading16Bit: 'Streaming full 16-bit uint16 radiograph...',
-        full16BitActive: '16-Bit uint16 Radiograph Active',
-        windowLevelLabel: '16-Bit Window / Level (0 – 65,535)',
-        presetAuto: 'Auto 2–98%',
-        presetLight: 'Light / Organic',
-        presetStandard: 'Standard Cargo',
-        presetPenetration: 'High Penetration',
-        logAttenuation: 'Log Attenuation',
-        invertPolarity: 'Invert',
-        highZStrip: 'High-Z Strip',
-        hemdOverlay: 'HEMD Material Map',
-        hemdOpacity: 'HEMD Blend',
-        bandOrganic: 'Organic (Z 6–10)',
-        bandNorm: 'NORM / Mineral (Z 11–18)',
-        bandHighZ: 'Inorganic / High-Z (Z 21–82)',
-        annotationsToggle: 'Scanner Annotations',
-        flipCab: 'Flip Cab Orientation',
-        cabLeft: 'Cab Left',
-        cabRight: 'Cab Right',
-        fitView: 'Fit View',
-        rpmAlignmentTitle: 'Longitudinal RPM Gamma / Neutron Spatial Alignment',
-        rpmAlignmentHint: 'Aligned across container span — use Flip Cab if portal transit direction is reversed.',
-        manifestSectionTitle: 'Trade Manifest, Customs Declaration & WCO Technical Metadata',
-        openManifestPdf: 'View Trade Manifest (PDF)',
-        ocrSectionTitle: 'Scanner Optical CCR / LPR Captures',
-        applyVehicleIdBtn: 'Use Vehicle ID',
-        linkToAdjudicationBtn: 'Link UFF Scan to Adjudication',
-        closeBtn: 'Close',
-        pixelProbeLabel: '16-bit Transmission Probe',
-    },
-    es: {
-        title: 'Inspector de Radiografía de Carga y Materiales NII (WCO UFF)',
-        loadingPreview: 'Cargando vista previa progresiva...',
-        upgrading16Bit: 'Transmitiendo radiografía completa de 16 bits...',
-        full16BitActive: 'Radiografía uint16 de 16 bits activa',
-        windowLevelLabel: 'Ventana / Nivel de 16 bits (0 – 65.535)',
-        presetAuto: 'Auto 2–98%',
-        presetLight: 'Carga ligera / Orgánica',
-        presetStandard: 'Carga estándar',
-        presetPenetration: 'Alta penetración',
-        logAttenuation: 'Atenuación log',
-        invertPolarity: 'Invertir',
-        highZStrip: 'Filtro Alto-Z',
-        hemdOverlay: 'Mapa de materiales HEMD',
-        hemdOpacity: 'Mezcla HEMD',
-        bandOrganic: 'Orgánico (Z 6–10)',
-        bandNorm: 'NORM / Mineral (Z 11–18)',
-        bandHighZ: 'Inorgánico / Alto-Z (Z 21–82)',
-        annotationsToggle: 'Anotaciones automáticas',
-        flipCab: 'Invertir cabina',
-        cabLeft: 'Cabina izq.',
-        cabRight: 'Cabina der.',
-        fitView: 'Ajustar vista',
-        rpmAlignmentTitle: 'Alineación longitudinal Gamma / Neutrones RPM',
-        rpmAlignmentHint: 'Alineado a lo largo del contenedor — use Invertir cabina si el sentido de paso es opuesto.',
-        manifestSectionTitle: 'Manifiesto de carga, declaración aduanera y metadatos WCO',
-        openManifestPdf: 'Abrir manifiesto (PDF)',
-        ocrSectionTitle: 'Capturas ópticas CCR / LPR del escáner',
-        applyVehicleIdBtn: 'Usar ID de vehículo',
-        linkToAdjudicationBtn: 'Vincular escaneo UFF a la adjudicación',
-        closeBtn: 'Cerrar',
-        pixelProbeLabel: 'Sonda de transmisión 16 bits',
-    },
-    fr: {
-        title: 'Inspecteur radiographique de fret et matériaux NII (OMD UFF)',
-        loadingPreview: 'Chargement de l’aperçu progressif...',
-        upgrading16Bit: 'Transmission de la radiographie 16 bits...',
-        full16BitActive: 'Radiographie uint16 16 bits active',
-        windowLevelLabel: 'Fenêtre / Niveau 16 bits (0 – 65 535)',
-        presetAuto: 'Auto 2–98 %',
-        presetLight: 'Fret léger / Organique',
-        presetStandard: 'Fret standard',
-        presetPenetration: 'Haute pénétration',
-        logAttenuation: 'Atténuation log',
-        invertPolarity: 'Inverser',
-        highZStrip: 'Filtre Haut-Z',
-        hemdOverlay: 'Carte matériaux HEMD',
-        hemdOpacity: 'Opacité HEMD',
-        bandOrganic: 'Organique (Z 6–10)',
-        bandNorm: 'NORM / Minéral (Z 11–18)',
-        bandHighZ: 'Inorganique / Haut-Z (Z 21–82)',
-        annotationsToggle: 'Annotations scanner',
-        flipCab: 'Inverser la cabine',
-        cabLeft: 'Cabine gauche',
-        cabRight: 'Cabine droite',
-        fitView: 'Ajuster la vue',
-        rpmAlignmentTitle: 'Alignement longitudinal RPM Gamma / Neutrons',
-        rpmAlignmentHint: 'Aligné sur la longueur du conteneur — inversez la cabine si le sens de passage diffère.',
-        manifestSectionTitle: 'Manifeste commercial, déclaration douanière et métadonnées OMD',
-        openManifestPdf: 'Ouvrir le manifeste (PDF)',
-        ocrSectionTitle: 'Captures optiques CCR / LPR du scanner',
-        applyVehicleIdBtn: 'Utiliser l’ID véhicule',
-        linkToAdjudicationBtn: 'Lier le scan UFF à l’adjudication',
-        closeBtn: 'Fermer',
-        pixelProbeLabel: 'Sonde de transmission 16 bits',
-    },
-    el: {
-        title: 'Επιθεωρητής Ακτινογραφίας Φορτίου & Υλικών NII (WCO UFF)',
-        loadingPreview: 'Φόρτωση προοδευτικής προεπισκόπησης...',
-        upgrading16Bit: 'Ροή πλήρους ακτινογραφίας 16-bit...',
-        full16BitActive: 'Ακτινογραφία 16-bit uint16 ενεργή',
-        windowLevelLabel: 'Παράθυρο / Επίπεδο 16-bit (0 – 65.535)',
-        presetAuto: 'Αυτόματο 2–98%',
-        presetLight: 'Ελαφρύ / Οργανικό',
-        presetStandard: 'Τυπικό φορτίο',
-        presetPenetration: 'Υψηλή διείσδυση',
-        logAttenuation: 'Λογ. εξασθένηση',
-        invertPolarity: 'Αντιστροφή',
-        highZStrip: 'Φίλτρο Υψηλού-Z',
-        hemdOverlay: 'Χάρτης υλικών HEMD',
-        hemdOpacity: 'Μείξη HEMD',
-        bandOrganic: 'Οργανικά (Z 6–10)',
-        bandNorm: 'NORM / Ορυκτά (Z 11–18)',
-        bandHighZ: 'Ανόργανα / Υψηλό-Z (Z 21–82)',
-        annotationsToggle: 'Επισημάνσεις σαρωτή',
-        flipCab: 'Αναστροφή καμπίνας',
-        cabLeft: 'Καμπίνα αριστερά',
-        cabRight: 'Καμπίνα δεξιά',
-        fitView: 'Προσαρμογή',
-        rpmAlignmentTitle: 'Διαμήκης ευθυγράμμιση ακτινοβολίας Γάμμα / Νετρονίων RPM',
-        rpmAlignmentHint: 'Ευθυγράμμιση κατά μήκος του εμπορευματοκιβωτίου — αναστρέψτε την καμπίνα αν χρειάζεται.',
-        manifestSectionTitle: 'Δηλωτικό φορτίου, τελωνειακή δήλωση & μεταδεδομένα WCO',
-        openManifestPdf: 'Προβολή δηλωτικού (PDF)',
-        ocrSectionTitle: 'Οπτικές λήψεις CCR / LPR σαρωτή',
-        applyVehicleIdBtn: 'Χρήση ID οχήματος',
-        linkToAdjudicationBtn: 'Σύνδεση σάρωσης UFF στην κρίση',
-        closeBtn: 'Κλείσιμο',
-        pixelProbeLabel: 'Ανιχνευτής διέλευσης 16-bit',
-    },
-};
 
 const VERTEX_SHADER_SRC = `#version 300 es
 in vec2 a_pos;
@@ -353,7 +219,8 @@ export default function CargoUffViewerDialog({
     linkingAdjudication = false,
 }: CargoUffViewerDialogProps) {
     const { language } = useLanguage();
-    const copy = VIEWER_COPY[language] ?? VIEWER_COPY.en;
+    const bundle = useLocaleBundle(language);
+    const copy = (bundle.admin.cargoUffViewer ?? getEnglishLocaleBundle().admin.cargoUffViewer) as unknown as ViewerCopy;
     const titleId = useId();
     const wlSliderId = useId();
 
@@ -1217,7 +1084,7 @@ export default function CargoUffViewerDialog({
                             sx={{
                                 position: 'relative',
                                 overflow: 'hidden',
-                                bgcolor: '#eef2f6',
+                                bgcolor: (theme) => (theme.palette.mode === 'dark' ? '#0f172a' : '#eef2f6'),
                                 minHeight: 300,
                                 display: 'flex',
                                 alignItems: 'center',

@@ -1,4 +1,16 @@
 
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+    --map-popup-bg-light: #ffffff;
+    --map-popup-bg-dark: #1e293b;
+    --map-popup-fg-light: #0f172a;
+    --map-popup-fg-dark: #f1f5f9;
+    --map-popup-bg: var(--map-popup-bg-light);
+    --map-popup-fg: var(--map-popup-fg-light);
+    background-color: var(--map-popup-bg);
+    color: var(--map-popup-fg);
+}
+
 .point-popup{
   justify-content: center;
   display : flex;
@@ -9,27 +21,85 @@
 
 
 .popup-button {
-    background-color: #fffcfd;
+    --map-btn-bg-light: #fffcfd;
+    --map-btn-bg-dark: #0f172a;
+    --map-btn-fg-light: #1565c0;
+    --map-btn-fg-dark: #90caf9;
+    --map-btn-hover-light: #c7e1f3;
+    --map-btn-hover-dark: #1d3557;
+    --map-btn-bg: var(--map-btn-bg-light);
+    --map-btn-fg: var(--map-btn-fg-light);
+    --map-btn-hover: var(--map-btn-hover-light);
+
+    align-items: center;
+    background-color: var(--map-btn-bg);
+    border: 1px solid var(--map-btn-fg);
     border-radius: 5px;
-    border-width:  1px;
-    color: #2397F3;
-    border-color: #2397F3;
+    box-sizing: border-box;
+    color: var(--map-btn-fg);
     cursor: pointer;
-    display: inline-block;
+    display: inline-flex;
+    font-size: 13px;
     font-weight: 500;
-    height: 25px;
-    line-height: 12px;
+    justify-content: center;
+    line-height: 1.25;
     margin: 0;
+    min-block-size: 32px;
+    min-inline-size: 64px;
+    padding: 4px 12px;
     position: relative;
     text-align: center;
-    transition: color 100ms;
+    text-decoration: none;
+    transition: background-color 100ms, color 100ms;
     vertical-align: baseline;
     touch-action: manipulation;
 }
 
-.popup-button:hover,
-.popup-button:focus {
-    background-color: #c7e1f3;
+.popup-button:hover {
+    background-color: var(--map-btn-hover);
+    text-decoration: none;
+}
+
+.popup-button:focus-visible {
+    background-color: var(--map-btn-hover);
+    outline: 2px solid var(--map-btn-fg);
+    outline-offset: 2px;
+    text-decoration: none;
+}
+
+@media (prefers-color-scheme: dark) {
+    .leaflet-popup-content-wrapper,
+    .leaflet-popup-tip {
+        --map-popup-bg: var(--map-popup-bg-dark);
+        --map-popup-fg: var(--map-popup-fg-dark);
+    }
+
+    .popup-button {
+        --map-btn-bg: var(--map-btn-bg-dark);
+        --map-btn-fg: var(--map-btn-fg-dark);
+        --map-btn-hover: var(--map-btn-hover-dark);
+    }
+}
+
+@supports (color: light-dark(white, black)) {
+    .leaflet-popup-content-wrapper,
+    .leaflet-popup-tip {
+        --map-popup-bg: light-dark(var(--map-popup-bg-light), var(--map-popup-bg-dark));
+        --map-popup-fg: light-dark(var(--map-popup-fg-light), var(--map-popup-fg-dark));
+    }
+
+    .popup-button {
+        --map-btn-bg: light-dark(var(--map-btn-bg-light), var(--map-btn-bg-dark));
+        --map-btn-fg: light-dark(var(--map-btn-fg-light), var(--map-btn-fg-dark));
+        --map-btn-hover: light-dark(var(--map-btn-hover-light), var(--map-btn-hover-dark));
+    }
+}
+
+@media (pointer: coarse) {
+    .popup-button {
+        min-block-size: 44px;
+        padding: 8px 16px;
+    }
 }
 
 

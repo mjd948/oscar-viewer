@@ -1,4 +1,4 @@
-import { PaletteMode, ThemeOptions } from "@mui/material";
+import { PaletteMode, Direction } from "@mui/material";
 import { createTheme, responsiveFontSizes } from "@mui/material/styles";
 import '@mui/material/Paper';
 
@@ -25,8 +25,9 @@ declare module "@mui/material/Paper" {
   }
 }
 
-export const getTheme = (mode: PaletteMode) => {
+export const getTheme = (mode: PaletteMode, direction: Direction = "ltr") => {
   let theme = createTheme({
+    direction,
     breakpoints: {
       values: {
         xs: 0, // Phones
@@ -41,7 +42,7 @@ export const getTheme = (mode: PaletteMode) => {
       errorHighlight: "#D32F2F4D",
       secondaryHighlight: "#9C27B04D",
       infoHighlight: "#2196F34D",
-      successHighlight: "#C1D8C2",
+      successHighlight: mode === "dark" ? "#2E7D324D" : "#C1D8C2",
     },
     typography: {},
     components: {

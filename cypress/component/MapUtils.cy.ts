@@ -1,6 +1,10 @@
 import {
     buildLaneExtentSignature,
+    buildLanePopupHtml,
+    buildLaneViewMapHref,
+    buildMobileAlarmPopupHtml,
     buildSiteDiagramUrl,
+    isSafeInternalNavHref,
     LANE_EXTENT_FIT_OPTIONS,
     LANE_MARKER_PANE_Z_INDEX,
     OSM_TILE_URL,
@@ -159,5 +163,58 @@ describe("map configuration", () => {
         ]);
         expect(initial).to.equal(reordered);
         expect(initial).to.equal("Lane01:35.890000,-84.190000|Lane02:35.883000,-84.190000");
+    });
+
+    it("accepts only strictly same-origin relative popup navigation hrefs", () => {
+        expect(isSafeInternalNavHref("/lane-view/?name=Lane01")).to.equal(true);
+        expect(isSafeInternalNavHref("/event-details/?id=42")).to.equal(true);
+        expect(isSafeInternalNavHref("//evil.example/phish")).to.equal(false);
+        expect(isSafeInternalNavHref("https://evil.example/phish")).to.equal(false);
+        expect(isSafeInternalNavHref("javascript:alert(1)")).to.equal(false);
+        expect(isSafeInternalNavHref("/lane-view/\nInjected")).to.equal(false);
+        expect(isSafeInternalNavHref("")).to.equal(false);
+        expect(isSafeInternalNavHref(null)).to.equal(false);
+    });
+
+    it("builds operational-view-scoped lane-view hrefs with encoded lane names", () => {
+        expect(buildLaneViewMapHref((p) => `${p}/`, "Lane 01/A"))
+            .to.equal("/lane-view/?name=Lane%2001%2FA");
+        expect(buildLaneViewMapHref((p) => `${p}/?view=north-gate`, "Lane02"))
+            .to.equal("/lane-view/?view=north-gate&name=Lane02");
+    });
+
+    it("escapes lane and mobile alarm popup HTML and emits semantic accessible links", () => {
+        const laneHtml = buildLanePopupHtml({
+            laneName: `Lane <img src=x onerror=alert(1)>`,
+            statusText: `Status: <b>Alarm</b>`,
+            href: "/lane-view/?name=Lane%2001",
+            viewLaneLabel: "View Lane",
+        });
+        expect(laneHtml).not.to.include("<img");
+        expect(laneHtml).not.to.include("<b>");
+        expect(laneHtml).not.to.include("onclick=");
+        expect(laneHtml).to.include('<a href="/lane-view/?name=Lane%2001"');
+        expect(laneHtml).to.include('data-nav-href="/lane-view/?name=Lane%2001"');
+        expect(laneHtml).to.include('aria-label="View Lane — Lane &lt;img src=x onerror=alert(1)&gt;"');
+
+        const unsafeLaneHtml = buildLanePopupHtml({
+            laneName: "Lane01",
+            statusText: "Status: Background",
+            href: "javascript:alert(1)",
+            viewLaneLabel: "View Lane",
+        });
+        expect(unsafeLaneHtml).to.include('href="#"');
+        expect(unsafeLaneHtml).to.include('data-nav-href=""');
+
+        const alarmHtml = buildMobileAlarmPopupHtml({
+            laneName: "Walker 1",
+            kind: "Gamma",
+            when: "2026-12-07 10:00:00",
+            href: "/event-details/?eventId=evt-1",
+            viewEventLabel: "View Event",
+        });
+        expect(alarmHtml).to.include('<a href="/event-details/?eventId=evt-1"');
+        expect(alarmHtml).to.include('aria-label="View Event — Walker 1"');
+        expect(alarmHtml).not.to.include("<button");
     });
 });

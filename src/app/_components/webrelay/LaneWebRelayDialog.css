@@ -4,6 +4,20 @@
  */
 
 dialog.lane-webrelay-dialog {
+    --wr-bg-light: #ffffff;
+    --wr-bg-dark: #1e293b;
+    --wr-fg-light: #0f172a;
+    --wr-fg-dark: #f1f5f9;
+    --wr-gamma-light: #dc2626;
+    --wr-gamma-dark: #f87171;
+    --wr-neutron-light: #2563eb;
+    --wr-neutron-dark: #60a5fa;
+    --wr-bg: var(--wr-bg-light);
+    --wr-fg: var(--wr-fg-light);
+    --wr-gamma: var(--wr-gamma-light);
+    --wr-neutron: var(--wr-neutron-light);
+
+    color-scheme: light dark;
     margin: auto;
     padding: 0;
     border: 1px solid rgba(148, 163, 184, 0.35);
@@ -11,9 +25,27 @@ dialog.lane-webrelay-dialog {
     max-inline-size: min(56rem, calc(100vw - 1.5rem));
     inline-size: 100%;
     max-block-size: calc(100svh - 2rem);
-    color: #0f172a;
-    background-color: #ffffff;
-    box-shadow: 0 24px 56px rgba(15, 23, 42, 0.32);
+    color: var(--wr-fg);
+    background-color: var(--wr-bg);
+    box-shadow: 0 24px 56px rgba(15, 23, 42, 0.42);
+}
+
+@media (prefers-color-scheme: dark) {
+    dialog.lane-webrelay-dialog {
+        --wr-bg: var(--wr-bg-dark);
+        --wr-fg: var(--wr-fg-dark);
+        --wr-gamma: var(--wr-gamma-dark);
+        --wr-neutron: var(--wr-neutron-dark);
+    }
+}
+
+@supports (color: light-dark(white, black)) {
+    dialog.lane-webrelay-dialog {
+        --wr-bg: light-dark(var(--wr-bg-light), var(--wr-bg-dark));
+        --wr-fg: light-dark(var(--wr-fg-light), var(--wr-fg-dark));
+        --wr-gamma: light-dark(var(--wr-gamma-light), var(--wr-gamma-dark));
+        --wr-neutron: light-dark(var(--wr-neutron-light), var(--wr-neutron-dark));
+    }
 }
 
 dialog.lane-webrelay-dialog[open] {
@@ -185,13 +217,13 @@ dialog.lane-webrelay-dialog::backdrop {
 }
 
 .lane-webrelay-btn-gamma {
-    border-color: #dc2626;
-    color: #dc2626;
+    border-color: var(--wr-gamma, #dc2626);
+    color: var(--wr-gamma, #dc2626);
 }
 
 .lane-webrelay-btn-neutron {
-    border-color: #2563eb;
-    color: #2563eb;
+    border-color: var(--wr-neutron, #2563eb);
+    color: var(--wr-neutron, #2563eb);
 }
 
 .lane-webrelay-btn[aria-pressed="true"] {

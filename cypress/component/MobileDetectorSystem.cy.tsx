@@ -18,6 +18,7 @@ import {MobileDetectorSummaryCard} from "../../src/app/_components/lane-view/Mob
 import MapComponent from "../../src/app/_components/maps/MapComponent";
 import {useGlobalAlarmStreamMonitor} from "../../src/app/hooks/useGlobalAlarmStreamMonitor";
 import {
+    buildLanePopupHtml,
     buildMobileAlarmPopupHtml,
     escapeHtml,
     isMobileLiveAlarm,
@@ -806,6 +807,15 @@ describe("OSCAR-MIKE phone lanes", () => {
         expect(html).to.include(escapeHtml(`<img src=x onerror="alert(1)">`));
         expect(mobileReadingsHtml({doseUSvh: 1.5}, label, "fr")).to.include("1,5 µSv/h");
         expect(mobileReadingsHtml({gammaCps: 12}, label, "en")).not.to.include('data-reading="neutron"');
+
+        // the lane popup carries the readings between the status and the View Lane link
+        const popup = buildLanePopupHtml({
+            laneName: "Patrol 1", statusText: "Status: Alarm", href: "/lane-view/?name=Patrol%201",
+            viewLaneLabel: "View Lane", readingsHtml: mobileReadingsHtml({gammaCps: 12}, label, "en"),
+        });
+        expect(popup).to.match(/popup-text-status">Status: Alarm<\/h3><table class="popup-readings"[^]*<\/table><a href="\/lane-view\//);
+        expect(buildLanePopupHtml({laneName: "Lane 1", statusText: "s", href: "/lane-view/", viewLaneLabel: "v"}))
+            .not.to.include("popup-readings");
     });
 
     it("draws the phone walker red live, keeps it alive on counts, and shows live readings in its popup", () => {
