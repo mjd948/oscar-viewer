@@ -875,11 +875,11 @@ describe("OSCAR-MIKE phone lanes", () => {
         cy.get('#phone-map .leaflet-popup [data-reading="detectorBattery"]').should("contain.text", "81 %");
         cy.get('#phone-map .leaflet-popup [data-reading="phoneBattery"]').should("contain.text", "64 %");
 
-        // an open popup follows the live counts, and its button still navigates after the refresh
+        // an open popup follows the live counts, and its link still opens this lane after the refresh
         cy.then(() => gammaSource.emit({alarmState: "Background", gammaGrossCount: 155, dose: 0.12}));
         cy.get('#phone-map .leaflet-popup [data-reading="gamma"]').should("contain.text", "155 cps");
         cy.get("#phone-map .leaflet-popup .popup-button[data-nav-href]").click();
-        cy.get("@routerPush").should("have.been.calledWith", "/lane-view");
+        cy.get("@routerPush").should("have.been.calledWith", "/lane-view?name=Phone%201");
 
         // a fix, then 20 s of counts with no fix: alive, with the position's age in the title
         cy.then(() => locSource.emit({
