@@ -9,7 +9,12 @@ import {clearEventPreview, setSelectedRowId} from "@/lib/state/EventPreviewSlice
 import {AppDispatch, RootState} from "@/lib/state/Store";
 import {LaneMapEntry} from "@/lib/data/oscar/LaneCollection";
 import {Node, NodeOptions} from "@/lib/data/osh/Node";
-import {discoverLanesIncrementally} from "@/lib/data/oscar/LaneDiscovery";
+import {
+    discoverLanesIncrementally,
+    invalidateDiscoveryMetadataCache,
+    revalidateDiscoveredLanes,
+} from "@/lib/data/oscar/LaneDiscovery";
+import {SWR_REVALIDATE_DELAY_MS} from "@/lib/data/oscar/DiscoveryMetadataCache";
 import {
     mergeOperationalViewCatalogs,
     OperationalViewOption,
@@ -30,6 +35,7 @@ interface IDataSourceContext {
     availableViews: readonly OperationalViewOption[];
     totalCatalogLaneCount: number;
     refreshOperationalViews: () => Promise<void>;
+    refreshDiscovery?: () => Promise<void>;
     setActiveView: (nextViewKey: string | null) => void;
     scopedHref: (path: string) => string;
     currentSession: OscarSessionInfo | null;
@@ -96,11 +102,29 @@ export default function DataSourceProvider({children}: { children: ReactNode }) 
     const [sandboxLaneReloadEpoch, setSandboxLaneReloadEpoch] = useState(0);
     const lastCatalogRefreshEpochRef = useRef(0);
     const discoveryGenerationRef = useRef(0);
+    const swrRevalidateTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const swrRevalidateInFlightKeyRef = useRef<string | null>(null);
     const nodesRef = useRef<Node[]>(nodes);
     nodesRef.current = nodes;
 
+    const clearPendingSwrRevalidation = useCallback(() => {
+        if (swrRevalidateTimerRef.current !== null) {
+            clearTimeout(swrRevalidateTimerRef.current);
+            swrRevalidateTimerRef.current = null;
+        }
+    }, []);
+
+    useEffect(() => {
+        return () => {
+            discoveryGenerationRef.current++;
+            clearPendingSwrRevalidation();
+            swrRevalidateInFlightKeyRef.current = null;
+        };
+    }, [clearPendingSwrRevalidation]);
+
     useEffect(() => {
         const handleSandboxLanesChanged = () => {
+            invalidateDiscoveryMetadataCache();
             for (const node of nodesRef.current) {
                 node?.invalidateOperationalViewCatalog?.();
             }
@@ -187,6 +211,11 @@ export default function DataSourceProvider({children}: { children: ReactNode }) 
         [currentSession?.allowedViews],
     );
 
+    const sessionAuthIdentity = React.useMemo(
+        () => (currentSession?.username ? `${currentSession.username}|${userAllowedViewsKey}` : null),
+        [currentSession?.username, userAllowedViewsKey],
+    );
+
     const effectiveViewResolution = React.useMemo((): {
         effectiveKey: string | null;
         accessError: "invalid" | "unauthorized" | null;
@@ -207,37 +236,15 @@ export default function DataSourceProvider({children}: { children: ReactNode }) 
         return { effectiveKey: viewSelection.key, accessError: null };
     }, [viewSelection, currentSession?.allowedViews]);
 
-    const testSysFetch = async (viewKey: string | null) => {
-        const generation = ++discoveryGenerationRef.current;
-        let publishedLaneMap: Map<string, LaneMapEntry> | null = null;
-        const prevNodeIdentities = new Map<string, {name: string; uid?: string}>(
-            nodes.map((n) => [n.id, {name: n.name, uid: n.serverNodeUid}]),
-        );
-        setLaneMapReady(false);
-        setReadyLaneNames(new Set());
-        laneMapRef.current = new Map();
-        dispatch(setLaneMap(new Map()));
-
-        const result = await discoverLanesIncrementally(nodes, (laneMap) => {
-            if (generation !== discoveryGenerationRef.current)
-                return;
-
-            publishedLaneMap = laneMap;
-            laneMapRef.current = laneMap;
-            setReadyLaneNames(new Set(laneMap.keys()));
-            dispatch(setLaneMap(laneMap));
-        }, viewKey);
-
-        if (generation !== discoveryGenerationRef.current)
-            return;
-
-        result.failures.forEach(({node, reason}) =>
-            console.error(`Failed to initialize lane data for ${node.name}:`, reason));
-
+    const adoptDiscoveredServerMetadata = useCallback((
+        targetNodes: Node[],
+        targetLaneMap: Map<string, LaneMapEntry>,
+        prevNodeIdentities: Map<string, {name: string; uid?: string}>,
+    ): boolean => {
         // Adopt server-configured Node Name automatically when the node still carries
         // only the generic "Local Node" placeholder and the user has not customized it.
         const adoptedById = new Map<string, Node>();
-        for (const node of nodes) {
+        for (const node of targetNodes) {
             const prev = prevNodeIdentities.get(node.id);
             const shouldAdoptServerName =
                 !node.customNameSet &&
@@ -279,12 +286,50 @@ export default function DataSourceProvider({children}: { children: ReactNode }) 
         }
 
         if (adoptedById.size > 0) {
-            for (const entry of result.laneMap.values()) {
+            for (const entry of targetLaneMap.values()) {
                 const adopted = adoptedById.get(entry.parentNode.id);
                 if (adopted) {
                     entry.parentNode = adopted;
                 }
             }
+            return true;
+        }
+        return false;
+    }, [dispatch]);
+
+    const testSysFetch = async (viewKey: string | null, options?: {bypassCache?: boolean}) => {
+        clearPendingSwrRevalidation();
+        const generation = ++discoveryGenerationRef.current;
+        let publishedLaneMap: Map<string, LaneMapEntry> | null = null;
+        const currentNodes = nodesRef.current;
+        const prevNodeIdentities = new Map<string, {name: string; uid?: string}>(
+            currentNodes.map((n) => [n.id, {name: n.name, uid: n.serverNodeUid}]),
+        );
+        setLaneMapReady(false);
+        setReadyLaneNames(new Set());
+        laneMapRef.current = new Map();
+        dispatch(setLaneMap(new Map()));
+
+        const result = await discoverLanesIncrementally(currentNodes, (laneMap) => {
+            if (generation !== discoveryGenerationRef.current)
+                return;
+
+            publishedLaneMap = laneMap;
+            laneMapRef.current = laneMap;
+            setReadyLaneNames(new Set(laneMap.keys()));
+            dispatch(setLaneMap(laneMap));
+        }, viewKey, {
+            authIdentity: sessionAuthIdentity,
+            bypassCache: options?.bypassCache,
+        });
+
+        if (generation !== discoveryGenerationRef.current)
+            return;
+
+        result.failures.forEach(({node, reason}) =>
+            console.error(`Failed to initialize lane data for ${node.name}:`, reason));
+
+        if (adoptDiscoveredServerMetadata(currentNodes, result.laneMap, prevNodeIdentities)) {
             publishedLaneMap = null;
         }
 
@@ -295,6 +340,65 @@ export default function DataSourceProvider({children}: { children: ReactNode }) 
         }
         setViewError(viewKey && result.laneMap.size === 0 ? "empty" : null);
         setLaneMapReady(true);
+
+        // Stale-while-revalidate: when discovery hydrated immediately from fresh
+        // sessionStorage metadata, schedule one deduplicated silent background
+        // refresh ~3 s later so server-side changes propagate without blocking
+        // initial cellular loads or disrupting active streams when unchanged.
+        if (result.hydratedFromCache && result.hydratedNodeIds.size > 0) {
+            const revalidationKey = `${generation}|${viewKey ?? ""}|${nodesConnectionKey}`;
+            const hydratedNodeIds = new Set(result.hydratedNodeIds);
+            const previousFingerprints = new Map(result.fingerprintsByNodeId);
+
+            swrRevalidateTimerRef.current = setTimeout(() => {
+                swrRevalidateTimerRef.current = null;
+                if (generation !== discoveryGenerationRef.current)
+                    return;
+                if (swrRevalidateInFlightKeyRef.current === revalidationKey)
+                    return;
+                swrRevalidateInFlightKeyRef.current = revalidationKey;
+
+                const revalidationNodes = nodesRef.current;
+                const revalidationPrevIdentities = new Map<string, {name: string; uid?: string}>(
+                    revalidationNodes.map((n) => [n.id, {name: n.name, uid: n.serverNodeUid}]),
+                );
+
+                void revalidateDiscoveredLanes(
+                    revalidationNodes,
+                    laneMapRef.current,
+                    viewKey,
+                    previousFingerprints,
+                    hydratedNodeIds,
+                    {authIdentity: sessionAuthIdentity},
+                ).then((revalidated) => {
+                    if (generation !== discoveryGenerationRef.current)
+                        return;
+                    revalidated.failures.forEach(({node, reason}) =>
+                        console.warn(`Background discovery refresh failed for ${node.name}:`, reason));
+                    if (!revalidated.changed || !revalidated.laneMap)
+                        return;
+
+                    for (const replaced of revalidated.replacedEntries) {
+                        replaced.resetDatasources();
+                    }
+                    adoptDiscoveredServerMetadata(
+                        revalidationNodes,
+                        revalidated.laneMap,
+                        revalidationPrevIdentities,
+                    );
+                    laneMapRef.current = revalidated.laneMap;
+                    setReadyLaneNames(new Set(revalidated.laneMap.keys()));
+                    dispatch(setLaneMap(new Map(revalidated.laneMap)));
+                    setViewError(viewKey && revalidated.laneMap.size === 0 ? "empty" : null);
+                }).catch((error) => {
+                    console.warn("Background discovery revalidation failed:", error);
+                }).finally(() => {
+                    if (swrRevalidateInFlightKeyRef.current === revalidationKey) {
+                        swrRevalidateInFlightKeyRef.current = null;
+                    }
+                });
+            }, SWR_REVALIDATE_DELAY_MS);
+        }
     }
 
     useEffect(() => {
@@ -320,6 +424,7 @@ export default function DataSourceProvider({children}: { children: ReactNode }) 
                 return;
 
             if (effectiveViewResolution.accessError) {
+                clearPendingSwrRevalidation();
                 discoveryGenerationRef.current++;
                 laneMapRef.current = new Map();
                 setReadyLaneNames(new Set());
@@ -330,6 +435,7 @@ export default function DataSourceProvider({children}: { children: ReactNode }) 
             }
 
             if (nodes.length === 0) {
+                clearPendingSwrRevalidation();
                 discoveryGenerationRef.current++;
                 setLaneMapReady(false);
                 setReadyLaneNames(new Set());
@@ -339,9 +445,21 @@ export default function DataSourceProvider({children}: { children: ReactNode }) 
             await testSysFetch(effectiveViewResolution.effectiveKey);
         }
         init();
-    }, [nodesConnectionKey, viewSelection, sessionLoaded, userAllowedViewsKey, sandboxLaneReloadEpoch]);
+    }, [nodesConnectionKey, viewSelection, sessionLoaded, sessionAuthIdentity, sandboxLaneReloadEpoch]);
+
+    const refreshDiscovery = useCallback(async () => {
+        invalidateDiscoveryMetadataCache();
+        for (const node of nodesRef.current) {
+            node?.invalidateOperationalViewCatalog?.();
+        }
+        if (nodesRef.current.length === 0 || effectiveViewResolution.accessError) {
+            return;
+        }
+        await testSysFetch(effectiveViewResolution.effectiveKey, {bypassCache: true});
+    }, [effectiveViewResolution.accessError, effectiveViewResolution.effectiveKey]);
 
     const refreshOperationalViews = useCallback(async () => {
+        invalidateDiscoveryMetadataCache();
         const currentNodes = nodesRef.current;
         if (currentNodes.length === 0) {
             setAvailableViews([]);
@@ -460,6 +578,7 @@ export default function DataSourceProvider({children}: { children: ReactNode }) 
             availableViews,
             totalCatalogLaneCount,
             refreshOperationalViews,
+            refreshDiscovery,
             setActiveView,
             scopedHref,
             currentSession,

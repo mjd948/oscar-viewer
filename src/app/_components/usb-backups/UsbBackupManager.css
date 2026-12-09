@@ -102,12 +102,27 @@ progress.usb-native-progress:indeterminate::-moz-progress-bar {
 }
 
 .usb-copy-status {
+    --usb-copy-status-light: #2e7d32;
+    --usb-copy-status-dark: #81c784;
+    --usb-copy-status-color: var(--usb-copy-status-light);
     font-size: 0.78rem;
     font-weight: 600;
-    color: #2e7d32;
+    color: var(--usb-copy-status-color);
     opacity: 0;
     pointer-events: none;
     transition: opacity 150ms ease-in-out;
+}
+
+@media (prefers-color-scheme: dark) {
+    .usb-copy-status {
+        --usb-copy-status-color: var(--usb-copy-status-dark);
+    }
+}
+
+@supports (color: light-dark(white, black)) {
+    .usb-copy-status {
+        --usb-copy-status-color: light-dark(var(--usb-copy-status-light), var(--usb-copy-status-dark));
+    }
 }
 
 .usb-copy-status[data-visible="true"] {

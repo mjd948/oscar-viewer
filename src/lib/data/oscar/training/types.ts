@@ -14,6 +14,10 @@ import {
     SandboxTrackId,
     SandboxVerificationSnapshot,
 } from "@/lib/data/oscar/TrainingSandboxApi";
+import {
+    EMPTY_TRAINING_INTERACTIONS,
+    TrainingSessionInteractions,
+} from "@/lib/data/oscar/training/interactions";
 
 export interface TrainingInjectAction {
     scenario: SandboxScenarioId;
@@ -82,8 +86,14 @@ export interface TrainingLabDefinition {
     spotlights?: TrainingSpotlightTarget[];
     spotlightSelector?: string;
     spotlightLabel?: string;
+    showSopReference?: boolean;
+    sopScenarioIds?: readonly string[];
+    sopShowDispositionTable?: boolean;
     objectiveSummary: string;
-    isAutoVerified: (snap: SandboxVerificationSnapshot) => boolean;
+    isAutoVerified: (
+        snap: SandboxVerificationSnapshot,
+        interactions?: Readonly<TrainingSessionInteractions>,
+    ) => boolean;
 }
 
 export interface TrainingLabMeta {
@@ -102,7 +112,13 @@ export interface TrainingLabMeta {
     spotlights?: Array<{ id: string; selector: string; iconKey?: PlatformIconKey }>;
     spotlightSelector?: string;
     spotlightLabel?: string;
-    isAutoVerified: (snap: SandboxVerificationSnapshot) => boolean;
+    showSopReference?: boolean;
+    sopScenarioIds?: readonly string[];
+    sopShowDispositionTable?: boolean;
+    isAutoVerified: (
+        snap: SandboxVerificationSnapshot,
+        interactions: Readonly<TrainingSessionInteractions>,
+    ) => boolean;
 }
 
 export interface TrainingTrackDefinition {
@@ -193,6 +209,27 @@ export interface TrainingCoachUiStrings {
     academyResetConfirmBtn: string;
     academyEndConfirmBtn: string;
     academyCancelActionBtn: string;
+    welcomeTitle: string;
+    welcomeStep1Title: string;
+    welcomeStep1Desc: string;
+    welcomeStep2Title: string;
+    welcomeStep2Desc: string;
+    welcomeStep3Title: string;
+    welcomeStep3Desc: string;
+    welcomePickTrackLabel: string;
+    welcomeDismissBtn: string;
+    welcomeReopenBtn: string;
+    watchVideoCtaLabel: (badge: string, duration: string) => string;
+    sopReferenceSummary: string;
+    trackSwitchConfirmPrompt: (trackLabel: string) => string;
+    trackSwitchConfirmBtn: string;
+    academyZeroProdImpactNote: string;
+    siteFlowActiveBadge: string;
+    siteFlowHiddenCount: (count: number) => string;
+    siteFlowPromotedCount: (count: number) => string;
+    siteFlowNotesCount: (count: number) => string;
+    siteProcedureNoteHeading: string;
+    promotedToCoreBadge: string;
 }
 
 function countPagesInParsedLayout(parsed: unknown): number {
@@ -278,7 +315,11 @@ export function defineTrainingLab(meta: TrainingLabMeta): TrainingLabDefinition 
         durationEstimate: meta.durationEstimate,
         spotlightSelector: meta.spotlightSelector,
         spotlightLabel: meta.spotlightLabel,
-        isAutoVerified: meta.isAutoVerified,
+        showSopReference: meta.showSopReference,
+        sopScenarioIds: meta.sopScenarioIds,
+        sopShowDispositionTable: meta.sopShowDispositionTable,
+        isAutoVerified: (snap, interactions) =>
+            meta.isAutoVerified(snap, interactions ?? EMPTY_TRAINING_INTERACTIONS),
         chipLabel: enPack.chipLabel,
         title: enPack.title,
         screenshotCaption: enPack.screenshotCaption,

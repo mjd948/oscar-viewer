@@ -5,6 +5,7 @@
 
 import { getLoadedAdminPack } from '@/lib/i18n/localeLoader';
 import { interpolateTemplate, type Locale } from '@/lib/i18n/localeRegistry';
+import { invalidateDiscoveryMetadataCache } from '@/lib/data/oscar/DiscoveryMetadataCache';
 
 export type OscarRoleId = 'admin' | 'operator' | 'viewer';
 
@@ -201,7 +202,12 @@ export async function fetchCurrentSession(signal?: AbortSignal): Promise<OscarSe
             headers: { Accept: 'application/json' },
             signal,
         });
-        if (!res.ok) return null;
+        if (!res.ok) {
+            if (res.status === 401 || res.status === 403) {
+                invalidateDiscoveryMetadataCache();
+            }
+            return null;
+        }
         const json = await res.json();
         if (!json || typeof json.username !== 'string') return null;
         const parsed: OscarSessionInfo = {

@@ -103,6 +103,7 @@ import {
 } from "@/lib/data/oscar/TrainingSandboxApi";
 import {RootState} from "@/lib/state/Store";
 import GlobalAlarmStreamMonitor from "@/app/hooks/useGlobalAlarmStreamMonitor";
+import {invalidateDiscoveryMetadataCache} from "@/lib/data/oscar/DiscoveryMetadataCache";
 import {HeaderSlotProvider} from "@/app/_components/layout/HeaderSlot";
 import AddPageDialog from "@/app/_components/layout/AddPageDialog";
 import {getPageIcon} from "@/app/_components/layout/WidgetRegistry";
@@ -556,6 +557,7 @@ export default function Navbar({
     }, [authenticatedUsername]);
 
     const handleLogout = async () => {
+        invalidateDiscoveryMetadataCache();
         try {
             await fetch('/logout', {
                 method: 'POST',
@@ -1080,7 +1082,9 @@ export default function Navbar({
                         data-testid="navbar-drawer-toggle"
                         onClick={handleDrawerOpen}
                         sx={{
-                            marginInlineEnd: { xs: 0.5, sm: 2, md: 4 },
+                            marginInlineEnd: sandboxStatus.sandboxMode
+                                ? { xs: 0.5, sm: 1, lg: 1.5 }
+                                : { xs: 0.5, sm: 2, md: 4 },
                             minInlineSize: 44,
                             minBlockSize: 44,
                             flexShrink: 0,
@@ -1089,9 +1093,9 @@ export default function Navbar({
                     >
                         <MenuIcon aria-hidden="true"/>
                     </IconButton>
-                    <Stack direction="row" sx={{flex: '1 1 0%', minInlineSize: 0, gap: { xs: 0.5, sm: 1 }}} alignItems="center" justifyContent="space-between">
-                        <Stack direction="row" spacing={{ xs: 0.5, sm: 1 }} alignItems="center" sx={{minInlineSize: 0, flexShrink: 1}}>
-                            <Typography variant="h6" noWrap component="div" sx={{minInlineSize: 0, flexShrink: 1}}>
+                    <Stack direction="row" sx={{flex: '1 1 0%', minInlineSize: 0, gap: sandboxStatus.sandboxMode ? { xs: 0.5, sm: 0.75 } : { xs: 0.5, sm: 1 }}} alignItems="center" justifyContent="space-between">
+                        <Stack direction="row" spacing={sandboxStatus.sandboxMode ? { xs: 0.5, sm: 0.75 } : { xs: 0.5, sm: 1 }} alignItems="center" sx={{minInlineSize: 0, flexShrink: 1}}>
+                            <Typography variant="h6" noWrap component="div" data-testid="navbar-app-title" sx={{flexShrink: 0}}>
                                 {t('appTitle')}
                             </Typography>
                             {sandboxStatus.sandboxMode && (
@@ -1105,7 +1109,13 @@ export default function Navbar({
                                                 : coachUi.sandboxBadge
                                         }
                                         data-testid="navbar-sandbox-indicator"
-                                        sx={{fontWeight: 800, flexShrink: 0, display: { xs: 'none', sm: 'inline-flex' }}}
+                                        sx={{
+                                            fontWeight: 800,
+                                            flexShrink: 0,
+                                            display: { xs: 'none', sm: 'inline-flex' },
+                                            fontSize: { sm: '0.7rem', xl: '0.75rem' },
+                                            "& .MuiChip-label": { px: { sm: 0.85, xl: 1.1 } },
+                                        }}
                                     />
                                 </Tooltip>
                             )}
@@ -1128,7 +1138,13 @@ export default function Navbar({
                                                 : coachUi.presenceBadgeBrowsersOnly(activePresenceBrowsers)
                                         }
                                         data-testid="navbar-sandbox-presence-badge"
-                                        sx={{fontWeight: 700, flexShrink: 0, display: { xs: 'none', md: 'inline-flex' }}}
+                                        sx={{
+                                            fontWeight: 700,
+                                            flexShrink: 0,
+                                            display: { xs: 'none', md: 'inline-flex' },
+                                            fontSize: { md: '0.7rem', xl: '0.75rem' },
+                                            "& .MuiChip-label": { px: { md: 0.75, xl: 1 } },
+                                        }}
                                     />
                                 </Tooltip>
                             )}
@@ -1150,7 +1166,13 @@ export default function Navbar({
                                                 : coachUi.academyPersonalBadge
                                         }
                                         data-testid="navbar-academy-session-badge"
-                                        sx={{fontWeight: 800, flexShrink: 0, display: { xs: 'none', sm: 'inline-flex' }}}
+                                        sx={{
+                                            fontWeight: 800,
+                                            flexShrink: 0,
+                                            display: { xs: 'none', sm: 'inline-flex' },
+                                            fontSize: { sm: '0.7rem', xl: '0.75rem' },
+                                            "& .MuiChip-label": { px: { sm: 0.8, xl: 1.1 } },
+                                        }}
                                     />
                                 </Tooltip>
                             )}
@@ -1162,7 +1184,14 @@ export default function Navbar({
                                     startIcon={<SchoolRoundedIcon fontSize="small" aria-hidden="true" />}
                                     onClick={() => setCoachOpen((prev) => !prev)}
                                     data-testid="navbar-training-coach-toggle"
-                                    sx={{textTransform: 'none', fontWeight: 700, flexShrink: 0, display: { xs: 'none', sm: 'inline-flex' }}}
+                                    sx={{
+                                        textTransform: 'none',
+                                        fontWeight: 700,
+                                        flexShrink: 0,
+                                        display: { xs: 'none', sm: 'inline-flex' },
+                                        px: { sm: 0.9, xl: 1.25 },
+                                        whiteSpace: 'nowrap',
+                                    }}
                                 >
                                     {coachUi.coachButtonLabel}
                                 </Button>
@@ -1196,8 +1225,12 @@ export default function Navbar({
                                 sx={{
                                     display: { xs: 'none', md: 'inline-flex' },
                                     flexShrink: 0,
-                                    minInlineSize: {md: 168, lg: 184},
-                                    maxInlineSize: {md: 220, lg: 260},
+                                    minInlineSize: sandboxStatus.sandboxMode
+                                        ? {md: 132, lg: 148, xl: 176}
+                                        : {md: 168, lg: 184},
+                                    maxInlineSize: sandboxStatus.sandboxMode
+                                        ? {md: 164, lg: 196, xl: 240}
+                                        : {md: 220, lg: 260},
                                 }}
                             >
                                 <InputLabel id={scopedViewLabelId}>{t('scopedViewMenuLabel')}</InputLabel>
@@ -1242,7 +1275,7 @@ export default function Navbar({
                                 </Select>
                             </FormControl>
                         )}
-                        <Stack direction="row" alignItems="center" spacing={{ xs: 0.25, sm: 1 }} sx={{flexShrink: 0}}>
+                        <Stack direction="row" alignItems="center" spacing={sandboxStatus.sandboxMode ? { xs: 0.25, sm: 0.5 } : { xs: 0.25, sm: 1 }} sx={{flexShrink: 0}}>
                             {authenticatedUsername && (
                                 <Button
                                     component={Link}
@@ -1255,7 +1288,9 @@ export default function Navbar({
                                     sx={{
                                         display: { xs: 'none', sm: 'inline-flex' },
                                         textTransform: 'none',
-                                        maxInlineSize: { sm: 160, md: 220, lg: 260 },
+                                        maxInlineSize: sandboxStatus.sandboxMode
+                                            ? { sm: 120, md: 148, lg: 168, xl: 240 }
+                                            : { sm: 160, md: 220, lg: 260 },
                                     }}
                                 >
                                     <Typography variant="body2" noWrap sx={{overflow: 'hidden', textOverflow: 'ellipsis'}}>
@@ -1521,7 +1556,7 @@ export default function Navbar({
 
             <Box sx={{display: "none"}}>
                 <AlarmAudio/>
-                <GlobalAlarmStreamMonitor/>
+                <GlobalAlarmStreamMonitor pathname={pathname ?? undefined}/>
             </Box>
             <AddPageDialog open={addPageDialogOpen} onClose={() => setAddPageDialogOpen(false)}/>
             <HeaderSlotProvider node={headerSlot}>
@@ -1600,6 +1635,56 @@ export default function Navbar({
                                 src="/sensorhub/admin"
                                 className="oscar-sandbox-admin-iframe"
                                 data-testid="sandbox-admin-iframe"
+                                onLoad={(event) => {
+                                    // Keep Vaadin's left-pane header ("OpenSensorHub ?" + "English v")
+                                    // cleanly separated in narrower split-pane viewports (same-origin only).
+                                    try {
+                                        const doc = event.currentTarget.contentDocument;
+                                        if (!doc || !doc.head || doc.getElementById("oscar-split-admin-header-fix")) {
+                                            return;
+                                        }
+                                        const style = doc.createElement("style");
+                                        style.id = "oscar-split-admin-header-fix";
+                                        style.textContent = [
+                                            ".v-splitpanel-first-container .v-horizontallayout:has(.v-label-logo) {",
+                                            "  display: flex !important;",
+                                            "  flex-wrap: wrap !important;",
+                                            "  align-items: center !important;",
+                                            "  gap: 4px 6px !important;",
+                                            "  height: auto !important;",
+                                            "  min-height: 44px !important;",
+                                            "  padding: 4px 6px !important;",
+                                            "}",
+                                            ".v-splitpanel-first-container .v-horizontallayout:has(.v-label-logo) > .v-expand {",
+                                            "  display: flex !important;",
+                                            "  flex-wrap: wrap !important;",
+                                            "  align-items: center !important;",
+                                            "  gap: 4px 6px !important;",
+                                            "  padding-left: 0 !important;",
+                                            "  height: auto !important;",
+                                            "  width: 100% !important;",
+                                            "}",
+                                            ".v-splitpanel-first-container .v-horizontallayout:has(.v-label-logo) .v-slot {",
+                                            "  position: static !important;",
+                                            "  margin-left: 0 !important;",
+                                            "  height: auto !important;",
+                                            "}",
+                                            ".v-splitpanel-first-container .v-label-logo {",
+                                            "  font-size: 16px !important;",
+                                            "  line-height: 1.2 !important;",
+                                            "  white-space: nowrap !important;",
+                                            "  overflow: hidden !important;",
+                                            "  text-overflow: ellipsis !important;",
+                                            "}",
+                                            ".v-splitpanel-first-container .v-filterselect {",
+                                            "  max-width: 112px !important;",
+                                            "}",
+                                        ].join("\n");
+                                        doc.head.appendChild(style);
+                                    } catch {
+                                        // Ignore cross-origin security restrictions
+                                    }
+                                }}
                             />
                         </div>
                     ) : (

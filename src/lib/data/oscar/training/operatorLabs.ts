@@ -5,7 +5,6 @@
 
 import {
     defineTrainingLab,
-    hasSavedCustomDashboardLayout,
     TrainingLabDefinition,
 } from "@/lib/data/oscar/training/types";
 
@@ -27,7 +26,11 @@ export const OPERATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         ],
         spotlightSelector: '[data-testid="nav-item-dashboard"]',
         spotlightLabel: "Highlight Dashboard Icon",
-        isAutoVerified: (v) => v.onlineLaneCount >= 1,
+        isAutoVerified: (v, ix) =>
+            v.onlineLaneCount >= 1 &&
+            (ix.usedSpotlightIds.length >= 1 ||
+                ix.visitedRoutes.includes("/event-log") ||
+                ix.visitedRoutes.includes("/users")),
     }),
     defineTrainingLab({
         id: "op-1",
@@ -51,7 +54,16 @@ export const OPERATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         ],
         spotlightSelector: '[data-testid="nav-item-health"]',
         spotlightLabel: "Highlight Status of Health Icon",
-        isAutoVerified: (v) => v.onlineLaneCount >= 1 && v.totalOccupancies >= 1,
+        isAutoVerified: (v, ix) =>
+            v.onlineLaneCount >= 1 &&
+            (((ix.injectedScenarios.includes("fault_gamma_high") ||
+                ix.injectedScenarios.includes("fault_tamper")) &&
+                (ix.injectedScenarios.includes("clear_faults") ||
+                    ix.injectedScenarios.includes("clean_pass"))) ||
+                (ix.visitedRoutes.includes("/health") &&
+                    (ix.injectedScenarios.includes("fault_gamma_high") ||
+                        ix.injectedScenarios.includes("fault_tamper") ||
+                        ix.injectedScenarios.includes("clean_pass")))),
     }),
     defineTrainingLab({
         id: "op-lane-map",
@@ -71,7 +83,10 @@ export const OPERATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         ],
         spotlightSelector: '[data-testid="nav-item-map"]',
         spotlightLabel: "Highlight Map Icon",
-        isAutoVerified: (v) => v.onlineLaneCount >= 1,
+        isAutoVerified: (v, ix) =>
+            v.onlineLaneCount >= 1 &&
+            ix.visitedRoutes.includes("/lane-view") &&
+            (ix.visitedRoutes.includes("/map") || ix.injectedScenarios.includes("gamma_alarm")),
     }),
     defineTrainingLab({
         id: "op-2",
@@ -82,8 +97,12 @@ export const OPERATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         videoGuideSlug: "09-dashboard-monitoring-and-quick-adjudication",
         screenshotFile: "26-dashboard-adjudication.png",
         durationEstimate: "5 min",
+        showSopReference: true,
+        sopScenarioIds: ["gamma-point-source", "norm-and-extended", "gamma-alarm", "norm-medical-innocent"],
+        sopShowDispositionTable: true,
         injectActions: [
             { scenario: "gamma_alarm" },
+            { scenario: "medical_pass" },
         ],
         spotlights: [
             { id: "dashboard", selector: '[data-testid="nav-item-dashboard"]', iconKey: "dashboard" },
@@ -92,7 +111,17 @@ export const OPERATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         ],
         spotlightSelector: '[data-testid="nav-item-dashboard"]',
         spotlightLabel: "Highlight Dashboard Icon",
-        isAutoVerified: (v) => v.operatorAdjudicatedCount >= 1,
+        isAutoVerified: (v, ix) => {
+            if (ix.baselineOperatorAdjudicatedCount !== null) {
+                return v.operatorAdjudicatedCount > ix.baselineOperatorAdjudicatedCount;
+            }
+            return (
+                v.operatorAdjudicatedCount >= 1 &&
+                (ix.injectedScenarios.includes("gamma_alarm") ||
+                    ix.injectedScenarios.includes("medical_pass") ||
+                    ix.visitedRoutes.includes("/event-details"))
+            );
+        },
     }),
     defineTrainingLab({
         id: "op-3",
@@ -103,6 +132,8 @@ export const OPERATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         videoGuideSlug: "12-event-log-filtering-and-adjudication-codes",
         screenshotFile: "27-event-list.png",
         durationEstimate: "4 min",
+        showSopReference: true,
+        sopScenarioIds: ["norm-and-extended", "neutron-snm", "norm-medical-innocent", "neutron-alarm", "extended-occupancy"],
         injectActions: [
             { scenario: "norm_eml" },
             { scenario: "extended_occupancy" },
@@ -114,70 +145,8 @@ export const OPERATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         ],
         spotlightSelector: '[data-testid="nav-item-events"]',
         spotlightLabel: "Highlight Events Icon",
-        isAutoVerified: (v) => v.emlCode9999Count >= 1 || v.extendedCode9998Count >= 1,
-    }),
-    defineTrainingLab({
-        id: "op-4",
-        trackId: "operator",
-        badge: "1.6",
-        route: "/event-log",
-        pageIconKey: "alarm-transfer",
-        videoGuideSlug: "17-vehicle-ocr-and-adjudication",
-        screenshotFile: "29-event-details-adjudication.png",
-        durationEstimate: "5 min",
-        sampleFiles: [
-            { fileName: "sample-cs137-co60.n42" },
-        ],
-        copySnippets: [
-            { value: "SCFU8572724" },
-        ],
-        spotlights: [
-            { id: "events", selector: '[data-testid="nav-item-events"]', iconKey: "events" },
-            { id: "alarm-transfer", selector: '[data-testid="nav-item-alarm-transfer"]', iconKey: "alarm-transfer" },
-        ],
-        spotlightSelector: '[data-testid="nav-item-events"]',
-        spotlightLabel: "Highlight Events Icon",
-        isAutoVerified: (v) => v.adjudicatedWithEvidenceCount >= 1 || v.adjudicatedWithVehicleIdCount >= 1,
-    }),
-    defineTrainingLab({
-        id: "op-5",
-        trackId: "operator",
-        badge: "1.7",
-        route: "/event-log",
-        pageIconKey: "uff",
-        videoGuideSlug: "27-cargo-uff-smb-and-xray-inspection",
-        screenshotFile: "49-cargo-uff-16bit-xray-inspector.png",
-        durationEstimate: "4 min",
-        sampleFiles: [
-            { fileName: "sample-cargo-uff3.uff" },
-        ],
-        copySnippets: [
-            { value: "dfb985c4-eb26-41ab-938b-ad2a1f5966d4" },
-        ],
-        spotlights: [
-            { id: "events", selector: '[data-testid="nav-item-events"]', iconKey: "events" },
-            { id: "uff", selector: '[data-testid="event-log-open-uff-btn"], [data-testid="vehicle-id-search-bar"]', iconKey: "uff" },
-        ],
-        spotlightSelector: '[data-testid="nav-item-events"]',
-        spotlightLabel: "Highlight Events Icon",
-        isAutoVerified: (v) => v.cargoUffEnabled && v.cargoUffIndexedCount >= 1,
-    }),
-    defineTrainingLab({
-        id: "op-custom-dashboards",
-        trackId: "operator",
-        badge: "1.8",
-        route: "/dashboards",
-        pageIconKey: "dashboard",
-        videoGuideSlug: "32-custom-widget-dashboards",
-        screenshotFile: "56-custom-dashboards-workspace.png",
-        durationEstimate: "4 min",
-        spotlights: [
-            { id: "custom-dashboards-nav", selector: '[data-testid="nav-item-custom-dashboards"], [data-testid="custom-dashboards-page"]', iconKey: "dashboard" },
-            { id: "starter-templates", selector: '[data-testid="starter-template-multi-lane-wallboard"], [data-testid="starter-template-alarm-map-overview"], [data-testid="dashboards-templates-button"]' },
-            { id: "dashboard-host", selector: '[data-testid="custom-dashboard-host"], [data-testid="dashboards-import-export-button"]' },
-        ],
-        spotlightSelector: '[data-testid="starter-template-multi-lane-wallboard"], [data-testid="custom-dashboard-host"], [data-testid="custom-dashboards-page"]',
-        spotlightLabel: "Highlight Custom Dashboards Workspace",
-        isAutoVerified: () => hasSavedCustomDashboardLayout(),
+        isAutoVerified: (v, ix) =>
+            (v.emlCode9999Count >= 1 && ix.injectedScenarios.includes("norm_eml")) ||
+            (v.extendedCode9998Count >= 1 && ix.injectedScenarios.includes("extended_occupancy")),
     }),
 ];

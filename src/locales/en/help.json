@@ -7,7 +7,8 @@
         "pages": "Console Pages",
         "reports": "Reports & Exports",
         "glossary": "Key Terms Explained",
-        "links": "Manual & Video Guides"
+        "links": "Manual & Video Guides",
+        "sop": "Triage Playbook & Org SOP"
       },
       "pagesIntro": "Use the left navigation drawer to switch between OSCAR operator views:",
       "pages": [

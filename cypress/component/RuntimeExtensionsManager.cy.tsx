@@ -840,9 +840,9 @@ describe('RuntimeExtensionsManager & PMTiles Helpers', () => {
                 .and('have.attr', 'data-testid')
                 .and('match', /^ext-more-item-/);
 
-            // End jumps to the last overflowed item (Predictive Maintenance)
+            // End jumps to the last overflowed item (Organization SOP)
             cy.focused().type('{end}');
-            cy.focused().should('have.attr', 'data-testid', 'ext-more-item-diagnostics');
+            cy.focused().should('have.attr', 'data-testid', 'ext-more-item-sop');
 
             // Escape closes menu and restores focus to the ⋯ trigger button
             cy.focused().type('{esc}');
@@ -1623,6 +1623,266 @@ describe('RuntimeExtensionsManager & PMTiles Helpers', () => {
 
             cy.wait('@uploadOcrFail');
             cy.get('[role="alert"]').should('be.visible').and('contain.text', 'Invalid OCR manifest checksum');
+        });
+
+        it('manages Organization SOP packs (upload, live playbook preview, reset confirmation, and graceful 404 fallback)', () => {
+            cy.intercept('GET', '**/oscar/extensions/status', {
+                statusCode: 200,
+                body: MOCK_STATUS,
+            }).as('extStatus');
+
+            const customPack = {
+                schema: 'org.oscar.sop-pack',
+                schemaVersion: 1,
+                organizationName: 'Port of Harbor Customs Authority',
+                siteName: 'North Container Terminal',
+                revision: 'Rev 2026.4',
+                effectiveDate: '2026-12-01',
+                summary: 'Terminal-specific radiation portal triage steps.',
+                contacts: [
+                    { role: 'Shift Duty Officer', channel: 'VHF Ch. 16 / Ext. 4401', hours: '24/7' },
+                ],
+                scenarios: [
+                    {
+                        id: 'gamma-alarm',
+                        title: 'Gamma Point-Source Alarm',
+                        severity: 'high',
+                        trigger: 'Gamma CPS above NSIGMA',
+                        steps: ['Verify 5 retained frames', 'Divert to Secondary Bay B'],
+                        doNot: ['Do NOT clear without secondary RIID scan'],
+                        recommendedCodes: [1, 3, 4],
+                        escalation: 'Notify Shift Duty Officer on VHF Ch. 16.',
+                    },
+                ],
+                dispositionGuidance: [
+                    {
+                        code: 3,
+                        category: 'Innocent',
+                        label: 'Medical Isotope Found',
+                        whenToUse: 'Confirmed medical radioisotope in passenger.',
+                        example: 'Tc-99m cardiac stress test',
+                        doNotConfuseWith: 'Industrial point sources (Code 1/2)',
+                    },
+                ],
+            };
+
+            cy.intercept('GET', '**/oscar/extensions/sop', {
+                statusCode: 404,
+                body: { error: 'Not Found' },
+            }).as('getSopFallback');
+
+            cy.intercept('POST', '**/oscar/extensions/sop*', {
+                statusCode: 200,
+                body: {
+                    activeSource: 'custom',
+                    customActive: true,
+                    fileName: 'harbor-sop.json',
+                    sha256: 'deadbeef1234',
+                    pack: customPack,
+                },
+            }).as('uploadSop');
+
+            cy.intercept('DELETE', '**/oscar/extensions/sop', {
+                statusCode: 200,
+                body: { activeSource: 'builtin', customActive: false },
+            }).as('resetSop');
+
+            cy.mount(
+                <LanguageProvider>
+                    <RuntimeExtensionsManager />
+                </LanguageProvider>
+            );
+
+            cy.wait(['@sessionMe', '@extStatus']);
+            cy.get('[data-testid="ext-tab-sop"]').click();
+            cy.wait('@getSopFallback');
+
+            // Graceful 404 fallback renders shipped baseline SOP & preview cleanly
+            cy.get('[data-testid="sop-extension-panel"]').should('be.visible');
+            cy.get('[data-testid="sop-backend-fallback-alert"]').should('be.visible');
+            cy.get('[data-testid="sop-status-org-name"]').should('contain.text', 'OSCAR Standardized Baseline');
+            cy.get('[data-testid="ext-sop-live-preview"]').should('be.visible');
+            cy.get('[data-testid="ext-sop-download-template-btn"]').should('be.visible');
+            cy.get('[data-testid="ext-sop-export-active-btn"]').should('be.visible');
+
+            // Uploading a validated custom SOP updates status card and live preview immediately
+            cy.get('[data-testid="ext-sop-upload-input"]').selectFile(
+                {
+                    contents: Cypress.Buffer.from(JSON.stringify(customPack)),
+                    fileName: 'harbor-sop.json',
+                    mimeType: 'application/json',
+                },
+                { force: true }
+            );
+            cy.wait('@uploadSop');
+            cy.get('[data-testid="sop-status-org-name"]').should('contain.text', 'Port of Harbor Customs Authority');
+            cy.get('[data-testid="ext-sop-live-preview"]')
+                .should('contain.text', 'Port of Harbor Customs Authority')
+                .and('contain.text', 'VHF Ch. 16 / Ext. 4401')
+                .and('contain.text', 'Do NOT clear without secondary RIID scan');
+
+            // Reset opens native <dialog> confirmation and reverts to shipped default
+            cy.get('[data-testid="ext-sop-reset-btn"]').should('be.visible').click();
+            cy.get('[data-testid="ext-sop-confirm-reset-btn"]').should('be.visible').click();
+            cy.wait('@resetSop');
+            cy.get('[data-testid="sop-status-org-name"]').should('contain.text', 'OSCAR Standardized Baseline');
+        });
+
+        it('customizes Site Training Flow via point-and-click controls (hide Cargo UFF, promote OCR, site note, auto-hide) and POSTs validated trainingFlow JSON', () => {
+            cy.viewport(1280, 900);
+            const priorUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+            window.history.replaceState({}, '', '/extensions?tab=sop');
+            cy.intercept('GET', '**/oscar/extensions/status', {
+                statusCode: 200,
+                body: MOCK_STATUS,
+            }).as('extStatus');
+
+            const initialSopBody = {
+                activeSource: 'builtin',
+                customActive: false,
+                backendSupported: true,
+                siteFeatures: {
+                    cargoUffEnabled: false,
+                },
+                pack: {
+                    schema: 'org.oscar.sop-pack',
+                    version: 1,
+                    packId: 'default-standard-sop',
+                    organizationName: 'Standard Radiation Portal SOP (Default)',
+                    siteName: 'Default Operational Baseline',
+                    revision: '1.0',
+                    effectiveDate: '2026-01-01',
+                    summary: 'Baseline SOP',
+                    contacts: [{ role: 'Shift Supervisor', channel: 'Radio Ch. 1', whenToContact: 'Alarms' }],
+                    scenarios: [
+                        {
+                            id: 'gamma-alarm',
+                            title: 'Gamma Alarm',
+                            severity: 'high',
+                            summary: 'Primary gamma alarm',
+                            trigger: 'Gamma > NSIGMA',
+                            steps: ['Inspect frames'],
+                            doNot: ['Do NOT clear without review'],
+                            recommendedCodes: [3, 4],
+                        },
+                    ],
+                    dispositionGuidance: [
+                        {
+                            code: 3,
+                            group: 'Innocent Alarm',
+                            label: 'Code 3: Medical Isotope Found',
+                            whenToUse: 'Medical patient',
+                            example: 'Tc-99m',
+                        },
+                    ],
+                    trainingFlow: {
+                        autoHideDisabledFeatures: false,
+                        hiddenLabIds: [],
+                        promotedSpecialtyLabIds: [],
+                        siteNotesByLabId: {},
+                    },
+                },
+            };
+
+            cy.intercept('GET', '**/oscar/extensions/sop', {
+                statusCode: 200,
+                body: initialSopBody,
+            }).as('getSop');
+
+            let savedPayload: any = null;
+            cy.intercept('POST', '**/oscar/extensions/sop*', (req) => {
+                savedPayload = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+                expect(req.headers['x-requested-with']).to.equal('OSCAR-Viewer');
+                req.reply({
+                    statusCode: 200,
+                    body: {
+                        activeSource: 'custom',
+                        customActive: true,
+                        fileName: 'organization-sop.json',
+                        sha256: 'feedface1234',
+                        siteFeatures: { cargoUffEnabled: false },
+                        pack: savedPayload,
+                    },
+                });
+            }).as('saveTrainingFlow');
+
+            cy.mount(
+                <LanguageProvider>
+                    <RuntimeExtensionsManager />
+                </LanguageProvider>
+            );
+
+            cy.wait(['@sessionMe', '@extStatus', '@getSop']);
+            cy.get('[data-testid="ext-tab-sop"]').should('have.attr', 'aria-selected', 'true');
+
+            cy.get('[data-testid="sop-training-flow-editor"]').should('be.visible');
+            cy.get('[data-testid="sop-flow-server-feature-status"]').should('contain.text', 'Disabled');
+            cy.get('[data-testid="sop-flow-save-btn"]').should('be.disabled');
+            cy.get('[data-testid="sop-flow-summary"]')
+                .should('contain.text', 'Operator Core: 5')
+                .and('contain.text', 'Optional Specialty: 9')
+                .and('contain.text', 'Hidden: 0');
+
+            // Cargo X-Ray (op-5) must appear first in the optional modules list
+            cy.get('[data-testid^="sop-flow-row-"]').first().should('have.attr', 'data-testid', 'sop-flow-row-op-5');
+
+            // Hide Cargo X-Ray (op-5) & Promote Vehicle OCR (op-4) into Operator Core
+            cy.get('[data-testid="sop-flow-btn-op-5-hidden"]').click();
+            cy.get('[data-testid="sop-flow-btn-op-4-core"]').click();
+            cy.get('[data-testid="sop-flow-summary"]')
+                .should('contain.text', 'Operator Core: 6')
+                .and('contain.text', 'Optional Specialty: 7')
+                .and('contain.text', 'Hidden: 1');
+
+            // Toggle auto-hide disabled features
+            cy.get('[data-testid="sop-flow-autohide-toggle"]').find('input[type="checkbox"]').click();
+
+            // Per-lab site note validation rejects HTML/script tags, then accepts plain text on op-2
+            cy.get('[data-testid="sop-flow-notes-section"]').should('be.visible');
+            cy.get('[data-testid="sop-flow-note-lab-select"]').should('have.value', 'op-2');
+            cy.get('[data-testid="sop-flow-note-input"]').type('<script>alert(1)</script>');
+            cy.get('[data-testid="sop-flow-note-apply-btn"]').should('be.disabled');
+            cy.get('[data-testid="sop-flow-notes-section"]').should('contain.text', 'plain text only');
+
+            cy.get('[data-testid="sop-flow-note-input"]')
+                .clear()
+                .type('Divert gamma alarms over 500 cps to Bay 2.');
+            cy.get('[data-testid="sop-flow-note-apply-btn"]').should('not.be.disabled').click();
+            cy.get('[data-testid="sop-flow-saved-note-op-2"]')
+                .should('be.visible')
+                .and('contain.text', 'Divert gamma alarms over 500 cps to Bay 2.');
+
+            // Save Training Flow POSTs validated JSON with exact trainingFlow contract & zero siteFeatures leakage
+            cy.get('[data-testid="sop-flow-save-btn"]').should('not.be.disabled').click();
+            cy.wait('@saveTrainingFlow').then(() => {
+                expect(savedPayload).to.be.an('object');
+                expect(savedPayload.siteFeatures).to.equal(undefined);
+                expect(savedPayload.trainingFlow).to.deep.equal({
+                    autoHideDisabledFeatures: true,
+                    hiddenLabIds: ['op-5'],
+                    promotedSpecialtyLabIds: ['op-4'],
+                    siteNotesByLabId: {
+                        'op-2': 'Divert gamma alarms over 500 cps to Bay 2.',
+                    },
+                });
+            });
+
+            cy.get('[data-testid="sop-flow-save-btn"]').should('be.disabled');
+
+            // Reset Flow to Defaults clears editor state and re-enables Save to publish default flow
+            cy.get('[data-testid="sop-flow-reset-btn"]').should('not.be.disabled').click();
+            cy.get('[data-testid="sop-flow-summary"]')
+                .should('contain.text', 'Operator Core: 5')
+                .and('contain.text', 'Optional Specialty: 9')
+                .and('contain.text', 'Hidden: 0');
+            cy.get('[data-testid="sop-flow-saved-note-op-2"]').should('not.exist');
+            cy.get('[data-testid="sop-flow-save-btn"]').should('not.be.disabled');
+
+            // Verify zero horizontal overflow at 1280px and restore URL cleanly
+            cy.document().then((doc) => {
+                expect(doc.documentElement.scrollWidth).to.be.at.most(1280 + 2);
+                window.history.replaceState({}, '', priorUrl);
+            });
         });
     });
 });

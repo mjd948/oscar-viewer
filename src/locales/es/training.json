@@ -82,26 +82,53 @@
     "academyEndConfirmPrompt": "¿Finalizar y eliminar ahora su sesión personal de Academia? Descargue antes su PDF de finalización si lo necesita.",
     "academyResetConfirmBtn": "Confirmar reinicio",
     "academyEndConfirmBtn": "Confirmar cierre",
-    "academyCancelActionBtn": "Cancelar"
+    "academyCancelActionBtn": "Cancelar",
+    "welcomeTitle": "Bienvenido a la formación de OSCAR — Empiece en 30 segundos",
+    "welcomeStep1Title": "1. Elija su ruta por rol",
+    "welcomeStep1Desc": "Comience por las rutas básicas (1–3) y añada Especialidades opcionales (Ruta 4) solo para las funciones de su sitio.",
+    "welcomeStep2Title": "2. Practique con seguridad",
+    "welcomeStep2Desc": "Pulse Ir a la página del taller, inyecte alarmas o fallos simulados y observe OSCAR sin afectar sitios reales.",
+    "welcomeStep3Title": "3. Vea vídeos y certifíquese",
+    "welcomeStep3Desc": "Reproduzca guías de vídeo (< 2 min) en el Entrenador y descargue su Certificado PDF de 1 página al terminar.",
+    "welcomePickTrackLabel": "Ir directamente a una ruta:",
+    "welcomeDismissBtn": "Comenzar formación",
+    "welcomeReopenBtn": "Inicio rápido 30s",
+    "watchVideoCtaLabel": "Vídeo #{badge} ({duration})",
+    "sopReferenceSummary": "Referencia del POE organizacional y manual de triaje",
+    "trackSwitchConfirmPrompt": "¿Cambiar a {trackLabel}? Esto restablece los carriles de práctica y limpia las alarmas simuladas.",
+    "trackSwitchConfirmBtn": "Confirmar cambio",
+    "academyZeroProdImpactNote": "Su contenedor personal de OSCAR Academy está totalmente aislado y nunca afecta a producción.",
+    "siteFlowActiveBadge": "Flujo del sitio activo",
+    "siteFlowHiddenCount": "{count} oculto(s)",
+    "siteFlowPromotedCount": "{count} promovido(s)",
+    "siteFlowNotesCount": "{count} nota(s)",
+    "siteProcedureNoteHeading": "Nota de procedimiento del sitio",
+    "promotedToCoreBadge": "Básico del sitio"
   },
   "tracks": {
     "operator": {
-      "shortLabel": "1 · Operador",
-      "title": "Bloque 1 — Operador de garita y Visor (8 ejercicios)",
-      "subtitle": "Formación operativa completa en DemoLane01: orientación, alertas de turno, fallos, curvas y mapa/patrullas, Códigos 1–11, seguridad NORM/Neutrones, OCR/.n42/QR, rayos X UFF 16 bits y Paneles personalizados.",
-      "roleScope": "Guía de roles: `Visor` supervisa paneles, eventos, mapas e informes (solo lectura); `Operador` además adjudica alarmas, adjunta `.n42`/`.uff` y transfiere códigos QR."
+      "shortLabel": "1 · Operador base",
+      "title": "Ruta 1 — Operador básico (5 talleres)",
+      "subtitle": "Flujo esencial de turno en DemoLane01: orientación e inicio de sesión, salud y fallos, curvas en vivo y mapa, Códigos 1–11 y POE org., y seguridad NORM/Extendida/Neutrones.",
+      "roleScope": "Guía de roles: Visualizador consulta paneles, eventos, mapas e informes (solo lectura); Operador además adjudica alarmas, adjunta .n42/.uff y transfiere paquetes QR."
     },
     "supervisor": {
-      "shortLabel": "2 · Supervisor",
-      "title": "Bloque 2 — Supervisor de turno y analista (6 ejercicios)",
-      "subtitle": "Prepara 2 carriles (`north-gate`, `south-gate`) con historial SNM/Médico/NORM/multipasada: vistas, auditoría y retención legal, 7 tipos de informe y UpSet SNM, federación multinodo, paquetes de soporte y Salud predictiva, triaje masivo y Entrega de mantenimiento NMT.",
-      "roleScope": "Guía de roles: los supervisores suelen tener privilegios de `Operador` o `Administrador` en todas las vistas (`Todos los carriles`) para auditar `9998`/`9999`, adjudicar en lote y federar sedes."
+      "shortLabel": "2 · Supervisor base",
+      "title": "Ruta 2 — Supervisor básico (4 talleres)",
+      "subtitle": "Prepara 2 carriles con Vistas Operativas (north-gate, south-gate) e historial multipasada: filtrado por vista, auditoría y retenciones legales, 7 informes y UpSet, y Salud Predictiva, Vista Nacional y paquetes de soporte.",
+      "roleScope": "Guía de roles: Los supervisores suelen tener permisos de Operador o Administrador en Todos los carriles para auditar 9998/9999, ejecutar triaje masivo y exportar informes."
     },
     "administrator": {
-      "shortLabel": "3 · Administrador",
-      "title": "Bloque 3 — Administrador del sistema (9 ejercicios · Desde cero)",
-      "subtitle": "Ciclo completo del Día 0 al Año 10 (0 carriles + simuladores locales): carriles manuales/CSV, EML/OCR/Proxy CAS, Usuarios/RBAC/Passkeys/SSO, Extensiones, WebRelay, Detectores móviles, Copias USB/DR y Actualizaciones + Almacenamiento 10 años.",
-      "roleScope": "Guía de roles: requiere rol `Administrador` (`/sensorhub/admin`, gestión de `/users`, `/extensions`, `/usb-backups` y Actualización del sistema). Nada en `:8444` afecta a producción."
+      "shortLabel": "3 · Admin base",
+      "title": "Ruta 3 — Administrador básico (5 talleres · En blanco)",
+      "subtitle": "Ciclo esencial en entorno limpio (0 carriles): alta manual y CSV masivo de carriles, Usuarios/RBAC/Passkeys/SSO, copias USB NVMe sin inactividad y actualizaciones + SAI/UPS + archivo de 10 años.",
+      "roleScope": "Guía de roles: Requiere rol Administrador (/sensorhub/admin, /users, /extensions, /usb-backups, Actualización del sistema). Nada en :8444 afecta a producción."
+    },
+    "specialty": {
+      "shortLabel": "4 · Especialidades",
+      "title": "Ruta 4 — Especialidades opcionales (9 talleres)",
+      "subtitle": "Elija solo lo que usa su sitio: Rayos X de carga, .n42/OCR/QR, Patrullas móviles, Luces y sonido, EML/OCR/Proxy CAS, Federación multisede, Extensiones y POE org., Paneles personalizados/ABR móvil y Simulacro SAI/Sin conexión.",
+      "roleScope": "Módulos opcionales: Seleccione los talleres relevantes para su instalación (Cargo NII, RS-350/D5 móvil, WebRelay, federación, POE/extensiones o simulacro SAI) con datos aislados."
     }
   },
   "labs": {
@@ -111,9 +138,9 @@
       "screenshotCaption": "Diseño de OSCAR Viewer con la barra lateral, Vista operativa superior, Configuración, Idioma, Ayuda (?) y Panel en vivo.",
       "whyItMatters": "Este recorrido está diseñado para que pueda operar OSCAR con seguridad sin necesidad de leer todo el manual. Distinguir entre Panel {{icon:dashboard}} (solo alarmas activas sin adjudicar) y Eventos {{icon:events}} (historial completo de pasos) evita pasar por alto alarmas desde el primer minuto.",
       "steps": [
-        "Conozca los tres roles de OSCAR: `Visor` (solo lectura de paneles, eventos, mapas e informes), `Operador` (todo lo del Visor más adjudicación de alarmas, carga de espectros/rayos X y transferencia QR) y `Administrador` (control completo de carriles, usuarios, extensiones, copias y actualizaciones). Si hay una Vista operativa {{icon:scoped-view}} (`?view=<clave>`), las pantallas muestran solo sus carriles asignados.",
-        "Distinga las dos vistas principales: Panel {{icon:dashboard}} (`/`, cuadrícula de 4 mosaicos) SOLO muestra alarmas activas pendientes ordenadas por prioridad (`Gamma-Neutrones` > `Neutrones` > `Gamma`), mientras que Eventos {{icon:events}} (`/event-log`, triángulo `!`) registra TODAS las ocupaciones, incluidos pasos limpios y auto-adjudicaciones `Código 9999` y `9998`.",
-        "Abra Configuración {{icon:settings}} (engranaje superior derecho) para ajustar el aviso visual de no leídas, audio continuo, tema claro/oscuro e Idioma {{icon:language}} (`English`, `Español`, `Français`, `Ελληνικά`). En Usuarios y acceso {{icon:users}} (`/users`) puede registrar su propia llave Passkey sin conexión o cambiar su contraseña local."
+        "Comprenda el inicio de sesión y los roles: el SSO del Hub de Federación autentica el túnel remoto, mientras que su cuenta local de OSCAR (o Passkey sin conexión) define su rol (Visualizador, Operador o Administrador) y sigue funcionando sin conexión WAN.",
+        "Distinga las dos vistas principales: el Panel {{icon:dashboard}} (/) muestra SOLO alarmas activas pendientes por prioridad (Gamma-Neutrón > Neutrón > Gamma), mientras que Eventos {{icon:events}} (/event-log) registra todas las ocupaciones, incluidos pasos limpios y códigos 9999/9998.",
+        "Abra Configuración {{icon:settings}} para ajustar audio de alarmas, tema claro/oscuro e Idioma {{icon:language}} entre los 11 idiomas (incluyendo RTL para árabe y urdu), o visite Usuarios y acceso {{icon:users}} (/users) para registrar una Passkey sin conexión."
       ],
       "keyTerms": [
         {
@@ -137,12 +164,12 @@
         "El Panel (`/`) aparece vacío pese al tráfico: los pasos limpios y las cargas NORM benignas (`Código 9999`) no saturan el Panel a propósito; consulte Eventos (`/event-log`) para ver todo el historial.",
         "Faltan carriles en pantalla: compruebe el selector Vista operativa en la barra superior (`allowedViews`)."
       ],
-      "objectiveSummary": "Revisar navegación, roles y alertas en Configuración y confirmar al menos 1 carril en línea (`onlineLaneCount >= 1`).",
+      "objectiveSummary": "Revisar navegación, roles y alertas en Configuración y confirmar al menos 1 carril en línea.",
       "spotlightLabels": {
-        "dashboard": "Highlight Dashboard Icon",
-        "events": "Highlight Events Icon",
-        "settings": "Highlight Settings Gear Icon",
-        "users": "Highlight Users & Access Icon"
+        "dashboard": "Resaltar icono de Panel",
+        "events": "Resaltar icono de Eventos",
+        "settings": "Resaltar icono de Configuración",
+        "users": "Resaltar icono de Usuarios y acceso"
       }
     },
     "op-1": {
@@ -178,7 +205,7 @@
         "'Inyectar paso limpio' abre Eventos (`/event-log`) y no Panel (`/`): el tráfico normal nunca interrumpe la cola de alarmas del Panel.",
         "`Fault - Extended Occupancy` en un carril sano significa que un vehículo permaneció detenido demasiado tiempo dentro del pórtico; se despeja al salir."
       ],
-      "objectiveSummary": "Al menos 1 carril en línea y 1 ocupación registrada (`onlineLaneCount >= 1 && totalOccupancies >= 1`).",
+      "objectiveSummary": "Al menos 1 carril en línea y 1 ocupación registrada.",
       "injectActionLabels": [
         "Inyectar fallo Gamma Alto",
         "Inyectar alarma de manipulación",
@@ -186,9 +213,9 @@
         "Inyectar paso limpio"
       ],
       "spotlightLabels": {
-        "health": "Highlight Status of Health Icon",
-        "dashboard": "Highlight Dashboard Icon",
-        "help": "Highlight Help (?) Icon"
+        "health": "Resaltar icono de Estado de salud",
+        "dashboard": "Resaltar icono de Panel",
+        "help": "Resaltar icono de Ayuda (?)"
       }
     },
     "op-lane-map": {
@@ -223,13 +250,13 @@
         "El vídeo tarda 1–2 segundos en aparecer al abrir `/lane-view`: el flujo HLS se engancha al siguiente fotograma clave de 1 s; no hace falta recargar.",
         "Si una patrulla indica `Interior / GPS no disponible`, sigue transmitiendo conteos y espectro de 1.024 canales con normalidad."
       ],
-      "objectiveSummary": "Inspeccionar curvas en vivo de 1 Hz, vídeo y posiciones en `/lane-view` y `/map` (`onlineLaneCount >= 1`).",
+      "objectiveSummary": "Inspeccionar curvas en vivo de 1 Hz, vídeo y posiciones en /lane-view y /map.",
       "injectActionLabels": [
         "Inyectar pico Gamma en vivo"
       ],
       "spotlightLabels": {
-        "map": "Highlight Map Icon",
-        "dashboard": "Highlight Dashboard Icon"
+        "map": "Resaltar icono de Mapa",
+        "dashboard": "Resaltar icono de Panel"
       }
     },
     "op-2": {
@@ -240,7 +267,7 @@
       "steps": [
         "Pulse 'Inyectar Alarma Gamma' abajo si necesita una alarma nueva en `DemoLane01`. En Panel {{icon:dashboard}} (`/`), pruebe ventanas rápidas (`15m`, `1h`, `24h`, `15d`), `Solo no leídas`, `Reconocer seleccionadas / todas` (marca como leída entre estaciones sin adjudicar) y alertas en Configuración {{icon:settings}}.",
         "Pulse la fila en negrita para abrir el panel rápido (o Detalles del evento). Revise la curva gamma sobre NSIGMA y recorra los 5 fotogramas JPEG retenidos (`frame-01.jpg`–`frame-05.jpg`).",
-        "Seleccione el Código de disposición correcto (`1` Amenaza real, `2` Industrial, `3` Médico, `4` NORM, `5` Falsa/Inocente, `6` Blindado/Sospechoso, `7` Sin resolver, `8` Otro, `9` Prueba/Formación autorizada, `10` Fallo de equipo, `11` Desconocido), defina Inspección secundaria (`Ninguna`, `Solicitada`, `Completada`), agregue notas y pulse Enviar adjudicación."
+        "Elija el Código de disposición correcto (1 Contrabando hallado, 2 Otro real, 3 Isótopo médico, 4 NORM, 5 Envío declarado, 6 Inspección física negativa, 7 RIID/ASP solo fondo, 8 Otro falso, 9 Prueba/mantenimiento/capacitación autorizada, 10 Actividad no autorizada, 11 Otro — consulte abajo el POE organizacional), indique Inspección secundaria y envíe la adjudicación."
       ],
       "keyTerms": [
         {
@@ -264,14 +291,15 @@
         "Confundir `Reconocer` con `Adjudicar`: reconocer solo silencia la alerta visual/sonora; siempre debe enviar la adjudicación final.",
         "Olvidar pasar `Inspección secundaria` de `Solicitada` a `Completada` cuando el vehículo termina el control secundario."
       ],
-      "objectiveSummary": "Enviar al menos 1 adjudicación manual de operador (`operatorAdjudicatedCount >= 1`).",
+      "objectiveSummary": "Enviar al menos 1 adjudicación manual de operador.",
       "injectActionLabels": [
-        "Inyectar Alarma Gamma"
+        "Inyectar Alarma Gamma",
+        "Inyectar paso médico (Código 3)"
       ],
       "spotlightLabels": {
-        "dashboard": "Highlight Dashboard Icon",
-        "events": "Highlight Events Icon",
-        "settings": "Highlight Settings Gear Icon"
+        "dashboard": "Resaltar icono de Panel",
+        "events": "Resaltar icono de Eventos",
+        "settings": "Resaltar icono de Configuración"
       }
     },
     "op-3": {
@@ -306,20 +334,405 @@
         "Los eventos `Código 9999` y `9998` NO se eliminan: quedan archivados permanentemente en Eventos (`/event-log`) y en todos los informes.",
         "Cualquier operador o supervisor puede abrir un evento `9999` o `9998` y registrar una adjudicación manual si procede."
       ],
-      "objectiveSummary": "Observar al menos 1 disposición automática `Código 9999` o `9998` (`emlCode9999Count >= 1 || extendedCode9998Count >= 1`).",
+      "objectiveSummary": "Observar al menos 1 disposición automática Código 9999 o 9998.",
       "injectActionLabels": [
         "Inyectar NORM distribuido (Código 9999)",
         "Inyectar retención prolongada (Código 9998)",
         "Inyectar Alarma de Neutrones"
       ],
       "spotlightLabels": {
-        "events": "Highlight Events Icon",
-        "health": "Highlight Status of Health Icon"
+        "events": "Resaltar icono de Eventos",
+        "health": "Resaltar icono de Estado de salud"
+      }
+    },
+    "sup-1": {
+      "chipLabel": "Vistas y multipasada",
+      "title": "Vistas operativas (north-gate / south-gate) y correlación multipasada",
+      "screenshotCaption": "Selector de Vista operativa y Comparación multipasada correlacionando pasos entre Puerta Norte y Puerta Sur.",
+      "whyItMatters": "Los supervisores delimitan cada estación a sus carriles (`?view=north-gate`) con Vista operativa {{icon:scoped-view}} mientras correlacionan reescaneos o desvíos del mismo contenedor en toda la instalación.",
+      "steps": [
+        "Use el selector superior Vista operativa {{icon:scoped-view}} para alternar entre Todos los carriles, `north-gate` (`DemoLane01`) y `south-gate` (`DemoLane02`).",
+        "Abra Eventos {{icon:events}} (`/event-log`), busque `SCFU8572724`, revise el aviso de 30 días `Pasadas relacionadas del vehículo` y pulse `Comparar pasadas` para contrastar perfiles, decisiones EML e isótopos.",
+        "Guarde un filtro reutilizable en `Consultas guardadas` (p. ej. `Solo alarmas` o `Código 1`) para agilizar el relevo de turno."
+      ],
+      "keyTerms": [
+        {
+          "term": "Vista operativa fail-closed (`?view=<clave>`)",
+          "meaning": "Si se solicita una vista no autorizada o inválida, OSCAR oculta los carriles en lugar de exponer todo el sitio."
+        },
+        {
+          "term": "ID normalizado de vehículo/contenedor",
+          "meaning": "Ignora espacios, guiones y mayúsculas (`scfu 857272-4` -> `SCFU8572724`) para correlacionar siempre todas las pasadas."
+        },
+        {
+          "term": "Comparación multipasada",
+          "meaning": "Línea temporal lado a lado de todas las pasadas del mismo vehículo y acceso directo al informe `VEHICLE_INCIDENT`."
+        }
+      ],
+      "commonPitfalls": [
+        "Si no ve `DemoLane02`, verifique que la Vista operativa superior no esté fija en `north-gate`.",
+        "Copie la URL con `?view=<clave>` al fijar accesos directos en cabinas de garita."
+      ],
+      "objectiveSummary": "2 Vistas operativas activas con historial multipasada correlacionado.",
+      "copySnippetLabels": [
+        "Copiar contenedor multipasada"
+      ],
+      "spotlightLabels": {
+        "scoped-view": "Resaltar selector de Vista operativa",
+        "events": "Resaltar icono de Eventos"
+      }
+    },
+    "sup-audit": {
+      "chipLabel": "Auditoría y retención",
+      "title": "Auditoría avanzada, adjudicación masiva, espectroscopia y retención legal",
+      "screenshotCaption": "Filtros compuestos de Eventos, adjudicación masiva, inspección del archivo diario/espectros y política de retención.",
+      "whyItMatters": "Los supervisores auditan las auto-adjudicaciones `Código 9999` y `9998`, resuelven lotes rutinarios con Adjudicación masiva, verifican evidencia espectral/archivo diario y protegen incidentes críticos con Retenciones legales.",
+      "steps": [
+        "En Eventos {{icon:events}} (`/event-log`), cree un filtro por Código de adjudicación (p. ej. `9999` para auditar liberaciones EML o `1` para revisar alarmas SNM confirmadas).",
+        "Marque varias filas de alarma para revisar la `Adjudicación masiva` (útil en pruebas autorizadas o convoyes repetidos; NUNCA cierre en lote una alarma de neutrones sin investigar).",
+        "Abra Detalles del evento para revisar el archivo diario RPM, el espectro `.n42` (escala Log/Lineal) y la retención probatoria: 5 JPEG durante 30 días, fotograma central `frame-03.jpg` + recortes OCR hasta 365 días, y bloqueo indefinido mediante **Retención legal** (`oscar.sh archive hold`)."
+      ],
+      "keyTerms": [
+        {
+          "term": "Adjudicación masiva",
+          "meaning": "Aplica un código de disposición y nota verificada a múltiples alarmas seleccionadas dejando registro individual."
+        },
+        {
+          "term": "Filtro por Código de adjudicación",
+          "meaning": "Filtra todo el histórico por `1–11`, personalizados `101+`, `9999`, `9998` o `Sin adjudicar`."
+        },
+        {
+          "term": "Retención legal (`archive hold`)",
+          "meaning": "Bloqueo probatorio que protege particiones Parquet, fotogramas y recortes OCR contra cualquier depuración automática."
+        }
+      ],
+      "commonPitfalls": [
+        "En alarmas con más de 30 días solo queda el fotograma central `frame-03.jpg` (junto con todos los conteos, espectros y notas).",
+        "Las adjudicaciones son de solo adición: una revisión de supervisor añade una entrada fechada sin borrar el registro original."
+      ],
+      "objectiveSummary": "Revisar filtros compuestos, detalles probatorios y retención legal en /event-log.",
+      "spotlightLabels": {
+        "events": "Resaltar icono de Eventos"
+      }
+    },
+    "sup-2": {
+      "chipLabel": "7 informes y UpSet",
+      "title": "Los 7 tipos de informes, 3 alcances y análisis UpSet SNM",
+      "screenshotCaption": "Gráfico UpSet de coocurrencia en Informe de adjudicación con resaltado SNM y exportación PDF/CSV/JSON/XLSX.",
+      "whyItMatters": "Generador de informes {{icon:report}} (`/report`) convierte la operación del portal en informes ejecutivos, auditorías, paquetes de mantenimiento y expedientes multipasada con 7 tipos de informe, 3 alcances y 4 formatos.",
+      "steps": [
+        "Abra Generador de informes {{icon:report}} (`/report`) y domine los **7 tipos**: (1) `RDS_SITE` — resumen ejecutivo del sitio, tasas `9998`/`9999`, fallos y disco; (2) `LANE` — KPIs y tendencia por carril; (3) `EVENT` — series diarias de pasos, alarmas o salud; (4) `ADJUDICATION` — gráfico UpSet `ALL_LANES` (barras carmesí SNM + `Other SNM`) y tablas de disposición/isótopos; (5) `ADJUDICATION_DETAILS` — auditoría fila por fila con usuario y notas; (6) `VEHICLE_INCIDENT` — expediente consolidado de un vehículo/contenedor; (7) `SUBSYSTEM_HEALTH` — paquete de salud predictiva e historial de mantenimiento con indicadores, comprobaciones de asesores y notas de servicio.",
+        "Seleccione un **Alcance** (`Nodo completo`, `Vista operativa` o `Carriles específicos`) y genere un informe `ADJUDICATION` en PDF para inspeccionar el gráfico UpSet SNM y la marca de agua del entorno.",
+        "Pruebe también **Excel (`.xlsx`)**, **CSV**, **JSON** o un informe `VEHICLE_INCIDENT` para `SCFU8572724`."
+      ],
+      "keyTerms": [
+        {
+          "term": "Gráfico UpSet de coocurrencia SNM",
+          "meaning": "Muestra categorías de isótopos individuales y combinadas (`SNM`, `Industrial`, `Médico`, `NORM`) con barras SNM en carmesí."
+        },
+        {
+          "term": "3 alcances de informe",
+          "meaning": "`Nodo completo`, `Vista operativa` (p. ej. solo `north-gate`) o `Carriles específicos`."
+        },
+        {
+          "term": "4 formatos (`PDF`, `CSV`, `JSON`, `.xlsx`)",
+          "meaning": "Documento ejecutivo `PDF`, hojas `CSV` y Excel multihoja `.xlsx`, más carga estructurada `JSON`."
+        }
+      ],
+      "commonPitfalls": [
+        "Volver a generar un informe con los mismos parámetros reemplaza el archivo anterior con datos actualizados.",
+        "Para revisar cada nota individual y usuario operador, use `ADJUDICATION_DETAILS` en lugar del resumen `ADJUDICATION`."
+      ],
+      "objectiveSummary": "Generar al menos 1 informe en /report.",
+      "copySnippetLabels": [
+        "Copiar ID de vehículo"
+      ],
+      "spotlightLabels": {
+        "report": "Resaltar icono de Generador de informes",
+        "events": "Resaltar icono de Eventos"
+      }
+    },
+    "sup-health": {
+      "chipLabel": "Salud predictiva",
+      "title": "Salud predictiva de subsistemas, triaje masivo y diagnóstico de flota",
+      "screenshotCaption": "Estado de salud (/health) con franja superior de 4 tarjetas, Avisos de mantenimiento agrupados, diagnósticos claros y barra fija de triaje masivo.",
+      "whyItMatters": "La deriva temprana de detectores, el deterioro óptico de cámaras, el desgaste de baterías y del disco aparecen en Estado de salud {{icon:health}} (`/health`) días o semanas antes de una caída inesperada. Agrupar avisos, gestionar lotes y revisar la flota de 14 días permite coordinar el mantenimiento sin saturar el Panel de garita.",
+      "steps": [
+        "Abra Estado de salud {{icon:health}} (`/health`), revise la franja superior de 4 tarjetas (`Carriles en vivo`, `Mantenimiento`, `Flota y móviles`, `Servidor y energía`) y entre en `Avisos de mantenimiento` (`/health?tab=issues`).",
+        "Alterne el agrupamiento (`Lista`, `Por tipo de aviso`, `Por carril`) y despliegue una tarjeta para leer el título en lenguaje claro, telemetría observada, posibles causas, comprobaciones recomendadas y la etiqueta discreta de código técnico al pie para soporte especializado.",
+        "Marque casillas por fila o la casilla de cabecera de grupo para abrir la barra fija de **Triaje masivo** (`Diferir a mantenimiento`, `Posponer`, `Descartar en la línea base`, `Resolver`, `Reabrir`), añada una nota compartida y active opcionalmente la anotación de servicio agrupada por carril/objetivo (hasta 100 avisos por lote).",
+        "Consulte `Matriz de flota y móviles` (`/health?tab=fleet`) para revisar la Matriz de salud de la flota de 14 días y abrir el panel de tendencias en `/lane-view`; luego visite `Servidor, energía y reglas` (`/health?tab=infrastructure`) para comprobar hardware, UPS, TLS, indexación histórica, Reglas y asesores (con acceso directo `Gestionar paquetes de reglas y complementos en Extensiones` a `/extensions?tab=diagnostics` para paquetes `diagnostics-rules.json` o complementos SPI `.jar`/`.zip`) y la Exportación de fiabilidad de flota verificada.",
+        "Abra Vista Nacional {{icon:national}} (/national-view) para KPIs ejecutivos multisede y analítica, o pulse Ayuda {{icon:help}} (?) -> Manual y guías de vídeo -> Exportar paquete de soporte (y Entrega de mantenimiento NMT en /health?tab=issues) para diagnósticos con secretos censurados."
+      ],
+      "keyTerms": [
+        {
+          "term": "Salud predictiva de subsistemas",
+          "meaning": "Diagnóstico continuo basado en evidencia en `/health` y `/lane-view` con 19 indicadores integrados para detectores, movimiento, cámaras/OCR, unidades móviles, servidor y estabilidad."
+        },
+        {
+          "term": "Triaje masivo de mantenimiento",
+          "meaning": "Selección múltiple por fila o grupo con barra fija para diferir, posponer, descartar, resolver o reabrir hasta 100 avisos en un lote con nota compartida y anotaciones de servicio opcionales."
+        },
+        {
+          "term": "Diferir a mantenimiento",
+          "meaning": "Oculta un aviso pendiente de reparación del Panel principal de forma indefinida mientras sigue abierto en `/health` (reactivándose automáticamente si la gravedad empeora)."
+        },
+        {
+          "term": "Matriz de salud de la flota",
+          "meaning": "Mapa de calor interactivo de 14/30 días codificado por color y símbolo en `/health?tab=fleet` con acceso directo a tendencias `/lane-view` y avisos por carril."
+        }
+      ],
+      "commonPitfalls": [
+        "Marcar `Resolver` antes de reparar físicamente el equipo: `Resolver` reinicia la vigilancia solo para datos nuevos tras la reparación; use `Diferir a mantenimiento` mientras el equipo espera intervención.",
+        "Esperar nombres de sitio, IP, usuarios o texto libre en la `Exportación de fiabilidad de flota`: se rige por lista permitida anónima con verificación de privacidad y vista previa JSON obligatoria."
+      ],
+      "objectiveSummary": "Revisar la franja de estado en /health, el triaje masivo agrupado, la Matriz de flota y los diagnósticos de servidor y energía.",
+      "spotlightLabels": {
+        "health": "Resaltar icono de Estado de salud",
+        "health-posture-issues": "Resaltar pestaña Avisos de mantenimiento",
+        "health-posture-fleet": "Resaltar pestaña Flota y móviles",
+        "health-posture-infrastructure": "Resaltar pestaña Servidor, energía y reglas",
+        "national": "Resaltar icono Nacional",
+        "help": "Resaltar icono de Ayuda (?)"
+      }
+    },
+    "adm-1": {
+      "chipLabel": "Carril manual",
+      "title": "Alta manual de carril, RPM Rapiscan, plano del sitio y cámara RTSP",
+      "screenshotCaption": "Configuración de Lane System en SensorHub Admin con RPM Rapiscan, cámara RTSP, coordenadas y plano del sitio.",
+      "whyItMatters": "Empezar con 0 carriles en el Bloque 3 permite practicar el alta de un `Lane System` y plano del sitio en SensorHub Admin en vista dividida {{icon:split-admin}} sin tocar jamás sensores reales ni `config.json`.",
+      "steps": [
+        "Pulse 'Abrir SensorHub Admin en vista dividida' {{icon:split-admin}} arriba para mostrar `/sensorhub/admin` junto a esta guía.",
+        "Haga clic derecho en `Systems` -> `Add Module` -> `Lane System` (`DemoLane01`, UID `tutorial-lane-01`, marque `Auto-Start`). Defina latitud/longitud, añada Initial RPM Config (`Rapiscan`, Host `127.0.0.1`, Puerto `10099`, EML activo) e Initial Camera Config (`Custom`, Host `127.0.0.1:8554`, Ruta `/tutorial-cam`).",
+        "Pulse `Apply Changes` y `Start`, luego confirme en Estado de salud {{icon:health}} (`/health`) que `DemoLane01` pasa a En línea (en producción también puede subir un plano georreferenciado en `OSCAR Service -> Site Diagram`)."
+      ],
+      "keyTerms": [
+        {
+          "term": "SensorHub Admin (`/sensorhub/admin`)",
+          "meaning": "Consola administrativa para crear carriles, detectores móviles, retención/EML e importaciones CSV."
+        },
+        {
+          "term": "`uniqueID` y `Auto-Start`",
+          "meaning": "Identificador estable que conserva el historial del carril tras reinicios; `Auto-Start` lo inicia automáticamente."
+        },
+        {
+          "term": "Plano georreferenciado del sitio",
+          "meaning": "Imagen aérea PNG/JPEG con límites cardinales mostrada en `/map` cuando no bastan mapas base."
+        }
+      ],
+      "commonPitfalls": [
+        "Olvidar marcar `Auto-Start` o pulsar `Start` tras `Apply Changes`: el carril queda detenido.",
+        "En producción, ajuste cámaras a `1080p` @ `15 fps` con intervalo clave de `1 s` (GOP = 15)."
+      ],
+      "objectiveSummary": "Configurar e iniciar al menos 1 Lane System en línea.",
+      "copySnippetLabels": [
+        "Copiar Host RPM",
+        "Copiar Puerto RPM",
+        "Copiar Host Cámara",
+        "Copiar Ruta RTSP"
+      ],
+      "spotlightLabels": {
+        "split-admin": "Resaltar botón de Vista dividida Admin",
+        "health": "Resaltar icono de Estado de salud"
+      }
+    },
+    "adm-2": {
+      "chipLabel": "Importar CSV",
+      "title": "Importación masiva de carriles por hoja de cálculo (config.csv)",
+      "screenshotCaption": "Importación masiva CSV de carriles dentro de SensorHub Admin -> Services -> OSCAR Service.",
+      "whyItMatters": "En puertos con hasta 50 carriles, subir un `config.csv` validado en SensorHub Admin {{icon:split-admin}} aprovisiona RPM, cámaras RTSP, coordenadas, EML, OCR y `OperationalViews` en segundos.",
+      "steps": [
+        "Pulse 'Descargar CSV de 1 carril' abajo para guardar `tutorial-1-lane.csv`.",
+        "Abra SensorHub Admin en vista dividida {{icon:split-admin}} -> `Services -> OSCAR Service`, cargue `tutorial-1-lane.csv` en `Lane Configuration Spreadsheet` y pulse `Apply`.",
+        "Vuelva a OSCAR Viewer en Panel {{icon:dashboard}} (`/`) y confirme que `DemoLane01` está en línea y transmitiendo vídeo."
+      ],
+      "keyTerms": [
+        {
+          "term": "Hoja de carriles `config.csv`",
+          "meaning": "Archivo idempotente que define RPM, RTSP, coordenadas, `OperationalViews`, EML, OCR y WebRelay."
+        },
+        {
+          "term": "Columna `OperationalViews`",
+          "meaning": "Claves separadas por punto y coma (p. ej. `north-gate;cargo`) para asignar cada carril a filtros de cabina."
+        }
+      ],
+      "commonPitfalls": [
+        "Al editar en Excel, guarde siempre como `CSV UTF-8 (delimitado por comas)`.",
+        "Mantenga intacto el `uniqueID` al reimportar para conservar el historial del carril."
+      ],
+      "objectiveSummary": "Al menos 1 carril aprovisionado e iniciado.",
+      "sampleFileLabels": [
+        "Descargar CSV de 1 carril"
+      ],
+      "spotlightLabels": {
+        "split-admin": "Resaltar botón de Vista dividida Admin",
+        "dashboard": "Resaltar icono de Panel"
+      }
+    },
+    "adm-3": {
+      "chipLabel": "Usuarios y RBAC",
+      "title": "Usuarios, alcance RBAC, invitaciones QR masivas, Passkeys y SSO",
+      "screenshotCaption": "Usuarios y acceso con Passkeys sin conexión, alcance por vista, invitaciones QR, SSO y tokens de federación.",
+      "whyItMatters": "En Usuarios y acceso {{icon:users}} (`/users`), los administradores incorporan turnos completos mediante códigos QR o contraseñas temporales sin teléfono, restringen vistas (`allowedViews`), configuran SSO y crean tokens `oscar_fed_...`.",
+      "steps": [
+        "Abra Usuarios y acceso {{icon:users}} (`/users`) y pruebe crear un `Operador` limitado a `north-gate` o la inscripción masiva CSV con códigos QR (`/login/enroll?token=oscar_inv_...`).",
+        "Revise **Tokens de federación (`oscar_fed_...`)** (usados en Servidores {{icon:servers}}) y la directiva **SSO OIDC / Túnel confiable** (Headscale + Caddy + Authentik en `ORNL/oscar-federation-hub`, `X-Authentik-Groups`, CA PEM y revocación completa).",
+        "Recuerde la recuperación de emergencia en el servidor: `sudo bash oscar.sh reset-admin-password` o `.\\oscar.bat reset-admin-password`. Pulse 'Marcar ejercicio completado' al terminar."
+      ],
+      "keyTerms": [
+        {
+          "term": "Passkeys sin conexión (FIDO2 / WebAuthn)",
+          "meaning": "Acceso biométrico o llave física verificado localmente por OSCAR sin internet."
+        },
+        {
+          "term": "Alcance `allowedViews`",
+          "meaning": "Limita a un usuario únicamente a sus Vistas operativas asignadas en toda la consola e informes."
+        },
+        {
+          "term": "Emergencia `reset-admin-password`",
+          "meaning": "Comando CLI local para restablecer la contraseña de administrador sin borrar datos."
+        }
+      ],
+      "commonPitfalls": [
+        "Las contraseñas locales de OSCAR son independientes de las credenciales SSO (Headscale + Caddy + Authentik) y del estado independiente del túnel WireGuard Zero-Trust.",
+        "Al revocar un usuario SSO, desactívelo también en el proveedor de identidad (`Authentik` / IdP)."
+      ],
+      "objectiveSummary": "Revisar roles RBAC, invitaciones QR, SSO y tokens de federación en /users.",
+      "copySnippetLabels": [
+        "Reinicio emergencia"
+      ],
+      "spotlightLabels": {
+        "users": "Resaltar icono de Usuarios y acceso",
+        "servers": "Resaltar icono de Nodos (nube)"
+      }
+    },
+    "adm-backup-dr": {
+      "chipLabel": "Copias USB y DR",
+      "title": "Copias USB NVMe sin interrupción, restauración y reemplazo de hardware",
+      "screenshotCaption": "Copias USB (/usb-backups) con sincronización incremental sin corte en SSD NVMe USB, expulsión segura y custodia de clave.",
+      "whyItMatters": "Un fallo de hardware nunca debe implicar perder años de historial. Copias USB {{icon:usb-backups}} (`/usb-backups`) junto al Creador USB de autoinstalación convierten la sustitución completa del servidor en una recuperación en un comando.",
+      "steps": [
+        "Abra Copias USB {{icon:usb-backups}} (`/usb-backups`) y compare **Sincronización continua** (cada 15 min con `0.0 s` de corte y puesta al día automática al reconectar) frente a **Sincronización ocasional** en visitas técnicas.",
+        "Siga las 2 reglas de oro: (1) descargue y guarde `oscar-backup-key.txt` **fuera de la unidad USB**, y (2) pulse SIEMPRE `Expulsar unidad USB de forma segura` y espere `SAFE_TO_UNPLUG` antes de desconectar el cable.",
+        "Para reemplazo total de servidor, revise la lista en Usuarios y acceso {{icon:users}}, cree el USB sin conexión con `oscar-<version>-autoinstall-usb-creator.zip` (Vídeo `#31`, con hoja PDF de entrega técnica) y ejecute `sudo bash oscar.sh usb-backup restore --source <ruta-usb> --key-file oscar-backup-key.txt`."
+      ],
+      "keyTerms": [
+        {
+          "term": "Copia incremental USB sin corte (`0.0 s`)",
+          "meaning": "Sincronización cifrada en SSD NVMe USB 3.x (`NTFS`) mientras los 50 carriles siguen operando."
+        },
+        {
+          "term": "Clave de custodia `oscar-backup-key.txt`",
+          "meaning": "Clave maestra necesaria para descifrar y restaurar copias; guárdela aparte del disco USB."
+        },
+        {
+          "term": "Expulsión segura `SAFE_TO_UNPLUG`",
+          "meaning": "Vacía cachés, verifica SHA-256 y desmonta limpiamente la unidad NVMe."
+        },
+        {
+          "term": "Creador USB de autoinstalación Bare-Metal (Vídeo `#31`)",
+          "meaning": "Herramienta GUI/TUI/CLI para Windows/Ubuntu que crea un USB de instalación offline desatendido de Ubuntu + OSCAR junto con una hoja PDF imprimible para técnicos."
+        }
+      ],
+      "commonPitfalls": [
+        "Desconectar el SSD sin esperar `SAFE_TO_UNPLUG` puede marcar sucio el sistema NTFS.",
+        "No guarde la única copia de `oscar-backup-key.txt` dentro del propio disco USB.",
+        "Las instantáneas físicas de PostgreSQL (`backup` / `usb-backup`) se restauran en la misma versión principal de PostgreSQL; OSCAR `4.0.0+` actualiza automáticamente los clústeres `4.0+` anteriores a continuación."
+      ],
+      "objectiveSummary": "Revisar copias USB NVMe, expulsión SAFE_TO_UNPLUG, custodia de clave y restauración en /usb-backups.",
+      "copySnippetLabels": [
+        "Restauración USB completa"
+      ],
+      "spotlightLabels": {
+        "usb-backups": "Resaltar icono de Copias USB",
+        "users": "Resaltar icono de Usuarios y acceso"
+      }
+    },
+    "adm-lifecycle": {
+      "chipLabel": "Actualización y 10 años",
+      "title": "Actualizaciones sin cuenta, canales de versión y ciclo de almacenamiento a 10 años",
+      "screenshotCaption": "Usuarios y acceso -> Actualización del sistema (/users?tab=update) con selector Producción (Estable) frente a Desarrollo (Prelanzamiento), SHA-256 y carga .zip sin conexión.",
+      "whyItMatters": "OSCAR `4.0.0+` garantiza **actualizaciones continuas en el lugar para siempre**, incluso en cambios mayores de PostgreSQL. Aquí gestiona canales de versión y el ciclo de archivos `PARQUET_PRIMARY` a 10 años.",
+      "steps": [
+        "Abra Usuarios y acceso -> Actualización del sistema {{icon:users}} (`/users?tab=update`). Observe el selector **Canal de versión**: **Producción (Estable — Última)** es el predeterminado seguro, mientras **Desarrollo (Prelanzamiento — Opcional)** permite optar por compilaciones `4.0.0-dev.x` (`--channel dev`). Pulse `Buscar actualizaciones` sin cuenta ni token de GitHub.",
+        "Flujo seguro: OSCAR valida el resumen SHA-256 (o acepta un `.zip` sin conexión), instala en un directorio hermano limpio, migra versiones mayores de PostgreSQL automáticamente (`PGDATA=/var/lib/postgresql/<mayor>/docker`) y revierte automáticamente si falla la comprobación de salud.",
+        "Comprenda el nivel frío **`PARQUET_PRIMARY` a 10 años**: cada 30 min exporta particiones PostgreSQL a Parquet V2 Zstd (`RAW_TELEMETRY` + `RAW_EVENTS` compactados), con alertas de disco al `75% / 85% / 92%`, avisos de caducidad TLS en `/health` y auditoría con `oscar.sh archive status | verify | hold`. Revise además /health?tab=infrastructure para comprobar la protección de batería SAI/UPS."
+      ],
+      "keyTerms": [
+        {
+          "term": "Canales (`Producción Estable` vs `Desarrollo Prelanzamiento`)",
+          "meaning": "`Producción` sigue la versión estable oficial (`Latest`); `Desarrollo` es una opción voluntaria (`--channel dev`) para pruebas."
+        },
+        {
+          "term": "Actualización continua `4.0.0+`",
+          "meaning": "Toda instalación `4.0.0+` se actualiza en el lugar indefinidamente con reversión automática y sin borrado."
+        },
+        {
+          "term": "`PARQUET_PRIMARY` y umbrales `75% / 85% / 92%`",
+          "meaning": "Nivel frío Zstd Parquet V2 que mantiene búsquedas rápidas durante 10 años y protege el disco."
+        }
+      ],
+      "commonPitfalls": [
+        "Mantenga siempre los portales de producción en `Producción (Estable — Última)` salvo autorización expresa de piloto.",
+        "Supervise los avisos TLS en `/health` y ejecute `oscar.sh host-check` periódicamente."
+      ],
+      "objectiveSummary": "Revisar canales de actualización (stable vs dev), reversión SHA-256 y ciclo PARQUET_PRIMARY en /users?tab=update.",
+      "copySnippetLabels": [
+        "Estado del archivo",
+        "Canal CLI (Dev)"
+      ],
+      "spotlightLabels": {
+        "users": "Resaltar icono de Usuarios y acceso",
+        "health": "Resaltar icono de Estado de salud"
+      }
+    },
+    "op-5": {
+      "chipLabel": "Rayos X UFF",
+      "title": "Inspección de rayos X de carga WCO UFF 16 bits y discriminación HEMD",
+      "screenshotCaption": "Inspector de radiografía de carga WCO UFF 3.0 de 16 bits con ventana/nivel, bandas de material HEMD y tira RPM alineada.",
+      "whyItMatters": "Correlacionar anomalías de blindaje de alto número atómico (`Z_eff > 72`) en el inspector de rayos X {{icon:uff}} con el perfil gamma/neutrones del RPM localiza fuentes blindadas dentro de carga densa.",
+      "steps": [
+        "Abra Eventos {{icon:events}} (`/event-log`) y pegue el UUID UFF (`dfb985c4-eb26-41ab-938b-ad2a1f5966d4`) o el contenedor `SCFU8572724` en la búsqueda para mostrar Abrir rayos X de carga {{icon:uff}}, o entre en Detalles del evento.",
+        "En el inspector de 16 bits {{icon:uff}}, ajuste Ventana/Nivel para atravesar acero denso, active la superposición HEMD (`Orgánico`, `Intermedio`, `Inorgánico`, `Blindaje High-Z`) y compárela con la franja de conteos RPM.",
+        "Vincule el escaneo a la adjudicación sin duplicar archivos SMB, o descargue `sample-cargo-uff3.uff` abajo para probar la carga local directa."
+      ],
+      "keyTerms": [
+        {
+          "term": "WCO UFF 2.0 / 3.0 (`.uff`)",
+          "meaning": "Formato unificado de la OMA generado por escáneres de rayos X de carga con radiografías de 16 bits y metadatos."
+        },
+        {
+          "term": "HEMD y `Z_eff > 72` (High-Z)",
+          "meaning": "Discriminación de materiales de alta energía que separa orgánico, intermedio, acero y blindaje muy denso (plomo/uranio)."
+        },
+        {
+          "term": "Ventana / Nivel (16 bits)",
+          "meaning": "Ajuste interactivo de contraste sobre 65.536 niveles de intensidad para ver zonas oscuras sin saturar."
+        },
+        {
+          "term": "Correlación OCR difusa (1 carácter)",
+          "meaning": "Asocia lecturas del escáner y del pórtico aun si un carácter se leyó distinto (`0`/`O`, `8`/`B`)."
+        }
+      ],
+      "commonPitfalls": [
+        "Si no ve botones de Carga NII en producción, el administrador debe habilitar el recurso SMB en `/extensions` (la carga manual de `.uff` locales siempre funciona).",
+        "Vincular desde SMB guarda una referencia ligera `.uffref.json` sin copiar gigabytes al servidor OSCAR."
+      ],
+      "objectiveSummary": "Índice de Carga NII activo con paquetes.uff de práctica.",
+      "sampleFileLabels": [
+        "Descargar escaneo de carga (.uff)"
+      ],
+      "copySnippetLabels": [
+        "Copiar UUID UFF"
+      ],
+      "spotlightLabels": {
+        "events": "Resaltar icono de Eventos",
+        "uff": "Resaltar búsqueda / botón de rayos X UFF"
       }
     },
     "op-4": {
       "chipLabel": "OCR, .n42 y QR",
-      "title": "OCR de contenedores, espectroscopia secundaria (`.n42`) y transferencia QR",
+      "title": "OCR de contenedores, espectroscopia secundaria (.n42) y transferencia QR",
       "screenshotCaption": "Adjudicación en Detalles del evento con sugerencia OCR ISO 6346, carga de espectro .n42 y exportación QR sin conexión.",
       "whyItMatters": "Adjuntar el espectro `.n42` del RIID portátil y el contenedor ISO 6346 verificado vincula la prueba secundaria a la ocupación, mientras Transferencia de alarmas {{icon:alarm-transfer}} (`/alarm-transfer`) traslada resúmenes firmados a cabinas aisladas.",
       "steps": [
@@ -357,373 +770,78 @@
         "Copiar ID de contenedor"
       ],
       "spotlightLabels": {
-        "events": "Highlight Events Icon",
-        "alarm-transfer": "Highlight Alarm Transfer QR Icon"
+        "events": "Resaltar icono de Eventos",
+        "alarm-transfer": "Resaltar icono QR de Transferencia"
       }
     },
-    "op-5": {
-      "chipLabel": "Rayos X UFF",
-      "title": "Inspección de rayos X de carga WCO UFF 16 bits y discriminación HEMD",
-      "screenshotCaption": "Inspector de radiografía de carga WCO UFF 3.0 de 16 bits con ventana/nivel, bandas de material HEMD y tira RPM alineada.",
-      "whyItMatters": "Correlacionar anomalías de blindaje de alto número atómico (`Z_eff > 72`) en el inspector de rayos X {{icon:uff}} con el perfil gamma/neutrones del RPM localiza fuentes blindadas dentro de carga densa.",
+    "adm-mobile-detectors": {
+      "chipLabel": "Patrullas móviles",
+      "title": "Configurar y supervisar detectores móviles de radiación (RS-350 y Kromek D5)",
+      "screenshotCaption": "Traza GPS en vivo y marcador puntual de Cs-137 en Mapa (/map) junto al espectro gamma de 1.024 canales en Vista de carril (/lane-view).",
+      "whyItMatters": "Las unidades móviles (`RS-350 Backpack` y `Kromek D5`) operan como módulos `Mobile Detector System` sin cámaras de pórtico ni fallos de ocupación prolongada, transmitiendo rutas GPS en vivo en Mapa {{icon:map}} y espectros de 1.024 canales en `/lane-view`.",
       "steps": [
-        "Abra Eventos {{icon:events}} (`/event-log`) y pegue el UUID UFF (`dfb985c4-eb26-41ab-938b-ad2a1f5966d4`) o el contenedor `SCFU8572724` en la búsqueda para mostrar Abrir rayos X de carga {{icon:uff}}, o entre en Detalles del evento.",
-        "En el inspector de 16 bits {{icon:uff}}, ajuste Ventana/Nivel para atravesar acero denso, active la superposición HEMD (`Orgánico`, `Intermedio`, `Inorgánico`, `Blindaje High-Z`) y compárela con la franja de conteos RPM.",
-        "Vincule el escaneo a la adjudicación sin duplicar archivos SMB, o descargue `sample-cargo-uff3.uff` abajo para probar la carga local directa."
+        "Abra SensorHub Admin en vista dividida {{icon:split-admin}}, haga clic derecho en Systems -> Add Module -> `Mobile Detector System` (`PatrolRS350`, UID `patrol-rs350`, Auto-Start activado) y elija `RS-350 Backpack` con Host `127.0.0.1` y Puerto `10110`.",
+        "Pulse Apply Changes e inicie (Start) el módulo para recibir tramas ANSI N42.42 a 1 Hz desde el simulador local de .",
+        "Vuelva al visor, abra Mapa {{icon:map}} (`/map`) para seguir el recorrido GPS y las alarmas de `Cs-137`, e inspeccione el espectro de 1.024 canales en `/lane-view`."
       ],
       "keyTerms": [
         {
-          "term": "WCO UFF 2.0 / 3.0 (`.uff`)",
-          "meaning": "Formato unificado de la OMA generado por escáneres de rayos X de carga con radiografías de 16 bits y metadatos."
+          "term": "Módulo `MobileDetectorSystem`",
+          "meaning": "Tipo de carril dedicado para mochilas/portátiles que oculta cámaras, OCR, WebRelay y ocupación prolongada."
         },
         {
-          "term": "HEMD y `Z_eff > 72` (High-Z)",
-          "meaning": "Discriminación de materiales de alta energía que separa orgánico, intermedio, acero y blindaje muy denso (plomo/uranio)."
-        },
-        {
-          "term": "Ventana / Nivel (16 bits)",
-          "meaning": "Ajuste interactivo de contraste sobre 65.536 niveles de intensidad para ver zonas oscuras sin saturar."
-        },
-        {
-          "term": "Correlación OCR difusa (1 carácter)",
-          "meaning": "Asocia lecturas del escáner y del pórtico aun si un carácter se leyó distinto (`0`/`O`, `8`/`B`)."
+          "term": "Espectro ANSI N42.42 de 1.024 canales",
+          "meaning": "Histograma de energía gamma a 1 Hz que muestra picos isotópicos en vivo (p. ej. `Cs-137` a `662 keV`)."
         }
       ],
       "commonPitfalls": [
-        "Si no ve botones de Carga NII en producción, el administrador debe habilitar el recurso SMB en `/extensions` (la carga manual de `.uff` locales siempre funciona).",
-        "Vincular desde SMB guarda una referencia ligera `.uffref.json` sin copiar gigabytes al servidor OSCAR."
+        "No agregue una mochila móvil como `Lane System` fijo; elija siempre `Mobile Detector System`."
       ],
-      "objectiveSummary": "Índice de Carga NII activo con paquetes `.uff` de práctica (`cargoUffEnabled && cargoUffIndexedCount >= 1`).",
-      "sampleFileLabels": [
-        "Descargar escaneo de carga (.uff)"
+      "objectiveSummary": "Crear e iniciar un MobileDetectorSystem conectado a 127.0.0.1:10110.",
+      "copySnippetLabels": [
+        "Copiar Host RS-350",
+        "Copiar Puerto RS-350"
+      ],
+      "spotlightLabels": {
+        "split-admin": "Resaltar botón de Vista dividida Admin",
+        "map": "Resaltar icono de Mapa",
+        "health": "Resaltar icono de Estado de salud"
+      }
+    },
+    "adm-5": {
+      "chipLabel": "Luces y sonido",
+      "title": "Luces y sirena físicas del RPM por carril (WebRelay-Quad)",
+      "screenshotCaption": "Control modal de Luces y sonido (WebRelay-Quad) con modo AUTO EML, telemetría de bobinas (R1–R4) y pulsos temporizados.",
+      "whyItMatters": "Permite suprimir sirenas físicas ante cargas NORM benignas (`Código 9999`) y retenciones (`9998`) mediante Luces y sonido {{icon:webrelay}}, activando Luz Roja+Sirena (`R3`) y Azul Neutrones (`R4`) en amenazas reales con modo seguro `0,0,0,0` ante apagado.",
+      "steps": [
+        "Pulse 'Preparar DemoLane01 + WebRelay local' abajo y abra 'Luces y sonido' {{icon:webrelay}} en Estado de salud {{icon:health}} (`/health`).",
+        "Pruebe `127.0.0.1:10180` con `Probar conexión` y revise los modos `AUTO` (`R1=1, R2=1`), `PASS_THROUGH` (`0,0,0,0`), `MUTED` (`1,1,0,0`) y `MANUAL`.",
+        "Dispare pulsos temporizados (`R3` Gamma + sirena o `R4` Neutrones) y observe la telemetría en vivo."
+      ],
+      "keyTerms": [
+        {
+          "term": "Modo seguro `0,0,0,0` (`PASS_THROUGH`)",
+          "meaning": "Si OSCAR se detiene o reinicia, los relés vuelven al cableado físico directo del pórtico."
+        },
+        {
+          "term": "Bobinas `R1–R4`",
+          "meaning": "`R1`/`R2` interceptación en `AUTO`; `R3` luz roja gamma + sirena; `R4` luz azul de neutrones."
+        }
+      ],
+      "commonPitfalls": [
+        "No olvide devolver un carril de `MUTED` a `AUTO` tras mantenimiento (`/health` resalta los carriles silenciados)."
+      ],
+      "objectiveSummary": "Conectar un carril al WebRelay-Quad local (127.0.0.1:10180) y confirmar telemetría.",
+      "injectActionLabels": [
+        "Preparar DemoLane01 + WebRelay local"
       ],
       "copySnippetLabels": [
-        "Copiar UUID UFF"
+        "Copiar Host Relé",
+        "Copiar Puerto Relé"
       ],
-      "spotlightLabels": {
-        "events": "Highlight Events Icon",
-        "uff": "Resaltar búsqueda / botón de rayos X UFF"
-      }
-    },
-    "op-custom-dashboards": {
-      "chipLabel": "Paneles propios",
-      "title": "Crear, personalizar y compartir paneles de widgets a medida",
-      "screenshotCaption": "Espacio de trabajo de Paneles personalizados (/dashboards) con galería de plantillas, cuadrícula de 12 columnas, límites de flujos en vivo y exportación/importación JSON.",
-      "whyItMatters": "Los operadores pueden armar murales por usuario y Vista operativa en Paneles personalizados (`/dashboards`) sin alterar el Panel principal {{icon:dashboard}}, mientras los límites automáticos (`<= 4` vídeos y `<= 6` gráficos en vivo por página) protegen el rendimiento en portales de 50 carriles.",
-      "steps": [
-        "Abra Paneles personalizados (`/dashboards` en el menú lateral izquierdo) y elija una plantilla rápida como `Multi-Lane Wallboard` o `Alarm & Map Overview`.",
-        "Active `Editar diseño`, abra `Añadir widget` y agregue o configure un widget observando los límites de `<= 4` vídeos en vivo (`4/4`) y `<= 6` gráficos en vivo (`6/6`).",
-        "Pulse `Listo` para guardar el diseño y abra `Importar / Exportar` para descargar el archivo JSON validado (`<= 512 KiB`)."
-      ],
-      "keyTerms": [
-        {
-          "term": "Cuadrícula de 12 columnas",
-          "meaning": "Lienzo arrastrable y redimensionable para combinar cámaras, curvas, cola de alarmas, mapa y estadísticas."
-        },
-        {
-          "term": "Límites de protección (`4` vídeos / `6` gráficos)",
-          "meaning": "Tope automático por página que protege la estabilidad del navegador en instalaciones de 50 carriles."
-        },
-        {
-          "term": "Intercambio JSON (`<= 512 KiB`)",
-          "meaning": "Archivo validado para compartir un mural aprobado entre estaciones de turno."
-        }
-      ],
-      "commonPitfalls": [
-        "No puede añadir un 5.º vídeo en la misma página: cree una segunda pestaña de Panel personalizado.",
-        "El Panel integrado (`/`) nunca se ve afectado por los cambios en `/dashboards`."
-      ],
-      "objectiveSummary": "Guardar al menos 1 página de panel personalizado en `/dashboards`.",
-      "spotlightLabels": {
-        "custom-dashboards-nav": "Resaltar Paneles personalizados",
-        "starter-templates": "Resaltar plantillas rápidas",
-        "dashboard-host": "Resaltar cuadrícula y exportación"
-      }
-    },
-    "sup-1": {
-      "chipLabel": "Vistas y multipasada",
-      "title": "Vistas operativas (`north-gate` / `south-gate`) y correlación multipasada",
-      "screenshotCaption": "Selector de Vista operativa y Comparación multipasada correlacionando pasos entre Puerta Norte y Puerta Sur.",
-      "whyItMatters": "Los supervisores delimitan cada estación a sus carriles (`?view=north-gate`) con Vista operativa {{icon:scoped-view}} mientras correlacionan reescaneos o desvíos del mismo contenedor en toda la instalación.",
-      "steps": [
-        "Use el selector superior Vista operativa {{icon:scoped-view}} para alternar entre Todos los carriles, `north-gate` (`DemoLane01`) y `south-gate` (`DemoLane02`).",
-        "Abra Eventos {{icon:events}} (`/event-log`), busque `SCFU8572724`, revise el aviso de 30 días `Pasadas relacionadas del vehículo` y pulse `Comparar pasadas` para contrastar perfiles, decisiones EML e isótopos.",
-        "Guarde un filtro reutilizable en `Consultas guardadas` (p. ej. `Solo alarmas` o `Código 1`) para agilizar el relevo de turno."
-      ],
-      "keyTerms": [
-        {
-          "term": "Vista operativa fail-closed (`?view=<clave>`)",
-          "meaning": "Si se solicita una vista no autorizada o inválida, OSCAR oculta los carriles en lugar de exponer todo el sitio."
-        },
-        {
-          "term": "ID normalizado de vehículo/contenedor",
-          "meaning": "Ignora espacios, guiones y mayúsculas (`scfu 857272-4` -> `SCFU8572724`) para correlacionar siempre todas las pasadas."
-        },
-        {
-          "term": "Comparación multipasada",
-          "meaning": "Línea temporal lado a lado de todas las pasadas del mismo vehículo y acceso directo al informe `VEHICLE_INCIDENT`."
-        }
-      ],
-      "commonPitfalls": [
-        "Si no ve `DemoLane02`, verifique que la Vista operativa superior no esté fija en `north-gate`.",
-        "Copie la URL con `?view=<clave>` al fijar accesos directos en cabinas de garita."
-      ],
-      "objectiveSummary": "2 Vistas operativas activas con historial multipasada correlacionado (`operationalViewCount >= 2 && multiPassVehicleCount >= 1`).",
-      "copySnippetLabels": [
-        "Copiar contenedor multipasada"
-      ],
-      "spotlightLabels": {
-        "scoped-view": "Highlight Scoped View Selector",
-        "events": "Highlight Events Icon"
-      }
-    },
-    "sup-audit": {
-      "chipLabel": "Auditoría y retención",
-      "title": "Auditoría avanzada, adjudicación masiva, espectroscopia y retención legal",
-      "screenshotCaption": "Filtros compuestos de Eventos, adjudicación masiva, inspección del archivo diario/espectros y política de retención.",
-      "whyItMatters": "Los supervisores auditan las auto-adjudicaciones `Código 9999` y `9998`, resuelven lotes rutinarios con Adjudicación masiva, verifican evidencia espectral/archivo diario y protegen incidentes críticos con Retenciones legales.",
-      "steps": [
-        "En Eventos {{icon:events}} (`/event-log`), cree un filtro por Código de adjudicación (p. ej. `9999` para auditar liberaciones EML o `1` para revisar alarmas SNM confirmadas).",
-        "Marque varias filas de alarma para revisar la `Adjudicación masiva` (útil en pruebas autorizadas o convoyes repetidos; NUNCA cierre en lote una alarma de neutrones sin investigar).",
-        "Abra Detalles del evento para revisar el archivo diario RPM, el espectro `.n42` (escala Log/Lineal) y la retención probatoria: 5 JPEG durante 30 días, fotograma central `frame-03.jpg` + recortes OCR hasta 365 días, y bloqueo indefinido mediante **Retención legal** (`oscar.sh archive hold`)."
-      ],
-      "keyTerms": [
-        {
-          "term": "Adjudicación masiva",
-          "meaning": "Aplica un código de disposición y nota verificada a múltiples alarmas seleccionadas dejando registro individual."
-        },
-        {
-          "term": "Filtro por Código de adjudicación",
-          "meaning": "Filtra todo el histórico por `1–11`, personalizados `101+`, `9999`, `9998` o `Sin adjudicar`."
-        },
-        {
-          "term": "Retención legal (`archive hold`)",
-          "meaning": "Bloqueo probatorio que protege particiones Parquet, fotogramas y recortes OCR contra cualquier depuración automática."
-        }
-      ],
-      "commonPitfalls": [
-        "En alarmas con más de 30 días solo queda el fotograma central `frame-03.jpg` (junto con todos los conteos, espectros y notas).",
-        "Las adjudicaciones son de solo adición: una revisión de supervisor añade una entrada fechada sin borrar el registro original."
-      ],
-      "objectiveSummary": "Revisar filtros compuestos, detalles probatorios y retención legal en `/event-log` (`totalOccupancies >= 3`).",
-      "spotlightLabels": {
-        "events": "Highlight Events Icon"
-      }
-    },
-    "sup-2": {
-      "chipLabel": "7 informes y UpSet",
-      "title": "Los 7 tipos de informes, 3 alcances y análisis UpSet SNM",
-      "screenshotCaption": "Gráfico UpSet de coocurrencia en Informe de adjudicación con resaltado SNM y exportación PDF/CSV/JSON/XLSX.",
-      "whyItMatters": "Generador de informes {{icon:report}} (`/report`) convierte la operación del portal en informes ejecutivos, auditorías, paquetes de mantenimiento y expedientes multipasada con 7 tipos de informe, 3 alcances y 4 formatos.",
-      "steps": [
-        "Abra Generador de informes {{icon:report}} (`/report`) y domine los **7 tipos**: (1) `RDS_SITE` — resumen ejecutivo del sitio, tasas `9998`/`9999`, fallos y disco; (2) `LANE` — KPIs y tendencia por carril; (3) `EVENT` — series diarias de pasos, alarmas o salud; (4) `ADJUDICATION` — gráfico UpSet `ALL_LANES` (barras carmesí SNM + `Other SNM`) y tablas de disposición/isótopos; (5) `ADJUDICATION_DETAILS` — auditoría fila por fila con usuario y notas; (6) `VEHICLE_INCIDENT` — expediente consolidado de un vehículo/contenedor; (7) `SUBSYSTEM_HEALTH` — paquete de salud predictiva e historial de mantenimiento con indicadores, comprobaciones de asesores y notas de servicio.",
-        "Seleccione un **Alcance** (`Nodo completo`, `Vista operativa` o `Carriles específicos`) y genere un informe `ADJUDICATION` en PDF para inspeccionar el gráfico UpSet SNM y la marca de agua del entorno.",
-        "Pruebe también **Excel (`.xlsx`)**, **CSV**, **JSON** o un informe `VEHICLE_INCIDENT` para `SCFU8572724`."
-      ],
-      "keyTerms": [
-        {
-          "term": "Gráfico UpSet de coocurrencia SNM",
-          "meaning": "Muestra categorías de isótopos individuales y combinadas (`SNM`, `Industrial`, `Médico`, `NORM`) con barras SNM en carmesí."
-        },
-        {
-          "term": "3 alcances de informe",
-          "meaning": "`Nodo completo`, `Vista operativa` (p. ej. solo `north-gate`) o `Carriles específicos`."
-        },
-        {
-          "term": "4 formatos (`PDF`, `CSV`, `JSON`, `.xlsx`)",
-          "meaning": "Documento ejecutivo `PDF`, hojas `CSV` y Excel multihoja `.xlsx`, más carga estructurada `JSON`."
-        }
-      ],
-      "commonPitfalls": [
-        "Volver a generar un informe con los mismos parámetros reemplaza el archivo anterior con datos actualizados.",
-        "Para revisar cada nota individual y usuario operador, use `ADJUDICATION_DETAILS` en lugar del resumen `ADJUDICATION`."
-      ],
-      "objectiveSummary": "Generar al menos 1 informe en `/report` (`generatedReportCount >= 1`).",
-      "copySnippetLabels": [
-        "Copiar ID de vehículo"
-      ],
-      "spotlightLabels": {
-        "report": "Highlight Report Generator Icon",
-        "events": "Highlight Events Icon"
-      }
-    },
-    "sup-federation": {
-      "chipLabel": "Federación",
-      "title": "Federación multinodo e investigación de vehículos entre sedes",
-      "screenshotCaption": "Federación multisitio en Servidores (/servers) para búsqueda de vehículos entre puertos, adjudicación vinculada e informes multinodo.",
-      "whyItMatters": "Cuando un contenedor señalado cruza varios puertos, los supervisores conectan nodos remotos en Servidores {{icon:servers}} (`/servers`) con tokens `oscar_fed_...` de privilegio mínimo para rastrear pasadas y emitir adjudicaciones vinculadas.",
-      "steps": [
-        "Abra Servidores {{icon:servers}} (`/servers`) para revisar la conexión remota: pulse `Añadir servidor`, active `HTTPS (443)`, elija `Token de servicio de federación` y pegue un token `oscar_fed_...` emitido en el sitio remoto bajo Usuarios y acceso {{icon:users}}.",
-        "Distinga roles del token: `Visor` permite Vista Nacional (`/national-view`) y búsqueda multisitio en Eventos {{icon:events}}; `Operador` además permite enviar **Adjudicaciones vinculadas**.",
-        "Al buscar un contenedor o matrícula en Eventos {{icon:events}}, OSCAR consulta simultáneamente nodos locales y federados y genera un único informe multinodo `VEHICLE_INCIDENT` en Informes {{icon:report}}."
-      ],
-      "keyTerms": [
-        {
-          "term": "Token de federación (`oscar_fed_...`)",
-          "meaning": "Credencial Bearer/MQTT revocable con rol `Visor` u `Operador` sin compartir contraseñas humanas."
-        },
-        {
-          "term": "Adjudicación vinculada",
-          "meaning": "Registra una disposición unificada entre pasadas correlacionadas de distintos carriles o sitios."
-        },
-        {
-          "term": "Informe multinodo `VEHICLE_INCIDENT`",
-          "meaning": "Paquete único que combina pasadas, trazas, EML, OCR y adjudicaciones de todos los nodos federados."
-        }
-      ],
-      "commonPitfalls": [
-        "Si un sitio remoto usa una CA corporativa privada, el administrador debe cargarla en `/extensions` -> Certificados CA confiables.",
-        "Use siempre tokens `Visor` u `Operador` (nunca contraseñas de administrador)."
-      ],
-      "objectiveSummary": "Revisar la configuración de Servidores (`/servers`) y el flujo de investigación multinodo (`onlineLaneCount >= 2`).",
-      "spotlightLabels": {
-        "servers": "Highlight Nodes (Cloud) Icon",
-        "events": "Highlight Events Icon"
-      }
-    },
-    "sup-3": {
-      "chipLabel": "Nacional y soporte",
-      "title": "Resumen Nacional y paquetes de soporte sin secretos",
-      "screenshotCaption": "Resumen multinodo Nacional y exportación en 1 clic de paquete de soporte redactado en Ayuda (?).",
-      "whyItMatters": "Los supervisores comparan sedes en Nacional {{icon:national}} y, ante cualquier anomalía técnica, descargan desde Ayuda {{icon:help}} (`?`) un `.zip` de diagnóstico con contraseñas, tokens y credenciales RTSP censurados automáticamente (`[REDACTED]`).",
-      "steps": [
-        "Abra Nacional {{icon:national}} (`/national-view`) para comparar ocupaciones, alarmas gamma/neutrones y fallos entre nodos locales y federados.",
-        "Pulse Ayuda {{icon:help}} (`?`), abra `Manual y videoguías` y pulse `Exportar paquete de soporte` para descargar la grabadora del navegador (últimos 400 eventos) + registros del servidor.",
-        "Si el servidor web no responde, un administrador puede ejecutar `sudo bash oscar.sh support-bundle` o `.\\oscar.bat support-bundle` localmente con el mismo borrado de secretos."
-      ],
-      "keyTerms": [
-        {
-          "term": "Grabadora de diagnóstico del navegador",
-          "meaning": "Registro en memoria de los últimos 400 eventos de interfaz y red incluido automáticamente en el paquete `.zip`."
-        },
-        {
-          "term": "Censura automática (`[REDACTED]`)",
-          "meaning": "Elimina contraseñas, tokens, cookies, credenciales RTSP y claves privadas antes de crear el `.zip`."
-        }
-      ],
-      "commonPitfalls": [
-        "Nunca envíe archivos `.env` ni capturas de `secrets/` al soporte técnico; adjunte siempre el paquete `.zip` redactado."
-      ],
-      "objectiveSummary": "Nodo supervisor de 2 carriles saludable (`onlineLaneCount >= 2`).",
-      "spotlightLabels": {
-        "national": "Highlight National Icon",
-        "help": "Highlight Help (?) Icon",
-        "servers": "Highlight Nodes (Cloud) Icon"
-      }
-    },
-    "sup-health": {
-      "chipLabel": "Salud predictiva",
-      "title": "Salud predictiva de subsistemas, triaje masivo y diagnóstico de flota",
-      "screenshotCaption": "Estado de salud (/health) con franja superior de 4 tarjetas, Avisos de mantenimiento agrupados, diagnósticos claros y barra fija de triaje masivo.",
-      "whyItMatters": "La deriva temprana de detectores, el deterioro óptico de cámaras, el desgaste de baterías y del disco aparecen en Estado de salud {{icon:health}} (`/health`) días o semanas antes de una caída inesperada. Agrupar avisos, gestionar lotes y revisar la flota de 14 días permite coordinar el mantenimiento sin saturar el Panel de garita.",
-      "steps": [
-        "Abra Estado de salud {{icon:health}} (`/health`), revise la franja superior de 4 tarjetas (`Carriles en vivo`, `Mantenimiento`, `Flota y móviles`, `Servidor y energía`) y entre en `Avisos de mantenimiento` (`/health?tab=issues`).",
-        "Alterne el agrupamiento (`Lista`, `Por tipo de aviso`, `Por carril`) y despliegue una tarjeta para leer el título en lenguaje claro, telemetría observada, posibles causas, comprobaciones recomendadas y la etiqueta discreta de código técnico al pie para soporte especializado.",
-        "Marque casillas por fila o la casilla de cabecera de grupo para abrir la barra fija de **Triaje masivo** (`Diferir a mantenimiento`, `Posponer`, `Descartar en la línea base`, `Resolver`, `Reabrir`), añada una nota compartida y active opcionalmente la anotación de servicio agrupada por carril/objetivo (hasta 100 avisos por lote).",
-        "Consulte `Matriz de flota y móviles` (`/health?tab=fleet`) para revisar la Matriz de salud de la flota de 14 días y abrir el panel de tendencias en `/lane-view`; luego visite `Servidor, energía y reglas` (`/health?tab=infrastructure`) para comprobar hardware, UPS, TLS, indexación histórica, Reglas y asesores (con acceso directo `Gestionar paquetes de reglas y complementos en Extensiones` a `/extensions?tab=diagnostics` para paquetes `diagnostics-rules.json` o complementos SPI `.jar`/`.zip`) y la Exportación de fiabilidad de flota verificada.",
-        "Pulse `Entrega de mantenimiento (NMT)` en `/health?tab=issues` (o `Exportar entrega seleccionada` en la barra de Triaje masivo) para exportar paquetes QR (`OSCAR-MH:1:`), JSON, CSV firmados con Ed25519 y la clave pública `.pem`, e importe recibos de servicio NMT (`OSCAR-SR:1:` por cámara, archivo `.json`/`.txt` o texto pegado) con vista previa obligatoria antes de aplicar cambios."
-      ],
-      "keyTerms": [
-        {
-          "term": "Salud predictiva de subsistemas",
-          "meaning": "Diagnóstico continuo basado en evidencia en `/health` y `/lane-view` con 19 indicadores integrados para detectores, movimiento, cámaras/OCR, unidades móviles, servidor y estabilidad."
-        },
-        {
-          "term": "Triaje masivo de mantenimiento",
-          "meaning": "Selección múltiple por fila o grupo con barra fija para diferir, posponer, descartar, resolver o reabrir hasta 100 avisos en un lote con nota compartida y anotaciones de servicio opcionales."
-        },
-        {
-          "term": "Diferir a mantenimiento",
-          "meaning": "Oculta un aviso pendiente de reparación del Panel principal de forma indefinida mientras sigue abierto en `/health` (reactivándose automáticamente si la gravedad empeora)."
-        },
-        {
-          "term": "Matriz de salud de la flota",
-          "meaning": "Mapa de calor interactivo de 14/30 días codificado por color y símbolo en `/health?tab=fleet` con acceso directo a tendencias `/lane-view` y avisos por carril."
-        }
-      ],
-      "commonPitfalls": [
-        "Marcar `Resolver` antes de reparar físicamente el equipo: `Resolver` reinicia la vigilancia solo para datos nuevos tras la reparación; use `Diferir a mantenimiento` mientras el equipo espera intervención.",
-        "Esperar nombres de sitio, IP, usuarios o texto libre en la `Exportación de fiabilidad de flota`: se rige por lista permitida anónima con verificación de privacidad y vista previa JSON obligatoria."
-      ],
-      "objectiveSummary": "Revisar la franja de estado en `/health`, el triaje masivo agrupado, la Matriz de flota y los diagnósticos de servidor y energía (`onlineLaneCount >= 2`).",
       "spotlightLabels": {
         "health": "Resaltar icono de Estado de salud",
-        "health-posture-issues": "Resaltar pestaña Avisos de mantenimiento",
-        "health-posture-fleet": "Resaltar pestaña Flota y móviles",
-        "health-posture-infrastructure": "Resaltar pestaña Servidor, energía y reglas"
-      }
-    },
-    "adm-1": {
-      "chipLabel": "Carril manual",
-      "title": "Alta manual de carril, RPM Rapiscan, plano del sitio y cámara RTSP",
-      "screenshotCaption": "Configuración de Lane System en SensorHub Admin con RPM Rapiscan, cámara RTSP, coordenadas y plano del sitio.",
-      "whyItMatters": "Empezar con 0 carriles en el Bloque 3 permite practicar el alta de un `Lane System` y plano del sitio en SensorHub Admin en vista dividida {{icon:split-admin}} sin tocar jamás sensores reales ni `config.json`.",
-      "steps": [
-        "Pulse 'Abrir SensorHub Admin en vista dividida' {{icon:split-admin}} arriba para mostrar `/sensorhub/admin` junto a esta guía.",
-        "Haga clic derecho en `Systems` -> `Add Module` -> `Lane System` (`DemoLane01`, UID `tutorial-lane-01`, marque `Auto-Start`). Defina latitud/longitud, añada Initial RPM Config (`Rapiscan`, Host `127.0.0.1`, Puerto `10099`, EML activo) e Initial Camera Config (`Custom`, Host `127.0.0.1:8554`, Ruta `/tutorial-cam`).",
-        "Pulse `Apply Changes` y `Start`, luego confirme en Estado de salud {{icon:health}} (`/health`) que `DemoLane01` pasa a En línea (en producción también puede subir un plano georreferenciado en `OSCAR Service -> Site Diagram`)."
-      ],
-      "keyTerms": [
-        {
-          "term": "SensorHub Admin (`/sensorhub/admin`)",
-          "meaning": "Consola administrativa para crear carriles, detectores móviles, retención/EML e importaciones CSV."
-        },
-        {
-          "term": "`uniqueID` y `Auto-Start`",
-          "meaning": "Identificador estable que conserva el historial del carril tras reinicios; `Auto-Start` lo inicia automáticamente."
-        },
-        {
-          "term": "Plano georreferenciado del sitio",
-          "meaning": "Imagen aérea PNG/JPEG con límites cardinales mostrada en `/map` cuando no bastan mapas base."
-        }
-      ],
-      "commonPitfalls": [
-        "Olvidar marcar `Auto-Start` o pulsar `Start` tras `Apply Changes`: el carril queda detenido.",
-        "En producción, ajuste cámaras a `1080p` @ `15 fps` con intervalo clave de `1 s` (GOP = 15)."
-      ],
-      "objectiveSummary": "Configurar e iniciar al menos 1 Lane System en línea (`configuredLaneCount >= 1 && onlineLaneCount >= 1`).",
-      "copySnippetLabels": [
-        "Copiar Host RPM",
-        "Copiar Puerto RPM",
-        "Copiar Host Cámara",
-        "Copiar Ruta RTSP"
-      ],
-      "spotlightLabels": {
-        "split-admin": "Highlight Split-Pane Admin Button",
-        "health": "Highlight Status of Health Icon"
-      }
-    },
-    "adm-2": {
-      "chipLabel": "Importar CSV",
-      "title": "Importación masiva de carriles por hoja de cálculo (`config.csv`)",
-      "screenshotCaption": "Importación masiva CSV de carriles dentro de SensorHub Admin -> Services -> OSCAR Service.",
-      "whyItMatters": "En puertos con hasta 50 carriles, subir un `config.csv` validado en SensorHub Admin {{icon:split-admin}} aprovisiona RPM, cámaras RTSP, coordenadas, EML, OCR y `OperationalViews` en segundos.",
-      "steps": [
-        "Pulse 'Descargar CSV de 1 carril' abajo para guardar `tutorial-1-lane.csv`.",
-        "Abra SensorHub Admin en vista dividida {{icon:split-admin}} -> `Services -> OSCAR Service`, cargue `tutorial-1-lane.csv` en `Lane Configuration Spreadsheet` y pulse `Apply`.",
-        "Vuelva a OSCAR Viewer en Panel {{icon:dashboard}} (`/`) y confirme que `DemoLane01` está en línea y transmitiendo vídeo."
-      ],
-      "keyTerms": [
-        {
-          "term": "Hoja de carriles `config.csv`",
-          "meaning": "Archivo idempotente que define RPM, RTSP, coordenadas, `OperationalViews`, EML, OCR y WebRelay."
-        },
-        {
-          "term": "Columna `OperationalViews`",
-          "meaning": "Claves separadas por punto y coma (p. ej. `north-gate;cargo`) para asignar cada carril a filtros de cabina."
-        }
-      ],
-      "commonPitfalls": [
-        "Al editar en Excel, guarde siempre como `CSV UTF-8 (delimitado por comas)`.",
-        "Mantenga intacto el `uniqueID` al reimportar para conservar el historial del carril."
-      ],
-      "objectiveSummary": "Al menos 1 carril aprovisionado e iniciado (`configuredLaneCount >= 1 && onlineLaneCount >= 1`).",
-      "sampleFileLabels": [
-        "Descargar CSV de 1 carril"
-      ],
-      "spotlightLabels": {
-        "split-admin": "Highlight Split-Pane Admin Button",
-        "dashboard": "Highlight Dashboard Icon"
+        "webrelay": "Resaltar botón de Luces y sonido"
       }
     },
     "adm-eml-ocr": {
@@ -754,62 +872,59 @@
         "Activar 100% OCR en más de 6 carriles bajo Windows WSL 2 puede saturar CPU; use `alarmsOnly = true` o servidor Ubuntu dedicado.",
         "Nunca conecte OSCAR y un CAS simultáneamente al mismo puerto Rapiscan sin `oscar-rpm-proxy`."
       ],
-      "objectiveSummary": "Revisar ajustes EML/OCR/RPM-Proxy y tener al menos 1 carril en línea (`lanesWithOcrCount >= 1 || onlineLaneCount >= 1`).",
+      "objectiveSummary": "Revisar ajustes EML/OCR/RPM-Proxy y tener al menos 1 carril en línea.",
       "copySnippetLabels": [
         "Proxy RPM Ubuntu",
         "Proxy RPM Windows"
       ],
       "spotlightLabels": {
-        "split-admin": "Highlight Split-Pane Admin Button"
+        "split-admin": "Resaltar botón de Vista dividida Admin"
       }
     },
-    "adm-3": {
-      "chipLabel": "Usuarios y RBAC",
-      "title": "Usuarios, alcance RBAC, invitaciones QR masivas, Passkeys y SSO",
-      "screenshotCaption": "Usuarios y acceso con Passkeys sin conexión, alcance por vista, invitaciones QR, SSO y tokens de federación.",
-      "whyItMatters": "En Usuarios y acceso {{icon:users}} (`/users`), los administradores incorporan turnos completos mediante códigos QR o contraseñas temporales sin teléfono, restringen vistas (`allowedViews`), configuran SSO y crean tokens `oscar_fed_...`.",
+    "sup-federation": {
+      "chipLabel": "Federación",
+      "title": "Federación multinodo e investigación de vehículos entre sedes",
+      "screenshotCaption": "Federación multisitio en Servidores (/servers) para búsqueda de vehículos entre puertos, adjudicación vinculada e informes multinodo.",
+      "whyItMatters": "Cuando un contenedor señalado cruza varios puertos, los supervisores conectan nodos remotos en Servidores {{icon:servers}} (`/servers`) con tokens `oscar_fed_...` de privilegio mínimo para rastrear pasadas y emitir adjudicaciones vinculadas.",
       "steps": [
-        "Abra Usuarios y acceso {{icon:users}} (`/users`) y pruebe crear un `Operador` limitado a `north-gate` o la inscripción masiva CSV con códigos QR (`/login/enroll?token=oscar_inv_...`).",
-        "Revise **Tokens de federación (`oscar_fed_...`)** (usados en Servidores {{icon:servers}}) y la directiva **SSO OIDC / Túnel confiable** (Headscale + Caddy + Authentik en `ORNL/oscar-federation-hub`, `X-Authentik-Groups`, CA PEM y revocación completa).",
-        "Recuerde la recuperación de emergencia en el servidor: `sudo bash oscar.sh reset-admin-password` o `.\\oscar.bat reset-admin-password`. Pulse 'Marcar ejercicio completado' al terminar."
+        "Abra Servidores {{icon:servers}} (`/servers`) para revisar la conexión remota: pulse `Añadir servidor`, active `HTTPS (443)`, elija `Token de servicio de federación` y pegue un token `oscar_fed_...` emitido en el sitio remoto bajo Usuarios y acceso {{icon:users}}.",
+        "Distinga roles del token: `Visor` permite Vista Nacional (`/national-view`) y búsqueda multisitio en Eventos {{icon:events}}; `Operador` además permite enviar **Adjudicaciones vinculadas**.",
+        "Al buscar un contenedor o matrícula en Eventos {{icon:events}}, OSCAR consulta simultáneamente nodos locales y federados y genera un único informe multinodo `VEHICLE_INCIDENT` en Informes {{icon:report}}."
       ],
       "keyTerms": [
         {
-          "term": "Passkeys sin conexión (FIDO2 / WebAuthn)",
-          "meaning": "Acceso biométrico o llave física verificado localmente por OSCAR sin internet."
+          "term": "Token de federación (`oscar_fed_...`)",
+          "meaning": "Credencial Bearer/MQTT revocable con rol `Visor` u `Operador` sin compartir contraseñas humanas."
         },
         {
-          "term": "Alcance `allowedViews`",
-          "meaning": "Limita a un usuario únicamente a sus Vistas operativas asignadas en toda la consola e informes."
+          "term": "Adjudicación vinculada",
+          "meaning": "Registra una disposición unificada entre pasadas correlacionadas de distintos carriles o sitios."
         },
         {
-          "term": "Emergencia `reset-admin-password`",
-          "meaning": "Comando CLI local para restablecer la contraseña de administrador sin borrar datos."
+          "term": "Informe multinodo `VEHICLE_INCIDENT`",
+          "meaning": "Paquete único que combina pasadas, trazas, EML, OCR y adjudicaciones de todos los nodos federados."
         }
       ],
       "commonPitfalls": [
-        "Las contraseñas locales de OSCAR son independientes de las credenciales SSO (Headscale + Caddy + Authentik) y del estado independiente del túnel WireGuard Zero-Trust.",
-        "Al revocar un usuario SSO, desactívelo también en el proveedor de identidad (`Authentik` / IdP)."
+        "Si un sitio remoto usa una CA corporativa privada, el administrador debe cargarla en `/extensions` -> Certificados CA confiables.",
+        "Use siempre tokens `Visor` u `Operador` (nunca contraseñas de administrador)."
       ],
-      "objectiveSummary": "Revisar roles RBAC, invitaciones QR, SSO y tokens de federación en `/users`.",
-      "copySnippetLabels": [
-        "Reinicio emergencia"
-      ],
+      "objectiveSummary": "Revisar la configuración de Servidores (/servers) y el flujo de investigación multinodo.",
       "spotlightLabels": {
-        "users": "Highlight Users & Access Icon",
-        "servers": "Highlight Nodes (Cloud) Icon"
+        "servers": "Resaltar icono de Nodos (nube)",
+        "events": "Resaltar icono de Eventos"
       }
     },
     "adm-4": {
       "chipLabel": "Extensiones",
-      "title": "Extensiones de ejecución (mapas `.pmtiles`, políticas, Carga NII y Mantenimiento predictivo)",
+      "title": "Extensiones de ejecución (mapas .pmtiles, políticas, Carga NII y Mantenimiento predictivo)",
       "screenshotCaption": "Centro de Extensiones para mapas .pmtiles sin conexión, paquetes de política, OCR/espectroscopia, CA, Carga NII y paquetes de Mantenimiento predictivo.",
       "whyItMatters": "Extensiones {{icon:extensions}} (`/extensions`) permite cambiar en caliente mapas `.pmtiles`, códigos propios (`101+`), paquetes OCR/espectroscopia, certificados CA, recursos SMB de Carga UFF y paquetes `diagnostics-rules.json` o complementos Java SPI `.jar`/`.zip` de Mantenimiento predictivo (`/extensions?tab=diagnostics`) conservándolos tras cada actualización.",
       "steps": [
         "Descargue `sample-regional-map.pmtiles` y `sample-policy-pack.json` abajo.",
         "En Extensiones {{icon:extensions}} (`/extensions`), cargue `sample-regional-map.pmtiles` en Mapas regionales sin conexión (y compruébelo en Mapa {{icon:map}}) o suba `sample-policy-pack.json` (`Código 101` y `102`).",
         "En Carga NII (WCO UFF) {{icon:uff}}, pruebe el modo directorio local con `/var/lib/oscar/sandbox-tutorial/uff-share`.",
-        "Abra la pestaña `Mantenimiento predictivo` (`/extensions?tab=diagnostics`) para consultar las `19` reglas y `6` asesores integrados, descargar `oscar-diagnostics-pack-template.json` o exportar la configuración activa y comprobar cómo los paquetes `diagnostics-rules.json` o `.jar`/`.zip` SPI se guardan en `/var/lib/oscar/extensions/diagnostics/` con `Restaurar predeterminado integrado` en 1 clic."
+        "Abra la pestaña `Mantenimiento predictivo` (`/extensions?tab=diagnostics`) para consultar las `19` reglas y `6` asesores integrados, descargar `oscar-diagnostics-pack-template.json` o exportar la configuración activa y comprobar cómo los paquetes `diagnostics-rules.json` o `.jar`/`.zip` SPI se guardan en `/var/lib/oscar/extensions/diagnostics/` con `Restaurar predeterminado integrado` en 1 clic. También puede publicar o previsualizar un POE organizacional (.json) en la pestaña POE de la organización."
       ],
       "keyTerms": [
         {
@@ -833,7 +948,7 @@
         "Siempre puede revertir al valor integrado en 1 clic sin perder configuraciones.",
         "Use cuentas SMB de solo lectura para los recursos de escáneres de rayos X."
       ],
-      "objectiveSummary": "Activar un mapa `.pmtiles`, paquete de política, recurso Carga NII o paquete de Mantenimiento predictivo en `/extensions`.",
+      "objectiveSummary": "Activar un mapa.pmtiles, paquete de política, recurso Carga NII o paquete de Mantenimiento predictivo en /extensions.",
       "sampleFileLabels": [
         "Descargar mapa de práctica (.pmtiles)",
         "Descargar paquete de política (.json)"
@@ -842,158 +957,80 @@
         "Copiar ruta UFF"
       ],
       "spotlightLabels": {
-        "extensions": "Highlight Runtime Extensions Icon",
-        "map": "Highlight Map Icon"
+        "extensions": "Resaltar icono de Extensiones",
+        "map": "Resaltar icono de Mapa"
       }
     },
-    "adm-5": {
-      "chipLabel": "Luces y sonido",
-      "title": "Luces y sirena físicas del RPM por carril (`WebRelay-Quad`)",
-      "screenshotCaption": "Control modal de Luces y sonido (WebRelay-Quad) con modo AUTO EML, telemetría de bobinas (R1–R4) y pulsos temporizados.",
-      "whyItMatters": "Permite suprimir sirenas físicas ante cargas NORM benignas (`Código 9999`) y retenciones (`9998`) mediante Luces y sonido {{icon:webrelay}}, activando Luz Roja+Sirena (`R3`) y Azul Neutrones (`R4`) en amenazas reales con modo seguro `0,0,0,0` ante apagado.",
+    "op-custom-dashboards": {
+      "chipLabel": "Paneles propios",
+      "title": "Crear, personalizar y compartir paneles de widgets a medida",
+      "screenshotCaption": "Espacio de trabajo de Paneles personalizados (/dashboards) con galería de plantillas, cuadrícula de 12 columnas, límites de flujos en vivo y exportación/importación JSON.",
+      "whyItMatters": "Los operadores pueden armar murales por usuario y Vista operativa en Paneles personalizados (`/dashboards`) sin alterar el Panel principal {{icon:dashboard}}, mientras los límites automáticos (`<= 4` vídeos y `<= 6` gráficos en vivo por página) protegen el rendimiento en portales de 50 carriles.",
       "steps": [
-        "Pulse 'Preparar DemoLane01 + WebRelay local' abajo y abra 'Luces y sonido' {{icon:webrelay}} en Estado de salud {{icon:health}} (`/health`).",
-        "Pruebe `127.0.0.1:10180` con `Probar conexión` y revise los modos `AUTO` (`R1=1, R2=1`), `PASS_THROUGH` (`0,0,0,0`), `MUTED` (`1,1,0,0`) y `MANUAL`.",
-        "Dispare pulsos temporizados (`R3` Gamma + sirena o `R4` Neutrones) y observe la telemetría en vivo."
+        "Abra Paneles personalizados (`/dashboards` en el menú lateral izquierdo) y elija una plantilla rápida como `Multi-Lane Wallboard` o `Alarm & Map Overview`.",
+        "Active `Editar diseño`, abra `Añadir widget` y agregue o configure un widget observando los límites de `<= 4` vídeos en vivo (`4/4`) y `<= 6` gráficos en vivo (`6/6`).",
+        "Pulse `Listo` para guardar el diseño y abra `Importar / Exportar` para descargar el archivo JSON validado (`<= 512 KiB`). En tabletas o redes lentas, use el selector de calidad de vídeo (Auto / Alto / Bajo) en /lane-view."
       ],
       "keyTerms": [
         {
-          "term": "Modo seguro `0,0,0,0` (`PASS_THROUGH`)",
-          "meaning": "Si OSCAR se detiene o reinicia, los relés vuelven al cableado físico directo del pórtico."
+          "term": "Cuadrícula de 12 columnas",
+          "meaning": "Lienzo arrastrable y redimensionable para combinar cámaras, curvas, cola de alarmas, mapa y estadísticas."
         },
         {
-          "term": "Bobinas `R1–R4`",
-          "meaning": "`R1`/`R2` interceptación en `AUTO`; `R3` luz roja gamma + sirena; `R4` luz azul de neutrones."
+          "term": "Límites de protección (`4` vídeos / `6` gráficos)",
+          "meaning": "Tope automático por página que protege la estabilidad del navegador en instalaciones de 50 carriles."
+        },
+        {
+          "term": "Intercambio JSON (`<= 512 KiB`)",
+          "meaning": "Archivo validado para compartir un mural aprobado entre estaciones de turno."
         }
       ],
       "commonPitfalls": [
-        "No olvide devolver un carril de `MUTED` a `AUTO` tras mantenimiento (`/health` resalta los carriles silenciados)."
+        "No puede añadir un 5.º vídeo en la misma página: cree una segunda pestaña de Panel personalizado.",
+        "El Panel integrado (`/`) nunca se ve afectado por los cambios en `/dashboards`."
       ],
-      "objectiveSummary": "Conectar un carril al WebRelay-Quad local (`127.0.0.1:10180`) y confirmar telemetría (`webRelayOnlineCount >= 1`).",
-      "injectActionLabels": [
-        "Preparar DemoLane01 + WebRelay local"
-      ],
-      "copySnippetLabels": [
-        "Copiar Host Relé",
-        "Copiar Puerto Relé"
-      ],
+      "objectiveSummary": "Guardar al menos 1 página de panel personalizado en /dashboards.",
       "spotlightLabels": {
-        "health": "Highlight Status of Health Icon",
-        "webrelay": "Highlight Lane Lights & Sound Button"
+        "custom-dashboards-nav": "Resaltar Paneles personalizados",
+        "starter-templates": "Resaltar plantillas rápidas",
+        "dashboard-host": "Resaltar cuadrícula y exportación"
       }
     },
-    "adm-mobile-detectors": {
-      "chipLabel": "Patrullas móviles",
-      "title": "Configurar y supervisar detectores móviles de radiación (`RS-350` y `Kromek D5`)",
-      "screenshotCaption": "Traza GPS en vivo y marcador puntual de Cs-137 en Mapa (/map) junto al espectro gamma de 1.024 canales en Vista de carril (/lane-view).",
-      "whyItMatters": "Las unidades móviles (`RS-350 Backpack` y `Kromek D5`) operan como módulos `Mobile Detector System` sin cámaras de pórtico ni fallos de ocupación prolongada, transmitiendo rutas GPS en vivo en Mapa {{icon:map}} y espectros de 1.024 canales en `/lane-view`.",
+    "spec-ups-offline": {
+      "chipLabel": "SAI y sin red",
+      "title": "Alertas de corte eléctrico (SAI/UPS), apagado controlado y simulacro sin conexión",
+      "screenshotCaption": "Banner global de fallo eléctrico SAI/UPS y panel de telemetría de batería en Servidor, energía y reglas (/health?tab=infrastructure).",
+      "whyItMatters": "Si falla la electricidad o el enlace WAN al Hub de Federación, OSCAR mantiene el escaneo local, avisa con el banner de batería SAI, ejecuta un CHECKPOINT seguro en PostgreSQL antes de apagarse y conserva la transferencia QR sin conexión.",
       "steps": [
-        "Abra SensorHub Admin en vista dividida {{icon:split-admin}}, haga clic derecho en Systems -> Add Module -> `Mobile Detector System` (`PatrolRS350`, UID `patrol-rs350`, Auto-Start activado) y elija `RS-350 Backpack` con Host `127.0.0.1` y Puerto `10110`.",
-        "Pulse Apply Changes e inicie (Start) el módulo para recibir tramas ANSI N42.42 a 1 Hz desde el simulador local de `:8444`.",
-        "Vuelva al visor, abra Mapa {{icon:map}} (`/map`) para seguir el recorrido GPS y las alarmas de `Cs-137`, e inspeccione el espectro de 1.024 canales en `/lane-view`."
+        "Abra Servidor, energía y reglas {{icon:health}} (/health?tab=infrastructure) para revisar carga de batería SAI, autonomía estimada y estado de apagado controlado.",
+        "Despliegue abajo la Referencia del POE organizacional y revise la lista de corte eléctrico / Hub WAN sin conexión y las advertencias NO haga esto.",
+        "Abra Transferencia de alarmas {{icon:alarm-transfer}} (/alarm-transfer) para confirmar el envío QR / .oscar-alarm.json sin red, y anote el comando `sudo bash oscar.sh ups status`."
       ],
       "keyTerms": [
         {
-          "term": "Módulo `MobileDetectorSystem`",
-          "meaning": "Tipo de carril dedicado para mochilas/portátiles que oculta cámaras, OCR, WebRelay y ocupación prolongada."
+          "term": "Apagado controlado por SAI/UPS",
+          "meaning": "Ejecuta CHECKPOINT de PostgreSQL y detiene contenedores con seguridad antes de agotarse la batería."
         },
         {
-          "term": "Espectro ANSI N42.42 de 1.024 canales",
-          "meaning": "Histograma de energía gamma a 1 Hz que muestra picos isotópicos en vivo (p. ej. `Cs-137` a `662 keV`)."
+          "term": "Operación a prueba de fallos sin conexión",
+          "meaning": "El inicio local, las Passkeys offline, el escaneo RPM y la transferencia QR siguen funcionando si cae la red WAN."
+        },
+        {
+          "term": "Telemetría SAI de solo lectura",
+          "meaning": "El servicio del host escribe /run/oscar-ups/status.json para alertar en /health y en el banner global."
         }
       ],
       "commonPitfalls": [
-        "No agregue una mochila móvil como `Lane System` fijo; elija siempre `Mobile Detector System`."
+        "Nunca desconecte el servidor manualmente durante un corte eléctrico: deje que OSCAR complete el apagado ordenado.",
+        "No confunda una caída WAN del Hub con un fallo del portal local: el acceso local y las Passkeys siguen operando sin red."
       ],
-      "objectiveSummary": "Crear e iniciar un `MobileDetectorSystem` conectado a `127.0.0.1:10110` (`mobileDetectorConfigured === true`).",
+      "objectiveSummary": "Abrir la referencia POE de SAI/sin conexión e inspeccionar Servidor, energía y reglas (/health?tab=infrastructure) o Transferencia de alarmas.",
       "copySnippetLabels": [
-        "Copiar Host RS-350",
-        "Copiar Puerto RS-350"
+        "Consultar estado SAI/UPS"
       ],
       "spotlightLabels": {
-        "split-admin": "Highlight Split-Pane Admin Button",
-        "map": "Highlight Map Icon",
-        "health": "Highlight Status of Health Icon"
-      }
-    },
-    "adm-backup-dr": {
-      "chipLabel": "Copias USB y DR",
-      "title": "Copias USB NVMe sin interrupción, restauración y reemplazo de hardware",
-      "screenshotCaption": "Copias USB (/usb-backups) con sincronización incremental sin corte en SSD NVMe USB, expulsión segura y custodia de clave.",
-      "whyItMatters": "Un fallo de hardware nunca debe implicar perder años de historial. Copias USB {{icon:usb-backups}} (`/usb-backups`) junto al Creador USB de autoinstalación convierten la sustitución completa del servidor en una recuperación en un comando.",
-      "steps": [
-        "Abra Copias USB {{icon:usb-backups}} (`/usb-backups`) y compare **Sincronización continua** (cada 15 min con `0.0 s` de corte y puesta al día automática al reconectar) frente a **Sincronización ocasional** en visitas técnicas.",
-        "Siga las 2 reglas de oro: (1) descargue y guarde `oscar-backup-key.txt` **fuera de la unidad USB**, y (2) pulse SIEMPRE `Expulsar unidad USB de forma segura` y espere `SAFE_TO_UNPLUG` antes de desconectar el cable.",
-        "Para reemplazo total de servidor, revise la lista en Usuarios y acceso {{icon:users}}, cree el USB sin conexión con `oscar-<version>-autoinstall-usb-creator.zip` (Vídeo `#31`, con hoja PDF de entrega técnica) y ejecute `sudo bash oscar.sh usb-backup restore --source <ruta-usb> --key-file oscar-backup-key.txt`."
-      ],
-      "keyTerms": [
-        {
-          "term": "Copia incremental USB sin corte (`0.0 s`)",
-          "meaning": "Sincronización cifrada en SSD NVMe USB 3.x (`NTFS`) mientras los 50 carriles siguen operando."
-        },
-        {
-          "term": "Clave de custodia `oscar-backup-key.txt`",
-          "meaning": "Clave maestra necesaria para descifrar y restaurar copias; guárdela aparte del disco USB."
-        },
-        {
-          "term": "Expulsión segura `SAFE_TO_UNPLUG`",
-          "meaning": "Vacía cachés, verifica SHA-256 y desmonta limpiamente la unidad NVMe."
-        },
-        {
-          "term": "Creador USB de autoinstalación Bare-Metal (Vídeo `#31`)",
-          "meaning": "Herramienta GUI/TUI/CLI para Windows/Ubuntu que crea un USB de instalación offline desatendido de Ubuntu + OSCAR junto con una hoja PDF imprimible para técnicos."
-        }
-      ],
-      "commonPitfalls": [
-        "Desconectar el SSD sin esperar `SAFE_TO_UNPLUG` puede marcar sucio el sistema NTFS.",
-        "No guarde la única copia de `oscar-backup-key.txt` dentro del propio disco USB.",
-        "Las instantáneas físicas de PostgreSQL (`backup` / `usb-backup`) se restauran en la misma versión principal de PostgreSQL; OSCAR `4.0.0+` actualiza automáticamente los clústeres `4.0+` anteriores a continuación."
-      ],
-      "objectiveSummary": "Revisar copias USB NVMe, expulsión `SAFE_TO_UNPLUG`, custodia de clave y restauración en `/usb-backups`.",
-      "copySnippetLabels": [
-        "Restauración USB completa"
-      ],
-      "spotlightLabels": {
-        "usb-backups": "Highlight USB Backups Icon",
-        "users": "Highlight Users & Access Icon"
-      }
-    },
-    "adm-lifecycle": {
-      "chipLabel": "Actualización y 10 años",
-      "title": "Actualizaciones sin cuenta, canales de versión y ciclo de almacenamiento a 10 años",
-      "screenshotCaption": "Usuarios y acceso -> Actualización del sistema (/users?tab=update) con selector Producción (Estable) frente a Desarrollo (Prelanzamiento), SHA-256 y carga .zip sin conexión.",
-      "whyItMatters": "OSCAR `4.0.0+` garantiza **actualizaciones continuas en el lugar para siempre**, incluso en cambios mayores de PostgreSQL. Aquí gestiona canales de versión y el ciclo de archivos `PARQUET_PRIMARY` a 10 años.",
-      "steps": [
-        "Abra Usuarios y acceso -> Actualización del sistema {{icon:users}} (`/users?tab=update`). Observe el selector **Canal de versión**: **Producción (Estable — Última)** es el predeterminado seguro, mientras **Desarrollo (Prelanzamiento — Opcional)** permite optar por compilaciones `4.0.0-dev.x` (`--channel dev`). Pulse `Buscar actualizaciones` sin cuenta ni token de GitHub.",
-        "Flujo seguro: OSCAR valida el resumen SHA-256 (o acepta un `.zip` sin conexión), instala en un directorio hermano limpio, migra versiones mayores de PostgreSQL automáticamente (`PGDATA=/var/lib/postgresql/<mayor>/docker`) y revierte automáticamente si falla la comprobación de salud.",
-        "Comprenda el nivel frío **`PARQUET_PRIMARY` a 10 años**: cada 30 min exporta particiones PostgreSQL a Parquet V2 Zstd (`RAW_TELEMETRY` + `RAW_EVENTS` compactados), con alertas de disco al `75% / 85% / 92%`, avisos de caducidad TLS en `/health` y auditoría con `oscar.sh archive status | verify | hold`."
-      ],
-      "keyTerms": [
-        {
-          "term": "Canales (`Producción Estable` vs `Desarrollo Prelanzamiento`)",
-          "meaning": "`Producción` sigue la versión estable oficial (`Latest`); `Desarrollo` es una opción voluntaria (`--channel dev`) para pruebas."
-        },
-        {
-          "term": "Actualización continua `4.0.0+`",
-          "meaning": "Toda instalación `4.0.0+` se actualiza en el lugar indefinidamente con reversión automática y sin borrado."
-        },
-        {
-          "term": "`PARQUET_PRIMARY` y umbrales `75% / 85% / 92%`",
-          "meaning": "Nivel frío Zstd Parquet V2 que mantiene búsquedas rápidas durante 10 años y protege el disco."
-        }
-      ],
-      "commonPitfalls": [
-        "Mantenga siempre los portales de producción en `Producción (Estable — Última)` salvo autorización expresa de piloto.",
-        "Supervise los avisos TLS en `/health` y ejecute `oscar.sh host-check` periódicamente."
-      ],
-      "objectiveSummary": "Revisar canales de actualización (`stable` vs `dev`), reversión SHA-256 y ciclo `PARQUET_PRIMARY` en `/users?tab=update`.",
-      "copySnippetLabels": [
-        "Estado del archivo",
-        "Canal CLI (Dev)"
-      ],
-      "spotlightLabels": {
-        "users": "Highlight Users & Access Icon",
-        "health": "Highlight Status of Health Icon"
+        "health": "Resaltar icono de Estado de salud",
+        "alarm-transfer": "Resaltar icono QR de Transferencia de alarmas"
       }
     }
   },

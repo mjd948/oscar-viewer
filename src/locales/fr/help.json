@@ -7,7 +7,8 @@
         "pages": "Pages de la console",
         "reports": "Rapports et exports",
         "glossary": "Termes expliqués",
-        "links": "Manuel et guides vidéo"
+        "links": "Manuel et guides vidéo",
+        "sop": "Guide de triage et SOP org."
       },
       "pagesIntro": "Utilisez le tiroir de navigation gauche pour basculer entre les vues OSCAR :",
       "pages": [

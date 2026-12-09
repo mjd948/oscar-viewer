@@ -13,10 +13,10 @@ import LeafletView from "osh-js/source/core/ui/view/map/LeafletView";
 import {useSelector} from "react-redux";
 import {RootState} from "@/lib/state/Store";
 import Box from "@mui/material/Box";
+import "leaflet/dist/leaflet.css";
 import '../../style/map.css';
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import {selectLaneMap} from "@/lib/state/OSCARLaneSlice";
-import "leaflet/dist/leaflet.css"
 import {
     isBackgroundDataStream,
     isConnectionDataStream,

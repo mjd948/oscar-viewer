@@ -14,20 +14,10 @@ export default function LaneItem(props: {
     const {t} = useLanguage();
     const statusKey = props.status.toLowerCase().replace(/[ -]/g, '');
 
-    const colors = (status: string) => {
-
-        if (status === 'Scan' || status === 'Background')
-            return ('#000');
-        else if( status === 'Alarm' || status === 'Tamper')
-            return ('#FFFFFF');
-
-    };
-
-
     if (props.status == "none")
         return (<></>)
     return (
-        <Paper key={props.id} variant='outlined' color='#fff' sx={{ cursor: 'pointer', padding: 1,
+        <Paper key={props.id} variant='outlined' sx={{ cursor: 'pointer', padding: 1,
             backgroundColor: (
                 props.status == "Alarm" ? "errorHighlight"
                     : props.status == 'Tamper' ? "secondaryHighlight"
@@ -36,11 +26,11 @@ export default function LaneItem(props: {
                                 : props.status === ('Fault - Gamma High') ? 'infoHighlight'
                                     : props.status === ('Fault - Extended Occupancy') ? 'infoHighlight'
                                         : props.status === 'Scan' || props.status === 'Background' || props.status==='Online' ? 'successHighlight'
-                                            : 'unknown'
+                                            : 'background.paper'
             )
         }}
         >
-            <Stack direction={"row"} justifyContent={"left"} alignItems={"center"}>
+            <Stack direction="row" justifyContent="flex-start" alignItems="center" gap={2}>
                 <CircleRoundedIcon fontSize="large"
                     color={(
                         props.status === "Alarm" ? "error"
@@ -53,8 +43,8 @@ export default function LaneItem(props: {
                                                     : 'inherit'
                     )
                     }
-                    sx={{ marginRight: 2}} />
-                <Typography variant="h6" color={colors(props.status)}>{t('laneStatusValue', {lane: props.name, status: t(`status.${statusKey}`)})}</Typography>
+                />
+                <Typography variant="h6" color="text.primary">{t('laneStatusValue', {lane: props.name, status: t(`status.${statusKey}`)})}</Typography>
             </Stack>
         </Paper>
     );

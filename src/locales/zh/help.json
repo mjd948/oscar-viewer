@@ -7,7 +7,8 @@
         "pages": "控制台页面",
         "reports": "报告与导出",
         "glossary": "核心术语说明",
-        "links": "操作手册与视频指南"
+        "links": "操作手册与视频指南",
+        "sop": "分诊手册与机构 SOP"
       },
       "pagesIntro": "使用左侧导航栏在各个 OSCAR 操作员视图之间切换：",
       "pages": [

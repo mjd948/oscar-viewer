@@ -61,6 +61,7 @@ export const TAB_ORDER: ExtensionDomain[] = [
     'eml',
     'uff',
     'diagnostics',
+    'sop',
 ];
 
 export const VALID_EXTENSION_TABS = new Set<ExtensionDomain>(TAB_ORDER);

@@ -85,10 +85,28 @@ export default function LaneViewPage() {
         }
         const params = new URLSearchParams(window.location.search);
         const requestedName = params.get("name")?.trim();
-        if (requestedName && requestedName !== currentLane) {
-            dispatch(setCurrentLane(requestedName));
+        if (requestedName) {
+            if (requestedName !== currentLane) {
+                dispatch(setCurrentLane(requestedName));
+            }
+            return;
         }
-    }, [currentLane, dispatch]);
+        if (currentLane) {
+            return;
+        }
+        const mapKeys = Array.from(laneMapRef.current?.keys?.() ?? []);
+        const fallbackKeys = mapKeys.length > 0 ? mapKeys : Array.from(laneMap?.keys?.() ?? []);
+        if (fallbackKeys.length === 0) {
+            return;
+        }
+        const preferred =
+            fallbackKeys.find((name) => name === "DemoLane01") ??
+            fallbackKeys.find((name) => readyLaneNames.has(name)) ??
+            fallbackKeys[0];
+        if (preferred) {
+            dispatch(setCurrentLane(preferred));
+        }
+    }, [currentLane, dispatch, laneMap, laneMapReady, laneMapRef, readyLaneNames]);
 
     useEffect(() => {
         let active = true;
@@ -206,8 +224,12 @@ export default function LaneViewPage() {
                     <BackButton/>
                 </Grid>
                 <Grid item xs>
-                    <Typography variant="h4">
-                        {t('laneIdValue', {lane: currentLane})}
+                    <Typography variant="h4" data-testid="lane-view-heading">
+                        {currentLane
+                            ? t('laneIdValue', {lane: currentLane})
+                            : laneMapReady
+                                ? t('laneIdValue', {lane: '—'})
+                                : t('loading')}
                     </Typography>
                 </Grid>
                 {!isMobileLane && laneWebRelay?.enabled && (

@@ -548,7 +548,7 @@ export default function EventTable({
 
     const hasRS350Lane = useMemo(() => {
         for (const lane of stableLaneMap.values()) {
-            if (tableMode === "lanelog" && currentLane && lane.laneName !== currentLane) continue;
+            if (tableMode === "lanelog" && (!currentLane || lane.laneName !== currentLane)) continue;
             if (lane.isRS350Backpack) return true;
         }
         return false;
@@ -805,6 +805,7 @@ export default function EventTable({
             lease: SharedConnectionLease;
         }> = [];
         for (const lane of stableLaneMap.values()) {
+            if (tableMode === "lanelog" && (!currentLane || lane.laneName !== currentLane)) continue;
             const occupancyStream: typeof DataStream = lane.findDataStreamByObsProperty(OCCUPANCY_PILLAR_DEF);
             if (!occupancyStream) continue;
             const source = findRealtimeDataSourceForStream(lane, occupancyStream);
@@ -880,6 +881,8 @@ export default function EventTable({
         currentPageRef,
         filter,
         isAlarmTable,
+        tableMode,
+        currentLane,
         setRowCount,
         setRows,
     ]);
@@ -984,7 +987,7 @@ export default function EventTable({
         if (!wantsVehicleIdColumn) return [];
         const result: LaneMapEntry[] = [];
         for (const lane of stableLaneMap.values()) {
-            if (tableMode === "lanelog" && currentLane && lane.laneName !== currentLane) continue;
+            if (tableMode === "lanelog" && (!currentLane || lane.laneName !== currentLane)) continue;
             result.push(lane);
         }
         return result;

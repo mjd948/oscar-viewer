@@ -60,7 +60,8 @@ export default function MiscTable({
 
     return (
         <Box sx={{
-            height: 300,
+            minHeight: 260,
+            height: 'auto',
             width: '100%',
             display: 'flex',
             flexDirection: 'column',
@@ -74,11 +75,17 @@ export default function MiscTable({
                 role="region"
                 aria-label={t('eventMeasurements')}
                 tabIndex={0}
-                sx={{ maxInlineSize: '100%', '@media print': { overflow: 'visible' } }}
+                sx={{ maxInlineSize: '100%', overflowX: 'auto', '@media print': { overflow: 'visible' } }}
             >
                 <Table
                     aria-label={t('eventMeasurements')}
-                    sx={{ minWidth: { xs: 0, sm: 500 }, '@media print': { minWidth: 0 } }}
+                    sx={{
+                        minWidth: 0,
+                        width: '100%',
+                        '& td': { overflowWrap: 'anywhere' },
+                        '& td:last-of-type': { textAlign: 'end', whiteSpace: 'nowrap', fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
+                        '@media print': { minWidth: 0 },
+                    }}
                 >
                     <TableBody>
                         <TableRow>

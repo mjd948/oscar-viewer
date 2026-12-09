@@ -165,4 +165,49 @@ describe("Leaflet map popup navigation", () => {
             expect(onNavigate).to.have.been.calledOnceWithExactly("/event-details/?eventId=mob-99", null);
         });
     });
+
+    it("overrides Leaflet's default anchor blue so popup buttons meet WCAG AA contrast in dark mode", () => {
+        const parseRgb = (val: string): [number, number, number] => {
+            const m = val.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+            if (!m) throw new Error(`Unparseable color: ${val}`);
+            return [Number(m[1]), Number(m[2]), Number(m[3])];
+        };
+        const relLum = ([r, g, b]: [number, number, number]): number => {
+            const c = [r, g, b].map((v) => {
+                const s = v / 255;
+                return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+            });
+            return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+        };
+        const contrastRatio = (fg: [number, number, number], bg: [number, number, number]): number => {
+            const l1 = relLum(fg);
+            const l2 = relLum(bg);
+            return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+        };
+
+        cy.mount(
+            <div style={{colorScheme: "dark"}}>
+                <LeafletPopupHarness onNavigate={cy.stub()} onReady={() => {}}/>
+            </div>,
+        );
+
+        cy.get(".leaflet-popup a.popup-button").should("be.visible").then(($btn) => {
+            const cs = window.getComputedStyle($btn[0]);
+            const fg = parseRgb(cs.color);
+            const bg = parseRgb(cs.backgroundColor);
+            // Must NOT inherit Leaflet's .leaflet-container a { color: #0078A8 } (rgb(0, 120, 168)).
+            expect(cs.color).to.not.equal("rgb(0, 120, 168)");
+            expect(contrastRatio(fg, bg), "dark-mode popup button WCAG AA contrast").to.be.at.least(4.5);
+        });
+
+        cy.get(".leaflet-popup a.leaflet-popup-close-button").should("be.visible").then(($close) => {
+            const cs = window.getComputedStyle($close[0]);
+            const fg = parseRgb(cs.color);
+            const bg = parseRgb(cs.backgroundColor);
+            // Must NOT inherit Leaflet's default #757575 (rgb(117, 117, 117)) on transparent background.
+            expect(cs.color).to.not.equal("rgb(117, 117, 117)");
+            expect(cs.backgroundColor).to.not.equal("rgba(0, 0, 0, 0)");
+            expect(contrastRatio(fg, bg), "dark-mode popup close button WCAG AAA contrast").to.be.at.least(7.0);
+        });
+    });
 });

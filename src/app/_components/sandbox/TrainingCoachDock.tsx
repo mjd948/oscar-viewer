@@ -23,6 +23,7 @@ import GpsFixedRoundedIcon from "@mui/icons-material/GpsFixedRounded";
 import LaunchRoundedIcon from "@mui/icons-material/LaunchRounded";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
+import PlayCircleOutlineRoundedIcon from "@mui/icons-material/PlayCircleOutlineRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import RestartAltRoundedIcon from "@mui/icons-material/RestartAltRounded";
 import SchoolRoundedIcon from "@mui/icons-material/SchoolRounded";
@@ -30,6 +31,10 @@ import SplitscreenRoundedIcon from "@mui/icons-material/SplitscreenRounded";
 import StopCircleOutlinedIcon from "@mui/icons-material/StopCircleOutlined";
 import MoreTimeRoundedIcon from "@mui/icons-material/MoreTimeRounded";
 import PowerSettingsNewRoundedIcon from "@mui/icons-material/PowerSettingsNewRounded";
+import TipsAndUpdatesRoundedIcon from "@mui/icons-material/TipsAndUpdatesRounded";
+import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
+import PolicyRoundedIcon from "@mui/icons-material/PolicyRounded";
+import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
 import { useLanguage } from "@/app/contexts/LanguageContext";
 import {
     PLATFORM_ICONS,
@@ -37,6 +42,13 @@ import {
     renderTextWithIconsAndCode,
     triggerPlatformSpotlight,
 } from "@/app/_components/common/PlatformIcons";
+import SopPlaybookPanel from "@/app/_components/sop/SopPlaybookPanel";
+import { getDefaultSopPack } from "@/lib/data/oscar/DefaultSopPack";
+import {
+    ActiveSopResponse,
+    fetchActiveSop,
+    OSCAR_SOP_UPDATED_EVENT,
+} from "@/lib/data/oscar/RuntimeExtensionsApi";
 import {
     getVideoGuideBySlug,
     getVideoGuideCaptionTracks,
@@ -67,10 +79,32 @@ import {
 } from "@/lib/data/oscar/TrainingSandboxApi";
 import {
     getTrainingLabsForLocale,
+    resolveEffectiveCurriculum,
+    ResolvedTrainingLab,
     TRAINING_COACH_UI,
     TRAINING_TRACKS,
     TrainingLabDefinition,
 } from "@/lib/data/oscar/TrainingCurriculum";
+import {
+    applyTrainingInteraction,
+    clearAllTrainingSessionState,
+    CompletedLabsMap,
+    loadCompletedLabsMap,
+    loadSavedSelectedLabId,
+    loadSavedSelectedTrack,
+    loadTrainingInteractions,
+    loadWelcomeDismissed,
+    normalizeTrainingRoute,
+    OSCAR_TRAINING_INTERACTION_EVENT,
+    saveCompletedLabsMap,
+    saveSelectedLabId,
+    saveSelectedTrack,
+    saveTrainingInteractions,
+    saveWelcomeDismissed,
+    stripMarkdownAndIconTokens,
+    TrainingInteractionEventDetail,
+    TrainingSessionInteractions,
+} from "@/lib/data/oscar/training/interactions";
 import "./TrainingCoachDock.css";
 
 const EMPTY_VERIFICATION: SandboxVerificationSnapshot = {
@@ -96,20 +130,16 @@ const EMPTY_VERIFICATION: SandboxVerificationSnapshot = {
     cargoUffIndexedCount: 0,
 };
 
-const STORAGE_KEY_MANUAL_LABS = "oscar.sandbox.manualCompletedLabs.v1";
-
 function renderInlineCode(text: string): React.ReactNode {
     if (!text) return text;
     if (!text.includes("`") && !text.includes("{{icon:")) return text;
     return renderTextWithIconsAndCode(text);
 }
 
-function normalizeViewerRoute(route?: string): string {
-    if (!route) return "/";
-    const qIdx = route.indexOf("?");
-    const rawPath = qIdx >= 0 ? route.slice(0, qIdx) : route;
-    const trimmed = rawPath.trim().replace(/\/+$/, "");
-    return trimmed === "" ? "/" : trimmed;
+const normalizeViewerRoute = normalizeTrainingRoute;
+
+function isLaneStagingTrack(trackId: SandboxTrackId): boolean {
+    return trackId === "operator" || trackId === "supervisor" || trackId === "administrator";
 }
 
 export interface TrainingCoachDockProps {
@@ -144,19 +174,84 @@ export default function TrainingCoachDock({
     const verification = status.verification ?? EMPTY_VERIFICATION;
 
     const localizedLabs = React.useMemo(() => getTrainingLabsForLocale(locale), [locale]);
-    const [selectedTrack, setSelectedTrack] = React.useState<SandboxTrackId>(
-        status.activeTrack ?? "operator",
+    const [activeSop, setActiveSop] = React.useState<ActiveSopResponse>(() => ({
+        activeSource: "builtin",
+        customActive: false,
+        backendSupported: true,
+        pack: getDefaultSopPack(),
+    }));
+
+    React.useEffect(() => {
+        let cancelled = false;
+        let controller: AbortController | null = null;
+        const loadSop = () => {
+            controller?.abort();
+            controller = new AbortController();
+            fetchActiveSop({ signal: controller.signal })
+                .then((res) => {
+                    if (!cancelled) {
+                        setActiveSop(res);
+                    }
+                })
+                .catch(() => {
+                    // Fallback already handled inside fetchActiveSop
+                });
+        };
+        loadSop();
+        const onSopUpdated = () => loadSop();
+        if (typeof window !== "undefined") {
+            window.addEventListener(OSCAR_SOP_UPDATED_EVENT, onSopUpdated);
+        }
+        return () => {
+            cancelled = true;
+            controller?.abort();
+            if (typeof window !== "undefined") {
+                window.removeEventListener(OSCAR_SOP_UPDATED_EVENT, onSopUpdated);
+            }
+        };
+    }, []);
+
+    const effectiveCurriculum = React.useMemo(
+        () =>
+            resolveEffectiveCurriculum(
+                TRAINING_TRACKS,
+                localizedLabs,
+                activeSop.pack.trainingFlow,
+                activeSop.siteFeatures,
+            ),
+        [activeSop.pack.trainingFlow, activeSop.siteFeatures, localizedLabs],
     );
+    const effectiveTracks = effectiveCurriculum.tracks;
+    const effectiveLabs = effectiveCurriculum.labs;
+
+    const [selectedTrack, setSelectedTrack] = React.useState<SandboxTrackId>(() => {
+        const saved = loadSavedSelectedTrack();
+        return saved ?? status.activeTrack ?? "operator";
+    });
     const trackLabs = React.useMemo(
-        () => localizedLabs.filter((lab) => lab.trackId === selectedTrack),
-        [localizedLabs, selectedTrack],
+        () => effectiveLabs.filter((lab) => lab.trackId === selectedTrack),
+        [effectiveLabs, selectedTrack],
     );
-    const [selectedLabId, setSelectedLabId] = React.useState<string>("op-0");
-    const [manualCompletedIds, setManualCompletedIds] = React.useState<string[]>([]);
+    const [selectedLabId, setSelectedLabId] = React.useState<string>(() => {
+        const saved = loadSavedSelectedLabId();
+        return saved ?? "op-0";
+    });
+    const [interactions, setInteractions] = React.useState<TrainingSessionInteractions>(() =>
+        loadTrainingInteractions(),
+    );
+    const [completedLabsMap, setCompletedLabsMap] = React.useState<CompletedLabsMap>(() =>
+        loadCompletedLabsMap(),
+    );
+    const [welcomeDismissed, setWelcomeDismissed] = React.useState<boolean>(() =>
+        loadWelcomeDismissed(),
+    );
+    const [welcomeForcedOpen, setWelcomeForcedOpen] = React.useState<boolean>(false);
+    const [pendingTrackSwitch, setPendingTrackSwitch] = React.useState<SandboxTrackId | null>(null);
     const [busyAction, setBusyAction] = React.useState<boolean>(false);
     const [transitInProgress, setTransitInProgress] = React.useState<boolean>(false);
     const transitPollCleanupRef = React.useRef<(() => void) | null>(null);
     const spotlightPollCleanupRef = React.useRef<(() => void) | null>(null);
+    const videoDetailsRef = React.useRef<HTMLDetailsElement | null>(null);
     const [hostStatus, setHostStatus] = React.useState<SandboxHostStatus | null>(null);
     const [hostBusy, setHostBusy] = React.useState<boolean>(false);
     const [academyConfirmAction, setAcademyConfirmAction] = React.useState<"reset" | "end" | null>(null);
@@ -170,24 +265,89 @@ export default function TrainingCoachDock({
         severity: "success" | "info" | "error";
         text: string;
     } | null>(null);
-    const [traineeName, setTraineeName] = React.useState<string>("");
+    const traineeNameDirtyRef = React.useRef<boolean>(false);
+    const [traineeName, setTraineeName] = React.useState<string>(
+        () => status.academyOwner?.trim() ?? "",
+    );
     const [liveAnnouncement, setLiveAnnouncement] = React.useState<string>("");
     const previouslyVerifiedRef = React.useRef<Set<string>>(new Set());
+    const bootHydratedRef = React.useRef<boolean>(false);
+    const initialPathnameRef = React.useRef<string | undefined>(activePathname);
 
+    const recordInteraction = React.useCallback((detail: TrainingInteractionEventDetail) => {
+        setInteractions((prev) => {
+            const next = applyTrainingInteraction(prev, detail);
+            if (next !== prev) {
+                saveTrainingInteractions(next);
+            }
+            return next;
+        });
+    }, []);
+
+    // Auto-prefill Completion PDF trainee name from Academy owner unless user typed a custom name
+    React.useEffect(() => {
+        const owner = status.academyOwner?.trim();
+        if (!traineeNameDirtyRef.current && owner) {
+            setTraineeName(owner);
+        }
+    }, [status.academyOwner]);
+
+    // Capture initial backend verification baselines on first sandbox snapshot so seeded
+    // events never pre-verify labs on boot.
+    React.useEffect(() => {
+        if (refresherMode || !status.verification) return;
+        setInteractions((prev) => {
+            if (prev.baselineOperatorAdjudicatedCount !== null) {
+                return prev;
+            }
+            const next: TrainingSessionInteractions = {
+                ...prev,
+                baselineOperatorAdjudicatedCount: status.verification?.operatorAdjudicatedCount ?? 0,
+                baselineAdjudicatedWithEvidenceCount: status.verification?.adjudicatedWithEvidenceCount ?? 0,
+                baselineAdjudicatedWithVehicleIdCount: status.verification?.adjudicatedWithVehicleIdCount ?? 0,
+                baselineGeneratedReportCount: status.verification?.generatedReportCount ?? 0,
+            };
+            saveTrainingInteractions(next);
+            return next;
+        });
+    }, [refresherMode, status.verification]);
+
+    // Subscribe to app-wide training interaction events (Cargo X-Ray viewer open, SOP open, etc.)
     React.useEffect(() => {
         if (typeof window === "undefined") return;
-        try {
-            const saved = window.sessionStorage.getItem(STORAGE_KEY_MANUAL_LABS);
-            if (saved) {
-                const parsed = JSON.parse(saved);
-                if (Array.isArray(parsed)) {
-                    setManualCompletedIds(parsed.filter((x) => typeof x === "string"));
-                }
+        const onInteraction = (event: Event) => {
+            const custom = event as CustomEvent<TrainingInteractionEventDetail>;
+            if (custom?.detail && typeof custom.detail.type === "string") {
+                recordInteraction(custom.detail);
             }
-        } catch {
-            // Ignore storage errors in restricted browsing modes
+        };
+        window.addEventListener(OSCAR_TRAINING_INTERACTION_EVENT, onInteraction);
+        return () => {
+            window.removeEventListener(OSCAR_TRAINING_INTERACTION_EVENT, onInteraction);
+        };
+    }, [recordInteraction]);
+
+    // Track real route visits whenever activePathname changes after initial mount
+    React.useEffect(() => {
+        if (activePathname === undefined) return;
+        if (initialPathnameRef.current === undefined) {
+            initialPathnameRef.current = activePathname;
+            return;
         }
-    }, []);
+        if (normalizeViewerRoute(activePathname) !== normalizeViewerRoute(initialPathnameRef.current)) {
+            initialPathnameRef.current = activePathname;
+            recordInteraction({ type: "route-visited", route: activePathname });
+        }
+    }, [activePathname, recordInteraction]);
+
+    // Persist selected track & lab across route transitions
+    React.useEffect(() => {
+        saveSelectedTrack(selectedTrack);
+    }, [selectedTrack]);
+
+    React.useEffect(() => {
+        saveSelectedLabId(selectedLabId);
+    }, [selectedLabId]);
 
     React.useEffect(() => {
         if (!refresherMode) return;
@@ -268,10 +428,10 @@ export default function TrainingCoachDock({
     }, [shouldPollHost, pendingHostAction, refresherMode, onStatusUpdated, onRefreshRequested]);
 
     React.useEffect(() => {
-        if (status.activeTrack && status.activeTrack !== selectedTrack) {
-            setSelectedTrack(status.activeTrack);
+        if (effectiveTracks.length > 0 && !effectiveTracks.some((t) => t.id === selectedTrack)) {
+            setSelectedTrack(effectiveTracks[0]!.id);
         }
-    }, [status.activeTrack]);
+    }, [effectiveTracks, selectedTrack]);
 
     React.useEffect(() => {
         if (!trackLabs.some((l) => l.id === selectedLabId) && trackLabs.length > 0) {
@@ -279,20 +439,46 @@ export default function TrainingCoachDock({
         }
     }, [trackLabs, selectedLabId]);
 
-    // Polite screen-reader announcement when any lab objective transitions to Auto-Verified
+    // Persist newly auto-verified labs across track switches and announce politely
+    // ONLY after initial boot hydration (never announce pre-verified items on boot).
     React.useEffect(() => {
         if (refresherMode) return;
-        for (const lab of localizedLabs) {
-            const nowVerified = lab.isAutoVerified(verification);
+        const newlyVerified: ResolvedTrainingLab[] = [];
+        for (const lab of effectiveLabs) {
+            const nowVerified = lab.isAutoVerified(verification, interactions);
             if (nowVerified && !previouslyVerifiedRef.current.has(lab.id)) {
                 previouslyVerifiedRef.current.add(lab.id);
-                setLiveAnnouncement(`${ui.verifiedBadgeLabel}: ${lab.badge} ${lab.title}`);
+                newlyVerified.push(lab);
             }
         }
-    }, [localizedLabs, refresherMode, verification, ui.verifiedBadgeLabel]);
+        if (newlyVerified.length > 0) {
+            setCompletedLabsMap((prev) => {
+                let changed = false;
+                const next = { ...prev };
+                for (const lab of newlyVerified) {
+                    if (next[lab.id] !== "verified") {
+                        next[lab.id] = "verified";
+                        changed = true;
+                    }
+                }
+                if (changed) {
+                    saveCompletedLabsMap(next);
+                    return next;
+                }
+                return prev;
+            });
+            if (bootHydratedRef.current) {
+                const last = newlyVerified[newlyVerified.length - 1]!;
+                setLiveAnnouncement(
+                    stripMarkdownAndIconTokens(`${ui.verifiedBadgeLabel}: ${last.badge} ${last.title}`),
+                );
+            }
+        }
+        bootHydratedRef.current = true;
+    }, [effectiveLabs, interactions, refresherMode, verification, ui.verifiedBadgeLabel]);
 
-    const activeLab: TrainingLabDefinition =
-        trackLabs.find((l) => l.id === selectedLabId) ?? trackLabs[0] ?? localizedLabs[0];
+    const activeLab: ResolvedTrainingLab =
+        trackLabs.find((l) => l.id === selectedLabId) ?? trackLabs[0] ?? effectiveLabs[0];
     const activeLabIndex = trackLabs.findIndex((l) => l.id === activeLab.id);
     const nextLabInTrack =
         activeLabIndex >= 0 && activeLabIndex + 1 < trackLabs.length
@@ -300,7 +486,7 @@ export default function TrainingCoachDock({
             : null;
 
     const activeTrackDef =
-        TRAINING_TRACKS.find((t) => t.id === selectedTrack) ?? TRAINING_TRACKS[0];
+        effectiveTracks.find((t) => t.id === selectedTrack) ?? effectiveTracks[0] ?? TRAINING_TRACKS[0];
     const videoGuide = getVideoGuideBySlug(activeLab.videoGuideSlug);
     const coachVideoRef = React.useRef<HTMLVideoElement | null>(null);
 
@@ -332,13 +518,42 @@ export default function TrainingCoachDock({
         return [];
     }, [activeLab.spotlightLabel, activeLab.spotlightSelector, activeLab.spotlights, ui.showMeWhereLabel]);
 
-    const isLabVerified = (lab: TrainingLabDefinition): boolean =>
-        !refresherMode && lab.isAutoVerified(verification);
-    const isLabDone = (lab: TrainingLabDefinition): boolean =>
-        isLabVerified(lab) || manualCompletedIds.includes(lab.id);
+    const isLabVerified = React.useCallback(
+        (lab: TrainingLabDefinition): boolean =>
+            !refresherMode &&
+            (completedLabsMap[lab.id] === "verified" || lab.isAutoVerified(verification, interactions)),
+        [completedLabsMap, interactions, refresherMode, verification],
+    );
+    const isLabDone = React.useCallback(
+        (lab: TrainingLabDefinition): boolean =>
+            isLabVerified(lab) || completedLabsMap[lab.id] === "completed",
+        [completedLabsMap, isLabVerified],
+    );
 
     const completedInTrackCount = trackLabs.filter(isLabDone).length;
-    const completedOverallCount = localizedLabs.filter(isLabDone).length;
+    const completedOverallCount = effectiveLabs.filter(isLabDone).length;
+    const showWelcomePrimer = welcomeForcedOpen || (!welcomeDismissed && completedOverallCount === 0);
+
+    const siteFlowSummaryLabel = React.useMemo(() => {
+        if (!effectiveCurriculum.isCustomized) return "";
+        const parts: string[] = [ui.siteFlowActiveBadge];
+        if (effectiveCurriculum.hiddenLabIds.length > 0) {
+            parts.push(ui.siteFlowHiddenCount(effectiveCurriculum.hiddenLabIds.length));
+        }
+        if (effectiveCurriculum.promotedLabIds.length > 0) {
+            parts.push(ui.siteFlowPromotedCount(effectiveCurriculum.promotedLabIds.length));
+        }
+        if (effectiveCurriculum.siteNotesCount > 0) {
+            parts.push(ui.siteFlowNotesCount(effectiveCurriculum.siteNotesCount));
+        }
+        return parts.join(" · ");
+    }, [effectiveCurriculum, ui]);
+
+    const handleDismissWelcome = () => {
+        setWelcomeDismissed(true);
+        setWelcomeForcedOpen(false);
+        saveWelcomeDismissed(true);
+    };
 
     const sandboxPort = hostStatus?.httpsPort ?? 8444;
     const sandboxTtl = hostStatus?.ttlMinutes ?? status.ttlMinutes ?? 120;
@@ -380,6 +595,7 @@ export default function TrainingCoachDock({
                 action === "reset"
                     ? await resetAcademySession(academyControlBase)
                     : await endAcademySession(academyControlBase);
+            clearAllTrainingSessionState();
             setAcademyConfirmAction(null);
             if (onAcademyRedirect) {
                 onAcademyRedirect(result.redirectUrl);
@@ -466,6 +682,25 @@ export default function TrainingCoachDock({
         };
     }, []);
 
+    const resolveLabNavigationRoute = React.useCallback(
+        (lab: TrainingLabDefinition): string => {
+            if (!refresherMode && lab.id === "op-lane-map" && verification.onlineLaneCount >= 1) {
+                return "/lane-view?name=DemoLane01";
+            }
+            return lab.route;
+        },
+        [refresherMode, verification.onlineLaneCount],
+    );
+
+    const navigateForLab = React.useCallback(
+        (lab: TrainingLabDefinition) => {
+            const target = resolveLabNavigationRoute(lab);
+            recordInteraction({ type: "route-visited", route: target });
+            onNavigateRoute(target);
+        },
+        [onNavigateRoute, recordInteraction, resolveLabNavigationRoute],
+    );
+
     const activateLabAndSyncRoute = React.useCallback(
         (lab: TrainingLabDefinition) => {
             setSelectedLabId(lab.id);
@@ -479,27 +714,45 @@ export default function TrainingCoachDock({
                 activePathname !== undefined &&
                 normalizeViewerRoute(activePathname) !== normalizeViewerRoute(lab.route)
             ) {
-                onNavigateRoute(lab.route);
+                onNavigateRoute(resolveLabNavigationRoute(lab));
             }
         },
-        [activePathname, onNavigateRoute, onToggleSplitAdmin, refresherMode, splitAdminOpen],
+        [activePathname, onNavigateRoute, onToggleSplitAdmin, refresherMode, resolveLabNavigationRoute, splitAdminOpen],
     );
 
-    const handleSelectTrack = async (trackId: SandboxTrackId) => {
+    const executeTrackSwitch = async (trackId: SandboxTrackId) => {
+        setPendingTrackSwitch(null);
         setSelectedTrack(trackId);
-        const firstLab = localizedLabs.find((l) => l.trackId === trackId);
+        const firstLab = effectiveLabs.find((l) => l.trackId === trackId);
         if (firstLab) {
             activateLabAndSyncRoute(firstLab);
         }
         if (refresherMode) {
             return;
         }
-        if (status.activeTrack !== trackId) {
+        const shouldStage =
+            isLaneStagingTrack(trackId)
+                ? status.activeTrack !== trackId
+                : verification.configuredLaneCount === 0;
+        if (shouldStage) {
             setBusyAction(true);
             setFeedbackBanner(null);
             try {
                 const updated = await stageSandboxTrack(trackId);
                 onStatusUpdated(updated);
+                if (updated.verification) {
+                    setInteractions((prev) => {
+                        const next: TrainingSessionInteractions = {
+                            ...prev,
+                            baselineOperatorAdjudicatedCount: updated.verification?.operatorAdjudicatedCount ?? 0,
+                            baselineAdjudicatedWithEvidenceCount: updated.verification?.adjudicatedWithEvidenceCount ?? 0,
+                            baselineAdjudicatedWithVehicleIdCount: updated.verification?.adjudicatedWithVehicleIdCount ?? 0,
+                            baselineGeneratedReportCount: updated.verification?.generatedReportCount ?? 0,
+                        };
+                        saveTrainingInteractions(next);
+                        return next;
+                    });
+                }
                 dispatchSandboxRefreshEvents({ lanes: true, telemetry: true, events: true, resetForSandboxInjection: true });
                 setTimeout(() => {
                     dispatchSandboxRefreshEvents({ lanes: true, telemetry: true, events: true, resetForSandboxInjection: true });
@@ -520,12 +773,42 @@ export default function TrainingCoachDock({
         }
     };
 
+    const handleSelectTrack = async (trackId: SandboxTrackId, skipConfirm = false) => {
+        if (trackId === selectedTrack) {
+            setPendingTrackSwitch(null);
+            return;
+        }
+        const needsLaneRestageConfirm =
+            !refresherMode &&
+            !skipConfirm &&
+            isLaneStagingTrack(trackId) &&
+            status.activeTrack !== trackId;
+        if (needsLaneRestageConfirm) {
+            setPendingTrackSwitch(trackId);
+            return;
+        }
+        await executeTrackSwitch(trackId);
+    };
+
     const handleRestageCurrentTrack = async () => {
         setBusyAction(true);
         setFeedbackBanner(null);
         try {
             const updated = await stageSandboxTrack(selectedTrack);
             onStatusUpdated(updated);
+            if (updated.verification) {
+                setInteractions((prev) => {
+                    const next: TrainingSessionInteractions = {
+                        ...prev,
+                        baselineOperatorAdjudicatedCount: updated.verification?.operatorAdjudicatedCount ?? 0,
+                        baselineAdjudicatedWithEvidenceCount: updated.verification?.adjudicatedWithEvidenceCount ?? 0,
+                        baselineAdjudicatedWithVehicleIdCount: updated.verification?.adjudicatedWithVehicleIdCount ?? 0,
+                        baselineGeneratedReportCount: updated.verification?.generatedReportCount ?? 0,
+                    };
+                    saveTrainingInteractions(next);
+                    return next;
+                });
+            }
             dispatchSandboxRefreshEvents({ lanes: true, telemetry: true, events: true, resetForSandboxInjection: true });
             setTimeout(() => {
                 dispatchSandboxRefreshEvents({ lanes: true, telemetry: true, events: true, resetForSandboxInjection: true });
@@ -554,10 +837,12 @@ export default function TrainingCoachDock({
         const baselineTotal = verification.totalOccupancies;
         try {
             const res = await injectSandboxScenario(scenario, laneSlot);
+            recordInteraction({ type: "scenario-injected", scenario });
 
             if (scenario === "stage_webrelay_demo") {
                 if (splitAdminOpen) onToggleSplitAdmin(false);
                 if (activePathname !== undefined && normalizeViewerRoute(activePathname) !== "/health") {
+                    recordInteraction({ type: "route-visited", route: "/health" });
                     onNavigateRoute("/health");
                 }
                 dispatchSandboxRefreshEvents({ lanes: true, telemetry: true });
@@ -585,6 +870,7 @@ export default function TrainingCoachDock({
                     normalizeViewerRoute(activePathname) !== "/health" &&
                     normalizeViewerRoute(activePathname) !== "/"
                 ) {
+                    recordInteraction({ type: "route-visited", route: "/health" });
                     onNavigateRoute("/health");
                 }
                 const faultExplain =
@@ -615,9 +901,10 @@ export default function TrainingCoachDock({
             const currentNorm = normalizeViewerRoute(activePathname);
             if (activePathname !== undefined) {
                 if (requiresEventLog && currentNorm !== "/event-log") {
+                    recordInteraction({ type: "route-visited", route: "/event-log" });
                     onNavigateRoute("/event-log");
-                } else if (!requiresEventLog && currentNorm !== "/" && currentNorm !== "/event-log") {
-                    onNavigateRoute(activeLab.route);
+                } else if (!requiresEventLog && currentNorm !== "/" && currentNorm !== "/event-log" && currentNorm !== "/lane-view") {
+                    navigateForLab(activeLab);
                 }
             }
 
@@ -630,7 +917,9 @@ export default function TrainingCoachDock({
                             ? "Simulating ~4s non-alarm Clean Pass on DemoLane01 — opening Events (/event-log)..."
                             : scenario === "neutron_alarm"
                                 ? "Simulating ~4s Neutron Alarm transit on DemoLane01 — watch EML refuse auto-release..."
-                                : "Simulating ~4s alarm transit on DemoLane01 — watch the lane pulse red as radiation counts spike...";
+                                : scenario === "medical_pass"
+                                    ? "Simulating ~4s medical isotope passenger transit (Tc-99m / I-131) on DemoLane01 — watch the localized gamma spike appear on Dashboard..."
+                                    : "Simulating ~4s alarm transit on DemoLane01 — watch the lane pulse red as radiation counts spike...";
 
             const completionText =
                 scenario === "norm_eml"
@@ -641,7 +930,9 @@ export default function TrainingCoachDock({
                             ? "Clean Pass complete! Recorded at row #1 of Events (/event-log) with Status 'None' (routine non-alarm traffic never enters the Dashboard alarm queue)."
                             : scenario === "neutron_alarm"
                                 ? "Neutron Alarm recorded at row #1 (Unadjudicated)! Notice EML refused to auto-release it — Neutron triggers always demand human secondary inspection."
-                                : "New Alarm recorded at row #1 on DemoLane01! Click the bold alarm row in the table to inspect its 5 camera frames and submit an adjudication.";
+                                : scenario === "medical_pass"
+                                    ? "Medical isotope pass recorded at row #1 on DemoLane01! Open the bold alarm row, check the Organization SOP Playbook, and adjudicate as Code 3: Medical Isotope Found."
+                                    : "New Alarm recorded at row #1 on DemoLane01! Click the bold alarm row in the table to inspect its 5 camera frames and submit an adjudication.";
 
             setTransitInProgress(true);
             setFeedbackBanner({ severity: "info", text: inFlightText });
@@ -727,21 +1018,23 @@ export default function TrainingCoachDock({
     };
 
     const handleToggleManualDone = (labId: string) => {
-        setManualCompletedIds((prev) => {
-            const next = prev.includes(labId) ? prev.filter((x) => x !== labId) : [...prev, labId];
-            if (typeof window !== "undefined") {
-                try {
-                    window.sessionStorage.setItem(STORAGE_KEY_MANUAL_LABS, JSON.stringify(next));
-                } catch {
-                    // Ignore storage quota errors
-                }
+        setCompletedLabsMap((prev) => {
+            const next = { ...prev };
+            if (next[labId] === "completed") {
+                delete next[labId];
+            } else if (next[labId] !== "verified") {
+                next[labId] = "completed";
             }
+            saveCompletedLabsMap(next);
             return next;
         });
     };
 
-    const handleSpotlight = (selector?: string) => {
+    const handleSpotlight = (selector?: string, spotlightId?: string) => {
         if (!selector || typeof document === "undefined") return;
+        if (spotlightId) {
+            recordInteraction({ type: "spotlight-used", id: spotlightId });
+        }
         spotlightPollCleanupRef.current?.();
         spotlightPollCleanupRef.current = null;
 
@@ -759,7 +1052,7 @@ export default function TrainingCoachDock({
             (activePathname === undefined ||
                 normalizeViewerRoute(activePathname) !== normalizeViewerRoute(activeLab.route))
         ) {
-            onNavigateRoute(activeLab.route);
+            navigateForLab(activeLab);
         }
 
         let attempts = 0;
@@ -786,6 +1079,7 @@ export default function TrainingCoachDock({
     };
 
     const handleCopy = async (value: string) => {
+        recordInteraction({ type: "snippet-copied", value });
         try {
             await navigator.clipboard.writeText(value);
             setFeedbackBanner({ severity: "success", text: `${ui.copiedNotice}: ${value}` });
@@ -794,14 +1088,25 @@ export default function TrainingCoachDock({
         }
     };
 
+    const handleOpenVideoGuide = () => {
+        const detailsEl = videoDetailsRef.current;
+        if (detailsEl) {
+            detailsEl.open = true;
+            detailsEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+        window.requestAnimationFrame(() => {
+            coachVideoRef.current?.focus();
+        });
+    };
+
     const handleDownloadCertificate = async () => {
         setBusyAction(true);
         setFeedbackBanner(null);
         try {
-            const submissions: CompletedLabSubmission[] = localizedLabs.filter(isLabDone).map((lab) => ({
+            const submissions: CompletedLabSubmission[] = effectiveLabs.filter(isLabDone).map((lab) => ({
                 trackId: lab.trackId,
                 labId: lab.badge,
-                title: lab.title,
+                title: stripMarkdownAndIconTokens(lab.title),
                 status: isLabVerified(lab) ? "verified" : "completed",
             }));
             await downloadTrainingCertificatePdf(traineeName, submissions);
@@ -876,6 +1181,19 @@ export default function TrainingCoachDock({
                     />
                 </Stack>
                 <Stack direction="row" spacing={0.5} alignItems="center" sx={{ flexShrink: 0 }}>
+                    {!showWelcomePrimer && (
+                        <Tooltip title={ui.welcomeReopenBtn}>
+                            <IconButton
+                                size="small"
+                                sx={{ color: "#fde68a" }}
+                                aria-label={ui.welcomeReopenBtn}
+                                onClick={() => setWelcomeForcedOpen(true)}
+                                data-testid="training-welcome-reopen-btn"
+                            >
+                                <TipsAndUpdatesRoundedIcon fontSize="small" />
+                            </IconButton>
+                        </Tooltip>
+                    )}
                     {!refresherMode && (
                         <Tooltip title={ui.resetTrackLabel}>
                             <span>
@@ -1265,10 +1583,123 @@ export default function TrainingCoachDock({
                     </>
                 )}
 
-                {/* Role Track Switcher */}
-                <Stack direction="row" spacing={0.75} sx={{ mb: 1.25, minInlineSize: 0 }}>
-                    {TRAINING_TRACKS.map((track) => {
+                {/* 30-Second Welcome Primer & Role Picker */}
+                {showWelcomePrimer && (
+                    <section
+                        className="oscar-coach-welcome-card"
+                        aria-label={ui.welcomeTitle}
+                        data-testid="training-welcome-primer"
+                    >
+                        <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
+                            <Stack direction="row" spacing={0.75} alignItems="center" sx={{ minInlineSize: 0 }}>
+                                <TipsAndUpdatesRoundedIcon fontSize="small" color="primary" aria-hidden="true" />
+                                <Typography variant="caption" fontWeight={800} sx={{ fontSize: "0.78rem", lineHeight: 1.25 }}>
+                                    {ui.welcomeTitle}
+                                </Typography>
+                            </Stack>
+                            <Button
+                                type="button"
+                                size="small"
+                                variant="text"
+                                onClick={handleDismissWelcome}
+                                data-testid="training-welcome-dismiss-btn"
+                                sx={{ textTransform: "none", fontSize: "0.72rem", minHeight: 24, py: 0, px: 0.5, flexShrink: 0 }}
+                            >
+                                {ui.welcomeDismissBtn}
+                            </Button>
+                        </Stack>
+                        <div className="oscar-coach-welcome-steps">
+                            <div className="oscar-coach-welcome-step">
+                                <span className="oscar-coach-welcome-step-num" aria-hidden="true">1</span>
+                                <Box sx={{ minInlineSize: 0 }}>
+                                    <Typography variant="caption" fontWeight={700} sx={{ display: "block", lineHeight: 1.25 }}>
+                                        {ui.welcomeStep1Title}
+                                    </Typography>
+                                    <Typography variant="caption" color="text.secondary" sx={{ display: "block", lineHeight: 1.32 }}>
+                                        {ui.welcomeStep1Desc}
+                                    </Typography>
+                                </Box>
+                            </div>
+                            <div className="oscar-coach-welcome-step">
+                                <span className="oscar-coach-welcome-step-num" aria-hidden="true">2</span>
+                                <Box sx={{ minInlineSize: 0 }}>
+                                    <Typography variant="caption" fontWeight={700} sx={{ display: "block", lineHeight: 1.25 }}>
+                                        {ui.welcomeStep2Title}
+                                    </Typography>
+                                    <Typography variant="caption" color="text.secondary" sx={{ display: "block", lineHeight: 1.32 }}>
+                                        {ui.welcomeStep2Desc}
+                                    </Typography>
+                                </Box>
+                            </div>
+                            <div className="oscar-coach-welcome-step">
+                                <span className="oscar-coach-welcome-step-num" aria-hidden="true">3</span>
+                                <Box sx={{ minInlineSize: 0 }}>
+                                    <Typography variant="caption" fontWeight={700} sx={{ display: "block", lineHeight: 1.25 }}>
+                                        {ui.welcomeStep3Title}
+                                    </Typography>
+                                    <Typography variant="caption" color="text.secondary" sx={{ display: "block", lineHeight: 1.32 }}>
+                                        {ui.welcomeStep3Desc}
+                                    </Typography>
+                                </Box>
+                            </div>
+                        </div>
+                        <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ display: "block", mb: 0.6 }}>
+                            {ui.welcomePickTrackLabel}
+                        </Typography>
+                        <div className="oscar-coach-track-grid" style={{ marginBlockEnd: 0 }}>
+                            {effectiveTracks.map((track) => {
+                                const count = effectiveLabs.filter((l) => l.trackId === track.id).length;
+                                return (
+                                    <Button
+                                        key={`welcome-${track.id}`}
+                                        type="button"
+                                        size="small"
+                                        variant={track.id === selectedTrack ? "contained" : "outlined"}
+                                        color={track.id === selectedTrack ? "primary" : "inherit"}
+                                        disabled={busyAction}
+                                        onClick={() => {
+                                            handleDismissWelcome();
+                                            void handleSelectTrack(track.id);
+                                        }}
+                                        data-testid={`training-welcome-pick-${track.id}`}
+                                        sx={{
+                                            textTransform: "none",
+                                            fontSize: "0.73rem",
+                                            px: 0.75,
+                                            py: 0.4,
+                                            justifyContent: "space-between",
+                                            minInlineSize: 0,
+                                        }}
+                                    >
+                                        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                            {track.shortLabel[locale] ?? track.shortLabel.en}
+                                        </span>
+                                        <span style={{ opacity: 0.78, marginInlineStart: 4, flexShrink: 0 }}>({count})</span>
+                                    </Button>
+                                );
+                            })}
+                        </div>
+                    </section>
+                )}
+
+                {effectiveCurriculum.isCustomized && (
+                    <div className="oscar-coach-flow-badge-row">
+                        <span
+                            className="oscar-coach-flow-badge"
+                            data-testid="training-flow-customized-badge"
+                        >
+                            <TuneRoundedIcon sx={{ fontSize: 14, flexShrink: 0 }} aria-hidden="true" />
+                            <span>{siteFlowSummaryLabel}</span>
+                        </span>
+                    </div>
+                )}
+
+                {/* 4-Track Role & Optional Specialty Switcher */}
+                <div className="oscar-coach-track-grid">
+                    {effectiveTracks.map((track) => {
                         const selected = track.id === selectedTrack;
+                        const labsInTrack = effectiveLabs.filter((l) => l.trackId === track.id);
+                        const doneInTrack = labsInTrack.filter(isLabDone).length;
                         return (
                             <Button
                                 key={track.id}
@@ -1276,32 +1707,80 @@ export default function TrainingCoachDock({
                                 size="small"
                                 color={selected ? "primary" : "inherit"}
                                 disabled={busyAction}
-                                onClick={() => handleSelectTrack(track.id)}
+                                onClick={() => void handleSelectTrack(track.id)}
                                 data-testid={`training-track-btn-${track.id}`}
                                 sx={{
-                                    flex: "1 1 0%",
                                     minInlineSize: 0,
                                     textTransform: "none",
-                                    fontSize: "0.76rem",
+                                    fontSize: "0.74rem",
                                     px: 0.75,
                                     py: 0.5,
                                     fontWeight: selected ? 700 : 500,
+                                    justifyContent: "space-between",
                                 }}
                             >
                                 <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                     {track.shortLabel[locale] ?? track.shortLabel.en}
                                 </span>
+                                <span style={{ fontSize: "0.68rem", opacity: 0.85, marginInlineStart: 4, flexShrink: 0 }}>
+                                    {doneInTrack}/{labsInTrack.length}
+                                </span>
                             </Button>
                         );
                     })}
-                </Stack>
+                </div>
+
+                {pendingTrackSwitch && (() => {
+                    const targetTrack = effectiveTracks.find((t) => t.id === pendingTrackSwitch);
+                    const targetLabel = targetTrack?.shortLabel[locale] ?? targetTrack?.shortLabel.en ?? pendingTrackSwitch;
+                    return (
+                        <div className="oscar-coach-track-confirm" data-testid="training-track-switch-confirm">
+                            <Typography variant="caption" sx={{ display: "block", fontWeight: 600, mb: 0.75, lineHeight: 1.38 }}>
+                                {ui.trackSwitchConfirmPrompt(targetLabel)}
+                            </Typography>
+                            <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    variant="contained"
+                                    color="warning"
+                                    disabled={busyAction}
+                                    onClick={() => void executeTrackSwitch(pendingTrackSwitch)}
+                                    data-testid="training-track-switch-confirm-btn"
+                                    sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.73rem", py: 0.25 }}
+                                >
+                                    {ui.trackSwitchConfirmBtn}
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    variant="outlined"
+                                    color="inherit"
+                                    disabled={busyAction}
+                                    onClick={() => setPendingTrackSwitch(null)}
+                                    data-testid="training-track-switch-cancel-btn"
+                                    sx={{ textTransform: "none", fontSize: "0.73rem", py: 0.25 }}
+                                >
+                                    {ui.academyCancelActionBtn}
+                                </Button>
+                            </Stack>
+                        </div>
+                    );
+                })()}
 
                 <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 0.9, lineHeight: 1.38 }}>
                     {renderInlineCode(activeTrackDef.subtitle[locale] ?? activeTrackDef.subtitle.en)}
                 </Typography>
 
                 <div className="oscar-coach-role-scope" data-testid="training-track-role-scope">
-                    {renderInlineCode(activeTrackDef.roleScope[locale] ?? activeTrackDef.roleScope.en)}
+                    {renderInlineCode(
+                        isAcademyMode
+                            ? (activeTrackDef.roleScope[locale] ?? activeTrackDef.roleScope.en).replace(
+                                  /[^.!?\n]*:8444[^.!?\n]*[.!?]?/g,
+                                  ui.academyZeroProdImpactNote,
+                              )
+                            : (activeTrackDef.roleScope[locale] ?? activeTrackDef.roleScope.en),
+                    )}
                 </div>
 
                 {/* Semantic Native Track & Overall Progress Bar */}
@@ -1310,7 +1789,7 @@ export default function TrainingCoachDock({
                         <span id={trackProgressLabelId}>
                             {ui.trackProgressLabel(completedInTrackCount, trackLabs.length)}
                         </span>
-                        <span>{ui.overallProgressLabel(completedOverallCount, localizedLabs.length)}</span>
+                        <span>{ui.overallProgressLabel(completedOverallCount, effectiveLabs.length)}</span>
                     </div>
                     <progress
                         className="oscar-coach-progress"
@@ -1367,16 +1846,32 @@ export default function TrainingCoachDock({
                     }}
                 >
                     <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1} sx={{ mb: 0.5 }}>
-                        <Chip
-                            size="small"
-                            label={`${ui.labBadgePrefix} ${activeLab.badge} · ${activeLab.durationEstimate}`}
-                            sx={{
-                                fontWeight: 700,
-                                bgcolor: isDark ? "#0c324a" : "#e0f2fe",
-                                color: isDark ? "#7dd3fc" : "#0369a1",
-                                height: 22,
-                            }}
-                        />
+                        <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap" useFlexGap>
+                            <Chip
+                                size="small"
+                                label={`${ui.labBadgePrefix} ${activeLab.badge} · ${activeLab.durationEstimate}`}
+                                sx={{
+                                    fontWeight: 700,
+                                    bgcolor: isDark ? "#0c324a" : "#e0f2fe",
+                                    color: isDark ? "#7dd3fc" : "#0369a1",
+                                    height: 22,
+                                }}
+                            />
+                            {activeLab.promotedToCore && (
+                                <Chip
+                                    size="small"
+                                    label={ui.promotedToCoreBadge}
+                                    data-testid="training-lab-promoted-badge"
+                                    sx={{
+                                        fontWeight: 700,
+                                        height: 22,
+                                        fontSize: "0.68rem",
+                                        bgcolor: isDark ? "#14532d" : "#dcfce7",
+                                        color: isDark ? "#bbf7d0" : "#14532d",
+                                    }}
+                                />
+                            )}
+                        </Stack>
                         <Chip
                             size="small"
                             icon={isLabDone(activeLab) ? <CheckCircleRoundedIcon fontSize="small" /> : undefined}
@@ -1403,6 +1898,22 @@ export default function TrainingCoachDock({
                         </Typography>
                     </Stack>
 
+                    {activeLab.siteNote && (
+                        <div
+                            className="oscar-coach-site-note"
+                            role="note"
+                            data-testid="training-lab-site-note"
+                        >
+                            <div className="oscar-coach-site-note-heading">
+                                <PolicyRoundedIcon sx={{ fontSize: 15, flexShrink: 0 }} aria-hidden="true" />
+                                <span>
+                                    {ui.siteProcedureNoteHeading} · {activeSop.pack.organizationName}
+                                </span>
+                            </div>
+                            <p className="oscar-coach-site-note-body">{activeLab.siteNote}</p>
+                        </div>
+                    )}
+
                     <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
                         {activeLab.splitPaneAdmin ? (
                             refresherMode ? (
@@ -1428,7 +1939,12 @@ export default function TrainingCoachDock({
                                     variant={splitAdminOpen ? "outlined" : "contained"}
                                     color="secondary"
                                     startIcon={<SplitscreenRoundedIcon fontSize="small" />}
-                                    onClick={() => onToggleSplitAdmin(!splitAdminOpen)}
+                                    onClick={() => {
+                                        if (!splitAdminOpen) {
+                                            recordInteraction({ type: "split-admin-opened" });
+                                        }
+                                        onToggleSplitAdmin(!splitAdminOpen);
+                                    }}
                                     data-testid="training-toggle-split-admin"
                                     sx={{ textTransform: "none" }}
                                 >
@@ -1442,7 +1958,7 @@ export default function TrainingCoachDock({
                                 startIcon={<LaunchRoundedIcon fontSize="small" />}
                                 onClick={() => {
                                     if (splitAdminOpen) onToggleSplitAdmin(false);
-                                    onNavigateRoute(activeLab.route);
+                                    navigateForLab(activeLab);
                                 }}
                                 data-testid="training-open-lab-page"
                                 sx={{ textTransform: "none" }}
@@ -1450,10 +1966,28 @@ export default function TrainingCoachDock({
                                 {ui.openPageLabel} ({activeLab.route})
                             </Button>
                         )}
+                        {videoGuide && (
+                            <Button
+                                type="button"
+                                size="small"
+                                variant="outlined"
+                                color="info"
+                                startIcon={<PlayCircleOutlineRoundedIcon fontSize="small" aria-hidden="true" />}
+                                onClick={handleOpenVideoGuide}
+                                data-testid="training-lab-watch-video-cta"
+                                sx={{ textTransform: "none", fontSize: "0.76rem", fontWeight: 600 }}
+                            >
+                                {ui.watchVideoCtaLabel(videoGuide.badge, videoGuide.durationLabel)}
+                            </Button>
+                        )}
                         {resolvedSpotlights.map((sp, spIdx) => {
                             const iconDef = sp.iconKey ? PLATFORM_ICONS[sp.iconKey] : undefined;
                             const IconComp = iconDef?.Icon;
-                            const buttonLabel = iconDef?.highlightLabel[locale] ?? sp.label ?? ui.showMeWhereLabel;
+                            const isSpecializedTarget = Boolean(sp.iconKey && sp.id !== sp.iconKey);
+                            const hasExplicitLabel = Boolean(sp.label && sp.label.trim() && sp.label !== sp.id);
+                            const buttonLabel = isSpecializedTarget
+                                ? (hasExplicitLabel ? sp.label : (iconDef?.highlightLabel[locale] ?? ui.showMeWhereLabel))
+                                : (iconDef?.highlightLabel[locale] ?? (hasExplicitLabel ? sp.label : ui.showMeWhereLabel));
                             return (
                                 <Button
                                     key={sp.id}
@@ -1471,7 +2005,7 @@ export default function TrainingCoachDock({
                                             <GpsFixedRoundedIcon sx={{ fontSize: "14px !important", opacity: 0.78 }} aria-hidden="true" />
                                         ) : undefined
                                     }
-                                    onClick={() => handleSpotlight(sp.selector)}
+                                    onClick={() => handleSpotlight(sp.selector, sp.id)}
                                     data-testid={spIdx === 0 ? "training-spotlight-btn" : `training-spotlight-btn-${sp.id}`}
                                     data-spotlight-id={sp.id}
                                     sx={{ textTransform: "none", fontSize: "0.76rem" }}
@@ -1530,6 +2064,9 @@ export default function TrainingCoachDock({
                                         component="a"
                                         href={buildSandboxSampleDownloadUrl(sample.fileName)}
                                         download={sample.fileName}
+                                        onClick={() =>
+                                            recordInteraction({ type: "sample-downloaded", fileName: sample.fileName })
+                                        }
                                         size="small"
                                         variant="outlined"
                                         startIcon={<DownloadRoundedIcon fontSize="small" />}
@@ -1611,7 +2148,7 @@ export default function TrainingCoachDock({
                                         data-testid="training-manual-complete-btn"
                                         sx={{ p: 0, textTransform: "none", fontSize: "0.76rem", minHeight: 24 }}
                                     >
-                                        {manualCompletedIds.includes(activeLab.id) ? "✓ " : ""}
+                                        {completedLabsMap[activeLab.id] === "completed" ? "✓ " : ""}
                                         {ui.markCompleteLabel}
                                     </Button>
                                 ) : (
@@ -1655,9 +2192,36 @@ export default function TrainingCoachDock({
                     </details>
                 )}
 
+                {/* Collapsible Organization SOP Reference on Labs 1.4, 1.5, and S.9 */}
+                {activeLab.showSopReference && (
+                    <details
+                        className="oscar-coach-accordion oscar-coach-sop-accordion"
+                        data-testid="training-coach-sop-reference"
+                        onToggle={(e) => {
+                            if ((e.currentTarget as HTMLDetailsElement).open) {
+                                recordInteraction({ type: "sop-playbook-opened" });
+                            }
+                        }}
+                    >
+                        <summary className="oscar-coach-summary">
+                            <MenuBookRoundedIcon fontSize="small" color="primary" aria-hidden="true" />
+                            <span>{ui.sopReferenceSummary}</span>
+                        </summary>
+                        <div className="oscar-coach-accordion-body">
+                            <SopPlaybookPanel
+                                compact
+                                sopResponse={activeSop}
+                                focusScenarioIds={activeLab.sopScenarioIds}
+                                defaultOpenDispositionTable={Boolean(activeLab.sopShowDispositionTable)}
+                                testId="coach-sop-playbook"
+                            />
+                        </div>
+                    </details>
+                )}
+
                 {/* Non-Exclusive Accordion 2: Bite-Sized 1080p Video Guide + Closed Captions */}
                 {videoGuide && (
-                    <details className="oscar-coach-accordion">
+                    <details ref={videoDetailsRef} className="oscar-coach-accordion">
                         <summary className="oscar-coach-summary">
                             <span>
                                 {ui.watchVideoSummary} · #{videoGuide.badge} ({videoGuide.durationLabel})
@@ -1740,7 +2304,10 @@ export default function TrainingCoachDock({
                                 fullWidth
                                 label={ui.traineeNamePlaceholder}
                                 value={traineeName}
-                                onChange={(e) => setTraineeName(e.target.value)}
+                                onChange={(e) => {
+                                    traineeNameDirtyRef.current = true;
+                                    setTraineeName(e.target.value);
+                                }}
                                 inputProps={{ maxLength: 80, "data-testid": "training-trainee-name-input" }}
                                 sx={{ mb: 1 }}
                             />

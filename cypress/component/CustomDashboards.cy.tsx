@@ -20,6 +20,7 @@ import {
     getLocalizedTrainingLab,
     TRAINING_LABS,
 } from "../../src/lib/data/oscar/TrainingCurriculum";
+import {createEmptyTrainingInteractions} from "../../src/lib/data/oscar/training/interactions";
 import {SandboxVerificationSnapshot} from "../../src/lib/data/oscar/TrainingSandboxApi";
 import {
     getContextualVideoGuidesForPath,
@@ -502,14 +503,14 @@ describe("opt-in custom dashboards: validation, caps, layout scoping, and scale-
         expect(opDashLab).to.not.equal(undefined);
         expect(admMobileLab).to.not.equal(undefined);
 
-        expect(opDashLab!.trackId).to.equal("operator");
+        expect(opDashLab!.trackId).to.equal("specialty");
         expect(opDashLab!.route).to.equal("/dashboards");
         expect(opDashLab!.videoGuideSlug).to.equal("32-custom-widget-dashboards");
         expect(opDashLab!.screenshotFile).to.equal("56-custom-dashboards-workspace.png");
         expect(opDashLab!.spotlights?.some((s) => s.selector.includes("starter-template-multi-lane-wallboard"))).to.equal(true);
         expect(opDashLab!.spotlights?.some((s) => s.selector.includes("custom-dashboard-host"))).to.equal(true);
 
-        expect(admMobileLab!.trackId).to.equal("administrator");
+        expect(admMobileLab!.trackId).to.equal("specialty");
         expect(admMobileLab!.route).to.equal("/lane-view");
         expect(admMobileLab!.splitPaneAdmin).to.equal(true);
         expect(admMobileLab!.videoGuideSlug).to.equal("33-mobile-radiation-detectors");
@@ -574,10 +575,22 @@ describe("opt-in custom dashboards: validation, caps, layout scoping, and scale-
             "oscar.pageLayouts.v1",
             JSON.stringify({pages: [{id: "page-wallboard-1", title: "Wallboard"}]}),
         );
-        expect(opDashLab!.isAutoVerified(baseSnap)).to.equal(true);
+        expect(opDashLab!.isAutoVerified(baseSnap)).to.equal(false);
+        expect(
+            opDashLab!.isAutoVerified(baseSnap, {
+                ...createEmptyTrainingInteractions(),
+                visitedRoutes: ["/dashboards"],
+            }),
+        ).to.equal(true);
 
         expect(admMobileLab!.isAutoVerified(baseSnap)).to.equal(false);
-        expect(admMobileLab!.isAutoVerified({...baseSnap, mobileDetectorConfigured: true})).to.equal(true);
+        expect(admMobileLab!.isAutoVerified({...baseSnap, mobileDetectorConfigured: true})).to.equal(false);
+        expect(
+            admMobileLab!.isAutoVerified(
+                {...baseSnap, mobileDetectorConfigured: true},
+                {...createEmptyTrainingInteractions(), openedSplitAdmin: true},
+            ),
+        ).to.equal(true);
 
         // Mount HelpDialog on /dashboards and verify Glossary + contextual video guide #32 across all 4 locales
         cy.intercept("GET", "/sensorhub/oscar/sandbox/host", {

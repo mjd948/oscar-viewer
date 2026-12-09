@@ -84,7 +84,7 @@ export function buildEventTableColumns({
         {
             field: "laneId",
             headerName: t("laneId"),
-            minWidth: 76,
+            minWidth: 70,
             flex: 0.7,
             sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("laneId")),
@@ -127,8 +127,8 @@ export function buildEventTableColumns({
         {
             field: "occupancyCount",
             headerName: t("occupancyId"),
-            minWidth: 78,
-            flex: 0.58,
+            minWidth: 62,
+            flex: 0.56,
             sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("occupancyId")),
             renderCell: params => (
@@ -140,8 +140,8 @@ export function buildEventTableColumns({
         {
             field: "startTime",
             headerName: t("startTime"),
-            minWidth: 88,
-            flex: 0.78,
+            minWidth: 78,
+            flex: 0.76,
             type: "dateTime",
             sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("startTime")),
@@ -152,8 +152,8 @@ export function buildEventTableColumns({
         {
             field: "endTime",
             headerName: t("endTime"),
-            minWidth: 88,
-            flex: 0.78,
+            minWidth: 78,
+            flex: 0.76,
             type: "dateTime",
             sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("endTime")),
@@ -164,8 +164,8 @@ export function buildEventTableColumns({
         {
             field: "maxGamma",
             headerName: t("maxGamma"),
-            minWidth: 90,
-            flex: 0.68,
+            minWidth: 72,
+            flex: 0.66,
             sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("maxGamma")),
             renderCell: params => (
@@ -177,8 +177,8 @@ export function buildEventTableColumns({
         {
             field: "maxNeutron",
             headerName: t("maxNeutron"),
-            minWidth: 96,
-            flex: 0.72,
+            minWidth: 76,
+            flex: 0.7,
             sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("maxNeutron")),
             renderCell: params => (
@@ -190,7 +190,7 @@ export function buildEventTableColumns({
         {
             field: "status",
             headerName: t("status"),
-            minWidth: 126,
+            minWidth: 102,
             flex: 0.98,
             sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("status")),

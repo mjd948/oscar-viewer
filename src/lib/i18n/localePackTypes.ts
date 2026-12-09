@@ -35,6 +35,7 @@ export interface HelpContentPack {
         reports: string;
         glossary: string;
         links: string;
+        sop: string;
     };
     pagesIntro: string;
     pages: HelpSectionItemPack[];
@@ -185,6 +186,8 @@ export interface AdminPack {
         tabs: Record<string, string>;
     };
     diagnosticsExtension: Record<string, any>;
+    sopExtension?: Record<string, any>;
+    sopPlaybook?: Record<string, any>;
     usersAccess: Record<string, any>;
     onboarding: Record<string, string>;
     tlsTrust: {

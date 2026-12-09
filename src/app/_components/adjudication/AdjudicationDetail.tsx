@@ -2026,8 +2026,11 @@ export default function AdjudicationDetail(props: {
                         spacing={1.5}
                         alignItems={{xs: "flex-start", md: "center"}}
                         justifyContent="space-between"
+                        flexWrap="wrap"
+                        useFlexGap
+                        sx={{ minInlineSize: 0 }}
                     >
-                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ minInlineSize: 0, flex: '1 1 240px' }}>
                             <LayersRoundedIcon color="primary" fontSize="small" />
                             <Typography variant="body2" fontWeight={700}>
                                 {t('cargoUffCorrelatedTitle', {count: correlatedUffMatches.length})}
@@ -2064,7 +2067,7 @@ export default function AdjudicationDetail(props: {
                                 />
                             )}
                         </Stack>
-                        <Stack direction="row" spacing={1}>
+                        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ flexShrink: 0, minInlineSize: 0 }}>
                             <Button
                                 type="button"
                                 size="small"
@@ -2073,6 +2076,7 @@ export default function AdjudicationDetail(props: {
                                 startIcon={<LayersRoundedIcon />}
                                 onClick={() => setViewerTarget({open: true, uffUuid: correlatedUffMatches[0]!.uffUuid})}
                                 data-testid="open-correlated-cargo-uff-btn"
+                                sx={{ whiteSpace: 'nowrap' }}
                             >
                                 {t('openCargoXray')}
                             </Button>
@@ -2085,6 +2089,7 @@ export default function AdjudicationDetail(props: {
                                     disabled={linkingUffUuid === correlatedUffMatches[0]!.uffUuid}
                                     onClick={() => void handleLinkSmbUffToAdjudication(correlatedUffMatches[0]!.uffUuid)}
                                     data-testid="link-correlated-cargo-uff-btn"
+                                    sx={{ whiteSpace: 'nowrap' }}
                                 >
                                     {t('linkCargoUffShort')}
                                 </Button>

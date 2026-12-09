@@ -27,6 +27,11 @@ import {
     OperationalViewCatalog,
     systemMatchesOperationalView,
 } from "@/lib/data/oscar/OperationalView";
+import {
+    invalidateDiscoveryMetadataCache,
+    isAuthRejectionStatusOrError,
+    type RawDiscoverySnapshot,
+} from "@/lib/data/oscar/DiscoveryMetadataCache";
 import {extractFederationServiceUser} from "@/lib/data/oscar/AuthSessionApi";
 
 const LANE_SYSTEM_UID_PREFIX = "urn:osh:system:lane:";
@@ -148,7 +153,19 @@ export interface INode {
 
     fetchDataStreams(laneMap: Map<string, LaneMapEntry>): void,
 
-    fetchLaneSystemsAndSubsystems(viewKey?: string | null): Promise<Map<string, LaneMapEntry>>,
+    fetchLaneSystemsAndSubsystems(
+        viewKey?: string | null,
+        options?: {throwOnError?: boolean},
+    ): Promise<Map<string, LaneMapEntry>>,
+
+    hydrateLaneDiscoverySnapshot?(
+        snapshot: RawDiscoverySnapshot,
+        viewKey?: string | null,
+    ): Map<string, LaneMapEntry>,
+
+    extractLaneDiscoverySnapshot?(
+        laneMap: Map<string, LaneMapEntry>,
+    ): RawDiscoverySnapshot | null,
 
     fetchOperationalViewCatalog(forceRefresh?: boolean, existingSystems?: any[]): Promise<OperationalViewCatalog>,
 
@@ -238,6 +255,7 @@ export class Node implements INode {
     oscarServiceSystem: typeof System;
     controlStreamApi: typeof ControlStreams;
     operationalViewCatalogPromise: Promise<OperationalViewCatalog> | null = null;
+    private rawNetworkProperties: Record<string, any>;
     private discoveredSystems: any[] | null = null;
     private operationalViewKeywordsBySystemId: Map<string, string[]> | null = null;
 
@@ -294,6 +312,7 @@ export class Node implements INode {
             mqttOpts: mqttOpts,
             connectorOpts,
         };
+        this.rawNetworkProperties = rawNetworkProperties;
         const networkProperties = withLazyStreamConnector(rawNetworkProperties);
 
         this.dataStreamsApi = new DataStreams(networkProperties);
@@ -414,11 +433,20 @@ export class Node implements INode {
         }
     }
 
-    async fetchLaneSystemsAndSubsystems(viewKey: string | null = null): Promise<Map<string, LaneMapEntry>> {
+    async fetchLaneSystemsAndSubsystems(
+        viewKey: string | null = null,
+        options?: {throwOnError?: boolean},
+    ): Promise<Map<string, LaneMapEntry>> {
         let systems: any[] | undefined;
         try {
             systems = await this.fetchSystems();
         } catch (error) {
+            if (isAuthRejectionStatusOrError(error)) {
+                invalidateDiscoveryMetadataCache({nodeEndpoint: this.getConnectedSystemsEndpoint(false)});
+            }
+            if (options?.throwOnError) {
+                throw error;
+            }
             this.discoveredSystems = null;
             this.operationalViewKeywordsBySystemId = null;
             this.operationalViewCatalogPromise = null;
@@ -446,6 +474,126 @@ export class Node implements INode {
             await this.loadOperationalViewKeywordsBounded(laneSystems);
         }
 
+        return this.buildLaneMapFromSystems(systems, viewKey);
+    }
+
+    /**
+     * Hydrates a `LaneMapEntry` map directly from cached raw ConSys JSON arrays
+     * (`/systems`, `/datastreams`, `/controlstreams`), instantiating fresh `osh-js`
+     * `System`, `DataStream`, and `ControlStream` objects with lazy stream connectors.
+     */
+    hydrateLaneDiscoverySnapshot(
+        snapshot: RawDiscoverySnapshot,
+        viewKey: string | null = null,
+    ): Map<string, LaneMapEntry> {
+        const systems = (snapshot.systems ?? [])
+            .filter((raw) => raw && typeof raw === "object")
+            .map((raw) => new System(raw, withLazyStreamConnector(this.rawNetworkProperties)));
+
+        this.operationalViewCatalogPromise = null;
+        this.operationalViewKeywordsBySystemId = null;
+
+        if (systems.length === 0) {
+            this.discoveredSystems = [];
+            return new Map<string, LaneMapEntry>();
+        }
+
+        this.discoveredSystems = systems;
+
+        if (viewKey !== null) {
+            const keywordCache = new Map<string, string[]>();
+            for (const system of systems) {
+                const uid = system?.properties?.properties?.uid;
+                const sysId = system?.properties?.id;
+                const rawKeywords = system?.properties?.properties?.keywords;
+                if (
+                    typeof uid === "string"
+                    && uid.startsWith(LANE_SYSTEM_UID_PREFIX)
+                    && typeof sysId === "string"
+                    && sysId.length > 0
+                    && Array.isArray(rawKeywords)
+                ) {
+                    keywordCache.set(
+                        sysId,
+                        rawKeywords.filter((kw: unknown): kw is string => typeof kw === "string"),
+                    );
+                }
+            }
+            if (keywordCache.size > 0) {
+                this.operationalViewKeywordsBySystemId = keywordCache;
+            }
+        }
+
+        const laneMap = this.buildLaneMapFromSystems(systems, viewKey);
+        if (laneMap.size === 0) {
+            return laneMap;
+        }
+
+        const laneBySystemId = this.buildLaneBySystemIdIndex(laneMap);
+        const dataStreams = (snapshot.datastreams ?? [])
+            .filter((raw) => raw && typeof raw === "object")
+            .map((raw) => new DataStream(raw, withLazyStreamConnector(this.rawNetworkProperties)));
+        this.assignDataStreamsToLanes(laneBySystemId, dataStreams);
+
+        const controlStreams = (snapshot.controlStreams ?? [])
+            .filter((raw) => raw && typeof raw === "object")
+            .map((raw) => new ControlStream(raw, withLazyStreamConnector(this.rawNetworkProperties)));
+        this.assignControlStreamsToLanes(laneBySystemId, controlStreams);
+
+        return laneMap;
+    }
+
+    /**
+     * Extracts serializable raw ConSys JSON arrays from the latest live discovery
+     * for short-TTL `sessionStorage` SWR caching. Returns null when discovery did
+     * not populate real raw `System` objects (e.g. stubbed unit tests).
+     */
+    extractLaneDiscoverySnapshot(laneMap: Map<string, LaneMapEntry>): RawDiscoverySnapshot | null {
+        if (!this.discoveredSystems || this.discoveredSystems.length === 0) {
+            return null;
+        }
+
+        const systems: any[] = [];
+        for (const system of this.discoveredSystems) {
+            if (system?.properties && typeof system.properties === "object") {
+                systems.push(system.properties);
+            }
+        }
+        if (systems.length === 0) {
+            return null;
+        }
+
+        const datastreamById = new Map<string, any>();
+        const anonDatastreams: any[] = [];
+        const controlStreamById = new Map<string, any>();
+        const anonControlStreams: any[] = [];
+
+        for (const laneEntry of laneMap.values()) {
+            if (laneEntry.parentNode?.id !== this.id) continue;
+            for (const ds of laneEntry.datastreams ?? []) {
+                const raw = (ds as any)?.properties;
+                if (!raw || typeof raw !== "object") continue;
+                const id = typeof raw.id === "string" && raw.id.length > 0 ? raw.id : null;
+                if (id) datastreamById.set(id, raw);
+                else anonDatastreams.push(raw);
+            }
+            for (const cs of laneEntry.controlStreams ?? []) {
+                const raw = (cs as any)?.properties;
+                if (!raw || typeof raw !== "object") continue;
+                const id = typeof raw.id === "string" && raw.id.length > 0 ? raw.id : null;
+                if (id) controlStreamById.set(id, raw);
+                else anonControlStreams.push(raw);
+            }
+        }
+
+        return {
+            systems,
+            datastreams: [...datastreamById.values(), ...anonDatastreams],
+            controlStreams: [...controlStreamById.values(), ...anonControlStreams],
+        };
+    }
+
+    private buildLaneMapFromSystems(systems: any[], viewKey: string | null): Map<string, LaneMapEntry> {
         systems.sort((a, b) => {
             const aIsLane = a.properties.properties?.uid.startsWith(LANE_SYSTEM_UID_PREFIX) ? 0 : 1;
             const bIsLane = b.properties.properties?.uid.startsWith(LANE_SYSTEM_UID_PREFIX) ? 0 : 1;
@@ -533,6 +681,49 @@ export class Node implements INode {
         return laneMap;
     }
 
+    private buildLaneBySystemIdIndex(laneMap: Map<string, LaneMapEntry>): Map<string, LaneMapEntry> {
+        const laneBySystemId = new Map<string, LaneMapEntry>();
+        for (const [, laneEntry] of laneMap) {
+            if (laneEntry.parentNode.id != this.id) continue;
+            for (const system of laneEntry.systems) {
+                const sysId = (system as any)?.properties?.id;
+                if (typeof sysId === "string" && sysId.length > 0) {
+                    laneBySystemId.set(sysId, laneEntry);
+                }
+            }
+        }
+        return laneBySystemId;
+    }
+
+    private assignDataStreamsToLanes(
+        laneBySystemId: Map<string, LaneMapEntry>,
+        allDataStreams: any[],
+    ): void {
+        for (const dataStream of allDataStreams) {
+            const laneEntry = laneBySystemId.get(dataStream.properties?.["system@id"]);
+            if (laneEntry != null) {
+                laneEntry.addDataStream(dataStream);
+
+                const systemLinkUid = dataStream.properties?.["system@link"]?.uid;
+                if (systemLinkUid && systemLinkUid.includes("rsi:rs350")) {
+                    laneEntry.setIsRS350Backpack(true);
+                }
+            }
+        }
+    }
+
+    private assignControlStreamsToLanes(
+        laneBySystemId: Map<string, LaneMapEntry>,
+        allControlStreams: any[],
+    ): void {
+        for (const controlStream of allControlStreams) {
+            const laneEntry = laneBySystemId.get(controlStream.properties?.["system@id"]);
+            if (laneEntry != null) {
+                laneEntry.addControlStream(controlStream);
+            }
+        }
+    }
+
     getLastDiscoveredSystems(): any[] | null {
         return this.discoveredSystems ?? null;
     }
@@ -549,6 +740,7 @@ export class Node implements INode {
         this.operationalViewCatalogPromise = null;
         this.discoveredSystems = null;
         this.operationalViewKeywordsBySystemId = null;
+        invalidateDiscoveryMetadataCache({nodeEndpoint: this.getConnectedSystemsEndpoint(false)});
     }
 
     async fetchOperationalViewCatalog(forceRefresh = false, existingSystems?: any[]): Promise<OperationalViewCatalog> {
@@ -844,42 +1036,33 @@ export class Node implements INode {
 
     async fetchDataStreams(laneMap: Map<string, LaneMapEntry>) {
         const laneIds: string[] = [];
-        const laneBySystemId = new Map<string, LaneMapEntry>();
         for (const [, laneEntry] of laneMap) {
             if (laneEntry.parentNode.id != this.id) continue;
             laneIds.push(laneEntry.laneSystem.properties.id);
-            for (const system of laneEntry.systems) {
-                const sysId = (system as any)?.properties?.id;
-                if (typeof sysId === "string" && sysId.length > 0) {
-                    laneBySystemId.set(sysId, laneEntry);
-                }
-            }
         }
-
-        const dataStreamCollection = await this.getDataStreamsApi()
-            .searchDataStreams(
-                new DataStreamFilter({
-                    system: laneIds.join(","),
-                    validTime: "latest"
-                }), 2500);
+        const laneBySystemId = this.buildLaneBySystemIdIndex(laneMap);
 
         const allDataStreams = [];
-        while (dataStreamCollection.hasNext()) {
-            const dataStreams = await dataStreamCollection.nextPage();
-            allDataStreams.push(...dataStreams);
-        }
+        try {
+            const dataStreamCollection = await this.getDataStreamsApi()
+                .searchDataStreams(
+                    new DataStreamFilter({
+                        system: laneIds.join(","),
+                        validTime: "latest"
+                    }), 2500);
 
-        for (const dataStream of allDataStreams) {
-            const laneEntry = laneBySystemId.get(dataStream.properties?.["system@id"]);
-            if (laneEntry != null) {
-                laneEntry.addDataStream(dataStream);
-
-                const systemLinkUid = dataStream.properties?.["system@link"]?.uid;
-                if (systemLinkUid && systemLinkUid.includes("rsi:rs350")) {
-                    laneEntry.setIsRS350Backpack(true);
-                }
+            while (dataStreamCollection.hasNext()) {
+                const dataStreams = await dataStreamCollection.nextPage();
+                allDataStreams.push(...dataStreams);
             }
+        } catch (error) {
+            if (isAuthRejectionStatusOrError(error)) {
+                invalidateDiscoveryMetadataCache({nodeEndpoint: this.getConnectedSystemsEndpoint(false)});
+            }
+            throw error;
         }
+
+        this.assignDataStreamsToLanes(laneBySystemId, allDataStreams);
     }
 
     async fetchDataStream(system: typeof System) {
@@ -894,37 +1077,33 @@ export class Node implements INode {
 
     async fetchLaneControlStreams(laneMap: Map<string, LaneMapEntry>) {
         const laneIds: string[] = [];
-        const laneBySystemId = new Map<string, LaneMapEntry>();
         for (const [, laneEntry] of laneMap) {
             if (laneEntry.parentNode.id != this.id) continue;
             laneIds.push(laneEntry.laneSystem.properties.id);
-            for (const system of laneEntry.systems) {
-                const sysId = (system as any)?.properties?.id;
-                if (typeof sysId === "string" && sysId.length > 0) {
-                    laneBySystemId.set(sysId, laneEntry);
-                }
-            }
         }
-
-        const controlStreamCollection = await this.getControlStreamApi()
-            .searchControlStreams(
-                new ControlStreamFilter({
-                    system: laneIds.join(","),
-                    validTime: "latest"
-                }), 1000);
+        const laneBySystemId = this.buildLaneBySystemIdIndex(laneMap);
 
         const allControlStreams = [];
-        while (controlStreamCollection.hasNext()) {
-            const controlStreams = await controlStreamCollection.nextPage();
-            allControlStreams.push(...controlStreams);
+        try {
+            const controlStreamCollection = await this.getControlStreamApi()
+                .searchControlStreams(
+                    new ControlStreamFilter({
+                        system: laneIds.join(","),
+                        validTime: "latest"
+                    }), 1000);
+
+            while (controlStreamCollection.hasNext()) {
+                const controlStreams = await controlStreamCollection.nextPage();
+                allControlStreams.push(...controlStreams);
+            }
+        } catch (error) {
+            if (isAuthRejectionStatusOrError(error)) {
+                invalidateDiscoveryMetadataCache({nodeEndpoint: this.getConnectedSystemsEndpoint(false)});
+            }
+            throw error;
         }
 
-        for (const controlStream of allControlStreams) {
-            const laneEntry = laneBySystemId.get(controlStream.properties?.["system@id"]);
-            if (laneEntry != null) {
-                laneEntry.addControlStream(controlStream);
-            }
-        }
+        this.assignControlStreamsToLanes(laneBySystemId, allControlStreams);
     }
 
     async fetchNodeControlStreams(): Promise<any[]>{

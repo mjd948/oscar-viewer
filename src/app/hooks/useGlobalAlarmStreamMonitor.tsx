@@ -7,12 +7,15 @@
  */
 
 import {useEffect, useRef} from "react";
+import {usePathname} from "next/navigation";
 import {useSelector} from "react-redux";
 import {EventType} from "osh-js/source/core/event/EventType";
 import {RootState} from "@/lib/state/Store";
 import {selectLaneMap} from "@/lib/state/OSCARLaneSlice";
 import {
     attachLiveAlarmEvent,
+    dismissAllLiveAlarms,
+    dismissLiveAlarm,
     markLiveAlarmCleared,
     pruneExpiredLiveAlarms,
     reportLiveAlarm,
@@ -20,6 +23,7 @@ import {
     setAlarmTrigger,
     updateLiveAlarmEventId,
 } from "@/lib/state/EventDataSlice";
+import {OSCAR_SANDBOX_LANES_EVENT} from "@/lib/data/oscar/TrainingSandboxApi";
 import {useAppDispatch} from "@/lib/state/Hooks";
 import {
     acquireSharedConnection,
@@ -43,7 +47,61 @@ import {
 const EMPTY_LANE_MAP = new Map<string, LaneMapEntry>();
 const ALARM_EVENT_ID_RESOLVE_TIMEOUT_MS = 2_500;
 const ALARM_EVENT_ID_RETRY_DELAYS_MS = [350, 750] as const;
+/**
+ * On direct `/lane-view` loads, defer non-selected background lane realtime
+ * alarm subscriptions so their `/datastreams/{id}/schema` fetches do not
+ * contend with `POST /commands`, `master.m3u8`, and the active lane's charts
+ * over constrained cellular links.
+ */
+export const BACKGROUND_LANE_STREAM_DEFER_MS = 2_000;
+const BACKGROUND_IDLE_TIMEOUT_MS = 500;
+
 let activeSingletonOwner: symbol | null = null;
+
+export interface GlobalAlarmStreamMonitorOptions {
+    /** Override route pathname (primarily provided by Navbar or tests). */
+    pathname?: string;
+    /** Override query string (primarily for deterministic unit/component tests). */
+    search?: string;
+    /** Override deferral delay for non-selected lanes on `/lane-view`. */
+    backgroundDeferMs?: number;
+}
+
+export interface ActiveLaneViewTarget {
+    isLaneView: boolean;
+    priorityLane: string | null;
+}
+
+export function isLaneViewPathname(pathname: string | null | undefined): boolean {
+    if (!pathname) return false;
+    return pathname === "/lane-view" || pathname.startsWith("/lane-view/");
+}
+
+export function resolveActiveLaneViewTarget(
+    pathname: string | null | undefined,
+    search: string | null | undefined,
+    reduxCurrentLane: string | null | undefined,
+): ActiveLaneViewTarget {
+    if (!isLaneViewPathname(pathname)) {
+        return {isLaneView: false, priorityLane: null};
+    }
+    let queryLane: string | null = null;
+    if (search) {
+        try {
+            const raw = new URLSearchParams(search).get("name")?.trim();
+            if (raw) queryLane = raw;
+        } catch {
+            // Ignore malformed query strings.
+        }
+    }
+    const fallbackLane = typeof reduxCurrentLane === "string" && reduxCurrentLane.trim().length > 0
+        ? reduxCurrentLane.trim()
+        : null;
+    return {
+        isLaneView: true,
+        priorityLane: queryLane ?? fallbackLane,
+    };
+}
 
 function waitForResolveRetry(milliseconds: number, signal: AbortSignal): Promise<void> {
     return new Promise((resolve, reject) => {
@@ -69,16 +127,39 @@ function waitForResolveRetry(milliseconds: number, signal: AbortSignal): Promise
  * MQTT leases so audible radiation alarms and the two-stage global active-alarm banner
  * (Stage 1 Watch Live while alarming -> Stage 2 Inspect Alarm once the occupancy event
  * completes) work on every route without duplicating listeners or connections.
+ *
+ * When mounted on `/lane-view`, prioritizes the active/selected lane immediately
+ * and defers non-selected background lanes cleanly (~2 s + idle callback) so initial
+ * video and live chart startup is never starved by background `/schema` fetches.
  */
-export function useGlobalAlarmStreamMonitor(): void {
+export function useGlobalAlarmStreamMonitor(options?: GlobalAlarmStreamMonitorOptions): void {
     const dispatch = useAppDispatch();
+    const routerPathname = usePathname();
     const laneMap = useSelector((state: RootState) =>
         state?.laneSlice ? selectLaneMap(state) : EMPTY_LANE_MAP,
+    );
+    const reduxCurrentLane = useSelector((state: RootState) =>
+        state?.laneView ? state.laneView.currentLane : null,
     );
     const activeLiveAlarms = useSelector((state: RootState) =>
         state?.eventLogSlice ? selectActiveLiveAlarms(state) : [],
     );
     const hasLatchedClearedAlarms = activeLiveAlarms.some((entry) => entry.clearedAt !== null);
+
+    const effectivePathname = options?.pathname
+        ?? routerPathname
+        ?? (typeof window !== "undefined" ? window.location.pathname : "");
+    const effectiveSearch = options?.search
+        ?? (typeof window !== "undefined" ? window.location.search : "");
+    const routeTarget = resolveActiveLaneViewTarget(effectivePathname, effectiveSearch, reduxCurrentLane);
+    const backgroundDeferMs = options?.backgroundDeferMs ?? BACKGROUND_LANE_STREAM_DEFER_MS;
+
+    const routeTargetRef = useRef<ActiveLaneViewTarget>(routeTarget);
+    routeTargetRef.current = routeTarget;
+    const backgroundDeferMsRef = useRef<number>(backgroundDeferMs);
+    backgroundDeferMsRef.current = backgroundDeferMs;
+    const syncPendingLanesRef = useRef<((target: ActiveLaneViewTarget) => void) | null>(null);
+
     const ownerRef = useRef<symbol | null>(null);
     if (!ownerRef.current) {
         ownerRef.current = Symbol("global-alarm-stream-monitor");
@@ -94,6 +175,30 @@ export function useGlobalAlarmStreamMonitor(): void {
         return () => window.clearInterval(timer);
     }, [dispatch, hasLatchedClearedAlarms]);
 
+    // Clear stale active alarm banners immediately whenever Training Sandbox
+    // re-stages or resets its lanes (e.g. switching from Track 2 -> Track 3).
+    useEffect(() => {
+        if (typeof window === "undefined") return;
+        const onSandboxLanesChanged = () => {
+            dispatch(dismissAllLiveAlarms());
+            dispatch(setAlarmTrigger(false));
+        };
+        window.addEventListener(OSCAR_SANDBOX_LANES_EVENT, onSandboxLanesChanged);
+        return () => {
+            window.removeEventListener(OSCAR_SANDBOX_LANES_EVENT, onSandboxLanesChanged);
+        };
+    }, [dispatch]);
+
+    // Dismiss alarms targeting lanes that were removed from an active laneMap.
+    useEffect(() => {
+        if (activeLiveAlarms.length === 0 || laneMap.size === 0) return;
+        for (const alarm of activeLiveAlarms) {
+            if (!laneMap.has(alarm.laneName)) {
+                dispatch(dismissLiveAlarm(alarm.laneName));
+            }
+        }
+    }, [activeLiveAlarms, dispatch, laneMap]);
+
     useEffect(() => {
         const owner = ownerRef.current!;
         if (activeSingletonOwner !== null && activeSingletonOwner !== owner) {
@@ -108,8 +213,26 @@ export function useGlobalAlarmStreamMonitor(): void {
             lease: SharedConnectionLease;
         }> = [];
         const uniqueSources = new Set<any>();
+        const connectedLanes = new Set<string>();
+        const pendingBackgroundLanes = new Map<string, LaneMapEntry>();
         const channelAlarmState = new Map<string, {gamma: boolean; neutron: boolean}>();
         const inFlightResolvers = new Set<AbortController>();
+        let deferTimer: number | null = null;
+        let idleHandle: number | null = null;
+
+        const cancelDeferredSchedule = () => {
+            if (deferTimer !== null) {
+                window.clearTimeout(deferTimer);
+                deferTimer = null;
+            }
+            if (idleHandle !== null) {
+                const cancelIdle = (window as unknown as {cancelIdleCallback?: (id: number) => void}).cancelIdleCallback;
+                if (typeof cancelIdle === "function") {
+                    cancelIdle(idleHandle);
+                }
+                idleHandle = null;
+            }
+        };
 
         const getChannelState = (laneId: string) => {
             let state = channelAlarmState.get(laneId);
@@ -120,7 +243,11 @@ export function useGlobalAlarmStreamMonitor(): void {
             return state;
         };
 
-        laneMap.forEach((lane, laneId) => {
+        const connectLane = (laneId: string, lane: LaneMapEntry) => {
+            if (!active || connectedLanes.has(laneId)) {
+                return;
+            }
+            connectedLanes.add(laneId);
             // A phone lane sounds through its live gamma/neutron alarm state; its occupancy arrives
             // when the alarm ends and must not sound it a second time. It still opens Stage 2.
             const silentOccupancy = isLiveAlarmMobileLane(lane);
@@ -253,10 +380,74 @@ export function useGlobalAlarmStreamMonitor(): void {
                     }
                 });
             });
+        };
+
+        const flushPendingBackgroundLanes = () => {
+            if (!active) return;
+            cancelDeferredSchedule();
+            if (pendingBackgroundLanes.size === 0) return;
+            const entries = Array.from(pendingBackgroundLanes.entries());
+            pendingBackgroundLanes.clear();
+            for (const [laneId, lane] of entries) {
+                connectLane(laneId, lane);
+            }
+        };
+
+        const currentTarget = routeTargetRef.current;
+        const deferMs = backgroundDeferMsRef.current;
+        const shouldDeferBackground = currentTarget.isLaneView && deferMs > 0;
+
+        laneMap.forEach((lane, laneId) => {
+            if (!shouldDeferBackground || laneId === currentTarget.priorityLane) {
+                connectLane(laneId, lane);
+            } else {
+                pendingBackgroundLanes.set(laneId, lane);
+            }
         });
+
+        if (pendingBackgroundLanes.size > 0) {
+            deferTimer = window.setTimeout(() => {
+                deferTimer = null;
+                if (!active) return;
+                const requestIdle = (
+                    window as unknown as {
+                        requestIdleCallback?: (cb: () => void, opts?: {timeout?: number}) => number;
+                    }
+                ).requestIdleCallback;
+                if (typeof requestIdle === "function") {
+                    idleHandle = requestIdle(() => {
+                        idleHandle = null;
+                        flushPendingBackgroundLanes();
+                    }, {timeout: BACKGROUND_IDLE_TIMEOUT_MS});
+                } else {
+                    flushPendingBackgroundLanes();
+                }
+            }, deferMs);
+        }
+
+        syncPendingLanesRef.current = (target: ActiveLaneViewTarget) => {
+            if (!active || pendingBackgroundLanes.size === 0) {
+                return;
+            }
+            if (!target.isLaneView) {
+                flushPendingBackgroundLanes();
+                return;
+            }
+            if (target.priorityLane && pendingBackgroundLanes.has(target.priorityLane)) {
+                const promotedLane = pendingBackgroundLanes.get(target.priorityLane)!;
+                pendingBackgroundLanes.delete(target.priorityLane);
+                connectLane(target.priorityLane, promotedLane);
+                if (pendingBackgroundLanes.size === 0) {
+                    cancelDeferredSchedule();
+                }
+            }
+        };
 
         return () => {
             active = false;
+            cancelDeferredSchedule();
+            pendingBackgroundLanes.clear();
+            syncPendingLanesRef.current = null;
             inFlightResolvers.forEach((controller) => controller.abort());
             inFlightResolvers.clear();
             if (activeSingletonOwner === owner) {
@@ -270,9 +461,16 @@ export function useGlobalAlarmStreamMonitor(): void {
             });
         };
     }, [dispatch, laneMap]);
+
+    useEffect(() => {
+        syncPendingLanesRef.current?.({
+            isLaneView: routeTarget.isLaneView,
+            priorityLane: routeTarget.priorityLane,
+        });
+    }, [routeTarget.isLaneView, routeTarget.priorityLane]);
 }
 
-export default function GlobalAlarmStreamMonitor(): null {
-    useGlobalAlarmStreamMonitor();
+export default function GlobalAlarmStreamMonitor(props?: GlobalAlarmStreamMonitorOptions): null {
+    useGlobalAlarmStreamMonitor(props);
     return null;
 }

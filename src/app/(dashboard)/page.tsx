@@ -13,8 +13,10 @@ import LaneStatus from "../_components/dashboard/LaneStatus";
 import CollapsedLaneExceptionStrip from "../_components/dashboard/CollapsedLaneExceptionStrip";
 import {setCurrentLane} from "@/lib/state/LaneViewSlice";
 
-import React, {useCallback, useEffect, useMemo, useRef, useState} from "react";
+import React, {useCallback, useContext, useEffect, useMemo, useRef, useState} from "react";
 import {useSelector} from "react-redux";
+import {DataSourceContext} from "@/app/contexts/DataSourceContext";
+import {scheduleIdleHlsPrefetch} from "@/lib/media/HlsModuleLoader";
 import {RootState} from "@/lib/state/Store";
 import {selectLaneMap} from "@/lib/state/OSCARLaneSlice";
 import {
@@ -62,6 +64,8 @@ export default function DashboardPage() {
     const locale = getIntlLocale(language);
     const dispatch = useAppDispatch();
 
+    const dataSourceCtx = useContext(DataSourceContext);
+    const discoverySettled = dataSourceCtx ? dataSourceCtx.laneMapReady : true;
     const laneMap = useSelector((state: RootState) => selectLaneMap(state));
     const activeLiveAlarms = useSelector((state: RootState) => selectActiveLiveAlarms(state));
     const unreadAlarmCount = useSelector((state: RootState) => selectDashboardUnreadAlarmCount(state));
@@ -157,6 +161,12 @@ export default function DashboardPage() {
     useEffect(() => {
         datasourceSetup();
     }, [datasourceSetup]);
+
+    useEffect(() => {
+        if (!discoverySettled)
+            return;
+        return scheduleIdleHlsPrefetch();
+    }, [discoverySettled]);
 
     // Ensure audible radiation alarms trigger even when DashboardPage is mounted standalone in tests;
     // deduplicated automatically when GlobalAlarmStreamMonitor is already active in Navbar.

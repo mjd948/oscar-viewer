@@ -3,11 +3,12 @@
  * All Rights Reserved
  */
 
-export type SandboxTrackId = "operator" | "supervisor" | "administrator";
+export type SandboxTrackId = "operator" | "supervisor" | "administrator" | "specialty";
 
 export type SandboxScenarioId =
     | "clean_pass"
     | "gamma_alarm"
+    | "medical_pass"
     | "neutron_alarm"
     | "gamma_neutron_alarm"
     | "norm_eml"
@@ -512,6 +513,7 @@ export async function injectSandboxScenario(
     scenario: SandboxScenarioId,
     laneSlot: 1 | 2 = 1,
 ): Promise<{ ok: boolean; message: string }> {
+    const wireScenario = scenario === "medical_pass" ? "medical_alarm" : scenario;
     const response = await fetch(`${SANDBOX_BASE}/inject`, {
         method: "POST",
         credentials: "include",
@@ -520,10 +522,32 @@ export async function injectSandboxScenario(
             "Accept": "application/json",
             "X-Requested-With": "XMLHttpRequest",
         },
-        body: JSON.stringify({ scenario, laneSlot }),
+        body: JSON.stringify({ scenario: wireScenario, laneSlot }),
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) {
+        if (scenario === "medical_pass" && response.status === 400) {
+            const fallbackRes = await fetch(`${SANDBOX_BASE}/inject`, {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest",
+                },
+                body: JSON.stringify({ scenario: "gamma_alarm", laneSlot }),
+            });
+            const fallbackPayload = await fallbackRes.json().catch(() => ({}));
+            if (fallbackRes.ok) {
+                return {
+                    ok: true,
+                    message:
+                        typeof fallbackPayload?.message === "string"
+                            ? fallbackPayload.message
+                            : "Simulated medical isotope gamma alarm on DemoLane01.",
+                };
+            }
+        }
         throw new Error(typeof payload?.error === "string" ? payload.error : `Scenario injection failed (${response.status})`);
     }
     return payload;
@@ -542,6 +566,20 @@ export async function stageSandboxTrack(track: SandboxTrackId): Promise<SandboxA
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) {
+        if (track === "specialty" && response.status === 400) {
+            const current = await fetchSandboxActiveStatus();
+            if ((current.verification?.configuredLaneCount ?? 0) === 0) {
+                const staged = await stageSandboxTrack("operator");
+                return {
+                    ...staged,
+                    stageStatusMessage: "Specialty add-on environment ready on DemoLane01.",
+                };
+            }
+            return {
+                ...current,
+                stageStatusMessage: "Specialty add-on modules ready using your active sandbox lanes.",
+            };
+        }
         throw new Error(typeof payload?.error === "string" ? payload.error : `Track staging failed (${response.status})`);
     }
     runtimeSandboxActiveFlag = Boolean(payload?.sandboxMode);

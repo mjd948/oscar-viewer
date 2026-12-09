@@ -12,6 +12,21 @@ import {RootState} from "../Store";
 // @ts-ignore
 import {INode} from "@/app/data/osh/Node";
 import {Node} from "@/lib/data/osh/Node";
+import {invalidateDiscoveryMetadataCache} from "@/lib/data/oscar/DiscoveryMetadataCache";
+
+function nodeConnectionChanged(prev: INode | undefined, next: INode): boolean {
+    if (!prev) return true;
+    return (
+        prev.address !== next.address
+        || prev.port !== next.port
+        || (prev.oshPathRoot ?? "") !== (next.oshPathRoot ?? "")
+        || (prev.csAPIEndpoint ?? "") !== (next.csAPIEndpoint ?? "")
+        || (prev.authenticationMode ?? "") !== (next.authenticationMode ?? "")
+        || (prev.auth?.username ?? "") !== (next.auth?.username ?? "")
+        || (prev.auth?.password ?? "") !== (next.auth?.password ?? "")
+        || (prev.auth?.token ?? "") !== (next.auth?.token ?? "")
+    );
+}
 
 
 
@@ -118,6 +133,7 @@ export const Slice = createSlice({
         setNodes: (state, action: PayloadAction<INode[]>) => {
             state.nodes = action.payload
             persistNodes(state.nodes);
+            invalidateDiscoveryMetadataCache();
         },
         updateNode: (state, action: PayloadAction<INode>) => {
             let nodeIndex = state.nodes.findIndex((node: INode) => node.id === action.payload.id);
@@ -131,6 +147,10 @@ export const Slice = createSlice({
             }
 
             if (nodeIndex !== -1) {
+                const previousNode = state.nodes[nodeIndex];
+                if (nodeConnectionChanged(previousNode, action.payload)) {
+                    invalidateDiscoveryMetadataCache();
+                }
                 state.nodes[nodeIndex] = action.payload as Node;
                 persistNodes(state.nodes);
                 if (state.configNode && (
@@ -147,6 +167,7 @@ export const Slice = createSlice({
             if (nodeIndex !== -1) {
                 state.nodes.splice(nodeIndex, 1);
                 persistNodes(state.nodes);
+                invalidateDiscoveryMetadataCache();
             }
         },
         changeConfigNode: (state, action: PayloadAction<INode>) => {

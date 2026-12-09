@@ -4,8 +4,15 @@ import HLSVideoComponent, {
     DEFAULT_ABR_BANDWIDTH_ESTIMATE_BPS,
     HLS_BW_ESTIMATE_STORAGE_KEY,
     INITIAL_NETWORK_RETRY_DELAY_MS,
+    prefetchHlsModule,
     REBUFFER_OVERLAY_DELAY_MS,
 } from "../../src/app/_components/lane-view/HLSVideoComponent";
+import {
+    HLS_IDLE_PREFETCH_TIMEOUT_MS,
+    resetHlsPrefetchForTesting,
+    scheduleIdleHlsPrefetch,
+    shouldPrefetchHlsModule,
+} from "../../src/lib/media/HlsModuleLoader";
 import VideoMedia from "../../src/app/_components/lane-view/VideoMedia";
 import {
     buildLiveVideoUrl,
@@ -981,5 +988,156 @@ describe("live HLS video", () => {
             ]);
             expect(options.map((opt) => opt.text).join(" ")).not.to.contain("0p");
         });
+    });
+
+    it("re-invokes video.play() on LEVEL_SWITCHED and canplay while stalled before first frame, but respects manual pause, autoplay block, and unmount", () => {
+        const playStub = HTMLMediaElement.prototype.play as unknown as sinon.SinonStub;
+        mountPlayer();
+
+        let videoEl!: HTMLVideoElement;
+        cy.get("video").then(($video) => {
+            videoEl = $video[0] as HTMLVideoElement;
+            Object.defineProperty(videoEl, "paused", {configurable: true, get: () => true});
+            Object.defineProperty(videoEl, "readyState", {configurable: true, get: () => 4});
+        });
+
+        currentHls().then((hls) => {
+            hls.levels = [
+                {width: 640, height: 352, bitrate: 400_000},
+                {width: 3072, height: 1728, bitrate: 6_000_000},
+            ];
+            hls.emit(FakeHls.Events.MANIFEST_PARSED, {levels: hls.levels});
+            expect(playStub).to.have.callCount(1);
+
+            // Mid-startup ABR downgrade to Low while <video> sits paused in readyState 4.
+            hls.currentLevel = 0;
+            hls.emit(FakeHls.Events.LEVEL_SWITCHED, {level: 0});
+            expect(playStub).to.have.callCount(2);
+
+            // Browser fires canplay once the downgraded segment is buffered.
+            videoEl.dispatchEvent(new Event("canplay", {bubbles: false}));
+            expect(playStub).to.have.callCount(3);
+
+            // Once playback actually starts (`playing`), manual user pause must not be overridden.
+            videoEl.dispatchEvent(new Event("playing", {bubbles: false}));
+            hls.emit(FakeHls.Events.LEVEL_SWITCHED, {level: 1});
+            videoEl.dispatchEvent(new Event("canplay", {bubbles: false}));
+            expect(playStub).to.have.callCount(3);
+        });
+
+        // Unmount removes the canplay listener cleanly.
+        cy.mount(<div>Unmounted</div>);
+        cy.then(() => {
+            videoEl.dispatchEvent(new Event("canplay", {bubbles: false}));
+            expect(playStub).to.have.callCount(3);
+        });
+    });
+
+    it("does not re-invoke video.play() on LEVEL_SWITCHED or canplay after autoplay is blocked", () => {
+        const playStub = HTMLMediaElement.prototype.play as unknown as sinon.SinonStub;
+        playStub.onFirstCall().rejects({name: "NotAllowedError"});
+        mountPlayer();
+
+        currentHls().then((hls) => {
+            hls.levels = [
+                {height: 352, bitrate: 400_000},
+                {height: 1728, bitrate: 6_000_000},
+            ];
+            hls.emit(FakeHls.Events.MANIFEST_PARSED, {levels: hls.levels});
+        });
+
+        // Wait for awaitingUserPlayback to be set (Play button appears).
+        cy.contains("button", "Play").should("be.visible");
+        currentHls().then((hls) => {
+            hls.currentLevel = 0;
+            hls.emit(FakeHls.Events.LEVEL_SWITCHED, {level: 0});
+        });
+        dispatchMediaEvent("canplay");
+        cy.then(() => {
+            expect(playStub).to.have.callCount(1);
+        });
+    });
+
+    it("skips prefetchHlsModule under saveData or 2g/slow-2g, warms once on normal links, and cancels idle scheduling on unmount", () => {
+        resetHlsPrefetchForTesting();
+        expect(HLS_IDLE_PREFETCH_TIMEOUT_MS).to.equal(2_500);
+
+        const makeWin = (connection?: Record<string, unknown>) => ({
+            navigator: connection !== undefined ? {connection} : {},
+            setTimeout: window.setTimeout.bind(window),
+            clearTimeout: window.clearTimeout.bind(window),
+        });
+
+        expect(shouldPrefetchHlsModule(undefined)).to.equal(false);
+        expect(shouldPrefetchHlsModule(makeWin({saveData: true, effectiveType: "4g"}))).to.equal(false);
+        expect(shouldPrefetchHlsModule(makeWin({effectiveType: "2g"}))).to.equal(false);
+        expect(shouldPrefetchHlsModule(makeWin({effectiveType: "slow-2g"}))).to.equal(false);
+        expect(shouldPrefetchHlsModule(makeWin({saveData: false, effectiveType: "3g"}))).to.equal(true);
+        expect(shouldPrefetchHlsModule(makeWin({saveData: false, effectiveType: "4g"}))).to.equal(true);
+        expect(shouldPrefetchHlsModule(makeWin())).to.equal(true);
+
+        const skippedLoader = cy.stub().resolves({default: FakeHls});
+        expect(prefetchHlsModule({win: makeWin({saveData: true}), loader: skippedLoader})).to.equal(null);
+        expect(prefetchHlsModule({win: makeWin({effectiveType: "2g"}), loader: skippedLoader})).to.equal(null);
+        expect(prefetchHlsModule({win: makeWin({effectiveType: "slow-2g"}), loader: skippedLoader})).to.equal(null);
+        expect(skippedLoader).not.to.have.been.called;
+
+        // Normal link: idempotent singleton warms the loader exactly once.
+        const normalLoader = cy.stub().resolves({default: FakeHls});
+        const firstPromise = prefetchHlsModule({win: makeWin({effectiveType: "4g"}), loader: normalLoader});
+        const secondPromise = prefetchHlsModule({win: makeWin({effectiveType: "4g"}), loader: normalLoader});
+        expect(firstPromise).to.not.equal(null);
+        expect(secondPromise).to.equal(firstPromise);
+        expect(normalLoader).to.have.been.calledOnce;
+
+        // scheduleIdleHlsPrefetch uses requestIdleCallback with 2.5 s timeout and cancels on cleanup.
+        resetHlsPrefetchForTesting();
+        let capturedIdleCb: (() => void) | null = null;
+        const cancelIdleSpy = cy.stub();
+        const idleLoader = cy.stub().resolves({default: FakeHls});
+        const idleWin = {
+            navigator: {connection: {saveData: false, effectiveType: "4g"}},
+            requestIdleCallback: cy.stub().callsFake((cb: () => void) => {
+                capturedIdleCb = cb;
+                return 77;
+            }),
+            cancelIdleCallback: cancelIdleSpy,
+            setTimeout: window.setTimeout.bind(window),
+            clearTimeout: window.clearTimeout.bind(window),
+        };
+        const cancelIdle = scheduleIdleHlsPrefetch({win: idleWin, loader: idleLoader});
+        expect(idleWin.requestIdleCallback).to.have.been.calledOnce;
+        expect(idleWin.requestIdleCallback.firstCall.args[1]).to.deep.equal({timeout: 2_500});
+        cancelIdle();
+        expect(cancelIdleSpy).to.have.been.calledOnceWith(77);
+        // Even if the browser invokes the callback late, cancellation prevents loading.
+        capturedIdleCb?.();
+        expect(idleLoader).not.to.have.been.called;
+
+        // When not cancelled, invoking the idle callback triggers the singleton prefetch once.
+        const cancelIdle2 = scheduleIdleHlsPrefetch({win: idleWin, loader: idleLoader});
+        capturedIdleCb?.();
+        expect(idleLoader).to.have.been.calledOnce;
+        cancelIdle2();
+
+        // Fallback to setTimeout(2_500) when requestIdleCallback is unavailable.
+        resetHlsPrefetchForTesting();
+        const fallbackLoader = cy.stub().resolves({default: FakeHls});
+        let capturedTimeoutCb: (() => void) | null = null;
+        const clearTimeoutSpy = cy.stub();
+        const noIdleWin = {
+            navigator: {connection: {effectiveType: "4g"}},
+            setTimeout: cy.stub().callsFake((cb: () => void) => {
+                capturedTimeoutCb = cb;
+                return 99 as unknown as ReturnType<typeof setTimeout>;
+            }) as unknown as typeof setTimeout,
+            clearTimeout: clearTimeoutSpy as unknown as typeof clearTimeout,
+        };
+        const cancelFallback = scheduleIdleHlsPrefetch({win: noIdleWin, loader: fallbackLoader});
+        expect((noIdleWin.setTimeout as unknown as sinon.SinonStub).firstCall.args[1]).to.equal(2_500);
+        cancelFallback();
+        expect(clearTimeoutSpy).to.have.been.calledOnceWith(99);
+        capturedTimeoutCb?.();
+        expect(fallbackLoader).not.to.have.been.called;
     });
 });

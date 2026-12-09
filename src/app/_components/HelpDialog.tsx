@@ -30,6 +30,7 @@ import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
 import PlayCircleOutlineRoundedIcon from '@mui/icons-material/PlayCircleOutlineRounded';
 import SystemUpdateAltRoundedIcon from '@mui/icons-material/SystemUpdateAltRounded';
 import NewReleasesRoundedIcon from '@mui/icons-material/NewReleasesRounded';
+import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded';
 import Link from 'next/link';
 import { Locale, useLanguage } from '@/app/contexts/LanguageContext';
 import { getEnglishLocaleBundle, useLocaleBundle } from '@/lib/i18n/localeLoader';
@@ -65,6 +66,7 @@ import {
 } from '@/lib/data/oscar/VideoGuidesCatalog';
 import TrainingSandboxLauncherCard from '@/app/_components/sandbox/TrainingSandboxLauncherCard';
 import { TlsCertificateTrustCard } from '@/app/_components/users/TlsCertificateTrustCard';
+import SopPlaybookPanel from '@/app/_components/sop/SopPlaybookPanel';
 import {
     CURRENT_WHATS_NEW_RELEASE_ID,
     markWhatsNewSeen,
@@ -90,6 +92,7 @@ interface LocalizedHelpContent {
         reports: string;
         glossary: string;
         links: string;
+        sop: string;
     };
     pagesIntro: string;
     pages: HelpSectionItem[];
@@ -388,7 +391,7 @@ export default function HelpDialog({
         <Dialog
             open={open}
             onClose={onClose}
-            maxWidth="md"
+            maxWidth="lg"
             fullWidth
             aria-labelledby="oscar-operator-help-title"
         >
@@ -407,6 +410,12 @@ export default function HelpDialog({
                         { value: 1, label: content.tabs.reports },
                         { value: 2, label: content.tabs.glossary },
                         { value: 3, label: content.tabs.links },
+                        {
+                            value: 5,
+                            testId: 'help-tab-sop',
+                            icon: <MenuBookRoundedIcon fontSize="small" color="primary" />,
+                            label: content.tabs.sop || 'Triage Playbook & Org SOP',
+                        },
                         {
                             value: 4,
                             testId: 'help-tab-whats-new',
@@ -995,6 +1004,12 @@ export default function HelpDialog({
                             </Stack>
                         </Paper>
                     </Stack>
+                )}
+
+                {tabIndex === 5 && (
+                    <Box data-testid="help-sop-playbook-panel">
+                        <SopPlaybookPanel testId="help-sop-playbook" />
+                    </Box>
                 )}
 
                 {tabIndex === 4 && (

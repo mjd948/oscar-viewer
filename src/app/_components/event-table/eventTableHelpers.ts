@@ -201,7 +201,7 @@ export function buildBaseQueryPlans(
 ): QueryPlan[] {
     const grouped = new Map<string, QueryPlan>();
     for (const lane of stableLaneMap.values()) {
-        if (tableMode === "lanelog" && currentLane && lane.laneName !== currentLane) continue;
+        if (tableMode === "lanelog" && (!currentLane || lane.laneName !== currentLane)) continue;
         const compiled = compileEventFilterForLane(filter, {
             nodeId: lane.parentNode.id,
             nodeName: lane.parentNode.name,

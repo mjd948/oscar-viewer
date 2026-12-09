@@ -107,6 +107,15 @@ export default function LaneLongTermHealthSection({
     const categorySelectId = useId();
     const sectionRef = useRef<HTMLDivElement | null>(null);
     const userToggledRef = useRef<boolean>(false);
+    // Track the already-loaded lane (both raw target and server-resolved URN/label) so
+    // direct /lane-view loads do not re-fetch ~360 KB of 30-day trends when laneUid
+    // resolves from the URL label ("Lane05") to its canonical URN after Redux hydration.
+    const loadedTrendsKeyRef = useRef<{
+        days: number;
+        target: string;
+        resolvedUid: string | null;
+        resolvedLabel: string | null;
+    } | null>(null);
 
     const [days, setDays] = useState<number>(initialTrends?.days ?? 30);
     const [trends, setTrends] = useState<LaneHealthTrendsResponse | null>(initialTrends ?? null);
@@ -191,18 +200,43 @@ export default function LaneLongTermHealthSection({
     useEffect(() => {
         const target = laneUid || laneLabel;
         if (!target) {
+            loadedTrendsKeyRef.current = null;
             setTrends(null);
             return;
         }
         if (hasControlledInitial && days === (initialTrends?.days ?? 30)) {
             return;
         }
+        const loaded = loadedTrendsKeyRef.current;
+        if (
+            loaded
+            && loaded.days === days
+            && (
+                loaded.target === target
+                || (loaded.resolvedUid != null && loaded.resolvedUid === target)
+                || (
+                    laneLabel != null
+                    && loaded.resolvedLabel != null
+                    && loaded.resolvedLabel === laneLabel
+                    && (laneUid == null || loaded.resolvedUid === laneUid)
+                )
+            )
+        ) {
+            return;
+        }
         const controller = new AbortController();
         void fetchLaneHealthTrendsSafe(target, {days, signal: controller.signal}).then((payload) => {
             if (!controller.signal.aborted) {
                 if (payload) {
+                    loadedTrendsKeyRef.current = {
+                        days,
+                        target,
+                        resolvedUid: payload.laneUid ?? null,
+                        resolvedLabel: payload.laneLabel ?? null,
+                    };
                     setTrends(payload);
                 } else if (!hasControlledInitial) {
+                    loadedTrendsKeyRef.current = null;
                     setTrends(null);
                 }
             }

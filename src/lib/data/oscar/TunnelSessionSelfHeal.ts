@@ -3,6 +3,8 @@
  * All Rights Reserved
  */
 
+import {invalidateDiscoveryMetadataCache} from "@/lib/data/oscar/DiscoveryMetadataCache";
+
 export const TUNNEL_RELOAD_STORAGE_KEY = "oscar.tunnelAuthReloadAt";
 export const TUNNEL_RELOAD_COOLDOWN_MS = 60_000;
 export const TUNNEL_HEARTBEAT_INTERVAL_MS = 5 * 60_000;
@@ -183,6 +185,10 @@ export function inspectSameOriginAuthResponse({
     const state = getSelfHealState();
     const isSessionProbe = targetUrl.pathname === "/sensorhub/session";
     const zeroTrustAuthRequired = hasZeroTrustAuthRequiredResponse(response);
+
+    if (zeroTrustAuthRequired || response.status === 401 || response.status === 403) {
+        invalidateDiscoveryMetadataCache({origin: currentOrigin});
+    }
 
     if (!zeroTrustAuthRequired && isSessionProbe && response.status === 200) {
         state.hadAuthenticatedSession = true;

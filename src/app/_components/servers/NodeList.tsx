@@ -5,6 +5,7 @@
 
 import {useSelector} from "react-redux";
 import {removeNode, selectNodes, setNodes} from "@/lib/state/OSHSlice";
+import {invalidateDiscoveryMetadataCache} from "@/lib/data/oscar/DiscoveryMetadataCache";
 import {RootState} from "@/lib/state/Store";
 import {Box, Button, Card, Chip, Snackbar, SnackbarCloseReason, Stack, Typography} from "@mui/material";
 import List from "@mui/material/List";
@@ -49,6 +50,7 @@ export default function NodeList({modeChangeCallback}: NodeListProps) {
              return;
          }
 
+        invalidateDiscoveryMetadataCache();
         dispatch(removeNode(nodeID));
         modeChangeCallback(false, null);
     }

@@ -1,6 +1,33 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.3.9 — 2026-12-08
+
+### Added & Fixed
+- **Pluggable Organization SOP & Customizable Site Training Flow (`ORNL/oscar-viewer#134`, `#135`):** Added the 9th Runtime Extension domain (**Organization SOP**, `/extensions?tab=sop`) with `SopPackExtensionPanel`, `SopPlaybookPanel` (surfaced in **Help (`?`) -> Triage Playbook & Org SOP** and inline in Training Coach Labs `1.4`, `1.5`, and `S.9`), and the point-and-click **Customize Site Training Flow** editor (`SopTrainingFlowEditor` + `flowResolver.ts`) allowing organizations to hide non-applicable labs (such as Cargo X-Ray WCO UFF `op-5`), promote site-mandatory specialty modules into core tracks, toggle auto-hiding for disabled site features, and attach plain-text per-lab **Site Procedure Notes** with live `TrainingCoachDock` and Completion Record PDF enforcement.
+- **Consumer-Grade Core + Specialty Academy Redesign & UX Fixes (`ORNL/oscar-viewer#134`):** Reorganized all 23 labs into a 30-second Welcome Primer + 4 tracks (**Operator Core** `5`, **Supervisor Core** `4`, **Admin Core** `5`, **Optional Specialty** `9` including **S.9 UPS Power-Loss & Offline Drill**) across all 11 languages (`4,265` localized strings), enforced true interactive `0`-preverified boot state, fixed Lab `1.3` `/lane-view` `DemoLane01` auto-selection, `sup-health` distinct spotlight labels, route/cross-track completion persistence, Completion Record PDF trainee prefill & backtick stripping, 1440px/Split-Pane Admin layout fit, and Academy-mode copy hygiene.
+
+## 4.3.8 — 2026-12-08
+
+### Fixed
+- **Dark/Light WCAG AAA Contrast on `LaneItem` Status Banners (`ORNL/oscar-viewer#131`):** Removed hardcoded `#000` (`Scan`/`Background`, previously `1.52:1` in dark mode) and `#FFFFFF` (`Alarm`/`Tamper`, previously `1.60:1` in light mode) text overrides in `LaneItem.tsx`, switching to `color="text.primary"` (`10.52:1`–`18.73:1` WCAG AAA across all statuses in both modes) and logical RTL spacing (`gap={2}`).
+- **Leaflet Popup Close Button, Controls & RTL Placement (`ORNL/oscar-viewer#131`):** Styled `.leaflet-popup-close-button` with opaque theme-aware `--map-popup-bg`/`--map-popup-fg` tokens (`17.85:1` light / `13.35:1` dark vs. `3.17:1`–`3.39:1` previously), logical RTL `inset-inline-end` positioning, `24x24px` touch target sizing, and themed `.leaflet-control-attribution`, `.leaflet-bar a`, and `@media (forced-colors: active)` fallbacks.
+- **Sibling Dark/Light Contrast Fixes (`ORNL/oscar-viewer#131`):** Replaced low-contrast hardcoded colors in `EventPreview` snackbars, `UsbBackupManager` `.usb-copy-status`, and `CargoUffViewerDialog` organic-band chips with WCAG AA/AAA theme-aware tokens.
+
+## 4.3.7 — 2026-12-08
+
+### Added & Fixed
+- **Mid-Startup HLS ABR Switch Resume (`ORNL/oscar-viewer#129`):** Re-invokes `startPlayback()` on `hls.js` `LEVEL_SWITCHED` and `<video>` `canplay` before first frame when `!hasPlayed && !awaitingUserPlayback && video.paused`, preventing cold-start pauses if a high-resolution camera (e.g., 5 MP) steps down mid-startup.
+- **Active-Lane Priority & Background Stream Deferral on `/lane-view` (`ORNL/oscar-viewer#129`):** Connects the selected `/lane-view` lane immediately while deferring non-selected background lane realtime/schema subscriptions (`2,000 ms` + `requestIdleCallback`), and scopes `EventTable` `lanelog` subscriptions strictly to `currentLane` so cellular links dedicate initial bandwidth to live video startup.
+- **Short-TTL `sessionStorage` SWR Discovery Cache (`ORNL/oscar-viewer#129`):** Caches raw ConSys `/systems`, `/datastreams`, and `/controlstreams` JSON arrays (keyed by origin, node endpoint, view, auth fingerprint, and `appVersion`, `5 min` TTL, bounded size, fail-open) for instant hydration across hard reloads and new tabs with silent `3 s` background stale-while-revalidate refresh and automatic invalidation on node edits, manual refresh, `401`/`403`, or logout.
+- **Idle-Prefetch of `hls.js` Chunk (`ORNL/oscar-viewer#129`):** Warms the lazy `hls.js` chunk on idle from Dashboard and Map when `saveData` is off and network is not `2g`/`slow-2g`, accelerating first-click `/lane-view` video startup.
+
+## 4.3.6 — 2026-12-08
+
+### Fixed
+- **Dark-Mode Leaflet Popup Button WCAG AAA Contrast (`ORNL/oscar-viewer#127`):** Raised selector specificity in `src/app/style/map.css` (`.leaflet-container a.popup-button, .popup-button`) so Leaflet's default `.leaflet-container a { color: #0078A8; }` rule no longer overrides `--map-btn-fg-dark` (`#90caf9`) on `#0f172a` (`3.5:1 -> 10.8:1` contrast), verified by a new Cypress dark-mode computed-contrast test in `MapPopupNavigation.cy.tsx`.
+- **Eliminated Duplicate `/lane-view` Trends Fetch Over WAN (`ORNL/oscar-viewer#127`):** Tracked the loaded lane target and resolved server URN/label in `LaneLongTermHealthSection.tsx` so direct URL / new-tab `/lane-view/?name=<lane>` loads do not re-fetch ~362 KB of 30-day diagnostic trends when Redux hydrates the canonical lane URN during live video startup, verified by a new Cypress test in `SubsystemDiagnostics.cy.tsx`.
+
 ## 4.3.5 — 2026-12-07
 
 ### Fixed

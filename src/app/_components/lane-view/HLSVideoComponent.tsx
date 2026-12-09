@@ -6,10 +6,20 @@ import {Box, Button, CircularProgress, Typography} from "@mui/material";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {attemptMediaPlayback} from "@/lib/media/MediaPlayback";
 import {
+    type HlsInstance,
+    type HlsLevel,
+    type HlsLibrary,
+    loadHlsModule,
+    prefetchHlsModule,
+    preloadHlsModule,
+} from "@/lib/media/HlsModuleLoader";
+import {
     buildLiveVideoUrl,
     HLS_VIEWER_ID_HEADER,
     sendHlsViewerState,
 } from "@/app/_components/lane-view/LiveVideoUtils";
+
+export {prefetchHlsModule, preloadHlsModule};
 
 const MAX_NETWORK_RETRIES = 40;
 const MAX_AUTH_NETWORK_RETRIES = 2;
@@ -41,40 +51,6 @@ const TIMEUPDATE_PROGRESS_EPSILON_SEC = 0.05;
 export const AUTO_RETRY_DELAYS_MS = [5_000, 15_000, 30_000, 60_000];
 
 type PlaybackState = "preparing" | "playing" | "buffering" | "error";
-
-interface HlsLevel {
-    height?: number;
-    width?: number;
-    bitrate?: number;
-    name?: string;
-}
-
-interface HlsConstructor {
-    new(config: Record<string, unknown>): HlsInstance;
-    isSupported(): boolean;
-    Events: {
-        ERROR: string;
-        MANIFEST_PARSED: string;
-        LEVEL_SWITCHED?: string;
-        FRAG_LOADED?: string;
-    };
-}
-
-interface HlsInstance {
-    on(event: string, callback: (event: string, data?: any) => void): void;
-    loadSource(source: string): void;
-    attachMedia(media: HTMLMediaElement): void;
-    startLoad(): void;
-    stopLoad(): void;
-    recoverMediaError(): void;
-    swapAudioCodec(): void;
-    destroy(): void;
-    levels?: HlsLevel[];
-    currentLevel?: number;
-    nextLevel?: number;
-    autoLevelEnabled?: boolean;
-    bandwidthEstimate?: number;
-}
 
 interface QualityLevelOption {
     /** Original index in `hls.levels` (assigned directly to `hls.nextLevel`). */
@@ -181,31 +157,7 @@ function formatQualityResolution(level: QualityLevelOption): string | null {
     return null;
 }
 
-interface HlsLibrary {
-    default: HlsConstructor;
-}
-
-let hlsLibraryPromise: Promise<HlsLibrary> | null = null;
-
-const defaultHlsLoader = (): Promise<HlsLibrary> => {
-    if (!hlsLibraryPromise) {
-        hlsLibraryPromise = (import("hls.js") as Promise<unknown> as Promise<HlsLibrary>).catch((error) => {
-            hlsLibraryPromise = null;
-            throw error;
-        });
-    }
-    return hlsLibraryPromise;
-};
-
-/**
- * Warms the dynamically imported `hls.js` chunk in parallel with stream-start commands so
- * playback can attach immediately once the server returns the playlist path.
- */
-export function preloadHlsModule(): void {
-    if (typeof window === "undefined")
-        return;
-    void defaultHlsLoader().catch(() => {});
-}
+const defaultHlsLoader = loadHlsModule;
 
 export default function HLSVideoComponent({
     videoSource,
@@ -502,6 +454,16 @@ export default function HLSVideoComponent({
             }
         };
 
+        const maybeResumeInitialPlayback = () => {
+            if (!cancelled && !terminal && !hasPlayed && !awaitingUserPlayback && video.paused) {
+                void startPlayback();
+            }
+        };
+
+        const handleCanPlay = () => {
+            maybeResumeInitialPlayback();
+        };
+
         const handleWaiting = () => {
             if (cancelled || terminal)
                 return;
@@ -519,6 +481,7 @@ export default function HLSVideoComponent({
         video.addEventListener("playing", handlePlaying);
         video.addEventListener("timeupdate", handleTimeUpdate);
         video.addEventListener("waiting", handleWaiting);
+        video.addEventListener("canplay", handleCanPlay);
         ensurePreparationTimeout();
 
         const loadHls = async () => {
@@ -686,6 +649,7 @@ export default function HLSVideoComponent({
                         if (switchedLevel >= 0) {
                             setActiveQualityLevel(switchedLevel);
                         }
+                        maybeResumeInitialPlayback();
                     });
                 }
 
@@ -771,6 +735,7 @@ export default function HLSVideoComponent({
             video.removeEventListener("playing", handlePlaying);
             video.removeEventListener("timeupdate", handleTimeUpdate);
             video.removeEventListener("waiting", handleWaiting);
+            video.removeEventListener("canplay", handleCanPlay);
             if (nativeLoadedMetadata)
                 video.removeEventListener("loadedmetadata", nativeLoadedMetadata);
             if (nativeError)

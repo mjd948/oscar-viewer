@@ -890,6 +890,48 @@ describe("OSCAR v4.1.0 Predictive Subsystem Health frontend", () => {
             .and("contain.text", "Normal daily pattern: ±3.1% variation (within ±10% band)");
     });
 
+    it("does not re-fetch lane trends when laneUid resolves from the URL label to its canonical URN", () => {
+        let fetchCount = 0;
+        const lane05Trends = {
+            ...SAMPLE_LANE_TRENDS,
+            laneUid: "urn:osh:system:lane:lane-05",
+            laneLabel: "Lane05",
+            days: 30,
+        };
+        cy.intercept("GET", "**/diagnostics/lanes/*/trends*", (req) => {
+            fetchCount += 1;
+            req.reply({statusCode: 200, body: lane05Trends});
+        }).as("laneTrendsFetch");
+
+        function LaneUidHydrationHarness() {
+            const [resolvedUid, setResolvedUid] = React.useState<string>("Lane05");
+            return (
+                <>
+                    <button
+                        type="button"
+                        data-testid="hydrate-lane-urn"
+                        onClick={() => setResolvedUid("urn:osh:system:lane:lane-05")}
+                    >
+                        Hydrate URN
+                    </button>
+                    <LaneLongTermHealthSection
+                        laneUid={resolvedUid}
+                        laneLabel="Lane05"
+                    />
+                </>
+            );
+        }
+
+        cy.mount(wrapProviders(<LaneUidHydrationHarness/>));
+        cy.wait("@laneTrendsFetch");
+        cy.get('[data-testid="hydrate-lane-urn"]').click();
+        // Allow any effect re-run to settle; must remain a single fetch.
+        cy.wait(150);
+        cy.then(() => {
+            expect(fetchCount, "trends fetch count after label->URN hydration").to.equal(1);
+        });
+    });
+
     it("verifies FleetReliabilityExportDialog privacy checklist, JSON preview, download, and violation gating", () => {
         cy.intercept("POST", "/sensorhub/oscar/diagnostics/fleet-export/preview", {
             statusCode: 200,

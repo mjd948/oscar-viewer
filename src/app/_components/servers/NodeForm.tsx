@@ -24,6 +24,7 @@ import VpnKeyRoundedIcon from "@mui/icons-material/VpnKeyRounded";
 import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import React, {useEffect, useState} from "react";
 import {addNode, selectNodes, updateNode} from "@/lib/state/OSHSlice";
+import {invalidateDiscoveryMetadataCache} from "@/lib/data/oscar/DiscoveryMetadataCache";
 import {INode, Node, NodeAuthenticationMode, NodeOptions} from "@/lib/data/osh/Node";
 import {useAppDispatch} from "@/lib/state/Hooks";
 import {useSelector} from "react-redux";
@@ -200,6 +201,7 @@ export default function NodeForm({isEditNode, modeChangeCallback, editNode}: {
                 setOpenSnack(true);
                 return;
             }
+            invalidateDiscoveryMetadataCache();
             dispatch(updateNode(nodeToSave));
             modeChangeCallback(false, null);
         } else {
@@ -220,6 +222,7 @@ export default function NodeForm({isEditNode, modeChangeCallback, editNode}: {
                 return;
             }
 
+            invalidateDiscoveryMetadataCache();
             dispatch(addNode(nodeToSave));
             setNodeSnackMsg(t('nodeAdded', {name: nodeToSave.name}));
             setColorStatus('success');

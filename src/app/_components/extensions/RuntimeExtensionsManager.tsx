@@ -23,6 +23,7 @@ import MemoryRoundedIcon from '@mui/icons-material/MemoryRounded';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import FolderSharedRoundedIcon from '@mui/icons-material/FolderSharedRounded';
 import MonitorHeartRoundedIcon from '@mui/icons-material/MonitorHeartRounded';
+import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded';
 import { useLanguage } from '@/app/contexts/LanguageContext';
 import { getIntlLocale } from '@/app/utils/LocaleUtils';
 import { fetchCurrentSession, OscarSessionInfo } from '@/lib/data/oscar/AuthSessionApi';
@@ -51,6 +52,7 @@ import PolicyPackExtensionPanel from '@/app/_components/extensions/panels/Policy
 import EmlExtensionPanel from '@/app/_components/extensions/panels/EmlExtensionPanel';
 import CargoNiiExtensionPanel from '@/app/_components/extensions/panels/CargoNiiExtensionPanel';
 import DiagnosticsExtensionPanel from '@/app/_components/extensions/panels/DiagnosticsExtensionPanel';
+import SopPackExtensionPanel from '@/app/_components/extensions/panels/SopPackExtensionPanel';
 import './RuntimeExtensionsManager.css';
 
 export default function RuntimeExtensionsManager() {
@@ -82,6 +84,7 @@ export default function RuntimeExtensionsManager() {
         eml: null,
         uff: null,
         diagnostics: null,
+        sop: null,
     });
     const panelRefs = React.useRef<Record<ExtensionDomain, HTMLDivElement | null>>({
         ocr: null,
@@ -92,6 +95,7 @@ export default function RuntimeExtensionsManager() {
         eml: null,
         uff: null,
         diagnostics: null,
+        sop: null,
     });
 
     const dialogRef = React.useRef<HTMLDialogElement | null>(null);
@@ -278,6 +282,8 @@ export default function RuntimeExtensionsManager() {
                 return <FolderSharedRoundedIcon fontSize="small" aria-hidden="true" />;
             case 'diagnostics':
                 return <MonitorHeartRoundedIcon fontSize="small" aria-hidden="true" />;
+            case 'sop':
+                return <MenuBookRoundedIcon fontSize="small" aria-hidden="true" />;
         }
     };
 
@@ -540,6 +546,28 @@ export default function RuntimeExtensionsManager() {
                             onUploadFile={handleFileUpload}
                             onOpenConfirmDialog={openConfirmDialog}
                             onError={setErrorMsg}
+                        />
+                    </ExtensionTabPanel>
+
+                    {/* 9. Organization SOP & Triage Playbook */}
+                    <ExtensionTabPanel
+                        baseId={baseId}
+                        domain="sop"
+                        active={activeTab === 'sop'}
+                        testId="sop-extension-tab-panel"
+                        panelRef={(el) => {
+                            panelRefs.current.sop = el;
+                        }}
+                    >
+                        <SopPackExtensionPanel
+                            baseId={baseId}
+                            language={language}
+                            copy={copy}
+                            isActive={activeTab === 'sop'}
+                            refreshNonce={statusSyncVersion}
+                            uploading={uploading}
+                            onError={setErrorMsg}
+                            onSuccess={setSuccessMsg}
                         />
                     </ExtensionTabPanel>
                 </>

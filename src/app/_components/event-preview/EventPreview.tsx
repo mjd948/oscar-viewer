@@ -669,7 +669,8 @@ export function EventPreview() {
                 message={adjSnackMsg}
                 sx={{
                     '& .MuiSnackbarContent-root': {
-                        backgroundColor: colorStatus === 'success' ? 'green' : 'red',
+                        backgroundColor: colorStatus === 'success' ? 'success.main' : 'error.dark',
+                        color: colorStatus === 'success' ? 'success.contrastText' : 'error.contrastText',
                     },
                 }}
             />

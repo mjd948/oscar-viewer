@@ -4,6 +4,33 @@
  */
 
 import { CargoUffAdminStatus } from '@/lib/data/oscar/CargoUffApi';
+import {
+    ActiveSopResponse,
+    buildSopStarterTemplatePack,
+    getDefaultSopPack,
+    normalizeActiveSopResponse,
+    OrganizationSopPack,
+    SopDispositionGuideEntry,
+    SopEscalationContact,
+    SopExtensionStatus,
+    SopScenario,
+    SopSeverity,
+    SopSiteFeatures,
+    SopTrainingFlowConfig,
+    validateSopPackCandidate,
+} from '@/lib/data/oscar/DefaultSopPack';
+
+export type {
+    ActiveSopResponse,
+    OrganizationSopPack,
+    SopDispositionGuideEntry,
+    SopEscalationContact,
+    SopExtensionStatus,
+    SopScenario,
+    SopSeverity,
+    SopSiteFeatures,
+    SopTrainingFlowConfig,
+};
 
 export type ExtensionDomain =
     | 'ocr'
@@ -13,7 +40,8 @@ export type ExtensionDomain =
     | 'policy-packs'
     | 'eml'
     | 'uff'
-    | 'diagnostics';
+    | 'diagnostics'
+    | 'sop';
 
 export interface OcrExtensionStatus {
     activeSource: 'builtin' | 'custom' | string;
@@ -253,6 +281,7 @@ export interface RuntimeExtensionsFullStatus {
     eml: EmlExtensionStatus;
     uff?: CargoUffAdminStatus;
     diagnostics?: DiagnosticsExtensionStatus;
+    sop?: SopExtensionStatus;
 }
 
 const EXTENSIONS_BASES = ['/sensorhub/oscar/extensions', '/oscar/extensions'];
@@ -569,4 +598,265 @@ export async function uploadDiagnosticsRulePackJson(
         res,
         'Unable to save predictive maintenance rule pack'
     );
+}
+
+export const OSCAR_SOP_UPDATED_EVENT = 'oscar:sop-pack-updated';
+
+function triggerJsonFileDownload(payload: unknown, fileName: string): void {
+    if (typeof document === 'undefined') return;
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+        type: 'application/json;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    try {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    } finally {
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+}
+
+function notifySopUpdated(): void {
+    if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent(OSCAR_SOP_UPDATED_EVENT));
+    }
+}
+
+/**
+ * Fetches the active Organization SOP Pack from `/sensorhub/oscar/extensions/sop`.
+ * Gracefully falls back to OSCAR's shipped standardized default SOP when running
+ * against an older backend that returns HTTP 404.
+ */
+export async function fetchActiveSop(
+    options?: { signal?: AbortSignal }
+): Promise<ActiveSopResponse> {
+    try {
+        const res = await requestExtensionsEndpoint('/sop', {
+            method: 'GET',
+            cache: 'no-store',
+            signal: options?.signal,
+        });
+        if (!res || res.status === 404) {
+            return {
+                activeSource: 'builtin',
+                customActive: false,
+                backendSupported: false,
+                pack: getDefaultSopPack(),
+            };
+        }
+        if (!res.ok) {
+            return {
+                activeSource: 'builtin',
+                customActive: false,
+                backendSupported: true,
+                lastError: `HTTP ${res.status}`,
+                pack: getDefaultSopPack(),
+            };
+        }
+        const parsed = await res.json();
+        return normalizeActiveSopResponse(parsed, true);
+    } catch (err: any) {
+        if (err?.name === 'AbortError') {
+            throw err;
+        }
+        return {
+            activeSource: 'builtin',
+            customActive: false,
+            backendSupported: false,
+            pack: getDefaultSopPack(),
+        };
+    }
+}
+
+/**
+ * Validates and uploads a custom Organization SOP (.json) to `/sensorhub/oscar/extensions/sop`.
+ */
+export async function uploadSopPack(file: File): Promise<ActiveSopResponse> {
+    const rawText = await file.text();
+    let parsedJson: unknown;
+    try {
+        parsedJson = JSON.parse(rawText);
+    } catch {
+        throw new Error('Selected Organization SOP file is not valid JSON.');
+    }
+    const validation = validateSopPackCandidate(parsedJson);
+    if ('error' in validation) {
+        throw new Error(validation.error);
+    }
+
+    const params = new URLSearchParams({ fileName: file.name });
+    let res = await requestExtensionsEndpoint(`/sop?${params.toString()}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'OSCAR-Viewer',
+            'X-File-Name': file.name,
+        },
+        body: rawText,
+    });
+    if (res && res.status === 405) {
+        res = await requestExtensionsEndpoint(`/sop/upload?${params.toString()}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'OSCAR-Viewer',
+                'X-File-Name': file.name,
+            },
+            body: rawText,
+        });
+    }
+    if (!res || res.status === 404) {
+        throw new Error(
+            'This OSCAR server release does not yet support uploading custom Organization SOP packs (/sensorhub/oscar/extensions/sop returned 404). Upgrade OSCAR to publish site-wide SOP overrides.'
+        );
+    }
+    const body = await parseJsonOrThrow<Record<string, unknown>>(
+        res,
+        'Unable to upload Organization SOP pack'
+    );
+    notifySopUpdated();
+    if (body && (body.pack || body.scenarios || body.organizationName)) {
+        return normalizeActiveSopResponse(body, true);
+    }
+    return fetchActiveSop();
+}
+
+/**
+ * Validates and persists a structured Organization SOP document directly as JSON
+ * via `POST /sensorhub/oscar/extensions/sop?fileName=...` (used by the point-and-click
+ * Site Training Flow customizer in `/extensions?tab=sop`).
+ */
+export async function saveSopPackDocument(
+    pack: OrganizationSopPack,
+    fileName = 'organization-sop.json'
+): Promise<ActiveSopResponse> {
+    const validation = validateSopPackCandidate(pack);
+    if ('error' in validation) {
+        throw new Error(validation.error);
+    }
+    const cleanFileName = fileName.trim().toLowerCase().endsWith('.json')
+        ? fileName.trim()
+        : 'organization-sop.json';
+    const serialized = JSON.stringify(validation.pack, null, 2);
+
+    const params = new URLSearchParams({ fileName: cleanFileName });
+    let res = await requestExtensionsEndpoint(`/sop?${params.toString()}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'OSCAR-Viewer',
+            'X-File-Name': cleanFileName,
+        },
+        body: serialized,
+    });
+    if (res && res.status === 405) {
+        res = await requestExtensionsEndpoint(`/sop/upload?${params.toString()}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'OSCAR-Viewer',
+                'X-File-Name': cleanFileName,
+            },
+            body: serialized,
+        });
+    }
+    if (!res || res.status === 404) {
+        throw new Error(
+            'This OSCAR server release does not yet support saving custom Organization SOP packs (/sensorhub/oscar/extensions/sop returned 404). Upgrade OSCAR to publish site-wide SOP and Training Flow overrides.'
+        );
+    }
+    const body = await parseJsonOrThrow<Record<string, unknown>>(
+        res,
+        'Unable to save Organization SOP pack'
+    );
+    notifySopUpdated();
+    if (body && (body.pack || body.scenarios || body.organizationName)) {
+        return normalizeActiveSopResponse(body, true);
+    }
+    return fetchActiveSop();
+}
+
+/**
+ * Resets the active Organization SOP back to OSCAR's shipped standardized default.
+ */
+export async function resetSopPack(): Promise<ActiveSopResponse> {
+    let res = await requestExtensionsEndpoint('/sop', {
+        method: 'DELETE',
+        headers: {
+            'X-Requested-With': 'OSCAR-Viewer',
+        },
+    });
+    if (res && res.status === 405) {
+        res = await requestExtensionsEndpoint('/sop/action', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'OSCAR-Viewer',
+            },
+            body: JSON.stringify({ action: 'reset' }),
+        });
+    }
+    if (!res || res.status === 404) {
+        return {
+            activeSource: 'builtin',
+            customActive: false,
+            backendSupported: false,
+            pack: getDefaultSopPack(),
+        };
+    }
+    const body = await parseJsonOrThrow<Record<string, unknown>>(
+        res,
+        'Unable to reset Organization SOP pack'
+    );
+    notifySopUpdated();
+    if (body && (body.pack || body.scenarios || body.organizationName)) {
+        return normalizeActiveSopResponse(body, true);
+    }
+    return fetchActiveSop();
+}
+
+/**
+ * Downloads the starter Organization SOP template (`oscar-sop-pack-template.json`)
+ * from `/sensorhub/oscar/extensions/sop/template`, with graceful client-side fallback on 404.
+ */
+export async function downloadSopTemplate(
+    fallbackFileName = 'oscar-sop-pack-template.json'
+): Promise<void> {
+    try {
+        const res = await requestExtensionsEndpoint('/sop/template', {
+            method: 'GET',
+            cache: 'no-store',
+        });
+        if (res && res.ok) {
+            const blob = await res.blob();
+            const url = URL.createObjectURL(blob);
+            try {
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fallbackFileName;
+                a.rel = 'noopener noreferrer';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            } finally {
+                window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+            return;
+        }
+    } catch {
+        // Fall through to shipped starter template download
+    }
+    triggerJsonFileDownload(buildSopStarterTemplatePack(), fallbackFileName);
+}
+
+export function exportActiveSopJson(
+    pack: OrganizationSopPack,
+    fileName = 'oscar-active-sop-pack.json'
+): void {
+    triggerJsonFileDownload(pack, fileName);
 }
