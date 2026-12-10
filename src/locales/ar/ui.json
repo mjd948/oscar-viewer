@@ -1041,6 +1041,7 @@
   "healthPostureUpsUnconfigured": "UPS غير مهيّأ",
   "healthPostureDiskPct": "القرص {pct}%",
   "healthPostureNtpMs": "NTP {ms} مللي ثانية",
+  "healthPostureInodesPct": "Inodes {pct}%",
   "healthFilterNeedsAttention": "يتطلب انتباهاً",
   "healthFilterMaintenanceIssues": "مشكلات الصيانة",
   "healthFilterGroupAria": "تصفية المسارات حسب الحالة الصحية",

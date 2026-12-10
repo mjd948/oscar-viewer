@@ -1041,6 +1041,7 @@
   "healthPostureUpsUnconfigured": "UPS কনফিগার করা নেই",
   "healthPostureDiskPct": "ডিস্ক {pct}%",
   "healthPostureNtpMs": "NTP {ms} মি.সে.",
+  "healthPostureInodesPct": "ইনোড {pct}%",
   "healthFilterNeedsAttention": "মনোযোগ প্রয়োজন",
   "healthFilterMaintenanceIssues": "রক্ষণাবেক্ষণ সমস্যা",
   "healthFilterGroupAria": "স্বাস্থ্য অবস্থা অনুযায়ী লেন ফিল্টার করুন",

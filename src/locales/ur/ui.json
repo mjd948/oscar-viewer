@@ -1041,6 +1041,7 @@
   "healthPostureUpsUnconfigured": "UPS غیر ترتیب شدہ",
   "healthPostureDiskPct": "ڈسک {pct}%",
   "healthPostureNtpMs": "NTP {ms} ملی سیکنڈ",
+  "healthPostureInodesPct": "آئی نوڈ {pct}%",
   "healthFilterNeedsAttention": "توجہ درکار ہے",
   "healthFilterMaintenanceIssues": "دیکھ بھال کے مسائل",
   "healthFilterGroupAria": "صحت کی حالت کے لحاظ سے لینز فلٹر کریں",

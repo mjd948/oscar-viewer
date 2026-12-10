@@ -115,7 +115,7 @@ export default function DailyFileMessage(props: MessageProps) {
 
         let messages: DailyFileType[] = [];
 
-        if (datasource && dsId) {
+        if (datasource && dsId && datasource.properties?.endpointUrl) {
             const dsAPI = new DataStreams(withLazyStreamConnector({
                 endpointUrl: `${datasource.properties.endpointUrl}`,
                 tls: datasource.properties.tls,
@@ -126,29 +126,32 @@ export default function DailyFileMessage(props: MessageProps) {
 
             try {
                 const ds = await dsAPI.getDataStreamById(dsId);
-                const windowStartIso = new Date(Math.max(0, Date.now() - DAILY_FILE_LOOKBACK_MS)).toISOString();
-                const latestObservationQuery = await ds.searchObservations(
-                    new ObservationFilter({
-                        phenomenonTime: `${windowStartIso}/now`,
-                        order: 'desc',
-                    }),
-                    DAILY_FILE_MAX_MESSAGES,
-                );
-                const latestObservationArray = await latestObservationQuery.nextPage();
                 if (!isActive()) return;
-                if (Array.isArray(latestObservationArray) && latestObservationArray.length > 0) {
-                    messages = latestObservationArray.flatMap((observation: any) => {
-                        const message = observation?.result?.rpmMessage
-                            ?? observation?.result?.rapiscanMessage
-                            ?? observation?.result?.aspectMessage;
-                        if (!message) return [];
-                        return [{
-                            id: idVal.current++,
-                            name: currentLane,
-                            message,
-                            timestamp: observation?.resultTime ?? "",
-                        }];
-                    });
+                if (ds && typeof ds.searchObservations === "function") {
+                    const windowStartIso = new Date(Math.max(0, Date.now() - DAILY_FILE_LOOKBACK_MS)).toISOString();
+                    const latestObservationQuery = await ds.searchObservations(
+                        new ObservationFilter({
+                            phenomenonTime: `${windowStartIso}/now`,
+                            order: 'desc',
+                        }),
+                        DAILY_FILE_MAX_MESSAGES,
+                    );
+                    const latestObservationArray = await latestObservationQuery.nextPage();
+                    if (!isActive()) return;
+                    if (Array.isArray(latestObservationArray) && latestObservationArray.length > 0) {
+                        messages = latestObservationArray.flatMap((observation: any) => {
+                            const message = observation?.result?.rpmMessage
+                                ?? observation?.result?.rapiscanMessage
+                                ?? observation?.result?.aspectMessage;
+                            if (!message) return [];
+                            return [{
+                                id: idVal.current++,
+                                name: currentLane,
+                                message,
+                                timestamp: observation?.resultTime ?? "",
+                            }];
+                        });
+                    }
                 }
             } catch {
                 // Live-only dailyFile deployments store 0 persisted ConSys rows; fall through

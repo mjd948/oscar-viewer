@@ -1041,6 +1041,7 @@
   "healthPostureUpsUnconfigured": "UPS 未配置",
   "healthPostureDiskPct": "磁盘 {pct}%",
   "healthPostureNtpMs": "NTP {ms} ms",
+  "healthPostureInodesPct": "Inode {pct}%",
   "healthFilterNeedsAttention": "需要关注",
   "healthFilterMaintenanceIssues": "维护问题",
   "healthFilterGroupAria": "按健康状态筛选通道",

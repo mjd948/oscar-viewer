@@ -1041,6 +1041,7 @@
   "healthPostureUpsUnconfigured": "UPS не настроен",
   "healthPostureDiskPct": "Диск {pct}%",
   "healthPostureNtpMs": "NTP {ms} мс",
+  "healthPostureInodesPct": "Inode {pct}%",
   "healthFilterNeedsAttention": "Требуют внимания",
   "healthFilterMaintenanceIssues": "Проблемы техобслуживания",
   "healthFilterGroupAria": "Фильтр полос по состоянию систем",

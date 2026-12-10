@@ -1045,6 +1045,7 @@
   "healthPostureUpsUnconfigured": "Onduleur non configuré",
   "healthPostureDiskPct": "Disque {pct}%",
   "healthPostureNtpMs": "NTP {ms} ms",
+  "healthPostureInodesPct": "Inodes {pct}%",
   "healthFilterNeedsAttention": "À surveiller",
   "healthFilterMaintenanceIssues": "Avis de maintenance",
   "healthFilterGroupAria": "Filtrer les voies par état de santé",

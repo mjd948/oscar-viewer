@@ -118,6 +118,7 @@ export interface HostHealthSnapshot {
     nvmeMediaErrors?: number | null;
     usbBackupWearPctUsed?: number | null;
     hoursSinceVerifiedBackup?: number | null;
+    backupEnabled?: boolean | null;
     diskUsedPct?: number | null;
     projectedDaysTo85PctDisk?: number | null;
     cpuTempCMax?: number | null;
@@ -126,6 +127,19 @@ export interface HostHealthSnapshot {
     ntpMaxOffsetMs?: number | null;
     tlsCertDaysRemaining?: number | null;
     upsStatus?: string | null;
+    inodeUsedPct?: number | null;
+    inodeUsedCount?: number | null;
+    inodeTotalCount?: number | null;
+    maxFlatDirEntries?: number | null;
+    backupLastVerifiedAt?: string | null;
+    backupVerifyPassed?: boolean | null;
+    backupVerifyMessage?: string | null;
+    containerRuntime?: string | null;
+    wslVhdxBytes?: number | null;
+    wslVhdxSparse?: boolean | null;
+    dockerBackendRssBytes?: number | null;
+    vmmemWslBytes?: number | null;
+    hostWatchdogActive?: boolean | null;
 }
 
 export interface IndicatorAckState {

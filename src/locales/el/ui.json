@@ -1045,6 +1045,7 @@
   "healthPostureUpsUnconfigured": "UPS μη ρυθμισμένο",
   "healthPostureDiskPct": "Δίσκος {pct}%",
   "healthPostureNtpMs": "NTP {ms} ms",
+  "healthPostureInodesPct": "Inodes {pct}%",
   "healthFilterNeedsAttention": "Απαιτούν προσοχή",
   "healthFilterMaintenanceIssues": "Ζητήματα συντήρησης",
   "healthFilterGroupAria": "Φιλτράρισμα λωρίδων κατά κατάσταση υγείας",

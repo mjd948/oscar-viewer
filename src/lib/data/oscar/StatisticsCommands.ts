@@ -266,7 +266,13 @@ export async function getObservationStatisticsResult(
     if (!observationId)
         throw new StatisticsCommandError("Completed statistics command did not include an observation ID");
 
-    const observation = await node.getObservationsApi().getObservationById(observationId);
+    const observationsApi = node && typeof node.getObservationsApi === "function"
+        ? node.getObservationsApi()
+        : null;
+    if (!observationsApi || typeof observationsApi.getObservationById !== "function")
+        throw new StatisticsCommandError("Node observations API is unavailable");
+
+    const observation = await observationsApi.getObservationById(observationId);
     if (signal)
         throwIfAborted(signal);
     const result = observation?.properties?.result;

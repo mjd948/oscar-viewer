@@ -19,6 +19,7 @@ import {RootState} from "@/lib/state/Store";
 import {EventType} from "osh-js/source/core/event/EventType";
 import {removeRealtimeEventSubscription} from "@/lib/data/oscar/RealtimeEventNotification";
 import {withLazyStreamConnector} from "@/lib/data/osh/Node";
+import {isServiceUnavailableStatusOrError} from "@/lib/data/osh/OshJsGuards";
 
 interface LaneStatusProps {
     dataSourcesByLane: LaneDSColl;
@@ -97,10 +98,11 @@ export default function LaneStatus(props: LaneStatusProps) {
         if (!gammaDatasource) return;
 
         const gammaDataStreamId = getRealtimeDataSourceStreamId(gammaDatasource);
-        if (!gammaDataStreamId) return;
+        const endpointUrl = gammaDatasource.properties?.endpointUrl;
+        if (!gammaDataStreamId || !endpointUrl) return;
 
         const dsAPI = new DataStreams(withLazyStreamConnector({
-            endpointUrl: `${gammaDatasource.properties.endpointUrl}`,
+            endpointUrl: `${endpointUrl}`,
             tls: gammaDatasource.properties.tls,
             connectorOpts: gammaDatasource.properties.connectorOpts,
             mqttOpts: gammaDatasource.properties.mqttOpts,
@@ -108,14 +110,17 @@ export default function LaneStatus(props: LaneStatusProps) {
         }));
 
         const gammaDataStream = await dsAPI.getDataStreamById(gammaDataStreamId);
+        if (!gammaDataStream || !isActive()) return;
         const latestObservationQuery = await gammaDataStream.searchObservations(new ObservationFilter({resultTime: 'latest'}), 1);
         const latestObservationArray = await latestObservationQuery.nextPage();
-        const latestObservation = latestObservationArray[0];
+        const latestObservation = latestObservationArray?.[0];
+        const alarmState = latestObservation?.result?.alarmState;
+        if (alarmState === undefined || alarmState === null) return;
 
         const initialLaneStatus: LaneStatusType = {
             id: -1,
             name: currentLane,
-            status: latestObservation.result.alarmState
+            status: alarmState
         }
         if (isActive())
             setLaneStatus(initialLaneStatus);
@@ -125,7 +130,7 @@ export default function LaneStatus(props: LaneStatusProps) {
         let active = true;
         if (props.dataSourcesByLane) {
             void fetchLatestStatus(() => active).catch((error) => {
-                if (active)
+                if (active && !isServiceUnavailableStatusOrError(error))
                     console.warn("Unable to fetch latest lane status", error);
             });
         }

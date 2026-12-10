@@ -15,6 +15,7 @@ import SuspenseLoad from "./_components/SuspenseLoad";
 import { LanguageProvider, useLanguage } from "@/app/contexts/LanguageContext";
 import { installSupportDiagnosticsRecorder } from "@/lib/data/oscar/SupportDiagnostics";
 import { installTunnelSessionSelfHeal } from "@/lib/data/oscar/TunnelSessionSelfHeal";
+import { installOshJsFetchAsJsonGuard } from "@/lib/data/osh/OshJsGuards";
 
 function ThemedAppShell({ children }: { children: ReactNode }) {
   const { direction } = useLanguage();
@@ -41,6 +42,7 @@ function ThemedAppShell({ children }: { children: ReactNode }) {
 
 export default function Providers({ children }: { children: ReactNode }) {
   useEffect(() => {
+    installOshJsFetchAsJsonGuard();
     installSupportDiagnosticsRecorder();
     installTunnelSessionSelfHeal();
   }, []);

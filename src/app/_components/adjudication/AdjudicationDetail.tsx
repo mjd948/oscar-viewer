@@ -1210,7 +1210,13 @@ export default function AdjudicationDetail(props: {
         }
     }
 
-    async function sendFileUploadRequest(filePaths: FileWithWebId[], node: INode, occupancyObsIdOverride?: string) {
+    async function sendFileUploadRequest(filePaths: FileWithWebId[], node: INode | null | undefined, occupancyObsIdOverride?: string) {
+        if (!node || !node.address) {
+            setAdjSnackMsg(t('eventLaneUnavailable', {lane: props.event?.laneId ?? ''}));
+            setColorStatus('error');
+            setOpenSnack(true);
+            return;
+        }
         const resolvedPathsByItem = new Map<FileWithWebId, string>();
         let newFileNames: string[] = [];
 
@@ -1428,6 +1434,37 @@ export default function AdjudicationDetail(props: {
         setSelectedWebIdResultId(event.target.value as string[]);
     };
 
+    const n42FallbackNode = useMemo<INode | null>(() => {
+        if (eventParentNode) return eventParentNode;
+        const targetNodeRef = props.event?.parentNode;
+        if (targetNodeRef) {
+            const matched = configuredNodes.find(
+                (n: INode) => n?.id === targetNodeRef || n?.name === targetNodeRef,
+            );
+            if (matched) return matched;
+        }
+        return configuredNodes.length === 1 ? configuredNodes[0] : null;
+    }, [eventParentNode, configuredNodes, props.event?.parentNode]);
+
+    const n42AttachmentPaths = useMemo<string[]>(() => {
+        const paths: string[] = [];
+        for (const adj of loggedAdjudications) {
+            if (Array.isArray(adj?.filePaths)) {
+                for (const fp of adj.filePaths) {
+                    if (typeof fp === 'string' && fp.trim().length > 0) {
+                        paths.push(fp.trim());
+                    }
+                }
+            }
+        }
+        for (const item of uploadedFiles) {
+            if (typeof item?.serverPath === 'string' && item.serverPath.trim().length > 0) {
+                paths.push(item.serverPath.trim());
+            }
+        }
+        return Array.from(new Set(paths));
+    }, [loggedAdjudications, uploadedFiles]);
+
     return (
         <Stack spacing={2}>
             <Paper variant='outlined' sx={{ p: 2 }}>
@@ -1438,6 +1475,8 @@ export default function AdjudicationDetail(props: {
                             event={props.event}
                             occupancyObsIdOverride={adjData?.occupancyObsId || props.event.occupancyObsId}
                             refreshNonce={spectroscopicRefreshNonce}
+                            node={n42FallbackNode}
+                            attachmentPaths={n42AttachmentPaths}
                             onApplyDeviceIsotopes={handleApplyDeviceIsotopes}
                         />
                     </Grid>
@@ -1461,7 +1500,7 @@ export default function AdjudicationDetail(props: {
                     <Grid item xs={12}>
                         <AdjudicationLog
                             event={props.event}
-                            node={laneMapRef.current.get(props.event.laneId)?.parentNode}
+                            node={laneMapRef?.current?.get(props.event.laneId)?.parentNode ?? n42FallbackNode ?? undefined}
                             shouldFetch={shouldFetchLogs}
                             onFetchComplete={onFetchComplete}
                             onAdjudicationsChange={setLoggedAdjudications}

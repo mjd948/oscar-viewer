@@ -1045,6 +1045,7 @@
   "healthPostureUpsUnconfigured": "UPS Not Configured",
   "healthPostureDiskPct": "Disk {pct}%",
   "healthPostureNtpMs": "NTP {ms} ms",
+  "healthPostureInodesPct": "Inodes {pct}%",
   "healthFilterNeedsAttention": "Needs attention",
   "healthFilterMaintenanceIssues": "Maintenance issues",
   "healthFilterGroupAria": "Filter lanes by health status",

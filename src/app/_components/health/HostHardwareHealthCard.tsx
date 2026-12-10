@@ -8,6 +8,7 @@
 import React from "react";
 import {Box, Chip, Paper, Stack, Typography} from "@mui/material";
 import {
+    CheckCircleOutlineRounded,
     DnsRounded,
     WarningAmberRounded,
 } from "@mui/icons-material";
@@ -19,6 +20,87 @@ export interface HostHardwareHealthCardProps {
     snapshot: HostHealthSnapshot | null | undefined;
 }
 
+const BYTES_KIB = 1024;
+const BYTES_MIB = 1024 ** 2;
+const BYTES_GIB = 1024 ** 3;
+const FLAT_DIR_WARNING_ENTRIES = 100_000;
+const DOCKER_BACKEND_RSS_WARNING_BYTES = BYTES_GIB;
+
+function formatHostBytesCompact(bytes: number, intlLocale: string): string {
+    const safe = Number.isFinite(bytes) && bytes > 0 ? bytes : 0;
+    if (safe >= BYTES_GIB) {
+        const val = (safe / BYTES_GIB).toLocaleString(intlLocale, {
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1,
+        });
+        return `${val} GiB`;
+    }
+    if (safe >= BYTES_MIB) {
+        const val = Math.round(safe / BYTES_MIB).toLocaleString(intlLocale);
+        return `${val} MiB`;
+    }
+    if (safe >= BYTES_KIB) {
+        const val = Math.round(safe / BYTES_KIB).toLocaleString(intlLocale);
+        return `${val} KiB`;
+    }
+    return `${Math.round(safe).toLocaleString(intlLocale)} B`;
+}
+
+function formatHostCountCompact(count: number, intlLocale: string): string {
+    const safe = Number.isFinite(count) ? Math.max(0, Math.round(count)) : 0;
+    if (safe >= 10_000) {
+        try {
+            return new Intl.NumberFormat(intlLocale, {
+                notation: "compact",
+                maximumFractionDigits: 1,
+            }).format(safe);
+        } catch {
+            // Fall through to standard formatting
+        }
+    }
+    return safe.toLocaleString(intlLocale);
+}
+
+function formatHostTimestamp(raw: string | null | undefined, intlLocale: string): string | null {
+    if (!raw || typeof raw !== "string" || !raw.trim()) {
+        return null;
+    }
+    const parsed = new Date(raw);
+    return Number.isNaN(parsed.getTime()) ? raw : parsed.toLocaleString(intlLocale);
+}
+
+function formatContainerRuntimeLabel(
+    raw: string,
+    t: (key: string, params?: Record<string, string | number>) => string,
+): string {
+    const normalized = raw.trim().toLowerCase();
+    if (normalized === "wsl-native" || normalized === "windows-wsl-native" || normalized === "oscar-linux") {
+        return t("diagHostRuntimeWslNative");
+    }
+    if (normalized === "docker-desktop" || normalized === "windows-docker-desktop") {
+        return t("diagHostRuntimeDockerDesktop");
+    }
+    if (
+        normalized === "linux-dockerd"
+        || normalized === "docker-ce"
+        || normalized === "linux-docker-ce"
+        || normalized === "docker"
+    ) {
+        return t("diagHostRuntimeLinuxDockerCe");
+    }
+    return raw.trim();
+}
+
+interface HostHealthMetricItem {
+    key: string;
+    label: string;
+    value: string;
+    detail?: string | null;
+    alert?: boolean;
+    tone?: "default" | "success" | "warning";
+    testId?: string;
+}
+
 export default function HostHardwareHealthCard({snapshot}: HostHardwareHealthCardProps) {
     const {language, t} = useLanguage();
     const intlLocale = getIntlLocale(language);
@@ -27,13 +109,14 @@ export default function HostHardwareHealthCard({snapshot}: HostHardwareHealthCar
         return null;
     }
 
-    const metrics: Array<{label: string; value: string; alert?: boolean}> = [];
+    const metrics: HostHealthMetricItem[] = [];
 
     if (typeof snapshot.nvmeWearPctUsed === "number") {
         const sparePart = typeof snapshot.nvmeAvailableSparePct === "number"
             ? ` (${t("diagHostSparePct", {pct: Math.round(snapshot.nvmeAvailableSparePct)})})`
             : "";
         metrics.push({
+            key: "nvmeWear",
             label: t("diagHostNvmeWear"),
             value: `${Math.round(snapshot.nvmeWearPctUsed)}%${sparePart}`,
             alert: snapshot.nvmeWearPctUsed >= 80
@@ -48,6 +131,7 @@ export default function HostHardwareHealthCard({snapshot}: HostHardwareHealthCar
             ? ` · ${t("diagHostThrottles", {count: snapshot.cpuThermalThrottleDelta})}`
             : "";
         metrics.push({
+            key: "cpuThermal",
             label: t("diagHostCpuThermal"),
             value: `${tempPart}${throttlePart}`,
             alert: typeof snapshot.cpuThermalThrottleDelta === "number" && snapshot.cpuThermalThrottleDelta > 0,
@@ -60,22 +144,85 @@ export default function HostHardwareHealthCard({snapshot}: HostHardwareHealthCar
             ? ` · ${t("diagHostDaysTo85", {days: Math.round(snapshot.projectedDaysTo85PctDisk)})}`
             : "";
         metrics.push({
+            key: "diskForecast",
             label: t("diagHostDiskForecast"),
             value: `${usedPart}${daysPart}`,
             alert: typeof snapshot.projectedDaysTo85PctDisk === "number" && snapshot.projectedDaysTo85PctDisk <= 30,
         });
     }
 
+    const hasInodeCounts =
+        typeof snapshot.inodeUsedCount === "number"
+        && typeof snapshot.inodeTotalCount === "number"
+        && snapshot.inodeTotalCount > 0;
+    if (typeof snapshot.inodeUsedPct === "number" || hasInodeCounts) {
+        const effectivePct = typeof snapshot.inodeUsedPct === "number"
+            ? snapshot.inodeUsedPct
+            : ((snapshot.inodeUsedCount! / snapshot.inodeTotalCount!) * 100);
+        const countPart = hasInodeCounts
+            ? ` (${formatHostCountCompact(snapshot.inodeUsedCount!, intlLocale)} / ${formatHostCountCompact(snapshot.inodeTotalCount!, intlLocale)})`
+            : "";
+        metrics.push({
+            key: "inodes",
+            testId: "host-health-metric-inodes",
+            label: t("diagHostInodeUsage"),
+            value: `${effectivePct.toFixed(1)}%${countPart}`,
+            alert: effectivePct >= 80,
+        });
+    }
+
+    if (typeof snapshot.maxFlatDirEntries === "number") {
+        metrics.push({
+            key: "flatDir",
+            testId: "host-health-metric-flat-dir",
+            label: t("diagHostFlatDirEntries"),
+            value: t("diagHostFlatDirEntriesValue", {
+                count: Math.round(snapshot.maxFlatDirEntries).toLocaleString(intlLocale),
+            }),
+            alert: snapshot.maxFlatDirEntries >= FLAT_DIR_WARNING_ENTRIES,
+        });
+    }
+
     if (typeof snapshot.hoursSinceVerifiedBackup === "number") {
         metrics.push({
+            key: "backupAge",
             label: t("diagHostBackupAge"),
             value: `${snapshot.hoursSinceVerifiedBackup.toFixed(1)} ${t("upsRuntimeHoursShort")}`,
             alert: snapshot.hoursSinceVerifiedBackup > 48,
         });
     }
 
+    const showBackupVerification =
+        snapshot.backupEnabled === true || snapshot.backupVerifyPassed != null;
+    if (showBackupVerification) {
+        const statusText = snapshot.backupVerifyPassed === true
+            ? t("diagHostBackupVerifyPassed")
+            : snapshot.backupVerifyPassed === false
+                ? t("diagHostBackupVerifyFailed")
+                : t("diagHostBackupVerifyPending");
+        const verifiedAtLabel = formatHostTimestamp(snapshot.backupLastVerifiedAt, intlLocale);
+        const verifyMsg = typeof snapshot.backupVerifyMessage === "string"
+            && snapshot.backupVerifyMessage.trim().length > 0
+            ? snapshot.backupVerifyMessage.trim()
+            : null;
+        metrics.push({
+            key: "backupVerify",
+            testId: "host-health-metric-backup-verify",
+            label: t("diagHostBackupVerify"),
+            value: verifiedAtLabel ? `${statusText} · ${verifiedAtLabel}` : statusText,
+            detail: verifyMsg,
+            alert: snapshot.backupVerifyPassed === false,
+            tone: snapshot.backupVerifyPassed === true
+                ? "success"
+                : snapshot.backupVerifyPassed === false
+                    ? "warning"
+                    : "default",
+        });
+    }
+
     if (typeof snapshot.nicLinkSpeedMbps === "number") {
         metrics.push({
+            key: "nicSpeed",
             label: t("diagHostNicSpeed"),
             value: `${snapshot.nicLinkSpeedMbps} Mbps`,
             alert: snapshot.nicLinkSpeedMbps > 0 && snapshot.nicLinkSpeedMbps < 1000,
@@ -84,6 +231,7 @@ export default function HostHardwareHealthCard({snapshot}: HostHardwareHealthCar
 
     if (typeof snapshot.ntpMaxOffsetMs === "number") {
         metrics.push({
+            key: "ntpOffset",
             label: t("diagHostNtpOffset"),
             value: `${snapshot.ntpMaxOffsetMs.toFixed(1)} ms`,
             alert: Math.abs(snapshot.ntpMaxOffsetMs) > 500,
@@ -92,9 +240,73 @@ export default function HostHardwareHealthCard({snapshot}: HostHardwareHealthCar
 
     if (typeof snapshot.tlsCertDaysRemaining === "number") {
         metrics.push({
+            key: "tlsDays",
             label: t("diagHostTlsDays"),
             value: `${Math.round(snapshot.tlsCertDaysRemaining)} d`,
             alert: snapshot.tlsCertDaysRemaining <= 30,
+        });
+    }
+
+    if (typeof snapshot.hostWatchdogActive === "boolean") {
+        metrics.push({
+            key: "watchdog",
+            testId: "host-health-metric-watchdog",
+            label: t("diagHostWatchdog"),
+            value: snapshot.hostWatchdogActive
+                ? t("diagHostWatchdogActive")
+                : t("diagHostWatchdogInactive"),
+            tone: snapshot.hostWatchdogActive ? "success" : "default",
+        });
+    }
+
+    if (typeof snapshot.containerRuntime === "string" && snapshot.containerRuntime.trim().length > 0) {
+        metrics.push({
+            key: "containerRuntime",
+            testId: "host-health-metric-runtime",
+            label: t("diagHostContainerRuntime"),
+            value: formatContainerRuntimeLabel(snapshot.containerRuntime, t),
+        });
+    }
+
+    // Windows WSL 2 / Docker Desktop telemetry — rendered strictly when non-null so Linux hosts stay uncluttered
+    if (typeof snapshot.wslVhdxBytes === "number" || typeof snapshot.wslVhdxSparse === "boolean") {
+        const sizePart = typeof snapshot.wslVhdxBytes === "number"
+            ? formatHostBytesCompact(snapshot.wslVhdxBytes, intlLocale)
+            : null;
+        const sparsePart = typeof snapshot.wslVhdxSparse === "boolean"
+            ? (snapshot.wslVhdxSparse ? t("diagHostVhdxSparseYes") : t("diagHostVhdxSparseNo"))
+            : null;
+        const combined = [sizePart, sparsePart].filter(Boolean).join(" · ");
+        metrics.push({
+            key: "wslVhdx",
+            testId: "host-health-metric-wsl-vhdx",
+            label: t("diagHostWslVhdx"),
+            value: combined || "—",
+            alert: snapshot.wslVhdxSparse === false,
+            tone: snapshot.wslVhdxSparse === false
+                ? "warning"
+                : snapshot.wslVhdxSparse === true
+                    ? "success"
+                    : "default",
+        });
+    }
+
+    if (typeof snapshot.vmmemWslBytes === "number") {
+        metrics.push({
+            key: "vmmemWsl",
+            testId: "host-health-metric-vmmem-wsl",
+            label: t("diagHostVmmemWsl"),
+            value: formatHostBytesCompact(snapshot.vmmemWslBytes, intlLocale),
+        });
+    }
+
+    if (typeof snapshot.dockerBackendRssBytes === "number") {
+        metrics.push({
+            key: "dockerBackendRss",
+            testId: "host-health-metric-docker-backend-rss",
+            label: t("diagHostDockerBackendRss"),
+            value: formatHostBytesCompact(snapshot.dockerBackendRssBytes, intlLocale),
+            alert: snapshot.dockerBackendRssBytes >= DOCKER_BACKEND_RSS_WARNING_BYTES,
         });
     }
 
@@ -102,12 +314,7 @@ export default function HostHardwareHealthCard({snapshot}: HostHardwareHealthCar
         return null;
     }
 
-    const updatedLabel = snapshot.updatedAt
-        ? (() => {
-            const parsed = new Date(snapshot.updatedAt);
-            return Number.isNaN(parsed.getTime()) ? snapshot.updatedAt : parsed.toLocaleString(intlLocale);
-        })()
-        : null;
+    const updatedLabel = formatHostTimestamp(snapshot.updatedAt, intlLocale);
 
     const anyAlert = snapshot.stale || metrics.some((m) => m.alert);
 
@@ -130,7 +337,7 @@ export default function HostHardwareHealthCard({snapshot}: HostHardwareHealthCar
                     useFlexGap
                     flexWrap="wrap"
                 >
-                    <Stack direction="row" spacing={1} alignItems="center">
+                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
                         <DnsRounded fontSize="small" color={anyAlert ? "warning" : "primary"} aria-hidden="true"/>
                         <Typography variant="subtitle2" component="h3" fontWeight={700}>
                             {t("diagHostHardwareTitle")}
@@ -141,6 +348,34 @@ export default function HostHardwareHealthCard({snapshot}: HostHardwareHealthCar
                                 color="warning"
                                 icon={<WarningAmberRounded fontSize="small" aria-hidden="true"/>}
                                 label={t("upsStatusStale")}
+                            />
+                        )}
+                        {showBackupVerification && (
+                            <Chip
+                                size="small"
+                                data-testid="host-health-backup-verify-badge"
+                                color={
+                                    snapshot.backupVerifyPassed === true
+                                        ? "success"
+                                        : snapshot.backupVerifyPassed === false
+                                            ? "warning"
+                                            : "default"
+                                }
+                                variant={snapshot.backupVerifyPassed === false ? "filled" : "outlined"}
+                                icon={
+                                    snapshot.backupVerifyPassed === true
+                                        ? <CheckCircleOutlineRounded fontSize="small" aria-hidden="true"/>
+                                        : snapshot.backupVerifyPassed === false
+                                            ? <WarningAmberRounded fontSize="small" aria-hidden="true"/>
+                                            : undefined
+                                }
+                                label={
+                                    snapshot.backupVerifyPassed === true
+                                        ? t("diagHostBackupBadgeVerified")
+                                        : snapshot.backupVerifyPassed === false
+                                            ? t("diagHostBackupBadgeFailed")
+                                            : t("diagHostBackupBadgePending")
+                                }
                             />
                         )}
                     </Stack>
@@ -161,31 +396,49 @@ export default function HostHardwareHealthCard({snapshot}: HostHardwareHealthCar
                             m: 0,
                         }}
                     >
-                        {metrics.map((metric) => (
-                            <Box
-                                key={metric.label}
-                                sx={{
-                                    px: 1.25,
-                                    py: 0.75,
-                                    borderRadius: 1,
-                                    border: "1px solid",
-                                    borderColor: metric.alert ? "warning.main" : "divider",
-                                }}
-                            >
-                                <Typography component="dt" variant="caption" color="text.secondary" display="block">
-                                    {metric.label}
-                                </Typography>
-                                <Typography
-                                    component="dd"
-                                    variant="body2"
-                                    fontWeight={700}
-                                    color={metric.alert ? "warning.main" : "text.primary"}
-                                    sx={{m: 0}}
+                        {metrics.map((metric) => {
+                            const valueColor = metric.alert || metric.tone === "warning"
+                                ? "warning.main"
+                                : metric.tone === "success"
+                                    ? "success.main"
+                                    : "text.primary";
+                            return (
+                                <Box
+                                    key={metric.key}
+                                    data-testid={metric.testId}
+                                    sx={{
+                                        px: 1.25,
+                                        py: 0.75,
+                                        borderRadius: 1,
+                                        border: "1px solid",
+                                        borderColor: metric.alert ? "warning.main" : "divider",
+                                    }}
                                 >
-                                    {metric.value}
-                                </Typography>
-                            </Box>
-                        ))}
+                                    <Typography component="dt" variant="caption" color="text.secondary" display="block">
+                                        {metric.label}
+                                    </Typography>
+                                    <Typography
+                                        component="dd"
+                                        variant="body2"
+                                        fontWeight={700}
+                                        color={valueColor}
+                                        sx={{m: 0, overflowWrap: "anywhere"}}
+                                    >
+                                        {metric.value}
+                                    </Typography>
+                                    {metric.detail && (
+                                        <Typography
+                                            variant="caption"
+                                            color={metric.alert ? "warning.main" : "text.secondary"}
+                                            display="block"
+                                            sx={{mt: 0.25, overflowWrap: "anywhere"}}
+                                        >
+                                            {metric.detail}
+                                        </Typography>
+                                    )}
+                                </Box>
+                            );
+                        })}
                     </Box>
                 )}
             </Stack>

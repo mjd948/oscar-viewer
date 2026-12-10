@@ -22,6 +22,7 @@ export interface HostAdminStatus {
     agentActive: boolean;
     hostOs?: string;
     hostArch?: string;
+    containerRuntime?: string;
     oscarVersion?: string;
     lastHeartbeatUtc?: string | null;
     staleHeartbeat?: boolean;
@@ -168,6 +169,7 @@ export async function fetchHostAdminStatus(
         agentActive: Boolean(raw.agentActive),
         hostOs: typeof raw.hostOs === 'string' ? raw.hostOs : undefined,
         hostArch: typeof raw.hostArch === 'string' ? raw.hostArch : undefined,
+        containerRuntime: typeof raw.containerRuntime === 'string' ? raw.containerRuntime : undefined,
         oscarVersion: typeof raw.oscarVersion === 'string' ? raw.oscarVersion : undefined,
         lastHeartbeatUtc: raw.lastHeartbeatUtc ?? null,
         staleHeartbeat: Boolean(raw.staleHeartbeat),

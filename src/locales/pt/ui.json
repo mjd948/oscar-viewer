@@ -1041,6 +1041,7 @@
   "healthPostureUpsUnconfigured": "UPS Não Configurada",
   "healthPostureDiskPct": "Disco {pct}%",
   "healthPostureNtpMs": "NTP {ms} ms",
+  "healthPostureInodesPct": "Inodes {pct}%",
   "healthFilterNeedsAttention": "Requer atenção",
   "healthFilterMaintenanceIssues": "Problemas de manutenção",
   "healthFilterGroupAria": "Filtrar faixas por status de saúde",

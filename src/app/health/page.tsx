@@ -1042,6 +1042,26 @@ export default function HealthPage() {
                                 sx={{height: 20, fontSize: "0.7rem"}}
                             />
                         )}
+                        {typeof hostSnapshot?.inodeUsedPct === "number" && hostSnapshot.inodeUsedPct >= 80 && (
+                            <Chip
+                                size="small"
+                                variant="filled"
+                                color="warning"
+                                label={t("healthPostureInodesPct", {pct: Math.round(hostSnapshot.inodeUsedPct)})}
+                                data-testid="health-posture-inodes-chip"
+                                sx={{height: 20, fontSize: "0.7rem", fontWeight: 600}}
+                            />
+                        )}
+                        {hostSnapshot?.backupVerifyPassed === false && (
+                            <Chip
+                                size="small"
+                                variant="filled"
+                                color="warning"
+                                label={t("diagHostBackupBadgeFailed")}
+                                data-testid="health-posture-backup-verify-chip"
+                                sx={{height: 20, fontSize: "0.7rem", fontWeight: 600}}
+                            />
+                        )}
                     </Stack>
                 </Box>
             </Box>

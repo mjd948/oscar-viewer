@@ -239,16 +239,20 @@ export function isPassSpectroscopic(
 }
 
 export function buildNodeBucketBaseUrl(
-    node: Pick<INode, "address" | "port" | "isDefaultNode" | "oshPathRoot" | "bucketsEndpoint">,
+    node: Partial<Pick<INode, "address" | "port" | "isDefaultNode" | "oshPathRoot" | "bucketsEndpoint">> | null | undefined,
 ): string {
+    if (!node) {
+        return "/sensorhub/buckets";
+    }
     const oshRoot = (node.oshPathRoot ?? "/sensorhub").replace(/\/+$/, "");
     const rawBuckets = node.bucketsEndpoint ?? "/buckets";
     const bucketsPath = rawBuckets.startsWith("/") ? rawBuckets : `/${rawBuckets}`;
     const relative = `${oshRoot}${bucketsPath}`.replace(/\/+$/, "");
-    if (node.isDefaultNode && typeof window !== "undefined") {
+    if ((node.isDefaultNode && typeof window !== "undefined") || !node.address) {
         return relative;
     }
-    return `https://${node.address}:${node.port}${relative}`;
+    const portPart = node.port ? `:${node.port}` : "";
+    return `https://${node.address}${portPart}${relative}`;
 }
 
 export function buildPassCompositeKey(nodeId: string, laneKey: string, occupancyObsId: string): string {

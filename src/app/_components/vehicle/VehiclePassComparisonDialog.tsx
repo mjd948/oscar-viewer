@@ -901,7 +901,9 @@ export default function VehiclePassComparisonDialog({
             if (controller.signal.aborted || activeSessionKeyRef.current !== requestSessionKey) {
                 return;
             }
-            if (outcome.usedFastPath) {
+            const fastPathHydratedAnyProfile = outcome.usedFastPath
+                && outcome.passes.some(p => Array.isArray(p.radiationProfile) && p.radiationProfile.length > 0);
+            if (fastPathHydratedAnyProfile) {
                 setResult(prev => {
                     if (!prev) return prev;
                     const hydratedPasses = mergeRadiationProfilesFromPasses(

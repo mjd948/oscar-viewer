@@ -1,6 +1,18 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.4.1 — 2026-12-09
+
+### Release Alignment
+- Aligned OSCAR Viewer release version metadata with **OSCAR 4.4.1** (Windows headless `OSCAR-Linux` runtime parity patch and fast preflight volume estimation). Includes `ORNL/oscar-viewer#139` (`ScadaHealthAndN42Guards.cy.tsx` domain filename hygiene).
+
+## 4.4.0 (Gelato) — 2026-12-09
+
+### Added & Fixed
+- **SCADA Host Telemetry on `/health` (`ORNL/oscar-viewer#136`, `ORNL/oscar#257`, `#260`):** Extended `HostHardwareHealthCard` and the `/health` posture strip with optional additive SCADA fields (`inodeUsedPct`/counts, `maxFlatDirEntries`, closed-loop `backupVerifyPassed`/`backupLastVerifiedAt`, `hostWatchdogActive`, `containerRuntime`, and Windows-only `wslVhdxBytes`/`wslVhdxSparse`/`vmmemWslBytes`/`dockerBackendRssBytes` omitted cleanly on Linux) across all 11 locales (`4,288` strings, including Arabic and Urdu RTL).
+- **HTTP `503` Teardown `baseUrl` Guard (`ORNL/oscar-viewer#136`, `ORNL/oscar#261`):** Installed `OshJsGuards` to guard detached `osh-js` `fetchAsJson` callbacks and fail-closed SensorML lookups during Academy `End Session` and maintenance `503` teardown windows.
+- **Retired & Stopped Historical Lane N42 Display (`ORNL/oscar-viewer#136`, `ORNL/oscar#261`):** Added `N42HistoricalLoader` fallback so uploaded `.n42`/`.n42.xml` spectral reports remain viewable on stopped or retired lanes absent from active live lane maps.
+
 ## 4.3.9 — 2026-12-08
 
 ### Added & Fixed

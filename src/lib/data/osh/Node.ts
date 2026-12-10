@@ -6,6 +6,11 @@
 
 import {LaneMapEntry} from "@/lib/data/oscar/LaneCollection";
 import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
+import {
+    installOshJsFetchAsJsonGuard,
+    isServiceUnavailableStatusOrError,
+    safeResolveApiBaseUrl,
+} from "@/lib/data/osh/OshJsGuards";
 import DataStreamFilter from "osh-js/source/core/consysapi/datastream/DataStreamFilter.js";
 import DataStreams from "osh-js/source/core/consysapi/datastream/DataStreams.js";
 import System from "osh-js/source/core/consysapi/system/System.js";
@@ -36,6 +41,8 @@ import {extractFederationServiceUser} from "@/lib/data/oscar/AuthSessionApi";
 
 const LANE_SYSTEM_UID_PREFIX = "urn:osh:system:lane:";
 const SML_COLLECTION_CHUNK_SIZE = 100;
+
+installOshJsFetchAsJsonGuard();
 
 /**
  * Creates a per-instance lazy stream connector wrapper for osh-js ConnectedSystemsApi
@@ -840,17 +847,17 @@ export class Node implements INode {
         laneSystems: any[],
         keywordCache: Map<string, string[]>,
     ): Promise<any[]> {
-        if (typeof this.systemsApi?.baseUrl !== "function" || typeof fetch !== "function") {
+        if (typeof fetch !== "function") {
             return laneSystems;
         }
 
-        const baseUrl = this.systemsApi.baseUrl();
-        if (typeof baseUrl !== "string" || baseUrl.length === 0) {
+        const baseUrl = safeResolveApiBaseUrl(this.systemsApi);
+        if (!baseUrl) {
             return laneSystems;
         }
 
         const headers: Record<string, string> = {
-            ...(typeof this.systemsApi.getHeaders === "function" ? this.systemsApi.getHeaders() : {}),
+            ...(typeof this.systemsApi?.getHeaders === "function" ? (this.systemsApi.getHeaders() ?? {}) : {}),
             Accept: "application/sml+json, application/json",
         };
 
@@ -884,6 +891,12 @@ export class Node implements INode {
                     credentials: resolveFetchCredentials(url, headers),
                     headers,
                 });
+                if (isServiceUnavailableStatusOrError(response.status)) {
+                    // Server is shutting down / restarting (e.g. Academy End Session or maintenance
+                    // transition). Fail closed with empty keywords without fanning out per-lane
+                    // getSystemById fallback requests against an unavailable backend.
+                    return [];
+                }
                 if (!response.ok) {
                     unresolved.push(...chunk);
                     continue;
@@ -952,6 +965,10 @@ export class Node implements INode {
             return;
         }
 
+        if (!this.systemsApi || typeof this.systemsApi.getSystemById !== "function") {
+            return;
+        }
+
         try {
             const description = await this.systemsApi.getSystemById(
                 systemId,
@@ -967,7 +984,9 @@ export class Node implements INode {
         } catch (error) {
             // Fail closed: a lane whose assignment cannot be verified must not
             // leak into a scoped operational view.
-            console.warn(`Unable to load operational-view metadata for system ${systemId}`, error);
+            if (!isServiceUnavailableStatusOrError(error)) {
+                console.warn(`Unable to load operational-view metadata for system ${systemId}`, error);
+            }
         }
     }
 

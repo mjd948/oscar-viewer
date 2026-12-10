@@ -22,25 +22,17 @@ import {
     selectDeviceReportIsotopes,
     UpSetSourceCategory,
 } from "@/lib/data/oscar/adjudication/IsotopeMapping";
+import {
+    extractN42FileBasename,
+    fetchBucketN42Reports,
+    fetchHistoricalN42FromNode,
+    type N42FileData,
+    type N42NodeLike,
+    type N42Report,
+} from "@/lib/data/oscar/adjudication/N42HistoricalLoader";
+import {isServiceUnavailableStatusOrError} from "@/lib/data/osh/OshJsGuards";
 
-export interface N42Report {
-    samplingTime: string;
-    duration: number;
-    linearSpectrumCount: number;
-    linearSpectrum: number[];
-    compressedSpectrumCount: number;
-    compressedSpectrum: number[];
-    gammaGrossCount: number;
-    neutronGrossCount: number;
-    dose: string;
-}
-
-interface N42FileData {
-    fileName: string;
-    foregroundReports: N42Report[];
-    backgroundReports: N42Report[];
-    alarmReports: N42AlarmReportItem[];
-}
+export type {N42Report};
 
 const FILENAME = "fileName";
 const OCCUPANCY_OBS_ID = "occupancyObsId";
@@ -48,78 +40,82 @@ const FOREGROUND_REPORTS = "foregroundReports";
 const BACKGROUND_REPORTS = "backgroundReports";
 const ALARM_REPORTS = "alarmReports";
 
+function resolveFallbackNode(
+    currLaneEntry: LaneMapEntry | undefined,
+    explicitNode: N42NodeLike | null | undefined,
+    laneMap: Map<string, LaneMapEntry> | undefined,
+    eventNodeId: string | undefined,
+): N42NodeLike | null {
+    if (currLaneEntry?.parentNode) return currLaneEntry.parentNode;
+    if (explicitNode) return explicitNode;
+    if (!laneMap || laneMap.size === 0) return null;
+
+    const uniqueNodes = new Map<string, N42NodeLike>();
+    for (const entry of laneMap.values()) {
+        const parent = entry?.parentNode;
+        if (!parent) continue;
+        if (eventNodeId && (parent.id === eventNodeId || parent.name === eventNodeId)) {
+            return parent;
+        }
+        const key = parent.id || `${parent.address}:${parent.port}`;
+        if (!uniqueNodes.has(key)) {
+            uniqueNodes.set(key, parent);
+        }
+    }
+    return uniqueNodes.size === 1 ? Array.from(uniqueNodes.values())[0] : null;
+}
+
 export default function N42Detail(props: {
     event: EventTableData;
     occupancyObsIdOverride?: string;
     refreshNonce?: number;
+    node?: N42NodeLike | null;
+    attachmentPaths?: readonly string[];
+    fetchImpl?: typeof fetch;
     onApplyDeviceIsotopes?: (isotopes: CanonicalIsotopeKey[], category: UpSetSourceCategory | null) => void;
     onDeviceIsotopesChange?: (isotopes: CanonicalIsotopeKey[], category: UpSetSourceCategory | null) => void;
 }) {
     const {t} = useLanguage();
-    const laneMapRef = useContext(DataSourceContext).laneMapRef;
+    const dataSourceContext = useContext(DataSourceContext);
+    const laneMapRef = dataSourceContext?.laneMapRef;
     const [fileDataMap, setFileDataMap] = useState<Map<string, N42FileData>>(new Map());
     const [currentPage, setCurrentPage] = useState(0);
 
-    const targetOccupancyObsId = props.occupancyObsIdOverride || props.event.occupancyObsId;
-    const currentLaneId = props.event.laneId;
+    const targetOccupancyObsId = props.occupancyObsIdOverride || props.event?.occupancyObsId;
+    const currentLaneId = props.event?.laneId;
+    const attachmentPathsKey = useMemo(
+        () => (props.attachmentPaths ?? []).filter(Boolean).join("\u0000"),
+        [props.attachmentPaths],
+    );
+    const stableAttachmentPaths = useMemo(
+        () => (attachmentPathsKey ? attachmentPathsKey.split("\u0000") : []),
+        [attachmentPathsKey],
+    );
 
     useEffect(() => {
         setFileDataMap(new Map());
         setCurrentPage(0);
     }, [targetOccupancyObsId, currentLaneId]);
 
-    const fetchN42 = useCallback(async() => {
-        if (!targetOccupancyObsId) {
+    const fetchN42 = useCallback(async (signal?: AbortSignal) => {
+        if (!targetOccupancyObsId && stableAttachmentPaths.length === 0) {
             return;
         }
 
-        const currLaneEntry: LaneMapEntry = laneMapRef.current.get(currentLaneId);
-        if (!currLaneEntry) {
-            console.warn("Cannot load N42 data: lane entry is unavailable:", currentLaneId);
-            return;
-        }
-
-        const n42Stream = currLaneEntry.findDataStreamByObsProperty(N42_REPORT_DEF);
-        if (!n42Stream) {
-            console.warn("No N42 datastream found for this lane");
-            return;
-        }
+        const currLaneEntry: LaneMapEntry | undefined = currentLaneId
+            ? laneMapRef?.current?.get(currentLaneId)
+            : undefined;
+        const n42Stream = currLaneEntry?.findDataStreamByObsProperty?.(N42_REPORT_DEF);
+        const fallbackNode = resolveFallbackNode(
+            currLaneEntry,
+            props.node,
+            laneMapRef?.current,
+            props.event?.parentNode,
+        );
 
         const matched = new Map<string, N42FileData>();
         const MAX_SCAN_PAGES = 25;
         const PAGE_BATCH_SIZE = 100;
-
-        const collectMatches = async (filter: typeof ObservationFilter | undefined) => {
-            const query = await n42Stream.searchObservations(filter, PAGE_BATCH_SIZE);
-            let pagesRead = 0;
-
-            while (query.hasNext() && pagesRead < MAX_SCAN_PAGES) {
-                pagesRead += 1;
-                const obsCollection = await query.nextPage();
-
-                for (const obs of obsCollection) {
-                    const data = obs.result;
-                    if (!data) continue;
-
-                    if (data[OCCUPANCY_OBS_ID] !== targetOccupancyObsId) continue;
-
-                    const foreground: N42Report[] = data[FOREGROUND_REPORTS] ?? [];
-                    const background: N42Report[] = data[BACKGROUND_REPORTS] ?? [];
-                    const alarms: N42AlarmReportItem[] = data[ALARM_REPORTS] ?? [];
-                    if (foreground.length === 0 && background.length === 0 && alarms.length === 0) continue;
-
-                    const msgFileName: string | undefined = data[FILENAME];
-                    const key = msgFileName && msgFileName.length > 0 ? msgFileName : randomUUID();
-
-                    matched.set(key, {
-                        fileName: msgFileName ?? "",
-                        foregroundReports: foreground,
-                        backgroundReports: background,
-                        alarmReports: alarms,
-                    });
-                }
-            }
-        };
 
         const startMs = Date.parse(props.event?.startTime ?? "");
         const endMs = Date.parse(props.event?.endTime ?? "");
@@ -132,31 +128,110 @@ export default function N42Detail(props: {
         const upperBoundIso = hasEventBounds
             ? new Date(Math.max(windowEndMs, Date.now() + 5 * 60_000)).toISOString()
             : null;
-        const exactCql = `${OCCUPANCY_OBS_ID}='${String(targetOccupancyObsId).replace(/'/g, "''")}'`;
-        const encodedExactCql = encodeURIComponent(exactCql);
 
-        // Bound by phenomenonTime (preserved by osh-js DataStream.searchObservations) and push
-        // exact occupancyObsId matching to ConSys so N42 lookups prune hot/cold storage partitions
-        // and cover both inline emissions and later secondary-inspection N42 uploads in one query.
-        try {
-            if (windowStartIso && upperBoundIso) {
-                await collectMatches(new ObservationFilter({
-                    phenomenonTime: `${windowStartIso}/${upperBoundIso}`,
-                    filter: encodedExactCql,
-                }));
-            } else {
-                await collectMatches(new ObservationFilter({
-                    filter: encodedExactCql,
-                }));
+        if (n42Stream && targetOccupancyObsId) {
+            const collectMatches = async (filter: typeof ObservationFilter | undefined) => {
+                const query = await n42Stream.searchObservations(filter, PAGE_BATCH_SIZE);
+                let pagesRead = 0;
+
+                while (query.hasNext() && pagesRead < MAX_SCAN_PAGES) {
+                    if (signal?.aborted) return;
+                    pagesRead += 1;
+                    const obsCollection = await query.nextPage();
+
+                    for (const obs of obsCollection) {
+                        const data = obs.result;
+                        if (!data) continue;
+
+                        if (data[OCCUPANCY_OBS_ID] !== targetOccupancyObsId) continue;
+
+                        const foreground: N42Report[] = data[FOREGROUND_REPORTS] ?? [];
+                        const background: N42Report[] = data[BACKGROUND_REPORTS] ?? [];
+                        const alarms: N42AlarmReportItem[] = data[ALARM_REPORTS] ?? [];
+                        if (foreground.length === 0 && background.length === 0 && alarms.length === 0) continue;
+
+                        const msgFileName: string | undefined = data[FILENAME];
+                        const key = msgFileName && msgFileName.length > 0 ? msgFileName : randomUUID();
+
+                        matched.set(key, {
+                            fileName: msgFileName ?? "",
+                            foregroundReports: foreground,
+                            backgroundReports: background,
+                            alarmReports: alarms,
+                        });
+                    }
+                }
+            };
+
+            const exactCql = `${OCCUPANCY_OBS_ID}='${String(targetOccupancyObsId).replace(/'/g, "''")}'`;
+            const encodedExactCql = encodeURIComponent(exactCql);
+
+            // Bound by phenomenonTime (preserved by osh-js DataStream.searchObservations) and push
+            // exact occupancyObsId matching to ConSys so N42 lookups prune hot/cold storage partitions
+            // and cover both inline emissions and later secondary-inspection N42 uploads in one query.
+            try {
+                if (windowStartIso && upperBoundIso) {
+                    await collectMatches(new ObservationFilter({
+                        phenomenonTime: `${windowStartIso}/${upperBoundIso}`,
+                        filter: encodedExactCql,
+                    }));
+                } else {
+                    await collectMatches(new ObservationFilter({
+                        filter: encodedExactCql,
+                    }));
+                }
+            } catch (error) {
+                if (!isServiceUnavailableStatusOrError(error)) {
+                    console.warn("Filtered N42 query failed; falling back to bounded phenomenonTime window", error);
+                    if (windowStartIso && windowEndIso) {
+                        try {
+                            await collectMatches(new ObservationFilter({
+                                phenomenonTime: `${windowStartIso}/${windowEndIso}`,
+                            }));
+                        } catch {
+                            // Fall through to historical/bucket fallback below
+                        }
+                    }
+                }
             }
-        } catch (error) {
-            console.warn("Filtered N42 query failed; falling back to bounded phenomenonTime window", error);
-            if (windowStartIso && windowEndIso) {
-                await collectMatches(new ObservationFilter({
-                    phenomenonTime: `${windowStartIso}/${windowEndIso}`,
-                }));
-            }
+        } else if (fallbackNode && targetOccupancyObsId) {
+            // Stopped (`autoStart: false`) or retired historical lane: active lane discovery does not
+            // expose an N42 datastream, so resolve historical N42 datastreams directly via ConSys REST.
+            const historicalMatches = await fetchHistoricalN42FromNode({
+                node: fallbackNode,
+                laneName: currentLaneId,
+                laneSystemId: currLaneEntry?.laneSystem?.properties?.id ?? props.event?.laneSystemId ?? null,
+                targetOccupancyObsId,
+                windowStartIso,
+                windowEndIso,
+                upperBoundIso,
+                fetchImpl: props.fetchImpl,
+                signal,
+            });
+            historicalMatches.forEach((val, key) => matched.set(key, val));
         }
+
+        if (signal?.aborted) return;
+
+        // If uploaded `.n42` adjudication bucket files exist (e.g., secondary-inspection uploads on a
+        // retired/stopped historical lane without a running N42Output module), parse them directly.
+        if (stableAttachmentPaths.length > 0) {
+            const existingNames = new Set<string>();
+            matched.forEach((entry, key) => {
+                const candidate = extractN42FileBasename(entry.fileName || key);
+                if (candidate) existingNames.add(candidate.toLowerCase());
+            });
+            const bucketMatches = await fetchBucketN42Reports({
+                node: fallbackNode,
+                attachmentPaths: stableAttachmentPaths,
+                existingFileNames: existingNames,
+                fetchImpl: props.fetchImpl,
+                signal,
+            });
+            bucketMatches.forEach((val, key) => matched.set(key, val));
+        }
+
+        if (signal?.aborted) return;
 
         if (matched.size > 0) {
             setFileDataMap(prev => {
@@ -165,32 +240,45 @@ export default function N42Detail(props: {
                 return next;
             });
         }
-    }, [targetOccupancyObsId, currentLaneId, laneMapRef, props.event?.startTime, props.event?.endTime]);
+    }, [
+        targetOccupancyObsId,
+        currentLaneId,
+        laneMapRef,
+        props.node,
+        props.event?.parentNode,
+        props.event?.laneSystemId,
+        props.event?.startTime,
+        props.event?.endTime,
+        props.fetchImpl,
+        stableAttachmentPaths,
+    ]);
 
     useEffect(() => {
-        if (props.event && targetOccupancyObsId) void fetchN42();
-    }, [props.event, targetOccupancyObsId, props.refreshNonce, fetchN42]);
+        if (!props.event || (!targetOccupancyObsId && stableAttachmentPaths.length === 0)) {
+            return;
+        }
+        const controller = new AbortController();
+        void fetchN42(controller.signal);
+        return () => controller.abort();
+    }, [props.event, targetOccupancyObsId, stableAttachmentPaths.length, props.refreshNonce, fetchN42]);
 
     useEffect(() => {
-        if (!targetOccupancyObsId) {
+        if (!targetOccupancyObsId || !currentLaneId) {
             return;
         }
 
-        const currLaneEntry: LaneMapEntry = laneMapRef.current.get(currentLaneId);
+        const currLaneEntry: LaneMapEntry | undefined = laneMapRef?.current?.get(currentLaneId);
         if (!currLaneEntry) {
-            console.warn("Cannot subscribe to N42 data: lane entry is unavailable:", currentLaneId);
             return;
         }
 
-        const n42Stream = currLaneEntry.findDataStreamByObsProperty(N42_REPORT_DEF);
+        const n42Stream = currLaneEntry.findDataStreamByObsProperty?.(N42_REPORT_DEF);
         if (!n42Stream) {
-            console.warn("No N42 datastream found for this lane");
             return;
         }
 
         const n42Source = findRealtimeDataSourceForStream(currLaneEntry, n42Stream);
         if (!n42Source) {
-            console.warn("No N42 data source found for this lane");
             return;
         }
 

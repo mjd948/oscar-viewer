@@ -1041,6 +1041,7 @@
   "healthPostureUpsUnconfigured": "UPS कॉन्फ़िगर नहीं",
   "healthPostureDiskPct": "डिस्क {pct}%",
   "healthPostureNtpMs": "NTP {ms} ms",
+  "healthPostureInodesPct": "इनोड {pct}%",
   "healthFilterNeedsAttention": "ध्यान आवश्यक",
   "healthFilterMaintenanceIssues": "रखरखाव समस्याएँ",
   "healthFilterGroupAria": "स्वास्थ्य स्थिति के अनुसार लेन फ़िल्टर करें",
