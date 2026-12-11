@@ -1060,5 +1060,7 @@
   "diagObsHostSmartWithUsb": "SMART স্টোরেজ সতর্কতা (NVMe ক্ষয় {wearPct}%, অতিরিক্ত {sparePct}%, মিডিয়া ত্রুটি {mediaErrors}, USB ব্যাকআপ SSD ক্ষয় {usbWearPct}%)",
   "diagObsPowerLossSimultaneousWithLabels": "≤30 সেকেন্ডের মধ্যে {lanes}টি লেনে ({laneLabels}) যুগপৎ ক্যাবিনেট/বিদ্যুৎ হস্তক্ষেপ শুরু",
   "diagObsGammaDriftSlowRampPeer": "ধীর বহু-মাসব্যাপী গামা ভিত্তিরেখা বার্ধক্যজনিত ড্রিফট: {cleanDays}টি স্বাভাবিক দিনে সাইট মধ্যকের সাপেক্ষে সমকক্ষ-স্বাভাবিকীকৃত ভিত্তিরেখা {shiftPct}% {direction} (লেনের সরাসরি মান {baseline} → {recent} cps)।",
-  "diagObsGammaDriftSlowRampPeerValues": "ধীর বহু-মাসব্যাপী গামা ভিত্তিরেখা বার্ধক্যজনিত ড্রিফট: {cleanDays}টি স্বাভাবিক দিনে সাইট মধ্যকের সাপেক্ষে সমকক্ষ-স্বাভাবিকীকৃত ভিত্তিরেখা {shiftPct}% {direction} (লেনের সরাসরি মান {baseline} → {recent} cps বনাম সাইট মধ্যক {peerBaseline} → {peerRecent} cps)।"
+  "diagObsGammaDriftSlowRampPeerValues": "ধীর বহু-মাসব্যাপী গামা ভিত্তিরেখা বার্ধক্যজনিত ড্রিফট: {cleanDays}টি স্বাভাবিক দিনে সাইট মধ্যকের সাপেক্ষে সমকক্ষ-স্বাভাবিকীকৃত ভিত্তিরেখা {shiftPct}% {direction} (লেনের সরাসরি মান {baseline} → {recent} cps বনাম সাইট মধ্যক {peerBaseline} → {peerRecent} cps)।",
+  "diagHostVhdxExt4Used": "সক্রিয় ext4 ডেটা: {size}",
+  "diagHostVhdxSlack": "পুনরুদ্ধারযোগ্য স্থান: {size}"
 }

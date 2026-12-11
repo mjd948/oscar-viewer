@@ -507,6 +507,67 @@ describe("OSCAR v4.4.0 (Gelato): 503 Teardown baseUrl Guard, Retired-Lane N42 Di
             cy.get('[data-testid="host-health-metric-watchdog"]').should("contain.text", "Inactive");
         });
 
+        it("renders a healthy non-sparse Windows wsl-native host neutrally without a warning border", () => {
+            const healthyWindowsSnapshot: HostHealthSnapshot = {
+                configured: true,
+                available: true,
+                stale: false,
+                updatedAt: "2026-12-09T11:00:00Z",
+                diskUsedPct: 48.0,
+                inodeUsedPct: 12.0,
+                maxFlatDirEntries: 240,
+                backupEnabled: true,
+                backupVerifyPassed: true,
+                backupLastVerifiedAt: "2026-12-09T10:30:00Z",
+                containerRuntime: "windows-wsl-native",
+                wslVhdxBytes: Math.round(40.0 * 1024 ** 3),
+                wslVhdxSparse: false,
+                vmmemWslBytes: Math.round(3.1 * 1024 ** 3),
+                hostWatchdogActive: true,
+            };
+
+            cy.mount(
+                <LanguageProvider>
+                    <HostHardwareHealthCard snapshot={healthyWindowsSnapshot} />
+                </LanguageProvider>,
+            );
+
+            cy.get('[data-testid="host-hardware-health-card"]')
+                .should("be.visible")
+                .and("have.css", "border-left-width", "1px");
+            cy.get('[data-testid="host-health-metric-wsl-vhdx"]')
+                .should("contain.text", "40.0 GiB")
+                .and("contain.text", "Non-sparse");
+        });
+
+        it("renders Windows WSL 2 VHDX ext4 active data and reclaimable slack breakdown cleanly", () => {
+            const realitySnapshot: HostHealthSnapshot = {
+                configured: true,
+                available: true,
+                stale: false,
+                updatedAt: "2026-12-10T10:00:00Z",
+                diskUsedPct: 48.0,
+                containerRuntime: "windows-wsl-native",
+                wslVhdxBytes: Math.round(90.0 * 1024 ** 3),
+                wslVhdxSparse: false,
+                wslVhdxExt4UsedBytes: Math.round(74.5 * 1024 ** 3),
+                wslVhdxSlackBytes: Math.round(15.5 * 1024 ** 3),
+                hostWatchdogActive: true,
+            };
+
+            cy.mount(
+                <LanguageProvider>
+                    <HostHardwareHealthCard snapshot={realitySnapshot} />
+                </LanguageProvider>,
+            );
+
+            cy.get('[data-testid="host-health-metric-wsl-vhdx"]')
+                .should("contain.text", "90.0 GiB")
+                .and("contain.text", "Non-sparse")
+                .and("contain.text", "Active ext4: 74.5 GiB")
+                .and("contain.text", "Reclaimable slack: 15.5 GiB");
+        });
+
         it("renders SCADA telemetry cleanly in Arabic RTL layout without horizontal overflow", () => {
             window.localStorage.setItem("language", "ar");
             const rtlSnapshot: HostHealthSnapshot = {

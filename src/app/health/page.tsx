@@ -337,10 +337,19 @@ export default function HealthPage() {
         };
     }, [hasSession]);
 
+    const hasOccupiedLane = useMemo(
+        () => lanes.some((lane) => lane.occupancyState === "occupied"),
+        [lanes],
+    );
+
     useEffect(() => {
+        if (activeTab !== "live" || !hasOccupiedLane) {
+            return;
+        }
+        setNow(Date.now());
         const timer = window.setInterval(() => setNow(Date.now()), 1000);
         return () => window.clearInterval(timer);
-    }, []);
+    }, [activeTab, hasOccupiedLane]);
 
     useEffect(() => {
         setCachedSession(getCachedSessionInfo());
@@ -594,6 +603,43 @@ export default function HealthPage() {
     const hasFleetContent = Boolean(
         (diagnosticsData?.fleetMatrix?.rows?.length ?? 0) > 0
         || (diagnosticsData?.mobileUnits?.length ?? 0) > 0,
+    );
+
+    const healthTabItems = useMemo(
+        () => [
+            {
+                id: `${tabIdPrefix}-tab-live`,
+                value: "live" as HealthTabId,
+                label: t("healthTabLive"),
+                testId: "health-tab-live",
+            },
+            {
+                id: `${tabIdPrefix}-tab-issues`,
+                value: "issues" as HealthTabId,
+                label: `${t("healthTabIssues")} (${issuesPosture.total})`,
+                testId: "health-tab-issues",
+            },
+            {
+                id: `${tabIdPrefix}-tab-fleet`,
+                value: "fleet" as HealthTabId,
+                label: t("healthTabFleet"),
+                testId: "health-tab-fleet",
+            },
+            {
+                id: `${tabIdPrefix}-tab-infrastructure`,
+                value: "infrastructure" as HealthTabId,
+                label: t("healthTabInfrastructure"),
+                testId: "health-tab-infrastructure",
+            },
+        ],
+        [issuesPosture.total, t, tabIdPrefix],
+    );
+
+    const handleHealthTabChange = useCallback(
+        (next: HealthTabId) => {
+            selectHealthTab(next);
+        },
+        [selectHealthTab],
     );
 
     const postureCardSx = (selected: boolean) => ({
@@ -1068,34 +1114,9 @@ export default function HealthPage() {
 
             {/* Single-Row URL-Synced 4-Tab Bar with modern overflow menu (modern-web-guidance: tabs Strategy 2 + menu) */}
             <OverflowTabs<HealthTabId>
-                items={[
-                    {
-                        id: `${tabIdPrefix}-tab-live`,
-                        value: "live",
-                        label: t("healthTabLive"),
-                        testId: "health-tab-live",
-                    },
-                    {
-                        id: `${tabIdPrefix}-tab-issues`,
-                        value: "issues",
-                        label: `${t("healthTabIssues")} (${issuesPosture.total})`,
-                        testId: "health-tab-issues",
-                    },
-                    {
-                        id: `${tabIdPrefix}-tab-fleet`,
-                        value: "fleet",
-                        label: t("healthTabFleet"),
-                        testId: "health-tab-fleet",
-                    },
-                    {
-                        id: `${tabIdPrefix}-tab-infrastructure`,
-                        value: "infrastructure",
-                        label: t("healthTabInfrastructure"),
-                        testId: "health-tab-infrastructure",
-                    },
-                ]}
+                items={healthTabItems}
                 value={activeTab}
-                onChange={(next) => selectHealthTab(next)}
+                onChange={handleHealthTabChange}
                 ariaLabel={t("healthTabsAria")}
                 tablistTestId="health-page-tabs"
                 moreButtonTestId="health-tabs-more-btn"
@@ -1612,6 +1633,7 @@ export default function HealthPage() {
                             <HostAdminConsole
                                 gatewayTlsStatus={gatewayTlsStatus}
                                 upsStatus={upsStatus}
+                                hostSnapshot={diagnosticsData?.hostSnapshot}
                                 onTlsRefreshed={refreshGatewayTlsNow}
                                 onUpsUpdated={refreshUpsStatusNow}
                             />

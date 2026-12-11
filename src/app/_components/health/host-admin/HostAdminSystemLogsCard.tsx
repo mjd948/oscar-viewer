@@ -38,10 +38,25 @@ import {
     HostAdminResultOutputBox,
     type HostAdminRunActionFn,
     type HostAdminTranslateFn,
+    type PendingConfirmRequest,
 } from '@/app/_components/health/host-admin/hostAdminShared';
+import type { HostHealthSnapshot } from '@/lib/data/oscar/SubsystemDiagnosticsApi';
+
+const WAIT_FOR_IDLE_PRESETS = [0, 600, 1800, 3600] as const;
+
+function formatCompactBytes(bytes: number | null | undefined, intlLocale: string): string | null {
+    if (typeof bytes !== 'number' || !Number.isFinite(bytes) || bytes < 0) return null;
+    const gib = bytes / (1024 * 1024 * 1024);
+    if (gib >= 1) {
+        return `${new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(gib)} GiB`;
+    }
+    const mib = bytes / (1024 * 1024);
+    return `${new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 0 }).format(mib)} MiB`;
+}
 
 export interface HostAdminSystemLogsCardProps {
     idPrefix: string;
+    intlLocale?: string;
     t: HostAdminTranslateFn;
     expanded: boolean;
     onToggle: () => void;
@@ -50,12 +65,17 @@ export interface HostAdminSystemLogsCardProps {
     hostCheckResult: HostAdminTaskResult | undefined;
     hostHealthResult: HostAdminTaskResult | undefined;
     logsResult: HostAdminTaskResult | undefined;
+    showWslVhdxCompact?: boolean;
+    hostSnapshot?: HostHealthSnapshot | null;
+    wslVhdxCompactResult?: HostAdminTaskResult | undefined;
     copyText: (text: string) => Promise<void>;
     runAction: HostAdminRunActionFn;
+    openConfirm?: (req: PendingConfirmRequest) => void;
 }
 
 export default function HostAdminSystemLogsCard({
     idPrefix,
+    intlLocale = 'en-US',
     t,
     expanded,
     onToggle,
@@ -64,14 +84,57 @@ export default function HostAdminSystemLogsCard({
     hostCheckResult,
     hostHealthResult,
     logsResult,
+    showWslVhdxCompact = false,
+    hostSnapshot,
+    wslVhdxCompactResult,
     copyText,
     runAction,
+    openConfirm,
 }: HostAdminSystemLogsCardProps) {
     const [hostCheckAllowDhcp, setHostCheckAllowDhcp] = React.useState<boolean>(false);
     const [hostHealthEnsureInstalled, setHostHealthEnsureInstalled] = React.useState<boolean>(true);
     const [logService, setLogService] = React.useState<HostAdminLogService>('oscar');
     const [logTail, setLogTail] = React.useState<string>('200');
     const [logsFormError, setLogsFormError] = React.useState<string | null>(null);
+    const [waitForIdleSeconds, setWaitForIdleSeconds] = React.useState<number>(600);
+
+    const vhdxPhysicalLabel = formatCompactBytes(hostSnapshot?.wslVhdxBytes, intlLocale);
+    const vhdxExt4Label = formatCompactBytes(hostSnapshot?.wslVhdxExt4UsedBytes, intlLocale);
+    const computedSlackBytes =
+        typeof hostSnapshot?.wslVhdxSlackBytes === 'number'
+            ? hostSnapshot.wslVhdxSlackBytes
+            : typeof hostSnapshot?.wslVhdxBytes === 'number' && typeof hostSnapshot?.wslVhdxExt4UsedBytes === 'number'
+                ? Math.max(0, hostSnapshot.wslVhdxBytes - hostSnapshot.wslVhdxExt4UsedBytes)
+                : null;
+    const vhdxSlackLabel = formatCompactBytes(computedSlackBytes, intlLocale);
+
+    const handleRequestVhdxCompact = () => {
+        const trigger = async () => {
+            await runAction('wsl-vhdx-compact', {
+                confirm: 'COMPACT',
+                waitForIdleSeconds,
+            });
+        };
+        if (!openConfirm) {
+            void trigger();
+            return;
+        }
+        const summaryLine = vhdxPhysicalLabel && vhdxExt4Label && vhdxSlackLabel
+            ? t('hostAdminVhdxCompactConfirmStats', {
+                vhdx: vhdxPhysicalLabel,
+                ext4: vhdxExt4Label,
+                slack: vhdxSlackLabel,
+            })
+            : t('hostAdminVhdxCompactConfirmStatsFallback');
+        openConfirm({
+            title: t('hostAdminVhdxCompactConfirmTitle'),
+            body: `${summaryLine} ${t('hostAdminVhdxCompactConfirmBody')}`,
+            confirmLabel: t('hostAdminVhdxCompactConfirmBtn'),
+            confirmColor: 'warning',
+            requiredConfirmText: 'COMPACT',
+            onConfirm: trigger,
+        });
+    };
 
     const hostCheckItems = React.useMemo(() => extractHostCheckItems(hostCheckResult), [hostCheckResult]);
     const hostCheckCounts = React.useMemo(() => {
@@ -264,6 +327,102 @@ export default function HostAdminSystemLogsCard({
                     </Stack>
                     <HostAdminResultOutputBox result={hostHealthResult} testId="host-admin-host-health-result" t={t} />
                 </Box>
+
+                {/* Windows-Only Guided WSL 2 VHDX Storage Reality & Safe Compaction */}
+                {showWslVhdxCompact && (
+                    <>
+                        <Divider />
+                        <Box data-testid="host-admin-wsl-vhdx-section">
+                            <Typography variant="subtitle2" component="h4" fontWeight={700} sx={{ mb: 0.5 }}>
+                                {t('hostAdminVhdxTitle')}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary" sx={{ mb: 1.25 }}>
+                                {t('hostAdminVhdxDesc')}
+                            </Typography>
+                            {(vhdxPhysicalLabel || vhdxExt4Label || vhdxSlackLabel) && (
+                                <Stack
+                                    direction="row"
+                                    spacing={1}
+                                    flexWrap="wrap"
+                                    useFlexGap
+                                    sx={{ mb: 1.5 }}
+                                    data-testid="host-admin-wsl-vhdx-stats"
+                                >
+                                    {vhdxPhysicalLabel && (
+                                        <Chip
+                                            size="small"
+                                            variant="outlined"
+                                            label={t('hostAdminVhdxChipPhysical', { size: vhdxPhysicalLabel })}
+                                        />
+                                    )}
+                                    {vhdxExt4Label && (
+                                        <Chip
+                                            size="small"
+                                            variant="outlined"
+                                            color="primary"
+                                            label={t('hostAdminVhdxChipActive', { size: vhdxExt4Label })}
+                                        />
+                                    )}
+                                    {vhdxSlackLabel && (
+                                        <Chip
+                                            size="small"
+                                            variant="outlined"
+                                            color="info"
+                                            label={t('hostAdminVhdxChipSlack', { size: vhdxSlackLabel })}
+                                        />
+                                    )}
+                                </Stack>
+                            )}
+                            <Stack
+                                direction={{ xs: 'column', sm: 'row' }}
+                                spacing={1.25}
+                                alignItems={{ xs: 'stretch', sm: 'center' }}
+                                flexWrap="wrap"
+                                useFlexGap
+                            >
+                                <FormControl size="small" sx={{ minInlineSize: 220 }}>
+                                    <InputLabel id={`${idPrefix}-vhdx-wait-label`}>
+                                        {t('hostAdminVhdxWaitLabel')}
+                                    </InputLabel>
+                                    <Select
+                                        labelId={`${idPrefix}-vhdx-wait-label`}
+                                        label={t('hostAdminVhdxWaitLabel')}
+                                        value={waitForIdleSeconds}
+                                        disabled={actionsDisabled}
+                                        onChange={(e) => setWaitForIdleSeconds(Number(e.target.value))}
+                                        data-testid="host-admin-wsl-vhdx-wait-select"
+                                    >
+                                        {WAIT_FOR_IDLE_PRESETS.map((secs) => (
+                                            <MenuItem key={secs} value={secs}>
+                                                {secs === 0
+                                                    ? t('hostAdminVhdxWaitImmediate')
+                                                    : t('hostAdminVhdxWaitMinutes', { minutes: Math.round(secs / 60) })}
+                                            </MenuItem>
+                                        ))}
+                                    </Select>
+                                </FormControl>
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    variant="outlined"
+                                    color="warning"
+                                    disabled={actionsDisabled}
+                                    onClick={handleRequestVhdxCompact}
+                                    data-testid="host-admin-wsl-vhdx-compact-btn"
+                                    sx={{ minBlockSize: 40 }}
+                                >
+                                    {t('hostAdminVhdxCompactBtn')}
+                                </Button>
+                            </Stack>
+                            <HostAdminResultOutputBox
+                                result={wslVhdxCompactResult}
+                                testId="host-admin-wsl-vhdx-compact-result"
+                                t={t}
+                                collapsible
+                            />
+                        </Box>
+                    </>
+                )}
 
                 <Divider />
 

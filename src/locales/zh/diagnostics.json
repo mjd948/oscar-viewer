@@ -1060,5 +1060,7 @@
   "diagObsHostSmartWithUsb": "SMART 存储警告（NVMe 损耗度 {wearPct}%，备用块 {sparePct}%，介质错误 {mediaErrors}，USB 备份 SSD 损耗度 {usbWearPct}%）",
   "diagObsPowerLossSimultaneousWithLabels": "{lanes} 条通道（{laneLabels}）在 ≤30 秒内同步触发机柜/电源防拆告警",
   "diagObsGammaDriftSlowRampPeer": "多月渐进式伽马基线老化漂移：在 {cleanDays} 个洁净日内，相对站点同站中位数的归一化基线{direction}了 {shiftPct}%（通道原始值 {baseline} → {recent} cps）。",
-  "diagObsGammaDriftSlowRampPeerValues": "多月渐进式伽马基线老化漂移：在 {cleanDays} 个洁净日内，相对站点同站中位数的归一化基线{direction}了 {shiftPct}%（通道原始值 {baseline} → {recent} cps，站点中位数 {peerBaseline} → {peerRecent} cps）。"
+  "diagObsGammaDriftSlowRampPeerValues": "多月渐进式伽马基线老化漂移：在 {cleanDays} 个洁净日内，相对站点同站中位数的归一化基线{direction}了 {shiftPct}%（通道原始值 {baseline} → {recent} cps，站点中位数 {peerBaseline} → {peerRecent} cps）。",
+  "diagHostVhdxExt4Used": "活动 ext4 数据：{size}",
+  "diagHostVhdxSlack": "可回收空闲空间：{size}"
 }

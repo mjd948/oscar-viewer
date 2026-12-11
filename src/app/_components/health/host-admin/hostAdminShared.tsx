@@ -45,6 +45,8 @@ export interface HostAdminRunningTask {
     action: string;
     requestId?: string;
     state: HostAdminTaskState;
+    cancellable?: boolean;
+    summary?: string;
 }
 
 export interface PendingConfirmRequest {
@@ -52,6 +54,7 @@ export interface PendingConfirmRequest {
     body: string;
     confirmLabel: string;
     confirmColor?: 'primary' | 'warning' | 'error';
+    requiredConfirmText?: string;
     onConfirm: () => Promise<void>;
 }
 
@@ -84,12 +87,16 @@ export function translateHostAdminTaskState(
     switch (state) {
         case 'QUEUED':
             return t('hostAdminStateQueued');
+        case 'WAITING_FOR_IDLE':
+            return t('hostAdminStateWaitingForIdle');
         case 'RUNNING':
             return t('hostAdminStateRunning');
         case 'SUCCEEDED':
             return t('hostAdminStateSucceeded');
         case 'FAILED':
             return t('hostAdminStateFailed');
+        case 'CANCELLED':
+            return t('hostAdminStateCancelled');
         default:
             return state;
     }

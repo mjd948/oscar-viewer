@@ -521,6 +521,10 @@ export function useLaneHealthClock(lanes: LaneHealth[], thresholdMinutes = DEFAU
     const [now, setNow] = useState(() => Date.now());
 
     useEffect(() => {
+        const hasOccupied = lanes.some((lane) => lane.occupancyState === "occupied");
+        if (!hasOccupied) {
+            return;
+        }
         let timer: number | null = null;
         const scheduleNextDeadline = () => {
             const current = Date.now();
@@ -566,7 +570,7 @@ export function useLaneHealth() {
 
     useEffect(() => {
         if (!laneMapReady) {
-            setLanes([]);
+            setLanes((previous) => (previous.length === 0 ? previous : []));
             setIsLoading(true);
             return;
         }

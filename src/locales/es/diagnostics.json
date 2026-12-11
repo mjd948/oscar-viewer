@@ -1060,5 +1060,7 @@
   "diagObsHostSmartWithUsb": "aviso SMART de almacenamiento (desgaste NVMe {wearPct}%, reserva {sparePct}%, errores de medio {mediaErrors}, desgaste SSD USB de respaldo {usbWearPct}%)",
   "diagObsPowerLossSimultaneousWithLabels": "Activación simultánea de manipulación por energía/armario en {lanes} carriles ({laneLabels}) en ≤30 s",
   "diagObsGammaDriftSlowRampPeer": "Deriva gradual multimes del fondo gamma: la línea base normalizada por pares {direction} un {shiftPct}% respecto a la mediana del sitio en {cleanDays} días limpios (carril sin procesar {baseline} → {recent} cps).",
-  "diagObsGammaDriftSlowRampPeerValues": "Deriva gradual multimes del fondo gamma: la línea base normalizada por pares {direction} un {shiftPct}% respecto a la mediana del sitio en {cleanDays} días limpios (carril sin procesar {baseline} → {recent} cps frente a mediana del sitio {peerBaseline} → {peerRecent} cps)."
+  "diagObsGammaDriftSlowRampPeerValues": "Deriva gradual multimes del fondo gamma: la línea base normalizada por pares {direction} un {shiftPct}% respecto a la mediana del sitio en {cleanDays} días limpios (carril sin procesar {baseline} → {recent} cps frente a mediana del sitio {peerBaseline} → {peerRecent} cps).",
+  "diagHostVhdxExt4Used": "Datos ext4 activos: {size}",
+  "diagHostVhdxSlack": "Espacio recuperable: {size}"
 }

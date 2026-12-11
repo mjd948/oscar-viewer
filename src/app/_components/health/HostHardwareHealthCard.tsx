@@ -25,6 +25,9 @@ const BYTES_MIB = 1024 ** 2;
 const BYTES_GIB = 1024 ** 3;
 const FLAT_DIR_WARNING_ENTRIES = 100_000;
 const DOCKER_BACKEND_RSS_WARNING_BYTES = BYTES_GIB;
+const WSL_VHDX_PRESSURE_WARNING_BYTES = 200 * BYTES_GIB;
+const WSL_VHDX_ABSOLUTE_WARNING_BYTES = 500 * BYTES_GIB;
+const WSL_VHDX_PRESSURE_DISK_PCT = 75;
 
 function formatHostBytesCompact(bytes: number, intlLocale: string): string {
     const safe = Number.isFinite(bytes) && bytes > 0 ? bytes : 0;
@@ -277,17 +280,36 @@ export default function HostHardwareHealthCard({snapshot}: HostHardwareHealthCar
             ? (snapshot.wslVhdxSparse ? t("diagHostVhdxSparseYes") : t("diagHostVhdxSparseNo"))
             : null;
         const combined = [sizePart, sparsePart].filter(Boolean).join(" · ");
+        const ext4UsedPart = typeof snapshot.wslVhdxExt4UsedBytes === "number"
+            ? t("diagHostVhdxExt4Used", {
+                size: formatHostBytesCompact(snapshot.wslVhdxExt4UsedBytes, intlLocale),
+            })
+            : null;
+        const computedSlackBytes = typeof snapshot.wslVhdxSlackBytes === "number"
+            ? snapshot.wslVhdxSlackBytes
+            : (typeof snapshot.wslVhdxBytes === "number" && typeof snapshot.wslVhdxExt4UsedBytes === "number"
+                ? Math.max(0, snapshot.wslVhdxBytes - snapshot.wslVhdxExt4UsedBytes)
+                : null);
+        const slackPart = typeof computedSlackBytes === "number"
+            ? t("diagHostVhdxSlack", {
+                size: formatHostBytesCompact(computedSlackBytes, intlLocale),
+            })
+            : null;
+        const detail = [ext4UsedPart, slackPart].filter(Boolean).join(" · ") || undefined;
+        const vhdxAlert = typeof snapshot.wslVhdxBytes === "number" && (
+            (snapshot.wslVhdxBytes >= WSL_VHDX_PRESSURE_WARNING_BYTES
+                && typeof snapshot.diskUsedPct === "number"
+                && snapshot.diskUsedPct >= WSL_VHDX_PRESSURE_DISK_PCT)
+            || snapshot.wslVhdxBytes >= WSL_VHDX_ABSOLUTE_WARNING_BYTES
+        );
         metrics.push({
             key: "wslVhdx",
             testId: "host-health-metric-wsl-vhdx",
             label: t("diagHostWslVhdx"),
             value: combined || "—",
-            alert: snapshot.wslVhdxSparse === false,
-            tone: snapshot.wslVhdxSparse === false
-                ? "warning"
-                : snapshot.wslVhdxSparse === true
-                    ? "success"
-                    : "default",
+            detail,
+            alert: vhdxAlert,
+            tone: vhdxAlert ? "warning" : "default",
         });
     }
 

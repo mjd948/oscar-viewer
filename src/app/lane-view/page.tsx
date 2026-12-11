@@ -24,7 +24,7 @@ import EventTable from "@/app/_components/event-table/EventTable";
 import {useSelector} from "react-redux";
 import {selectLaneMap} from "@/lib/state/OSCARLaneSlice";
 import {RootState} from "@/lib/state/Store";
-import React, {useCallback, useContext, useEffect, useState} from "react";
+import React, {useCallback, useContext, useEffect, useRef, useState} from "react";
 import {
     isDailyFileDataStream,
     isGammaDataStream,
@@ -52,12 +52,16 @@ export default function LaneViewPage() {
 
     const savedToggleState = useSelector(selectLastToggleState)
     const laneMap = useSelector((state: RootState) => selectLaneMap(state))
-    const {laneMapRef, laneMapReady, readyLaneNames, scopedHref} = useContext(DataSourceContext);
+    const {laneMapRef, laneMapRevision = 0, laneMapReady, readyLaneNames, scopedHref} = useContext(DataSourceContext);
 
     const currentLane = useSelector((state: RootState) => state.laneView.currentLane);
     const laneReady = Boolean(currentLane && readyLaneNames.has(currentLane));
+    const activeLaneEntry = currentLane && laneReady
+        ? (laneMap?.get(currentLane) ?? laneMapRef?.current?.get(currentLane))
+        : undefined;
 
     const [entry, setEntry] = useState<LaneMapEntry>();
+    const boundLaneEntryRef = useRef<LaneMapEntry | undefined>(undefined);
     const [gammaDS, setGammaDS] =  useState<typeof ConSysApi>();
     const [neutronDS, setNeutronDS] =  useState<typeof ConSysApi>();
     const [thresholdDS, setThresholdDS] = useState<typeof ConSysApi>();
@@ -139,6 +143,7 @@ export default function LaneViewPage() {
     const collectDataSources = useCallback(async() => {
 
         if (!laneReady || !currentLane) {
+            boundLaneEntryRef.current = undefined;
             setEntry(undefined);
             setGammaDS(undefined);
             setNeutronDS(undefined);
@@ -148,15 +153,28 @@ export default function LaneViewPage() {
             return;
         }
 
-        const laneDsCollection = new LaneDSColl();
-
-        const lane = laneMapRef.current.get(currentLane);
+        const lane = activeLaneEntry ?? laneMapRef?.current?.get(currentLane);
 
         if (!lane) {
             console.warn("Lane not found for currentLane:", currentLane);
+            boundLaneEntryRef.current = undefined;
+            setEntry(undefined);
+            setGammaDS(undefined);
+            setNeutronDS(undefined);
+            setThresholdDS(undefined);
+            setTamperDS(undefined);
+            setDataSourcesByLane(null);
             return;
         }
 
+        // Preserve active chart and status subscriptions when an unrelated lane
+        // or node updates laneMapRevision while this lane's entry is unchanged.
+        if (boundLaneEntryRef.current === lane) {
+            return;
+        }
+        boundLaneEntryRef.current = lane;
+
+        const laneDsCollection = new LaneDSColl();
         setEntry(lane);
 
         let nextGammaDS: typeof ConSysApi | undefined;
@@ -206,7 +224,7 @@ export default function LaneViewPage() {
         setTamperDS(nextTamperDS);
         setDataSourcesByLane(laneDsCollection);
 
-    }, [currentLane, laneMapRef, laneReady]);
+    }, [activeLaneEntry, currentLane, laneMapRef, laneMapRevision, laneReady]);
 
     useEffect(() => {
         void collectDataSources();

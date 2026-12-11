@@ -13,6 +13,7 @@ import GlobalAlarmStreamMonitor, {
     resolveActiveLaneViewTarget,
 } from "../../src/app/hooks/useGlobalAlarmStreamMonitor";
 import EventTable from "../../src/app/_components/event-table/EventTable";
+import LaneViewPage from "../../src/app/lane-view/page";
 import {
     buildDiscoveryCacheKey,
     computeDiscoverySnapshotFingerprint,
@@ -39,7 +40,9 @@ import {
     ALARM_DEF,
     GAMMA_COUNT_DEF,
     HLS_VIDEO_DEF,
+    NEUTRON_COUNT_DEF,
     OCCUPANCY_PILLAR_DEF,
+    THRESHOLD_DEF,
 } from "../../src/lib/data/Constants";
 import oshReducer from "../../src/lib/state/OSHSlice";
 import laneReducer, {setLaneMap} from "../../src/lib/state/OSCARLaneSlice";
@@ -693,6 +696,249 @@ describe("WAN cellular performance: sessionStorage SWR discovery cache", () => {
             );
             expect(transientFail.changed).to.equal(false);
             expect(transientFail.failures).to.have.length(1);
+        });
+    });
+
+    it("ignores volatile live telemetry and command time-extent movement during SWR fingerprinting", async () => {
+        const snapT0 = createRawLaneSnapshot([5]);
+        snapT0.datastreams[0].phenomenonTime = ["2026-01-01T00:00:00Z", "2026-12-10T21:00:00Z"];
+        snapT0.datastreams[0].resultTime = ["2026-01-01T00:00:00Z", "2026-12-10T21:00:00Z"];
+        snapT0.datastreams[0].runTimes = [["2026-01-01T00:00:00Z", "2026-12-10T21:00:00Z"]];
+        snapT0.controlStreams[0].issueTime = ["2026-12-10T20:00:00Z", "2026-12-10T21:00:00Z"];
+        snapT0.controlStreams[0].executionTime = ["2026-12-10T20:00:00Z", "2026-12-10T21:00:00Z"];
+
+        const snapT1 = structuredClone(snapT0);
+        snapT1.datastreams[0].phenomenonTime = ["2026-01-01T00:00:00Z", "2026-12-10T21:00:03Z"];
+        snapT1.datastreams[0].resultTime = ["2026-01-01T00:00:00Z", "2026-12-10T21:00:03Z"];
+        snapT1.datastreams[0].runTimes = [["2026-01-01T00:00:00Z", "2026-12-10T21:00:03Z"]];
+        snapT1.controlStreams[0].issueTime = ["2026-12-10T20:00:00Z", "2026-12-10T21:00:03Z"];
+        snapT1.controlStreams[0].executionTime = ["2026-12-10T20:00:00Z", "2026-12-10T21:00:03Z"];
+
+        const fp0 = computeDiscoverySnapshotFingerprint(snapT0);
+        const fp1 = computeDiscoverySnapshotFingerprint(snapT1);
+        expect(fp1).to.equal(fp0);
+
+        const node = new Node({
+            id: "node-live-ticks",
+            name: "Site Alpha",
+            customNameSet: true,
+            address: "node-live.example",
+            port: 8443,
+            authenticationMode: "session",
+            isDefaultNode: true,
+        });
+        const existingLaneMap = node.hydrateLaneDiscoverySnapshot(snapT0, null);
+        const lane05 = existingLaneMap.get("Lane05")!;
+        const resetSpy = cy.spy(lane05, "resetDatasources");
+
+        let serverSnap = snapT1;
+        stubNodeLiveDiscoveryApis(node, () => serverSnap);
+
+        const unchanged = await revalidateDiscoveredLanes(
+            [node],
+            existingLaneMap,
+            null,
+            new Map([["node-live-ticks", fp0]]),
+            new Set(["node-live-ticks"]),
+            {authIdentity: "operator1|"},
+        );
+        expect(unchanged.changed).to.equal(false);
+        expect(unchanged.replacedEntries).to.have.length(0);
+        expect(resetSpy).not.to.have.been.called;
+
+        // Genuine structural metadata change still invalidates the fingerprint.
+        serverSnap = structuredClone(snapT1);
+        serverSnap.datastreams[0].name = "Gamma Lane05 Renamed";
+        expect(computeDiscoverySnapshotFingerprint(serverSnap)).to.not.equal(fp0);
+        const changed = await revalidateDiscoveredLanes(
+            [node],
+            existingLaneMap,
+            null,
+            new Map([["node-live-ticks", fp0]]),
+            new Set(["node-live-ticks"]),
+            {authIdentity: "operator1|"},
+        );
+        expect(changed.changed).to.equal(true);
+        expect(changed.replacedEntries).to.have.length(1);
+    });
+
+    it("re-binds LaneViewPage live chart and status datasources after SWR LaneMapEntry replacement", () => {
+        cy.intercept("GET", "**/observations*", {statusCode: 200, body: {items: []}});
+        cy.intercept("GET", "**/observations/count*", {statusCode: 200, body: {count: 0}});
+        cy.intercept("GET", "**/webrelay/**", {statusCode: 200, body: {isAdmin: false, lanes: []}});
+        cy.intercept("GET", "**/diagnostics/**", {statusCode: 200, body: {indicators: [], lanes: []}});
+
+        const buildChartLaneEntry = (generation: string) => {
+            const gammaSource = new MockRealtimeSource(`ds-gamma-5-${generation}`);
+            const neutronSource = new MockRealtimeSource(`ds-neutron-5-${generation}`);
+            const thresholdSource = new MockRealtimeSource(`ds-threshold-5-${generation}`);
+            (gammaSource as any).id = `rt-gamma-${generation}`;
+            (neutronSource as any).id = `rt-neutron-${generation}`;
+            (thresholdSource as any).id = `rt-threshold-${generation}`;
+            const lane: any = {
+                laneName: "Lane05",
+                isRS350Backpack: false,
+                laneSystem: {properties: {id: "sys-lane-5", properties: {uid: "urn:osh:system:lane:lane5", name: "Lane05"}}},
+                parentNode: {
+                    id: "node-local",
+                    name: "Local Node",
+                    getConnectedSystemsEndpoint: () => "/sensorhub/api",
+                    getBasicAuthHeader: () => ({}),
+                    getObservationsApi: () => ({
+                        searchObservations: async () => ({
+                            hasNext: () => false,
+                            nextPage: async () => [],
+                            fetchData: async () => [],
+                        }),
+                    }),
+                },
+                systems: [{properties: {id: "sys-rpm-5", properties: {uid: "urn:osh:rpm:lane5"}}}],
+                datastreams: [
+                    {
+                        properties: {
+                            id: `ds-gamma-5-${generation}`,
+                            "system@id": "sys-rpm-5",
+                            observedProperties: [{definition: ALARM_DEF}, {definition: GAMMA_COUNT_DEF}],
+                        },
+                    },
+                    {
+                        properties: {
+                            id: `ds-neutron-5-${generation}`,
+                            "system@id": "sys-rpm-5",
+                            observedProperties: [{definition: ALARM_DEF}, {definition: NEUTRON_COUNT_DEF}],
+                        },
+                    },
+                    {
+                        properties: {
+                            id: `ds-threshold-5-${generation}`,
+                            "system@id": "sys-rpm-5",
+                            observedProperties: [{definition: THRESHOLD_DEF}],
+                        },
+                    },
+                ],
+                controlStreams: [],
+                datasourcesRealtime: [gammaSource, neutronSource, thresholdSource],
+                resetDatasources: cy.stub().callsFake(() => {
+                    gammaSource.disconnect();
+                    neutronSource.disconnect();
+                    thresholdSource.disconnect();
+                }),
+                findDataStreamByObsProperty(obsProperty: string) {
+                    return this.datastreams.find((ds: any) =>
+                        ds.properties.observedProperties.some((p: any) => p.definition === obsProperty),
+                    );
+                },
+                lookupSystemIdFromDataStreamId: () => "sys-rpm-5",
+            };
+            return {lane, gammaSource, neutronSource, thresholdSource};
+        };
+
+        const v1 = buildChartLaneEntry("v1");
+        const v2 = buildChartLaneEntry("v2");
+        const initialMap = new Map<string, any>([["Lane05", v1.lane]]);
+
+        const store = configureStore({
+            reducer: {
+                oshSlice: oshReducer,
+                laneSlice: laneReducer,
+                laneView: laneViewReducer,
+                eventLogSlice: eventLogReducer,
+                eventPreview: eventPreviewReducer,
+                eventDetails: eventDetailsReducer,
+                oscarClient: oscarClientReducer,
+            },
+            middleware: (getDefault) => getDefault({serializableCheck: false, immutableCheck: false}),
+        });
+        store.dispatch(setCurrentLane("Lane05"));
+        store.dispatch(setLaneMap(new Map(initialMap)));
+
+        function SwrLaneViewHarness() {
+            const laneMapRef = React.useRef<Map<string, any>>(initialMap);
+            const [laneMapRevision, setLaneMapRevision] = React.useState(0);
+            const [readyLaneNames, setReadyLaneNames] = React.useState<Set<string>>(() => new Set(["Lane05"]));
+
+            return (
+                <DataSourceContext.Provider
+                    value={{
+                        laneMapRef,
+                        laneMapRevision,
+                        laneMapReady: true,
+                        readyLaneNames,
+                        activeViewKey: null,
+                        viewError: null,
+                        availableViews: [],
+                        totalCatalogLaneCount: 1,
+                        refreshOperationalViews: async () => {},
+                        setActiveView: () => {},
+                        scopedHref: (path: string) => path,
+                        currentSession: null,
+                        refreshSession: async () => {},
+                    } as any}
+                >
+                    <div style={{position: "relative", zIndex: 10, marginBottom: 24}}>
+                        <button
+                            data-testid="bump-unrelated-revision"
+                            onClick={() => {
+                                const sameEntryMap = new Map<string, any>([["Lane05", v1.lane]]);
+                                laneMapRef.current = sameEntryMap;
+                                setLaneMapRevision((rev) => rev + 1);
+                                store.dispatch(setLaneMap(sameEntryMap));
+                            }}
+                        >
+                            Bump Unrelated
+                        </button>
+                        <button
+                            data-testid="trigger-swr-replace"
+                            onClick={() => {
+                                v1.lane.resetDatasources();
+                                const nextMap = new Map<string, any>([["Lane05", v2.lane]]);
+                                laneMapRef.current = nextMap;
+                                setLaneMapRevision((rev) => rev + 1);
+                                setReadyLaneNames(new Set(nextMap.keys()));
+                                store.dispatch(setLaneMap(nextMap));
+                            }}
+                        >
+                            Trigger SWR Replace
+                        </button>
+                    </div>
+                    <LaneViewPage />
+                </DataSourceContext.Provider>
+            );
+        }
+
+        cy.mount(
+            <AppRouterContext.Provider value={createMockRouter()}>
+                <Provider store={store as any}>
+                    <ThemeProvider theme={getTheme("light")}>
+                        <LanguageProvider>
+                            <SwrLaneViewHarness />
+                        </LanguageProvider>
+                    </ThemeProvider>
+                </Provider>
+            </AppRouterContext.Provider>,
+        );
+
+        // Initial bind attaches v1 datasources.
+        cy.wrap(null).should(() => {
+            expect(v1.gammaSource.connectStub).to.have.been.called;
+            expect(v1.neutronSource.connectStub).to.have.been.called;
+            expect(v2.gammaSource.connectStub).not.to.have.been.called;
+        });
+
+        // Unrelated revision bump with identical LaneMapEntry reference must not tear down v1 streams.
+        cy.get('[data-testid="bump-unrelated-revision"]').click();
+        cy.wrap(null).should(() => {
+            expect(v1.gammaSource.disconnectStub).not.to.have.been.called;
+            expect(v2.gammaSource.connectStub).not.to.have.been.called;
+        });
+
+        // Genuine SWR replacement calls resetDatasources() on v1 and immediately binds v2 charts/status.
+        cy.get('[data-testid="trigger-swr-replace"]').click();
+        cy.wrap(null).should(() => {
+            expect(v1.lane.resetDatasources).to.have.been.calledOnce;
+            expect(v2.gammaSource.connectStub).to.have.been.called;
+            expect(v2.neutronSource.connectStub).to.have.been.called;
+            expect(v2.thresholdSource.connectStub).to.have.been.called;
         });
     });
 });

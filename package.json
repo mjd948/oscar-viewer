@@ -1,6 +1,6 @@
 {
   "name": "OSCAR-Viewer",
-  "version": "4.4.1",
+  "version": "4.4.4",
   "description": "Web operator and administration interface for ORNL OSCAR (Open Source Central Alarm Monitoring)",
   "main": "index.js",
   "scripts": {
@@ -48,7 +48,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/react-grid-layout": "^1.3.6",
     "@types/react-redux": "^7.1.24",
-    "cypress": "^16.4.0",
+    "cypress": "16.5.1",
     "react-to-print": "^3.1.1",
     "typescript": "^5.9.2",
     "vite": "^8.3.4",
@@ -92,5 +92,8 @@
   "bugs": {
     "url": "https://github.com/ORNL/oscar-viewer/issues"
   },
-  "homepage": "https://github.com/ORNL/oscar-viewer#readme"
+  "homepage": "https://github.com/ORNL/oscar-viewer#readme",
+  "overrides": {
+    "css-what": ">=8.1.0"
+  }
 }

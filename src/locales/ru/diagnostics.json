@@ -1060,5 +1060,7 @@
   "diagObsHostSmartWithUsb": "предупреждение SMART хранилища (износ NVMe {wearPct}%, резерв {sparePct}%, ошибки носителя {mediaErrors}, износ USB-SSD резервного копирования {usbWearPct}%)",
   "diagObsPowerLossSimultaneousWithLabels": "Одновременное срабатывание вскрытия шкафа/питания на {lanes} полосах ({laneLabels}) в пределах ≤30 с",
   "diagObsGammaDriftSlowRampPeer": "Постепенный многомесячный дрейф старения базового уровня гамма-фона: нормализованный по объекту базовый уровень {direction} на {shiftPct}% относительно медианы по объекту за {cleanDays} чистых дней (сырое значение полосы {baseline} → {recent} имп/с).",
-  "diagObsGammaDriftSlowRampPeerValues": "Постепенный многомесячный дрейф старения базового уровня гамма-фона: нормализованный по объекту базовый уровень {direction} на {shiftPct}% относительно медианы по объекту за {cleanDays} чистых дней (сырое значение полосы {baseline} → {recent} имп/с при медиане по объекту {peerBaseline} → {peerRecent} имп/с)."
+  "diagObsGammaDriftSlowRampPeerValues": "Постепенный многомесячный дрейф старения базового уровня гамма-фона: нормализованный по объекту базовый уровень {direction} на {shiftPct}% относительно медианы по объекту за {cleanDays} чистых дней (сырое значение полосы {baseline} → {recent} имп/с при медиане по объекту {peerBaseline} → {peerRecent} имп/с).",
+  "diagHostVhdxExt4Used": "Активные данные ext4: {size}",
+  "diagHostVhdxSlack": "Высвобождаемый резерв: {size}"
 }

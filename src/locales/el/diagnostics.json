@@ -1060,5 +1060,7 @@
   "diagObsHostSmartWithUsb": "προειδοποίηση SMART αποθήκευσης (φθορά NVMe {wearPct}%, εφεδρεία {sparePct}%, σφάλματα μέσου {mediaErrors}, φθορά SSD USB αντιγράφων {usbWearPct}%)",
   "diagObsPowerLossSimultaneousWithLabels": "Ταυτόχρονη ενεργοποίηση παραβίασης ερμαρίου/ισχύος σε {lanes} λωρίδες ({laneLabels}) εντός ≤30 δευτ.",
   "diagObsGammaDriftSlowRampPeer": "Σταδιακή πολύμηνη ολίσθηση υποβάθρου γάμμα: το κανονικοποιημένο ως προς ομότιμους επίπεδο βάσης {direction} κατά {shiftPct}% σε σχέση με τη διάμεσο του σταθμού σε {cleanDays} καθαρές ημέρες (ακατέργαστη λωρίδα {baseline} → {recent} cps).",
-  "diagObsGammaDriftSlowRampPeerValues": "Σταδιακή πολύμηνη ολίσθηση υποβάθρου γάμμα: το κανονικοποιημένο ως προς ομότιμους επίπεδο βάσης {direction} κατά {shiftPct}% σε σχέση με τη διάμεσο του σταθμού σε {cleanDays} καθαρές ημέρες (ακατέργαστη λωρίδα {baseline} → {recent} cps έναντι διαμέσου σταθμού {peerBaseline} → {peerRecent} cps)."
+  "diagObsGammaDriftSlowRampPeerValues": "Σταδιακή πολύμηνη ολίσθηση υποβάθρου γάμμα: το κανονικοποιημένο ως προς ομότιμους επίπεδο βάσης {direction} κατά {shiftPct}% σε σχέση με τη διάμεσο του σταθμού σε {cleanDays} καθαρές ημέρες (ακατέργαστη λωρίδα {baseline} → {recent} cps έναντι διαμέσου σταθμού {peerBaseline} → {peerRecent} cps).",
+  "diagHostVhdxExt4Used": "Ενεργά δεδομένα ext4: {size}",
+  "diagHostVhdxSlack": "Ανακτήσιμος χώρος: {size}"
 }

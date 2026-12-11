@@ -1053,5 +1053,164 @@ describe('HostAdminConsole (ORNL/oscar#177 Zero-SSH Admin GUI)', () => {
                 { action: 'rpm-proxy-status', params: {} },
             ]);
         });
+        // Linux host must NOT render the Windows WSL 2 VHDX compaction card
+        cy.get('[data-testid="host-admin-wsl-vhdx-section"]').should('not.exist');
+    });
+
+    it('renders Windows WSL 2 VHDX compaction card, enforces COMPACT confirmation, supports WAITING_FOR_IDLE cancel, and survives 503 restart during compaction', () => {
+        const winStatus: HostAdminStatus = {
+            ...ACTIVE_STATUS,
+            hostOs: 'windows',
+            oscarVersion: '4.4.3',
+            supportedActions: [...ACTIVE_STATUS.supportedActions, 'wsl-vhdx-compact'],
+        };
+        const submitted: Array<{ action: string; params: Record<string, unknown> }> = [];
+        const cancelRequests: string[] = [];
+        let callIndex = 0;
+        let pollIndex = 0;
+        let activeMode: 'cancel' | 'complete' = 'cancel';
+
+        cy.intercept('GET', '**/oscar/host-admin/status', {
+            statusCode: 200,
+            body: winStatus,
+        }).as('winHostAdminStatus');
+
+        cy.intercept('POST', '**/oscar/host-admin/action', (req) => {
+            callIndex += 1;
+            pollIndex = 0;
+            submitted.push({ action: req.body.action, params: req.body.params });
+            req.reply({
+                statusCode: 202,
+                body: {
+                    requestId: `11111111-2222-4333-8444-55555555550${callIndex}`,
+                    action: req.body.action,
+                    state: 'QUEUED',
+                    requestedBy: 'admin',
+                    requestedAtUtc: '2026-12-10T10:00:00Z',
+                },
+            });
+        }).as('winHostAdminAction');
+
+        cy.intercept('POST', '**/oscar/host-admin/cancel', (req) => {
+            cancelRequests.push(req.body.requestId);
+            req.reply({
+                statusCode: 202,
+                body: {
+                    requestId: req.body.requestId,
+                    cancelRequested: true,
+                    requestedBy: 'admin',
+                    requestedAtUtc: '2026-12-10T10:00:05Z',
+                },
+            });
+        }).as('winHostAdminCancel');
+
+        cy.intercept('GET', '**/oscar/host-admin/results/*', (req) => {
+            pollIndex += 1;
+            const reqId = req.url.split('/').pop() || '';
+            if (activeMode === 'cancel') {
+                if (cancelRequests.includes(reqId)) {
+                    req.reply({
+                        statusCode: 200,
+                        body: {
+                            schemaVersion: 1,
+                            requestId: reqId,
+                            action: 'wsl-vhdx-compact',
+                            state: 'CANCELLED',
+                            exitCode: 130,
+                            summary: 'Cancelled while waiting for active backup.',
+                        },
+                    });
+                    return;
+                }
+                req.reply({
+                    statusCode: 200,
+                    body: {
+                        schemaVersion: 1,
+                        requestId: reqId,
+                        action: 'wsl-vhdx-compact',
+                        state: 'WAITING_FOR_IDLE',
+                        cancellable: true,
+                        summary: 'Waiting for OSCAR-ContinualBackup to finish',
+                    },
+                });
+                return;
+            }
+            if (pollIndex === 1) {
+                // Simulate transient 503 while OSCAR restarts during compaction
+                req.reply({ statusCode: 503, body: { error: 'OSCAR restarting' } });
+                return;
+            }
+            req.reply({
+                statusCode: 200,
+                body: {
+                    schemaVersion: 1,
+                    requestId: reqId,
+                    action: 'wsl-vhdx-compact',
+                    state: 'SUCCEEDED',
+                    exitCode: 0,
+                    summary: 'Reclaimed 14.2 GiB from ext4.vhdx.',
+                    redactedOutput: 'Before: 88.8 GiB -> After: 74.6 GiB (Reclaimed 14.2 GiB)',
+                },
+            });
+        }).as('winHostAdminResult');
+
+        cy.mount(
+            <ThemeProvider theme={getTheme('light', 'ltr')}>
+                <LanguageProvider>
+                    <HostAdminConsole
+                        gatewayTlsStatus={SAMPLE_TLS_STATUS}
+                        defaultExpandedSections={['host']}
+                        hostSnapshot={{
+                            configured: true,
+                            available: true,
+                            stale: false,
+                            wslVhdxBytes: Math.round(88.8 * 1024 ** 3),
+                            wslVhdxSparse: false,
+                            wslVhdxExt4UsedBytes: Math.round(74.6 * 1024 ** 3),
+                            wslVhdxSlackBytes: Math.round(14.2 * 1024 ** 3),
+                        }}
+                    />
+                </LanguageProvider>
+            </ThemeProvider>
+        );
+
+        cy.wait('@winHostAdminStatus');
+        cy.get('[data-testid="host-admin-wsl-vhdx-section"]').should('be.visible');
+        cy.get('[data-testid="host-admin-wsl-vhdx-stats"]')
+            .should('contain.text', '88.8 GiB')
+            .and('contain.text', '74.6 GiB')
+            .and('contain.text', '14.2 GiB');
+
+        // 1. Trigger compaction -> confirmation requires typing COMPACT
+        cy.get('[data-testid="host-admin-wsl-vhdx-compact-btn"]').click();
+        cy.get('[data-testid="host-admin-confirm-dialog"]').should('have.attr', 'open');
+        cy.get('[data-testid="host-admin-confirm-ok-btn"]').should('be.disabled');
+        cy.get('[data-testid="host-admin-confirm-text-input"]').type('COMPACT');
+        cy.get('[data-testid="host-admin-confirm-ok-btn"]').should('not.be.disabled').click();
+
+        cy.wait('@winHostAdminAction');
+        cy.get('[data-testid="host-admin-cancel-running-btn"]').should('be.visible').click();
+        cy.wait('@winHostAdminCancel');
+        cy.get('[data-testid="host-admin-global-notice"]').should('contain.text', 'cancelled');
+
+        // 2. Second compaction run survives transient 503 during OSCAR restart -> SUCCEEDED
+        cy.then(() => {
+            activeMode = 'complete';
+        });
+        cy.get('[data-testid="host-admin-wsl-vhdx-compact-btn"]').click();
+        cy.get('[data-testid="host-admin-confirm-text-input"]').type('COMPACT');
+        cy.get('[data-testid="host-admin-confirm-ok-btn"]').click();
+        cy.wait('@winHostAdminAction');
+        cy.get('[data-testid="host-admin-wsl-vhdx-compact-result"]')
+            .should('be.visible')
+            .and('contain.text', 'Reclaimed 14.2 GiB');
+
+        cy.then(() => {
+            expect(submitted[0]).to.deep.equal({
+                action: 'wsl-vhdx-compact',
+                params: { confirm: 'COMPACT', waitForIdleSeconds: 600 },
+            });
+            expect(cancelRequests).to.have.length(1);
+        });
     });
 });

@@ -1060,5 +1060,7 @@
   "diagObsHostSmartWithUsb": "SMART संग्रहण चेतावनी (NVMe घिसाव {wearPct}%, अतिरिक्त क्षमता {sparePct}%, मीडिया त्रुटियाँ {mediaErrors}, USB बैकअप SSD घिसाव {usbWearPct}%)",
   "diagObsPowerLossSimultaneousWithLabels": "≤30 सेकंड के भीतर {lanes} लेन ({laneLabels}) में एक साथ कैबिनेट/विद्युत छेड़छाड़ प्रारंभ",
   "diagObsGammaDriftSlowRampPeer": "क्रमिक बहु-मासीय गामा आधार रेखा आयु विचलन: {cleanDays} स्वच्छ दिनों में साइट माध्यिका के सापेक्ष सहकर्मी-सामान्यीकृत आधार रेखा {shiftPct}% {direction} (लेन मूल मान {baseline} → {recent} cps)।",
-  "diagObsGammaDriftSlowRampPeerValues": "क्रमिक बहु-मासीय गामा आधार रेखा आयु विचलन: {cleanDays} स्वच्छ दिनों में साइट माध्यिका के सापेक्ष सहकर्मी-सामान्यीकृत आधार रेखा {shiftPct}% {direction} (लेन मूल मान {baseline} → {recent} cps बनाम साइट माध्यिका {peerBaseline} → {peerRecent} cps)।"
+  "diagObsGammaDriftSlowRampPeerValues": "क्रमिक बहु-मासीय गामा आधार रेखा आयु विचलन: {cleanDays} स्वच्छ दिनों में साइट माध्यिका के सापेक्ष सहकर्मी-सामान्यीकृत आधार रेखा {shiftPct}% {direction} (लेन मूल मान {baseline} → {recent} cps बनाम साइट माध्यिका {peerBaseline} → {peerRecent} cps)।",
+  "diagHostVhdxExt4Used": "सक्रिय ext4 डेटा: {size}",
+  "diagHostVhdxSlack": "पुनः प्राप्त करने योग्य स्थान: {size}"
 }

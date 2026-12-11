@@ -69,6 +69,8 @@ export default defineConfig({
                     'process.env': {},
                 },
                 optimizeDeps: {
+                    // Discover every component spec before the browser loads its first module graph.
+                    entries: ['cypress/component/**/*.cy.{js,jsx,ts,tsx}', 'cypress/support/component.ts'],
                     rolldownOptions: {
                         // osh-js 3.1.5 contains legacy named imports that are
                         // supplied by its runtime modules instead of ESM exports.

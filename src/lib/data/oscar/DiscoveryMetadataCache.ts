@@ -198,11 +198,48 @@ function canonicalItemKey(item: any): string {
     return `${id}\u001f${uid}`;
 }
 
-function hashCollection(items: any[]): string {
+const VOLATILE_DATASTREAM_FIELDS = new Set(["phenomenonTime", "resultTime", "runTimes"]);
+const VOLATILE_CONTROLSTREAM_FIELDS = new Set(["issueTime", "executionTime", "runTimes"]);
+
+function omitObjectKeys(
+    value: Record<string, unknown>,
+    volatileKeys: ReadonlySet<string>,
+): Record<string, unknown> {
+    let stripped: Record<string, unknown> | null = null;
+    for (const [key, fieldValue] of Object.entries(value)) {
+        if (volatileKeys.has(key)) {
+            if (!stripped) {
+                stripped = {...value};
+            }
+            delete stripped[key];
+            continue;
+        }
+        if (key === "properties" && fieldValue && typeof fieldValue === "object" && !Array.isArray(fieldValue)) {
+            const nested = omitObjectKeys(fieldValue as Record<string, unknown>, volatileKeys);
+            if (nested !== fieldValue) {
+                if (!stripped) {
+                    stripped = {...value};
+                }
+                stripped[key] = nested;
+            }
+        }
+    }
+    return stripped ?? value;
+}
+
+function normalizeItemForFingerprint(item: any, volatileKeys: ReadonlySet<string> | null): any {
+    if (!volatileKeys || !item || typeof item !== "object" || Array.isArray(item)) {
+        return item;
+    }
+    return omitObjectKeys(item as Record<string, unknown>, volatileKeys);
+}
+
+function hashCollection(items: any[], volatileKeys: ReadonlySet<string> | null = null): string {
     const entries = items.map((item) => {
+        const normalized = normalizeItemForFingerprint(item, volatileKeys);
         let serialized = "";
         try {
-            serialized = JSON.stringify(item) ?? "";
+            serialized = JSON.stringify(normalized) ?? "";
         } catch {
             serialized = "";
         }
@@ -215,16 +252,17 @@ function hashCollection(items: any[]): string {
 /**
  * Order-independent structural fingerprint across raw systems, datastreams,
  * and controlstreams so silent SWR revalidation only updates Redux when
- * server discovery metadata actually changed.
+ * server discovery metadata actually changed (ignoring volatile live telemetry
+ * and command time-extent fields that advance every second on active lanes).
  */
 export function computeDiscoverySnapshotFingerprint(snapshot: RawDiscoverySnapshot): string {
     return [
         snapshot.systems.length,
         hashCollection(snapshot.systems),
         snapshot.datastreams.length,
-        hashCollection(snapshot.datastreams),
+        hashCollection(snapshot.datastreams, VOLATILE_DATASTREAM_FIELDS),
         snapshot.controlStreams.length,
-        hashCollection(snapshot.controlStreams),
+        hashCollection(snapshot.controlStreams, VOLATILE_CONTROLSTREAM_FIELDS),
     ].join(":");
 }
 

@@ -1060,5 +1060,7 @@
   "diagObsHostSmartWithUsb": "تحذير SMART للتخزين (تآكل NVMe بنسبة {wearPct}%، احتياطي {sparePct}%، أخطاء الوسائط {mediaErrors}، تآكل قرص النسخ الاحتياطي USB SSD بنسبة {usbWearPct}%)",
   "diagObsPowerLossSimultaneousWithLabels": "بدء متزامن لتنبيه عبث الخزانة/الطاقة عبر {lanes} مسارات ({laneLabels}) خلال ≤30 ثانية",
   "diagObsGammaDriftSlowRampPeer": "انحراف تدريجي في خط أساس جاما بسبب التقادم على مدى عدة أشهر: {direction} خط الأساس المُطبّع بالمسارات النظيرة بنسبة {shiftPct}% نسبةً إلى وسيط الموقع خلال {cleanDays} يومًا صافيًا (قراءة المسار الخام {baseline} → {recent} cps).",
-  "diagObsGammaDriftSlowRampPeerValues": "انحراف تدريجي في خط أساس جاما بسبب التقادم على مدى عدة أشهر: {direction} خط الأساس المُطبّع بالمسارات النظيرة بنسبة {shiftPct}% نسبةً إلى وسيط الموقع خلال {cleanDays} يومًا صافيًا (قراءة المسار الخام {baseline} → {recent} cps مقابل وسيط الموقع {peerBaseline} → {peerRecent} cps)."
+  "diagObsGammaDriftSlowRampPeerValues": "انحراف تدريجي في خط أساس جاما بسبب التقادم على مدى عدة أشهر: {direction} خط الأساس المُطبّع بالمسارات النظيرة بنسبة {shiftPct}% نسبةً إلى وسيط الموقع خلال {cleanDays} يومًا صافيًا (قراءة المسار الخام {baseline} → {recent} cps مقابل وسيط الموقع {peerBaseline} → {peerRecent} cps).",
+  "diagHostVhdxExt4Used": "بيانات ext4 النشطة: {size}",
+  "diagHostVhdxSlack": "المساحة القابلة للاسترداد: {size}"
 }

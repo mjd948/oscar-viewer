@@ -137,6 +137,8 @@ export interface HostHealthSnapshot {
     containerRuntime?: string | null;
     wslVhdxBytes?: number | null;
     wslVhdxSparse?: boolean | null;
+    wslVhdxExt4UsedBytes?: number | null;
+    wslVhdxSlackBytes?: number | null;
     dockerBackendRssBytes?: number | null;
     vmmemWslBytes?: number | null;
     hostWatchdogActive?: boolean | null;

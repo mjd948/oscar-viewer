@@ -1060,5 +1060,7 @@
   "diagObsHostSmartWithUsb": "SMART اسٹوریج انتباہ (NVMe گھساؤ {wearPct}%، اضافی گنجائش {sparePct}%، میڈیا خرابیاں {mediaErrors}، USB بیک اپ SSD گھساؤ {usbWearPct}%)",
   "diagObsPowerLossSimultaneousWithLabels": "≤30 سیکنڈ کے اندر {lanes} لینز ({laneLabels}) میں بیک وقت کیبنٹ/بجلی چھیڑ چھاڑ (ٹیمپر) کا آغاز",
   "diagObsGammaDriftSlowRampPeer": "کئی مہینوں پر محیط بتدریج گاما بیس لائن عمر رسیدگی ڈرفٹ: {cleanDays} صاف دنوں کے دوران سائٹ وسطانیہ کے مقابلے میں ہم منصب معیاری بیس لائن {shiftPct}% {direction} (لین کی اصل قدر {baseline} → {recent} cps)۔",
-  "diagObsGammaDriftSlowRampPeerValues": "کئی مہینوں پر محیط بتدریج گاما بیس لائن عمر رسیدگی ڈرفٹ: {cleanDays} صاف دنوں کے دوران سائٹ وسطانیہ کے مقابلے میں ہم منصب معیاری بیس لائن {shiftPct}% {direction} (لین کی اصل قدر {baseline} → {recent} cps بمقابلہ سائٹ وسطانیہ {peerBaseline} → {peerRecent} cps)۔"
+  "diagObsGammaDriftSlowRampPeerValues": "کئی مہینوں پر محیط بتدریج گاما بیس لائن عمر رسیدگی ڈرفٹ: {cleanDays} صاف دنوں کے دوران سائٹ وسطانیہ کے مقابلے میں ہم منصب معیاری بیس لائن {shiftPct}% {direction} (لین کی اصل قدر {baseline} → {recent} cps بمقابلہ سائٹ وسطانیہ {peerBaseline} → {peerRecent} cps)۔",
+  "diagHostVhdxExt4Used": "فعال ext4 ڈیٹا: {size}",
+  "diagHostVhdxSlack": "قابل بحالی خالی جگہ: {size}"
 }

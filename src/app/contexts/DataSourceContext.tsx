@@ -28,6 +28,7 @@ import {fetchCurrentSession, OscarSessionInfo} from "@/lib/data/oscar/AuthSessio
 
 interface IDataSourceContext {
     laneMapRef: MutableRefObject<Map<string, LaneMapEntry>> | undefined;
+    laneMapRevision?: number;
     laneMapReady: boolean;
     readyLaneNames: ReadonlySet<string>;
     activeViewKey: string | null;
@@ -87,6 +88,7 @@ export default function DataSourceProvider({children}: { children: ReactNode }) 
     const dispatch = useAppDispatch();
     const nodes = useSelector((state: RootState) => state.oshSlice.nodes);
     const laneMapRef = useRef<Map<string, LaneMapEntry>>(new Map<string, LaneMapEntry>());
+    const [laneMapRevision, setLaneMapRevision] = useState(0);
     const [laneMapReady, setLaneMapReady] = useState(false);
     const [readyLaneNames, setReadyLaneNames] = useState<Set<string>>(new Set());
     const [currentSession, setCurrentSession] = useState<OscarSessionInfo | null>(null);
@@ -308,6 +310,7 @@ export default function DataSourceProvider({children}: { children: ReactNode }) 
         setLaneMapReady(false);
         setReadyLaneNames(new Set());
         laneMapRef.current = new Map();
+        setLaneMapRevision((rev) => rev + 1);
         dispatch(setLaneMap(new Map()));
 
         const result = await discoverLanesIncrementally(currentNodes, (laneMap) => {
@@ -316,6 +319,7 @@ export default function DataSourceProvider({children}: { children: ReactNode }) 
 
             publishedLaneMap = laneMap;
             laneMapRef.current = laneMap;
+            setLaneMapRevision((rev) => rev + 1);
             setReadyLaneNames(new Set(laneMap.keys()));
             dispatch(setLaneMap(laneMap));
         }, viewKey, {
@@ -335,6 +339,7 @@ export default function DataSourceProvider({children}: { children: ReactNode }) 
 
         if (!sameLaneMapSnapshot(publishedLaneMap, result.laneMap)) {
             laneMapRef.current = result.laneMap;
+            setLaneMapRevision((rev) => rev + 1);
             setReadyLaneNames(new Set(result.laneMap.keys()));
             dispatch(setLaneMap(new Map(result.laneMap)));
         }
@@ -387,6 +392,7 @@ export default function DataSourceProvider({children}: { children: ReactNode }) 
                         revalidationPrevIdentities,
                     );
                     laneMapRef.current = revalidated.laneMap;
+                    setLaneMapRevision((rev) => rev + 1);
                     setReadyLaneNames(new Set(revalidated.laneMap.keys()));
                     dispatch(setLaneMap(new Map(revalidated.laneMap)));
                     setViewError(viewKey && revalidated.laneMap.size === 0 ? "empty" : null);
@@ -427,6 +433,7 @@ export default function DataSourceProvider({children}: { children: ReactNode }) 
                 clearPendingSwrRevalidation();
                 discoveryGenerationRef.current++;
                 laneMapRef.current = new Map();
+                setLaneMapRevision((rev) => rev + 1);
                 setReadyLaneNames(new Set());
                 dispatch(setLaneMap(new Map()));
                 setViewError(effectiveViewResolution.accessError);
@@ -571,6 +578,7 @@ export default function DataSourceProvider({children}: { children: ReactNode }) 
     return (
         <DataSourceContext.Provider value={{
             laneMapRef,
+            laneMapRevision,
             laneMapReady,
             readyLaneNames,
             activeViewKey: effectiveViewResolution.effectiveKey,

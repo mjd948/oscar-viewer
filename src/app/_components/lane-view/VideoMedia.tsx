@@ -27,7 +27,7 @@ export default function VideoMedia({currentLane, fillHeight = false}: {
     /** Fit the player to the container height (dashboard widgets) instead of a fixed 500 px. */
     fillHeight?: boolean,
 }) {
-    const {laneMapRef, readyLaneNames} = useContext(DataSourceContext);
+    const {laneMapRef, laneMapRevision = 0, readyLaneNames} = useContext(DataSourceContext);
     const {t} = useLanguage();
     const laneReady = Boolean(currentLane && readyLaneNames.has(currentLane));
 
@@ -40,6 +40,7 @@ export default function VideoMedia({currentLane, fillHeight = false}: {
     const [streamErrorCode, setStreamErrorCode] = useState<401 | 403 | null>(null);
     const [startGeneration, setStartGeneration] = useState(0);
     const previousStopRef = useRef<Promise<void>>(Promise.resolve());
+    const boundVideoSignatureRef = useRef<string | null>(null);
 
     useEffect(() => {
         preloadHlsModule();
@@ -47,6 +48,7 @@ export default function VideoMedia({currentLane, fillHeight = false}: {
 
     useEffect(() => {
         if (!laneReady || !currentLane) {
+            boundVideoSignatureRef.current = null;
             setLaneEntry(null);
             setVideoStreams([]);
             setVideoSource(null);
@@ -55,8 +57,15 @@ export default function VideoMedia({currentLane, fillHeight = false}: {
             return;
         }
 
-        const resolvedLane = laneMapRef.current.get(currentLane);
+        const resolvedLane = laneMapRef?.current?.get(currentLane);
         const resolvedStreams = getUniqueVideoControlStreams(resolvedLane);
+        const streamSignature = `${currentLane}|${resolvedLane?.parentNode?.id ?? ""}|${resolvedStreams
+            .map((stream: any) => String(stream?.properties?.id ?? ""))
+            .join(",")}`;
+        if (boundVideoSignatureRef.current === streamSignature) {
+            return;
+        }
+        boundVideoSignatureRef.current = streamSignature;
         setLaneEntry(resolvedLane ?? null);
         setCurrentPage(0);
         setVideoSource(null);
@@ -66,7 +75,7 @@ export default function VideoMedia({currentLane, fillHeight = false}: {
 
         if (resolvedStreams.length === 0)
             console.error(`No video control stream is available for lane ${currentLane}`);
-    }, [currentLane, laneMapRef, laneReady]);
+    }, [currentLane, laneMapRef, laneMapRevision, laneReady]);
 
     useEffect(() => {
         if (!laneEntry || videoStreams.length === 0)

@@ -145,6 +145,10 @@ import EventTableDialogs from "@/app/_components/event-table/EventTableDialogs";
 
 export {fetchCollectionDataWithSignal, isAbortRequestError};
 
+const EMPTY_SORT_MODEL: GridSortModel = [];
+const EVENT_TABLE_PAGE_SIZE_OPTIONS = [PAGE_SIZE];
+const EVENT_TABLE_SLOTS = {toolbar: CustomToolbar};
+
 export default function EventTable({
     tableMode,
     viewAdjudicated = false,
@@ -1113,34 +1117,47 @@ export default function EventTable({
         const visible = new Set(model.map(String));
         if (allFilteredSelected) {
             setExcludedKeys(previous => {
+                let changed = false;
                 const next = new Set(previous);
                 activePageSourceRows.filter(isEventSelectableForBulk).forEach(row => {
                     const key = eventSelectionKey(row);
                     if (visible.has(key)) {
-                        next.delete(key);
+                        if (next.delete(key)) changed = true;
                     } else {
                         cacheEventBounded(key, row);
-                        next.add(key);
+                        if (!next.has(key)) {
+                            next.add(key);
+                            changed = true;
+                        }
                     }
                 });
-                return next;
+                return changed ? next : previous;
             });
         } else {
             setSelectedKeys(previous => {
+                let changed = false;
                 const next = new Set(previous);
                 activePageSourceRows.filter(isEventSelectableForBulk).forEach(row => {
                     const key = eventSelectionKey(row);
                     if (visible.has(key)) {
                         cacheEventBounded(key, row);
-                        next.add(key);
+                        if (!next.has(key)) {
+                            next.add(key);
+                            changed = true;
+                        }
                     } else {
-                        next.delete(key);
+                        if (next.delete(key)) changed = true;
                     }
                 });
-                return next;
+                return changed ? next : previous;
             });
         }
     };
+
+    const dataGridLocaleText = useMemo(
+        () => getDataGridLocaleText(language),
+        [language],
+    );
 
     const selectedCount = allFilteredSelected ? Math.max(0, allFilteredTotal - excludedKeys.size) : selectedKeys.size;
 
@@ -1594,7 +1611,7 @@ export default function EventTable({
             )}
             <Box sx={{...(isEventLog && !fillHeight ? {height: 680} : {flex: 1, minHeight: 0}), width: "100%"}}>
                 <DataGrid
-                    localeText={getDataGridLocaleText(language)}
+                    localeText={dataGridLocaleText}
                     rows={effectiveDisplayRows}
                     getRowId={eventSelectionKey}
                     apiRef={gridApiRef}
@@ -1618,7 +1635,7 @@ export default function EventTable({
                         setPaginationModel(model);
                     }}
                     rowCount={tableRowCount}
-                    pageSizeOptions={[PAGE_SIZE]}
+                    pageSizeOptions={EVENT_TABLE_PAGE_SIZE_OPTIONS}
                     checkboxSelection
                     isRowSelectable={params => isEventSelectableForBulk(params.row)}
                     disableRowSelectionOnClick
@@ -1637,7 +1654,7 @@ export default function EventTable({
                         }
                     }}
                     onRowDoubleClick={(params: GridRowParams<EventTableData>) => previewEvent(params.row, true)}
-                    slots={{toolbar: CustomToolbar}}
+                    slots={EVENT_TABLE_SLOTS}
                     slotProps={{
                         toolbar: {
                             activeFilterCount: countEventFilterRules(filter),
@@ -1691,8 +1708,8 @@ export default function EventTable({
                         },
                         columnsManagement: {getTogglableColumns: getColumnList},
                     }}
-                    sortModel={isClientPagedMode ? sortModel : []}
-                    onSortModelChange={setSortModel}
+                    sortModel={isClientPagedMode ? sortModel : EMPTY_SORT_MODEL}
+                    onSortModelChange={isClientPagedMode ? setSortModel : undefined}
                     getCellClassName={getEventTableCellClassName}
                     getRowClassName={params => getEventTableRowClassName(params.row, selectedRowId, isAlarmTable, isRowUnread)}
                     sx={EVENT_TABLE_GRID_SX}

@@ -41,6 +41,8 @@ export interface HostAdminStatusHeaderProps {
     globalError: string | null;
     globalNotice: string | null;
     copiedBanner: string | null;
+    cancelPending?: boolean;
+    onCancelRunningTask?: () => void;
     onToggleExpandAll: () => void;
     onRefreshStatus: () => void;
 }
@@ -56,6 +58,8 @@ export default function HostAdminStatusHeader({
     globalError,
     globalNotice,
     copiedBanner,
+    cancelPending = false,
+    onCancelRunningTask,
     onToggleExpandAll,
     onRefreshStatus,
 }: HostAdminStatusHeaderProps) {
@@ -198,12 +202,44 @@ export default function HostAdminStatusHeader({
             {/* Running Task Progress */}
             {runningTask && (
                 <Box data-testid="host-admin-running-progress">
-                    <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 0.5 }}>
-                        {t('hostAdminTaskRunning', {
-                            action: runningTask.action,
-                            state: translateHostAdminTaskState(runningTask.state, t),
-                        })}
-                    </Typography>
+                    <Stack
+                        direction="row"
+                        spacing={1}
+                        alignItems="center"
+                        justifyContent="space-between"
+                        flexWrap="wrap"
+                        useFlexGap
+                        sx={{ mb: 0.5 }}
+                    >
+                        <Typography variant="caption" color="text.secondary">
+                            {runningTask.summary
+                                ? `${t('hostAdminTaskRunning', {
+                                    action: runningTask.action,
+                                    state: translateHostAdminTaskState(runningTask.state, t),
+                                })} — ${runningTask.summary}`
+                                : t('hostAdminTaskRunning', {
+                                    action: runningTask.action,
+                                    state: translateHostAdminTaskState(runningTask.state, t),
+                                })}
+                        </Typography>
+                        {onCancelRunningTask
+                            && runningTask.requestId
+                            && (runningTask.cancellable
+                                || runningTask.state === 'QUEUED'
+                                || runningTask.state === 'WAITING_FOR_IDLE') && (
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    variant="outlined"
+                                    color="warning"
+                                    disabled={cancelPending}
+                                    onClick={onCancelRunningTask}
+                                    data-testid="host-admin-cancel-running-btn"
+                                >
+                                    {t('hostAdminCancelWaitBtn')}
+                                </Button>
+                            )}
+                    </Stack>
                     <LinearProgress />
                 </Box>
             )}

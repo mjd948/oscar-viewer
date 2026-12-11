@@ -3,7 +3,13 @@
  * All Rights Reserved
  */
 
-export type HostAdminTaskState = 'QUEUED' | 'RUNNING' | 'SUCCEEDED' | 'FAILED';
+export type HostAdminTaskState =
+    | 'QUEUED'
+    | 'WAITING_FOR_IDLE'
+    | 'RUNNING'
+    | 'SUCCEEDED'
+    | 'FAILED'
+    | 'CANCELLED';
 
 export interface HostAdminTaskSummary {
     requestId: string;
@@ -15,6 +21,7 @@ export interface HostAdminTaskSummary {
     completedAtUtc?: string | null;
     exitCode?: number | null;
     summary?: string;
+    cancellable?: boolean;
 }
 
 export interface HostAdminStatus {
@@ -208,6 +215,33 @@ export async function submitHostAdminAction(
     );
 }
 
+export interface HostAdminCancelAccepted {
+    requestId: string;
+    cancelRequested: boolean;
+    requestedBy?: string;
+    requestedAtUtc?: string;
+}
+
+export async function cancelHostAdminAction(
+    requestId: string,
+    options?: { signal?: AbortSignal }
+): Promise<HostAdminCancelAccepted> {
+    const res = await requestHostAdminEndpoint('/cancel', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+        },
+        body: JSON.stringify({ requestId }),
+        signal: options?.signal,
+    });
+    return parseHostAdminJson<HostAdminCancelAccepted>(
+        res,
+        `Unable to cancel host administration request ${requestId}`
+    );
+}
+
 export async function fetchHostAdminTaskResult(
     requestId: string,
     options?: { signal?: AbortSignal }
@@ -256,11 +290,16 @@ export async function submitAndPollHostAdminAction(
     params: Record<string, unknown> = {},
     options: SubmitAndPollHostAdminOptions = {}
 ): Promise<HostAdminTaskResult> {
+    const defaultTimeoutMs = action === 'wsl-vhdx-compact'
+        ? Math.min(5_400_000, ((typeof params.waitForIdleSeconds === 'number' ? params.waitForIdleSeconds : 0) + 1_800) * 1000)
+        : action === 'archive-verify'
+            ? 1_800_000
+            : 120_000;
     const {
         signal,
         initialDelayMs = 350,
         maxDelayMs = 2500,
-        timeoutMs = action === 'archive-verify' ? 1_800_000 : 120_000,
+        timeoutMs = defaultTimeoutMs,
         onAccepted,
         onProgress,
     } = options;
@@ -278,7 +317,7 @@ export async function submitAndPollHostAdminAction(
         try {
             const result = await fetchHostAdminTaskResult(accepted.requestId, { signal });
             onProgress?.(result);
-            if (result.state === 'SUCCEEDED' || result.state === 'FAILED') {
+            if (result.state === 'SUCCEEDED' || result.state === 'FAILED' || result.state === 'CANCELLED') {
                 return result;
             }
         } catch (err: unknown) {

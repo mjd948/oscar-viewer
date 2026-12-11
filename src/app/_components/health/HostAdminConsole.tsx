@@ -12,6 +12,7 @@ import {
     Button,
     Paper,
     Stack,
+    TextField,
     Typography,
     useTheme,
 } from '@mui/material';
@@ -23,7 +24,9 @@ import {
     type GatewayTlsStatus,
 } from '@/lib/data/oscar/GatewayTlsApi';
 import type { UpsPowerStatus } from '@/lib/data/oscar/UpsStatusApi';
+import type { HostHealthSnapshot } from '@/lib/data/oscar/SubsystemDiagnosticsApi';
 import {
+    cancelHostAdminAction,
     fetchHostAdminStatus,
     HostAdminApiError,
     type HostAdminStatus,
@@ -51,6 +54,7 @@ export type { HostAdminSectionId };
 export interface HostAdminConsoleProps {
     gatewayTlsStatus?: GatewayTlsStatus | null;
     upsStatus?: UpsPowerStatus | null;
+    hostSnapshot?: HostHealthSnapshot | null;
     onTlsRefreshed?: () => void;
     onUpsUpdated?: () => void;
     defaultExpandedSections?: HostAdminSectionId[];
@@ -59,6 +63,7 @@ export interface HostAdminConsoleProps {
 export default function HostAdminConsole({
     gatewayTlsStatus: controlledTlsStatus,
     upsStatus,
+    hostSnapshot,
     onTlsRefreshed,
     onUpsUpdated,
     defaultExpandedSections = ['ups'],
@@ -94,6 +99,8 @@ export default function HostAdminConsole({
     const confirmDialogRef = React.useRef<HTMLDialogElement | null>(null);
     const pendingConfirmRef = React.useRef<PendingConfirmRequest | null>(null);
     const [pendingConfirm, setPendingConfirm] = React.useState<PendingConfirmRequest | null>(null);
+    const [confirmTextInput, setConfirmTextInput] = React.useState<string>('');
+    const [cancelPending, setCancelPending] = React.useState<boolean>(false);
     const activePollAbortRef = React.useRef<AbortController | null>(null);
 
     const loadStatus = React.useCallback(async (signal?: AbortSignal) => {
@@ -166,6 +173,8 @@ export default function HostAdminConsole({
                             action: progress.action || action,
                             requestId: progress.requestId,
                             state: progress.state,
+                            cancellable: progress.cancellable,
+                            summary: progress.summary,
                         });
                     },
                 });
@@ -174,6 +183,8 @@ export default function HostAdminConsole({
                 setResultsByAction((prev) => ({ ...prev, [action]: finalResult }));
                 if (finalResult.state === 'SUCCEEDED') {
                     setGlobalNotice(t('hostAdminTaskSucceeded', { action }));
+                } else if (finalResult.state === 'CANCELLED') {
+                    setGlobalNotice(t('hostAdminTaskCancelled', { action }));
                 } else {
                     setGlobalError(
                         t('hostAdminTaskFailed', {
@@ -224,9 +235,27 @@ export default function HostAdminConsole({
         [controlledTlsStatus, loadStatus, onTlsRefreshed, onUpsUpdated, t]
     );
 
+    const handleCancelRunningTask = React.useCallback(async () => {
+        if (!runningTask?.requestId || cancelPending) return;
+        setCancelPending(true);
+        try {
+            await cancelHostAdminAction(runningTask.requestId);
+            setGlobalNotice(t('hostAdminCancelRequestedNotice'));
+        } catch (err: unknown) {
+            setGlobalError(
+                t('hostAdminErrGeneric', {
+                    error: (err as Error)?.message || 'Cancel request failed',
+                })
+            );
+        } finally {
+            setCancelPending(false);
+        }
+    }, [cancelPending, runningTask?.requestId, t]);
+
     const openConfirm = (req: PendingConfirmRequest) => {
         pendingConfirmRef.current = req;
         setPendingConfirm(req);
+        setConfirmTextInput('');
         const dlg = confirmDialogRef.current;
         if (dlg && typeof dlg.showModal === 'function' && !dlg.open) {
             dlg.returnValue = '';
@@ -243,6 +272,7 @@ export default function HostAdminConsole({
         const pending = pendingConfirmRef.current;
         pendingConfirmRef.current = null;
         setPendingConfirm(null);
+        setConfirmTextInput('');
         if (choice !== 'confirm' || !pending) return;
         await pending.onConfirm();
     };
@@ -291,7 +321,16 @@ export default function HostAdminConsole({
     const archiveHoldReleaseResult = resultsByAction['archive-hold-release'];
     const hostCheckResult = resultsByAction['host-check'];
     const hostHealthResult = resultsByAction['host-health-refresh'];
+    const wslVhdxCompactResult = resultsByAction['wsl-vhdx-compact'];
     const logsResult = resultsByAction['container-logs'];
+    const showWslVhdxCompact = Boolean(
+        status?.hostOs?.toLowerCase() === 'windows'
+        && status.supportedActions.includes('wsl-vhdx-compact')
+    );
+    const confirmSubmitDisabled = Boolean(
+        pendingConfirm?.requiredConfirmText
+        && confirmTextInput.trim() !== pendingConfirm.requiredConfirmText
+    );
     const discoverResult = resultsByAction['discover-devices'];
     const remoteResult = resultsByAction['remote-access-enroll'] ?? resultsByAction['remote-access-status'];
     const rpmProxyResult =
@@ -323,6 +362,8 @@ export default function HostAdminConsole({
                     globalError={globalError}
                     globalNotice={globalNotice}
                     copiedBanner={copiedBanner}
+                    cancelPending={cancelPending}
+                    onCancelRunningTask={() => void handleCancelRunningTask()}
                     onToggleExpandAll={handleToggleExpandAll}
                     onRefreshStatus={() => void loadStatus()}
                 />
@@ -376,6 +417,7 @@ export default function HostAdminConsole({
                 {/* Section 4: Host Readiness, Host Health Agent & Redacted Container Logs */}
                 <HostAdminSystemLogsCard
                     idPrefix={idPrefix}
+                    intlLocale={intlLocale}
                     t={t}
                     expanded={expandedMap.host}
                     onToggle={() => toggleSection('host')}
@@ -384,8 +426,12 @@ export default function HostAdminConsole({
                     hostCheckResult={hostCheckResult}
                     hostHealthResult={hostHealthResult}
                     logsResult={logsResult}
+                    showWslVhdxCompact={showWslVhdxCompact}
+                    hostSnapshot={hostSnapshot}
+                    wslVhdxCompactResult={wslVhdxCompactResult}
                     copyText={copyText}
                     runAction={runAction}
+                    openConfirm={openConfirm}
                 />
 
                 {/* Section 5: Read-Only Sensor-LAN Device Discovery */}
@@ -457,16 +503,31 @@ export default function HostAdminConsole({
                     >
                         {pendingConfirm?.title || t('hostAdminConfirmBtn')}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: pendingConfirm?.requiredConfirmText ? 1.5 : 2.5 }}>
                         {pendingConfirm?.body || ''}
                     </Typography>
+                    {pendingConfirm?.requiredConfirmText && (
+                        <TextField
+                            size="small"
+                            fullWidth
+                            label={t('hostAdminConfirmTypeLabel', { token: pendingConfirm.requiredConfirmText })}
+                            value={confirmTextInput}
+                            onChange={(e) => setConfirmTextInput(e.target.value)}
+                            sx={{ mb: 2 }}
+                            inputProps={{
+                                autoComplete: 'off',
+                                spellCheck: false,
+                                'data-testid': 'host-admin-confirm-text-input',
+                            }}
+                        />
+                    )}
                     <form method="dialog">
                         <Stack direction="row" spacing={1.5} justifyContent="flex-end">
                             <Button
                                 type="submit"
                                 value="cancel"
                                 variant="outlined"
-                                autoFocus
+                                autoFocus={!pendingConfirm?.requiredConfirmText}
                                 data-testid="host-admin-confirm-cancel-btn"
                             >
                                 {t('hostAdminCancelBtn')}
@@ -476,6 +537,7 @@ export default function HostAdminConsole({
                                 value="confirm"
                                 variant="contained"
                                 color={pendingConfirm?.confirmColor || 'primary'}
+                                disabled={confirmSubmitDisabled}
                                 data-testid="host-admin-confirm-ok-btn"
                             >
                                 {pendingConfirm?.confirmLabel || t('hostAdminConfirmBtn')}

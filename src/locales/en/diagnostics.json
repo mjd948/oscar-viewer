@@ -1060,5 +1060,7 @@
   "diagObsHostSmartWithUsb": "SMART storage warning (NVMe wear {wearPct}%, spare {sparePct}%, media errors {mediaErrors}, USB backup SSD wear {usbWearPct}%)",
   "diagObsPowerLossSimultaneousWithLabels": "Simultaneous cabinet/power tamper onset across {lanes} lanes ({laneLabels}) within ≤30s",
   "diagObsGammaDriftSlowRampPeer": "Gradual multi-month gamma baseline aging drift: peer-normalized baseline {direction} by {shiftPct}% relative to site peer median over {cleanDays} clean days (lane raw {baseline} → {recent} cps).",
-  "diagObsGammaDriftSlowRampPeerValues": "Gradual multi-month gamma baseline aging drift: peer-normalized baseline {direction} by {shiftPct}% relative to site peer median over {cleanDays} clean days (lane raw {baseline} → {recent} cps vs. peer median {peerBaseline} → {peerRecent} cps)."
+  "diagObsGammaDriftSlowRampPeerValues": "Gradual multi-month gamma baseline aging drift: peer-normalized baseline {direction} by {shiftPct}% relative to site peer median over {cleanDays} clean days (lane raw {baseline} → {recent} cps vs. peer median {peerBaseline} → {peerRecent} cps).",
+  "diagHostVhdxExt4Used": "Active ext4: {size}",
+  "diagHostVhdxSlack": "Reclaimable slack: {size}"
 }

@@ -1563,6 +1563,9 @@ describe("Site-shared per-lane Dashboard alarm read state and latching audio", (
 
         cy.intercept("GET", "**/observations/count*", (req) => {
             countUrls.push(req.url);
+            if (decodeURIComponent(req.url).includes("endTime>")) {
+                req.alias = "resilientWatermarkCount";
+            }
             req.reply({
                 statusCode: 500,
                 body: {message: "cold-cql-count timeout"},
@@ -1715,6 +1718,8 @@ describe("Site-shared per-lane Dashboard alarm read state and latching audio", (
             </AppRouterContext.Provider>,
         );
 
+        cy.wait("@resilientWatermarkCount").its("response.statusCode").should("eq", 500);
+
         // Rows from /observations (HTTP 200) render cleanly with zero red error alert banner despite /observations/count HTTP 500
         cy.get(".MuiDataGrid-row").should("have.length", 2);
         cy.contains("4101").should("be.visible");
@@ -1723,7 +1728,6 @@ describe("Site-shared per-lane Dashboard alarm read state and latching audio", (
         cy.contains("1–2 of 2").should("be.visible");
 
         // Verify unread-count reconciliation and total-count query coalesced instead of duplicating identical URLs simultaneously
-        cy.wait(100);
         cy.then(() => {
             const watermarkCountCalls = countUrls.filter(u => decodeURIComponent(u).includes("endTime>"));
             expect(watermarkCountCalls.length).to.equal(1);
