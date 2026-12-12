@@ -1062,5 +1062,22 @@
   "diagObsGammaDriftSlowRampPeer": "多月渐进式伽马基线老化漂移：在 {cleanDays} 个洁净日内，相对站点同站中位数的归一化基线{direction}了 {shiftPct}%（通道原始值 {baseline} → {recent} cps）。",
   "diagObsGammaDriftSlowRampPeerValues": "多月渐进式伽马基线老化漂移：在 {cleanDays} 个洁净日内，相对站点同站中位数的归一化基线{direction}了 {shiftPct}%（通道原始值 {baseline} → {recent} cps，站点中位数 {peerBaseline} → {peerRecent} cps）。",
   "diagHostVhdxExt4Used": "活动 ext4 数据：{size}",
-  "diagHostVhdxSlack": "可回收空闲空间：{size}"
+  "diagHostVhdxSlack": "可回收空闲空间：{size}",
+  "diagHostWslGuestStatus": "OSCAR-Linux 访客系统",
+  "diagHostWslGuestStatusOk": "已是最新",
+  "diagHostWslGuestStatusReboot": "需要重启",
+  "diagHostWslGuestStatusUpdates": "{count} 项待安装安全更新",
+  "diagHostWslGuestStatusStale": "需要检查补丁（{days} 天）",
+  "diagHostWslGuestLastPatched": "上次更新：{time}",
+  "diagWinMaintTitle": "建议执行 Windows 主机维护",
+  "diagWinMaintIntro": "此 Windows 11 OSCAR 主机有常规维护项目待处理，无需使用任何 Linux 命令行操作。",
+  "diagWinMaintReasonReboot": "需要重启 OSCAR-Linux",
+  "diagWinMaintReasonUpdates": "{count} 项安全更新待安装",
+  "diagWinMaintReasonStalePatch": "距上次补丁更新已过 {days} 天",
+  "diagWinMaintReasonVhdxSlack": "可回收 {size} 虚拟磁盘空间",
+  "diagWinMaintReasonVhdxGeneral": "建议检查虚拟磁盘压缩",
+  "diagWinMaintStep1": "选择一个简短的计划维护窗口，确认当前没有正在进行的车辆扫描或备份任务。",
+  "diagWinMaintStep2": "在 Windows 主机上从开始菜单打开 OSCAR Maintenance Utility（OSCAR > OSCAR Maintenance Utility），并使用管理员账户通过 Windows UAC 提示。",
+  "diagWinMaintStep3": "运行高亮显示的引导操作（安装 OSCAR-Linux 安全更新、安全重启 OSCAR-Linux 和/或压缩 WSL 虚拟磁盘）。",
+  "diagWinMaintStep4": "完成后返回此健康状态页面，确认所有主机指标均恢复绿色正常。"
 }

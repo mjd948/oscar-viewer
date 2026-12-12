@@ -610,5 +610,57 @@ describe("OSCAR v4.4.0 (Gelato): 503 Teardown baseUrl Guard, Retired-Lane N42 Di
                 expect(doc.documentElement.scrollWidth).to.be.at.most(900);
             });
         });
+
+        it("renders Windows wsl-native host maintenance guidance when guest reboot or security updates are due, and omits it on Linux", () => {
+            window.localStorage.setItem("language", "en");
+            const winMaintSnapshot: HostHealthSnapshot = {
+                configured: true,
+                available: true,
+                stale: false,
+                updatedAt: "2026-12-11T05:00:00Z",
+                diskUsedPct: 68.0,
+                containerRuntime: "windows-wsl-native",
+                wslVhdxBytes: Math.round(92.0 * 1024 ** 3),
+                wslVhdxSparse: false,
+                wslVhdxExt4UsedBytes: Math.round(78.0 * 1024 ** 3),
+                wslVhdxSlackBytes: Math.round(14.0 * 1024 ** 3),
+                wslGuestRebootRequired: true,
+                wslGuestPendingSecurityUpdates: 3,
+                wslGuestLastPatchedAt: "2026-11-20T00:00:00Z",
+                hostWatchdogActive: true,
+            };
+
+            cy.mount(
+                <LanguageProvider>
+                    <HostHardwareHealthCard snapshot={winMaintSnapshot} />
+                </LanguageProvider>,
+            );
+
+            cy.get('[data-testid="host-health-metric-wsl-guest-maintenance"]')
+                .should("be.visible")
+                .and("contain.text", "Restart required");
+            cy.get('[data-testid="windows-host-maintenance-guidance-card"]')
+                .should("be.visible")
+                .and("contain.text", "OSCAR Maintenance Utility")
+                .and("contain.text", "OSCAR-Linux restart required")
+                .and("contain.text", "3 security update(s) pending");
+
+            // Linux hosts must never display Windows WSL maintenance guidance
+            const linuxSnapshot: HostHealthSnapshot = {
+                configured: true,
+                available: true,
+                stale: false,
+                updatedAt: "2026-12-11T05:00:00Z",
+                diskUsedPct: 68.0,
+                containerRuntime: "linux-dockerd",
+                hostWatchdogActive: true,
+            };
+            cy.mount(
+                <LanguageProvider>
+                    <HostHardwareHealthCard snapshot={linuxSnapshot} />
+                </LanguageProvider>,
+            );
+            cy.get('[data-testid="windows-host-maintenance-guidance-card"]').should("not.exist");
+        });
     });
 });

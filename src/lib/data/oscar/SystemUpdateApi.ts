@@ -50,9 +50,13 @@ export interface SystemUpdateStatusResponse {
     sandboxMode: boolean;
     requiresGitHubLogin: boolean;
     backupPossible?: boolean;
-    state: 'IDLE' | 'QUEUED' | 'RUNNING' | 'COMPLETED' | 'ROLLED_BACK' | 'FAILED' | string;
+    state: 'IDLE' | 'QUEUED' | 'WAITING_FOR_BACKUP' | 'RUNNING' | 'COMPLETED' | 'ROLLED_BACK' | 'CANCELLED' | 'FAILED' | string;
     stage: string;
     progressPercent: number;
+    cancellable?: boolean;
+    waitElapsedSeconds?: number;
+    waitBudgetSeconds?: number;
+    waitReason?: string;
     currentVersion: string;
     releaseChannel?: SystemUpdateChannel;
     targetVersion?: string;
@@ -178,6 +182,7 @@ export async function applyGitHubSystemUpdate(options: {
     targetVersion: string;
     expectedSha256?: string;
     createBackupFirst?: boolean;
+    waitForBackupSeconds?: number;
     channel?: SystemUpdateChannel;
 }): Promise<SystemUpdateStatusResponse> {
     const res = await fetch(`${BASE_PATH}/apply`, {
@@ -192,6 +197,9 @@ export async function applyGitHubSystemUpdate(options: {
             targetVersion: options.targetVersion,
             expectedSha256: options.expectedSha256 || '',
             createBackupFirst: Boolean(options.createBackupFirst),
+            ...(typeof options.waitForBackupSeconds === 'number'
+                ? { waitForBackupSeconds: options.waitForBackupSeconds }
+                : {}),
             ...(options.channel ? { channel: options.channel } : {}),
         }),
     });
@@ -202,11 +210,42 @@ export async function applyGitHubSystemUpdate(options: {
     return body as SystemUpdateStatusResponse;
 }
 
+export async function cancelSystemUpdateWait(): Promise<{
+    cancelRequested: boolean;
+    requestId: string;
+    requestedAt?: string;
+    requestedBy?: string;
+    state?: string;
+}> {
+    const res = await fetch(`${BASE_PATH}/cancel-wait`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            Accept: 'application/json',
+        },
+        body: JSON.stringify({}),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+        throw new Error(body?.error || `Could not cancel queued upgrade wait (HTTP ${res.status})`);
+    }
+    return body as {
+        cancelRequested: boolean;
+        requestId: string;
+        requestedAt?: string;
+        requestedBy?: string;
+        state?: string;
+    };
+}
+
 export async function uploadOfflineReleaseBundle(options: {
     file: File;
     expectedSha256?: string;
     createBackupFirst?: boolean;
     applyImmediately?: boolean;
+    waitForBackupSeconds?: number;
 }): Promise<SystemUpdateStatusResponse> {
     const headers: Record<string, string> = {
         'Content-Type': 'application/zip',
@@ -218,6 +257,9 @@ export async function uploadOfflineReleaseBundle(options: {
     };
     if (options.expectedSha256 && options.expectedSha256.trim()) {
         headers['X-Oscar-Expected-Sha256'] = options.expectedSha256.trim();
+    }
+    if (typeof options.waitForBackupSeconds === 'number') {
+        headers['X-Oscar-Wait-For-Backup-Seconds'] = String(options.waitForBackupSeconds);
     }
     const res = await fetch(`${BASE_PATH}/upload-bundle`, {
         method: 'POST',

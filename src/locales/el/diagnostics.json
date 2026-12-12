@@ -1062,5 +1062,22 @@
   "diagObsGammaDriftSlowRampPeer": "Σταδιακή πολύμηνη ολίσθηση υποβάθρου γάμμα: το κανονικοποιημένο ως προς ομότιμους επίπεδο βάσης {direction} κατά {shiftPct}% σε σχέση με τη διάμεσο του σταθμού σε {cleanDays} καθαρές ημέρες (ακατέργαστη λωρίδα {baseline} → {recent} cps).",
   "diagObsGammaDriftSlowRampPeerValues": "Σταδιακή πολύμηνη ολίσθηση υποβάθρου γάμμα: το κανονικοποιημένο ως προς ομότιμους επίπεδο βάσης {direction} κατά {shiftPct}% σε σχέση με τη διάμεσο του σταθμού σε {cleanDays} καθαρές ημέρες (ακατέργαστη λωρίδα {baseline} → {recent} cps έναντι διαμέσου σταθμού {peerBaseline} → {peerRecent} cps).",
   "diagHostVhdxExt4Used": "Ενεργά δεδομένα ext4: {size}",
-  "diagHostVhdxSlack": "Ανακτήσιμος χώρος: {size}"
+  "diagHostVhdxSlack": "Ανακτήσιμος χώρος: {size}",
+  "diagHostWslGuestStatus": "Φιλοξενούμενο σύστημα OSCAR-Linux",
+  "diagHostWslGuestStatusOk": "Ενημερωμένο",
+  "diagHostWslGuestStatusReboot": "Απαιτείται επανεκκίνηση",
+  "diagHostWslGuestStatusUpdates": "{count} εκκρεμείς ενημερώσεις ασφαλείας",
+  "diagHostWslGuestStatusStale": "Απαιτείται έλεγχος ενημερώσεων ({days} ημ.)",
+  "diagHostWslGuestLastPatched": "Τελευταία ενημέρωση: {time}",
+  "diagWinMaintTitle": "Συνιστάται συντήρηση του κεντρικού υπολογιστή Windows",
+  "diagWinMaintIntro": "Αυτός ο κεντρικός υπολογιστής Windows 11 OSCAR διαθέτει έτοιμες εργασίες τακτικής συντήρησης. Δεν απαιτούνται εντολές γραμμής εντολών Linux.",
+  "diagWinMaintReasonReboot": "Απαιτείται επανεκκίνηση του OSCAR-Linux",
+  "diagWinMaintReasonUpdates": "{count} εκκρεμείς ενημερώσεις ασφαλείας",
+  "diagWinMaintReasonStalePatch": "Τελευταία ενημέρωση πριν από {days} ημέρες",
+  "diagWinMaintReasonVhdxSlack": "{size} ανακτήσιμος χώρος εικονικού δίσκου",
+  "diagWinMaintReasonVhdxGeneral": "Έλεγχος συμπίεσης εικονικού δίσκου",
+  "diagWinMaintStep1": "Επιλέξτε ένα σύντομο προγραμματισμένο παράθυρο συντήρησης όταν δεν εκτελούνται έλεγχοι οχημάτων ή αντίγραφα ασφαλείας.",
+  "diagWinMaintStep2": "Στον υπολογιστή Windows, ανοίξτε το OSCAR Maintenance Utility από το μενού Έναρξη (OSCAR > OSCAR Maintenance Utility) και εγκρίνετε το παράθυρο UAC με λογαριασμό διαχειριστή.",
+  "diagWinMaintStep3": "Εκτελέστε τις επισημασμένες καθοδηγούμενες ενέργειες (Εγκατάσταση ενημερώσεων ασφαλείας OSCAR-Linux, Ασφαλής επανεκκίνηση OSCAR-Linux ή/και Συμπίεση εικονικού δίσκου WSL).",
+  "diagWinMaintStep4": "Επιστρέψτε σε αυτήν τη σελίδα Κατάστασης μετά την ολοκλήρωση και επιβεβαιώστε ότι όλοι οι δείκτες είναι πράσινοι."
 }

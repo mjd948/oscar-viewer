@@ -142,6 +142,9 @@ export interface HostHealthSnapshot {
     dockerBackendRssBytes?: number | null;
     vmmemWslBytes?: number | null;
     hostWatchdogActive?: boolean | null;
+    wslGuestRebootRequired?: boolean | null;
+    wslGuestPendingSecurityUpdates?: number | null;
+    wslGuestLastPatchedAt?: string | null;
 }
 
 export interface IndicatorAckState {

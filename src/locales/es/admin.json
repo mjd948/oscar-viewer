@@ -494,8 +494,15 @@
       "ROLLING_BACK": "Restaurando automáticamente la versión anterior…",
       "ROLLED_BACK": "Restaurado a la versión anterior.",
       "COMPLETED": "¡Actualización completada!",
-      "FAILED": "Error antes de modificar los contenedores activos."
-    }
+      "FAILED": "Error antes de modificar los contenedores activos.",
+      "WAITING_FOR_BACKUP": "Esperando a que finalice la copia de seguridad activa antes de actualizar…",
+      "CANCELLED": "Actualización cancelada antes de modificar contenedores."
+    },
+    "waitingForBackupBanner": "Esperando a que finalice la copia de seguridad activa antes de iniciar la actualización. La actualización comenzará automáticamente al terminar.",
+    "waitingForBackupTimer": "Tiempo de espera transcurrido: {elapsed} / límite {budget}",
+    "cancelWaitBtn": "Cancelar espera",
+    "cancellingWaitBtn": "Cancelando…",
+    "cancelledBanner": "Se canceló limpiamente la espera de actualización. Las copias programadas siguen activas y OSCAR continúa en la versión {cur}."
   },
   "overflowTabs": {
     "defaultMoreLabel": "Más pestañas"

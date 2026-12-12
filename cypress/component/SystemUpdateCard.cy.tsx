@@ -383,4 +383,84 @@ describe("SystemUpdateCard — Zero-Login GitHub & Offline Bundle Updater", () =
         cy.get('[data-testid="system-update-native-progress"]').should("have.attr", "value", "38");
         cy.get('[data-testid="system-update-failed-alert"]').should("not.exist");
     });
+
+    it("shows live WAITING_FOR_BACKUP countdown with Cancel Wait and transitions cleanly to CANCELLED", () => {
+        let cancelled = false;
+
+        cy.intercept("GET", "/sensorhub/oscar/system-update/status", (req) => {
+            if (!cancelled) {
+                req.reply({
+                    statusCode: 200,
+                    body: {
+                        ...BASE_STATUS,
+                        state: "WAITING_FOR_BACKUP",
+                        stage: "WAITING_FOR_BACKUP",
+                        progressPercent: 8,
+                        cancellable: true,
+                        waitElapsedSeconds: 75,
+                        waitBudgetSeconds: 1800,
+                        waitReason: "continual-backup",
+                        targetVersion: "4.4.5",
+                        activeJob: {
+                            requestId: "req-wait-1",
+                            action: "upgrade-github",
+                            state: "WAITING_FOR_BACKUP",
+                            targetVersion: "4.4.5",
+                        },
+                    },
+                });
+            } else {
+                req.reply({
+                    statusCode: 200,
+                    body: {
+                        ...BASE_STATUS,
+                        state: "CANCELLED",
+                        stage: "CANCELLED",
+                        progressPercent: 0,
+                        cancellable: false,
+                        targetVersion: "4.4.5",
+                        activeJob: {
+                            requestId: "req-wait-1",
+                            action: "upgrade-github",
+                            state: "CANCELLED",
+                            targetVersion: "4.4.5",
+                        },
+                    },
+                });
+            }
+        }).as("getWaitStatus");
+
+        cy.intercept("POST", "/sensorhub/oscar/system-update/cancel-wait", (req) => {
+            expect(req.headers["x-requested-with"]).to.equal("XMLHttpRequest");
+            cancelled = true;
+            req.reply({
+                statusCode: 200,
+                body: {
+                    cancelRequested: true,
+                    requestId: "req-wait-1",
+                    state: "WAITING_FOR_BACKUP",
+                },
+            });
+        }).as("cancelWait");
+
+        cy.mount(
+            <LanguageProvider>
+                <SystemUpdateCard isAdmin={true} />
+            </LanguageProvider>,
+        );
+
+        cy.wait("@getWaitStatus");
+        cy.get('[data-testid="system-update-waiting-backup-alert"]')
+            .should("be.visible")
+            .and("contain.text", "Waiting for active backup")
+            .and("contain.text", "1:15 / 30:00");
+        cy.get('[data-testid="system-update-cancel-wait-btn"]')
+            .should("be.visible")
+            .click();
+
+        cy.wait("@cancelWait");
+        cy.get('[data-testid="system-update-cancelled-alert"]').should("be.visible");
+        cy.get('[data-testid="system-update-cancel-wait-btn"]').should("not.exist");
+        cy.get('[data-testid="system-update-close-progress-btn"]').should("be.visible");
+    });
 });

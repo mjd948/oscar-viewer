@@ -494,8 +494,15 @@
       "ROLLING_BACK": "Verificação de integridade falhou — revertendo para a versão anterior…",
       "ROLLED_BACK": "Revertido de forma limpa para a versão anterior.",
       "COMPLETED": "Atualização concluída!",
-      "FAILED": "A atualização falhou antes de modificar os contêineres ativos."
-    }
+      "FAILED": "A atualização falhou antes de modificar os contêineres ativos.",
+      "WAITING_FOR_BACKUP": "Aguardando a conclusão do backup ativo antes de iniciar a atualização…",
+      "CANCELLED": "Atualização cancelada antes de modificar contêineres."
+    },
+    "waitingForBackupBanner": "Aguardando a conclusão do backup ativo antes de iniciar a atualização. A atualização começará automaticamente assim que o backup terminar.",
+    "waitingForBackupTimer": "Tempo de espera: {elapsed} / limite {budget}",
+    "cancelWaitBtn": "Cancelar espera",
+    "cancellingWaitBtn": "Cancelando…",
+    "cancelledBanner": "A espera da atualização foi cancelada com segurança. Os backups agendados permanecem ativos e o OSCAR continua na versão {cur}."
   },
   "overflowTabs": {
     "defaultMoreLabel": "Mais guias"

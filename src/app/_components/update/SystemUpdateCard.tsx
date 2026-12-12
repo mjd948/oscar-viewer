@@ -37,6 +37,7 @@ import {
 } from '@/lib/data/oscar/WhatsNewCatalog';
 import {
     applyGitHubSystemUpdate,
+    cancelSystemUpdateWait,
     checkGitHubSystemUpdate,
     fetchSystemUpdateStatus,
     setSystemUpdateChannel,
@@ -92,6 +93,11 @@ interface SystemUpdateCopy {
     reconnectingStatus: string;
     completedBanner: (ver: string) => string;
     rolledBackBanner: (cur: string) => string;
+    waitingForBackupBanner: string;
+    waitingForBackupTimer: (elapsed: string, budget: string) => string;
+    cancelWaitBtn: string;
+    cancellingWaitBtn: string;
+    cancelledBanner: (cur: string) => string;
     reloadConsoleBtn: string;
     closeBtn: string;
     cliFallbackTitle: string;
@@ -131,7 +137,21 @@ function buildSystemUpdateCopy(raw: Record<string, any>): SystemUpdateCopy {
             interpolateTemplate(str('completedBanner'), { ver }),
         rolledBackBanner: (cur: string) =>
             interpolateTemplate(str('rolledBackBanner'), { cur }),
+        waitingForBackupTimer: (elapsed: string, budget: string) =>
+            interpolateTemplate(str('waitingForBackupTimer'), { elapsed, budget }),
+        cancelledBanner: (cur: string) =>
+            interpolateTemplate(str('cancelledBanner'), { cur }),
     };
+}
+
+function formatDurationMmSs(totalSeconds?: number): string {
+    if (typeof totalSeconds !== 'number' || !Number.isFinite(totalSeconds) || totalSeconds < 0) {
+        return '0:00';
+    }
+    const whole = Math.floor(totalSeconds);
+    const mins = Math.floor(whole / 60);
+    const secs = whole % 60;
+    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
 }
 
 function formatMegabytes(bytes?: number): string {
@@ -170,12 +190,23 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
     const [pendingIsPrerelease, setPendingIsPrerelease] = React.useState(false);
     const [reconnecting, setReconnecting] = React.useState(false);
     const [escAttemptNote, setEscAttemptNote] = React.useState(false);
+    const [cancellingWait, setCancellingWait] = React.useState(false);
+    const [cancelWaitError, setCancelWaitError] = React.useState<string | null>(null);
     const sawContainerRestartRef = React.useRef(false);
     const activeRequestIdRef = React.useRef<string | null>(null);
 
+    const isWaitingForBackup =
+        dialogPhase === 'progress' &&
+        !reconnecting &&
+        (status?.state === 'WAITING_FOR_BACKUP' ||
+            (status?.state === 'QUEUED' && status?.cancellable !== false));
+
     const isActivelyUpgrading =
         dialogPhase === 'progress' &&
-        (reconnecting || status?.state === 'QUEUED' || status?.state === 'RUNNING');
+        (reconnecting ||
+            status?.state === 'QUEUED' ||
+            status?.state === 'WAITING_FOR_BACKUP' ||
+            status?.state === 'RUNNING');
 
     const loadStatus = React.useCallback(async () => {
         if (!isAdmin) return;
@@ -185,7 +216,7 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
             if (s.backupPossible) {
                 setCreateBackupFirst(true);
             }
-            if (s.state === 'RUNNING' || s.state === 'QUEUED') {
+            if (s.state === 'RUNNING' || s.state === 'QUEUED' || s.state === 'WAITING_FOR_BACKUP') {
                 activeRequestIdRef.current = s.activeJob?.requestId || null;
                 setPendingTargetVersion(s.targetVersion || s.latestRelease?.latestVersion || '');
                 setDialogPhase('progress');
@@ -288,9 +319,11 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                 if (
                     next.state === 'COMPLETED' ||
                     next.state === 'FAILED' ||
-                    next.state === 'ROLLED_BACK'
+                    next.state === 'ROLLED_BACK' ||
+                    next.state === 'CANCELLED'
                 ) {
                     activeRequestIdRef.current = null;
+                    setCancellingWait(false);
                 }
             } catch (err) {
                 if (cancelled) return;
@@ -365,6 +398,8 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
 
     const handleConfirmGitHubUpgrade = async () => {
         setAlertMessage(null);
+        setCancelWaitError(null);
+        setCancellingWait(false);
         sawContainerRestartRef.current = false;
         setReconnecting(false);
         try {
@@ -380,6 +415,23 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
         } catch (err: any) {
             setDialogPhase('closed');
             setAlertMessage({ severity: 'error', text: err?.message || 'Could not start upgrade.' });
+        }
+    };
+
+    const handleCancelWait = async () => {
+        setCancellingWait(true);
+        setCancelWaitError(null);
+        try {
+            await cancelSystemUpdateWait();
+            try {
+                const refreshed = await fetchSystemUpdateStatus();
+                setStatus(refreshed);
+            } catch {
+                // Status poll will pick up CANCELLED transition
+            }
+        } catch (err: any) {
+            setCancellingWait(false);
+            setCancelWaitError(err?.message || 'Could not cancel queued upgrade wait.');
         }
     };
 
@@ -515,6 +567,7 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                                     checkingGitHub ||
                                     Boolean(status?.sandboxMode) ||
                                     status?.state === 'RUNNING' ||
+                                    status?.state === 'WAITING_FOR_BACKUP' ||
                                     status?.state === 'QUEUED'
                                 }
                                 aria-label={copy.channelLabel}
@@ -854,6 +907,27 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                             </Box>
 
                             <Box role="status" aria-live="polite">
+                                {status?.state === 'WAITING_FOR_BACKUP' && !reconnecting && (
+                                    <Alert severity="info" data-testid="system-update-waiting-backup-alert">
+                                        <Typography variant="body2" fontWeight={600}>
+                                            {copy.waitingForBackupBanner}
+                                        </Typography>
+                                        {typeof status.waitElapsedSeconds === 'number' &&
+                                            typeof status.waitBudgetSeconds === 'number' && (
+                                                <Typography variant="caption" display="block" sx={{ mt: 0.5 }}>
+                                                    {copy.waitingForBackupTimer(
+                                                        formatDurationMmSs(status.waitElapsedSeconds),
+                                                        formatDurationMmSs(status.waitBudgetSeconds),
+                                                    )}
+                                                </Typography>
+                                            )}
+                                    </Alert>
+                                )}
+                                {status?.state === 'CANCELLED' && !reconnecting && (
+                                    <Alert severity="info" data-testid="system-update-cancelled-alert">
+                                        {copy.cancelledBanner(status.currentVersion)}
+                                    </Alert>
+                                )}
                                 {status?.state === 'COMPLETED' && !reconnecting && (
                                     <Alert severity="success" data-testid="system-update-completed-alert">
                                         {copy.completedBanner(pendingTargetVersion || status.currentVersion)}
@@ -867,6 +941,11 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                                 {status?.state === 'FAILED' && (
                                     <Alert severity="error" data-testid="system-update-failed-alert">
                                         {status.message || copy.stages.FAILED}
+                                    </Alert>
+                                )}
+                                {cancelWaitError && (
+                                    <Alert severity="warning" sx={{ mt: 1 }}>
+                                        {cancelWaitError}
                                     </Alert>
                                 )}
                             </Box>
@@ -894,6 +973,17 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                             )}
 
                             <Stack direction="row" spacing={1.5} justifyContent="flex-end" flexWrap="wrap" useFlexGap sx={{ pt: 1 }}>
+                                {isWaitingForBackup && (
+                                    <Button
+                                        variant="outlined"
+                                        color="warning"
+                                        disabled={cancellingWait}
+                                        onClick={() => void handleCancelWait()}
+                                        data-testid="system-update-cancel-wait-btn"
+                                    >
+                                        {cancellingWait ? copy.cancellingWaitBtn : copy.cancelWaitBtn}
+                                    </Button>
+                                )}
                                 {status?.state === 'COMPLETED' && !reconnecting && (
                                     <>
                                         <Button

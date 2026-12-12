@@ -1062,5 +1062,22 @@
   "diagObsGammaDriftSlowRampPeer": "ধীর বহু-মাসব্যাপী গামা ভিত্তিরেখা বার্ধক্যজনিত ড্রিফট: {cleanDays}টি স্বাভাবিক দিনে সাইট মধ্যকের সাপেক্ষে সমকক্ষ-স্বাভাবিকীকৃত ভিত্তিরেখা {shiftPct}% {direction} (লেনের সরাসরি মান {baseline} → {recent} cps)।",
   "diagObsGammaDriftSlowRampPeerValues": "ধীর বহু-মাসব্যাপী গামা ভিত্তিরেখা বার্ধক্যজনিত ড্রিফট: {cleanDays}টি স্বাভাবিক দিনে সাইট মধ্যকের সাপেক্ষে সমকক্ষ-স্বাভাবিকীকৃত ভিত্তিরেখা {shiftPct}% {direction} (লেনের সরাসরি মান {baseline} → {recent} cps বনাম সাইট মধ্যক {peerBaseline} → {peerRecent} cps)।",
   "diagHostVhdxExt4Used": "সক্রিয় ext4 ডেটা: {size}",
-  "diagHostVhdxSlack": "পুনরুদ্ধারযোগ্য স্থান: {size}"
+  "diagHostVhdxSlack": "পুনরুদ্ধারযোগ্য স্থান: {size}",
+  "diagHostWslGuestStatus": "OSCAR-Linux গেস্ট OS",
+  "diagHostWslGuestStatusOk": "হালনাগাদ",
+  "diagHostWslGuestStatusReboot": "রিস্টার্ট প্রয়োজন",
+  "diagHostWslGuestStatusUpdates": "{count}টি নিরাপত্তা আপডেট বাকি",
+  "diagHostWslGuestStatusStale": "প্যাচ যাচাই প্রয়োজন ({days} দিন)",
+  "diagHostWslGuestLastPatched": "সর্বশেষ প্যাচ: {time}",
+  "diagWinMaintTitle": "Windows হোস্ট রক্ষণাবেক্ষণ সুপারিশকৃত",
+  "diagWinMaintIntro": "এই Windows 11 OSCAR হোস্টে নিয়মিত রক্ষণাবেক্ষণের কাজ প্রস্তুত রয়েছে। কোনো Linux কমান্ড-লাইন ধাপের প্রয়োজন নেই।",
+  "diagWinMaintReasonReboot": "OSCAR-Linux রিস্টার্ট প্রয়োজন",
+  "diagWinMaintReasonUpdates": "{count}টি নিরাপত্তা আপডেট বাকি",
+  "diagWinMaintReasonStalePatch": "সর্বশেষ প্যাচ {days} দিন আগে",
+  "diagWinMaintReasonVhdxSlack": "{size} পুনরুদ্ধারযোগ্য ভার্চুয়াল ডিস্ক স্পেস",
+  "diagWinMaintReasonVhdxGeneral": "ভার্চুয়াল ডিস্ক কম্প্যাকশন পর্যালোচনা",
+  "diagWinMaintStep1": "কোনো যানবাহন স্ক্যান বা ব্যাকআপ না চলার সময় একটি সংক্ষিপ্ত নির্ধারিত রক্ষণাবেক্ষণ সময় বেছে নিন।",
+  "diagWinMaintStep2": "Windows হোস্ট পিসিতে স্টার্ট মেনু থেকে OSCAR Maintenance Utility (OSCAR > OSCAR Maintenance Utility) খুলুন এবং অ্যাডমিনিস্ট্রেটর অ্যাকাউন্ট দিয়ে Windows UAC প্রম্পট অনুমোদন করুন।",
+  "diagWinMaintStep3": "চিহ্নিত নির্দেশিত কাজগুলো চালান (OSCAR-Linux নিরাপত্তা আপডেট ইনস্টল করুন, নিরাপদে OSCAR-Linux রিস্টার্ট করুন, এবং/অথবা WSL ভার্চুয়াল ডিস্ক কম্প্যাক্ট করুন)।",
+  "diagWinMaintStep4": "শেষ হলে এই স্বাস্থ্য পৃষ্ঠায় ফিরে আসুন এবং সব হোস্ট সূচক সবুজ দেখাচ্ছে কি না নিশ্চিত করুন।"
 }

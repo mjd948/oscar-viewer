@@ -1062,5 +1062,22 @@
   "diagObsGammaDriftSlowRampPeer": "انحراف تدريجي في خط أساس جاما بسبب التقادم على مدى عدة أشهر: {direction} خط الأساس المُطبّع بالمسارات النظيرة بنسبة {shiftPct}% نسبةً إلى وسيط الموقع خلال {cleanDays} يومًا صافيًا (قراءة المسار الخام {baseline} → {recent} cps).",
   "diagObsGammaDriftSlowRampPeerValues": "انحراف تدريجي في خط أساس جاما بسبب التقادم على مدى عدة أشهر: {direction} خط الأساس المُطبّع بالمسارات النظيرة بنسبة {shiftPct}% نسبةً إلى وسيط الموقع خلال {cleanDays} يومًا صافيًا (قراءة المسار الخام {baseline} → {recent} cps مقابل وسيط الموقع {peerBaseline} → {peerRecent} cps).",
   "diagHostVhdxExt4Used": "بيانات ext4 النشطة: {size}",
-  "diagHostVhdxSlack": "المساحة القابلة للاسترداد: {size}"
+  "diagHostVhdxSlack": "المساحة القابلة للاسترداد: {size}",
+  "diagHostWslGuestStatus": "نظام ضيف OSCAR-Linux",
+  "diagHostWslGuestStatusOk": "محدّث",
+  "diagHostWslGuestStatusReboot": "يلزم إعادة التشغيل",
+  "diagHostWslGuestStatusUpdates": "{count} تحديثات أمنية معلّقة",
+  "diagHostWslGuestStatusStale": "يلزم فحص التصحيحات ({days} يوماً)",
+  "diagHostWslGuestLastPatched": "آخر تصحيح: {time}",
+  "diagWinMaintTitle": "يُوصى بصيانة مضيف Windows",
+  "diagWinMaintIntro": "يحتوي مضيف Windows 11 لنظام OSCAR على مهام صيانة روتينية جاهزة. لا يلزم استخدام أي أوامر سطر أوامر Linux.",
+  "diagWinMaintReasonReboot": "يلزم إعادة تشغيل OSCAR-Linux",
+  "diagWinMaintReasonUpdates": "{count} تحديثات أمنية معلّقة",
+  "diagWinMaintReasonStalePatch": "آخر تحديث أمني قبل {days} يوماً",
+  "diagWinMaintReasonVhdxSlack": "{size} مساحة قرص افتراضي قابلة للاستعادة",
+  "diagWinMaintReasonVhdxGeneral": "مراجعة ضغط القرص الافتراضي",
+  "diagWinMaintStep1": "اختر نافذة صيانة مجدولة قصيرة عند عدم وجود عمليات فحص مركبات أو نسخ احتياطي نشطة.",
+  "diagWinMaintStep2": "على جهاز Windows المضيف، افتح OSCAR Maintenance Utility من قائمة ابدأ (OSCAR > OSCAR Maintenance Utility) ووافق على موجه Windows UAC باستخدام حساب مسؤول.",
+  "diagWinMaintStep3": "شغّل الإجراءات الإرشادية المميزة (تثبيت تحديثات أمان OSCAR-Linux، أو إعادة تشغيل OSCAR-Linux بأمان، و/أو ضغط قرص WSL الافتراضي).",
+  "diagWinMaintStep4": "ارجع إلى صفحة الحالة هذه بعد الانتهاء وتأكد من عودة جميع مؤشرات المضيف إلى اللون الأخضر."
 }

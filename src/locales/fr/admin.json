@@ -494,8 +494,15 @@
       "ROLLING_BACK": "Retour automatique vers la version précédente…",
       "ROLLED_BACK": "Version précédente restaurée.",
       "COMPLETED": "Mise à jour terminée !",
-      "FAILED": "Échec avant modification des conteneurs."
-    }
+      "FAILED": "Échec avant modification des conteneurs.",
+      "WAITING_FOR_BACKUP": "En attente de la fin de la sauvegarde active avant de démarrer la mise à jour…",
+      "CANCELLED": "Mise à jour annulée avant toute modification des conteneurs."
+    },
+    "waitingForBackupBanner": "En attente de la fin de la sauvegarde active avant de démarrer la mise à jour. La mise à jour débutera automatiquement dès la fin de la sauvegarde.",
+    "waitingForBackupTimer": "Attente écoulée : {elapsed} / limite {budget}",
+    "cancelWaitBtn": "Annuler l'attente",
+    "cancellingWaitBtn": "Annulation…",
+    "cancelledBanner": "L'attente de mise à jour a été annulée proprement. Les sauvegardes planifiées restent actives et OSCAR fonctionne toujours en version {cur}."
   },
   "overflowTabs": {
     "defaultMoreLabel": "Plus d’onglets"

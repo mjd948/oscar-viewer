@@ -1062,5 +1062,22 @@
   "diagObsGammaDriftSlowRampPeer": "Dérive progressive sur plusieurs mois du fond gamma : la ligne de base normalisée par les pairs a {direction} de {shiftPct} % par rapport à la médiane du site sur {cleanDays} jours sains (voie brute {baseline} → {recent} cps).",
   "diagObsGammaDriftSlowRampPeerValues": "Dérive progressive sur plusieurs mois du fond gamma : la ligne de base normalisée par les pairs a {direction} de {shiftPct} % par rapport à la médiane du site sur {cleanDays} jours sains (voie brute {baseline} → {recent} cps contre médiane du site {peerBaseline} → {peerRecent} cps).",
   "diagHostVhdxExt4Used": "Données ext4 actives : {size}",
-  "diagHostVhdxSlack": "Espace récupérable : {size}"
+  "diagHostVhdxSlack": "Espace récupérable : {size}",
+  "diagHostWslGuestStatus": "Système invité OSCAR-Linux",
+  "diagHostWslGuestStatusOk": "À jour",
+  "diagHostWslGuestStatusReboot": "Redémarrage requis",
+  "diagHostWslGuestStatusUpdates": "{count} mises à jour de sécurité en attente",
+  "diagHostWslGuestStatusStale": "Vérification des correctifs due ({days} j)",
+  "diagHostWslGuestLastPatched": "Dernier correctif : {time}",
+  "diagWinMaintTitle": "Maintenance recommandée de l'hôte Windows",
+  "diagWinMaintIntro": "Cet hôte Windows 11 OSCAR présente des tâches de maintenance courantes prêtes à être exécutées. Aucune ligne de commande Linux n'est nécessaire.",
+  "diagWinMaintReasonReboot": "Redémarrage d'OSCAR-Linux requis",
+  "diagWinMaintReasonUpdates": "{count} mise(s) à jour de sécurité en attente",
+  "diagWinMaintReasonStalePatch": "Dernier correctif il y a {days} jours",
+  "diagWinMaintReasonVhdxSlack": "{size} d'espace disque virtuel récupérable",
+  "diagWinMaintReasonVhdxGeneral": "Vérification du compactage du disque virtuel",
+  "diagWinMaintStep1": "Choisissez une courte fenêtre de maintenance planifiée lorsqu'aucun contrôle véhicule ni aucune sauvegarde n'est en cours.",
+  "diagWinMaintStep2": "Sur le PC hôte Windows, ouvrez OSCAR Maintenance Utility depuis le menu Démarrer (OSCAR > OSCAR Maintenance Utility) et validez l'invite UAC Windows avec un compte administrateur.",
+  "diagWinMaintStep3": "Exécutez les actions guidées mises en évidence (Installer les mises à jour de sécurité OSCAR-Linux, Redémarrer OSCAR-Linux en sécurité et/ou Compacter le disque virtuel WSL).",
+  "diagWinMaintStep4": "Revenez sur cette page État après l'opération et vérifiez que tous les indicateurs de l'hôte sont au vert."
 }

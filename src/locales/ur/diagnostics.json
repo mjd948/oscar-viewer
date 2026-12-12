@@ -1062,5 +1062,22 @@
   "diagObsGammaDriftSlowRampPeer": "کئی مہینوں پر محیط بتدریج گاما بیس لائن عمر رسیدگی ڈرفٹ: {cleanDays} صاف دنوں کے دوران سائٹ وسطانیہ کے مقابلے میں ہم منصب معیاری بیس لائن {shiftPct}% {direction} (لین کی اصل قدر {baseline} → {recent} cps)۔",
   "diagObsGammaDriftSlowRampPeerValues": "کئی مہینوں پر محیط بتدریج گاما بیس لائن عمر رسیدگی ڈرفٹ: {cleanDays} صاف دنوں کے دوران سائٹ وسطانیہ کے مقابلے میں ہم منصب معیاری بیس لائن {shiftPct}% {direction} (لین کی اصل قدر {baseline} → {recent} cps بمقابلہ سائٹ وسطانیہ {peerBaseline} → {peerRecent} cps)۔",
   "diagHostVhdxExt4Used": "فعال ext4 ڈیٹا: {size}",
-  "diagHostVhdxSlack": "قابل بحالی خالی جگہ: {size}"
+  "diagHostVhdxSlack": "قابل بحالی خالی جگہ: {size}",
+  "diagHostWslGuestStatus": "OSCAR-Linux گیسٹ OS",
+  "diagHostWslGuestStatusOk": "اپ ٹو ڈیٹ",
+  "diagHostWslGuestStatusReboot": "ری اسٹارٹ درکار ہے",
+  "diagHostWslGuestStatusUpdates": "{count} سیکیورٹی اپ ڈیٹس باقی ہیں",
+  "diagHostWslGuestStatusStale": "پیچ چیک درکار ({days} دن)",
+  "diagHostWslGuestLastPatched": "آخری پیچ: {time}",
+  "diagWinMaintTitle": "Windows ہوسٹ مینٹیننس کی سفارش کی جاتی ہے",
+  "diagWinMaintIntro": "اس Windows 11 OSCAR ہوسٹ پر معمول کی مینٹیننس کے کام تیار ہیں۔ کسی Linux کمانڈ لائن مرحلے کی ضرورت نہیں ہے۔",
+  "diagWinMaintReasonReboot": "OSCAR-Linux ری اسٹارٹ درکار ہے",
+  "diagWinMaintReasonUpdates": "{count} سیکیورٹی اپ ڈیٹس باقی ہیں",
+  "diagWinMaintReasonStalePatch": "آخری پیچ {days} دن پہلے کیا گیا",
+  "diagWinMaintReasonVhdxSlack": "{size} قابل واپسی ورچوئل ڈسک اسپیس",
+  "diagWinMaintReasonVhdxGeneral": "ورچوئل ڈسک کمپیکشن کا جائزہ",
+  "diagWinMaintStep1": "مختصر طے شدہ مینٹیننس ونڈو منتخب کریں جب کوئی گاڑی اسکین یا بیک اپ جاری نہ ہو۔",
+  "diagWinMaintStep2": "Windows ہوسٹ پی سی پر اسٹارٹ مینیو سے OSCAR Maintenance Utility (OSCAR > OSCAR Maintenance Utility) کھولیں اور ایڈمنسٹریٹر اکاؤنٹ کے ساتھ Windows UAC پرامپٹ منظور کریں۔",
+  "diagWinMaintStep3": "نمایاں کردہ رہنمائی کارروائیاں چلائیں (OSCAR-Linux سیکیورٹی اپ ڈیٹس انسٹال کریں، OSCAR-Linux کو محفوظ طریقے سے ری اسٹارٹ کریں، اور/یا WSL ورچوئل ڈسک کمپیکٹ کریں)۔",
+  "diagWinMaintStep4": "مکمل ہونے کے بعد اس ہیلتھ صفحے پر واپس آئیں اور تصدیق کریں کہ تمام ہوسٹ اشارے سبز ہیں۔"
 }

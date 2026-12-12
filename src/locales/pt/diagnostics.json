@@ -1062,5 +1062,22 @@
   "diagObsGammaDriftSlowRampPeer": "Deriva gradual de envelhecimento da linha de base gama ao longo de vários meses: a linha de base normalizada pelos pares {direction} em {shiftPct}% em relação à mediana do local ao longo de {cleanDays} dias limpos (faixa bruta {baseline} → {recent} cps).",
   "diagObsGammaDriftSlowRampPeerValues": "Deriva gradual de envelhecimento da linha de base gama ao longo de vários meses: a linha de base normalizada pelos pares {direction} em {shiftPct}% em relação à mediana do local ao longo de {cleanDays} dias limpos (faixa bruta {baseline} → {recent} cps vs. mediana do local {peerBaseline} → {peerRecent} cps).",
   "diagHostVhdxExt4Used": "Dados ext4 ativos: {size}",
-  "diagHostVhdxSlack": "Espaço recuperável: {size}"
+  "diagHostVhdxSlack": "Espaço recuperável: {size}",
+  "diagHostWslGuestStatus": "Sistema convidado OSCAR-Linux",
+  "diagHostWslGuestStatusOk": "Atualizado",
+  "diagHostWslGuestStatusReboot": "Reinicialização necessária",
+  "diagHostWslGuestStatusUpdates": "{count} atualizações de segurança pendentes",
+  "diagHostWslGuestStatusStale": "Verificação de patches pendente ({days} d)",
+  "diagHostWslGuestLastPatched": "Última atualização: {time}",
+  "diagWinMaintTitle": "Manutenção recomendada no host Windows",
+  "diagWinMaintIntro": "Este host Windows 11 do OSCAR possui tarefas de manutenção de rotina prontas. Não é necessário usar comandos de linha de comando do Linux.",
+  "diagWinMaintReasonReboot": "Reinicialização do OSCAR-Linux necessária",
+  "diagWinMaintReasonUpdates": "{count} atualização(ões) de segurança pendente(s)",
+  "diagWinMaintReasonStalePatch": "Último patch há {days} dias",
+  "diagWinMaintReasonVhdxSlack": "{size} de espaço recuperável em disco virtual",
+  "diagWinMaintReasonVhdxGeneral": "Revisão de compactação do disco virtual",
+  "diagWinMaintStep1": "Escolha uma breve janela de manutenção programada quando não houver inspeções de veículos nem backups em andamento.",
+  "diagWinMaintStep2": "No PC host Windows, abra o OSCAR Maintenance Utility pelo menu Iniciar (OSCAR > OSCAR Maintenance Utility) e aprove o aviso UAC do Windows com uma conta de administrador.",
+  "diagWinMaintStep3": "Execute as ações guiadas destacadas (Instalar atualizações de segurança do OSCAR-Linux, Reiniciar OSCAR-Linux com segurança e/ou Compactar disco virtual WSL).",
+  "diagWinMaintStep4": "Retorne a esta página de Integridade após concluir e confirme que todos os indicadores do host voltaram ao verde."
 }

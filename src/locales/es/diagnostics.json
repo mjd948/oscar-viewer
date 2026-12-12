@@ -1062,5 +1062,22 @@
   "diagObsGammaDriftSlowRampPeer": "Deriva gradual multimes del fondo gamma: la línea base normalizada por pares {direction} un {shiftPct}% respecto a la mediana del sitio en {cleanDays} días limpios (carril sin procesar {baseline} → {recent} cps).",
   "diagObsGammaDriftSlowRampPeerValues": "Deriva gradual multimes del fondo gamma: la línea base normalizada por pares {direction} un {shiftPct}% respecto a la mediana del sitio en {cleanDays} días limpios (carril sin procesar {baseline} → {recent} cps frente a mediana del sitio {peerBaseline} → {peerRecent} cps).",
   "diagHostVhdxExt4Used": "Datos ext4 activos: {size}",
-  "diagHostVhdxSlack": "Espacio recuperable: {size}"
+  "diagHostVhdxSlack": "Espacio recuperable: {size}",
+  "diagHostWslGuestStatus": "Sistema invitado OSCAR-Linux",
+  "diagHostWslGuestStatusOk": "Actualizado",
+  "diagHostWslGuestStatusReboot": "Reinicio requerido",
+  "diagHostWslGuestStatusUpdates": "{count} actualizaciones de seguridad pendientes",
+  "diagHostWslGuestStatusStale": "Revisión de parches pendiente ({days} d)",
+  "diagHostWslGuestLastPatched": "Última actualización: {time}",
+  "diagWinMaintTitle": "Mantenimiento recomendado del equipo Windows",
+  "diagWinMaintIntro": "Este equipo Windows 11 de OSCAR tiene tareas rutinarias de mantenimiento listas. No se requieren comandos de Linux.",
+  "diagWinMaintReasonReboot": "Reinicio de OSCAR-Linux requerido",
+  "diagWinMaintReasonUpdates": "{count} actualización(es) de seguridad pendiente(s)",
+  "diagWinMaintReasonStalePatch": "Última actualización hace {days} días",
+  "diagWinMaintReasonVhdxSlack": "{size} de espacio recuperable en disco virtual",
+  "diagWinMaintReasonVhdxGeneral": "Revisión de compactación del disco virtual",
+  "diagWinMaintStep1": "Elija una breve ventana de mantenimiento programada cuando no haya inspecciones de vehículos ni copias de seguridad en curso.",
+  "diagWinMaintStep2": "En el equipo Windows, abra OSCAR Maintenance Utility desde el menú Inicio (OSCAR > OSCAR Maintenance Utility) y apruebe el aviso UAC de Windows con una cuenta de administrador.",
+  "diagWinMaintStep3": "Ejecute las acciones guiadas destacadas (Instalar actualizaciones de seguridad de OSCAR-Linux, Reiniciar OSCAR-Linux de forma segura y/o Compactar disco virtual WSL).",
+  "diagWinMaintStep4": "Vuelva a esta página de Estado al terminar y confirme que todos los indicadores del equipo aparezcan en verde."
 }

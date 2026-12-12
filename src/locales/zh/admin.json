@@ -494,8 +494,15 @@
       "ROLLING_BACK": "健康检查失败 — 正在回滚至上一版本…",
       "ROLLED_BACK": "已完整回滚至上一版本。",
       "COMPLETED": "升级已完成！",
-      "FAILED": "更新在修改活动容器前已失败。"
-    }
+      "FAILED": "更新在修改活动容器前已失败。",
+      "WAITING_FOR_BACKUP": "正在等待当前备份完成后开始升级…",
+      "CANCELLED": "升级已在修改容器前取消。"
+    },
+    "waitingForBackupBanner": "正在等待当前备份完成后开始升级。备份完成后将自动开始升级。",
+    "waitingForBackupTimer": "已等待：{elapsed} / 上限 {budget}",
+    "cancelWaitBtn": "取消等待",
+    "cancellingWaitBtn": "正在取消…",
+    "cancelledBanner": "已安全取消排队中的升级等待。定时备份已恢复，OSCAR 仍运行版本 {cur}。"
   },
   "overflowTabs": {
     "defaultMoreLabel": "更多选项卡"

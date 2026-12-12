@@ -494,8 +494,15 @@
       "ROLLING_BACK": "Health check failed — rolling back to previous release…",
       "ROLLED_BACK": "Rolled back cleanly to previous release.",
       "COMPLETED": "Upgrade completed!",
-      "FAILED": "Update failed before modifying active containers."
-    }
+      "FAILED": "Update failed before modifying active containers.",
+      "WAITING_FOR_BACKUP": "Waiting for active backup to complete before starting upgrade…",
+      "CANCELLED": "Upgrade cancelled before modifying containers."
+    },
+    "waitingForBackupBanner": "Waiting for active backup to complete before starting the upgrade. The upgrade will begin automatically as soon as the backup finishes.",
+    "waitingForBackupTimer": "Elapsed wait: {elapsed} / {budget} budget",
+    "cancelWaitBtn": "Cancel Wait",
+    "cancellingWaitBtn": "Cancelling…",
+    "cancelledBanner": "Queued upgrade wait was cancelled cleanly. Scheduled backups remain active and OSCAR is still running version {cur}."
   },
   "overflowTabs": {
     "defaultMoreLabel": "More tabs"

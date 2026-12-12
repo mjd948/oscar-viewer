@@ -6,8 +6,9 @@
  */
 
 import React from "react";
-import {Box, Chip, Paper, Stack, Typography} from "@mui/material";
+import {Alert, Box, Chip, Paper, Stack, Typography} from "@mui/material";
 import {
+    BuildRounded,
     CheckCircleOutlineRounded,
     DnsRounded,
     WarningAmberRounded,
@@ -28,6 +29,28 @@ const DOCKER_BACKEND_RSS_WARNING_BYTES = BYTES_GIB;
 const WSL_VHDX_PRESSURE_WARNING_BYTES = 200 * BYTES_GIB;
 const WSL_VHDX_ABSOLUTE_WARNING_BYTES = 500 * BYTES_GIB;
 const WSL_VHDX_PRESSURE_DISK_PCT = 75;
+const WSL_VHDX_RECLAIMABLE_SLACK_GUIDANCE_BYTES = 20 * BYTES_GIB;
+const WSL_GUEST_PATCH_STALE_DAYS = 90;
+
+function isWindowsWslNativeRuntime(raw: string | null | undefined): boolean {
+    if (!raw || typeof raw !== "string") {
+        return false;
+    }
+    const normalized = raw.trim().toLowerCase();
+    return normalized === "wsl-native" || normalized === "windows-wsl-native" || normalized === "oscar-linux";
+}
+
+function computePatchAgeDays(raw: string | null | undefined): number | null {
+    if (!raw || typeof raw !== "string" || !raw.trim()) {
+        return null;
+    }
+    const parsed = new Date(raw.trim());
+    if (Number.isNaN(parsed.getTime())) {
+        return null;
+    }
+    const diffMs = Date.now() - parsed.getTime();
+    return diffMs <= 0 ? 0 : Math.floor(diffMs / 86_400_000);
+}
 
 function formatHostBytesCompact(bytes: number, intlLocale: string): string {
     const safe = Number.isFinite(bytes) && bytes > 0 ? bytes : 0;
@@ -332,6 +355,79 @@ export default function HostHardwareHealthCard({snapshot}: HostHardwareHealthCar
         });
     }
 
+    const isWslNativeHost = isWindowsWslNativeRuntime(snapshot.containerRuntime);
+    const guestRebootDue = snapshot.wslGuestRebootRequired === true;
+    const guestPendingSecCount =
+        typeof snapshot.wslGuestPendingSecurityUpdates === "number" && snapshot.wslGuestPendingSecurityUpdates > 0
+            ? Math.round(snapshot.wslGuestPendingSecurityUpdates)
+            : 0;
+    const guestPatchAgeDays = computePatchAgeDays(snapshot.wslGuestLastPatchedAt);
+    const guestPatchStale =
+        isWslNativeHost && guestPatchAgeDays !== null && guestPatchAgeDays >= WSL_GUEST_PATCH_STALE_DAYS;
+    const hasGuestStatusSignal =
+        typeof snapshot.wslGuestRebootRequired === "boolean"
+        || typeof snapshot.wslGuestPendingSecurityUpdates === "number"
+        || (typeof snapshot.wslGuestLastPatchedAt === "string" && snapshot.wslGuestLastPatchedAt.trim().length > 0);
+
+    if (hasGuestStatusSignal) {
+        const guestStatusValue = guestRebootDue
+            ? t("diagHostWslGuestStatusReboot")
+            : guestPendingSecCount > 0
+                ? t("diagHostWslGuestStatusUpdates", {count: guestPendingSecCount})
+                : guestPatchStale
+                    ? t("diagHostWslGuestStatusStale", {days: guestPatchAgeDays ?? WSL_GUEST_PATCH_STALE_DAYS})
+                    : t("diagHostWslGuestStatusOk");
+        const lastPatchedLabel = formatHostTimestamp(snapshot.wslGuestLastPatchedAt, intlLocale);
+        metrics.push({
+            key: "wslGuestMaintenance",
+            testId: "host-health-metric-wsl-guest-maintenance",
+            label: t("diagHostWslGuestStatus"),
+            value: guestStatusValue,
+            detail: lastPatchedLabel
+                ? t("diagHostWslGuestLastPatched", {time: lastPatchedLabel})
+                : undefined,
+            alert: guestRebootDue || guestPendingSecCount > 0 || guestPatchStale,
+            tone: guestRebootDue || guestPendingSecCount > 0 || guestPatchStale ? "warning" : "success",
+        });
+    }
+
+    const effectiveSlackBytes = typeof snapshot.wslVhdxSlackBytes === "number"
+        ? snapshot.wslVhdxSlackBytes
+        : (typeof snapshot.wslVhdxBytes === "number" && typeof snapshot.wslVhdxExt4UsedBytes === "number"
+            ? Math.max(0, snapshot.wslVhdxBytes - snapshot.wslVhdxExt4UsedBytes)
+            : null);
+    const vhdxSlackCompactionDue = isWslNativeHost && (
+        (typeof effectiveSlackBytes === "number" && effectiveSlackBytes >= WSL_VHDX_RECLAIMABLE_SLACK_GUIDANCE_BYTES
+            && typeof snapshot.diskUsedPct === "number" && snapshot.diskUsedPct >= WSL_VHDX_PRESSURE_DISK_PCT)
+        || (typeof snapshot.wslVhdxBytes === "number" && (
+            (snapshot.wslVhdxBytes >= WSL_VHDX_PRESSURE_WARNING_BYTES
+                && typeof snapshot.diskUsedPct === "number"
+                && snapshot.diskUsedPct >= WSL_VHDX_PRESSURE_DISK_PCT)
+            || snapshot.wslVhdxBytes >= WSL_VHDX_ABSOLUTE_WARNING_BYTES
+        ))
+    );
+
+    const wslMaintenanceReasons: string[] = [];
+    if (isWslNativeHost) {
+        if (guestRebootDue) {
+            wslMaintenanceReasons.push(t("diagWinMaintReasonReboot"));
+        }
+        if (guestPendingSecCount > 0) {
+            wslMaintenanceReasons.push(t("diagWinMaintReasonUpdates", {count: guestPendingSecCount}));
+        }
+        if (guestPatchStale && guestPatchAgeDays !== null) {
+            wslMaintenanceReasons.push(t("diagWinMaintReasonStalePatch", {days: guestPatchAgeDays}));
+        }
+        if (vhdxSlackCompactionDue) {
+            wslMaintenanceReasons.push(
+                typeof effectiveSlackBytes === "number" && effectiveSlackBytes > 0
+                    ? t("diagWinMaintReasonVhdxSlack", {size: formatHostBytesCompact(effectiveSlackBytes, intlLocale)})
+                    : t("diagWinMaintReasonVhdxGeneral"),
+            );
+        }
+    }
+    const showWindowsMaintenanceGuidance = isWslNativeHost && wslMaintenanceReasons.length > 0;
+
     if (metrics.length === 0 && !snapshot.stale) {
         return null;
     }
@@ -462,6 +558,50 @@ export default function HostHardwareHealthCard({snapshot}: HostHardwareHealthCar
                             );
                         })}
                     </Box>
+                )}
+
+                {showWindowsMaintenanceGuidance && (
+                    <Alert
+                        severity="warning"
+                        icon={<BuildRounded fontSize="small" aria-hidden="true"/>}
+                        data-testid="windows-host-maintenance-guidance-card"
+                        sx={{mt: 0.5}}
+                    >
+                        <Stack spacing={1}>
+                            <Typography variant="subtitle2" fontWeight={700}>
+                                {t("diagWinMaintTitle")}
+                            </Typography>
+                            <Typography variant="body2">
+                                {t("diagWinMaintIntro")}
+                            </Typography>
+                            <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                                {wslMaintenanceReasons.map((reason, idx) => (
+                                    <Chip
+                                        key={idx}
+                                        size="small"
+                                        color="warning"
+                                        variant="outlined"
+                                        label={reason}
+                                        data-testid={`windows-host-maintenance-reason-${idx}`}
+                                    />
+                                ))}
+                            </Stack>
+                            <Box
+                                component="ol"
+                                sx={{
+                                    m: 0,
+                                    ps: 2.5,
+                                    fontSize: "0.84rem",
+                                    "& li": {mb: 0.4},
+                                }}
+                            >
+                                <li>{t("diagWinMaintStep1")}</li>
+                                <li>{t("diagWinMaintStep2")}</li>
+                                <li>{t("diagWinMaintStep3")}</li>
+                                <li>{t("diagWinMaintStep4")}</li>
+                            </Box>
+                        </Stack>
+                    </Alert>
                 )}
             </Stack>
         </Paper>

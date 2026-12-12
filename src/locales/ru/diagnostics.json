@@ -1062,5 +1062,22 @@
   "diagObsGammaDriftSlowRampPeer": "Постепенный многомесячный дрейф старения базового уровня гамма-фона: нормализованный по объекту базовый уровень {direction} на {shiftPct}% относительно медианы по объекту за {cleanDays} чистых дней (сырое значение полосы {baseline} → {recent} имп/с).",
   "diagObsGammaDriftSlowRampPeerValues": "Постепенный многомесячный дрейф старения базового уровня гамма-фона: нормализованный по объекту базовый уровень {direction} на {shiftPct}% относительно медианы по объекту за {cleanDays} чистых дней (сырое значение полосы {baseline} → {recent} имп/с при медиане по объекту {peerBaseline} → {peerRecent} имп/с).",
   "diagHostVhdxExt4Used": "Активные данные ext4: {size}",
-  "diagHostVhdxSlack": "Высвобождаемый резерв: {size}"
+  "diagHostVhdxSlack": "Высвобождаемый резерв: {size}",
+  "diagHostWslGuestStatus": "Гостевая ОС OSCAR-Linux",
+  "diagHostWslGuestStatusOk": "Актуально",
+  "diagHostWslGuestStatusReboot": "Требуется перезапуск",
+  "diagHostWslGuestStatusUpdates": "Ожидают установки обновления безопасности: {count}",
+  "diagHostWslGuestStatusStale": "Требуется проверка обновлений ({days} дн.)",
+  "diagHostWslGuestLastPatched": "Последнее обновление: {time}",
+  "diagWinMaintTitle": "Рекомендуется обслуживание хоста Windows",
+  "diagWinMaintIntro": "На этом хосте Windows 11 OSCAR готовы плановые задачи обслуживания. Командная строка Linux не требуется.",
+  "diagWinMaintReasonReboot": "Требуется перезапуск OSCAR-Linux",
+  "diagWinMaintReasonUpdates": "Ожидают обновления безопасности: {count}",
+  "diagWinMaintReasonStalePatch": "Последнее обновление {days} дн. назад",
+  "diagWinMaintReasonVhdxSlack": "{size} освобождаемого пространства виртуального диска",
+  "diagWinMaintReasonVhdxGeneral": "Проверка сжатия виртуального диска",
+  "diagWinMaintStep1": "Выберите короткое плановое окно обслуживания, когда не выполняются сканирования транспорта или резервное копирование.",
+  "diagWinMaintStep2": "На хосте Windows откройте OSCAR Maintenance Utility из меню «Пуск» (OSCAR > OSCAR Maintenance Utility) и подтвердите запрос Windows UAC с учетной записью администратора.",
+  "diagWinMaintStep3": "Выполните выделенные пошаговые действия (установка обновлений безопасности OSCAR-Linux, безопасный перезапуск OSCAR-Linux и/или сжатие виртуального диска WSL).",
+  "diagWinMaintStep4": "После завершения вернитесь на эту страницу состояния и убедитесь, что все индикаторы хоста стали зелеными."
 }

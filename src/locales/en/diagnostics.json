@@ -1062,5 +1062,22 @@
   "diagObsGammaDriftSlowRampPeer": "Gradual multi-month gamma baseline aging drift: peer-normalized baseline {direction} by {shiftPct}% relative to site peer median over {cleanDays} clean days (lane raw {baseline} → {recent} cps).",
   "diagObsGammaDriftSlowRampPeerValues": "Gradual multi-month gamma baseline aging drift: peer-normalized baseline {direction} by {shiftPct}% relative to site peer median over {cleanDays} clean days (lane raw {baseline} → {recent} cps vs. peer median {peerBaseline} → {peerRecent} cps).",
   "diagHostVhdxExt4Used": "Active ext4: {size}",
-  "diagHostVhdxSlack": "Reclaimable slack: {size}"
+  "diagHostVhdxSlack": "Reclaimable slack: {size}",
+  "diagHostWslGuestStatus": "OSCAR-Linux Guest OS",
+  "diagHostWslGuestStatusOk": "Up to date",
+  "diagHostWslGuestStatusReboot": "Restart required",
+  "diagHostWslGuestStatusUpdates": "{count} security updates pending",
+  "diagHostWslGuestStatusStale": "Patch check due ({days}d)",
+  "diagHostWslGuestLastPatched": "Last patched: {time}",
+  "diagWinMaintTitle": "Windows Host Maintenance Recommended",
+  "diagWinMaintIntro": "This Windows 11 OSCAR host has routine maintenance items ready. No Linux command-line steps are required.",
+  "diagWinMaintReasonReboot": "OSCAR-Linux restart required",
+  "diagWinMaintReasonUpdates": "{count} security update(s) pending",
+  "diagWinMaintReasonStalePatch": "Last patched {days} days ago",
+  "diagWinMaintReasonVhdxSlack": "{size} reclaimable virtual disk space",
+  "diagWinMaintReasonVhdxGeneral": "Virtual disk compaction review",
+  "diagWinMaintStep1": "Choose a brief scheduled maintenance window when no vehicle scans or backups are running.",
+  "diagWinMaintStep2": "On the Windows host PC, open OSCAR Maintenance Utility from the Start Menu (OSCAR > OSCAR Maintenance Utility) and approve the Windows UAC prompt with an Administrator account.",
+  "diagWinMaintStep3": "Run the highlighted guided actions (Install OSCAR-Linux Security Updates, Restart OSCAR-Linux Safely, and/or Compact WSL Virtual Disk).",
+  "diagWinMaintStep4": "Return to this Health page after completion and confirm all host indicators show green."
 }
