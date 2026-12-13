@@ -24,7 +24,7 @@
     "stopSandboxBtn": "Arrêter",
     "practiceBridgeHint": "Le lancement en 1 clic sous Ubuntu s’active une fois via `sudo bash oscar.sh sandbox enable-ui-bridge`, ou par CLI (`sudo bash oscar.sh sandbox start` / `.\\oscar.bat sandbox start`).",
     "refresherSimulationNote": "L’injection d’alarmes simulées et les fichiers d’exemple s’activent automatiquement dans le bac à sable :8444.",
-    "refresherAdminTabLabel": "Ouvrir SensorHub Admin (nouvel onglet — console réelle)",
+    "refresherAdminTabLabel": "Ouvrir Console d'Administration (nouvel onglet — console réelle)",
     "activeSandboxShutdownBanner": "Extinction automatique dans {dur}{atSuffix} : toutes les données d’exercice seront effacées à l’expiration. Téléchargez votre attestation PDF ci-dessous avant l’arrêt.",
     "hideCoachLabel": "Réduire le coach",
     "quickInjectLabel": "Injecter un événement",
@@ -42,7 +42,7 @@
     "nextLabLabel": "Suivant ({badge}) →",
     "whyItMattersLabel": "Pourquoi c’est essentiel :",
     "openPageLabel": "Ouvrir la page de l’atelier",
-    "openSplitAdminLabel": "Ouvrir SensorHub Admin en vue partagée",
+    "openSplitAdminLabel": "Ouvrir la Console d'Administration Partagée",
     "closeSplitAdminLabel": "Revenir à OSCAR Viewer",
     "showMeWhereLabel": "Mettre en évidence à l’écran",
     "markCompleteLabel": "Marquer comme terminé",
@@ -122,7 +122,7 @@
       "shortLabel": "3 · Admin (Base)",
       "title": "Parcours 3 — Administrateur essentiel (5 labos · Vierge)",
       "subtitle": "Cycle essentiel sur environnement vierge (0 voie) : ajout manuel et CSV de voies, Utilisateurs/RBAC/Passkeys/SSO, sauvegardes USB sans coupure et mises à jour + Onduleur UPS + archivage 10 ans.",
-      "roleScope": "Guide des rôles : Nécessite le rôle Administrateur (/sensorhub/admin, /users, /extensions, /usb-backups, Mise à jour système). Rien sur :8444 ne touche la production."
+      "roleScope": "Guide des rôles : Nécessite le rôle Administrateur (/admin/, /users, /extensions, /usb-backups, Mise à jour système). Rien sur :8444 ne touche la production."
     },
     "specialty": {
       "shortLabel": "4 · Spécialités",
@@ -499,16 +499,16 @@
     "adm-1": {
       "chipLabel": "Voie manuelle",
       "title": "Création manuelle d’une voie, RPM Rapiscan, plan de site et caméra RTSP",
-      "screenshotCaption": "Configuration Lane System dans SensorHub Admin avec RPM Rapiscan, caméra RTSP, coordonnées et plan de site.",
-      "whyItMatters": "Démarrer à 0 voie dans le Parcours 3 permet de pratiquer l’ajout d’un `Lane System` dans SensorHub Admin en vue partagée {{icon:split-admin}} sans toucher aux capteurs réels ni à `config.json`.",
+      "screenshotCaption": "Configuration Lane System dans Console d'Administration avec RPM Rapiscan, caméra RTSP, coordonnées et plan de site.",
+      "whyItMatters": "Démarrer à 0 voie dans le Parcours 3 permet de pratiquer l’ajout d’un `Lane System` dans Console d'Administration en vue partagée {{icon:split-admin}} sans toucher aux capteurs réels ni à `config.json`.",
       "steps": [
-        "Cliquez sur « Ouvrir SensorHub Admin en vue partagée » {{icon:split-admin}} ci-dessus pour afficher `/sensorhub/admin` à côté du Coach.",
+        "Cliquez sur « Ouvrir Console d'Administration en vue partagée » {{icon:split-admin}} ci-dessus pour afficher `/admin/` à côté du Coach.",
         "Clic droit sur `Systems` -> `Add Module` -> `Lane System` (`DemoLane01`, UID `tutorial-lane-01`, cochez `Auto-Start`). Saisissez les coordonnées, puis ajoutez Initial RPM Config (`Rapiscan`, Hôte `127.0.0.1`, Port `10099`, EML actif) et Initial Camera Config (`Custom`, Hôte `127.0.0.1:8554`, Chemin `/tutorial-cam`).",
-        "Cliquez sur `Apply Changes` puis `Start` et vérifiez dans État de santé {{icon:health}} (`/health`) que `DemoLane01` passe En ligne."
+        "Cliquez sur `Enregistrer et appliquer` puis `Start` et vérifiez dans État de santé {{icon:health}} (`/health`) que `DemoLane01` passe En ligne."
       ],
       "keyTerms": [
         {
-          "term": "SensorHub Admin (`/sensorhub/admin`)",
+          "term": "Console d'Administration (`/admin/`)",
           "meaning": "Console d’administration des voies, détecteurs mobiles, rétention/EML et imports CSV."
         },
         {
@@ -521,7 +521,7 @@
         }
       ],
       "commonPitfalls": [
-        "Oublier `Auto-Start` ou `Start` après `Apply Changes` : la voie reste enregistrée à l’arrêt.",
+        "Oublier `Auto-Start` ou `Start` après `Enregistrer et appliquer` : la voie reste enregistrée à l’arrêt.",
         "En production, réglez les caméras sur `1080p` @ `15 ips` et GOP `1 s` (15 images)."
       ],
       "objectiveSummary": "Configurer et démarrer au moins 1 Lane System en ligne.",
@@ -539,11 +539,11 @@
     "adm-2": {
       "chipLabel": "Import CSV",
       "title": "Importation en masse des voies par tableur (config.csv)",
-      "screenshotCaption": "Importation CSV multivoie dans SensorHub Admin -> Services -> OSCAR Service.",
-      "whyItMatters": "Sur les ports jusqu’à 50 voies, importer un `config.csv` validé dans SensorHub Admin {{icon:split-admin}} provisionne RPM, caméras RTSP, coordonnées, EML, OCR et `OperationalViews` en quelques secondes.",
+      "screenshotCaption": "Importation CSV multivoie dans Console d'Administration -> onglet Service OSCAR dans /admin/.",
+      "whyItMatters": "Sur les ports jusqu’à 50 voies, importer un `config.csv` validé dans Console d'Administration {{icon:split-admin}} provisionne RPM, caméras RTSP, coordonnées, EML, OCR et `OperationalViews` en quelques secondes.",
       "steps": [
         "Cliquez sur « Télécharger CSV d’exercice (1 voie) » ci-dessous pour obtenir `tutorial-1-lane.csv`.",
-        "Ouvrez SensorHub Admin en vue partagée {{icon:split-admin}} -> `Services -> OSCAR Service`, importez `tutorial-1-lane.csv` sous `Lane Configuration Spreadsheet` puis cliquez sur `Apply`.",
+        "Ouvrez Console d'Administration en vue partagée {{icon:split-admin}} -> `onglet Service OSCAR dans /admin/`, importez `tutorial-1-lane.csv` sous `Lane Configuration Spreadsheet` puis cliquez sur `Apply`.",
         "Revenez dans OSCAR Viewer sur Tableau de bord {{icon:dashboard}} (`/`) et vérifiez que `DemoLane01` est en ligne."
       ],
       "keyTerms": [
@@ -780,8 +780,8 @@
       "screenshotCaption": "Trace GPS en direct et marqueur de point chaud Cs-137 sur Carte (/map) associés au spectre gamma à 1 024 canaux dans Vue de voie (/lane-view).",
       "whyItMatters": "Les patrouilles mobiles (`RS-350 Backpack` et `Kromek D5`) fonctionnent via `Mobile Detector System` sans caméras de portique ni défauts d’occupation prolongée, en diffusant leurs traces GPS sur Carte {{icon:map}} et leurs spectres à 1 024 canaux dans `/lane-view`.",
       "steps": [
-        "Ouvrez SensorHub Admin en vue partagée {{icon:split-admin}}, faites un clic droit dans Systems -> Add Module -> `Mobile Detector System` (`PatrolRS350`, UID `patrol-rs350`, Auto-Start coché) et sélectionnez `RS-350 Backpack` avec Hôte `127.0.0.1` et Port `10110`.",
-        "Cliquez sur Apply Changes puis démarrez (Start) le module afin de recevoir les trames ANSI N42.42 à 1 Hz du simulateur intégré à .",
+        "Ouvrez Console d'Administration en vue partagée {{icon:split-admin}}, faites un clic droit dans Systems -> Add Module -> `Mobile Detector System` (`PatrolRS350`, UID `patrol-rs350`, Auto-Start coché) et sélectionnez `RS-350 Backpack` avec Hôte `127.0.0.1` et Port `10110`.",
+        "Cliquez sur Enregistrer et appliquer puis démarrez (Start) le module afin de recevoir les trames ANSI N42.42 à 1 Hz du simulateur intégré à .",
         "Revenez dans OSCAR Viewer, ouvrez Carte {{icon:map}} (`/map`) pour observer la trace GPS et les alarmes `Cs-137`, puis inspectez le spectre à 1 024 canaux dans `/lane-view`."
       ],
       "keyTerms": [
@@ -848,10 +848,10 @@
       "chipLabel": "EML, OCR & Proxy",
       "title": "Modules EML, OCR par voie, Occupation prolongée et Proxy RPM CAS",
       "screenshotCaption": "Import du module EML, réglage OCR véhicule par voie, seuil d’occupation prolongée et proxy RPM CAS.",
-      "whyItMatters": "Les administrateurs pilotent dans SensorHub Admin {{icon:split-admin}} l’import de modules EML `.jar` (`Code 9999`), le dimensionnement OCR par voie et le proxy `oscar-rpm-proxy` pour coexister avec un CAS existant.",
+      "whyItMatters": "Les administrateurs pilotent dans Console d'Administration {{icon:split-admin}} l’import de modules EML `.jar` (`Code 9999`), le dimensionnement OCR par voie et le proxy `oscar-rpm-proxy` pour coexister avec un CAS existant.",
       "steps": [
-        "Ouvrez SensorHub Admin {{icon:split-admin}} -> `Services -> OSCAR Service` pour voir l’import `.jar` EML externe, les codes personnalisés et les seuils disque (`75% / 85% / 92%`).",
-        "Dans `Systems -> DemoLane01`, examinez `extendedOccupancyThresholdMinutes` (`1` min par défaut) et `OCR Config` (`enabled`, `alarmsOnly`, `framesPerVideo = 4`). Dimensionnement : `<= 6` voies OCR 100 % sous Windows 11 WSL 2, jusqu’à `50` voies sur Ubuntu 24.04 bare-metal.",
+        "Ouvrez Console d'Administration {{icon:split-admin}} -> `onglet Service OSCAR dans /admin/` pour voir l’import `.jar` EML externe, les codes personnalisés et les seuils disque (`75% / 85% / 92%`).",
+        "Dans `onglet Voies et CSV -> DemoLane01`, examinez `extendedOccupancyThresholdMinutes` (`1` min par défaut) et `OCR Config` (`enabled`, `alarmsOnly`, `framesPerVideo = 4`). Dimensionnement : `<= 6` voies OCR 100 % sous Windows 11 WSL 2, jusqu’à `50` voies sur Ubuntu 24.04 bare-metal.",
         "Pour fonctionner en parallèle d’un CAS (port TCP Rapiscan mono-client), exécutez `sudo bash oscar.sh rpm-proxy` ou `.\\oscar.bat rpm-proxy` (`< 1 ms`, coupure physique propagée en `<= 4,0 s`)."
       ],
       "keyTerms": [

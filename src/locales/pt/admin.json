@@ -79,7 +79,7 @@
     "roles": {
       "admin": {
         "label": "Administrador",
-        "desc": "Controle total sobre o OSCAR Viewer, Usuários e Acesso, Tokens de Federação e SensorHub Admin."
+        "desc": "Controle total sobre o OSCAR Viewer, Usuários e Acesso, Tokens de Federação e Console de Administração."
       },
       "operator": {
         "label": "Operador",
@@ -88,8 +88,13 @@
       "viewer": {
         "label": "Visualizador (Somente Leitura)",
         "desc": "Acesso somente leitura a faixas ao vivo, eventos históricos, vídeo/formas de onda e relatórios (não pode adjudicar nem modificar configurações)."
+      },
+      "mobile-ingest": {
+        "label": "Envio do telefone OSCAR-MIKE",
+        "desc": "Permite que um telefone OSCAR-MIKE envie leituras e alarmes para a sua própria faixa móvel. Não pode entrar na interface web."
       }
     },
+    "phoneAccountHint": "Para um telefone OSCAR-MIKE. A conta só pode enviar para o bucket mobile e não usa a interface web, por isso nunca é solicitada a trocar a senha. Informe este usuário e senha no app e adicione o usuário aos Usuários permitidos da faixa do telefone (Console de administração, Detectores móveis).",
     "accountSummaryTitle": "Resumo da Conta Conectada",
     "staySignedInBadge": "Permanece conectado até você clicar em Sair",
     "timedSessionBadge": "Expira automaticamente após {idle} min inativo / {max} h máx.",
@@ -555,7 +560,8 @@
       "high": "Alta prioridade",
       "medium": "Padrão",
       "info": "Orientação"
-    }
+    },
+    "codeChipLabel": "Código {code}"
   },
   "sopTrainingFlow": {
     "cardTitle": "Personalizar fluxo de treinamento do local",
@@ -597,5 +603,387 @@
     "resetBtn": "Redefinir fluxo para padrões",
     "saveSuccessMsg": "Personalização do fluxo de treinamento do local salva.",
     "unsavedChangesHint": "Alterações não salvas no fluxo de treinamento — clique em Salvar fluxo de treinamento para publicar em todos os consoles."
+  },
+  "sopDefaultPack": {
+    "organizationName": "POP padrão de pórticos de radiação (padrão)",
+    "siteName": "Linha de base operacional padrão (substituir pelo POP do local)",
+    "summary": "Procedimentos padronizados em linguagem clara de triagem em pórticos de radiação fornecidos com o OSCAR. Administradores podem enviar um POP da organização personalizado (.json) em Extensões de execução para adaptar contatos de escalonamento, etapas de triagem e orientações locais de códigos de disposição.",
+    "notes": "Administradores podem personalizar cada cenário, canal de contato, guia de disposição e regra trainingFlow enviando um pacote POP da organização (.json) em Extensões de execução -> POP da organização.",
+    "contacts": {
+      "shiftSupervisor": {
+        "role": "Supervisor de turno / Líder da portaria",
+        "channel": "Rádio principal da portaria / Ramal da mesa de turno",
+        "whenToContact": "Qualquer alarme de Nêutrons ou Gama+Nêutrons, carga blindada/suspeita, alarme primário não resolvido ou violação do gabinete da faixa."
+      },
+      "secondaryInspection": {
+        "role": "Inspeção secundária / Supervisor de proteção radiológica (RSO)",
+        "channel": "Linha direta da baia de inspeção secundária / RSO de plantão",
+        "whenToContact": "Veículo desviado para espectroscopia portátil RIID (.n42), verificação de raios X de carga alto Z ou Alarme real confirmado Código 1/2."
+      },
+      "maintenance": {
+        "role": "Técnico de manutenção do local / Suporte NMT",
+        "channel": "Despacho de manutenção / Pacote de entrega NMT",
+        "whenToContact": "Falhas persistentes de Gama alta/baixa ou Nêutrons altos, fluxos RPM/câmera offline ou alertas de diagnóstico preditivo em /health."
+      },
+      "reachback": {
+        "role": "Suporte especializado (Reachback) / Mesa nacional de operações",
+        "channel": "Telefone Reachback / Transferência de alarme QR offline",
+        "whenToContact": "Espectros de isótopos não identificados ou MNE/SNM (U-235, Pu-239), anomalias blindadas de alto Z ou escalonamentos multipassagem entre locais."
+      }
+    },
+    "scenarios": {
+      "neutron-snm": {
+        "title": "Alarme de Nêutrons ou Gama+Nêutrons (possível SNM)",
+        "summary": "Alarme de radiação de prioridade máxima indicando possível Material Nuclear Especial (SNM) ou fonte de nêutrons não blindada. O OSCAR nunca libera automaticamente alarmes de nêutrons.",
+        "trigger": "Linha prioritária no Painel com Status = Neutron ou Gamma & Neutron | Faixa global vermelha de Alarme ativo reportando contagens de nêutrons acima do fundo",
+        "steps": [
+          "Retenha o veículo imediatamente no portão ou escolte-o diretamente para a Inspeção secundária conforme a postura de segurança do local.",
+          "Notifique imediatamente o Supervisor de turno e o Supervisor de proteção radiológica (RSO) — nunca libere um alarme de nêutrons sozinho.",
+          "Abra Detalhes do evento para verificar a taxa máxima de nêutrons, o fundo de nêutrons, a sequência de 5 quadros da câmera e qualquer blindagem alto Z correlacionada em raios X de carga (WCO UFF).",
+          "Mantenha Inspeção secundária definida como Solicitada até a conclusão da varredura portátil de nêutrons/RIID e da verificação espectroscópica .n42.",
+          "Anexe o espectro secundário .n42, marque os isótopos confirmados, registre notas completas do turno e envie o Código de disposição verificado com aprovação do supervisor."
+        ],
+        "doNot": [
+          "NÃO faça adjudicação em lote nem libere um alarme de nêutrons sem medições secundárias portáteis de nêutrons/RIID verificadas.",
+          "NÃO classifique um alarme de nêutrons como NORM (Código 4) ou Isótopo médico (Código 3) — nenhum deles emite nêutrons.",
+          "NÃO libere o veículo se houver supressão simultânea de gama (blindagem densa) junto às contagens de nêutrons."
+        ],
+        "escalation": "Escalonamento imediato obrigatório para o Supervisor de turno, RSO e Mesa de operações Reachback."
+      },
+      "gamma-point-source": {
+        "title": "Alarme localizado de fonte pontual Gama (revisão primária e desvio secundário)",
+        "summary": "Alarme somente gama acionável exibido em negrito na fila do Painel. Revise vídeo, perfil de contagem, identidade OCR e manifesto de carga antes de liberar ou desviar.",
+        "trigger": "Linha de alarme ativo no Painel com Status = Gamma (não adjudicado) | Pico gama agudo e localizado em um ou dois painéis detectores em vez de elevação uniforme da carga",
+        "steps": [
+          "Clique na linha de alarme em negrito no Painel (/) para abrir a Prévia ou os Detalhes completos do evento.",
+          "Revise todos os 5 quadros retidos da câmera (frame-01 a frame-05) e confirme exatamente o veículo, contêiner ou pedestre.",
+          "Inspecione a curva de contagem gama em relação ao fundo (NSIGMA) e verifique se o pico é localizado (possível fonte pontual ou paciente médico) ou amplo e uniforme (possível NORM).",
+          "Confirme o ID do contêiner / placa sugerido pelo OCR, verifique o Histórico multipassagem e inspecione a radiografia de carga (WCO UFF) correlacionada quando habilitada.",
+          "Se confirmada causa inocente (Médico Código 3, NORM Código 4 ou Remessa declarada Código 5), envie o Código de disposição correspondente e notas do turno; caso contrário, defina Inspeção secundária = Solicitada e desvie o veículo."
+        ],
+        "doNot": [
+          "NÃO clique em Reconhecer e saia — Reconhecer apenas limpa o indicador de não lido em negrito e nunca adjudica o alarme.",
+          "NÃO selecione o Código 6 (Inspeção física negativa) nem o Código 7 (RIID apenas fundo) sem concluir a verificação secundária correspondente.",
+          "NÃO libere um veículo que apresente anomalia inexplicada de blindagem alto Z em raios X sem inspeção secundária."
+        ],
+        "escalation": "Desvie para Inspeção secundária e notifique o Supervisor de turno sempre que a identidade da fonte não puder ser confirmada na primária."
+      },
+      "norm-and-extended": {
+        "title": "Carga NORM (Código 4), passagem médica (Código 3), liberação auto EML (Código 9999) e ocupação prolongada (Código 9998)",
+        "summary": "Distinga trânsitos inocentes rotineiros (NORM/médico) e veículos parados de ameaças reais enquanto audita adjudicações automatizadas do OSCAR.",
+        "trigger": "Elevação gama uniforme nos 4 painéis em carga a granel (potassa K-40, granito, cerâmica, areia sanitária) | Veículo de passeio com paciente recente de medicina nuclear (ex.: Tc-99m, I-131) | Linha automática Código 9999 (EML não ameaça) ou Código 9998 (Ocupação prolongada gama) em Eventos",
+        "steps": [
+          "Para carga a granel com perfil gama uniforme, verifique o manifesto de transporte e o visual do veículo (ex.: prancha de fertilizante/alvenaria) antes de registrar o Código 4 (NORM encontrado).",
+          "Para veículos de passeio cujo motorista ou passageiro informe procedimento recente com isótopo médico, siga o procedimento local de privacidade/verificação e registre o Código 3 (Isótopo médico encontrado).",
+          "Para transporte radioativo licenciado e sinalizado com documentação válida, registre o Código 5 (Remessa declarada de material radioativo) — nunca Código 4 ou Alarme falso.",
+          "Para retenções de Ocupação prolongada Código 9998, confirme na Visão ao vivo da faixa que o tráfego foi liberado e não houve disparo de nêutrons; audite periodicamente linhas Código 9999/9998 em Eventos."
+        ],
+        "doNot": [
+          "NÃO confunda o Código 4 (NORM natural não regulado) com o Código 5 (remessa radioativa declarada/licenciada) ou Códigos 6/7 (alarme falso — sem material).",
+          "NÃO ignore falhas recorrentes de Ocupação prolongada em uma faixa vazia — sensores de presença desalinhados podem mascarar passagens reais.",
+          "NÃO reclassifique um escalonamento de nêutrons como NORM ou Ocupação prolongada."
+        ],
+        "escalation": "Escale para Inspeção secundária se o manifesto, tipo de veículo ou perfil espacial de contagem contradisser expectativas benignas de NORM ou médico."
+      },
+      "detector-fault-offline": {
+        "title": "Falha de detector (GH / GL / NH), faixa offline ou violação de gabinete (TT)",
+        "summary": "Um pórtico com falha, violado ou offline não consegue inspecionar o tráfego com confiabilidade. Verifique Status de saúde (/health) e proteja a integridade da faixa imediatamente.",
+        "trigger": "Indicador vermelho Falha - Gama alta (GH), Gama baixa (GL) ou Nêutrons altos (NH) | Alerta de Violação ativa (TT) do gabinete ou status RPM / Câmera offline em /health",
+        "steps": [
+          "Abra Status de saúde (/health) imediatamente para confirmar qual faixa e subsistema (RPM, câmera, chave de violação ou servidor) foram afetados.",
+          "Trate passagens por um pórtico com falha ou offline como NÃO VERIFICADAS até a saúde voltar ao normal; desvie o tráfego para uma faixa operacional quando possível.",
+          "Em Violação de gabinete (TT), inspecione fisicamente o gabinete do detector e notifique o Supervisor de turno antes de limpar o alerta.",
+          "Consulte Problemas de manutenção (/health?tab=issues) para causas diagnósticas em linguagem clara e verificações recomendadas; depois escolha Adiar para manutenção ou exporte um pacote NMT."
+        ],
+        "doNot": [
+          "NÃO limpe remotamente uma Violação de gabinete (TT) sem verificação física de que o gabinete está íntegro e autorizado.",
+          "NÃO marque uma falha de hardware como Resolvida antes de um técnico concluir fisicamente o reparo — use Adiar para manutenção."
+        ],
+        "escalation": "Notifique imediatamente o Supervisor de turno em caso de violação (registre Código 10 se não autorizada) e acione Manutenção do local / NMT para falhas de detector."
+      },
+      "ups-power-loss": {
+        "title": "Queda de energia UPS da instalação e desligamento controlado",
+        "summary": "Proteja a triagem de alarmes em andamento e evite corrupção do banco de dados ou arquivos Parquet quando faltar energia elétrica e o servidor passar para a bateria UPS.",
+        "trigger": "Faixa global vermelha ou âmbar de perda de energia UPS no OSCAR Viewer | Aviso de UPS em bateria / Bateria baixa em Status de saúde (/health?tab=infrastructure)",
+        "steps": [
+          "Verifique a carga restante da bateria UPS e o tempo estimado de autonomia em Status de saúde (/health?tab=infrastructure).",
+          "Conclua e envie imediatamente quaisquer adjudicações abertas antes que a bateria atinja o limite configurado de desligamento controlado.",
+          "Permita que o serviço automatizado de desligamento UPS do OSCAR execute PostgreSQL CHECKPOINT e encerre os contêineres com segurança quando a bateria ficar crítica.",
+          "Notifique Instalações do local e o Supervisor de turno para ativar o gerador de reserva ou protocolos manuais de inspeção portátil."
+        ],
+        "doNot": [
+          "NÃO desconecte cabos de energia nem force a reinicialização do host OSCAR enquanto o desligamento controlado por UPS estiver em execução.",
+          "NÃO deixe adjudicações críticas de Nêutrons/SNM sem envio em rascunhos do navegador durante uma falta de energia ativa."
+        ],
+        "escalation": "Alerte imediatamente Instalações / Manutenção elétrica e o Supervisor de turno diante de queda sustentada de energia."
+      },
+      "hub-network-offline": {
+        "title": "Indisponibilidade do Hub de federação / WAN / OIDC e operação offline segura",
+        "summary": "Mantenha ininterruptas a triagem primária, a adjudicação e o envio ao suporte especializado quando links WAN, túneis VPN ou o SSO central ficarem offline.",
+        "trigger": "Hub de federação / nó remoto inacessível ou login OIDC SSO indisponível | Faixa de indisponibilidade WAN ou servidor Reachback inacessível",
+        "steps": [
+          "Continue a triagem local na portaria sem interrupções — o OSCAR armazena todas as observações, vídeos e adjudicações localmente no servidor do local.",
+          "Faça login com seu usuário/senha locais do OSCAR ou com uma Passkey FIDO2 offline caso o OIDC SSO central esteja inacessível.",
+          "Para compartilhar pacotes de alarmes prioritários com o suporte especializado ou cabines secundárias sem rede, exporte um QR Code offline ou pacote .oscar-alarm.json via Transferência de alarmes (/alarm-transfer).",
+          "Quando a conectividade retornar, verifique o status de sincronização dos nós remotos em Status de saúde (/health)."
+        ],
+        "doNot": [
+          "NÃO interrompa a triagem das faixas nem aguarde a recuperação do SSO em nuvem/Hub durante um alarme ativo — a autenticação local funciona 100% offline.",
+          "NÃO envie capturas de tela brutas por dispositivos pessoais quando o pacote integrado de Transferência de alarmes do OSCAR estiver disponível."
+        ],
+        "escalation": "Notifique a equipe de TI / Operações de rede do local e o Supervisor de turno se a queda de WAN ou do Hub persistir."
+      }
+    },
+    "dispositionGroups": {
+      "real": "Alarme real",
+      "innocent": "Alarme inocente",
+      "falseAlarm": "Alarme falso",
+      "testMaintenance": "Teste/Manutenção",
+      "tamperFault": "Violação/Falha",
+      "other": "Outro"
+    },
+    "dispositionGuidance": {
+      "1": {
+        "group": "Alarme real",
+        "label": "Código 1: Contrabando encontrado",
+        "whenToUse": "A inspeção secundária confirmou material radioativo ou nuclear ilícito, não declarado ou proibido (ex.: SNM ou fonte contrabandeada).",
+        "example": "O RIID portátil confirmou U-235, Pu-239 ou fonte oculta de Cs-137 sem manifesto dentro de carga comercial.",
+        "doNotConfuseWith": "Nunca use para remessas legalmente declaradas/licenciadas (Código 5) nem para carga natural benigna verificada (Código 4)."
+      },
+      "2": {
+        "group": "Alarme real",
+        "label": "Código 2: Outro (Alarme real)",
+        "whenToUse": "Fonte radioativa real confirmada ou anomalia industrial blindada/não declarada de alta suspeita exigindo ação de segurança/RSO fora do Código 1.",
+        "example": "Fonte de radiografia industrial não declarada (Ir-192/Co-60) ou anomalia densa blindada de alto Z retida para resolução do RSO/Reachback.",
+        "doNotConfuseWith": "Distinto do Código 6 (Inspeção física negativa) — NUNCA rebaixe carga blindada ou suspeita para Alarme falso."
+      },
+      "3": {
+        "group": "Alarme inocente",
+        "label": "Código 3: Isótopo médico encontrado",
+        "whenToUse": "Alarme somente gama confirmado como motorista, passageiro ou paciente tratado recentemente com radiofármaco diagnóstico ou terapêutico.",
+        "example": "Motorista de sedã (placa MED42) com teste cardíaco recente com Tc-99m ou terapia de tireoide com I-131 confirmado em verificação secundária.",
+        "doNotConfuseWith": "Nunca use se as contagens de nêutrons estiverem elevadas ou se a fonte estiver na carga comercial em vez de em uma pessoa."
+      },
+      "4": {
+        "group": "Alarme inocente",
+        "label": "Código 4: NORM encontrado",
+        "whenToUse": "Alarme gama confirmado como Material Radioativo de Ocorrência Natural (isótopos naturais benignos não regulados em carga comercial a granel).",
+        "example": "Prancha ou contêiner transportando fertilizante de potassa (K-40), chapas de granito, cerâmica ou areia sanitária compatível com perfil gama uniforme e manifesto.",
+        "doNotConfuseWith": "Claramente distinto do Código 5 (remessa radioativa licenciada/declarada), Código 6 (inspeção física negativa — sem material) e Código 7 (RIID apenas fundo)."
+      },
+      "5": {
+        "group": "Alarme inocente",
+        "label": "Código 5: Remessa declarada de material radioativo",
+        "whenToUse": "Remessa radioativa comercial, médica ou industrial autorizada, devidamente manifestada e sinalizada, verificada contra a documentação de transporte.",
+        "example": "Transportador licenciado de radiofármacos ou medidor industrial manifestado com documentos de transporte ONU e rótulos DOT/ADR válidos.",
+        "doNotConfuseWith": "Claramente distinto do Código 4 (NORM natural não regulado) e Códigos 6–8 (Alarme falso — há material radioativo real presente, porém autorizado e declarado)."
+      },
+      "6": {
+        "group": "Alarme falso",
+        "label": "Código 6: Inspeção física negativa",
+        "whenToUse": "Inspeção física secundária minuciosa do veículo e da carga confirmou que NÃO há fonte radioativa nem blindagem não declarada explicando o alarme.",
+        "example": "Prancha vazia ou furgão aberto amplamente inspecionado com zero fonte e zero compartimento blindado após pico transitório no pórtico.",
+        "doNotConfuseWith": "NÃO confunda com carga blindada ou suspeita (use Código 2 Alarme real ou escale) e NÃO use se carga densa não pôde ser inspecionada."
+      },
+      "7": {
+        "group": "Alarme falso",
+        "label": "Código 7: RIID/ASP indica apenas radiação de fundo",
+        "whenToUse": "O RIID portátil secundário ou pórtico espectroscópico mediu estritamente fundo ambiente sem assinatura isotópica elevada no veículo.",
+        "example": "Lavagem de radônio por chuva intensa ou ruído momentâneo do detector onde varredura completa com RIID portátil confirma apenas fundo ambiente.",
+        "doNotConfuseWith": "Exige medição RIID/ASP realmente concluída — NÃO use para alarmes não resolvidos sem varredura secundária (escale ou registre Código 11 com notas)."
+      },
+      "8": {
+        "group": "Alarme falso",
+        "label": "Código 8: Outro (Alarme falso)",
+        "whenToUse": "Alarme falso confirmado causado por fator identificado sem fonte fora dos Códigos 6 e 7.",
+        "example": "Interferência cruzada de faixa adjacente causada por veículo com isótopo médico verificado passando pelo pórtico vizinho no mesmo segundo.",
+        "doNotConfuseWith": "Documente explicitamente a causa verificada sem fonte nas notas do turno."
+      },
+      "9": {
+        "group": "Teste/Manutenção",
+        "label": "Código 9: Atividade autorizada de teste, manutenção ou treinamento",
+        "whenToUse": "Calibração programada de detector, verificação com fonte de checagem, manutenção técnica ou treinamento autorizado de operadores.",
+        "example": "Técnico de manutenção passando fonte de verificação registrada pela Faixa 01 durante manutenção preventiva programada.",
+        "doNotConfuseWith": "Nunca selecione sem autorização confirmada do Supervisor de turno ou ordem de serviço ativa."
+      },
+      "10": {
+        "group": "Violação/Falha",
+        "label": "Código 10: Atividade não autorizada",
+        "whenToUse": "Abertura não autorizada de gabinete detector, violação física ou interferência deliberada no equipamento de triagem do pórtico.",
+        "example": "Chave de violação do gabinete (TT) acionada sem nenhum chamado de manutenção programada registrado.",
+        "doNotConfuseWith": "Use Código 9 para acesso técnico autorizado; notifique imediatamente a segurança e o Supervisor de turno para Código 10."
+      },
+      "11": {
+        "group": "Outro",
+        "label": "Código 11: Outro",
+        "whenToUse": "Casos excepcionais ou não resolvidos não cobertos pelos Códigos 1–10 (ex.: acompanhamento por agência externa ou evasão de veículo quando não houver código personalizado 101+).",
+        "example": "Veículo deixou a faixa antes do desvio secundário; alerta de segurança emitido e número de ocorrência do supervisor registrado.",
+        "doNotConfuseWith": "Inclua sempre notas explicativas completas e referências do supervisor/ocorrência — nunca deixe notas de turno em branco."
+      }
+    }
+  },
+  "adminConsole": {
+    "pageTitle": "Console de Administração OSCAR",
+    "pageSubtitle": "Configure faixas, serviço OSCAR, detectores móveis, diagrama do site, módulos SensorHub e referências de arquitetura sem segredos.",
+    "adminRequired": "É necessária a função de administrador para acessar o Console de Administração OSCAR.",
+    "returnToDashboard": "Voltar ao Painel",
+    "tablistLabel": "OSCAR Admin Console sections",
+    "moreTabsLabel": "More admin sections",
+    "tabLanes": "Faixas e CSV",
+    "tabOscarService": "Serviço OSCAR",
+    "tabMobileDetectors": "Detectores Móveis",
+    "tabSiteDiagram": "Diagrama do Site",
+    "tabAllModules": "Todos os Módulos",
+    "tabSiteReference": "Referência do Site",
+    "exportSiteReferenceBtn": "Exportar referência do site",
+    "loading": "Loading configuration...",
+    "refresh": "Atualizar",
+    "edit": "Editar",
+    "configure": "Configure",
+    "inspect": "Inspect",
+    "create": "Create",
+    "delete": "Excluir",
+    "cancel": "Cancelar",
+    "close": "Close",
+    "start": "Start",
+    "stop": "Stop",
+    "restart": "Restart",
+    "docs": "Docs",
+    "saveAndApply": "Salvar e Aplicar",
+    "disabled": "Disabled",
+    "configured": "Configured",
+    "none": "None",
+    "loadError": "Failed to load configuration from OSCAR backend.",
+    "saveError": "Failed to save configuration changes.",
+    "deleteError": "Failed to delete module.",
+    "lifecycleError": "Failed to execute module lifecycle action.",
+    "savedNotice": "Configuration saved and applied.",
+    "deletedNotice": "Module deleted and configuration saved.",
+    "restartedNotice": "Module restarted.",
+    "lifecycleUpdatedNotice": "Module state updated.",
+    "confirmDiscardChanges": "You have unsaved changes. Discard them and close?",
+    "confirmDeleteTitle": "Confirm Deletion",
+    "confirmDeleteLaneBody": "Permanently delete '{name}' from this OSCAR node? This action cannot be undone.",
+    "confirmDeleteModuleBody": "Permanently delete module '{name}' from this OSCAR node?",
+    "searchLanesPlaceholder": "Filter lanes by name, UID, RPM host...",
+    "filterByView": "Operational View",
+    "allViews": "All Views",
+    "addLane": "Adicionar Faixa",
+    "editLaneTitle": "Edit Lane",
+    "laneNameRequired": "Lane name is required.",
+    "laneCreatedNotice": "Lane created and saved.",
+    "noLanes": "No fixed RPM lanes are configured yet.",
+    "lanesTableCaption": "Configured RPM Lanes",
+    "rpmHostLabel": "Detector Host / IP",
+    "rpmPortLabel": "Port",
+    "operationalViewsCsvLabel": "Operational View Keys (comma-separated)",
+    "exportCsv": "Exportar CSV",
+    "importCsv": "Importar CSV",
+    "csvExportedNotice": "Exported lane spreadsheet CSV.",
+    "csvImportedNotice": "Imported lane spreadsheet CSV and saved configuration.",
+    "csvError": "CSV spreadsheet operation failed.",
+    "csvPreviewTitle": "Preview CSV Lane Import",
+    "csvPreviewSummary": "Parsed {total} lane row(s): {newCount} new lane(s) to add, {skipCount} existing lane(s) skipped.",
+    "csvNewLanesCaption": "New Lanes to Add",
+    "csvRetentionChangesCaption": "Retention Policy Changes",
+    "applyCsvImport": "Confirm & Import",
+    "oscarServiceHeading": "OSCAR Service Configuration",
+    "emlLoadedBadge": "EML Plugin Loaded",
+    "emlNotLoadedBadge": "EML Plugin Not Loaded",
+    "manageExtensions": "Manage EML & Extensions",
+    "viewManual": "Operator Manual",
+    "mobileHeading": "Mobile Radiation Detectors (RS-350 / Kromek D5)",
+    "addMobileDetector": "Add Mobile Detector",
+    "mobileNameRequired": "Mobile detector name is required.",
+    "mobileCreatedNotice": "Mobile detector created.",
+    "detectorTypePhone": "Telefone OSCAR-MIKE",
+    "mobilePhoneHint": "O telefone se conecta a este nó, então não precisa de host nem porta. Depois de criar, informe a chave da faixa no OSCAR-MIKE, em \"Id do pórtico no servidor\".",
+    "mobilePhoneCreatedNotice": "Faixa de telefone criada. No OSCAR-MIKE, defina \"Id do pórtico no servidor\" como {laneKey}.",
+    "noMobileDetectors": "No mobile detectors are configured yet.",
+    "siteDiagramHeading": "Site Diagram & Lane Pin Coordinates",
+    "uploadSiteDiagram": "Upload PNG/JPEG",
+    "siteDiagramUploadedNotice": "Site diagram uploaded.",
+    "siteDiagramBoundsHeading": "Geographic Bounding Box (WGS84 Degrees)",
+    "siteDiagramBoundsInvalid": "Enter valid bounding coordinates (lower-left must be strictly less than upper-right) before placing pins.",
+    "lowerLeftLat": "Lower-Left Latitude",
+    "lowerLeftLon": "Lower-Left Longitude",
+    "upperRightLat": "Upper-Right Latitude",
+    "upperRightLon": "Upper-Right Longitude",
+    "placeLanePinHint": "Select a lane and click anywhere on the site diagram to set its geographic pin.",
+    "selectLaneToPlace": "Lane to Place",
+    "noSiteDiagramUploaded": "No site diagram image has been uploaded yet.",
+    "searchModulesPlaceholder": "Search modules by name, type, or class...",
+    "filterByCategory": "Category",
+    "allCategories": "All Categories",
+    "addModule": "Add Module",
+    "moduleCreatedNotice": "Module created and added to registry.",
+    "modulesTableCaption": "SensorHub Modules",
+    "moduleManualTitle": "Module Documentation",
+    "moduleManualUnavailable": "No bundled documentation is available for this module.",
+    "managedInUsersAlert": "Usuários, funções, senhas e segredos SSO são gerenciados exclusivamente em Usuários e Acesso.",
+    "openUsersConsole": "Abrir Usuários e Acesso",
+    "secretStoredBadge": "Segredo armazenado",
+    "secretLeaveBlankHint": "Deixe em branco para manter o segredo atual",
+    "clearSecretLabel": "Limpar segredo armazenado ao salvar",
+    "addItem": "Add Item",
+    "removeItem": "Remove",
+    "subtypeLabel": "Configuration Type",
+    "noneSelected": "None",
+    "showPasswordAria": "Show secret value",
+    "hidePasswordAria": "Hide secret value",
+    "zeroSecretsVerifiedBadge": "Verificado Zero Segredos",
+    "printPdf": "Imprimir / Salvar PDF",
+    "downloadHtml": "Baixar HTML",
+    "downloadJson": "Baixar JSON",
+    "siteRefDownloadedNotice": "Downloaded zero-secret Site Reference: {file}",
+    "siteRefExportError": "Unable to export Site Reference.",
+    "siterefLevel1Title": "Site & Executive Overview",
+    "siterefLevel2Title": "Operational Views / Gates & Lanes",
+    "siterefLevel3Title": "Detailed Network, Sensor & Peripheral Inventory",
+    "siterefLevel4Title": "Infrastructure, Storage, Port Boundary & Accounts",
+    "generatedAt": "Generated",
+    "kpiLanes": "Lanes",
+    "kpiRpms": "RPMs",
+    "kpiCameras": "Cameras",
+    "kpiMobile": "Mobile",
+    "kpiCargoUff": "Cargo UFF",
+    "kpiAccounts": "Accounts",
+    "overallStatus": "Overall Status",
+    "genericModulesCaption": "All Registered SensorHub Modules & Services",
+    "hostEnvironmentTitle": "Host & Runtime Environment",
+    "storageProtectionTitle": "Storage, Backup, UPS & TLS Posture",
+    "portBoundaryTitle": "Service Port & Network Boundary Matrix",
+    "accountsRosterTitle": "Accounts by Role (Usernames & Roles Only)",
+    "colLane": "Lane",
+    "colViews": "Views",
+    "colRpm": "RPM",
+    "colCameras": "Cameras",
+    "colWebRelay": "WebRelay",
+    "colOcrEml": "OCR / EML",
+    "colState": "State",
+    "colActions": "Actions",
+    "colName": "Name",
+    "colDetectorType": "Detector Type",
+    "colEndpoint": "Endpoint",
+    "colCategory": "Category",
+    "colType": "Type",
+    "colProtocol": "Protocol",
+    "colSanitizedUrl": "Sanitized URL / Path",
+    "colAuth": "Auth",
+    "colRelay": "MediaMTX Relay",
+    "colCodecFps": "Codec / FPS",
+    "colMode": "Mode",
+    "colService": "Service",
+    "colPort": "Port",
+    "colDirection": "Direction",
+    "colBoundary": "Network Boundary",
+    "colUsername": "Username",
+    "colRoles": "Roles",
+    "mapKeyLabel": "Chave",
+    "mapValueLabel": "Valor",
+    "subsystemsLabel": "Subsistemas ({count})",
+    "selectedPinLat": "Latitude do marcador",
+    "selectedPinLon": "Longitude do marcador",
+    "pinsPlacedCount": "{placed} / {total} posicionados"
   }
 }

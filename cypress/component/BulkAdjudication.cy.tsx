@@ -17,6 +17,9 @@ import {ADJ_DEF, OCCUPANCY_PILLAR_DEF} from "../../src/lib/data/Constants";
 import {AdjudicationCodes} from "../../src/lib/data/oscar/adjudication/models/AdjudicationConstants";
 import {LaneMapEntry} from "../../src/lib/data/oscar/LaneCollection";
 import {EventTableData} from "../../src/lib/data/oscar/TableHelpers";
+import {eventSelectionKey} from "../../src/lib/data/oscar/EventFilter";
+import {deduplicateEvents} from "../../src/lib/data/oscar/EventTableRequests";
+import {computeVisibleSelectionModel} from "../../src/app/_components/event-table/eventTableHelpers";
 
 function makeAbortError(): Error {
     const err = new Error("The operation was aborted");
@@ -566,5 +569,27 @@ describe("BulkAdjudicationDialog progress and cancel resilience", () => {
             .should("be.visible")
             .and("contain.text", "257 succeeded; 0 failed.");
         cy.get('[data-testid="bulk-adjudication-failure-reasons"]').should("not.exist");
+    });
+
+    it("preserves individual 2-row selection across concurrent live MQTT Page 0 arrivals", () => {
+        const targetA = createFakeEvent(101, "Lane50", "ds-50", "obs-neutron-a");
+        const targetB = createFakeEvent(102, "Lane50", "ds-50", "obs-neutron-b");
+        const liveIncoming = createFakeEvent(103, "Lane50", "ds-50", "obs-live-new");
+        targetA.status = "Neutron";
+        targetB.status = "Neutron";
+        liveIncoming.status = "Gamma";
+
+        const keyA = eventSelectionKey(targetA);
+        const keyB = eventSelectionKey(targetB);
+        const selectedKeys = new Set<string>([keyA, keyB]);
+
+        const rowsBefore = [targetB, targetA];
+        const rowsAfterMqtt = deduplicateEvents([liveIncoming, ...rowsBefore]);
+
+        const visibleBefore = computeVisibleSelectionModel(rowsBefore, false, selectedKeys, new Set(), new Set());
+        const visibleAfter = computeVisibleSelectionModel(rowsAfterMqtt, false, selectedKeys, new Set(), new Set());
+
+        expect(visibleBefore).to.deep.equal([keyB, keyA]);
+        expect(visibleAfter).to.deep.equal([keyB, keyA]);
     });
 });

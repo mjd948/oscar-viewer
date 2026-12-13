@@ -79,7 +79,7 @@
     "roles": {
       "admin": {
         "label": "व्यवस्थापक",
-        "desc": "OSCAR Viewer, उपयोगकर्ता और पहुँच, फेडरेशन टोकन और SensorHub Admin पर पूर्ण नियंत्रण।"
+        "desc": "OSCAR Viewer, उपयोगकर्ता और पहुँच, फेडरेशन टोकन और एडमिन कंसोल पर पूर्ण नियंत्रण।"
       },
       "operator": {
         "label": "ऑपरेटर",
@@ -88,8 +88,13 @@
       "viewer": {
         "label": "दर्शक (केवल-पठन)",
         "desc": "लाइव लेन, ऐतिहासिक घटनाएँ, वीडियो/तरंगरूप और रिपोर्ट तक केवल-पठन पहुँच (निर्णय नहीं ले सकते या सेटिंग्स नहीं बदल सकते)।"
+      },
+      "mobile-ingest": {
+        "label": "OSCAR-MIKE फ़ोन अपलोड",
+        "desc": "OSCAR-MIKE फ़ोन को अपनी रीडिंग और अलार्म अपनी मोबाइल लेन पर भेजने देता है। वेब UI में साइन इन नहीं कर सकता।"
       }
     },
+    "phoneAccountHint": "OSCAR-MIKE फ़ोन के लिए। यह खाता केवल mobile बकेट में अपलोड कर सकता है और वेब UI का उपयोग नहीं कर सकता, इसलिए इससे कभी पासवर्ड बदलने को नहीं कहा जाता। ऐप में यह उपयोगकर्ता नाम और पासवर्ड दर्ज करें, फिर फ़ोन लेन के अनुमत उपयोगकर्ताओं में यह नाम जोड़ें (एडमिन कंसोल, मोबाइल डिटेक्टर)।",
     "accountSummaryTitle": "साइन-इन किए गए खाते का सारांश",
     "staySignedInBadge": "जब तक आप लॉग आउट पर क्लिक न करें तब तक साइन इन रहता है",
     "timedSessionBadge": "{idle} मिनट निष्क्रियता / अधिकतम {max} घंटे के बाद स्वतः समाप्त होता है",
@@ -555,7 +560,8 @@
       "high": "उच्च प्राथमिकता",
       "medium": "मानक",
       "info": "मार्गदर्शन"
-    }
+    },
+    "codeChipLabel": "कोड {code}"
   },
   "sopTrainingFlow": {
     "cardTitle": "साइट प्रशिक्षण प्रवाह अनुकूलित करें",
@@ -597,5 +603,387 @@
     "resetBtn": "डिफ़ॉल्ट प्रवाह पर रीसेट करें",
     "saveSuccessMsg": "साइट प्रशिक्षण प्रवाह अनुकूलन सहेजा गया।",
     "unsavedChangesHint": "प्रशिक्षण प्रवाह में सहेजे न गए परिवर्तन हैं — सभी कंसोल पर प्रकाशित करने के लिए प्रशिक्षण प्रवाह सहेजें पर क्लिक करें।"
+  },
+  "sopDefaultPack": {
+    "organizationName": "मानक विकिरण पोर्टल SOP (डिफ़ॉल्ट)",
+    "siteName": "डिफ़ॉल्ट परिचालन आधाररेखा (साइट SOP से बदलें)",
+    "summary": "OSCAR के साथ प्रदत्त सरल भाषा में मानकीकृत विकिरण पोर्टल ट्राइएज प्रक्रियाएं। प्रशासक एस्केलेशन संपर्क, ट्राइएज चरण और स्थानीय निस्तारण कोड मार्गदर्शन अनुकूलित करने के लिए रनटाइम एक्सटेंशन में कस्टम संगठन SOP (.json) अपलोड कर सकते हैं।",
+    "notes": "प्रशासक रनटाइम एक्सटेंशन -> संगठन SOP में संगठन SOP पैक (.json) अपलोड करके हर परिदृश्य, संपर्क चैनल, निस्तारण मार्गदर्शन प्रविष्टि और trainingFlow नियम को अनुकूलित कर सकते हैं।",
+    "contacts": {
+      "shiftSupervisor": {
+        "role": "शिफ्ट सुपरवाइजर / गेटहाउस प्रमुख",
+        "channel": "प्राथमिक गेटहाउस रेडियो / शिफ्ट डेस्क एक्सटेंशन",
+        "whenToContact": "कोई भी न्यूट्रॉन या गामा+न्यूट्रॉन अलार्म, शील्डेड/संदिग्ध कार्गो, अनसुलझा प्राथमिक अलार्म, या लेन कैबिनेट छेड़छाड़।"
+      },
+      "secondaryInspection": {
+        "role": "द्वितीयक निरीक्षण / विकिरण सुरक्षा अधिकारी (RSO)",
+        "channel": "द्वितीयक निरीक्षण बे हॉटलाइन / ऑन-कॉल RSO",
+        "whenToContact": "हैंडहेल्ड RIID (.n42) स्पेक्ट्रोस्कोपी, कार्गो एक्स-रे हाई-Z सत्यापन, या पुष्ट कोड 1/2 वास्तविक अलार्म के लिए मोड़ा गया वाहन।"
+      },
+      "maintenance": {
+        "role": "साइट रखरखाव तकनीशियन / NMT सहायता",
+        "channel": "रखरखाव प्रेषण / NMT हैंडऑफ़ पैकेज",
+        "whenToContact": "लगातार Gamma High/Low या Neutron High दोष, ऑफ़लाइन RPM/कैमरा स्ट्रीम, या /health पर पूर्वानुमानित डायग्नोस्टिक्स अलर्ट।"
+      },
+      "reachback": {
+        "role": "रीचबैक / राष्ट्रीय परिचालन डेस्क",
+        "channel": "रीचबैक फ़ोन / एयर-गैप्ड QR अलार्म ट्रांसफर",
+        "whenToContact": "अज्ञात या SNM समस्थानिक स्पेक्ट्रा (U-235, Pu-239), हाई-Z शील्डेड विसंगतियां, या क्रॉस-साइट मल्टी-पास एस्केलेशन।"
+      }
+    },
+    "scenarios": {
+      "neutron-snm": {
+        "title": "न्यूट्रॉन या गामा+न्यूट्रॉन अलार्म (संभावित SNM)",
+        "summary": "सर्वोच्च प्राथमिकता वाला विकिरण अलार्म जो संभावित विशेष परमाणु सामग्री (SNM) या बिना शील्ड वाले न्यूट्रॉन स्रोत का संकेत देता है। OSCAR कभी भी न्यूट्रॉन अलार्म को स्वतः क्लियर नहीं करता।",
+        "trigger": "डैशबोर्ड पर सर्वोच्च प्राथमिकता पंक्ति जिसमें स्थिति = Neutron या Gamma & Neutron हो | पृष्ठभूमि से अधिक न्यूट्रॉन काउंट बताने वाला वैश्विक लाल सक्रिय अलार्म बैनर",
+        "steps": [
+          "साइट सुरक्षा प्रोटोकॉल के अनुसार वाहन को तुरंत गेट पर रोकें या सीधे द्वितीयक निरीक्षण के लिए एस्कॉर्ट करें।",
+          "शिफ्ट सुपरवाइजर और विकिरण सुरक्षा अधिकारी (RSO) को तुरंत सूचित करें — कभी भी अकेले न्यूट्रॉन अलार्म क्लियर न करें।",
+          "अधिकतम न्यूट्रॉन काउंट दर, न्यूट्रॉन पृष्ठभूमि, 5-फ़्रेम कैमरा क्रम और किसी भी सहसंबद्ध कार्गो एक्स-रे (WCO UFF) हाई-Z शील्डिंग की पुष्टि हेतु इवेंट विवरण खोलें।",
+          "हैंडहेल्ड न्यूट्रॉन/RIID सर्वे और .n42 स्पेक्ट्रोस्कोपी सत्यापन पूरा होने तक द्वितीयक निरीक्षण को 'अनुरोधित' पर रखें।",
+          "द्वितीयक .n42 स्पेक्ट्रम संलग्न करें, पुष्ट समस्थानिक टैग करें, पूर्ण शिफ्ट नोट्स लिखें और सुपरवाइजर स्वीकृति के साथ सत्यापित निस्तारण कोड सबमिट करें।"
+        ],
+        "doNot": [
+          "सत्यापित द्वितीयक हैंडहेल्ड न्यूट्रॉन/RIID माप के बिना न्यूट्रॉन अलार्म का बल्क-निर्णय या क्लियर न करें।",
+          "न्यूट्रॉन अलार्म को NORM (कोड 4) या मेडिकल आइसोटोप (कोड 3) के रूप में वर्गीकृत न करें — इनमें से कोई भी न्यूट्रॉन उत्सर्जित नहीं करता।",
+          "यदि न्यूट्रॉन काउंट के साथ गामा सप्रेशन (सघन शील्डिंग) दिखाई दे तो वाहन को न छोड़ें।"
+        ],
+        "escalation": "शिफ्ट सुपरवाइजर, RSO और रीचबैक परिचालन डेस्क को अनिवार्य तत्काल एस्केलेशन।"
+      },
+      "gamma-point-source": {
+        "title": "स्थानीयकृत गामा पॉइंट-सोर्स अलार्म (प्राथमिक समीक्षा एवं द्वितीयक डायवर्जन)",
+        "summary": "डैशबोर्ड कतार में बोल्ड दिखने वाला कार्रवाई योग्य केवल-गामा अलार्म। क्लियर या डायवर्ट करने से पहले वीडियो, काउंट प्रोफ़ाइल, OCR पहचान और कार्गो मैनिफ़ेस्ट जांचें।",
+        "trigger": "डैशबोर्ड सक्रिय अलार्म पंक्ति जिसमें स्थिति = Gamma (अनिर्णीत) हो | पूरे कार्गो में एकसमान वृद्धि के बजाय एक या दो डिटेक्टर पैनलों में तीव्र स्थानीयकृत गामा स्पाइक",
+        "steps": [
+          "इवेंट पूर्वावलोकन या पूर्ण इवेंट विवरण खोलने के लिए डैशबोर्ड (/) पर बोल्ड अलार्म पंक्ति पर क्लिक करें।",
+          "सभी 5 सुरक्षित कैमरा फ़्रेम (frame-01 से frame-05) देखें और सटीक वाहन, कंटेनर या पैदल यात्री की पुष्टि करें।",
+          "पृष्ठभूमि (NSIGMA) के सापेक्ष गामा काउंट वक्र जांचें कि शिखर स्थानीयकृत है (संभावित पॉइंट स्रोत या मेडिकल मरीज) या चौड़ा व एकसमान है (संभावित NORM)।",
+          "OCR-सुझाए गए कंटेनर ID / लाइसेंस प्लेट की पुष्टि करें, मल्टी-पास वाहन इतिहास जांचें और सक्षम होने पर सहसंबद्ध कार्गो एक्स-रे (WCO UFF) देखें।",
+          "यदि निर्दोष कारण सिद्ध हो (मेडिकल कोड 3, NORM कोड 4, या घोषित शिपमेंट कोड 5), तो उपयुक्त निस्तारण कोड और शिफ्ट नोट्स सबमिट करें; अन्यथा द्वितीयक निरीक्षण = अनुरोधित सेट करें और वाहन को डायवर्ट करें।"
+        ],
+        "doNot": [
+          "केवल 'स्वीकार करें (Acknowledge)' पर क्लिक करके न चले जाएं — इससे केवल अपठित बोल्ड चिह्न हटता है, अलार्म का निर्णय नहीं होता।",
+          "संबंधित द्वितीयक जांच पूरी किए बिना कोड 6 (भौतिक निरीक्षण नकारात्मक) या कोड 7 (RIID केवल पृष्ठभूमि) न चुनें।",
+          "अस्पष्ट हाई-Z एक्स-रे शील्डिंग विसंगति वाले वाहन को द्वितीयक निरीक्षण के बिना न छोड़ें।"
+        ],
+        "escalation": "जब भी प्राथमिक स्तर पर स्रोत की पहचान की पुष्टि न हो सके, द्वितीयक निरीक्षण में डायवर्ट करें और शिफ्ट सुपरवाइजर को सूचित करें।"
+      },
+      "norm-and-extended": {
+        "title": "NORM कार्गो (कोड 4), मेडिकल पास (कोड 3), EML ऑटो-रिलीज़ (कोड 9999) और विस्तारित ऑक्यूपेंसी (कोड 9998)",
+        "summary": "OSCAR के स्वचालित निर्णयों का ऑडिट करते समय सामान्य निर्दोष NORM/मेडिकल पारगमन और रुके वाहनों को वास्तविक खतरों से अलग पहचानें।",
+        "trigger": "थोक कार्गो (पोटाश K-40, ग्रेनाइट, सिरेमिक टाइल, कैट लिटर) में चारों पैनलों पर एकसमान गामा वृद्धि | हाल के न्यूक्लियर मेडिसिन मरीज (जैसे Tc-99m, I-131) वाला यात्री वाहन | इवेंट्स में स्वचालित कोड 9999 (EML गैर-खतरा) या कोड 9998 (विस्तारित ऑक्यूपेंसी गामा) पंक्ति",
+        "steps": [
+          "एकसमान गामा प्रोफ़ाइल वाले थोक कार्गो के लिए कोड 4 (NORM पाया गया) दर्ज करने से पहले शिपिंग मैनिफ़ेस्ट और वाहन के दृश्य (जैसे फ्लैटबेड उर्वरक/पत्थर) सत्यापित करें।",
+          "जिन यात्री वाहनों में चालक या यात्री हाल की मेडिकल आइसोटोप प्रक्रिया की जानकारी दे, वहां स्थानीय गोपनीयता/सत्यापन प्रक्रिया का पालन करें और कोड 3 (मेडिकल आइसोटोप पाया गया) दर्ज करें।",
+          "वैध परिवहन दस्तावेज़ों और प्लेकार्ड वाले लाइसेंस प्राप्त रेडियोधर्मी परिवहन के लिए कोड 5 (रेडियोधर्मी सामग्री का घोषित शिपमेंट) दर्ज करें — कभी कोड 4 या फ़ॉल्स अलार्म नहीं।",
+          "कोड 9998 विस्तारित ऑक्यूपेंसी होल्ड के लिए लाइव लेन व्यू पर पुष्टि करें कि यातायात निकल गया और कोई न्यूट्रॉन ट्रिगर नहीं हुआ; इवेंट्स में समय-समय पर कोड 9999/9998 पंक्तियों का ऑडिट करें।"
+        ],
+        "doNot": [
+          "कोड 4 (अविनियमित प्राकृतिक NORM) को कोड 5 (घोषित/लाइसेंस प्राप्त रेडियोधर्मी शिपमेंट) या कोड 6/7 (फ़ॉल्स अलार्म — कोई सामग्री नहीं) के साथ भ्रमित न करें।",
+          "खाली लेन पर बार-बार आने वाले विस्तारित ऑक्यूपेंसी दोषों को अनदेखा न करें — असंरेखित ऑक्यूपेंसी बीम वास्तविक वाहनों को छिपा सकते हैं।",
+          "न्यूट्रॉन एस्केलेशन को कभी NORM या विस्तारित ऑक्यूपेंसी के रूप में ओवरराइड न करें।"
+        ],
+        "escalation": "यदि मैनिफ़ेस्ट, वाहन प्रकार या स्थानिक काउंट प्रोफ़ाइल सामान्य NORM या मेडिकल अपेक्षा से मेल न खाए तो द्वितीयक निरीक्षण में एस्केलेट करें।"
+      },
+      "detector-fault-offline": {
+        "title": "डिटेक्टर दोष (GH / GL / NH), ऑफ़लाइन लेन या कैबिनेट छेड़छाड़ (TT)",
+        "summary": "दोषपूर्ण, छेड़छाड़ किया गया या ऑफ़लाइन पोर्टल विश्वसनीय रूप से यातायात की जांच नहीं कर सकता। तुरंत स्वास्थ्य स्थिति (/health) जांचें और लेन की अखंडता सुरक्षित करें।",
+        "trigger": "लाल दोष संकेतक — Gamma High (GH), Gamma Low (GL), या Neutron High (NH) | /health पर सक्रिय कैबिनेट छेड़छाड़ (TT) अलर्ट या ऑफ़लाइन RPM / कैमरा स्थिति",
+        "steps": [
+          "कौन-सी लेन और उपतंत्र (RPM, कैमरा, टैम्पर स्विच या होस्ट) प्रभावित है, इसकी पुष्टि के लिए तुरंत स्वास्थ्य स्थिति (/health) खोलें।",
+          "स्वास्थ्य सामान्य होने तक दोषपूर्ण या ऑफ़लाइन पोर्टल से गुजरने वाले वाहनों को असत्यापित मानें; संभव हो तो यातायात को कार्यशील लेन में मोड़ें।",
+          "कैबिनेट छेड़छाड़ (TT) के लिए, टैम्पर क्लियर करने से पहले डिटेक्टर एनक्लोज़र की भौतिक जांच करें और शिफ्ट सुपरवाइजर को सूचित करें।",
+          "सरल भाषा में कारण और अनुशंसित जांच हेतु रखरखाव समस्याएं (/health?tab=issues) देखें, फिर रखरखाव के लिए स्थगित करें या NMT हैंडऑफ़ पैकेज निर्यात करें।"
+        ],
+        "doNot": [
+          "कैबिनेट के सुरक्षित व अधिकृत होने की भौतिक पुष्टि किए बिना दूर से कैबिनेट छेड़छाड़ (TT) क्लियर न करें।",
+          "तकनीशियन द्वारा भौतिक मरम्मत पूरी होने से पहले हार्डवेयर विफलता को 'हल किया गया' चिह्नित न करें — 'रखरखाव के लिए स्थगित करें' का उपयोग करें।"
+        ],
+        "escalation": "छेड़छाड़ पर तुरंत शिफ्ट सुपरवाइजर को सूचित करें (अनधिकृत होने पर कोड 10 दर्ज करें) और डिटेक्टर दोष के लिए साइट रखरखाव / NMT भेजें।"
+      },
+      "ups-power-loss": {
+        "title": "सुविधा UPS बिजली विफलता एवं नियंत्रित शटडाउन",
+        "summary": "मुख्य बिजली जाने और सर्वर के UPS बैटरी पर जाने पर जारी अलार्म स्क्रीनिंग की रक्षा करें और डेटाबेस/Parquet क्षति रोकें।",
+        "trigger": "OSCAR Viewer में वैश्विक लाल या एम्बर UPS बिजली हानि बैनर | स्वास्थ्य स्थिति (/health?tab=infrastructure) में UPS बैटरी पर / कम बैटरी चेतावनी",
+        "steps": [
+          "स्वास्थ्य स्थिति (/health?tab=infrastructure) में शेष UPS बैटरी चार्ज और अनुमानित रनटाइम जांचें।",
+          "बैटरी के नियंत्रित शटडाउन सीमा तक पहुंचने से पहले सभी खुले निर्णय तुरंत पूर्ण व सबमिट करें।",
+          "बैटरी गंभीर स्तर पर पहुंचने पर OSCAR के स्वचालित UPS शटडाउन डीमन को PostgreSQL CHECKPOINT और स्वच्छ कंटेनर शटडाउन चलाने दें।",
+          "बैकअप जनरेटर या मैनुअल हैंडहेल्ड स्क्रीनिंग प्रोटोकॉल सक्रिय करने के लिए साइट सुविधा टीम और शिफ्ट सुपरवाइजर को सूचित करें।"
+        ],
+        "doNot": [
+          "नियंत्रित UPS शटडाउन चलते समय पावर केबल न खींचें और न ही OSCAR होस्ट को बलपूर्वक रीसेट करें।",
+          "बिजली कटौती के दौरान महत्वपूर्ण न्यूट्रॉन/SNM निर्णयों को ब्राउज़र ड्राफ़्ट में असबमिट न छोड़ें।"
+        ],
+        "escalation": "लगातार बिजली कटौती पर साइट सुविधा / इलेक्ट्रिकल रखरखाव और शिफ्ट सुपरवाइजर को तुरंत सचेत करें।"
+      },
+      "hub-network-offline": {
+        "title": "फ़ेडरेशन हब / WAN / OIDC आउटेज एवं ऑफ़लाइन फ़ेल-सेफ़ संचालन",
+        "summary": "WAN लिंक, VPN टनल या केंद्रीय SSO के ऑफ़लाइन होने पर भी प्राथमिक गेटहाउस स्क्रीनिंग, निर्णय और रीचबैक हैंडऑफ़ निर्बाध रखें।",
+        "trigger": "फ़ेडरेशन हब / रिमोट नोड अप्राप्य या OIDC SSO लॉगिन अनुपलब्ध | WAN आउटेज बैनर या द्वितीयक रीचबैक सर्वर अप्राप्य",
+        "steps": [
+          "स्थानीय गेटहाउस स्क्रीनिंग बिना रुके जारी रखें — OSCAR सभी अवलोकन, वीडियो और निर्णय स्थानीय साइट सर्वर पर सुरक्षित रखता है।",
+          "यदि केंद्रीय फ़ेडरेशन हब OIDC SSO अप्राप्य है, तो अपने स्थानीय OSCAR उपयोगकर्ता नाम/पासवर्ड या ऑफ़लाइन FIDO2 पासकी से साइन इन करें।",
+          "नेटवर्क कनेक्टिविटी के बिना रीचबैक या द्वितीयक बूथ के साथ प्राथमिकता अलार्म पैकेट साझा करने के लिए अलार्म ट्रांसफर (/alarm-transfer) से ऑफ़लाइन QR कोड या .oscar-alarm.json बंडल निर्यात करें।",
+          "नेटवर्क कनेक्टिविटी लौटने पर स्वास्थ्य स्थिति (/health) में रिमोट नोड सिंक स्थिति सत्यापित करें।"
+        ],
+        "doNot": [
+          "सक्रिय अलार्म के दौरान लेन स्क्रीनिंग न रोकें और न ही क्लाउड/हब SSO की प्रतीक्षा करें — स्थानीय प्रमाणीकरण 100% ऑफ़लाइन कार्य करता है।",
+          "OSCAR का अंतर्निहित अलार्म ट्रांसफर बंडल उपलब्ध होने पर व्यक्तिगत उपकरणों से असंपादित स्क्रीनशॉट ईमेल न करें।"
+        ],
+        "escalation": "यदि WAN या फ़ेडरेशन हब आउटेज बना रहे तो साइट IT / नेटवर्क परिचालन और शिफ्ट सुपरवाइजर को सूचित करें।"
+      }
+    },
+    "dispositionGroups": {
+      "real": "वास्तविक अलार्म",
+      "innocent": "निर्दोष अलार्म",
+      "falseAlarm": "फ़ॉल्स अलार्म",
+      "testMaintenance": "परीक्षण/रखरखाव",
+      "tamperFault": "छेड़छाड़/दोष",
+      "other": "अन्य"
+    },
+    "dispositionGuidance": {
+      "1": {
+        "group": "वास्तविक अलार्म",
+        "label": "कोड 1: प्रतिबंधित सामग्री मिली",
+        "whenToUse": "द्वितीयक निरीक्षण में अवैध, अघोषित या प्रतिबंधित रेडियोधर्मी/परमाणु सामग्री (जैसे SNM या तस्करी स्रोत) की पुष्टि हुई।",
+        "example": "हैंडहेल्ड RIID ने वाणिज्यिक कार्गो में अघोषित U-235, Pu-239 या छिपे हुए Cs-137 स्रोत की पुष्टि की।",
+        "doNotConfuseWith": "कानूनी रूप से घोषित/लाइसेंस प्राप्त शिपमेंट (कोड 5) या सत्यापित प्राकृतिक कार्गो (कोड 4) के लिए कभी उपयोग न करें।"
+      },
+      "2": {
+        "group": "वास्तविक अलार्म",
+        "label": "कोड 2: अन्य (वास्तविक अलार्म)",
+        "whenToUse": "कोड 1 के बाहर पुष्ट वास्तविक रेडियोधर्मी स्रोत या उच्च-संदेह वाली शील्डेड/अघोषित औद्योगिक विसंगति जिसमें सुरक्षा/RSO कार्रवाई आवश्यक हो।",
+        "example": "अघोषित औद्योगिक रेडियोग्राफी स्रोत (Ir-192/Co-60) या RSO/रीचबैक समाधान हेतु रोकी गई सघन हाई-Z शील्डेड कार्गो विसंगति।",
+        "doNotConfuseWith": "कोड 6 (भौतिक निरीक्षण नकारात्मक) से भिन्न — शील्डेड या संदिग्ध कार्गो को कभी फ़ॉल्स अलार्म न घटाएं।"
+      },
+      "3": {
+        "group": "निर्दोष अलार्म",
+        "label": "कोड 3: मेडिकल आइसोटोप मिला",
+        "whenToUse": "केवल-गामा अलार्म की पुष्टि ऐसे चालक, यात्री या मरीज के रूप में हुई जिसका हाल ही में नैदानिक या चिकित्सीय रेडियोफार्मास्युटिकल से उपचार हुआ हो।",
+        "example": "यात्री सेडान चालक (प्लेट MED42) जिसका हाल का Tc-99m कार्डियक स्ट्रेस टेस्ट या I-131 थायरॉयड उपचार द्वितीयक जांच में पुष्ट हुआ।",
+        "doNotConfuseWith": "यदि न्यूट्रॉन काउंट बढ़े हों या स्रोत किसी व्यक्ति के बजाय वाणिज्यिक कार्गो में हो तो कभी उपयोग न करें।"
+      },
+      "4": {
+        "group": "निर्दोष अलार्म",
+        "label": "कोड 4: NORM मिला",
+        "whenToUse": "गामा अलार्म प्राकृतिक रूप से पाई जाने वाली रेडियोधर्मी सामग्री (थोक वाणिज्यिक कार्गो में अविनियमित अहानिकर प्राकृतिक समस्थानिक) के रूप में पुष्ट।",
+        "example": "पोटाश उर्वरक (K-40), ग्रेनाइट स्लैब, सिरेमिक टाइल या कैट लिटर ले जाने वाला फ्लैटबेड या कंटेनर जो एकसमान गामा प्रोफ़ाइल व मैनिफ़ेस्ट से मेल खाए।",
+        "doNotConfuseWith": "कोड 5 (लाइसेंस प्राप्त/घोषित रेडियोधर्मी शिपमेंट), कोड 6 (भौतिक निरीक्षण नकारात्मक — कोई सामग्री नहीं) और कोड 7 (RIID केवल पृष्ठभूमि) से स्पष्टतः भिन्न।"
+      },
+      "5": {
+        "group": "निर्दोष अलार्म",
+        "label": "कोड 5: रेडियोधर्मी सामग्री का घोषित शिपमेंट",
+        "whenToUse": "परिवहन दस्तावेज़ों से सत्यापित अधिकृत, विधिवत मैनिफ़ेस्टेड और प्लेकार्ड युक्त वाणिज्यिक, चिकित्सा या औद्योगिक रेडियोधर्मी शिपमेंट।",
+        "example": "वैध UN परिवहन दस्तावेज़ और DOT/ADR प्लेकार्ड वाला लाइसेंस प्राप्त रेडियोफार्मास्युटिकल कूरियर या घोषित औद्योगिक गेज।",
+        "doNotConfuseWith": "कोड 4 (अविनियमित प्राकृतिक NORM) और कोड 6–8 (फ़ॉल्स अलार्म — यहां वास्तविक रेडियोधर्मी सामग्री मौजूद है, बस अधिकृत व घोषित है) से स्पष्टतः भिन्न।"
+      },
+      "6": {
+        "group": "फ़ॉल्स अलार्म",
+        "label": "कोड 6: भौतिक निरीक्षण नकारात्मक",
+        "whenToUse": "वाहन व कार्गो के गहन द्वितीयक भौतिक निरीक्षण में पुष्टि हुई कि कोई रेडियोधर्मी स्रोत और कोई अघोषित शील्डिंग मौजूद नहीं है।",
+        "example": "क्षणिक पोर्टल स्पाइक के बाद खाली फ्लैटबेड या खुली वैन की पूरी जांच में शून्य स्रोत व शून्य शील्डेड कक्ष मिले।",
+        "doNotConfuseWith": "शील्डेड/संदिग्ध कार्गो से भ्रमित न हों (कोड 2 वास्तविक अलार्म चुनें या एस्केलेट करें) और सघन कार्गो की जांच न हो पाने पर इसका उपयोग न करें।"
+      },
+      "7": {
+        "group": "फ़ॉल्स अलार्म",
+        "label": "कोड 7: RIID/ASP केवल पृष्ठभूमि दर्शाता है",
+        "whenToUse": "द्वितीयक हैंडहेल्ड RIID या स्पेक्ट्रोस्कोपिक पोर्टल ने पूरे वाहन पर केवल परिवेशी पृष्ठभूमि मापी, कोई बढ़ा हुआ समस्थानिक संकेत नहीं मिला।",
+        "example": "बारिश/रेडॉन वॉशआउट या क्षणिक डिटेक्टर शोर जहां पूर्ण हैंडहेल्ड RIID स्वीप केवल परिवेशी पृष्ठभूमि की पुष्टि करे।",
+        "doNotConfuseWith": "वास्तविक पूर्ण RIID/ASP माप आवश्यक है — बिना द्वितीयक स्कैन वाले अनसुलझे अलार्म के लिए उपयोग न करें (एस्केलेट करें या नोट्स के साथ कोड 11 दर्ज करें)।"
+      },
+      "8": {
+        "group": "फ़ॉल्स अलार्म",
+        "label": "कोड 8: अन्य (फ़ॉल्स अलार्म)",
+        "whenToUse": "कोड 6 और 7 के बाहर किसी पहचाने गए गैर-स्रोत कारक से उत्पन्न पुष्ट फ़ॉल्स अलार्म।",
+        "example": "उसी सेकंड बगल की लेन से गुजरते सत्यापित मेडिकल आइसोटोप वाहन से उत्पन्न पड़ोसी-लेन क्रॉस-टॉक।",
+        "doNotConfuseWith": "शिफ्ट नोट्स में सत्यापित गैर-स्रोत कारण स्पष्ट रूप से दर्ज करें।"
+      },
+      "9": {
+        "group": "परीक्षण/रखरखाव",
+        "label": "कोड 9: अधिकृत परीक्षण, रखरखाव या प्रशिक्षण गतिविधि",
+        "whenToUse": "निर्धारित डिटेक्टर कैलिब्रेशन, चेक-सोर्स सत्यापन, तकनीशियन सेवा कार्य या अधिकृत ऑपरेटर प्रशिक्षण अभ्यास।",
+        "example": "निर्धारित निवारक रखरखाव के दौरान रखरखाव तकनीशियन द्वारा लेन 01 से दर्ज चेक-सोर्स ले जाना।",
+        "doNotConfuseWith": "शिफ्ट सुपरवाइजर की पुष्ट स्वीकृति या सक्रिय रखरखाव कार्य आदेश के बिना कभी चयन न करें।"
+      },
+      "10": {
+        "group": "छेड़छाड़/दोष",
+        "label": "कोड 10: अनधिकृत गतिविधि",
+        "whenToUse": "डिटेक्टर कैबिनेट को अनधिकृत रूप से खोलना, भौतिक छेड़छाड़ या पोर्टल स्क्रीनिंग उपकरण में जानबूझकर हस्तक्षेप।",
+        "example": "बिना किसी निर्धारित रखरखाव टिकट के कैबिनेट टैम्पर स्विच (TT) का ट्रिगर होना।",
+        "doNotConfuseWith": "अधिकृत तकनीशियन कैबिनेट पहुंच के लिए कोड 9 उपयोग करें; कोड 10 के लिए तुरंत सुरक्षा और शिफ्ट सुपरवाइजर को सूचित करें।"
+      },
+      "11": {
+        "group": "अन्य",
+        "label": "कोड 11: अन्य",
+        "whenToUse": "कोड 1–10 में न आने वाले असाधारण या अनसुलझे मामले (जैसे जब कस्टम 101+ कोड लागू न हो तो बाहरी एजेंसी अनुवर्ती या वाहन भागने की घटना)।",
+        "example": "द्वितीयक डायवर्जन से पहले वाहन लेन से निकल गया; सुरक्षा अलर्ट प्रसारित किया गया और सुपरवाइजर घटना टिकट दर्ज किया गया।",
+        "doNotConfuseWith": "हमेशा पूर्ण व्याख्यात्मक नोट्स और सुपरवाइजर/घटना संदर्भ लिखें — शिफ्ट नोट्स कभी खाली न छोड़ें।"
+      }
+    }
+  },
+  "adminConsole": {
+    "pageTitle": "OSCAR एडमिन कंसोल",
+    "pageSubtitle": "लेन, OSCAR सेवा, मोबाइल डिटेक्टर, साइट आरेख, SensorHub मॉड्यूल और शून्य-गोपनीय साइट आर्किटेक्चर संदर्भ कॉन्फ़िगर करें।",
+    "adminRequired": "OSCAR एडमिन कंसोल तक पहुँचने के लिए व्यवस्थापक भूमिका आवश्यक है।",
+    "returnToDashboard": "डैशबोर्ड पर लौटें",
+    "tablistLabel": "OSCAR Admin Console sections",
+    "moreTabsLabel": "More admin sections",
+    "tabLanes": "लेन और CSV",
+    "tabOscarService": "OSCAR सेवा",
+    "tabMobileDetectors": "मोबाइल डिटेक्टर",
+    "tabSiteDiagram": "साइट आरेख",
+    "tabAllModules": "सभी मॉड्यूल",
+    "tabSiteReference": "साइट संदर्भ",
+    "exportSiteReferenceBtn": "साइट संदर्भ निर्यात करें",
+    "loading": "Loading configuration...",
+    "refresh": "रीफ़्रेश",
+    "edit": "संपादित करें",
+    "configure": "Configure",
+    "inspect": "Inspect",
+    "create": "Create",
+    "delete": "हटाएँ",
+    "cancel": "रद्द करें",
+    "close": "Close",
+    "start": "Start",
+    "stop": "Stop",
+    "restart": "Restart",
+    "docs": "Docs",
+    "saveAndApply": "सहेजें और लागू करें",
+    "disabled": "Disabled",
+    "configured": "Configured",
+    "none": "None",
+    "loadError": "Failed to load configuration from OSCAR backend.",
+    "saveError": "Failed to save configuration changes.",
+    "deleteError": "Failed to delete module.",
+    "lifecycleError": "Failed to execute module lifecycle action.",
+    "savedNotice": "Configuration saved and applied.",
+    "deletedNotice": "Module deleted and configuration saved.",
+    "restartedNotice": "Module restarted.",
+    "lifecycleUpdatedNotice": "Module state updated.",
+    "confirmDiscardChanges": "You have unsaved changes. Discard them and close?",
+    "confirmDeleteTitle": "Confirm Deletion",
+    "confirmDeleteLaneBody": "Permanently delete '{name}' from this OSCAR node? This action cannot be undone.",
+    "confirmDeleteModuleBody": "Permanently delete module '{name}' from this OSCAR node?",
+    "searchLanesPlaceholder": "Filter lanes by name, UID, RPM host...",
+    "filterByView": "Operational View",
+    "allViews": "All Views",
+    "addLane": "लेन जोड़ें",
+    "editLaneTitle": "Edit Lane",
+    "laneNameRequired": "Lane name is required.",
+    "laneCreatedNotice": "Lane created and saved.",
+    "noLanes": "No fixed RPM lanes are configured yet.",
+    "lanesTableCaption": "Configured RPM Lanes",
+    "rpmHostLabel": "Detector Host / IP",
+    "rpmPortLabel": "Port",
+    "operationalViewsCsvLabel": "Operational View Keys (comma-separated)",
+    "exportCsv": "CSV निर्यात करें",
+    "importCsv": "CSV आयात करें",
+    "csvExportedNotice": "Exported lane spreadsheet CSV.",
+    "csvImportedNotice": "Imported lane spreadsheet CSV and saved configuration.",
+    "csvError": "CSV spreadsheet operation failed.",
+    "csvPreviewTitle": "Preview CSV Lane Import",
+    "csvPreviewSummary": "Parsed {total} lane row(s): {newCount} new lane(s) to add, {skipCount} existing lane(s) skipped.",
+    "csvNewLanesCaption": "New Lanes to Add",
+    "csvRetentionChangesCaption": "Retention Policy Changes",
+    "applyCsvImport": "Confirm & Import",
+    "oscarServiceHeading": "OSCAR Service Configuration",
+    "emlLoadedBadge": "EML Plugin Loaded",
+    "emlNotLoadedBadge": "EML Plugin Not Loaded",
+    "manageExtensions": "Manage EML & Extensions",
+    "viewManual": "Operator Manual",
+    "mobileHeading": "Mobile Radiation Detectors (RS-350 / Kromek D5)",
+    "addMobileDetector": "Add Mobile Detector",
+    "mobileNameRequired": "Mobile detector name is required.",
+    "mobileCreatedNotice": "Mobile detector created.",
+    "detectorTypePhone": "OSCAR-MIKE फ़ोन",
+    "mobilePhoneHint": "फ़ोन स्वयं इस नोड से जुड़ता है, इसलिए होस्ट या पोर्ट की ज़रूरत नहीं है। बनाने के बाद, OSCAR-MIKE में \"सर्वर पर लेन ID\" में इसकी लेन कुंजी दर्ज करें।",
+    "mobilePhoneCreatedNotice": "फ़ोन लेन बन गई। OSCAR-MIKE में \"सर्वर पर लेन ID\" को {laneKey} पर सेट करें।",
+    "noMobileDetectors": "No mobile detectors are configured yet.",
+    "siteDiagramHeading": "Site Diagram & Lane Pin Coordinates",
+    "uploadSiteDiagram": "Upload PNG/JPEG",
+    "siteDiagramUploadedNotice": "Site diagram uploaded.",
+    "siteDiagramBoundsHeading": "Geographic Bounding Box (WGS84 Degrees)",
+    "siteDiagramBoundsInvalid": "Enter valid bounding coordinates (lower-left must be strictly less than upper-right) before placing pins.",
+    "lowerLeftLat": "Lower-Left Latitude",
+    "lowerLeftLon": "Lower-Left Longitude",
+    "upperRightLat": "Upper-Right Latitude",
+    "upperRightLon": "Upper-Right Longitude",
+    "placeLanePinHint": "Select a lane and click anywhere on the site diagram to set its geographic pin.",
+    "selectLaneToPlace": "Lane to Place",
+    "noSiteDiagramUploaded": "No site diagram image has been uploaded yet.",
+    "searchModulesPlaceholder": "Search modules by name, type, or class...",
+    "filterByCategory": "Category",
+    "allCategories": "All Categories",
+    "addModule": "Add Module",
+    "moduleCreatedNotice": "Module created and added to registry.",
+    "modulesTableCaption": "SensorHub Modules",
+    "moduleManualTitle": "Module Documentation",
+    "moduleManualUnavailable": "No bundled documentation is available for this module.",
+    "managedInUsersAlert": "उपयोगकर्ता, भूमिकाएँ, पासवर्ड और SSO रहस्य केवल उपयोगकर्ता और पहुँच में प्रबंधित होते हैं।",
+    "openUsersConsole": "उपयोगकर्ता और पहुँच खोलें",
+    "secretStoredBadge": "गोपनीय संग्रहीत",
+    "secretLeaveBlankHint": "मौजूदा गोपनीय रखने के लिए खाली छोड़ें",
+    "clearSecretLabel": "सहेजते समय संग्रहीत गोपनीय साफ़ करें",
+    "addItem": "Add Item",
+    "removeItem": "Remove",
+    "subtypeLabel": "Configuration Type",
+    "noneSelected": "None",
+    "showPasswordAria": "Show secret value",
+    "hidePasswordAria": "Hide secret value",
+    "zeroSecretsVerifiedBadge": "शून्य-गोपनीय सत्यापित",
+    "printPdf": "प्रिंट / PDF सहेजें",
+    "downloadHtml": "HTML डाउनलोड करें",
+    "downloadJson": "JSON डाउनलोड करें",
+    "siteRefDownloadedNotice": "Downloaded zero-secret Site Reference: {file}",
+    "siteRefExportError": "Unable to export Site Reference.",
+    "siterefLevel1Title": "Site & Executive Overview",
+    "siterefLevel2Title": "Operational Views / Gates & Lanes",
+    "siterefLevel3Title": "Detailed Network, Sensor & Peripheral Inventory",
+    "siterefLevel4Title": "Infrastructure, Storage, Port Boundary & Accounts",
+    "generatedAt": "Generated",
+    "kpiLanes": "Lanes",
+    "kpiRpms": "RPMs",
+    "kpiCameras": "Cameras",
+    "kpiMobile": "Mobile",
+    "kpiCargoUff": "Cargo UFF",
+    "kpiAccounts": "Accounts",
+    "overallStatus": "Overall Status",
+    "genericModulesCaption": "All Registered SensorHub Modules & Services",
+    "hostEnvironmentTitle": "Host & Runtime Environment",
+    "storageProtectionTitle": "Storage, Backup, UPS & TLS Posture",
+    "portBoundaryTitle": "Service Port & Network Boundary Matrix",
+    "accountsRosterTitle": "Accounts by Role (Usernames & Roles Only)",
+    "colLane": "Lane",
+    "colViews": "Views",
+    "colRpm": "RPM",
+    "colCameras": "Cameras",
+    "colWebRelay": "WebRelay",
+    "colOcrEml": "OCR / EML",
+    "colState": "State",
+    "colActions": "Actions",
+    "colName": "Name",
+    "colDetectorType": "Detector Type",
+    "colEndpoint": "Endpoint",
+    "colCategory": "Category",
+    "colType": "Type",
+    "colProtocol": "Protocol",
+    "colSanitizedUrl": "Sanitized URL / Path",
+    "colAuth": "Auth",
+    "colRelay": "MediaMTX Relay",
+    "colCodecFps": "Codec / FPS",
+    "colMode": "Mode",
+    "colService": "Service",
+    "colPort": "Port",
+    "colDirection": "Direction",
+    "colBoundary": "Network Boundary",
+    "colUsername": "Username",
+    "colRoles": "Roles",
+    "mapKeyLabel": "कुंजी",
+    "mapValueLabel": "मान",
+    "subsystemsLabel": "उप-प्रणालियाँ ({count})",
+    "selectedPinLat": "चयनित पिन अक्षांश",
+    "selectedPinLon": "चयनित पिन देशांतर",
+    "pinsPlacedCount": "{placed} / {total} स्थित"
   }
 }

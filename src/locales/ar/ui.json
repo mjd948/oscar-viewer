@@ -480,7 +480,7 @@
   "healthDescription": "حالة الاتصال المباشر والأعطال والصحة التنبؤية طويلة الأمد للأنظمة الفرعية لكل مسار ووحدة متنقلة ومضيف",
   "extendedOccupancyThreshold": "عتبة الإشغال الممتد",
   "savedForThisBrowser": "محفوظ لهذا المتصفح",
-  "configuredInAdminPerLane": "مُكوَّن لكل مسار في واجهة SensorHub Admin",
+  "configuredInAdminPerLane": "مُكوَّن لكل مسار في واجهة وحدة الإدارة",
   "minutes": "دقيقة",
   "healthyLanes": "المسارات السليمة",
   "lanesWithFaults": "المسارات التي بها أعطال",
@@ -1575,5 +1575,7 @@
   "hostAdminVhdxCompactConfirmStats": "القياس الحالي: ملف VHDX بحجم {vhdx} ({ext4} بيانات ext4 نشطة، {slack} مساحة NTFS قابلة للاسترداد).",
   "hostAdminVhdxCompactConfirmStatsFallback": "جارٍ تحميل قياسات القرص الافتراضي WSL 2.",
   "hostAdminVhdxCompactConfirmBody": "سيتوقف OSCAR وPostgreSQL لفترة وجيزة (عادة 1-2 دقيقة) لتنفيذ نقطة فحص PostgreSQL وتقليص كتل ext4 غير المستخدمة وضغط ext4.vhdx ثم إعادة التشغيل والتحقق تلقائياً. تتطلب العملية طاقة تيار متردد وتُرفض بأمان على البطارية. أثناء الانتظار يبقى OSCAR متصلاً ويمكن إلغاء الانتظار قبل بدء الإيقاف.",
-  "hostAdminVhdxCompactConfirmBtn": "بدء الضغط الآمن"
+  "hostAdminVhdxCompactConfirmBtn": "بدء الضغط الآمن",
+  "adminConsole": "وحدة الإدارة",
+  "exportSiteReference": "تصدير مرجع الموقع"
 }

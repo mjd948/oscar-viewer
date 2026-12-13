@@ -10,7 +10,7 @@ import {
     getLoadedUiPack,
 } from '@/lib/i18n/localeLoader';
 
-export const CURRENT_WHATS_NEW_RELEASE_ID = '4.3.3';
+export const CURRENT_WHATS_NEW_RELEASE_ID = '4.5.0';
 export const OSCAR_LAST_SEEN_RELEASE_KEY = 'oscar.ui.lastSeenReleaseVersion.v1';
 export const OSCAR_OPEN_WHATS_NEW_EVENT = 'oscar:open-help-whats-new';
 
@@ -141,6 +141,32 @@ function makePackItem(
 }
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
+    {
+        version: '4.5.0',
+        codename: 'Gelato',
+        titles: localizedFromReleaseField('4.5.0', 'title'),
+        subtitles: localizedFromReleaseField('4.5.0', 'subtitle'),
+        items: [
+            makePackItem('4.5.0', 'unified-nextjs-admin-console', 'admin', {
+                helpTab: 0,
+                route: '/admin',
+                hasRouteLabel: true,
+                videoGuideSlug: '42-admin-modules-subsystems-and-guardrails',
+            }),
+            makePackItem('4.5.0', 'zero-secret-site-reference', 'admin', {
+                helpTab: 0,
+                route: '/admin?tab=siteReference',
+                hasRouteLabel: true,
+                videoGuideSlug: '41-site-architecture-and-network-reference',
+            }),
+            makePackItem('4.5.0', 'native-sandbox-admin-split-pane', 'all', {
+                helpTab: 3,
+                route: '/admin',
+                hasRouteLabel: true,
+                videoGuideSlug: '28-hands-on-training-sandbox',
+            }),
+        ],
+    },
     {
         version: '4.3.3',
         titles: localizedFromReleaseField('4.3.3', 'title'),

@@ -480,7 +480,7 @@
   "healthDescription": "État en direct des connexions, défauts et santé prédictive à long terme pour chaque voie, unité mobile et hôte",
   "extendedOccupancyThreshold": "Seuil d'occupation prolongée",
   "savedForThisBrowser": "Enregistré pour ce navigateur",
-  "configuredInAdminPerLane": "Configuré par voie dans SensorHub Admin",
+  "configuredInAdminPerLane": "Configuré par voie dans Console d'Administration",
   "minutes": "min",
   "healthyLanes": "Voies saines",
   "lanesWithFaults": "Voies en défaut",
@@ -1579,5 +1579,7 @@
   "hostAdminVhdxCompactConfirmStats": "Télémétrie actuelle : fichier VHDX {vhdx} ({ext4} de données ext4 actives, {slack} d'espace NTFS récupérable).",
   "hostAdminVhdxCompactConfirmStatsFallback": "Chargement de la télémétrie du disque WSL 2.",
   "hostAdminVhdxCompactConfirmBody": "OSCAR et PostgreSQL s'arrêteront brièvement (1 à 2 minutes) pour effectuer un CHECKPOINT PostgreSQL, libérer les blocs ext4 inutilisés, compacter ext4.vhdx puis redémarrer et vérifier l'état. L'alimentation secteur est requise (échec sécurisé sur batterie). Si une sauvegarde est en cours avec délai d'attente, OSCAR reste en ligne et vous pouvez annuler avant l'arrêt.",
-  "hostAdminVhdxCompactConfirmBtn": "Lancer le compactage sécurisé"
+  "hostAdminVhdxCompactConfirmBtn": "Lancer le compactage sécurisé",
+  "adminConsole": "Console d'administration",
+  "exportSiteReference": "Exporter la référence du site"
 }

@@ -480,7 +480,7 @@
   "healthDescription": "প্রতিটি লেন, মোবাইল ইউনিট এবং হোস্টের জন্য সরাসরি সংযোগ, ত্রুটি এবং দীর্ঘমেয়াদি পূর্বাভাসমূলক সাবসিস্টেম স্বাস্থ্য",
   "extendedOccupancyThreshold": "দীর্ঘায়িত অতিক্রমণের সীমা",
   "savedForThisBrowser": "এই ব্রাউজারের জন্য সংরক্ষিত",
-  "configuredInAdminPerLane": "SensorHub Admin-এ প্রতিটি লেনের জন্য কনফিগার করা",
+  "configuredInAdminPerLane": "অ্যাডমিন কনসোল-এ প্রতিটি লেনের জন্য কনফিগার করা",
   "minutes": "মিনিট",
   "healthyLanes": "স্বাভাবিক লেন",
   "lanesWithFaults": "ত্রুটিযুক্ত লেন",
@@ -1575,5 +1575,7 @@
   "hostAdminVhdxCompactConfirmStats": "বর্তমান ডিস্ক টেলিমেট্রি: {vhdx} VHDX ফাইল ({ext4} সক্রিয় ext4 ডেটা, {slack} পুনরুদ্ধারযোগ্য NTFS স্থান)।",
   "hostAdminVhdxCompactConfirmStatsFallback": "WSL 2 VHDX টেলিমেট্রি লোড হচ্ছে।",
   "hostAdminVhdxCompactConfirmBody": "PostgreSQL CHECKPOINT, অব্যবহৃত ext4 ব্লক ট্রিম, ext4.vhdx কমপ্যাক্ট এবং স্বয়ংক্রিয় রিস্টার্ট ও স্বাস্থ্য যাচাইয়ের জন্য OSCAR এবং PostgreSQL সংক্ষিপ্তভাবে (সাধারণত 1-2 মিনিট) বন্ধ থাকবে। AC পাওয়ার প্রয়োজন; ব্যাটারিতে নিরাপদে বাতিল হবে। অপেক্ষার সময় OSCAR অনলাইন থাকবে এবং বন্ধ শুরু হওয়ার আগে বাতিল করা যাবে।",
-  "hostAdminVhdxCompactConfirmBtn": "নিরাপদ কমপ্যাকশন শুরু করুন"
+  "hostAdminVhdxCompactConfirmBtn": "নিরাপদ কমপ্যাকশন শুরু করুন",
+  "adminConsole": "অ্যাডমিন কনসোল",
+  "exportSiteReference": "সাইট রেফারেন্স এক্সপোর্ট করুন"
 }

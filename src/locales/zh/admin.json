@@ -88,8 +88,13 @@
       "viewer": {
         "label": "查看员（只读）",
         "desc": "仅对实时通道、历史事件、视频/波形及报告拥有只读访问权限（不可研判或修改设置）。"
+      },
+      "mobile-ingest": {
+        "label": "OSCAR-MIKE 手机上传",
+        "desc": "允许 OSCAR-MIKE 手机将读数和报警上传到自己的移动通道。不能登录网页界面。"
       }
     },
+    "phoneAccountHint": "用于 OSCAR-MIKE 手机。该账户只能上传到 mobile 存储桶，不能使用网页界面，因此从不要求修改密码。请在应用中输入此用户名和密码，并将用户名添加到该手机通道的“允许的用户”中（管理控制台 > 移动探测器）。",
     "accountSummaryTitle": "当前登录账户摘要",
     "staySignedInBadge": "保持登录状态，直至您点击退出登录",
     "timedSessionBadge": "空闲 {idle} 分钟后自动过期 / 最长 {max} 小时",
@@ -555,7 +560,8 @@
       "high": "高优先级",
       "medium": "标准",
       "info": "指引"
-    }
+    },
+    "codeChipLabel": "代码 {code}"
   },
   "sopTrainingFlow": {
     "cardTitle": "自定义站点培训流程",
@@ -597,5 +603,387 @@
     "resetBtn": "重置为默认流程",
     "saveSuccessMsg": "已保存站点培训流程自定义设置。",
     "unsavedChangesHint": "存在未保存的培训流程更改——点击“保存培训流程”即可发布到所有控制台。"
+  },
+  "sopDefaultPack": {
+    "organizationName": "标准辐射门户标准操作规程（默认）",
+    "siteName": "默认运行基线（请替换为本站点 SOP）",
+    "summary": "随 OSCAR 提供的标准化、通俗易懂的辐射门户分诊操作规程。管理员可在“运行时扩展”中上传自定义组织 SOP（.json），以定制上报联络方式、分诊步骤及本地处置代码指南。",
+    "notes": "管理员可在“运行时扩展 -> 组织 SOP”中上传组织 SOP 包（.json），自定义所有场景、联络渠道、处置代码说明及 trainingFlow 培训流程规则。",
+    "contacts": {
+      "shiftSupervisor": {
+        "role": "值班主管 / 闸口负责人",
+        "channel": "闸口主对讲频道 / 值班台分机",
+        "whenToContact": "任何中子或伽马+中子报警、屏蔽/可疑货物、未解决的初级报警或车道机柜防拆触发。"
+      },
+      "secondaryInspection": {
+        "role": "二次查验 / 辐射安全官（RSO）",
+        "channel": "二次查验区专线 / 值班 RSO",
+        "whenToContact": "车辆分流进行手持式 RIID（.n42）能谱检测、货物 X 光高 Z 核查或确认的代码 1/2 真实报警。"
+      },
+      "maintenance": {
+        "role": "现场维护技术员 / NMT 支持",
+        "channel": "维护调度 / NMT 交接包",
+        "whenToContact": "持续性伽马高/低或中子高故障、RPM/摄像头流离线或 /health 上的预测性诊断告警。"
+      },
+      "reachback": {
+        "role": "专家回传支持（Reachback）/ 国家运行值班台",
+        "channel": "专家支持电话 / 离线二维码报警传输",
+        "whenToContact": "未识别核素或特殊核材料 SNM 谱图（U-235、Pu-239）、高 Z 屏蔽异常或跨站点多次通行升级事件。"
+      }
+    },
+    "scenarios": {
+      "neutron-snm": {
+        "title": "中子或伽马+中子报警（疑似 SNM）",
+        "summary": "最高优先级辐射报警，提示可能存在特殊核材料（SNM）或未屏蔽中子源。OSCAR 绝不会自动解除中子报警。",
+        "trigger": "仪表板最高优先级行显示 状态 = 中子 或 伽马与中子 | 全局红色活动报警横幅报告中子计数高于本底",
+        "steps": [
+          "立即在闸口扣留车辆，或按照站点安保要求直接护送至二次查验区。",
+          "立即通知值班主管和辐射安全官（RSO）——严禁单人处置或解除中子报警。",
+          "打开“事件详情”核查最大中子计数率、中子本底、5 帧相机序列以及关联的货物 X 光（WCO UFF）高 Z 屏蔽信息。",
+          "在手持中子/RIID 巡测与 .n42 能谱复核完成之前，保持“二次查验 = 已请求”。",
+          "附上二次 .n42 谱图、标记确认的核素、填写完整值班记录，并经主管确认后提交核实后的处置代码。"
+        ],
+        "doNot": [
+          "在未经二次手持中子/RIID 实测验证前，切勿批量裁决或解除中子报警。",
+          "切勿将中子报警归类为 NORM（代码 4）或医用核素（代码 3）——两者均不发射中子。",
+          "若伴随中子计数同时出现伽马压低（致密屏蔽），切勿放行车辆。"
+        ],
+        "escalation": "必须立即上报值班主管、辐射安全官（RSO）及 Reachback 国家运行值班台。"
+      },
+      "gamma-point-source": {
+        "title": "局部伽马点源报警（初级复核与二次分流）",
+        "summary": "仪表板队列中以粗体显示的可处置纯伽马报警。在决定放行或分流前，请综合核查视频、计数曲线形态、OCR 识别及货运清单。",
+        "trigger": "仪表板活动报警行显示 状态 = 伽马（未裁决）| 一到两个探测器面板出现尖锐局部伽马峰，而非整车货物均匀升高",
+        "steps": [
+          "点击仪表板（/）上的粗体报警行以打开“事件预览”或完整“事件详情”。",
+          "查看全部 5 帧留存图像（frame-01 至 frame-05），确认触发门户的具体车辆、集装箱或行人。",
+          "结合本底（NSIGMA）检查伽马计数曲线，判断峰值是局部尖峰（可能为点源或医疗患者）还是宽平均匀升高（可能为 NORM）。",
+          "核对 OCR 建议的集装箱号/车牌号，查看“车辆多次通行历史”，并在启用时核查关联货物 X 光（WCO UFF）。",
+          "若证实为无害原因（医用代码 3、NORM 代码 4 或申报运输代码 5），提交对应处置代码和值班备注；否则将“二次查验”设为“已请求”并分流车辆。"
+        ],
+        "doNot": [
+          "切勿仅点击“确认已读（Acknowledge）”便离开——该操作仅清除粗体未读标记，绝不等于裁决报警。",
+          "未完成相应二次查验前，切勿选择代码 6（物理查验阴性）或代码 7（RIID 仅本底）。",
+          "对于存在无法解释的 X 光高 Z 屏蔽异常的车辆，未经二次查验切勿放行。"
+        ],
+        "escalation": "初级环节无法确认源项身份时，一律分流至二次查验并通知值班主管。"
+      },
+      "norm-and-extended": {
+        "title": "NORM 货物（代码 4）、医疗通行（代码 3）、EML 自动放行（代码 9999）与超时占位（代码 9998）",
+        "summary": "在审计 OSCAR 自动化裁决的同时，准确区分常规无害 NORM/医疗通行、车辆滞留与真实威胁。",
+        "trigger": "散装货物引起 4 面板均匀伽马升高（钾肥 K-40、花岗岩、瓷砖、猫砂）| 乘用车内有近期接受核医学检查/治疗的患者（如 Tc-99m、I-131）| “事件”中出现自动代码 9999（EML 非威胁）或代码 9998（伽马超时占位）记录",
+        "steps": [
+          "对于呈均匀伽马分布的散装货物，先核实货运清单及车辆外观（如平板车化肥/石材），再记录代码 4（发现 NORM）。",
+          "对于司机或乘客报告近期接受过医用核素诊疗的乘用车，按本地隐私与核查流程执行并记录代码 3（发现医用核素）。",
+          "对于持有效运输单据并规范张贴标志的合法放射性运输，请记录代码 5（申报放射性物质运输）——切勿记为代码 4 或误报。",
+          "对于代码 9998 超时占位记录，在“实时车道视图”确认交通已疏通且未发生中子触发；定期在“事件”中抽查代码 9999/9998 记录。"
+        ],
+        "doNot": [
+          "切勿混淆代码 4（未管制天然 NORM）、代码 5（申报/许可放射性运输）与代码 6/7（误报——不存在放射性物质）。",
+          "切勿忽视空车道上反复出现的超时占位故障——占位光束偏移可能掩盖真实通行。",
+          "切勿将中子升级报警改判为 NORM 或超时占位。"
+        ],
+        "escalation": "若货单、车型或空间计数曲线与无害 NORM 或医疗特征不符，应立即升级至二次查验。"
+      },
+      "detector-fault-offline": {
+        "title": "探测器故障（GH / GL / NH）、车道离线或机柜防拆（TT）",
+        "summary": "故障、被拆动或离线的门户无法可靠筛查通行目标。请立即检查“健康状态（/health）”并保障车道筛查完整性。",
+        "trigger": "红色故障指示：伽马过高（GH）、伽马过低（GL）或中子过高（NH）| /health 上出现防拆激活（TT）机柜告警或 RPM/摄像头离线状态",
+        "steps": [
+          "立即打开“健康状态（/health）”，确认受影响的车道及子系统（RPM、摄像头、防拆开关或主机）。",
+          "在门户恢复正常前，将通过故障或离线门户的车辆视为“未验证”；尽可能将车流引导至正常车道。",
+          "发生机柜防拆（TT）时，先现场核查探测器机箱并通知值班主管，再清除防拆告警。",
+          "在“维护问题（/health?tab=issues）”查看通俗诊断原因与建议检查项，然后选择“转交维护”或导出 NMT 交接包。"
+        ],
+        "doNot": [
+          "未经现场确认机箱完好且操作经授权，切勿远程清除机柜防拆（TT）。",
+          "在技术员实际完成修复前，切勿将硬件故障标记为“已解决”——请使用“转交维护”。"
+        ],
+        "escalation": "发生防拆立即报告值班主管（未经授权记为代码 10）；探测器故障立即派发站点维护 / NMT。"
+      },
+      "ups-power-loss": {
+        "title": "设施 UPS 断电与平滑受控关机",
+        "summary": "当市电中断、服务器切换至 UPS 电池供电时，保障当前报警筛查安全并防止数据库/Parquet 损坏。",
+        "trigger": "OSCAR Viewer 顶部出现全局红色或琥珀色 UPS 断电横幅 | 健康状态（/health?tab=infrastructure）显示 UPS 电池供电 / 电量低警告",
+        "steps": [
+          "在“健康状态（/health?tab=infrastructure）”查看 UPS 剩余电量及预计续航时间。",
+          "在电量降至受控关机阈值前，尽快完成并提交所有进行中的报警裁决。",
+          "当电量达到临界值时，允许 OSCAR 自动 UPS 关机守护进程执行 PostgreSQL CHECKPOINT 并优雅停止容器。",
+          "通知站点设施部门及值班主管，启用备用发电机或人工手持查验预案。"
+        ],
+        "doNot": [
+          "OSCAR 执行受控 UPS 关机期间，切勿拔除电源线或强制重启主机。",
+          "停电期间切勿将关键中子/SNM 裁决留在浏览器草稿中未提交。"
+        ],
+        "escalation": "一旦出现持续市电中断，立即告警站点设施/电气维护及值班主管。"
+      },
+      "hub-network-offline": {
+        "title": "联邦中心 / WAN / OIDC 中断与离线容错运行",
+        "summary": "当广域网链路、VPN 隧道或中心单点登录离线时，保持闸口初级筛查、裁决与专家回传不中断。",
+        "trigger": "联邦中心/远端节点不可达或 OIDC SSO 登录不可用 | WAN 断网横幅或专家支持服务器不可达",
+        "steps": [
+          "不间断继续本地闸口筛查——OSCAR 会将全部观测、视频和裁决记录安全保存在本地站点服务器上。",
+          "若中心联邦 OIDC SSO 不可达，请使用本地 OSCAR 用户名/密码或离线 FIDO2 通行密钥登录。",
+          "在无网络连接的情况下，如需与专家支持或二次查验岗共享高优先级报警，请通过“报警传输（/alarm-transfer）”导出离线二维码或 .oscar-alarm.json 数据包。",
+          "网络恢复后，在“健康状态（/health）”检查远端节点同步状态。"
+        ],
+        "doNot": [
+          "切勿在活动报警期间停止车道筛查或等待云端/中心 SSO 恢复——本地认证 100% 支持离线运行。",
+          "OSCAR 已内置报警传输数据包，切勿通过个人设备发送未经脱敏的原始截图。"
+        ],
+        "escalation": "若 WAN 或联邦中心中断持续，立即通知站点 IT/网络运维及值班主管。"
+      }
+    },
+    "dispositionGroups": {
+      "real": "真实报警",
+      "innocent": "无害报警",
+      "falseAlarm": "误报",
+      "testMaintenance": "测试/维护",
+      "tamperFault": "防拆/故障",
+      "other": "其他"
+    },
+    "dispositionGuidance": {
+      "1": {
+        "group": "真实报警",
+        "label": "代码 1：发现违禁品",
+        "whenToUse": "二次查验确认存在非法、未申报或禁止的放射性/核材料（如 SNM 或违禁放射源）。",
+        "example": "手持式 RIID 在商业货物中确认未申报的 U-235、Pu-239 或隐匿的 Cs-137 源。",
+        "doNotConfuseWith": "绝不可用于合法申报/许可的运输（代码 5）或经核实的无害天然货物（代码 4）。"
+      },
+      "2": {
+        "group": "真实报警",
+        "label": "代码 2：其他（真实报警）",
+        "whenToUse": "除代码 1 外，经确认的真实放射源或需安保/RSO 处置的高可疑屏蔽/未申报工业异常。",
+        "example": "未申报的工业探伤源（Ir-192/Co-60）或交由 RSO/专家支持处置的致密高 Z 屏蔽货物异常。",
+        "doNotConfuseWith": "与代码 6（物理查验阴性）有本质区别——严禁将屏蔽或可疑货物降级为误报。"
+      },
+      "3": {
+        "group": "无害报警",
+        "label": "代码 3：发现医用核素",
+        "whenToUse": "纯伽马报警经核实来自近期接受诊断或治疗性放射性药物的司机、乘客或患者。",
+        "example": "小客车司机（车牌 MED42）近期做过 Tc-99m 心脏负荷显像或 I-131 甲状腺治疗，经二次核查确认。",
+        "doNotConfuseWith": "若中子计数升高，或源位于商业货物而非人体内，绝不可使用本代码。"
+      },
+      "4": {
+        "group": "无害报警",
+        "label": "代码 4：发现 NORM",
+        "whenToUse": "伽马报警确认为天然放射性物质（大宗商业货物中不受管制的无害天然同位素）。",
+        "example": "装载钾肥（K-40）、花岗岩板材、瓷砖或猫砂的平板车或集装箱，伽马曲线均匀且与货单相符。",
+        "doNotConfuseWith": "明确区别于代码 5（许可/申报放射性运输）、代码 6（物理查验阴性——无物质）和代码 7（RIID 仅本底）。"
+      },
+      "5": {
+        "group": "无害报警",
+        "label": "代码 5：申报的放射性物质运输",
+        "whenToUse": "经与运输单据核对一致的合法授权、规范申报并张贴标志的商业、医疗或工业放射性运输。",
+        "example": "持有效联合国运输单证和 DOT/ADR 危险品标牌的持证放射性药物配送车或已申报工业核子仪。",
+        "doNotConfuseWith": "明确区别于代码 4（不受管制的天然 NORM）及代码 6–8（误报——此处确实存在真实放射性物质，只是合法且已申报）。"
+      },
+      "6": {
+        "group": "误报",
+        "label": "代码 6：物理查验阴性",
+        "whenToUse": "对车辆及货物进行彻底的二次物理查验后，确认无放射源且无未申报屏蔽可解释该报警。",
+        "example": "门户瞬态尖峰后，对空平板车或打开的厢式车彻底检查，确认零放射源且零屏蔽夹层。",
+        "doNotConfuseWith": "切勿与屏蔽/可疑货物混淆（应使用代码 2 真实报警或上报）；若致密货物无法彻底查验，不得使用本代码。"
+      },
+      "7": {
+        "group": "误报",
+        "label": "代码 7：RIID/ASP 仅显示本底",
+        "whenToUse": "二次手持式 RIID 或能谱门户对全车测量仅显示环境本底，无升高核素特征。",
+        "example": "降雨氡气沉降或探测器瞬时噪声，经完整手持 RIID 扫描确认仅为环境本底。",
+        "doNotConfuseWith": "必须以实际完成的 RIID/ASP 测量为前提——未开展二次扫描的未解决报警不得使用（请上报或附事件说明记录代码 11）。"
+      },
+      "8": {
+        "group": "误报",
+        "label": "代码 8：其他（误报）",
+        "whenToUse": "除代码 6、7 外，由已查明的非源因素引起的确认误报。",
+        "example": "相邻车道同一秒有经核实的医用核素车辆通过引发的邻道串扰。",
+        "doNotConfuseWith": "请在值班备注中明确记录经核实的非源原因。"
+      },
+      "9": {
+        "group": "测试/维护",
+        "label": "代码 9：授权测试、维护或培训活动",
+        "whenToUse": "计划内探测器校准、校验源检查、技术员维护作业或经授权的操作员培训演练。",
+        "example": "维护技术员在计划预防性维护期间携登记校验源通过 01 号车道。",
+        "doNotConfuseWith": "未经值班主管确认授权或缺少有效维护工单时切勿选择。"
+      },
+      "10": {
+        "group": "防拆/故障",
+        "label": "代码 10：未经授权的活动",
+        "whenToUse": "未经授权开启探测器机柜、物理破坏或蓄意干扰门户筛查设备。",
+        "example": "在无计划维护工单备案的情况下触发机柜防拆开关（TT）。",
+        "doNotConfuseWith": "授权技术员开启机柜请用代码 9；代码 10 须立即通知安保和值班主管。"
+      },
+      "11": {
+        "group": "其他",
+        "label": "代码 11：其他",
+        "whenToUse": "代码 1–10 未涵盖的特殊或待决情况（例如无自定义 101+ 代码时的外部机构跟进或车辆冲卡事件）。",
+        "example": "车辆在二次分流前驶离车道；已发布安保通报并登记主管事件编号。",
+        "doNotConfuseWith": "务必填写完整说明及主管/事件编号——切勿将值班备注留空。"
+      }
+    }
+  },
+  "adminConsole": {
+    "pageTitle": "OSCAR 管理控制台",
+    "pageSubtitle": "统一配置通道、OSCAR 服务、移动探测器、站点平面图、SensorHub 模块及零机密站点架构参考文档。",
+    "adminRequired": "访问 OSCAR 管理控制台需要管理员角色。",
+    "returnToDashboard": "返回仪表盘",
+    "tablistLabel": "OSCAR Admin Console sections",
+    "moreTabsLabel": "More admin sections",
+    "tabLanes": "通道与 CSV",
+    "tabOscarService": "OSCAR 服务",
+    "tabMobileDetectors": "移动探测器",
+    "tabSiteDiagram": "站点平面图",
+    "tabAllModules": "全部模块",
+    "tabSiteReference": "站点参考文档",
+    "exportSiteReferenceBtn": "导出站点参考文档",
+    "loading": "Loading configuration...",
+    "refresh": "刷新",
+    "edit": "编辑",
+    "configure": "Configure",
+    "inspect": "Inspect",
+    "create": "Create",
+    "delete": "删除",
+    "cancel": "取消",
+    "close": "Close",
+    "start": "Start",
+    "stop": "Stop",
+    "restart": "Restart",
+    "docs": "Docs",
+    "saveAndApply": "保存并应用",
+    "disabled": "Disabled",
+    "configured": "Configured",
+    "none": "None",
+    "loadError": "Failed to load configuration from OSCAR backend.",
+    "saveError": "Failed to save configuration changes.",
+    "deleteError": "Failed to delete module.",
+    "lifecycleError": "Failed to execute module lifecycle action.",
+    "savedNotice": "Configuration saved and applied.",
+    "deletedNotice": "Module deleted and configuration saved.",
+    "restartedNotice": "Module restarted.",
+    "lifecycleUpdatedNotice": "Module state updated.",
+    "confirmDiscardChanges": "You have unsaved changes. Discard them and close?",
+    "confirmDeleteTitle": "Confirm Deletion",
+    "confirmDeleteLaneBody": "Permanently delete '{name}' from this OSCAR node? This action cannot be undone.",
+    "confirmDeleteModuleBody": "Permanently delete module '{name}' from this OSCAR node?",
+    "searchLanesPlaceholder": "Filter lanes by name, UID, RPM host...",
+    "filterByView": "Operational View",
+    "allViews": "All Views",
+    "addLane": "添加通道",
+    "editLaneTitle": "Edit Lane",
+    "laneNameRequired": "Lane name is required.",
+    "laneCreatedNotice": "Lane created and saved.",
+    "noLanes": "No fixed RPM lanes are configured yet.",
+    "lanesTableCaption": "Configured RPM Lanes",
+    "rpmHostLabel": "Detector Host / IP",
+    "rpmPortLabel": "Port",
+    "operationalViewsCsvLabel": "Operational View Keys (comma-separated)",
+    "exportCsv": "导出 CSV",
+    "importCsv": "导入 CSV",
+    "csvExportedNotice": "Exported lane spreadsheet CSV.",
+    "csvImportedNotice": "Imported lane spreadsheet CSV and saved configuration.",
+    "csvError": "CSV spreadsheet operation failed.",
+    "csvPreviewTitle": "Preview CSV Lane Import",
+    "csvPreviewSummary": "Parsed {total} lane row(s): {newCount} new lane(s) to add, {skipCount} existing lane(s) skipped.",
+    "csvNewLanesCaption": "New Lanes to Add",
+    "csvRetentionChangesCaption": "Retention Policy Changes",
+    "applyCsvImport": "Confirm & Import",
+    "oscarServiceHeading": "OSCAR Service Configuration",
+    "emlLoadedBadge": "EML Plugin Loaded",
+    "emlNotLoadedBadge": "EML Plugin Not Loaded",
+    "manageExtensions": "Manage EML & Extensions",
+    "viewManual": "Operator Manual",
+    "mobileHeading": "Mobile Radiation Detectors (RS-350 / Kromek D5)",
+    "addMobileDetector": "Add Mobile Detector",
+    "mobileNameRequired": "Mobile detector name is required.",
+    "mobileCreatedNotice": "Mobile detector created.",
+    "detectorTypePhone": "OSCAR-MIKE 手机",
+    "mobilePhoneHint": "手机主动连接本节点，因此无需主机或端口。创建后，请在 OSCAR-MIKE 的“服务器上的通道 ID”中输入其通道键。",
+    "mobilePhoneCreatedNotice": "手机通道已创建。请在 OSCAR-MIKE 中将“服务器上的通道 ID”设为 {laneKey}。",
+    "noMobileDetectors": "No mobile detectors are configured yet.",
+    "siteDiagramHeading": "Site Diagram & Lane Pin Coordinates",
+    "uploadSiteDiagram": "Upload PNG/JPEG",
+    "siteDiagramUploadedNotice": "Site diagram uploaded.",
+    "siteDiagramBoundsHeading": "Geographic Bounding Box (WGS84 Degrees)",
+    "siteDiagramBoundsInvalid": "Enter valid bounding coordinates (lower-left must be strictly less than upper-right) before placing pins.",
+    "lowerLeftLat": "Lower-Left Latitude",
+    "lowerLeftLon": "Lower-Left Longitude",
+    "upperRightLat": "Upper-Right Latitude",
+    "upperRightLon": "Upper-Right Longitude",
+    "placeLanePinHint": "Select a lane and click anywhere on the site diagram to set its geographic pin.",
+    "selectLaneToPlace": "Lane to Place",
+    "noSiteDiagramUploaded": "No site diagram image has been uploaded yet.",
+    "searchModulesPlaceholder": "Search modules by name, type, or class...",
+    "filterByCategory": "Category",
+    "allCategories": "All Categories",
+    "addModule": "Add Module",
+    "moduleCreatedNotice": "Module created and added to registry.",
+    "modulesTableCaption": "SensorHub Modules",
+    "moduleManualTitle": "Module Documentation",
+    "moduleManualUnavailable": "No bundled documentation is available for this module.",
+    "managedInUsersAlert": "用户、角色、密码和单点登录密钥仅在“用户与访问权限”中管理。",
+    "openUsersConsole": "打开用户与访问权限",
+    "secretStoredBadge": "已保存机密",
+    "secretLeaveBlankHint": "留空以保留现有机密",
+    "clearSecretLabel": "保存时清除已保存的机密",
+    "addItem": "Add Item",
+    "removeItem": "Remove",
+    "subtypeLabel": "Configuration Type",
+    "noneSelected": "None",
+    "showPasswordAria": "Show secret value",
+    "hidePasswordAria": "Hide secret value",
+    "zeroSecretsVerifiedBadge": "零机密已验证",
+    "printPdf": "打印 / 保存 PDF",
+    "downloadHtml": "下载 HTML",
+    "downloadJson": "下载 JSON",
+    "siteRefDownloadedNotice": "Downloaded zero-secret Site Reference: {file}",
+    "siteRefExportError": "Unable to export Site Reference.",
+    "siterefLevel1Title": "Site & Executive Overview",
+    "siterefLevel2Title": "Operational Views / Gates & Lanes",
+    "siterefLevel3Title": "Detailed Network, Sensor & Peripheral Inventory",
+    "siterefLevel4Title": "Infrastructure, Storage, Port Boundary & Accounts",
+    "generatedAt": "Generated",
+    "kpiLanes": "Lanes",
+    "kpiRpms": "RPMs",
+    "kpiCameras": "Cameras",
+    "kpiMobile": "Mobile",
+    "kpiCargoUff": "Cargo UFF",
+    "kpiAccounts": "Accounts",
+    "overallStatus": "Overall Status",
+    "genericModulesCaption": "All Registered SensorHub Modules & Services",
+    "hostEnvironmentTitle": "Host & Runtime Environment",
+    "storageProtectionTitle": "Storage, Backup, UPS & TLS Posture",
+    "portBoundaryTitle": "Service Port & Network Boundary Matrix",
+    "accountsRosterTitle": "Accounts by Role (Usernames & Roles Only)",
+    "colLane": "Lane",
+    "colViews": "Views",
+    "colRpm": "RPM",
+    "colCameras": "Cameras",
+    "colWebRelay": "WebRelay",
+    "colOcrEml": "OCR / EML",
+    "colState": "State",
+    "colActions": "Actions",
+    "colName": "Name",
+    "colDetectorType": "Detector Type",
+    "colEndpoint": "Endpoint",
+    "colCategory": "Category",
+    "colType": "Type",
+    "colProtocol": "Protocol",
+    "colSanitizedUrl": "Sanitized URL / Path",
+    "colAuth": "Auth",
+    "colRelay": "MediaMTX Relay",
+    "colCodecFps": "Codec / FPS",
+    "colMode": "Mode",
+    "colService": "Service",
+    "colPort": "Port",
+    "colDirection": "Direction",
+    "colBoundary": "Network Boundary",
+    "colUsername": "Username",
+    "colRoles": "Roles",
+    "mapKeyLabel": "键",
+    "mapValueLabel": "值",
+    "subsystemsLabel": "子系统 ({count})",
+    "selectedPinLat": "所选标记纬度",
+    "selectedPinLon": "所选标记经度",
+    "pinsPlacedCount": "已放置 {placed} / {total}"
   }
 }

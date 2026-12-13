@@ -480,7 +480,7 @@
   "healthDescription": "Live connection, fault, and long-term predictive subsystem health for every lane, mobile unit, and host",
   "extendedOccupancyThreshold": "Extended occupancy threshold",
   "savedForThisBrowser": "Saved for this browser",
-  "configuredInAdminPerLane": "Configured per lane in SensorHub Admin",
+  "configuredInAdminPerLane": "Configured per lane in Admin Console",
   "minutes": "min",
   "healthyLanes": "Healthy lanes",
   "lanesWithFaults": "Lanes with faults",
@@ -1579,5 +1579,7 @@
   "hostAdminVhdxCompactConfirmStats": "Current disk telemetry: {vhdx} VHDX file ({ext4} active ext4 data, {slack} reclaimable NTFS slack).",
   "hostAdminVhdxCompactConfirmStatsFallback": "Current WSL 2 VHDX telemetry is loading.",
   "hostAdminVhdxCompactConfirmBody": "OSCAR and PostgreSQL will stop briefly (typically 1-2 minutes) to checkpoint PostgreSQL, trim unused ext4 blocks, compact ext4.vhdx, and automatically restart and verify health. Host AC power is required; compaction fails closed on battery. If a backup is running and a wait window is selected, OSCAR stays online while waiting and you can click Cancel Wait at any time before shutdown begins.",
-  "hostAdminVhdxCompactConfirmBtn": "Start Safe Compaction"
+  "hostAdminVhdxCompactConfirmBtn": "Start Safe Compaction",
+  "adminConsole": "Admin Console",
+  "exportSiteReference": "Export Site Reference"
 }

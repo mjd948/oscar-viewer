@@ -79,7 +79,7 @@
     "roles": {
       "admin": {
         "label": "Administrator",
-        "desc": "Full control over OSCAR Viewer, Users & Access, Federation Tokens, and SensorHub Admin."
+        "desc": "Full control over OSCAR Viewer, Users & Access, Federation Tokens, and Admin Console."
       },
       "operator": {
         "label": "Operator",
@@ -88,8 +88,13 @@
       "viewer": {
         "label": "Viewer (Read-Only)",
         "desc": "Read-only access to live lanes, historical events, video/waveforms, and reports (cannot adjudicate or modify settings)."
+      },
+      "mobile-ingest": {
+        "label": "OSCAR-MIKE Phone Upload",
+        "desc": "Lets an OSCAR-MIKE phone post its readings and alarms to its own mobile lane. Cannot sign in to the web UI."
       }
     },
+    "phoneAccountHint": "For an OSCAR-MIKE phone. The account can only upload to the mobile bucket and cannot use the web UI, so it is never asked to change its password. Enter this user name and password in the app, then add the user name to the phone lane's Allowed Users (Admin Console, Mobile Detectors).",
     "accountSummaryTitle": "Signed-In Account Summary",
     "staySignedInBadge": "Stays signed in until you click Log Out",
     "timedSessionBadge": "Auto-expires after {idle}m idle / {max}h max",
@@ -555,7 +560,8 @@
       "high": "High Priority",
       "medium": "Standard",
       "info": "Guidance"
-    }
+    },
+    "codeChipLabel": "Code {code}"
   },
   "sopTrainingFlow": {
     "cardTitle": "Customize Site Training Flow",
@@ -597,5 +603,387 @@
     "resetBtn": "Reset Flow to Defaults",
     "saveSuccessMsg": "Saved site training flow customization.",
     "unsavedChangesHint": "Unsaved training flow changes — click Save Training Flow to publish across all consoles."
+  },
+  "sopDefaultPack": {
+    "organizationName": "Standard Radiation Portal SOP (Default)",
+    "siteName": "Default Operational Baseline (Replace with Site SOP)",
+    "summary": "Standardized plain-language radiation portal triage procedures shipped with OSCAR. Administrators can upload a custom Organization SOP (.json) under Runtime Extensions to customize escalation contacts, triage steps, and local disposition code guidance.",
+    "notes": "Administrators can customize every scenario, contact channel, disposition guidance entry, and trainingFlow rule by uploading an Organization SOP Pack (.json) in Runtime Extensions -> Organization SOP.",
+    "contacts": {
+      "shiftSupervisor": {
+        "role": "Shift Supervisor / Gatehouse Lead",
+        "channel": "Primary Gatehouse Radio / Shift Desk Extension",
+        "whenToContact": "Any Neutron or Gamma+Neutron alarm, shielded/suspicious cargo, unresolved primary alarm, or lane cabinet tamper."
+      },
+      "secondaryInspection": {
+        "role": "Secondary Inspection / Radiation Safety Officer (RSO)",
+        "channel": "Secondary Inspection Bay Hotline / RSO On-Call",
+        "whenToContact": "Vehicle diverted for handheld RIID (.n42) spectroscopy, Cargo X-Ray High-Z verification, or confirmed Code 1/2 Real Alarm."
+      },
+      "maintenance": {
+        "role": "Site Maintenance Technician / NMT Support",
+        "channel": "Maintenance Dispatch / NMT Handoff Package",
+        "whenToContact": "Persistent Gamma High/Low or Neutron High faults, offline RPM/camera streams, or predictive diagnostics alerts on /health."
+      },
+      "reachback": {
+        "role": "Reachback / National Operations Desk",
+        "channel": "Reachback Phone / Air-Gapped QR Alarm Transfer",
+        "whenToContact": "Unidentified or SNM isotope spectra (U-235, Pu-239), High-Z shielded anomalies, or cross-site multi-pass escalations."
+      }
+    },
+    "scenarios": {
+      "neutron-snm": {
+        "title": "Neutron or Gamma+Neutron Alarm (Potential SNM)",
+        "summary": "Highest-priority radiation alarm indicating possible Special Nuclear Material (SNM) or an unshielded neutron source. OSCAR never auto-clears Neutron alarms.",
+        "trigger": "Dashboard top-priority row with Status = Neutron or Gamma & Neutron | Global red Active Alarm Banner reporting Neutron counts above background",
+        "steps": [
+          "Hold the vehicle immediately at the gate or escort directly to Secondary Inspection following site security posture.",
+          "Notify the Shift Supervisor and Radiation Safety Officer (RSO) immediately — never clear a Neutron alarm solo.",
+          "Open Event Details to verify max neutron count rate, neutron background, 5-frame camera sequence, and any correlated Cargo X-Ray (WCO UFF) High-Z shielding.",
+          "Keep Secondary Inspection set to Requested until handheld neutron/RIID survey and .n42 spectroscopy verification complete.",
+          "Attach the secondary .n42 spectrum, tag confirmed isotopes, enter complete shift notes, and submit the verified Disposition Code with supervisor sign-off."
+        ],
+        "doNot": [
+          "Do NOT bulk-adjudicate or clear a Neutron alarm without verified secondary handheld neutron/RIID measurements.",
+          "Do NOT classify a Neutron alarm as NORM (Code 4) or Medical Isotope (Code 3) — neither emits neutrons.",
+          "Do NOT release the vehicle if simultaneous Gamma suppression (dense shielding) accompanies Neutron counts."
+        ],
+        "escalation": "Mandatory immediate escalation to Shift Supervisor, RSO, and Reachback Operations Desk."
+      },
+      "gamma-point-source": {
+        "title": "Localized Gamma Point-Source Alarm (Primary Review & Secondary Diversion)",
+        "summary": "Actionable gamma-only alarm appearing bold in the Dashboard queue. Inspect video, count shape, OCR identity, and cargo manifest before deciding to clear or divert.",
+        "trigger": "Dashboard active alarm row with Status = Gamma (unadjudicated) | Sharp localized gamma spike in one or two detector panels rather than uniform cargo elevation",
+        "steps": [
+          "Click the bold alarm row on Dashboard (/) to open Event Preview or full Event Details.",
+          "Review all 5 retained camera frames (frame-01 through frame-05) and confirm the exact vehicle, container, or pedestrian.",
+          "Inspect the gamma count curve against background (NSIGMA) and check whether the peak is localized (possible point source or medical patient) or broad and uniform (possible NORM).",
+          "Confirm OCR-suggested Container ID / License Plate, check Multi-Pass Vehicle History, and inspect correlated Cargo X-Ray (WCO UFF) when enabled.",
+          "If verified innocent (Medical Code 3, NORM Code 4, or Declared Shipment Code 5), submit the matching Disposition Code and shift notes; otherwise set Secondary Inspection = Requested and divert the vehicle."
+        ],
+        "doNot": [
+          "Do NOT click Acknowledge and walk away — Acknowledge only clears the unread bold indicator and never adjudicates the alarm.",
+          "Do NOT select Code 6 (Physical Inspection Negative) or Code 7 (RIID Background Only) without completing the corresponding secondary check.",
+          "Do NOT release a vehicle showing an unexplained High-Z X-ray shielding anomaly without secondary inspection."
+        ],
+        "escalation": "Divert to Secondary Inspection / notify Shift Supervisor whenever source identity cannot be confirmed at primary."
+      },
+      "norm-and-extended": {
+        "title": "NORM Cargo (Code 4), Medical Pass (Code 3), EML Auto-Release (Code 9999) & Extended Occupancy (Code 9998)",
+        "summary": "Distinguish routine innocent NORM/medical transits and stalled-vehicle holds from real threats while auditing OSCAR automated adjudications.",
+        "trigger": "Uniform 4-panel gamma elevation across bulk cargo (potash K-40, granite, ceramic tile, cat litter) | Passenger vehicle with recent medical nuclear imaging patient (e.g., Tc-99m, I-131) | Automated Code 9999 (EML Non-Threat) or Code 9998 (Extended Occupancy Gamma) row in Events",
+        "steps": [
+          "For bulk cargo with uniform gamma profile, verify shipping manifest and vehicle visuals (e.g., flatbed masonry/fertilizer) before recording Code 4 (NORM Found).",
+          "For passenger vehicles where the driver or passenger reports a recent medical isotope procedure, follow local privacy/verification procedure and record Code 3 (Medical Isotope Found).",
+          "For licensed, placarded radioactive transport with valid transport documents, record Code 5 (Declared Shipment of Radioactive Material) — never Code 4 or False Alarm.",
+          "For Code 9998 Extended Occupancy holds, verify on Live Lane View that traffic cleared and no Neutron trigger occurred; audit Code 9999/9998 rows periodically in Events."
+        ],
+        "doNot": [
+          "Do NOT confuse Code 4 (unregulated natural NORM) with Code 5 (declared/licensed radioactive shipment) or Code 6/7 (false alarm — no material present).",
+          "Do NOT ignore recurring Extended Occupancy faults on an empty lane — misaligned occupancy beams can mask real transits.",
+          "Do NOT override a Neutron escalation as NORM or Extended Occupancy."
+        ],
+        "escalation": "Escalate to Secondary Inspection if manifest, vehicle type, or spatial count profile contradicts benign NORM or medical expectations."
+      },
+      "detector-fault-offline": {
+        "title": "Detector Fault (GH / GL / NH), Offline Lane, or Cabinet Tamper (TT)",
+        "summary": "A faulted, tampered, or offline portal cannot reliably screen traffic. Check Status of Health (/health) and protect lane screening integrity immediately.",
+        "trigger": "Red Fault - Gamma High (GH), Gamma Low (GL), or Neutron High (NH) indicator | Tamper: Active (TT) enclosure alert or Offline RPM / Camera status on /health",
+        "steps": [
+          "Open Status of Health (/health) immediately to verify which lane and subsystem (RPM, camera, tamper switch, or host) is impacted.",
+          "Treat passes through a faulted or offline portal as UNVERIFIED until health returns to normal; divert traffic to an operational lane where possible.",
+          "For Cabinet Tamper (TT), physically inspect the detector enclosure and notify the Shift Supervisor before clearing tamper.",
+          "Review Maintenance Issues (/health?tab=issues) for plain-language diagnostic causes and recommended checks, then Defer to Maintenance or export an NMT Handoff package."
+        ],
+        "doNot": [
+          "Do NOT remotely clear a Cabinet Tamper (TT) without physical verification that the cabinet is intact and authorized.",
+          "Do NOT mark a hardware failure Resolved before a technician physically completes the repair — use Defer to Maintenance."
+        ],
+        "escalation": "Notify Shift Supervisor immediately on Tamper (record Code 10 if unauthorized) and dispatch Site Maintenance / NMT for detector faults."
+      },
+      "ups-power-loss": {
+        "title": "Facility UPS Power Loss & Graceful Controlled Shutdown",
+        "summary": "Protect ongoing alarm screening and prevent database/Parquet corruption when utility power fails and the server transitions to UPS battery.",
+        "trigger": "Global red or amber UPS Power-Loss Banner across OSCAR Viewer | UPS On Battery / Low Battery warning in Status of Health (/health?tab=infrastructure)",
+        "steps": [
+          "Check remaining UPS battery charge and estimated runtime in Status of Health (/health?tab=infrastructure).",
+          "Complete and submit any open adjudications immediately before battery reaches the configured controlled-shutdown threshold.",
+          "Allow OSCAR's automated UPS shutdown daemon to execute PostgreSQL CHECKPOINT and clean container shutdown when battery becomes critical.",
+          "Notify Site Facilities and Shift Supervisor to activate backup generator power or manual handheld screening protocols."
+        ],
+        "doNot": [
+          "Do NOT pull power cables or force-reset the OSCAR host while controlled UPS shutdown is running.",
+          "Do NOT leave critical Neutron/SNM adjudications unsubmitted in browser drafts during an active power outage."
+        ],
+        "escalation": "Alert Site Facilities / Electrical Maintenance and Shift Supervisor immediately upon sustained utility power loss."
+      },
+      "hub-network-offline": {
+        "title": "Federation Hub / WAN / OIDC Outage & Offline Fail-Safe Operations",
+        "summary": "Keep primary gatehouse screening, adjudication, and reachback handoff uninterrupted when WAN links, VPN tunnels, or central SSO go offline.",
+        "trigger": "Federation Hub / remote node unreachable or OIDC SSO login unavailable | WAN outage banner or secondary reachback server unreachable",
+        "steps": [
+          "Continue local gatehouse screening uninterrupted — OSCAR stores all observations, video, and adjudications locally on the site server.",
+          "Sign in using your local OSCAR username/password or offline FIDO2 Passkey if central Federation Hub OIDC SSO is unreachable.",
+          "To share priority alarm packets with reachback or secondary booths without network connectivity, export an offline QR code or .oscar-alarm.json bundle via Alarm Transfer (/alarm-transfer).",
+          "Once network connectivity returns, verify remote node sync status on Status of Health (/health)."
+        ],
+        "doNot": [
+          "Do NOT halt lane screening or wait for cloud/Hub SSO recovery during an active alarm — local authentication works 100% offline.",
+          "Do NOT email raw unredacted screenshots over personal devices when OSCAR's built-in Alarm Transfer bundle is available."
+        ],
+        "escalation": "Notify Site IT / Network Operations and Shift Supervisor if WAN or Federation Hub outage persists."
+      }
+    },
+    "dispositionGroups": {
+      "real": "Real Alarm",
+      "innocent": "Innocent Alarm",
+      "falseAlarm": "False Alarm",
+      "testMaintenance": "Test/Maintenance",
+      "tamperFault": "Tamper/Fault",
+      "other": "Other"
+    },
+    "dispositionGuidance": {
+      "1": {
+        "group": "Real Alarm",
+        "label": "Code 1: Contraband Found",
+        "whenToUse": "Secondary inspection confirmed illicit, undeclared, or prohibited radioactive/nuclear material (e.g., SNM or contraband source).",
+        "example": "Handheld RIID confirmed unmanifested U-235, Pu-239, or concealed Cs-137 source inside commercial cargo.",
+        "doNotConfuseWith": "Never use for legally declared/licensed shipments (Code 5) or verified benign natural cargo (Code 4)."
+      },
+      "2": {
+        "group": "Real Alarm",
+        "label": "Code 2: Other (Real Alarm)",
+        "whenToUse": "Confirmed real radioactive source or high-suspicion shielded/undeclared industrial anomaly requiring security/RSO action outside Code 1.",
+        "example": "Undeclared industrial radiography source (Ir-192/Co-60) or dense shielded High-Z cargo anomaly held for RSO/reachback resolution.",
+        "doNotConfuseWith": "Distinct from Code 6 (Physical Inspection Negative) — NEVER downgrade shielded or suspicious cargo to a False Alarm."
+      },
+      "3": {
+        "group": "Innocent Alarm",
+        "label": "Code 3: Medical Isotope Found",
+        "whenToUse": "Gamma-only alarm verified as a driver, passenger, or patient recently treated with a diagnostic or therapeutic radiopharmaceutical.",
+        "example": "Passenger sedan driver (plate MED42) with recent Tc-99m cardiac stress test or I-131 thyroid therapy confirmed by secondary check.",
+        "doNotConfuseWith": "Never use if Neutron counts are elevated or the source is located in commercial cargo rather than a person."
+      },
+      "4": {
+        "group": "Innocent Alarm",
+        "label": "Code 4: NORM Found",
+        "whenToUse": "Gamma alarm confirmed as Naturally Occurring Radioactive Material (unregulated benign natural isotopes in bulk commercial cargo).",
+        "example": "Flatbed or container carrying potash fertilizer (K-40), granite slabs, ceramic tile, or kitty litter matching uniform gamma profile and manifest.",
+        "doNotConfuseWith": "Clearly distinct from Code 5 (licensed/declared radioactive shipment), Code 6 (physical inspection negative — no material present), and Code 7 (RIID background only)."
+      },
+      "5": {
+        "group": "Innocent Alarm",
+        "label": "Code 5: Declared Shipment of Radioactive Material",
+        "whenToUse": "Authorized, properly manifested and placarded commercial, medical, or industrial radioactive shipment verified against transport paperwork.",
+        "example": "Licensed radiopharmaceutical courier or manifested industrial gauge carrying valid UN transport papers and DOT/ADR placards.",
+        "doNotConfuseWith": "Clearly distinct from Code 4 (unregulated natural NORM) and Codes 6–8 (False Alarm — real radioactive material IS present, just authorized and declared)."
+      },
+      "6": {
+        "group": "False Alarm",
+        "label": "Code 6: Physical Inspection Negative",
+        "whenToUse": "Thorough physical secondary inspection of the vehicle and cargo confirmed NO radioactive source and NO undeclared shielding explaining the alarm.",
+        "example": "Inspected empty flatbed or opened van thoroughly verified with zero source and zero shielded compartments after a transient portal spike.",
+        "doNotConfuseWith": "Do NOT confuse with shielded/suspicious cargo (use Code 2 Real Alarm or escalate!) and do NOT use if dense cargo could not be inspected."
+      },
+      "7": {
+        "group": "False Alarm",
+        "label": "Code 7: RIID/ASP Indicates Background Only",
+        "whenToUse": "Secondary handheld RIID or spectroscopic portal measured strictly ambient background with no elevated isotope signature across the vehicle.",
+        "example": "Rain/radon washout or momentary detector noise where a completed handheld RIID sweep confirms ambient background only.",
+        "doNotConfuseWith": "Requires an actual completed RIID/ASP measurement — do NOT use for unresolved alarms where no secondary scan occurred (escalate or log Code 11 with incident notes)."
+      },
+      "8": {
+        "group": "False Alarm",
+        "label": "Code 8: Other (False Alarm)",
+        "whenToUse": "Confirmed false alarm caused by an identified non-source factor outside Codes 6 and 7.",
+        "example": "Adjacent-lane cross-talk from a verified medical isotope vehicle passing the neighboring portal at the same second.",
+        "doNotConfuseWith": "Document the verified non-source cause explicitly in shift notes."
+      },
+      "9": {
+        "group": "Test/Maintenance",
+        "label": "Code 9: Authorized Test, Maintenance, or Training Activity",
+        "whenToUse": "Scheduled detector calibration, check-source verification, technician service work, or authorized operator training drill.",
+        "example": "Maintenance technician walking a logged check source through Lane 01 during scheduled preventive maintenance.",
+        "doNotConfuseWith": "Never select without confirmed authorization from the Shift Supervisor or active maintenance work order."
+      },
+      "10": {
+        "group": "Tamper/Fault",
+        "label": "Code 10: Unauthorized Activity",
+        "whenToUse": "Unauthorized opening of a detector cabinet, physical tampering, or deliberate interference with portal screening equipment.",
+        "example": "Cabinet tamper switch (TT) triggered with no scheduled maintenance ticket on file.",
+        "doNotConfuseWith": "Use Code 9 for authorized technician cabinet access; notify security and Shift Supervisor immediately for Code 10."
+      },
+      "11": {
+        "group": "Other",
+        "label": "Code 11: Other",
+        "whenToUse": "Exceptional or unresolved cases not covered by Codes 1–10 (for example, external agency follow-up or drive-off incident when no custom 101+ code applies).",
+        "example": "Vehicle departed lane before secondary diversion; security broadcast issued and supervisor incident ticket logged.",
+        "doNotConfuseWith": "Always include full explanatory notes and supervisor/incident references — never leave shift notes blank."
+      }
+    }
+  },
+  "adminConsole": {
+    "pageTitle": "OSCAR Admin Console",
+    "pageSubtitle": "Configure lanes, OSCAR service settings, mobile detectors, site diagrams, SensorHub modules, and zero-secret site architecture references.",
+    "adminRequired": "Administrator role is required to access the OSCAR Admin Console.",
+    "returnToDashboard": "Return to Dashboard",
+    "tablistLabel": "OSCAR Admin Console sections",
+    "moreTabsLabel": "More admin sections",
+    "tabLanes": "Lanes & CSV",
+    "tabOscarService": "OSCAR Service",
+    "tabMobileDetectors": "Mobile Detectors",
+    "tabSiteDiagram": "Site Diagram",
+    "tabAllModules": "All Modules",
+    "tabSiteReference": "Site Reference",
+    "exportSiteReferenceBtn": "Export Site Reference",
+    "loading": "Loading configuration...",
+    "refresh": "Refresh",
+    "edit": "Edit",
+    "configure": "Configure",
+    "inspect": "Inspect",
+    "create": "Create",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "close": "Close",
+    "start": "Start",
+    "stop": "Stop",
+    "restart": "Restart",
+    "docs": "Docs",
+    "saveAndApply": "Save & Apply",
+    "disabled": "Disabled",
+    "configured": "Configured",
+    "none": "None",
+    "loadError": "Failed to load configuration from OSCAR backend.",
+    "saveError": "Failed to save configuration changes.",
+    "deleteError": "Failed to delete module.",
+    "lifecycleError": "Failed to execute module lifecycle action.",
+    "savedNotice": "Configuration saved and applied.",
+    "deletedNotice": "Module deleted and configuration saved.",
+    "restartedNotice": "Module restarted.",
+    "lifecycleUpdatedNotice": "Module state updated.",
+    "confirmDiscardChanges": "You have unsaved changes. Discard them and close?",
+    "confirmDeleteTitle": "Confirm Deletion",
+    "confirmDeleteLaneBody": "Permanently delete '{name}' from this OSCAR node? This action cannot be undone.",
+    "confirmDeleteModuleBody": "Permanently delete module '{name}' from this OSCAR node?",
+    "searchLanesPlaceholder": "Filter lanes by name, UID, RPM host...",
+    "filterByView": "Operational View",
+    "allViews": "All Views",
+    "addLane": "Add Lane",
+    "editLaneTitle": "Edit Lane",
+    "laneNameRequired": "Lane name is required.",
+    "laneCreatedNotice": "Lane created and saved.",
+    "noLanes": "No fixed RPM lanes are configured yet.",
+    "lanesTableCaption": "Configured RPM Lanes",
+    "rpmHostLabel": "Detector Host / IP",
+    "rpmPortLabel": "Port",
+    "operationalViewsCsvLabel": "Operational View Keys (comma-separated)",
+    "exportCsv": "Export CSV",
+    "importCsv": "Import CSV",
+    "csvExportedNotice": "Exported lane spreadsheet CSV.",
+    "csvImportedNotice": "Imported lane spreadsheet CSV and saved configuration.",
+    "csvError": "CSV spreadsheet operation failed.",
+    "csvPreviewTitle": "Preview CSV Lane Import",
+    "csvPreviewSummary": "Parsed {total} lane row(s): {newCount} new lane(s) to add, {skipCount} existing lane(s) skipped.",
+    "csvNewLanesCaption": "New Lanes to Add",
+    "csvRetentionChangesCaption": "Retention Policy Changes",
+    "applyCsvImport": "Confirm & Import",
+    "oscarServiceHeading": "OSCAR Service Configuration",
+    "emlLoadedBadge": "EML Plugin Loaded",
+    "emlNotLoadedBadge": "EML Plugin Not Loaded",
+    "manageExtensions": "Manage EML & Extensions",
+    "viewManual": "Operator Manual",
+    "mobileHeading": "Mobile Radiation Detectors (RS-350 / Kromek D5)",
+    "addMobileDetector": "Add Mobile Detector",
+    "mobileNameRequired": "Mobile detector name is required.",
+    "mobileCreatedNotice": "Mobile detector created.",
+    "detectorTypePhone": "OSCAR-MIKE Phone",
+    "mobilePhoneHint": "The phone connects to this node, so it needs no host or port. After you create it, enter its lane key in OSCAR-MIKE under \"Lane id on the server\".",
+    "mobilePhoneCreatedNotice": "Phone lane created. In OSCAR-MIKE, set \"Lane id on the server\" to {laneKey}.",
+    "noMobileDetectors": "No mobile detectors are configured yet.",
+    "siteDiagramHeading": "Site Diagram & Lane Pin Coordinates",
+    "uploadSiteDiagram": "Upload PNG/JPEG",
+    "siteDiagramUploadedNotice": "Site diagram uploaded.",
+    "siteDiagramBoundsHeading": "Geographic Bounding Box (WGS84 Degrees)",
+    "siteDiagramBoundsInvalid": "Enter valid bounding coordinates (lower-left must be strictly less than upper-right) before placing pins.",
+    "lowerLeftLat": "Lower-Left Latitude",
+    "lowerLeftLon": "Lower-Left Longitude",
+    "upperRightLat": "Upper-Right Latitude",
+    "upperRightLon": "Upper-Right Longitude",
+    "placeLanePinHint": "Select a lane and click anywhere on the site diagram to set its geographic pin.",
+    "selectLaneToPlace": "Lane to Place",
+    "noSiteDiagramUploaded": "No site diagram image has been uploaded yet.",
+    "searchModulesPlaceholder": "Search modules by name, type, or class...",
+    "filterByCategory": "Category",
+    "allCategories": "All Categories",
+    "addModule": "Add Module",
+    "moduleCreatedNotice": "Module created and added to registry.",
+    "modulesTableCaption": "SensorHub Modules",
+    "moduleManualTitle": "Module Documentation",
+    "moduleManualUnavailable": "No bundled documentation is available for this module.",
+    "managedInUsersAlert": "Users, roles, passwords, and SSO secrets are managed exclusively in Users & Access.",
+    "openUsersConsole": "Open Users & Access",
+    "secretStoredBadge": "Secret stored",
+    "secretLeaveBlankHint": "Leave blank to keep existing secret",
+    "clearSecretLabel": "Clear stored secret on save",
+    "addItem": "Add Item",
+    "removeItem": "Remove",
+    "subtypeLabel": "Configuration Type",
+    "noneSelected": "None",
+    "showPasswordAria": "Show secret value",
+    "hidePasswordAria": "Hide secret value",
+    "zeroSecretsVerifiedBadge": "Zero-Secret Verified",
+    "printPdf": "Print / Save PDF",
+    "downloadHtml": "Download HTML",
+    "downloadJson": "Download JSON",
+    "siteRefDownloadedNotice": "Downloaded zero-secret Site Reference: {file}",
+    "siteRefExportError": "Unable to export Site Reference.",
+    "siterefLevel1Title": "Site & Executive Overview",
+    "siterefLevel2Title": "Operational Views / Gates & Lanes",
+    "siterefLevel3Title": "Detailed Network, Sensor & Peripheral Inventory",
+    "siterefLevel4Title": "Infrastructure, Storage, Port Boundary & Accounts",
+    "generatedAt": "Generated",
+    "kpiLanes": "Lanes",
+    "kpiRpms": "RPMs",
+    "kpiCameras": "Cameras",
+    "kpiMobile": "Mobile",
+    "kpiCargoUff": "Cargo UFF",
+    "kpiAccounts": "Accounts",
+    "overallStatus": "Overall Status",
+    "genericModulesCaption": "All Registered SensorHub Modules & Services",
+    "hostEnvironmentTitle": "Host & Runtime Environment",
+    "storageProtectionTitle": "Storage, Backup, UPS & TLS Posture",
+    "portBoundaryTitle": "Service Port & Network Boundary Matrix",
+    "accountsRosterTitle": "Accounts by Role (Usernames & Roles Only)",
+    "colLane": "Lane",
+    "colViews": "Views",
+    "colRpm": "RPM",
+    "colCameras": "Cameras",
+    "colWebRelay": "WebRelay",
+    "colOcrEml": "OCR / EML",
+    "colState": "State",
+    "colActions": "Actions",
+    "colName": "Name",
+    "colDetectorType": "Detector Type",
+    "colEndpoint": "Endpoint",
+    "colCategory": "Category",
+    "colType": "Type",
+    "colProtocol": "Protocol",
+    "colSanitizedUrl": "Sanitized URL / Path",
+    "colAuth": "Auth",
+    "colRelay": "MediaMTX Relay",
+    "colCodecFps": "Codec / FPS",
+    "colMode": "Mode",
+    "colService": "Service",
+    "colPort": "Port",
+    "colDirection": "Direction",
+    "colBoundary": "Network Boundary",
+    "colUsername": "Username",
+    "colRoles": "Roles",
+    "mapKeyLabel": "Key",
+    "mapValueLabel": "Value",
+    "subsystemsLabel": "Subsystems ({count})",
+    "selectedPinLat": "Selected Pin Latitude",
+    "selectedPinLon": "Selected Pin Longitude",
+    "pinsPlacedCount": "{placed} / {total} placed"
   }
 }

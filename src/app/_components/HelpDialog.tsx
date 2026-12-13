@@ -31,7 +31,9 @@ import PlayCircleOutlineRoundedIcon from '@mui/icons-material/PlayCircleOutlineR
 import SystemUpdateAltRoundedIcon from '@mui/icons-material/SystemUpdateAltRounded';
 import NewReleasesRoundedIcon from '@mui/icons-material/NewReleasesRounded';
 import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded';
+import AccountTreeRoundedIcon from '@mui/icons-material/AccountTreeRounded';
 import Link from 'next/link';
+import { downloadSiteReference } from '@/lib/data/oscar/AdminApi';
 import { Locale, useLanguage } from '@/app/contexts/LanguageContext';
 import { getEnglishLocaleBundle, useLocaleBundle } from '@/lib/i18n/localeLoader';
 import { interpolateTemplate } from '@/lib/i18n/localeRegistry';
@@ -196,6 +198,7 @@ export default function HelpDialog({
     initialTab,
     whatsNewUnread,
     onWhatsNewViewed,
+    isAdmin = true,
 }: {
     open: boolean;
     onClose: () => void;
@@ -209,9 +212,11 @@ export default function HelpDialog({
     initialTab?: number;
     whatsNewUnread?: boolean;
     onWhatsNewViewed?: () => void;
+    isAdmin?: boolean;
 }) {
     const { language } = useLanguage();
     const activeLocale: Locale = language;
+    const localeBundle = useLocaleBundle(activeLocale);
     const { content, systemUpdateShortcut, topBarToolsCardTitle } = useHelpContent(activeLocale);
     const videoUi = VIDEO_GUIDE_UI_STRINGS[activeLocale];
     const whatsNewUi = WHATS_NEW_UI_STRINGS[activeLocale];
@@ -794,13 +799,13 @@ export default function HelpDialog({
                                     variant="outlined"
                                     size="small"
                                     endIcon={<OpenInNewRoundedIcon fontSize="small" aria-hidden="true" />}
-                                    component="a"
-                                    href="/sensorhub/admin"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    sx={touchSafeButtonSx}
+                                    component={Link}
+                                    href="/admin/"
+                                    onClick={onClose}
+                                    data-testid="help-admin-console-link"
+                                    sx={{ ...touchSafeButtonSx, textTransform: 'none' }}
                                 >
-                                    /sensorhub/admin
+                                    /admin/
                                 </Button>
                             </Stack>
                         </Paper>
@@ -1166,18 +1171,52 @@ export default function HelpDialog({
                     gap: 1.5,
                 }}
             >
-                <Stack spacing={0.25} alignItems="flex-start" sx={{ flex: '1 1 280px' }}>
-                    <Button
-                        variant="outlined"
-                        size="small"
-                        startIcon={<DownloadRoundedIcon fontSize="small" aria-hidden="true" />}
-                        disabled={exporting}
-                        onClick={handleExportSupportBundle}
-                        data-testid="help-export-support-bundle"
-                        sx={touchSafeButtonSx}
-                    >
-                        {content.supportBundleButtonLabel}
-                    </Button>
+                <Stack spacing={0.5} alignItems="flex-start" sx={{ flex: '1 1 320px' }}>
+                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                        <Button
+                            variant="outlined"
+                            size="small"
+                            startIcon={<DownloadRoundedIcon fontSize="small" aria-hidden="true" />}
+                            disabled={exporting}
+                            onClick={handleExportSupportBundle}
+                            data-testid="help-export-support-bundle"
+                            sx={touchSafeButtonSx}
+                        >
+                            {content.supportBundleButtonLabel}
+                        </Button>
+                        {isAdmin && (
+                            <Button
+                                variant="outlined"
+                                size="small"
+                                startIcon={<AccountTreeRoundedIcon fontSize="small" aria-hidden="true" />}
+                                disabled={exporting}
+                                onClick={async () => {
+                                    setExporting(true);
+                                    setExportOutcome(null);
+                                    try {
+                                        const file = await downloadSiteReference('html', activeLocale);
+                                        setExportOutcome({
+                                            severity: 'success',
+                                            message: `${file}`,
+                                        });
+                                    } catch (err) {
+                                        setExportOutcome({
+                                            severity: 'error',
+                                            message: (err as Error)?.message || content.supportBundleUnexpectedError,
+                                        });
+                                    } finally {
+                                        setExporting(false);
+                                    }
+                                }}
+                                data-testid="help-export-site-reference"
+                                sx={touchSafeButtonSx}
+                            >
+                                {localeBundle.admin.adminConsole?.exportSiteReferenceBtn ??
+                                    getEnglishLocaleBundle().admin.adminConsole?.exportSiteReferenceBtn ??
+                                    'Export Site Reference'}
+                            </Button>
+                        )}
+                    </Stack>
                     <Typography variant="caption" color="text.secondary">
                         {content.supportBundlePrivacyNote}
                     </Typography>

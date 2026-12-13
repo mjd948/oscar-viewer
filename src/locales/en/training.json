@@ -24,7 +24,7 @@
     "stopSandboxBtn": "Stop",
     "practiceBridgeHint": "1-click browser launch can be enabled once on Ubuntu with `sudo bash oscar.sh sandbox enable-ui-bridge`, or started via CLI (`sudo bash oscar.sh sandbox start` / `.\\oscar.bat sandbox start`).",
     "refresherSimulationNote": "Simulated alarm injection & practice sample files activate automatically inside the :8444 Practice Sandbox.",
-    "refresherAdminTabLabel": "Open SensorHub Admin (New Tab — Live Console)",
+    "refresherAdminTabLabel": "Open Admin Console (New Tab — Live Console)",
     "activeSandboxShutdownBanner": "Auto-shutdown in {dur}{atSuffix}: all practice alarms, uploads, and lane edits wipe automatically when the timer expires. Export your PDF Completion Record below before shutdown.",
     "hideCoachLabel": "Minimize Coach",
     "quickInjectLabel": "Inject Event",
@@ -42,7 +42,7 @@
     "nextLabLabel": "Next Lab ({badge}) →",
     "whyItMattersLabel": "Operational Why:",
     "openPageLabel": "Go to Lab Page",
-    "openSplitAdminLabel": "Open Split-Pane SensorHub Admin",
+    "openSplitAdminLabel": "Open Split-Pane Admin Console",
     "closeSplitAdminLabel": "Return to Viewer Page",
     "showMeWhereLabel": "Highlight Control on Screen",
     "markCompleteLabel": "Mark Step Completed",
@@ -122,7 +122,7 @@
       "shortLabel": "3 · Admin Core",
       "title": "Track 3 — Admin Core (5 Labs · Blank Slate)",
       "subtitle": "Core Day-0 to Year-10 lifecycle on a blank-slate sandbox (0 lanes): manual & bulk CSV lane setup, Users/RBAC/Passkeys/SSO, Zero-Downtime USB Backups/DR, and Zero-Login Updates + UPS + 10-Year Storage.",
-      "roleScope": "Role guide: Requires Administrator role (/sensorhub/admin, /users, /extensions, /usb-backups, System Update). Nothing done on :8444 ever touches production."
+      "roleScope": "Role guide: Requires Administrator role (/admin/, /users, /extensions, /usb-backups, System Update). Nothing done on :8444 ever touches production."
     },
     "specialty": {
       "shortLabel": "4 · Specialty Add-Ons",
@@ -499,16 +499,16 @@
     "adm-1": {
       "chipLabel": "Manual Lane",
       "title": "Manual Lane, Rapiscan RPM, Site Diagram & Loopback RTSP Setup",
-      "screenshotCaption": "SensorHub Admin Lane System configuration with Rapiscan RPM, Custom RTSP camera options, coordinates, and Site Diagram setup.",
-      "whyItMatters": "Starting from 0 configured lanes in Track 3 lets administrators safely practice adding a fixed portal `Lane System` and uploading a georeferenced Site Diagram inside Split-Pane SensorHub Admin {{icon:split-admin}} without ever risking production sensors or `config.json`.",
+      "screenshotCaption": "Unified Admin Console (/admin/) Lanes & CSV and Site Diagram tabs configuring a fixed Lane System with Rapiscan RPM, Custom RTSP camera, and aerial overlay bounds.",
+      "whyItMatters": "Starting from 0 configured lanes in Track 3 lets administrators safely practice adding a fixed portal `Lane System` and uploading a georeferenced Site Diagram inside Split-Pane Admin Console {{icon:split-admin}} without ever risking production sensors or `config.json`.",
       "steps": [
-        "Click 'Open Split-Pane SensorHub Admin' {{icon:split-admin}} above to open /sensorhub/admin side by side with this Coach.",
-        "Right-click Systems -> Add Module -> Lane System (DemoLane01, UID tutorial-lane-01, Auto-Start) and add Rapiscan RPM (127.0.0.1:10099) plus Custom RTSP camera (127.0.0.1:8554, /tutorial-cam).",
-        "Click Apply Changes and Start, then confirm DemoLane01 comes Online in Status of Health {{icon:health}} (/health) — and note Services -> OSCAR Service -> Site Diagram for aerial overlays."
+        "Click 'Open Split-Pane Admin Console' {{icon:split-admin}} above to open the native unified Admin Console (/admin/) side by side with this Coach.",
+        "On the Lanes & CSV tab, click Add Lane System (DemoLane01, UID tutorial-lane-01, Auto-Start), configure Rapiscan RPM (127.0.0.1:10099) plus Custom RTSP camera (127.0.0.1:8554, /tutorial-cam), and click Save & Apply.",
+        "Start DemoLane01 and confirm it comes Online in Status of Health {{icon:health}} (/health) — then inspect the Site Diagram tab in /admin/ for aerial overlays and Site Reference for zero-secret topology exports."
       ],
       "keyTerms": [
         {
-          "term": "SensorHub Admin (`/sensorhub/admin`)",
+          "term": "Admin Console (`/admin/`)",
           "meaning": "Administrator configuration console for adding/starting Lane Systems, Mobile Detectors, OSCAR Service retention/EML, and bulk CSV imports."
         },
         {
@@ -521,10 +521,10 @@
         }
       ],
       "commonPitfalls": [
-        "Forgetting to check `Auto-Start` or click `Start` after `Apply Changes`: the lane stays saved in `config.json` as stopped until started.",
-        "In real deployments, configure lane cameras to `1080p` @ `15 fps` with `1 s` keyframe interval (GOP = 15) for smooth HLS playback and crisp 5-JPEG/OCR captures."
+        "Forgetting to enable Auto-Start or start the lane after clicking Save & Apply: the lane stays persisted in config.json without streaming observations until started.",
+        "Leaving the Site Diagram's North/South/East/West coordinates out of order (South must be less than North, West less than East)."
       ],
-      "objectiveSummary": "Open Split-Pane SensorHub Admin, configure DemoLane01, and verify it comes online.",
+      "objectiveSummary": "Open Split-Pane Admin Console, configure DemoLane01, and verify it comes online.",
       "copySnippetLabels": [
         "Copy RPM Host",
         "Copy RPM Port",
@@ -539,12 +539,12 @@
     "adm-2": {
       "chipLabel": "Bulk CSV Sync",
       "title": "1-Click Bulk Lane Spreadsheet Import (config.csv)",
-      "screenshotCaption": "Bulk multi-lane CSV configuration import inside SensorHub Admin -> Services -> OSCAR Service.",
-      "whyItMatters": "At multi-lane ports of entry (up to 50 lanes), importing a validated `config.csv` in SensorHub Admin {{icon:split-admin}} provisions RPMs, RTSP cameras, coordinates, EML flags, OCR settings, and `OperationalViews` in seconds — and exports cleanly as an auditable backup spreadsheet.",
+      "screenshotCaption": "Bulk multi-lane CSV configuration import inside the unified Admin Console (/admin/) Lanes & CSV tab.",
+      "whyItMatters": "At multi-lane ports of entry (up to 50 lanes), importing a validated `config.csv` in Admin Console {{icon:split-admin}} provisions RPMs, RTSP cameras, coordinates, EML flags, OCR settings, and `OperationalViews` in seconds — and exports cleanly as an auditable backup spreadsheet.",
       "steps": [
         "Click 'Download 1-Lane Tutorial CSV' below to save tutorial-1-lane.csv pre-targeted at loopback 127.0.0.1:10099 and 127.0.0.1:8554/tutorial-cam.",
-        "Open Split-Pane SensorHub Admin {{icon:split-admin}} -> Services -> OSCAR Service, upload tutorial-1-lane.csv under Lane Configuration Spreadsheet, and click Apply.",
-        "Return to Viewer Page and verify DemoLane01 streams live on Dashboard {{icon:dashboard}} (/) — use Download Current config.csv anytime to export all lanes."
+        "Open Split-Pane Admin Console {{icon:split-admin}} -> Lanes & CSV tab, upload tutorial-1-lane.csv under Bulk CSV Sync, and click Save & Apply.",
+        "Return to Viewer Page and verify DemoLane01 streams live on Dashboard {{icon:dashboard}} (/) — use Export Current config.csv anytime to back up all lanes."
       ],
       "keyTerms": [
         {
@@ -560,7 +560,7 @@
         "Editing `config.csv` in Excel and accidentally stripping leading zeros or corrupting UTF-8: save as `CSV UTF-8 (Comma delimited)` before uploading.",
         "Re-importing `config.csv` updates existing lanes in place without losing historical observations as long as `uniqueID` stays unchanged."
       ],
-      "objectiveSummary": "Download tutorial-1-lane.csv, import it in SensorHub Admin, and confirm the lane starts.",
+      "objectiveSummary": "Download tutorial-1-lane.csv, import it in Admin Console, and confirm the lane starts.",
       "sampleFileLabels": [
         "Download 1-Lane Tutorial CSV"
       ],
@@ -780,8 +780,8 @@
       "screenshotCaption": "Mobile Detector System live GPS breadcrumb trail and Cs-137 hotspot marker on Map (/map) paired with 1,024-channel gamma spectrum in Lane View (/lane-view).",
       "whyItMatters": "Roving backpack and handheld patrols (`RS-350 Backpack` and `Kromek D5`) operate as dedicated `Mobile Detector System` lanes without portal cameras or Extended Occupancy faults, streaming live GPS trails onto Map {{icon:map}} and 1,024-channel spectra into `/lane-view`.",
       "steps": [
-        "Click 'Open Split-Pane SensorHub Admin' {{icon:split-admin}}, add a Mobile Detector System (PatrolRS350, UID patrol-rs350, Auto-Start) using RS-350 Backpack at 127.0.0.1 port 10110 (built-in loopback walker simulator).",
-        "Click Apply Changes and Start so PatrolRS350 streams 1 Hz STX/ETX ANSI N42.42 frames without fixed-portal cameras or Extended Occupancy faults.",
+        "Click 'Open Split-Pane Admin Console' {{icon:split-admin}}, open the Mobile Detectors tab, and add a Mobile Detector System (PatrolRS350, UID patrol-rs350, Auto-Start) using RS-350 Backpack at 127.0.0.1 port 10110 (built-in loopback walker simulator).",
+        "Click Save & Apply and Start so PatrolRS350 streams 1 Hz STX/ETX ANSI N42.42 frames without fixed-portal cameras or Extended Occupancy faults.",
         "Return to Viewer Page, open Map {{icon:map}} (/map, including Site Diagrams) to follow the live GPS trail and Cs-137 hotspots, then inspect the 1,024-channel spectrum in /lane-view."
       ],
       "keyTerms": [
@@ -797,7 +797,7 @@
       "commonPitfalls": [
         "Adding a mobile backpack as a standard `Lane System` instead of `Mobile Detector System`: always pick `Mobile Detector System` so fixed-portal options stay cleanly suppressed."
       ],
-      "objectiveSummary": "Open Split-Pane SensorHub Admin and start a Mobile Detector System connected to 127.0.0.1:10110.",
+      "objectiveSummary": "Open Split-Pane Admin Console and start a Mobile Detector System connected to 127.0.0.1:10110.",
       "copySnippetLabels": [
         "Copy RS-350 Host",
         "Copy RS-350 Port"
@@ -847,11 +847,11 @@
     "adm-eml-ocr": {
       "chipLabel": "EML, OCR & Proxy",
       "title": "EML Plugins, Per-Lane OCR, Extended Occupancy & CAS RPM Proxy",
-      "screenshotCaption": "SensorHub Admin EML plugin upload, per-lane Vehicle OCR configuration, Extended Occupancy threshold, and CAS RPM Edge Proxy architecture.",
-      "whyItMatters": "Administrators control three major operational multipliers inside SensorHub Admin {{icon:split-admin}} and the host CLI: uploading licensed EML `.jar` plugins (`Code 9999`), right-sizing per-lane Container/Plate OCR, and deploying `oscar-rpm-proxy` when sharing single-client Rapiscan ports with an existing CAS.",
+      "screenshotCaption": "Runtime Extensions EML upload (/extensions?tab=eml), unified Admin Console (/admin/) per-lane Vehicle OCR & Extended Occupancy settings, and CAS RPM Edge Proxy.",
+      "whyItMatters": "Administrators control three major operational multipliers inside Admin Console {{icon:split-admin}} and the host CLI: uploading licensed EML `.jar` plugins (`Code 9999`), right-sizing per-lane Container/Plate OCR, and deploying `oscar-rpm-proxy` when sharing single-client Rapiscan ports with an existing CAS.",
       "steps": [
-        "Open Split-Pane SensorHub Admin {{icon:split-admin}} -> Services -> OSCAR Service to inspect External EML Plugin .jar upload, custom codes, and 75%/85%/92% retention guardrails.",
-        "Open Systems -> DemoLane01 to review extendedOccupancyThresholdMinutes (Code 9998) and OCR Config (alarmsOnly vs. all passes; Ubuntu sustains 50 lanes vs. <= 6 on Windows WSL 2).",
+        "Open Runtime Extensions (/extensions?tab=eml) for External EML Plugin .jar uploads, then open Split-Pane Admin Console {{icon:split-admin}} -> OSCAR Service tab to verify active EML status, custom codes, and 75%/85%/92% retention guardrails.",
+        "On the Lanes & CSV tab, edit DemoLane01 to review Extended Occupancy Threshold (Code 9998) and Vehicle OCR (alarmsOnly vs. all passes; Ubuntu sustains 50 lanes vs. <= 6 on Windows WSL 2).",
         "Note side-by-side legacy CAS operation: run `sudo bash oscar.sh rpm-proxy` (Ubuntu) or `.\\oscar.bat rpm-proxy` (Windows) so one Rapiscan port cleanly feeds both CAS and OSCAR."
       ],
       "keyTerms": [
@@ -872,7 +872,7 @@
         "Turning on `100%` OCR across 20+ lanes on a small Windows WSL 2 workstation causes frame drops — set `alarmsOnly = true` or deploy on bare-metal Ubuntu 24.04.",
         "Connecting BOTH a legacy CAS and OSCAR directly to a single Rapiscan port causes continuous TCP disconnects; always put `oscar-rpm-proxy` in front."
       ],
-      "objectiveSummary": "Open Split-Pane SensorHub Admin and review EML, per-lane OCR, or CAS RPM Proxy settings.",
+      "objectiveSummary": "Open Split-Pane Admin Console and review EML, per-lane OCR, or CAS RPM Proxy settings.",
       "copySnippetLabels": [
         "Ubuntu RPM Proxy",
         "Windows RPM Proxy"
@@ -1037,7 +1037,7 @@
   "launcher": {
     "title": "Guided Walkthrough (:443) & Hands-On Training Sandbox (`oscar-sandbox` :8444)",
     "badge": "Zero Production Impact",
-    "desc": "Open the side-by-side Read-Only Guided Walkthrough anytime on this console, or launch the isolated :8444 Practice Sandbox to practice SensorHub Admin lane setup, CSV import, detector faults, 16-bit WCO UFF cargo radiographs, .n42 spectra, and alarm adjudication against a built-in loopback Rapiscan + RTSP micro-emulator — with 100% zero writes to live PostgreSQL, Parquet archives, or config.json.",
+    "desc": "Open the side-by-side Read-Only Guided Walkthrough anytime on this console, or launch the isolated :8444 Practice Sandbox to practice Admin Console lane setup, CSV import, detector faults, 16-bit WCO UFF cargo radiographs, .n42 spectra, and alarm adjudication against a built-in loopback Rapiscan + RTSP micro-emulator — with 100% zero writes to live PostgreSQL, Parquet archives, or config.json.",
     "safetyNote": "Isolation guarantee: :8444 runs in disposable containers (`archive.enabled = false`) and permanently wipes all practice data (`down -v` in < 2s) when stopped or when its auto-shutdown timer expires.",
     "whatToKnowTitle": "What to Expect & When It Shuts Down:",
     "shutdownStopped": "• Auto-Shutdown Timer: STOPPED right now — once launched, :8444 automatically shuts down and wipes all practice data after {ttl} minutes (requires ≥ 3.5 GiB free server RAM).",

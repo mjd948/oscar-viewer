@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.3.3 操作员快速指南与术语表",
+      "dialogTitle": "OSCAR 4.5.0 操作员快速指南与术语表",
       "dialogSubtitle": "以通俗易懂的方式说明控制台工作流、多格式报告以及通道式辐射监测术语。",
       "tabs": {
         "pages": "控制台页面",
@@ -55,6 +55,10 @@
         {
           "title": "运行时扩展 (`/extensions`)",
           "summary": "升级安全的管理员扩展中心，支持在不破坏 OSCAR 内置默认配置的前提下热替换区域 OCR 模型与 Unicode 车牌规则包、离线气隙 `.pmtiles` v3 底图、能谱同位素库、受信任的企业 X.509 CA 证书、处置策略包、增强机器学习（EML）插件、可选只读 SMBv2/SMBv3 货物非侵入式查验 (NII)（WCO UFF 2.0 / 3.0）共享目录，以及预测性维护规则——包括可视化 20 条规则阈值编辑器、`diagnostics-rules.json` 规则包和 Java SPI `.jar`/`.zip` 诊断顾问（`/extensions?tab=diagnostics`）。"
+        },
+        {
+          "title": "管理控制台 (`/admin`)",
+          "summary": "统一管理员工作区（取代旧版 `/sensorhub/admin`），提供通道与 CSV 同步、OSCAR Service、移动探测器、地理配准站点图、全部模块生命周期与多语言手册，以及 4 级零密钥站点架构与网络参考导出。"
         }
       ],
       "reportsIntro": "每次请求均会实时生成新报告，并覆盖相同参数的旧文件。CSV、JSON 和 Excel 可无截断流式导出多年期完整结果；PDF 明细表上限为 10,000 行并附带截断提醒，多年期事件 PDF 则会自动按月汇总：",
@@ -197,7 +201,7 @@
         },
         {
           "term": "RPM 声光报警控制 (`webRelayConfig` — WebRelay-Quad)",
-          "meaning": "可选的按通道网络继电器控制（默认关闭），通过 ControlByWeb WebRelay-Quad 控制通道式辐射监测仪 (RPM) 立柱警示灯、声光警笛及可选辅助干接点继电器。支持自动（`AUTO`）门控（屏蔽 `代码 9999` 并可选屏蔽 `代码 9998`，对需处置报警触发伽马/中子声光脉冲，停机时安全回退至硬件直通）、直通、静音模式，以及管理员在 `/health`、`/lane-view` 和 `/sensorhub/admin` 中的实时手动控制。"
+          "meaning": "可选的按通道网络继电器控制（默认关闭），通过 ControlByWeb WebRelay-Quad 控制通道式辐射监测仪 (RPM) 立柱警示灯、声光警笛及可选辅助干接点继电器。支持自动（`AUTO`）门控（屏蔽 `代码 9999` 并可选屏蔽 `代码 9998`，对需处置报警触发伽马/中子声光脉冲，停机时安全回退至硬件直通）、直通、静音模式，以及管理员在 `/health`、`/lane-view` 和 `/admin/` 中的实时手动控制。"
         },
         {
           "term": "并行部署 CAS RPM 边缘代理 (`oscar-rpm-proxy`)",
@@ -273,7 +277,7 @@
         }
       ],
       "linksIntro": "在 SensorHub 管理界面中查阅完整管理员手册，或观看精简操作视频指南：",
-      "adminLinkLabel": "打开 SensorHub 管理界面与内置操作员手册 (`/sensorhub/admin`)",
+      "adminLinkLabel": "打开 SensorHub 管理界面与内置操作员手册 (/admin/)",
       "adminLinkDesc": "需要管理员登录。选择 OSCAR Service 或任意传感器模块，打开其 README 标签页即可阅读本地化手册。",
       "videoGuidesLinkLabel": "打开 OSCAR 操作视频指南 (`ORNL/oscar-video-guides`)",
       "videoGuidesLinkDesc": "包含 40 个精简（< 2 分钟）配音/字幕录屏教程，涵盖 Ubuntu Server 裸机自动安装 U 盘（推荐生产部署）、手动 Ubuntu Server 及 Windows 11 + WSL 2 现场部署、零信任联邦中心、原生 UPS 监控与优雅受控关机、预测性子系统健康、维护前后验证与批量维护处置 (/health)、操作员评估与批量研判监督 (/national-view、/users)、多年期运营分析与跨站设备群基准对比 (/national-view)、可视化 20 条预测性维护规则编辑器与零 SSH 主机管理 (/extensions、/health)、启动与使用实操培训沙箱、自定义仪表板 (/dashboards)、移动辐射探测器（RS-350 与 Kromek D5）、按通道 WebRelay RPM 声光报警控制、USB NVMe 备份、可插拔扩展、离线 .pmtiles 地图、WCO Cargo UFF 16 位 X 射线查验、通道配置、研判流程、EML、车辆 OCR、用户与通行密钥、多站点联邦、支持诊断包以及多格式报告。",
@@ -316,6 +320,27 @@
       "viewWhatsNewAfterUpgradeBtn": "重新加载并查看新增功能"
     },
     "releases": {
+      "4.5.0": {
+        "title": "OSCAR 4.5.0 (Gelato) — 统一 Next.js 管理控制台、彻底移除 Vaadin 8 与 4 级零密钥站点架构参考导出",
+        "subtitle": "以支持 11 种语言的原生 Next.js 管理控制台 (/admin/) 全面取代已停服的 Vaadin 8 (/sensorhub/admin)，内置 4 级零密钥站点架构与网络参考导出器（界面 + CLI），并在实操培训沙箱分屏中直接嵌入原生 React 管理界面。",
+        "items": {
+          "unified-nextjs-admin-console": {
+            "title": "统一 Next.js 管理控制台 (/admin/) 与彻底移除 Vaadin 8",
+            "summary": "在 OSCAR Viewer (/admin/) 中原生管理通道与 CSV 同步、OSCAR Service 保留策略与自定义代码、移动探测器、地理配准站点图、通用模块生命周期及多语言模块手册，具备原子化保存生效、严格密钥脱敏与零 Vaadin/GWT 遗留 JAR。",
+            "routeLabel": "打开管理控制台"
+          },
+          "zero-secret-site-reference": {
+            "title": "4 级零密钥站点架构与网络参考 (/admin?tab=siteReference)",
+            "summary": "实时生成 11 种语言可打印 HTML 或 JSON 站点参考数据包，涵盖站点概览与自动 SVG 拓扑图、按视图/通道口分组、完整在线 RPM/摄像头/WebRelay/移动探测器/Cargo UFF/传感器零凭证清单及基础设施端口矩阵，支持 /admin、/health、帮助 (?) 与 oscar.sh / oscar.bat site-reference。",
+            "routeLabel": "打开站点参考"
+          },
+          "native-sandbox-admin-split-pane": {
+            "title": "实操培训沙箱中的原生 React 分屏管理面板",
+            "summary": "培训沙箱分屏现与培训向导并排原生渲染统一 React 管理控制台，零 iframe、即时同步语言与主题，并全面更新轨道 3 管理员实验步骤。",
+            "routeLabel": "打开管理控制台"
+          }
+        }
+      },
       "4.3.3": {
         "title": "OSCAR 4.3.3 — 自适应实时视频画质、蜂窝网络缓冲、移动端语言切换按钮与地图/诊断可靠性提升",
         "subtitle": "在通道视图中新增双码流 HLS 自适应画质选择（自动 / 高 / 低）与非阻塞蜂窝网络缓冲，在窄屏移动顶部栏直接提供触控友好的紧凑语言按钮，增强实时地图弹窗导航，并全面对齐 11 种语言的预测性诊断遥测文案。",
@@ -450,15 +475,15 @@
       "watchButtonAriaLabelSimple": "{visibleLabel} — {guideTitle}",
       "closeVideoLabel": "关闭视频",
       "captionsNote": "1080p H.264 · 内置 4 种语言同步隐藏字幕 (.vtt)（English、Español、Français、Ελληνικά）；点击播放前不加载任何视频数据。",
-      "localCatalogCardTitle": "内置操作视频指南 (`/video-guides/index.html`)",
-      "localCatalogCardDesc": "内置于 OSCAR 中的 40 个高压缩 1080p 工作流录屏（每个 < 2 分钟，总计约 105 MiB），专为离线及气隙工作站打造，并配备同步隐藏字幕。",
+      "localCatalogCardTitle": "内置操作视频指南 (/video-guides/index.html)",
+      "localCatalogCardDesc": "内置于 OSCAR 中的 42 个高压缩 1080p 工作流录屏（每个 < 2 分钟，总计约 105 MiB），专为离线及气隙工作站打造，并配备同步隐藏字幕。",
       "openLocalCatalogButtonLabel": "打开本地视频指南页面",
       "openGithubCatalogButtonLabel": "ORNL/oscar-video-guides（GitHub）",
-      "inAppCatalogHeading": "在线浏览并内嵌播放全部 40 个工作流视频指南",
+      "inAppCatalogHeading": "在线浏览并内嵌播放全部 42 个工作流视频指南",
       "inAppCatalogHint": "展开下方任意专题轨道并选择工作流，即可直接在此对话框内播放。",
       "tracks": {
         "A": "轨道 A — CLI 部署、零信任联邦中心、UPS 保护、现场预配、存储与回归认证 (01–03、22–23、26、31、35–36)",
-        "B": "轨道 B — SensorHub 管理界面配置 (04–07)",
+        "B": "单元 B — 统一管理控制台配置与站点参考 (04–07, 41–42)",
         "C": "轨道 C — OSCAR Viewer 控制台、预测性健康、操作员监督、多年期分析、设备群基准、可视化规则、零 SSH 主机管理、自定义仪表板、移动探测器、USB 备份、扩展、货物 UFF、培训沙箱与联邦 (08–21、24–25、27–30、32–34、37–40)"
       }
     },
@@ -477,7 +502,7 @@
       },
       "04-admin-oscar-service-and-custom-codes": {
         "title": "配置 OSCAR Service 数据保留期与自定义研判代码",
-        "summary": "在 SensorHub 管理界面打开 Services -> OSCAR Service，检查 5 帧 JPEG 媒体保留策略、存储压力阈值和自定义研判代码。"
+        "summary": "在 SensorHub 管理界面打开 /admin/ 中的 OSCAR Service 选项卡，检查 5 帧 JPEG 媒体保留策略、存储压力阈值和自定义研判代码。"
       },
       "05-admin-lane-spreadsheet-sync": {
         "title": "通过电子表格批量同步多通道配置 (config.csv)",
@@ -622,6 +647,14 @@
       "40-visual-diagnostic-rule-editor-and-host-admin-console": {
         "title": "可视化调优预测性维护规则并运行零 SSH 主机管理",
         "summary": "使用可视化预测性维护规则与阈值编辑器 (/extensions?tab=diagnostics)，无需手写 JSON 即可检索、启停并调整全部 20 条内置诊断规则的受限数值参数；随后打开独立的零 SSH 主机管理控制台 (/health?tab=infrastructure)，验证零 docker.sock 安全机制、检查白名单主机运维操作并审计近期任务历史。"
+      },
+      "41-site-architecture-and-network-reference": {
+        "title": "查看并导出 4 级零密钥站点架构与网络参考（界面与 CLI）",
+        "summary": "在 /admin/?tab=siteReference 中逐级查看 4 级零密钥站点参考（SVG 拓扑、业务视图、脱敏 RPM/摄像头/WebRelay/UFF 清单、主机与端口边界矩阵），从 /admin/、/health 或帮助 (?) 一键下载可打印 HTML/JSON，或通过 oscar.sh / oscar.bat site-reference 离线导出。"
+      },
+      "42-admin-modules-subsystems-and-guardrails": {
+        "title": "管理全部模块、子系统、多语言文档与存储防护栏",
+        "summary": "在 /admin/ 的“全部模块”选项卡中按类别筛选 SensorHub 模块，展开通道子系统以配置或重启单个 RPM/摄像头驱动，打开内置多语言 Docs 手册，查看“+ 添加模块”（已安全过滤旧版 H2/PostGIS），并验证 PARQUET_PRIMARY/DuckDB 与核心模块防误停保护。"
       }
     }
   },

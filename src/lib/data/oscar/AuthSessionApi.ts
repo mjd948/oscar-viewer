@@ -9,6 +9,9 @@ import { invalidateDiscoveryMetadataCache } from '@/lib/data/oscar/DiscoveryMeta
 
 export type OscarRoleId = 'admin' | 'operator' | 'viewer';
 
+/** Roles a local account can hold on the Users page: the built-in three, or an OSCAR-MIKE phone's upload role. */
+export type OscarUserRoleId = OscarRoleId | 'mobile-ingest';
+
 export interface OscarSessionInfo {
     username: string;
     displayName: string;
@@ -51,7 +54,7 @@ export interface PasskeyListResponse {
 export interface AdminUserSummary {
     username: string;
     displayName: string;
-    role: OscarRoleId;
+    role: OscarUserRoleId;
     roles: string[];
     enabled: boolean;
     mustChangePassword: boolean;
@@ -506,7 +509,7 @@ export async function fetchAdminOverview(): Promise<AdminOverviewResponse> {
 export async function adminCreateUser(input: {
     username: string;
     displayName: string;
-    role: OscarRoleId;
+    role: OscarUserRoleId;
     allowedViews: string[];
     password?: string;
     mustChangePassword: boolean;
@@ -553,7 +556,7 @@ export async function adminUpdateUser(
     username: string,
     input: {
         displayName?: string;
-        role?: OscarRoleId;
+        role?: OscarUserRoleId;
         enabled?: boolean;
         allowedViews?: string[];
     },

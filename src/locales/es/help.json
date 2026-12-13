@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.3.3",
+      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.5.0",
       "dialogSubtitle": "Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.",
       "tabs": {
         "pages": "Páginas de consola",
@@ -55,6 +55,10 @@
         {
           "title": "Extensiones de ejecución (`/extensions`)",
           "summary": "Centro administrativo persistente ante actualizaciones para cambiar en caliente modelos y reglas regionales OCR, mapas regionales sin conexión `.pmtiles` v3, bibliotecas de espectroscopia secundaria, certificados CA X.509, paquetes de códigos de adjudicación, complementos de Aprendizaje Automático Mejorado (EML), recursos SMBv2/SMBv3 opcionales de solo lectura para Carga NII (WCO UFF 2.0 / 3.0) y reglas de Mantenimiento predictivo — incluido el Editor visual de umbrales de 20 reglas, paquetes `diagnostics-rules.json` y asesores Java SPI `.jar`/`.zip` (`/extensions?tab=diagnostics`) — conservando los valores predeterminados integrados."
+        },
+        {
+          "title": "Consola de Administración (`/admin`)",
+          "summary": "Espacio unificado para administradores (que reemplaza al antiguo `/sensorhub/admin`) con pestañas de Carriles y CSV, OSCAR Service, Detectores Móviles, Diagrama del Sitio, Todos los Módulos + Manuales localizados y exportador de Referencia del Sitio sin secretos en 4 niveles."
         }
       ],
       "reportsIntro": "Cada solicitud genera un archivo nuevo y sobrescribe cualquier archivo previo con los mismos parámetros. CSV, JSON y Excel transmiten resultados multianuales completos sin truncar; las tablas detalladas en PDF se limitan a 10.000 filas con aviso y los informes de eventos multianuales en PDF se agrupan automáticamente por mes:",
@@ -193,11 +197,11 @@
         },
         {
           "term": "Entorno práctico de formación y academia guiada (`oscar-sandbox`)",
-          "meaning": "Entorno efímero aislado en `:8444` (`sudo bash oscar.sh sandbox start` / `.\\oscar.bat sandbox start`) que nunca escribe en PostgreSQL, Parquet ni la configuración real. Incluye simulador local de RPM, cámara, OCR, UFF de carga, WebRelay y detector móvil RS-350, Guía de Práctica en 4 idiomas con inyección en 1 clic, SensorHub Admin en pantalla dividida, extensión `+2h`, certificado PDF de 1 página y purga completa (`< 2 s`) al salir."
+          "meaning": "Entorno efímero aislado en `:8444` (`sudo bash oscar.sh sandbox start` / `.\\oscar.bat sandbox start`) que nunca escribe en PostgreSQL, Parquet ni la configuración real. Incluye simulador local de RPM, cámara, OCR, UFF de carga, WebRelay y detector móvil RS-350, Guía de Práctica en 4 idiomas con inyección en 1 clic, Consola de Administración en pantalla dividida, extensión `+2h`, certificado PDF de 1 página y purga completa (`< 2 s`) al salir."
         },
         {
           "term": "Luces y sonido del RPM (`webRelayConfig` — WebRelay-Quad)",
-          "meaning": "Control opcional de relés en red por carril (desactivado por defecto) para unidades ControlByWeb WebRelay-Quad que gestionan balizas, sirenas y contactos secos auxiliares del pórtico RPM. Admite modo Automático (`AUTO`) (suprime `Código 9999` y opcionalmente `Código 9998`, activa alertas gamma/neutrones en alarmas reales y vuelve de forma segura a paso directo al detenerse), Paso directo, Silenciado y controles manuales de administrador en `/health`, `/lane-view` y `/sensorhub/admin`."
+          "meaning": "Control opcional de relés en red por carril (desactivado por defecto) para unidades ControlByWeb WebRelay-Quad que gestionan balizas, sirenas y contactos secos auxiliares del pórtico RPM. Admite modo Automático (`AUTO`) (suprime `Código 9999` y opcionalmente `Código 9998`, activa alertas gamma/neutrones en alarmas reales y vuelve de forma segura a paso directo al detenerse), Paso directo, Silenciado y controles manuales de administrador en `/health`, `/lane-view` y `/admin/`."
         },
         {
           "term": "Proxy de borde RPM para operación paralela con CAS (`oscar-rpm-proxy`)",
@@ -273,7 +277,7 @@
         }
       ],
       "linksIntro": "Abra el manual completo de administración o consulte las videoguías prácticas:",
-      "adminLinkLabel": "Abrir administración de SensorHub y manual integrado (`/sensorhub/admin`)",
+      "adminLinkLabel": "Abrir administración de SensorHub y manual integrado (/admin/)",
       "adminLinkDesc": "Requiere cuenta de administrador. Seleccione el Servicio OSCAR o cualquier módulo y abra la pestaña README.",
       "videoGuidesLinkLabel": "Abrir videoguías prácticas de OSCAR (`ORNL/oscar-video-guides`)",
       "videoGuidesLinkDesc": "40 vídeos cortos (< 2 min) con subtítulos sobre instalación mediante USB de autoinstalación en servidor físico Ubuntu Server (despliegue recomendado para producción), así como instalación manual en Ubuntu Server y Windows 11 + WSL 2, Hub Zero-Trust de Federación, monitoreo UPS nativo y apagado controlado, salud predictiva de subsistemas, verificación posmantenimiento y triaje masivo (/health), evaluación y supervisión de operadores (/national-view, /users), analítica operativa multianual y comparativa de flota entre sitios (/national-view), editor visual de 20 reglas y administración del host sin SSH (/extensions, /health), entorno práctico de formación, paneles personalizados (/dashboards), detectores móviles (RS-350 y Kromek D5), luces y sonido RPM por carril (WebRelay-Quad), copias USB NVMe, extensiones, mapas .pmtiles sin conexión, radiografías WCO UFF de carga de 16 bits, carriles, adjudicación, EML, OCR de vehículos, usuarios y Passkeys, federación, soporte e informes.",
@@ -316,6 +320,27 @@
       "viewWhatsNewAfterUpgradeBtn": "Recargar y ver novedades"
     },
     "releases": {
+      "4.5.0": {
+        "title": "OSCAR 4.5.0 (Gelato) — Consola de Administración Unificada en Next.js, Empaquetado sin Vaadin y Referencia de Sitio sin Secretos en 4 Niveles",
+        "subtitle": "Reemplaza el antiguo Vaadin 8 (/sensorhub/admin) por una consola de administración nativa en Next.js (/admin/) en 11 idiomas, incorpora el exportador de Referencia de Arquitectura y Red del Sitio sin secretos en 4 niveles (interfaz y CLI) e integra la consola nativa en el panel dividido del Sandbox de Capacitación.",
+        "items": {
+          "unified-nextjs-admin-console": {
+            "title": "Consola de Administración Unificada (/admin/) y Eliminación Total de Vaadin 8",
+            "summary": "Administre Carriles y sincronización CSV, retención y códigos de OSCAR Service, Detectores Móviles, Diagrama del Sitio, ciclo de vida de módulos y Manuales localizados directamente en OSCAR Viewer (/admin/) con guardado atómico Guardar y aplicar, enmascarado estricto de secretos y cero JAR heredados de Vaadin/GWT.",
+            "routeLabel": "Abrir Consola de Administración"
+          },
+          "zero-secret-site-reference": {
+            "title": "Referencia de Arquitectura y Red del Sitio sin Secretos en 4 Niveles (/admin?tab=siteReference)",
+            "summary": "Genere en vivo un paquete HTML imprimible o JSON en 11 idiomas con resumen y topología SVG automática, agrupación por vistas/puertas, inventario completo de RPM, cámaras, WebRelay, detectores móviles, Cargo UFF y sensores sin credenciales, y matriz de infraestructura y puertos desde /admin, /health, Ayuda (?) y oscar.sh / oscar.bat site-reference.",
+            "routeLabel": "Abrir Referencia del Sitio"
+          },
+          "native-sandbox-admin-split-pane": {
+            "title": "Panel Dividido Nativo en React en el Sandbox de Capacitación",
+            "summary": "El panel dividido del Sandbox de Capacitación ahora muestra la consola nativa de administración junto al Asistente de Capacitación sin iframes, con sincronización inmediata de idioma y tema y laboratorios de Administrador actualizados.",
+            "routeLabel": "Abrir Consola de Administración"
+          }
+        }
+      },
       "4.3.3": {
         "title": "OSCAR 4.3.3 — Calidad adaptativa de vídeo en directo, búfer celular, selector de idioma móvil y fiabilidad de Mapa/Diagnósticos",
         "subtitle": "Incorpora el selector de calidad HLS adaptativa de doble flujo (Auto / Alta / Baja) y búfer celular no bloqueante en Vista de carril, añade un botón táctil compacto de idioma en barras superiores móviles estrechas, refuerza los enlaces emergentes del Mapa y alinea la telemetría de diagnósticos predictivos en los 11 idiomas.",
@@ -450,15 +475,15 @@
       "watchButtonAriaLabelSimple": "{visibleLabel} — {guideTitle}",
       "closeVideoLabel": "Cerrar vídeo",
       "captionsNote": "1080p H.264 · incluye subtítulos sincronizados (.vtt) en 4 idiomas (English, Español, Français, Ελληνικά); no descarga datos hasta reproducir.",
-      "localCatalogCardTitle": "Videoguías prácticas integradas (`/video-guides/index.html`)",
-      "localCatalogCardDesc": "40 grabaciones cortas en 1080p (< 2 min cada una, ~105 MiB en total) integradas localmente en OSCAR para estaciones sin conexión o aisladas, con subtítulos sincronizados.",
+      "localCatalogCardTitle": "Videoguías prácticas integradas (/video-guides/index.html)",
+      "localCatalogCardDesc": "42 grabaciones cortas en 1080p (< 2 min cada una, ~109 MiB en total) integradas localmente en OSCAR para estaciones sin conexión o aisladas, con subtítulos sincronizados.",
       "openLocalCatalogButtonLabel": "Abrir catálogo local de videoguías",
       "openGithubCatalogButtonLabel": "ORNL/oscar-video-guides (GitHub)",
-      "inAppCatalogHeading": "Explorar y reproducir las 40 videoguías aquí mismo",
+      "inAppCatalogHeading": "Explorar y reproducir las 42 videoguías aquí mismo",
       "inAppCatalogHint": "Despliegue una sección y pulse cualquier guía para reproducirla directamente en este cuadro de diálogo.",
       "tracks": {
         "A": "Bloque A — Despliegue CLI, Hub Zero-Trust, protección UPS, preparación de campo, almacenamiento y regresión (01–03, 22–23, 26, 31, 35–36)",
-        "B": "Bloque B — Configuración en SensorHub Admin (04–07)",
+        "B": "Sección B — Consola de Administración Unificada y Referencia del Sitio (04–07, 41–42)",
         "C": "Bloque C — Operaciones de consola, salud predictiva, supervisión de operadores, analítica multianual, comparativa de flota, reglas visuales, administración sin SSH, paneles, detectores móviles, copias USB, extensiones, UFF, práctica y federación (08–21, 24–25, 27–30, 32–34, 37–40)"
       }
     },
@@ -477,7 +502,7 @@
       },
       "04-admin-oscar-service-and-custom-codes": {
         "title": "Configurar retención del Servicio OSCAR y códigos personalizados",
-        "summary": "Abra Servicios -> Servicio OSCAR en SensorHub Admin para revisar la retención de 5 JPEG, umbrales de almacenamiento y códigos personalizados."
+        "summary": "Abra Servicios -> Servicio OSCAR en Consola de Administración para revisar la retención de 5 JPEG, umbrales de almacenamiento y códigos personalizados."
       },
       "05-admin-lane-spreadsheet-sync": {
         "title": "Sincronizar hoja de cálculo multicarril (config.csv)",
@@ -577,7 +602,7 @@
       },
       "29-lane-webrelay-lights-and-sound": {
         "title": "Configurar y controlar luces y sonido físicos del RPM por carril (WebRelay-Quad)",
-        "summary": "Active el control HTTP/XML ControlByWeb WebRelay-Quad por carril en Estado de funcionamiento (/health) o SensorHub Admin, verifique el modo AUTO (supresión Código 9999 y 9998) y pruebe pulsos en vivo de luz gamma + sirena y luz de neutrones."
+        "summary": "Active el control HTTP/XML ControlByWeb WebRelay-Quad por carril en Estado de funcionamiento (/health) o Consola de Administración, verifique el modo AUTO (supresión Código 9999 y 9998) y pruebe pulsos en vivo de luz gamma + sirena y luz de neutrones."
       },
       "30-zero-login-github-system-update": {
         "title": "Actualizar OSCAR desde la GUI sin cuenta de GitHub (GitHub y .zip sin conexión)",
@@ -593,7 +618,7 @@
       },
       "33-mobile-radiation-detectors": {
         "title": "Configurar y supervisar detectores móviles de radiación (RS-350 y Kromek D5)",
-        "summary": "Configure un Sistema de detector móvil (mochila RS-350 o unidad portátil Kromek D5) en SensorHub Admin, siga trazas GPS en vivo y alarmas puntuales en Mapa (/map) e inspeccione espectros gamma de 1.024 canales y el modo interior sin GPS en Vista de carril (/lane-view)."
+        "summary": "Configure un Sistema de detector móvil (mochila RS-350 o unidad portátil Kromek D5) en Consola de Administración, siga trazas GPS en vivo y alarmas puntuales en Mapa (/map) e inspeccione espectros gamma de 1.024 canales y el modo interior sin GPS en Vista de carril (/lane-view)."
       },
       "34-start-training-sandbox-and-academy": {
         "title": "Iniciar el Entorno de Práctica y comenzar el primer laboratorio guiado",
@@ -622,6 +647,14 @@
       "40-visual-diagnostic-rule-editor-and-host-admin-console": {
         "title": "Ajustar visualmente las reglas de mantenimiento predictivo y ejecutar administración del host sin SSH",
         "summary": "Use el Editor visual de reglas y umbrales de mantenimiento predictivo (/extensions?tab=diagnostics) para buscar, activar y ajustar parámetros numéricos acotados en las 20 reglas integradas sin editar JSON manualmente, y abra la Consola de administración del host sin SSH (/health?tab=infrastructure) para verificar el aislamiento sin docker.sock, ejecutar operaciones permitidas y auditar el historial de tareas."
+      },
+      "41-site-architecture-and-network-reference": {
+        "title": "Inspeccionar y Exportar la Referencia del Sitio Sin Secretos en 4 Niveles (UI y CLI)",
+        "summary": "Revise los 4 niveles progresivos de la Referencia de Arquitectura y Red del Sitio sin secretos en /admin/?tab=siteReference (topología SVG, Vistas Operativas, inventario depurado de RPM/cámaras/WebRelay/UFF, matriz de host y puertos), descargue HTML/JSON desde /admin/, /health o Ayuda (?) y expórtela sin conexión con oscar.sh / oscar.bat site-reference."
+      },
+      "42-admin-modules-subsystems-and-guardrails": {
+        "title": "Administrar Todos los Módulos, Subsistemas, Documentación y Protecciones de Almacenamiento",
+        "summary": "Use la pestaña Todos los Módulos en /admin/ para filtrar módulos por categoría, expandir los Subsistemas de un carril para configurar o reiniciar controladores RPM/cámara, abrir manuales Docs localizados, usar + Añadir Módulo (excluyendo controladores H2/PostGIS obsoletos) y verificar las protecciones PARQUET_PRIMARY/DuckDB y de módulos críticos."
       }
     }
   },
@@ -713,7 +746,7 @@
     },
     "split-admin": {
       "symbolName": "icono de vista dividida",
-      "locationNote": "Botón en la Guía de Práctica: icono de vista dividida de SensorHub Admin.",
+      "locationNote": "Botón en la Guía de Práctica: icono de vista dividida de Consola de Administración.",
       "highlightLabel": "Resaltar botón de Vista dividida Admin"
     },
     "webrelay": {

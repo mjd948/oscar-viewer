@@ -24,7 +24,7 @@
     "stopSandboxBtn": "Parar",
     "practiceBridgeHint": "A inicialização em 1 clique pelo navegador pode ser ativada uma vez no Ubuntu com `sudo bash oscar.sh sandbox enable-ui-bridge`, ou iniciada pela CLI (`sudo bash oscar.sh sandbox start` / `.\\oscar.bat sandbox start`).",
     "refresherSimulationNote": "A injeção de alarmes simulados e os arquivos de prática são ativados automaticamente dentro do Sandbox de Prática :8444.",
-    "refresherAdminTabLabel": "Abrir SensorHub Admin (Nova Aba — Console Operacional)",
+    "refresherAdminTabLabel": "Abrir Console de Administração (Nova Aba — Console Operacional)",
     "activeSandboxShutdownBanner": "Desligamento automático em {dur}{atSuffix}: todos os alarmes de prática, envios e edições de faixas são apagados automaticamente quando o tempo expirar. Exporte seu Registro de Conclusão em PDF abaixo antes do desligamento.",
     "hideCoachLabel": "Minimizar Guia",
     "quickInjectLabel": "Injetar Evento",
@@ -42,7 +42,7 @@
     "nextLabLabel": "Próximo Lab ({badge}) →",
     "whyItMattersLabel": "Importância Operacional:",
     "openPageLabel": "Ir para a Página do Lab",
-    "openSplitAdminLabel": "Abrir SensorHub Admin em Painel Dividido",
+    "openSplitAdminLabel": "Abrir Console de Administração Dividido",
     "closeSplitAdminLabel": "Voltar à Página do Viewer",
     "showMeWhereLabel": "Destacar Controle na Tela",
     "markCompleteLabel": "Marcar Etapa como Concluída",
@@ -122,7 +122,7 @@
       "shortLabel": "3 · Admin Base",
       "title": "Trilha 3 — Administrador Essencial (5 Labs · Do Zero)",
       "subtitle": "Ciclo essencial em ambiente zerado (0 pistas): criação manual e via CSV de pistas, Usuários/RBAC/Passkeys/SSO, Backups USB sem parada e Atualizações + Nobreak UPS + Arquivo 10 anos.",
-      "roleScope": "Guia de perfis: Requer perfil Administrador (/sensorhub/admin, /users, /extensions, /usb-backups, Atualização do Sistema). Nada feito na porta :8444 jamais toca a produção."
+      "roleScope": "Guia de perfis: Requer perfil Administrador (/admin/, /users, /extensions, /usb-backups, Atualização do Sistema). Nada feito na porta :8444 jamais toca a produção."
     },
     "specialty": {
       "shortLabel": "4 · Especialidades",
@@ -499,16 +499,16 @@
     "adm-1": {
       "chipLabel": "Faixa Manual",
       "title": "Configuração Manual de Faixa, RPM Rapiscan, Diagrama do Site e RTSP Loopback",
-      "screenshotCaption": "Configuração de Lane System no SensorHub Admin com RPM Rapiscan, opções de câmera RTSP personalizada, coordenadas e configuração de Diagrama do Site.",
-      "whyItMatters": "Começar com 0 faixas configuradas na Trilha 3 permite aos administradores praticar com segurança a adição de um `Lane System` de portal fixo e o envio de um Diagrama do Site georreferenciado dentro do SensorHub Admin em Painel Dividido {{icon:split-admin}}, sem nunca arriscar sensores de produção ou o `config.json`.",
+      "screenshotCaption": "Configuração de Lane System no Console de Administração com RPM Rapiscan, opções de câmera RTSP personalizada, coordenadas e configuração de Diagrama do Site.",
+      "whyItMatters": "Começar com 0 faixas configuradas na Trilha 3 permite aos administradores praticar com segurança a adição de um `Lane System` de portal fixo e o envio de um Diagrama do Site georreferenciado dentro do Console de Administração em Painel Dividido {{icon:split-admin}}, sem nunca arriscar sensores de produção ou o `config.json`.",
       "steps": [
-        "Clique em 'Abrir SensorHub Admin em Painel Dividido' {{icon:split-admin}} acima para abrir `/sensorhub/admin` lado a lado com este Guia.",
+        "Clique em 'Abrir Console de Administração em Painel Dividido' {{icon:split-admin}} acima para abrir `/admin/` lado a lado com este Guia.",
         "Clique com o botão direito no painel `Systems` -> `Add Module` -> `Lane System` (`DemoLane01`, UID `tutorial-lane-01`, marque `Auto-Start`). Defina latitude/longitude em Location (para o Mapa {{icon:map}}), depois em `Lane Options` adicione Initial RPM Config (`Rapiscan`, Host `127.0.0.1`, Porta `10099`, EML ativado) e Initial Camera Config (`Custom`, Host `127.0.0.1:8554`, Caminho do Fluxo `/tutorial-cam`).",
-        "Clique em `Apply Changes` e em `Start` no módulo, depois confirme em Estado de Saúde {{icon:health}} (`/health`) que `DemoLane01` fica Online! (Em produção, você também pode enviar uma imagem aérea georreferenciada de Diagrama do Site em `Services -> OSCAR Service -> Site Diagram` com as coordenadas dos cantos.)"
+        "Clique em `Salvar e aplicar` e em `Start` no módulo, depois confirme em Estado de Saúde {{icon:health}} (`/health`) que `DemoLane01` fica Online! (Em produção, você também pode enviar uma imagem aérea georreferenciada de Diagrama do Site em `aba Serviço OSCAR em /admin/ -> Site Diagram` com as coordenadas dos cantos.)"
       ],
       "keyTerms": [
         {
-          "term": "SensorHub Admin (`/sensorhub/admin`)",
+          "term": "Console de Administração (`/admin/`)",
           "meaning": "Console de configuração administrativa para adicionar/iniciar Lane Systems, Detectores Móveis, retenção/EML do OSCAR Service e importações CSV em lote."
         },
         {
@@ -521,7 +521,7 @@
         }
       ],
       "commonPitfalls": [
-        "Esquecer de marcar `Auto-Start` ou de clicar em `Start` após `Apply Changes`: a faixa permanece salva em `config.json` como parada até ser iniciada.",
+        "Esquecer de marcar `Auto-Start` ou de clicar em `Start` após `Salvar e aplicar`: a faixa permanece salva em `config.json` como parada até ser iniciada.",
         "Em implantações reais, configure câmeras de faixa em `1080p` @ `15 fps` com intervalo de quadro-chave de `1 s` (GOP = 15) para reprodução HLS fluida e capturas nítidas de 5 JPEG/OCR."
       ],
       "objectiveSummary": "Configure e inicie pelo menos 1 Lane System online.",
@@ -539,11 +539,11 @@
     "adm-2": {
       "chipLabel": "CSV em Lote",
       "title": "Importação em Lote de Planilha de Faixas com 1 Clique (config.csv)",
-      "screenshotCaption": "Importação em lote de configuração CSV multi-faixa dentro de SensorHub Admin -> Services -> OSCAR Service.",
-      "whyItMatters": "Em portos de entrada com várias faixas (até 50 faixas), importar um `config.csv` validado no SensorHub Admin {{icon:split-admin}} provisiona RPMs, câmeras RTSP, coordenadas, opções de EML, configurações de OCR e `OperationalViews` em segundos — e exporta de forma limpa como uma planilha de backup auditável.",
+      "screenshotCaption": "Importação em lote de configuração CSV multi-faixa dentro de Console de Administração -> aba Serviço OSCAR em /admin/.",
+      "whyItMatters": "Em portos de entrada com várias faixas (até 50 faixas), importar um `config.csv` validado no Console de Administração {{icon:split-admin}} provisiona RPMs, câmeras RTSP, coordenadas, opções de EML, configurações de OCR e `OperationalViews` em segundos — e exporta de forma limpa como uma planilha de backup auditável.",
       "steps": [
         "Clique em 'Baixar CSV Tutorial de 1 Faixa' abaixo para salvar `tutorial-1-lane.csv` (pré-direcionado para loopback `127.0.0.1:10099` e `127.0.0.1:8554/tutorial-cam` com `archiveEnabled=false`).",
-        "Abra o SensorHub Admin em Painel Dividido {{icon:split-admin}} -> `Services -> OSCAR Service`, envie `tutorial-1-lane.csv` em `Lane Configuration Spreadsheet` e clique em `Apply`.",
+        "Abra o Console de Administração em Painel Dividido {{icon:split-admin}} -> `aba Serviço OSCAR em /admin/`, envie `tutorial-1-lane.csv` em `Lane Configuration Spreadsheet` e clique em `Apply`.",
         "Clique em `Voltar à Página do Viewer`, abra o Painel {{icon:dashboard}} (`/`) e confirme que `DemoLane01` está online e transmitindo vídeo ao vivo — em produção você também pode clicar em `Download Current config.csv` a qualquer momento para exportar e editar todas as faixas offline no Excel."
       ],
       "keyTerms": [
@@ -780,8 +780,8 @@
       "screenshotCaption": "Trilha de pontos GPS ao vivo do Mobile Detector System e marcador de foco Cs-137 no Mapa (/map) combinados com espectro gama de 1.024 canais na Visão da Faixa (/lane-view).",
       "whyItMatters": "Patrulhas móveis de mochila e portáteis (`RS-350 Backpack` e `Kromek D5`) operam como faixas dedicadas `Mobile Detector System` sem câmeras de portal ou falhas de Ocupação Estendida, transmitindo trilhas GPS ao vivo para o Mapa {{icon:map}} e espectros de 1.024 canais para `/lane-view`.",
       "steps": [
-        "Clique em 'Abrir SensorHub Admin em Painel Dividido' {{icon:split-admin}} acima, clique com o botão direito no painel `Systems` -> `Add Module` -> `Mobile Detector System` (Nome `PatrolRS350`, UID `patrol-rs350`, `Auto-Start` marcado) e escolha `RS-350 Backpack` (`RS-350`) com Host `127.0.0.1` e Porta `10110` (o simulador loopback de patrulha integrado em ).",
-        "Clique em `Apply Changes` e `Start` no módulo para que `PatrolRS350` se conecte a `127.0.0.1:10110` e transmita quadros ANSI N42.42 STX/ETX a 1 Hz.",
+        "Clique em 'Abrir Console de Administração em Painel Dividido' {{icon:split-admin}} acima, clique com o botão direito no painel `Systems` -> `Add Module` -> `Mobile Detector System` (Nome `PatrolRS350`, UID `patrol-rs350`, `Auto-Start` marcado) e escolha `RS-350 Backpack` (`RS-350`) com Host `127.0.0.1` e Porta `10110` (o simulador loopback de patrulha integrado em ).",
+        "Clique em `Salvar e aplicar` e `Start` no módulo para que `PatrolRS350` se conecte a `127.0.0.1:10110` e transmita quadros ANSI N42.42 STX/ETX a 1 Hz.",
         "Clique em `Voltar à Página do Viewer`, abra o Mapa {{icon:map}} (`/map`) para acompanhar a trilha GPS ao vivo e alarmes periódicos de foco `Cs-137`, depois inspecione o espectro gama de 1.024 canais (fotopico de `662 keV`) e a taxa de dose em `/lane-view`."
       ],
       "keyTerms": [
@@ -847,11 +847,11 @@
     "adm-eml-ocr": {
       "chipLabel": "EML, OCR e Proxy",
       "title": "Plugins EML, OCR por Faixa, Ocupação Estendida e Proxy RPM CAS",
-      "screenshotCaption": "Envio de plugin EML no SensorHub Admin, configuração de OCR de veículos por faixa, limiar de Ocupação Estendida e arquitetura do Proxy de Borda RPM CAS.",
-      "whyItMatters": "Os administradores controlam três grandes multiplicadores operacionais no SensorHub Admin {{icon:split-admin}} e na CLI do host: envio de plugins EML `.jar` licenciados (`Código 9999`), dimensionamento adequado do OCR de Contêiner/Placa por faixa e implantação de `oscar-rpm-proxy` ao compartilhar portas Rapiscan de cliente único com um CAS existente.",
+      "screenshotCaption": "Envio de plugin EML no Console de Administração, configuração de OCR de veículos por faixa, limiar de Ocupação Estendida e arquitetura do Proxy de Borda RPM CAS.",
+      "whyItMatters": "Os administradores controlam três grandes multiplicadores operacionais no Console de Administração {{icon:split-admin}} e na CLI do host: envio de plugins EML `.jar` licenciados (`Código 9999`), dimensionamento adequado do OCR de Contêiner/Placa por faixa e implantação de `oscar-rpm-proxy` ao compartilhar portas Rapiscan de cliente único com um CAS existente.",
       "steps": [
-        "Abra o SensorHub Admin em Painel Dividido {{icon:split-admin}} -> `Services -> OSCAR Service` para revisar: (a) **Envio de Plugin EML Externo `.jar`** (adicione um Rapiscan VM-250 licenciado ou um `.jar` personalizado de `EmlAlarmAssessmentAlgorithm` sem recompilar o OSCAR), (b) **Códigos de Disposição Personalizados** e (c) **Retenção de Mídia de 5 JPEG e Limiares de Pressão de Armazenamento (`75% / 85% / 92%`)**.",
-        "Abra sua faixa em `Systems -> DemoLane01` e inspecione: (a) `extendedOccupancyThresholdMinutes` (padrão `1` min -> liberação automática apenas de gama `Código 9998`) e (b) `OCR Config` (`enabled`, `alarmsOnly`, `framesPerVideo = 4`). Regra de dimensionamento: Windows 11 WSL 2 sustenta `<= 6` faixas com 100% de OCR sem perdas, enquanto o Ubuntu 24.04 bare-metal escala até todas as `50` faixas (`1080p` @ `15 fps`, GOP de `1 s`).",
+        "Abra o Console de Administração em Painel Dividido {{icon:split-admin}} -> `aba Serviço OSCAR em /admin/` para revisar: (a) **Envio de Plugin EML Externo `.jar`** (adicione um Rapiscan VM-250 licenciado ou um `.jar` personalizado de `EmlAlarmAssessmentAlgorithm` sem recompilar o OSCAR), (b) **Códigos de Disposição Personalizados** e (c) **Retenção de Mídia de 5 JPEG e Limiares de Pressão de Armazenamento (`75% / 85% / 92%`)**.",
+        "Abra sua faixa em `aba Pistas e CSV -> DemoLane01` e inspecione: (a) `extendedOccupancyThresholdMinutes` (padrão `1` min -> liberação automática apenas de gama `Código 9998`) e (b) `OCR Config` (`enabled`, `alarmsOnly`, `framesPerVideo = 4`). Regra de dimensionamento: Windows 11 WSL 2 sustenta `<= 6` faixas com 100% de OCR sem perdas, enquanto o Ubuntu 24.04 bare-metal escala até todas as `50` faixas (`1080p` @ `15 fps`, GOP de `1 s`).",
         "Conheça a **Operação Lado a Lado com CAS (`oscar-rpm-proxy`)**: portas TCP de RPM Rapiscan aceitam apenas 1 cliente. Se um porto ainda executa uma Estação Central de Alarmes (CAS) legada junto com o OSCAR, execute `sudo bash oscar.sh rpm-proxy` (Ubuntu) ou `.\\oscar.bat rpm-proxy` (Windows) — ele replica de `1–50` fluxos de RPM com latência `< 1 ms`, mantém o CAS conectado durante atualizações do OSCAR e propaga desconexões físicas em `<= 4,0 s`."
       ],
       "keyTerms": [
@@ -1037,7 +1037,7 @@
   "launcher": {
     "title": "Guia Interativo (:443) e Sandbox de Treinamento Prático (`oscar-sandbox` :8444)",
     "badge": "Zero Impacto em Produção",
-    "desc": "Abra o Guia Interativo Somente Leitura lado a lado a qualquer momento neste console, ou inicie o Sandbox de Prática isolado :8444 para praticar configuração de faixas no SensorHub Admin, importação CSV, falhas de detector, radiografias de carga WCO UFF 16 bits, espectros .n42 e adjudicação de alarmes com um microemulador loopback integrado de Rapiscan + RTSP — com 100% zero gravações no PostgreSQL de produção, arquivos Parquet ou config.json.",
+    "desc": "Abra o Guia Interativo Somente Leitura lado a lado a qualquer momento neste console, ou inicie o Sandbox de Prática isolado :8444 para praticar configuração de faixas no Console de Administração, importação CSV, falhas de detector, radiografias de carga WCO UFF 16 bits, espectros .n42 e adjudicação de alarmes com um microemulador loopback integrado de Rapiscan + RTSP — com 100% zero gravações no PostgreSQL de produção, arquivos Parquet ou config.json.",
     "safetyNote": "Garantia de isolamento: :8444 executa em contêineres descartáveis (`archive.enabled = false`) e apaga permanentemente todos os dados de prática (`down -v` em < 2s) ao ser parado ou quando o temporizador de desligamento automático expirar.",
     "whatToKnowTitle": "O Que Esperar e Quando Ele Desliga:",
     "shutdownStopped": "• Temporizador de Desligamento Automático: PARADO no momento — assim que iniciado, :8444 desliga automaticamente e apaga todos os dados de prática após {ttl} minutos (requer ≥ 3,5 GiB de RAM livre no servidor).",

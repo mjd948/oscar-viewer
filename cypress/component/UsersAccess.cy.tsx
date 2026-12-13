@@ -493,6 +493,73 @@ describe("Users, Passkeys & Access Control Console", () => {
     });
 
 
+    it("creates an OSCAR-MIKE phone upload account with no views, no forced password change and no web invite", () => {
+        const users: any[] = [{
+            username: "admin", displayName: "Administrator", role: "admin", roles: ["admin"], enabled: true,
+            mustChangePassword: false, allowedViews: [], authSource: "local", passkeyCount: 0, activeSessions: 1,
+            createdAt: 1731700000000, lastLoginAt: 1731850000000,
+        }];
+        cy.intercept({method: "GET", pathname: "/sensorhub/session"}, {
+            statusCode: 200,
+            body: {
+                username: "admin", displayName: "Administrator", primaryRole: "admin", roles: ["admin"], isAdmin: true,
+                canAdjudicate: true, isReadOnly: false, allowedViews: [], mustChangePassword: false,
+                passkeyUserId: "YWRtaW5fdXNlcjAx", passkeyCount: 0, authSource: "local", keepSignedIn: true,
+                idleTimeoutSeconds: 0, absoluteTimeoutSeconds: 0, rpId: "portal.example.test", rpIdSupported: true,
+            },
+        }).as("getAdminSession");
+        cy.intercept({method: "GET", pathname: "/sensorhub/session/account/passkeys"}, {
+            statusCode: 200,
+            body: {rpId: "portal.example.test", rpIdSupported: true, passkeyUserId: "YWRtaW5fdXNlcjAx", acceptedCredentialIds: [], passkeys: []},
+        });
+        cy.intercept({method: "GET", pathname: "/sensorhub/session/admin/overview"}, (req) => {
+            req.reply({statusCode: 200, body: {users, federationTokens: [], policy: {}, recovery: {}}});
+        }).as("getOverview");
+        const phone = {
+            username: "pixel1", displayName: "pixel1", role: "mobile-ingest", roles: ["mobile-ingest"], enabled: true,
+            mustChangePassword: false, allowedViews: [], authSource: "local", passkeyCount: 0, activeSessions: 0,
+            createdAt: 1731860000000, lastLoginAt: 0,
+        };
+        cy.intercept({method: "POST", pathname: "/sensorhub/session/admin/users"}, (req) => {
+            expect(req.body.role).to.equal("mobile-ingest");
+            expect(req.body.allowedViews).to.deep.equal([]);
+            expect(req.body.mustChangePassword).to.equal(false);
+            users.push(phone);
+            req.reply({
+                statusCode: 201,
+                body: {
+                    user: phone, temporaryPassword: "PHON-EUPL-OADP-2026",
+                    inviteToken: "oscar_inv_cccccccccccc_NotForPhones", inviteExpiresAt: 1732464800000,
+                },
+            });
+        }).as("createUser");
+
+        cy.mount(
+            <LanguageProvider>
+                <UsersAccessManager />
+            </LanguageProvider>,
+        );
+        cy.wait(["@getAdminSession", "@getOverview"]);
+        cy.contains('[role="tab"]', "Users & Roles").click();
+        cy.get('[data-testid="add-user-button"]').click();
+        cy.get('[role="dialog"]').within(() => {
+            cy.contains("label", "User").parent().find("input").type("pixel1");
+            cy.get('[data-testid="user-role-select"]').parent().find('[role="combobox"]').click();
+        });
+        cy.get('li[data-value="mobile-ingest"]').click();
+        cy.get('[role="dialog"]').within(() => {
+            cy.get('[data-testid="user-phone-account-hint"]').should("be.visible");
+            cy.contains("label", "Restrict to Operational Views").should("not.exist");
+            cy.contains("button", "Save").click();
+        });
+        cy.wait("@createUser");
+
+        cy.contains("PHON-EUPL-OADP-2026").should("be.visible");
+        cy.get('[data-testid="open-single-invite-qr-btn"]').should("not.exist");
+        cy.contains("OSCAR-MIKE Phone Upload").should("be.visible");
+        cy.get('[data-testid="issue-qr-invite-pixel1"]').should("not.exist");
+    });
+
     it("surfaces 1-click Federation Service Token setup on Servers (NodeForm) and auto-switches when pasting oscar_fed_", () => {
         const store = configureStore({
             reducer: {oshSlice: oshReducer},

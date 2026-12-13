@@ -480,7 +480,7 @@
   "healthDescription": "Saúde de conexão ao vivo, falhas e saúde preditiva de longo prazo dos subsistemas para cada faixa, unidade móvel e host",
   "extendedOccupancyThreshold": "Limiar de ocupação prolongada",
   "savedForThisBrowser": "Salvo para este navegador",
-  "configuredInAdminPerLane": "Configurado por faixa no SensorHub Admin",
+  "configuredInAdminPerLane": "Configurado por faixa no Console de Administração",
   "minutes": "min",
   "healthyLanes": "Faixas saudáveis",
   "lanesWithFaults": "Faixas com falhas",
@@ -1575,5 +1575,7 @@
   "hostAdminVhdxCompactConfirmStats": "Telemetria atual: arquivo VHDX de {vhdx} ({ext4} dados ext4 ativos, {slack} espaço NTFS recuperável).",
   "hostAdminVhdxCompactConfirmStatsFallback": "Carregando telemetria do disco virtual WSL 2.",
   "hostAdminVhdxCompactConfirmBody": "OSCAR e PostgreSQL serão interrompidos brevemente (1-2 minutos) para executar CHECKPOINT no PostgreSQL, liberar blocos ext4 não usados, compactar ext4.vhdx e reiniciar verificando a integridade. Energia AC é obrigatória (falha segura em bateria). Enquanto aguarda um backup ativo, o OSCAR permanece online e você pode cancelar a espera antes do desligamento.",
-  "hostAdminVhdxCompactConfirmBtn": "Iniciar compactação segura"
+  "hostAdminVhdxCompactConfirmBtn": "Iniciar compactação segura",
+  "adminConsole": "Console de Administração",
+  "exportSiteReference": "Exportar referência do site"
 }

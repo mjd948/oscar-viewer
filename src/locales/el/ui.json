@@ -480,7 +480,7 @@
   "healthDescription": "Ζωντανή κατάσταση συνδέσεων, βλαβών και μακροχρόνιας προγνωστικής υγείας για κάθε λωρίδα, κινητή μονάδα και διακομιστή",
   "extendedOccupancyThreshold": "Όριο παρατεταμένης διέλευσης",
   "savedForThisBrowser": "Αποθηκευμένο στον περιηγητή",
-  "configuredInAdminPerLane": "Ρύθμιση ανά λωρίδα στο SensorHub Admin",
+  "configuredInAdminPerLane": "Ρύθμιση ανά λωρίδα στο Κονσόλα Διαχείρισης",
   "minutes": "λεπ.",
   "healthyLanes": "Υγιείς λωρίδες",
   "lanesWithFaults": "Λωρίδες με βλάβες",
@@ -1579,5 +1579,7 @@
   "hostAdminVhdxCompactConfirmStats": "Τρέχουσα τηλεμετρία: αρχείο VHDX {vhdx} ({ext4} ενεργά δεδομένα ext4, {slack} ανακτήσιμος χώρος NTFS).",
   "hostAdminVhdxCompactConfirmStatsFallback": "Φόρτωση τηλεμετρίας εικονικού δίσκου WSL 2.",
   "hostAdminVhdxCompactConfirmBody": "Το OSCAR και η PostgreSQL θα διακοπούν στιγμιαία (συνήθως 1-2 λεπτά) για CHECKPOINT, αποδέσμευση αχρησιμοποίητων μπλοκ ext4, συμπίεση του ext4.vhdx και αυτόματη επανεκκίνηση και έλεγχο υγείας. Απαιτείται τροφοδοσία AC (απορρίπτεται σε μπαταρία). Εάν εκτελείται αντίγραφο ασφαλείας με αναμονή, το OSCAR παραμένει ενεργό και μπορείτε να ακυρώσετε πριν τη διακοπή.",
-  "hostAdminVhdxCompactConfirmBtn": "Έναρξη ασφαλούς συμπίεσης"
+  "hostAdminVhdxCompactConfirmBtn": "Έναρξη ασφαλούς συμπίεσης",
+  "adminConsole": "Κονσόλα διαχείρισης",
+  "exportSiteReference": "Εξαγωγή αναφοράς εγκατάστασης"
 }

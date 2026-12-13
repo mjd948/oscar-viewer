@@ -456,7 +456,7 @@ describe("opt-in custom dashboards: validation, caps, layout scoping, and scale-
     });
 
     it("wires Video Guides #32–#40, Help glossary terms, and TrainingCurriculum labs across en, es, fr, and el", () => {
-        expect(VIDEO_GUIDES_CATALOG.length).to.equal(40);
+        expect(VIDEO_GUIDES_CATALOG.length).to.equal(42);
 
         const guide32 = getVideoGuideBySlug("32-custom-widget-dashboards");
         const guide33 = getVideoGuideBySlug("33-mobile-radiation-detectors");
@@ -465,6 +465,8 @@ describe("opt-in custom dashboards: validation, caps, layout scoping, and scale-
         const guide38 = getVideoGuideBySlug("38-operator-assessment-and-bulk-oversight");
         const guide39 = getVideoGuideBySlug("39-multi-year-operational-analytics-and-fleet-benchmarking");
         const guide40 = getVideoGuideBySlug("40-visual-diagnostic-rule-editor-and-host-admin-console");
+        const guide41 = getVideoGuideBySlug("41-site-architecture-and-network-reference");
+        const guide42 = getVideoGuideBySlug("42-admin-modules-subsystems-and-guardrails");
         expect(guide32?.badge).to.equal("32");
         expect(guide33?.badge).to.equal("33");
         expect(guide36?.badge).to.equal("36");
@@ -475,7 +477,9 @@ describe("opt-in custom dashboards: validation, caps, layout scoping, and scale-
         expect(guide39?.badge).to.equal("39");
         expect(guide39?.durationLabel).to.equal("51.5s");
         expect(guide40?.badge).to.equal("40");
-        expect(guide40?.durationLabel).to.equal("57s");
+        expect(guide40?.durationLabel).to.equal("68.5s");
+        expect(guide41?.badge).to.equal("41");
+        expect(guide42?.badge).to.equal("42");
 
         const dashboardsContextual = getContextualVideoGuidesForPath("/dashboards").map((g) => g.slug);
         const mapContextual = getContextualVideoGuidesForPath("/map").map((g) => g.slug);

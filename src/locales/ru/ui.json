@@ -480,7 +480,7 @@
   "healthDescription": "Состояние подключений, неисправностей и долгосрочная прогнозная диагностика подсистем в реальном времени для каждой полосы, мобильного модуля и узла",
   "extendedOccupancyThreshold": "Порог длительного проезда",
   "savedForThisBrowser": "Сохранено для этого браузера",
-  "configuredInAdminPerLane": "Настраивается для каждой полосы в SensorHub Admin",
+  "configuredInAdminPerLane": "Настраивается для каждой полосы в Консоль администратора",
   "minutes": "мин",
   "healthyLanes": "Исправные полосы",
   "lanesWithFaults": "Полосы с неисправностями",
@@ -1575,5 +1575,7 @@
   "hostAdminVhdxCompactConfirmStats": "Текущая телеметрия: файл VHDX {vhdx} ({ext4} активных данных ext4, {slack} высвобождаемого резерва NTFS).",
   "hostAdminVhdxCompactConfirmStatsFallback": "Загрузка телеметрии диска WSL 2.",
   "hostAdminVhdxCompactConfirmBody": "OSCAR и PostgreSQL будут кратковременно остановлены (обычно на 1-2 минуты) для выполнения CHECKPOINT PostgreSQL, освобождения неиспользуемых блоков ext4, сжатия ext4.vhdx и автоматического перезапуска с проверкой состояния. Требуется сетевое питание (при работе от батареи операция безопасно отклоняется). Во время ожидания резервного копирования OSCAR остаётся в работе, и ожидание можно отменить до остановки.",
-  "hostAdminVhdxCompactConfirmBtn": "Начать безопасное сжатие"
+  "hostAdminVhdxCompactConfirmBtn": "Начать безопасное сжатие",
+  "adminConsole": "Консоль администратора",
+  "exportSiteReference": "Экспорт справочника объекта"
 }

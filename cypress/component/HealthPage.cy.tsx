@@ -790,7 +790,7 @@ describe("Status of Health page", () => {
         cy.mount(healthView(laneMap));
 
         cy.get('[data-testid="health-threshold-summary"]').within(() => {
-            cy.contains("Configured per lane in SensorHub Admin");
+            cy.contains("Configured per lane in Admin Console");
             cy.contains("2 min");
         });
         cy.contains("Extended occupancy: Clear");

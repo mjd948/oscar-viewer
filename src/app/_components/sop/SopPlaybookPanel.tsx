@@ -38,6 +38,7 @@ import {
     SopSeverity,
 } from '@/lib/data/oscar/RuntimeExtensionsApi';
 import { getDefaultSopPack } from '@/lib/data/oscar/DefaultSopPack';
+import { localizeSopPackForDisplay } from '@/lib/data/oscar/localizeSopPack';
 import './SopPlaybookPanel.css';
 
 export interface SopPlaybookUiCopy {
@@ -51,6 +52,7 @@ export interface SopPlaybookUiCopy {
     stepsHeading: string;
     doNotHeading: string;
     recommendedCodesLabel: string;
+    codeChipLabel: string;
     escalationLabel: string;
     dispositionTableHeading: string;
     dispositionTableSubtitle: string;
@@ -75,6 +77,7 @@ const DEFAULT_SOP_PLAYBOOK_COPY: SopPlaybookUiCopy = {
     stepsHeading: 'Action Checklist',
     doNotHeading: 'Do NOT',
     recommendedCodesLabel: 'Typical Disposition Codes:',
+    codeChipLabel: 'Code {code}',
     escalationLabel: 'Escalation:',
     dispositionTableHeading: 'Disposition Codes (1–11) Practical Guide',
     dispositionTableSubtitle:
@@ -196,7 +199,15 @@ export default function SopPlaybookPanel({
     }, [isControlled]);
 
     const activeSop: ActiveSopResponse = sopResponse ?? fetchedSop;
-    const pack = activeSop.pack;
+    const pack = React.useMemo(
+        () => localizeSopPackForDisplay(
+            activeSop,
+            language,
+            bundle.admin.sopDefaultPack,
+            getEnglishLocaleBundle().admin.sopDefaultPack,
+        ),
+        [activeSop, bundle.admin.sopDefaultPack, language],
+    );
     const focusSet = React.useMemo(
         () => new Set(focusScenarioIds ?? []),
         [focusScenarioIds],
@@ -213,8 +224,17 @@ export default function SopPlaybookPanel({
     const hasFilteredScenarios =
         compact && focusSet.size > 0 && visibleScenarios.length < pack.scenarios.length;
 
+    const formatCodeChip = (code: number): string =>
+        copy.codeChipLabel.replace('{code}', String(code));
+
     const resolveCodeLabel = (code: number, fallbackLabel: string): string => {
         if (!activeSop.customActive && code >= 1 && code <= 11) {
+            const localizedPackLabel = language !== 'en'
+                ? bundle.admin.sopDefaultPack?.dispositionGuidance?.[String(code) as keyof NonNullable<typeof bundle.admin.sopDefaultPack>['dispositionGuidance']]?.label
+                : undefined;
+            if (localizedPackLabel && localizedPackLabel.trim()) {
+                return localizedPackLabel;
+            }
             const key = `adjudicationCode.${code}`;
             const localized = t(key);
             if (localized && localized !== key) {
@@ -447,7 +467,7 @@ export default function SopPlaybookPanel({
                                                         key={code}
                                                         size="small"
                                                         variant="outlined"
-                                                        label={`Code ${code}`}
+                                                        label={formatCodeChip(code)}
                                                         sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }}
                                                     />
                                                 ))}
@@ -515,7 +535,7 @@ export default function SopPlaybookPanel({
                                                             <Chip
                                                                 size="small"
                                                                 variant="outlined"
-                                                                color={getDispositionGroupColor(entry.group)}
+                                                                color={getDispositionGroupColor(entry.canonicalGroup)}
                                                                 label={entry.group}
                                                                 sx={{ height: 18, fontSize: '0.66rem', fontWeight: 700 }}
                                                             />

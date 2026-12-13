@@ -51,8 +51,8 @@ import {
     AdminUserSummary,
     EnrolledInviteCard,
     isExternalSsoAuthSource,
-    OscarRoleId,
     OscarSessionInfo,
+    OscarUserRoleId,
     PasskeyListResponse,
     syncClientUserDetails,
 } from '@/lib/data/oscar/AuthSessionApi';
@@ -106,7 +106,7 @@ export default function UsersRolesPanel({
     const [editingUser, setEditingUser] = React.useState<AdminUserSummary | null>(null);
     const [formUsername, setFormUsername] = React.useState('');
     const [formDisplayName, setFormDisplayName] = React.useState('');
-    const [formRole, setFormRole] = React.useState<OscarRoleId>('operator');
+    const [formRole, setFormRole] = React.useState<OscarUserRoleId>('operator');
     const [formViewsText, setFormViewsText] = React.useState('');
     const [formAutoTempPw, setFormAutoTempPw] = React.useState(true);
     const [formExplicitPw, setFormExplicitPw] = React.useState('');
@@ -137,6 +137,8 @@ export default function UsersRolesPanel({
     const handleSaveUser = async (e: React.FormEvent) => {
         e.preventDefault();
         onSetBanner(null);
+        // Neither an admin nor a phone upload account is scoped by operational views.
+        const unscoped = formRole === 'admin' || formRole === 'mobile-ingest';
         const parsedViews = formViewsText
             .split(/[,\s;]+/)
             .map((v) => v.trim().toLowerCase())
@@ -147,7 +149,7 @@ export default function UsersRolesPanel({
                 const res = await adminUpdateUser(editingUser.username, {
                     displayName: formDisplayName,
                     role: formRole,
-                    allowedViews: formRole === 'admin' ? [] : parsedViews,
+                    allowedViews: unscoped ? [] : parsedViews,
                 });
                 if (editingUser.username === session?.username && passkeyData?.rpIdSupported) {
                     void syncClientUserDetails(
@@ -162,12 +164,14 @@ export default function UsersRolesPanel({
                     username: formUsername.trim(),
                     displayName: formDisplayName.trim() || formUsername.trim(),
                     role: formRole,
-                    allowedViews: formRole === 'admin' ? [] : parsedViews,
+                    allowedViews: unscoped ? [] : parsedViews,
                     password: formAutoTempPw ? undefined : formExplicitPw,
-                    mustChangePassword: formAutoTempPw ? true : formMustChangePw,
+                    // A phone signs in from OSCAR-MIKE and cannot change its password there.
+                    mustChangePassword: formRole === 'mobile-ingest' ? false : formAutoTempPw ? true : formMustChangePw,
                 });
                 if (res.temporaryPassword) {
-                    const card: EnrolledInviteCard | undefined = res.inviteToken
+                    // The web sign-in invite (QR) is no use to a phone: show just the password to type into the app.
+                    const card: EnrolledInviteCard | undefined = res.inviteToken && formRole !== 'mobile-ingest'
                         ? {
                             user: res.user,
                             createdNew: true,
@@ -434,7 +438,8 @@ export default function UsersRolesPanel({
                                         <TableCell>{formatDateTime(u.lastLoginAt, locale)}</TableCell>
                                         <TableCell align="right">
                                             <Stack direction="row" spacing={0.75} justifyContent="flex-end">
-                                                {u.enabled && !uIsExternalSso && (
+                                                {/* A web sign-in invite is no use to a phone upload account. */}
+                                                {u.enabled && !uIsExternalSso && u.role !== 'mobile-ingest' && (
                                                     <Button
                                                         size="small"
                                                         startIcon={<QrCode2RoundedIcon fontSize="small" />}
@@ -518,9 +523,10 @@ export default function UsersRolesPanel({
                                     labelId="user-role-select-label"
                                     label={copy.colRole}
                                     value={formRole}
-                                    onChange={(e) => setFormRole(e.target.value as OscarRoleId)}
+                                    onChange={(e) => setFormRole(e.target.value as OscarUserRoleId)}
+                                    inputProps={{ 'data-testid': 'user-role-select' }}
                                 >
-                                    {(['admin', 'operator', 'viewer'] as OscarRoleId[]).map((r) => (
+                                    {(['admin', 'operator', 'viewer', 'mobile-ingest'] as OscarUserRoleId[]).map((r) => (
                                         <MenuItem key={r} value={r}>
                                             <Box>
                                                 <Typography variant="body2" fontWeight={600}>
@@ -535,7 +541,13 @@ export default function UsersRolesPanel({
                                 </Select>
                             </FormControl>
 
-                            {formRole !== 'admin' && (
+                            {formRole === 'mobile-ingest' && (
+                                <Alert severity="info" data-testid="user-phone-account-hint">
+                                    {copy.phoneAccountHint}
+                                </Alert>
+                            )}
+
+                            {formRole !== 'admin' && formRole !== 'mobile-ingest' && (
                                 <TextField
                                     label={copy.gateViewsInputLabel}
                                     helperText={copy.gateViewsHelper}
@@ -567,15 +579,17 @@ export default function UsersRolesPanel({
                                                 autoComplete="new-password"
                                                 inputProps={{ minLength: 14, maxLength: 512, spellCheck: false }}
                                             />
-                                            <FormControlLabel
-                                                control={
-                                                    <Checkbox
-                                                        checked={formMustChangePw}
-                                                        onChange={(_e, checked) => setFormMustChangePw(checked)}
-                                                    />
-                                                }
-                                                label={copy.requirePwChangeOnLoginLabel}
-                                            />
+                                            {formRole !== 'mobile-ingest' && (
+                                                <FormControlLabel
+                                                    control={
+                                                        <Checkbox
+                                                            checked={formMustChangePw}
+                                                            onChange={(_e, checked) => setFormMustChangePw(checked)}
+                                                        />
+                                                    }
+                                                    label={copy.requirePwChangeOnLoginLabel}
+                                                />
+                                            )}
                                         </>
                                     )}
                                 </>

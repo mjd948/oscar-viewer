@@ -79,7 +79,7 @@
     "roles": {
       "admin": {
         "label": "المسؤول",
-        "desc": "تحكم كامل في OSCAR Viewer، والمستخدمين والصلاحيات، ورموز الاتحاد، وSensorHub Admin."
+        "desc": "تحكم كامل في OSCAR Viewer، والمستخدمين والصلاحيات، ورموز الاتحاد، ووحدة الإدارة."
       },
       "operator": {
         "label": "المشغّل",
@@ -88,8 +88,13 @@
       "viewer": {
         "label": "عارض (للقراءة فقط)",
         "desc": "صلاحية القراءة فقط للمسارات المباشرة، والأحداث التاريخية، والفيديو/الأشكال الموجية، والتقارير (لا يمكنه البتّ في الإنذارات أو تعديل الإعدادات)."
+      },
+      "mobile-ingest": {
+        "label": "رفع هاتف OSCAR-MIKE",
+        "desc": "يسمح لهاتف OSCAR-MIKE بإرسال قراءاته وإنذاراته إلى ممره المتنقل. لا يمكنه تسجيل الدخول إلى واجهة الويب."
       }
     },
+    "phoneAccountHint": "لهاتف OSCAR-MIKE. يمكن لهذا الحساب الرفع إلى حاوية mobile فقط ولا يستخدم واجهة الويب، لذا لا يُطلب منه تغيير كلمة المرور أبدًا. أدخل اسم المستخدم وكلمة المرور في التطبيق، ثم أضف اسم المستخدم إلى المستخدمين المسموح لهم في ممر الهاتف (وحدة تحكم الإدارة، الكواشف المتنقلة).",
     "accountSummaryTitle": "ملخص الحساب المسجّل دخوله",
     "staySignedInBadge": "يبقى مسجلاً للدخول حتى النقر على تسجيل الخروج",
     "timedSessionBadge": "تنتهي تلقائياً بعد {idle} دقيقة من الخمول / {max} ساعة كحد أقصى",
@@ -555,7 +560,8 @@
       "high": "أولوية عالية",
       "medium": "قياسي",
       "info": "إرشاد"
-    }
+    },
+    "codeChipLabel": "الرمز {code}"
   },
   "sopTrainingFlow": {
     "cardTitle": "تخصيص مسار تدريب الموقع",
@@ -597,5 +603,387 @@
     "resetBtn": "إعادة ضبط المسار للافتراضي",
     "saveSuccessMsg": "تم حفظ تخصيص مسار تدريب الموقع.",
     "unsavedChangesHint": "توجد تغييرات غير محفوظة في مسار التدريب — انقر على حفظ مسار التدريب لنشرها عبر جميع وحدات التحكم."
+  },
+  "sopDefaultPack": {
+    "organizationName": "إجراء التشغيل القياسي الافتراضي لبوابات الإشعاع",
+    "siteName": "المرجع التشغيلي الافتراضي (يُستبدل بإجراء التشغيل القياسي للموقع)",
+    "summary": "إجراءات فرز قياسية بلغة واضحة لبوابات الكشف الإشعاعي مدمجة مع OSCAR. يمكن للمسؤولين رفع ملف إجراء تشغيل قياسي مخصص للمؤسسة (.json) ضمن «إضافات وقت التشغيل» لتخصيص جهات التصعيد وخطوات الفرز وإرشادات رموز التصرف المحلية.",
+    "notes": "يمكن للمسؤولين تخصيص كل سيناريو وقناة تواصل وإرشاد تصرف وقاعدة تدريب (trainingFlow) عبر رفع حزمة إجراء التشغيل القياسي للمؤسسة (.json) في إضافات وقت التشغيل -> إجراء التشغيل القياسي للمؤسسة.",
+    "contacts": {
+      "shiftSupervisor": {
+        "role": "مشرف النوبة / قائد بوابة التفتيش",
+        "channel": "اللاسلكي الرئيسي للبوابة / التحويلة الداخلية لمكتب النوبة",
+        "whenToContact": "أي إنذار نيوتروني أو غاما+نيوترون، أو شحنة محجوبة/مشبوهة، أو إنذار أولي غير محلول، أو عبث بخزانة المسار."
+      },
+      "secondaryInspection": {
+        "role": "التفتيش الثانوي / مسؤول السلامة الإشعاعية (RSO)",
+        "channel": "الخط الساخن لمنطقة التفتيش الثانوي / مسؤول السلامة الإشعاعية المناوب",
+        "whenToContact": "المركبات المحوَّلة للتحليل الطيفي بجهاز RIID المحمول (.n42)، أو فحص الأشعة السينية للشحنات عالية العدد الذري (High-Z)، أو إنذار حقيقي مؤكد بالرمز 1 أو 2."
+      },
+      "maintenance": {
+        "role": "فني صيانة الموقع / دعم فريق الصيانة النووية (NMT)",
+        "channel": "مركز الصيانة / حزمة تسليم NMT",
+        "whenToContact": "أعطال غاما العالية/المنخفضة أو النيوترون العالي المستمرة، أو انقطاع بوابة RPM/الكاميرا، أو تنبيهات التشخيص التنبؤي في /health."
+      },
+      "reachback": {
+        "role": "الدعم الفني المختص (Reachback) / مكتب العمليات الوطني",
+        "channel": "هاتف الدعم المختص / نقل الإنذارات عبر رمز QR دون اتصال",
+        "whenToContact": "أطياف نظائر غير معروفة أو مواد نووية خاصة SNM (U-235، Pu-239)، أو شذوذ حجب عالي Z، أو تصعيدات المرور المتعدد عبر المواقع."
+      }
+    },
+    "scenarios": {
+      "neutron-snm": {
+        "title": "إنذار نيوترون أو غاما+نيوترون (احتمال مادة نووية خاصة SNM)",
+        "summary": "إنذار إشعاعي بأعلى أولوية يشير إلى احتمال وجود مادة نووية خاصة (SNM) أو مصدر نيوتروني غير محجوب. لا يقوم OSCAR مطلقاً بإلغاء إنذارات النيوترون تلقائياً.",
+        "trigger": "صف الأولوية القصوى في لوحة التحكم بحالة = Neutron أو Gamma & Neutron | شريط الإنذار النشط الأحمر العام الذي يُبلغ عن قراءات نيوترون أعلى من الخلفية",
+        "steps": [
+          "أوقف المركبة فوراً عند البوابة أو رافقها مباشرة إلى التفتيش الثانوي وفق إجراءات الأمن المعتمدة في الموقع.",
+          "أبلغ مشرف النوبة ومسؤول السلامة الإشعاعية (RSO) فوراً — لا تتعامل مع إنذار النيوترون أو تُنهِهِ بمفردك أبداً.",
+          "افتح «تفاصيل الحدث» للتحقق من أقصى معدل عدّ نيوتروني وخلفية النيوترون وتسلسل الإطارات الخمسة للكاميرا وأي حجب عالي Z مرتبط في أشعة الشحن (WCO UFF).",
+          "أبقِ حالة التفتيش الثانوي على «مطلوب» حتى يكتمل المسح المحمول بالنيوترون/RIID والتحقق الطيفي لملف .n42.",
+          "أرفق طيف .n42 الثانوي، وحدد النظائر المؤكدة، وأدخل ملاحظات النوبة كاملة، ثم أرسل رمز التصرف المعتمد بموافقة المشرف."
+        ],
+        "doNot": [
+          "لا تقم بالبتّ الجماعي أو إنهاء إنذار نيوترون دون قياسات ثانوية مؤكدة بجهاز نيوترون/RIID محمول.",
+          "لا تصنّف إنذار النيوترون على أنه NORM (الرمز 4) أو نظير طبي (الرمز 3) — فلا أيّ منهما يُصدر نيوترونات.",
+          "لا تُفرج عن المركبة إذا ترافق ارتفاع النيوترون مع انخفاض قراءات غاما (حجب كثيف)."
+        ],
+        "escalation": "تصعيد فوري وإلزامي إلى مشرف النوبة ومسؤول السلامة الإشعاعية (RSO) ومكتب عمليات Reachback."
+      },
+      "gamma-point-source": {
+        "title": "إنذار مصدر نقطي موضعي لغاما (المراجعة الأولية والتحويل للثانوي)",
+        "summary": "إنذار غاما فقط يتطلب إجراءً ويظهر بخط عريض في قائمة لوحة التحكم. راجع الفيديو وشكل منحنى العدّ وهوية OCR وبيان الشحنة قبل القرار بالإفراج أو التحويل.",
+        "trigger": "صف إنذار نشط في لوحة التحكم بحالة = Gamma (غير مبتوت فيه) | ذروة غاما حادة وموضعية في لوح أو لوحين للكاشف بدلاً من ارتفاع موحّد عبر الشحنة",
+        "steps": [
+          "انقر على صف الإنذار بالخط العريض في لوحة التحكم (/) لفتح «معاينة الحدث» أو «تفاصيل الحدث» الكاملة.",
+          "راجع جميع إطارات الكاميرا الخمسة المحفوظة (frame-01 إلى frame-05) وتأكد من المركبة أو الحاوية أو الشخص المعني بدقة.",
+          "قارن منحنى عدّ غاما بالخلفية (NSIGMA) وتحقق مما إذا كانت الذروة موضعية (احتمال مصدر نقطي أو مريض طبي) أم عريضة وموحدة (احتمال NORM).",
+          "تحقق من رقم الحاوية أو لوحة المركبة المقترح عبر OCR، وراجع سجل المرور المتعدد، وافحص صورة الأشعة السينية للشحنة (WCO UFF) المرتبطة عند تفعيلها.",
+          "إذا تأكد السبب البريء (طبي الرمز 3، أو NORM الرمز 4، أو شحنة مصرّح بها الرمز 5)، أرسل رمز التصرف المناسب وملاحظات النوبة؛ وإلا فاضبط التفتيش الثانوي = مطلوب وحوّل المركبة."
+        ],
+        "doNot": [
+          "لا تنقر على «إقرار بالاطلاع (Acknowledge)» وتغادر — فالإقرار يزيل فقط علامة عدم القراءة ولا يُعدّ بتّاً في الإنذار.",
+          "لا تختر الرمز 6 (تفتيش مادي سلبي) أو الرمز 7 (RIID خلفية فقط) دون إتمام الفحص الثانوي المقابل فعلياً.",
+          "لا تُفرج عن مركبة تُظهر شذوذ حجب عالي Z غير مفسّر في الأشعة السينية دون تفتيش ثانوي."
+        ],
+        "escalation": "حوّل المركبة إلى التفتيش الثانوي وأبلغ مشرف النوبة متى تعذّر تأكيد هوية المصدر في الفحص الأولي."
+      },
+      "norm-and-extended": {
+        "title": "شحنة NORM (الرمز 4)، مرور طبي (الرمز 3)، إفراج آلي EML (الرمز 9999) وإشغال مطوّل (الرمز 9998)",
+        "summary": "ميّز بين حالات المرور البريئة المعتادة (NORM/طبي) وتوقف المركبات وبين التهديدات الحقيقية مع تدقيق قرارات البتّ التلقائي في OSCAR.",
+        "trigger": "ارتفاع غاما موحّد عبر الألواح الأربعة لشحنة سائبة (سماد البوتاس K-40، الغرانيت، بلاط السيراميك، رمل القطط) | مركبة ركاب تقل مريضاً خضع حديثاً لتصوير أو علاج نووي طبي (مثل Tc-99m أو I-131) | صف تلقائي بالرمز 9999 (EML غير تهديد) أو الرمز 9998 (إشغال مطوّل غاما) في الأحداث",
+        "steps": [
+          "للشحنات السائبة ذات ملف غاما الموحّد، تحقق من بيان الشحنة والمظهر البصري للمركبة (مثل شاحنة سماد أو أحجار) قبل تسجيل الرمز 4 (تم العثور على NORM).",
+          "لمركبات الركاب التي يُبلّغ فيها السائق أو الراكب عن إجراء طبي حديث بالنظائر، اتبع إجراءات الخصوصية والتحقق المحلية وسجّل الرمز 3 (تم العثور على نظير طبي).",
+          "للنقل الإشعاعي المرخّص والموسوم بملصقات ووثائق نقل سارية، سجّل الرمز 5 (شحنة مصرّح بها لمواد مشعة) — ولا تستخدم أبداً الرمز 4 أو إنذاراً كاذباً.",
+          "لحالات الإشغال المطوّل بالرمز 9998، تحقق في «العرض المباشر للمسار» من انسياب الحركة وعدم وجود إنذار نيوترون؛ وراجع دورياً صفوف الرمزين 9999/9998 في سجل الأحداث."
+        ],
+        "doNot": [
+          "لا تخلط بين الرمز 4 (مواد NORM طبيعية غير خاضعة للرقابة) والرمز 5 (شحنة مشعة مصرّح بها/مرخصة) والرمزين 6/7 (إنذار كاذب — لا توجد مادة).",
+          "لا تتجاهل أعطال الإشغال المطوّل المتكررة في مسار فارغ — فحساسات الإشغال غير المحاذية قد تُخفي عبوراً حقيقياً.",
+          "لا تُغيّر تصعيد إنذار نيوترون إلى NORM أو إشغال مطوّل أبداً."
+        ],
+        "escalation": "صعّد إلى التفتيش الثانوي إذا تعارض البيان أو نوع المركبة أو توزيع القراءات المكاني مع توقعات NORM أو الحالات الطبية البريئة."
+      },
+      "detector-fault-offline": {
+        "title": "عطل كاشف (GH / GL / NH)، مسار غير متصل أو عبث بالخزانة (TT)",
+        "summary": "لا يمكن لبوابة معطّلة أو تعرّضت للعبث أو غير متصلة فحص المرور بموثوقية. راجع «حالة الصحة (/health)» واحمِ سلامة الفحص فوراً.",
+        "trigger": "مؤشر أحمر لعطل — غاما مرتفعة (GH) أو غاما منخفضة (GL) أو نيوترون مرتفع (NH) | تنبيه عبث نشط بالخزانة (TT) أو حالة RPM / كاميرا غير متصلة في /health",
+        "steps": [
+          "افتح «حالة الصحة (/health)» فوراً للتحقق من المسار والنظام الفرعي المتأثر (RPM أو الكاميرا أو مفتاح العبث أو الخادم).",
+          "اعتبر المركبات العابرة عبر بوابة معطّلة أو غير متصلة «غير متحقق منها» حتى تعود الحالة طبيعية؛ وحوّل المرور إلى مسار عامل متى أمكن.",
+          "عند حدوث عبث بالخزانة (TT)، افحص حاوية الكاشف ميدانياً وأبلغ مشرف النوبة قبل مسح تنبيه العبث.",
+          "راجع «مشكلات الصيانة (/health?tab=issues)» للاطلاع على الأسباب التشخيصية بلغة واضحة والفحوص الموصى بها، ثم اختر «تحويل للصيانة» أو صدّر حزمة تسليم NMT."
+        ],
+        "doNot": [
+          "لا تمسح تنبيه عبث الخزانة (TT) عن بُعد دون تحقق ميداني من سلامة الخزانة ووجود تصريح.",
+          "لا تُعلّم عطلاً مادياً كـ «محلول» قبل أن يُكمل الفني الإصلاح فعلياً — استخدم «تحويل للصيانة»."
+        ],
+        "escalation": "أبلغ مشرف النوبة فوراً عند العبث (وسجّل الرمز 10 إن كان غير مصرح به) واستدعِ صيانة الموقع / NMT لأعطال الكاشف."
+      },
+      "ups-power-loss": {
+        "title": "انقطاع كهرباء UPS للمنشأة والإيقاف المنظّم الآمن",
+        "summary": "حافظ على استمرارية فحص الإنذارات وامنع تلف قاعدة البيانات أو ملفات Parquet عند انقطاع الكهرباء العمومية وانتقال الخادم إلى بطارية UPS.",
+        "trigger": "شريط عام أحمر أو كهرماني لانقطاع طاقة UPS في OSCAR Viewer | تحذير UPS على البطارية / بطارية منخفضة في حالة الصحة (/health?tab=infrastructure)",
+        "steps": [
+          "تحقق من نسبة شحن بطارية UPS المتبقية ووقت التشغيل المقدّر في «حالة الصحة (/health?tab=infrastructure)».",
+          "أكمل وأرسل أي قرارات بتّ مفتوحة فوراً قبل وصول البطارية إلى عتبة الإيقاف المنظّم المحددة.",
+          "اسمح لخدمة إيقاف UPS التلقائية في OSCAR بتنفيذ PostgreSQL CHECKPOINT وإيقاف الحاويات بنظافة عند وصول البطارية لمستوى حرج.",
+          "أبلغ مرافق الموقع ومشرف النوبة لتشغيل المولد الاحتياطي أو تفعيل بروتوكولات الفحص اليدوي المحمول."
+        ],
+        "doNot": [
+          "لا تفصل كابلات الطاقة ولا تُعد تشغيل خادم OSCAR قسرياً أثناء تنفيذ الإيقاف المنظّم عبر UPS.",
+          "لا تترك قرارات بتّ حرجة لإنذارات النيوترون/SNM غير مُرسلة في مسودات المتصفح أثناء انقطاع الكهرباء."
+        ],
+        "escalation": "أبلغ إدارة المرافق/الصيانة الكهربائية ومشرف النوبة فوراً عند استمرار انقطاع التيار الكهربائي."
+      },
+      "hub-network-offline": {
+        "title": "انقطاع مركز الاتحاد / WAN / OIDC والتشغيل الآمن دون اتصال",
+        "summary": "حافظ على استمرار الفحص الأولي والبتّ وتسليم ملفات الدعم المختص دون توقف عند انقطاع شبكات WAN أو أنفاق VPN أو تسجيل الدخول الموحّد المركزي.",
+        "trigger": "تعذر الوصول إلى مركز الاتحاد / العقدة البعيدة أو عدم توفر تسجيل الدخول OIDC SSO | شريط انقطاع WAN أو تعذر الوصول لخادم Reachback",
+        "steps": [
+          "واصل الفحص المحلي في البوابة دون انقطاع — يحفظ OSCAR جميع القراءات والفيديوهات وقرارات البتّ محلياً على خادم الموقع.",
+          "سجّل الدخول باستخدام اسم المستخدم وكلمة المرور المحليين في OSCAR أو مفتاح مرور FIDO2 دون اتصال عند تعذر الوصول إلى OIDC SSO المركزي.",
+          "لمشاركة حزم الإنذارات ذات الأولوية مع الدعم المختص أو كبائن التفتيش الثانوي دون شبكة، صدّر رمز QR غير متصل أو ملف .oscar-alarm.json عبر «نقل الإنذارات (/alarm-transfer)».",
+          "فور عودة الاتصال بالشبكة، تحقق من حالة مزامنة العقد البعيدة في «حالة الصحة (/health)»."
+        ],
+        "doNot": [
+          "لا توقف فحص المسارات ولا تنتظر عودة SSO السحابي أو المركز أثناء إنذار نشط — تعمل المصادقة المحلية بنسبة 100% دون اتصال.",
+          "لا ترسل لقطات شاشة خام غير منقحة عبر أجهزة شخصية طالما تتوفر حزمة نقل الإنذارات المدمجة في OSCAR."
+        ],
+        "escalation": "أبلغ تقنية المعلومات / عمليات الشبكة بالموقع ومشرف النوبة إذا استمر انقطاع WAN أو مركز الاتحاد."
+      }
+    },
+    "dispositionGroups": {
+      "real": "إنذار حقيقي",
+      "innocent": "إنذار بريء",
+      "falseAlarm": "إنذار كاذب",
+      "testMaintenance": "اختبار/صيانة",
+      "tamperFault": "عبث/عطل",
+      "other": "أخرى"
+    },
+    "dispositionGuidance": {
+      "1": {
+        "group": "إنذار حقيقي",
+        "label": "الرمز 1: تم العثور على مواد مهربة",
+        "whenToUse": "أكد التفتيش الثانوي وجود مادة مشعة أو نووية غير مشروعة أو غير مصرح بها أو محظورة (مثل SNM أو مصدر مهرب).",
+        "example": "أكد جهاز RIID المحمول وجود U-235 أو Pu-239 غير مدرج في البيان أو مصدر Cs-137 مخفي داخل شحنة تجارية.",
+        "doNotConfuseWith": "لا تستخدمه أبداً للشحنات المصرّح بها/المرخصة قانونياً (الرمز 5) أو الشحنات الطبيعية البريئة المؤكدة (الرمز 4)."
+      },
+      "2": {
+        "group": "إنذار حقيقي",
+        "label": "الرمز 2: أخرى (إنذار حقيقي)",
+        "whenToUse": "مصدر مشع حقيقي مؤكد أو شذوذ صناعي محجوب/غير مصرح به عالي الاشتباه يتطلب إجراء أمنياً/RSO خارج نطاق الرمز 1.",
+        "example": "مصدر تصوير إشعاعي صناعي غير مصرح به (Ir-192/Co-60) أو شذوذ شحنة محجوبة عالية Z محتجزة لقرار RSO/Reachback.",
+        "doNotConfuseWith": "مختلف عن الرمز 6 (تفتيش مادي سلبي) — لا تُخفّض أبداً تصنيف شحنة محجوبة أو مشبوهة إلى إنذار كاذب."
+      },
+      "3": {
+        "group": "إنذار بريء",
+        "label": "الرمز 3: تم العثور على نظير طبي",
+        "whenToUse": "إنذار غاما فقط تم التحقق من صدوره عن سائق أو راكب أو مريض عولج مؤخراً بمادة صيدلانية إشعاعية تشخيصية أو علاجية.",
+        "example": "سائق سيارة ركاب (لوحة MED42) خضع مؤخراً لفحص قلب بـ Tc-99m أو علاج غدة درقية بـ I-131 وتم التأكد منه في الفحص الثانوي.",
+        "doNotConfuseWith": "لا تستخدمه أبداً إذا كانت قراءات النيوترون مرتفعة أو كان المصدر داخل شحنة تجارية وليس في شخص."
+      },
+      "4": {
+        "group": "إنذار بريء",
+        "label": "الرمز 4: تم العثور على NORM",
+        "whenToUse": "إنذار غاما مؤكد كمادة مشعة طبيعية المنشأ (نظائر طبيعية بريئة غير خاضعة للرقابة في شحنات تجارية سائبة).",
+        "example": "شاحنة مسطحة أو حاوية تحمل سماد بوتاس (K-40) أو ألواح غرانيت أو بلاط سيراميك أو رمل قطط بملف غاما موحّد وبيان مطابق.",
+        "doNotConfuseWith": "مختلف بوضوح عن الرمز 5 (شحنة مشعة مرخصة/مصرّح بها) والرمز 6 (تفتيش مادي سلبي — لا توجد مادة) والرمز 7 (RIID خلفية فقط)."
+      },
+      "5": {
+        "group": "إنذار بريء",
+        "label": "الرمز 5: شحنة مصرّح بها لمواد مشعة",
+        "whenToUse": "شحنة مواد مشعة تجارية أو طبية أو صناعية مرخصة ومُعلنة وموسومة حسب الأصول وتمت مطابقتها مع مستندات النقل.",
+        "example": "ناقل مرخّص للمستحضرات الصيدلانية الإشعاعية أو مقياس صناعي مدرج بالبيان يحمل مستندات نقل أممية وملصقات DOT/ADR سارية.",
+        "doNotConfuseWith": "مختلف بوضوح عن الرمز 4 (NORM طبيعي غير خاضع للرقابة) والرموز 6–8 (إنذار كاذب — فالمادة المشعة الحقيقية موجودة هنا لكنها مصرح بها ومرخصة)."
+      },
+      "6": {
+        "group": "إنذار كاذب",
+        "label": "الرمز 6: تفتيش مادي سلبي",
+        "whenToUse": "أكد التفتيش المادي الثانوي الشامل للمركبة والشحنة عدم وجود أي مصدر مشع وعدم وجود أي حجب غير مصرح به يفسّر الإنذار.",
+        "example": "فحص شاحنة مسطحة فارغة أو حافلة مفتوحة بالكامل وتأكيد خلوّها من أي مصدر أو مقصورات محجوبة بعد نبضة بوابة عابرة.",
+        "doNotConfuseWith": "لا تخلطه مع الشحنات المحجوبة أو المشبوهة (استخدم الرمز 2 إنذار حقيقي أو صعّد) ولا تستخدمه إذا تعذر تفتيش شحنة كثيفة."
+      },
+      "7": {
+        "group": "إنذار كاذب",
+        "label": "الرمز 7: جهاز RIID/ASP يُظهر الخلفية فقط",
+        "whenToUse": "قاس جهاز RIID المحمول الثانوي أو البوابة الطيفية الخلفية الإشعاعية المحيطة فقط دون أي بصمة نظائرية مرتفعة عبر المركبة.",
+        "example": "انجراف غاز الرادون بفعل المطر أو ضجيج لحظي للكاشف حيث يؤكد المسح الكامل بجهاز RIID المحمول الخلفية المحيطة فقط.",
+        "doNotConfuseWith": "يتطلب قياساً فعلياً مكتملاً بـ RIID/ASP — لا تستخدمه للإنذارات غير المحلولة دون مسح ثانوي (صعّد أو سجّل الرمز 11 مع ملاحظات الحادث)."
+      },
+      "8": {
+        "group": "إنذار كاذب",
+        "label": "الرمز 8: أخرى (إنذار كاذب)",
+        "whenToUse": "إنذار كاذب مؤكد ناجم عن عامل محدد غير مرتبط بمصدر خارج الرمزين 6 و7.",
+        "example": "تداخل من المسار المجاور بسبب مركبة نظير طبي مؤكدة عبرت البوابة المجاورة في نفس الثانية.",
+        "doNotConfuseWith": "وثّق السبب المؤكد غير المرتبط بمصدر بوضوح في ملاحظات النوبة."
+      },
+      "9": {
+        "group": "اختبار/صيانة",
+        "label": "الرمز 9: نشاط اختبار أو صيانة أو تدريب مصرح به",
+        "whenToUse": "معايرة مجدولة للكاشف، أو فحص بمصدر معايرة، أو أعمال صيانة فنية، أو تمرين تدريبي مصرح به للمشغلين.",
+        "example": "فني صيانة يمرّ بمصدر معايرة مسجّل عبر المسار 01 أثناء صيانة وقائية مجدولة.",
+        "doNotConfuseWith": "لا تختره أبداً دون تصريح مؤكد من مشرف النوبة أو أمر عمل صيانة نشط."
+      },
+      "10": {
+        "group": "عبث/عطل",
+        "label": "الرمز 10: نشاط غير مصرح به",
+        "whenToUse": "فتح غير مصرح به لخزانة كاشف، أو عبث مادي، أو تدخل متعمد في معدات الفحص بالبوابة.",
+        "example": "تفعيل مفتاح العبث بالخزانة (TT) دون وجود تذكرة صيانة مجدولة مسجلة.",
+        "doNotConfuseWith": "استخدم الرمز 9 لدخول الفني المصرح به للخزانة؛ وأبلغ الأمن ومشرف النوبة فوراً عند الرمز 10."
+      },
+      "11": {
+        "group": "أخرى",
+        "label": "الرمز 11: أخرى",
+        "whenToUse": "الحالات الاستثنائية أو غير المحلولة التي لا تغطيها الرموز 1–10 (مثل متابعة جهة خارجية أو هروب مركبة عند عدم توفر رمز مخصص 101+).",
+        "example": "غادرت المركبة المسار قبل التحويل الثانوي؛ تم تعميم بلاغ أمني وتسجيل رقم حادث المشرف.",
+        "doNotConfuseWith": "أدرج دائماً ملاحظات توضيحية كاملة ومراجع المشرف/الحادث — لا تترك ملاحظات النوبة فارغة أبداً."
+      }
+    }
+  },
+  "adminConsole": {
+    "pageTitle": "وحدة إدارة OSCAR",
+    "pageSubtitle": "إعداد المسارات وخدمة OSCAR والكواشف المحمولة ومخطط الموقع ووحدات SensorHub ومرجع بنية الموقع دون أسرار.",
+    "adminRequired": "يلزم دور المسؤول للوصول إلى وحدة إدارة OSCAR.",
+    "returnToDashboard": "العودة إلى لوحة التحكم",
+    "tablistLabel": "OSCAR Admin Console sections",
+    "moreTabsLabel": "More admin sections",
+    "tabLanes": "المسارات وCSV",
+    "tabOscarService": "خدمة OSCAR",
+    "tabMobileDetectors": "الكواشف المحمولة",
+    "tabSiteDiagram": "مخطط الموقع",
+    "tabAllModules": "كافة الوحدات",
+    "tabSiteReference": "مرجع الموقع",
+    "exportSiteReferenceBtn": "تصدير مرجع الموقع",
+    "loading": "Loading configuration...",
+    "refresh": "تحديث",
+    "edit": "تعديل",
+    "configure": "Configure",
+    "inspect": "Inspect",
+    "create": "Create",
+    "delete": "حذف",
+    "cancel": "إلغاء",
+    "close": "Close",
+    "start": "Start",
+    "stop": "Stop",
+    "restart": "Restart",
+    "docs": "Docs",
+    "saveAndApply": "حفظ وتطبيق",
+    "disabled": "Disabled",
+    "configured": "Configured",
+    "none": "None",
+    "loadError": "Failed to load configuration from OSCAR backend.",
+    "saveError": "Failed to save configuration changes.",
+    "deleteError": "Failed to delete module.",
+    "lifecycleError": "Failed to execute module lifecycle action.",
+    "savedNotice": "Configuration saved and applied.",
+    "deletedNotice": "Module deleted and configuration saved.",
+    "restartedNotice": "Module restarted.",
+    "lifecycleUpdatedNotice": "Module state updated.",
+    "confirmDiscardChanges": "You have unsaved changes. Discard them and close?",
+    "confirmDeleteTitle": "Confirm Deletion",
+    "confirmDeleteLaneBody": "Permanently delete '{name}' from this OSCAR node? This action cannot be undone.",
+    "confirmDeleteModuleBody": "Permanently delete module '{name}' from this OSCAR node?",
+    "searchLanesPlaceholder": "Filter lanes by name, UID, RPM host...",
+    "filterByView": "Operational View",
+    "allViews": "All Views",
+    "addLane": "إضافة مسار",
+    "editLaneTitle": "Edit Lane",
+    "laneNameRequired": "Lane name is required.",
+    "laneCreatedNotice": "Lane created and saved.",
+    "noLanes": "No fixed RPM lanes are configured yet.",
+    "lanesTableCaption": "Configured RPM Lanes",
+    "rpmHostLabel": "Detector Host / IP",
+    "rpmPortLabel": "Port",
+    "operationalViewsCsvLabel": "Operational View Keys (comma-separated)",
+    "exportCsv": "تصدير CSV",
+    "importCsv": "استيراد CSV",
+    "csvExportedNotice": "Exported lane spreadsheet CSV.",
+    "csvImportedNotice": "Imported lane spreadsheet CSV and saved configuration.",
+    "csvError": "CSV spreadsheet operation failed.",
+    "csvPreviewTitle": "Preview CSV Lane Import",
+    "csvPreviewSummary": "Parsed {total} lane row(s): {newCount} new lane(s) to add, {skipCount} existing lane(s) skipped.",
+    "csvNewLanesCaption": "New Lanes to Add",
+    "csvRetentionChangesCaption": "Retention Policy Changes",
+    "applyCsvImport": "Confirm & Import",
+    "oscarServiceHeading": "OSCAR Service Configuration",
+    "emlLoadedBadge": "EML Plugin Loaded",
+    "emlNotLoadedBadge": "EML Plugin Not Loaded",
+    "manageExtensions": "Manage EML & Extensions",
+    "viewManual": "Operator Manual",
+    "mobileHeading": "Mobile Radiation Detectors (RS-350 / Kromek D5)",
+    "addMobileDetector": "Add Mobile Detector",
+    "mobileNameRequired": "Mobile detector name is required.",
+    "mobileCreatedNotice": "Mobile detector created.",
+    "detectorTypePhone": "هاتف OSCAR-MIKE",
+    "mobilePhoneHint": "يتصل الهاتف بهذه العقدة بنفسه، لذا لا يحتاج إلى مضيف أو منفذ. بعد الإنشاء، أدخل مفتاح الممر في OSCAR-MIKE ضمن «معرّف الممر على الخادم».",
+    "mobilePhoneCreatedNotice": "تم إنشاء ممر الهاتف. في OSCAR-MIKE، اضبط «معرّف الممر على الخادم» على {laneKey}.",
+    "noMobileDetectors": "No mobile detectors are configured yet.",
+    "siteDiagramHeading": "Site Diagram & Lane Pin Coordinates",
+    "uploadSiteDiagram": "Upload PNG/JPEG",
+    "siteDiagramUploadedNotice": "Site diagram uploaded.",
+    "siteDiagramBoundsHeading": "Geographic Bounding Box (WGS84 Degrees)",
+    "siteDiagramBoundsInvalid": "Enter valid bounding coordinates (lower-left must be strictly less than upper-right) before placing pins.",
+    "lowerLeftLat": "Lower-Left Latitude",
+    "lowerLeftLon": "Lower-Left Longitude",
+    "upperRightLat": "Upper-Right Latitude",
+    "upperRightLon": "Upper-Right Longitude",
+    "placeLanePinHint": "Select a lane and click anywhere on the site diagram to set its geographic pin.",
+    "selectLaneToPlace": "Lane to Place",
+    "noSiteDiagramUploaded": "No site diagram image has been uploaded yet.",
+    "searchModulesPlaceholder": "Search modules by name, type, or class...",
+    "filterByCategory": "Category",
+    "allCategories": "All Categories",
+    "addModule": "Add Module",
+    "moduleCreatedNotice": "Module created and added to registry.",
+    "modulesTableCaption": "SensorHub Modules",
+    "moduleManualTitle": "Module Documentation",
+    "moduleManualUnavailable": "No bundled documentation is available for this module.",
+    "managedInUsersAlert": "تُدار حسابات المستخدمين والأدوار وكلمات المرور وأسرار SSO حصريًا في المستخدمون والوصول.",
+    "openUsersConsole": "فتح المستخدمون والوصول",
+    "secretStoredBadge": "سر محفوظ",
+    "secretLeaveBlankHint": "اتركه فارغًا للاحتفاظ بالسر الحالي",
+    "clearSecretLabel": "مسح السر المحفوظ عند الحفظ",
+    "addItem": "Add Item",
+    "removeItem": "Remove",
+    "subtypeLabel": "Configuration Type",
+    "noneSelected": "None",
+    "showPasswordAria": "Show secret value",
+    "hidePasswordAria": "Hide secret value",
+    "zeroSecretsVerifiedBadge": "تم التحقق: دون أسرار",
+    "printPdf": "طباعة / حفظ PDF",
+    "downloadHtml": "تنزيل HTML",
+    "downloadJson": "تنزيل JSON",
+    "siteRefDownloadedNotice": "Downloaded zero-secret Site Reference: {file}",
+    "siteRefExportError": "Unable to export Site Reference.",
+    "siterefLevel1Title": "Site & Executive Overview",
+    "siterefLevel2Title": "Operational Views / Gates & Lanes",
+    "siterefLevel3Title": "Detailed Network, Sensor & Peripheral Inventory",
+    "siterefLevel4Title": "Infrastructure, Storage, Port Boundary & Accounts",
+    "generatedAt": "Generated",
+    "kpiLanes": "Lanes",
+    "kpiRpms": "RPMs",
+    "kpiCameras": "Cameras",
+    "kpiMobile": "Mobile",
+    "kpiCargoUff": "Cargo UFF",
+    "kpiAccounts": "Accounts",
+    "overallStatus": "Overall Status",
+    "genericModulesCaption": "All Registered SensorHub Modules & Services",
+    "hostEnvironmentTitle": "Host & Runtime Environment",
+    "storageProtectionTitle": "Storage, Backup, UPS & TLS Posture",
+    "portBoundaryTitle": "Service Port & Network Boundary Matrix",
+    "accountsRosterTitle": "Accounts by Role (Usernames & Roles Only)",
+    "colLane": "Lane",
+    "colViews": "Views",
+    "colRpm": "RPM",
+    "colCameras": "Cameras",
+    "colWebRelay": "WebRelay",
+    "colOcrEml": "OCR / EML",
+    "colState": "State",
+    "colActions": "Actions",
+    "colName": "Name",
+    "colDetectorType": "Detector Type",
+    "colEndpoint": "Endpoint",
+    "colCategory": "Category",
+    "colType": "Type",
+    "colProtocol": "Protocol",
+    "colSanitizedUrl": "Sanitized URL / Path",
+    "colAuth": "Auth",
+    "colRelay": "MediaMTX Relay",
+    "colCodecFps": "Codec / FPS",
+    "colMode": "Mode",
+    "colService": "Service",
+    "colPort": "Port",
+    "colDirection": "Direction",
+    "colBoundary": "Network Boundary",
+    "colUsername": "Username",
+    "colRoles": "Roles",
+    "mapKeyLabel": "المفتاح",
+    "mapValueLabel": "القيمة",
+    "subsystemsLabel": "الأنظمة الفرعية ({count})",
+    "selectedPinLat": "خط عرض العلامة المحددة",
+    "selectedPinLon": "خط طول العلامة المحددة",
+    "pinsPlacedCount": "تم تحديد {placed} / {total}"
   }
 }

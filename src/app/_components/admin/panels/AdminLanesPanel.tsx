@@ -1,0 +1,876 @@
+"use client";
+
+/*
+ * Copyright (c) 2026. Oak Ridge National Laboratory / Botts Innovative Research, Inc.
+ * All Rights Reserved
+ */
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+    Alert,
+    Box,
+    Button,
+    Chip,
+    CircularProgress,
+    MenuItem,
+    Paper,
+    Stack,
+    TextField,
+    Typography,
+} from '@mui/material';
+import AddRoundedIcon from '@mui/icons-material/AddRounded';
+import CampaignRoundedIcon from '@mui/icons-material/CampaignRounded';
+import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
+import DownloadRoundedIcon from '@mui/icons-material/DownloadRounded';
+import EditRoundedIcon from '@mui/icons-material/EditRounded';
+import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
+import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
+import RestartAltRoundedIcon from '@mui/icons-material/RestartAltRounded';
+import StopRoundedIcon from '@mui/icons-material/StopRounded';
+import UploadFileRoundedIcon from '@mui/icons-material/UploadFileRounded';
+import AdminDialog, { AdminDialogSelect } from '../AdminDialog';
+import SchemaDrivenConfigForm, { SchemaFormLabels } from '../SchemaDrivenConfigForm';
+import LaneWebRelayDialog from '@/app/_components/webrelay/LaneWebRelayDialog';
+import {
+    AdminLaneSummary,
+    AdminModuleDetail,
+    AdminSanitizedConfig,
+    createAdminLane,
+    deleteAdminLane,
+    exportLanesSpreadsheetCsv,
+    fetchAdminLanes,
+    fetchAdminModuleDetail,
+    importLanesSpreadsheetCsv,
+    previewLanesSpreadsheetCsv,
+    runAdminModuleLifecycle,
+    SpreadsheetPreviewResponse,
+    triggerBlobDownload,
+    updateAdminLane,
+} from '@/lib/data/oscar/AdminApi';
+
+export interface AdminLanesPanelProps {
+    locale: string;
+    copy: Record<string, string>;
+    schemaLabels: SchemaFormLabels;
+    onDataChanged?: () => void;
+}
+
+export default function AdminLanesPanel({
+    locale,
+    copy,
+    schemaLabels,
+    onDataChanged,
+}: AdminLanesPanelProps) {
+    const [loading, setLoading] = useState(true);
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [notice, setNotice] = useState<string | null>(null);
+    const [lanes, setLanes] = useState<AdminLaneSummary[]>([]);
+    const [views, setViews] = useState<string[]>([]);
+    const [search, setSearch] = useState('');
+    const [viewFilter, setViewFilter] = useState('');
+
+    // Edit modal state (schema-driven with secret masking/preservation)
+    const [editingDetail, setEditingDetail] = useState<AdminModuleDetail | null>(null);
+    const [editDraft, setEditDraft] = useState<AdminSanitizedConfig | null>(null);
+    const [editDirty, setEditDirty] = useState(false);
+
+    // Create lane modal state
+    const [createOpen, setCreateOpen] = useState(false);
+    const [newLaneName, setNewLaneName] = useState('');
+    const [newRpmType, setNewRpmType] = useState('RAPISCAN');
+    const [newRpmHost, setNewRpmHost] = useState('');
+    const [newRpmPort, setNewRpmPort] = useState('1601');
+    const [newViewsCsv, setNewViewsCsv] = useState('');
+
+    // Delete confirm dialog state
+    const [deleteTarget, setDeleteTarget] = useState<AdminLaneSummary | null>(null);
+
+    // WebRelay dialog state
+    const [webRelayLane, setWebRelayLane] = useState<string | null>(null);
+
+    // CSV preview/import dialog state
+    const csvFileInputRef = useRef<HTMLInputElement | null>(null);
+    const [csvFilename, setCsvFilename] = useState('');
+    const [csvRawText, setCsvRawText] = useState('');
+    const [csvPreview, setCsvPreview] = useState<SpreadsheetPreviewResponse | null>(null);
+
+    const loadLanes = useCallback(
+        async (signal?: AbortSignal) => {
+            setLoading(true);
+            setError(null);
+            try {
+                const res = await fetchAdminLanes(locale, signal);
+                setLanes(res.lanes ?? []);
+                setViews(res.operationalViews ?? []);
+            } catch (err) {
+                if ((err as Error)?.name !== 'AbortError') {
+                    setError((err as Error)?.message || copy.loadError);
+                }
+            } finally {
+                setLoading(false);
+            }
+        },
+        [locale, copy.loadError]
+    );
+
+    useEffect(() => {
+        const controller = new AbortController();
+        loadLanes(controller.signal);
+        return () => controller.abort();
+    }, [loadLanes]);
+
+    const filteredLanes = useMemo(() => {
+        const q = search.trim().toLowerCase();
+        return lanes.filter((lane) => {
+            if (viewFilter && !(lane.operationalViewKeys ?? []).includes(viewFilter)) {
+                return false;
+            }
+            if (!q) return true;
+            return (
+                lane.name.toLowerCase().includes(q) ||
+                lane.uniqueID.toLowerCase().includes(q) ||
+                lane.rpm.remoteHost.toLowerCase().includes(q) ||
+                lane.rpm.type.toLowerCase().includes(q)
+            );
+        });
+    }, [lanes, search, viewFilter]);
+
+    const openEditLane = async (lane: AdminLaneSummary) => {
+        setBusy(true);
+        setError(null);
+        try {
+            const detail = await fetchAdminModuleDetail(lane.id, locale);
+            setEditingDetail(detail);
+            setEditDraft(detail.config);
+            setEditDirty(false);
+        } catch (err) {
+            setError((err as Error)?.message || copy.loadError);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const handleSaveLane = async () => {
+        if (!editingDetail || !editDraft) return;
+        setBusy(true);
+        setError(null);
+        try {
+            await updateAdminLane(editingDetail.id, editDraft, true, locale);
+            setEditingDetail(null);
+            setEditDraft(null);
+            setEditDirty(false);
+            setNotice(copy.savedNotice);
+            await loadLanes();
+            onDataChanged?.();
+        } catch (err) {
+            setError((err as Error)?.message || copy.saveError);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const handleCreateLane = async () => {
+        if (!newLaneName.trim()) {
+            setError(copy.laneNameRequired);
+            return;
+        }
+        setBusy(true);
+        setError(null);
+        try {
+            const rpmClassMap: Record<string, string> = {
+                RAPISCAN: 'com.botts.impl.system.lane.config.RapiscanRPMConfig',
+                ASPECT: 'com.botts.impl.system.lane.config.AspectRPMConfig',
+                RS350: 'com.botts.impl.system.lane.config.RS350RPMConfig',
+                KROMEK_D5: 'com.botts.impl.system.lane.config.D5RPMConfig',
+            };
+            const parsedPort = parseInt(newRpmPort, 10);
+            const operationalViewKeys = newViewsCsv
+                .split(',')
+                .map((s) => s.trim().toLowerCase())
+                .filter(Boolean);
+            const configPayload: Record<string, unknown> = {
+                operationalViewKeys,
+                laneOptionsConfig: newRpmHost.trim()
+                    ? {
+                          rpmConfig: {
+                              objClass: rpmClassMap[newRpmType] ?? rpmClassMap.RAPISCAN,
+                              remoteHost: newRpmHost.trim(),
+                              remotePort: Number.isFinite(parsedPort) ? parsedPort : 1601,
+                          },
+                          ffmpegConfig: [],
+                      }
+                    : undefined,
+            };
+            await createAdminLane(
+                { name: newLaneName.trim(), autoStart: true, config: configPayload },
+                locale
+            );
+            setCreateOpen(false);
+            setNewLaneName('');
+            setNewRpmHost('');
+            setNewViewsCsv('');
+            setNotice(copy.laneCreatedNotice);
+            await loadLanes();
+            onDataChanged?.();
+        } catch (err) {
+            setError((err as Error)?.message || copy.saveError);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const handleDeleteLane = async () => {
+        if (!deleteTarget) return;
+        setBusy(true);
+        setError(null);
+        try {
+            await deleteAdminLane(deleteTarget.id);
+            setDeleteTarget(null);
+            setNotice(copy.deletedNotice);
+            await loadLanes();
+            onDataChanged?.();
+        } catch (err) {
+            setError((err as Error)?.message || copy.deleteError);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const handleLaneLifecycle = async (lane: AdminLaneSummary, action: 'start' | 'stop' | 'restart') => {
+        setBusy(true);
+        setError(null);
+        try {
+            await runAdminModuleLifecycle(lane.id, action, locale);
+            setNotice(action === 'restart' ? copy.restartedNotice : copy.lifecycleUpdatedNotice);
+            await loadLanes();
+            onDataChanged?.();
+        } catch (err) {
+            setError((err as Error)?.message || copy.lifecycleError);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const handleExportCsv = async () => {
+        setBusy(true);
+        setError(null);
+        try {
+            const { blob, filename } = await exportLanesSpreadsheetCsv();
+            triggerBlobDownload(blob, filename);
+            setNotice(copy.csvExportedNotice);
+        } catch (err) {
+            setError((err as Error)?.message || copy.csvError);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const handleCsvFileSelected = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        event.target.value = '';
+        if (!file) return;
+        setBusy(true);
+        setError(null);
+        try {
+            const text = await file.text();
+            const preview = await previewLanesSpreadsheetCsv(text);
+            setCsvFilename(file.name);
+            setCsvRawText(text);
+            setCsvPreview(preview);
+        } catch (err) {
+            setError((err as Error)?.message || copy.csvError);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const handleConfirmCsvImport = async () => {
+        if (!csvRawText) return;
+        setBusy(true);
+        setError(null);
+        try {
+            await importLanesSpreadsheetCsv(csvFilename || 'config.csv', csvRawText);
+            setCsvPreview(null);
+            setCsvRawText('');
+            setNotice(copy.csvImportedNotice);
+            await loadLanes();
+            onDataChanged?.();
+        } catch (err) {
+            setError((err as Error)?.message || copy.csvError);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    return (
+        <Stack spacing={2} data-testid="admin-lanes-panel">
+            {/* Toolbar */}
+            <Paper variant="outlined" sx={{ p: 1.5 }}>
+                <Stack
+                    direction={{ xs: 'column', md: 'row' }}
+                    spacing={1.25}
+                    alignItems={{ xs: 'stretch', md: 'center' }}
+                    justifyContent="space-between"
+                >
+                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} flex={1}>
+                        <TextField
+                            size="small"
+                            placeholder={copy.searchLanesPlaceholder}
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            sx={{ minInlineSize: 220 }}
+                            inputProps={{ 'data-testid': 'admin-lanes-search' }}
+                        />
+                        {views.length > 0 && (
+                            <TextField
+                                select
+                                size="small"
+                                label={copy.filterByView}
+                                value={viewFilter}
+                                onChange={(e) => setViewFilter(e.target.value)}
+                                sx={{ minInlineSize: 170 }}
+                                inputProps={{ 'data-testid': 'admin-lanes-view-filter' }}
+                            >
+                                <MenuItem value="">{copy.allViews}</MenuItem>
+                                {views.map((v) => (
+                                    <MenuItem key={v} value={v}>
+                                        {v}
+                                    </MenuItem>
+                                ))}
+                            </TextField>
+                        )}
+                    </Stack>
+
+                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                        <Button
+                            type="button"
+                            variant="contained"
+                            size="small"
+                            startIcon={<AddRoundedIcon aria-hidden="true" />}
+                            onClick={() => setCreateOpen(true)}
+                            disabled={busy}
+                            data-testid="admin-add-lane-btn"
+                        >
+                            {copy.addLane}
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="outlined"
+                            size="small"
+                            startIcon={<DownloadRoundedIcon aria-hidden="true" />}
+                            onClick={handleExportCsv}
+                            disabled={busy || lanes.length === 0}
+                            data-testid="admin-export-csv-btn"
+                        >
+                            {copy.exportCsv}
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="outlined"
+                            size="small"
+                            startIcon={<UploadFileRoundedIcon aria-hidden="true" />}
+                            onClick={() => csvFileInputRef.current?.click()}
+                            disabled={busy}
+                            data-testid="admin-import-csv-btn"
+                        >
+                            {copy.importCsv}
+                        </Button>
+                        <input
+                            ref={csvFileInputRef}
+                            type="file"
+                            accept=".csv,text/csv"
+                            hidden
+                            onChange={handleCsvFileSelected}
+                            data-testid="admin-import-csv-input"
+                        />
+                        <Button
+                            type="button"
+                            variant="text"
+                            size="small"
+                            startIcon={<RefreshRoundedIcon aria-hidden="true" />}
+                            onClick={() => loadLanes()}
+                            disabled={loading || busy}
+                            data-testid="admin-lanes-refresh-btn"
+                        >
+                            {copy.refresh}
+                        </Button>
+                    </Stack>
+                </Stack>
+            </Paper>
+
+            {error && (
+                <Alert severity="error" onClose={() => setError(null)} data-testid="admin-lanes-error">
+                    {error}
+                </Alert>
+            )}
+            {notice && (
+                <Alert severity="success" onClose={() => setNotice(null)} data-testid="admin-lanes-notice">
+                    {notice}
+                </Alert>
+            )}
+
+            {loading ? (
+                <Stack direction="row" spacing={1.5} alignItems="center" sx={{ py: 4 }}>
+                    <CircularProgress size={24} />
+                    <Typography variant="body2">{copy.loading}</Typography>
+                </Stack>
+            ) : filteredLanes.length === 0 ? (
+                <Alert severity="info" data-testid="admin-lanes-empty">
+                    {copy.noLanes}
+                </Alert>
+            ) : (
+                <div className="oscar-admin-table-wrap">
+                    <table className="oscar-admin-table" data-testid="admin-lanes-table">
+                        <caption>
+                            {copy.lanesTableCaption} ({filteredLanes.length})
+                        </caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">{copy.colLane}</th>
+                                <th scope="col">{copy.colViews}</th>
+                                <th scope="col">{copy.colRpm}</th>
+                                <th scope="col">{copy.colCameras}</th>
+                                <th scope="col">{copy.colWebRelay}</th>
+                                <th scope="col">{copy.colOcrEml}</th>
+                                <th scope="col">{copy.colState}</th>
+                                <th scope="col">{copy.colActions}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {filteredLanes.map((lane) => (
+                                <tr key={lane.id} data-testid={`admin-lane-row-${lane.id}`}>
+                                    <td>
+                                        <Typography variant="body2" fontWeight={700}>
+                                            {lane.name}
+                                        </Typography>
+                                        <code>{lane.uniqueID}</code>
+                                    </td>
+                                    <td>
+                                        <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                                            {(lane.operationalViewKeys ?? []).length > 0 ? (
+                                                lane.operationalViewKeys.map((v) => (
+                                                    <Chip key={v} label={v} size="small" variant="outlined" />
+                                                ))
+                                            ) : (
+                                                <Typography variant="caption" color="text.secondary">
+                                                    -
+                                                </Typography>
+                                            )}
+                                        </Stack>
+                                    </td>
+                                    <td>
+                                        <Typography variant="body2" fontWeight={600}>
+                                            {lane.rpm.type}
+                                        </Typography>
+                                        <code>
+                                            {lane.rpm.remoteHost
+                                                ? `${lane.rpm.remoteHost}${lane.rpm.remotePort ? `:${lane.rpm.remotePort}` : ''}`
+                                                : '-'}
+                                        </code>
+                                    </td>
+                                    <td>
+                                        <Typography variant="body2" fontWeight={600}>
+                                            {lane.cameras.length}
+                                        </Typography>
+                                        {lane.cameras.slice(0, 2).map((cam) => (
+                                            <Box key={cam.index}>
+                                                <code>
+                                                    {cam.type}
+                                                    {cam.liveCodec ? ` (${cam.liveCodec})` : ''}
+                                                </code>
+                                            </Box>
+                                        ))}
+                                    </td>
+                                    <td>
+                                        <Chip
+                                            size="small"
+                                            color={
+                                                !lane.webRelay.enabled
+                                                    ? 'default'
+                                                    : lane.webRelay.primaryReachable
+                                                      ? 'success'
+                                                      : 'warning'
+                                            }
+                                            label={lane.webRelay.enabled ? lane.webRelay.mode : copy.disabled}
+                                        />
+                                    </td>
+                                    <td>
+                                        <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                                            {Boolean(lane.ocrConfig?.enabled) && (
+                                                <Chip size="small" color="info" label="OCR" />
+                                            )}
+                                            {lane.rpm.emlEnabled && (
+                                                <Chip size="small" color="secondary" label="EML" />
+                                            )}
+                                            {!lane.ocrConfig?.enabled && !lane.rpm.emlEnabled && (
+                                                <Typography variant="caption" color="text.secondary">
+                                                    -
+                                                </Typography>
+                                            )}
+                                        </Stack>
+                                    </td>
+                                    <td>
+                                        <Chip
+                                            size="small"
+                                            color={
+                                                lane.lastError
+                                                    ? 'error'
+                                                    : lane.started
+                                                      ? 'success'
+                                                      : 'default'
+                                            }
+                                            label={lane.state}
+                                        />
+                                    </td>
+                                    <td>
+                                        <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                                            <Button
+                                                type="button"
+                                                size="small"
+                                                variant="outlined"
+                                                startIcon={<EditRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                onClick={() => openEditLane(lane)}
+                                                disabled={busy}
+                                                data-testid={`admin-lane-edit-${lane.id}`}
+                                            >
+                                                {copy.edit}
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                size="small"
+                                                variant="outlined"
+                                                startIcon={<CampaignRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                onClick={() => setWebRelayLane(lane.uniqueID || lane.name)}
+                                                disabled={busy}
+                                                data-testid={`admin-lane-webrelay-${lane.id}`}
+                                            >
+                                                {copy.colWebRelay}
+                                            </Button>
+                                            {!lane.started ? (
+                                                <Button
+                                                    type="button"
+                                                    size="small"
+                                                    variant="text"
+                                                    color="success"
+                                                    startIcon={<PlayArrowRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                    onClick={() => handleLaneLifecycle(lane, 'start')}
+                                                    disabled={busy}
+                                                    data-testid={`admin-lane-start-${lane.id}`}
+                                                >
+                                                    {copy.start}
+                                                </Button>
+                                            ) : (
+                                                <>
+                                                    <Button
+                                                        type="button"
+                                                        size="small"
+                                                        variant="text"
+                                                        color="warning"
+                                                        startIcon={<StopRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                        onClick={() => handleLaneLifecycle(lane, 'stop')}
+                                                        disabled={busy}
+                                                        data-testid={`admin-lane-stop-${lane.id}`}
+                                                    >
+                                                        {copy.stop}
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        size="small"
+                                                        variant="text"
+                                                        startIcon={<RestartAltRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                        onClick={() => handleLaneLifecycle(lane, 'restart')}
+                                                        disabled={busy}
+                                                        data-testid={`admin-lane-restart-${lane.id}`}
+                                                    >
+                                                        {copy.restart}
+                                                    </Button>
+                                                </>
+                                            )}
+                                            <Button
+                                                type="button"
+                                                size="small"
+                                                color="error"
+                                                variant="text"
+                                                startIcon={<DeleteOutlineRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                onClick={() => setDeleteTarget(lane)}
+                                                disabled={busy}
+                                                data-testid={`admin-lane-delete-${lane.id}`}
+                                            >
+                                                {copy.delete}
+                                            </Button>
+                                        </Stack>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+
+            {/* Edit Lane Dialog */}
+            <AdminDialog
+                open={Boolean(editingDetail && editDraft)}
+                title={editingDetail ? `${copy.editLaneTitle}: ${editingDetail.name}` : ''}
+                dirty={editDirty}
+                confirmDiscardMessage={copy.confirmDiscardChanges}
+                onClose={() => {
+                    setEditingDetail(null);
+                    setEditDraft(null);
+                    setEditDirty(false);
+                }}
+                testId="admin-lane-edit-dialog"
+                closeAriaLabel={copy.cancel}
+                footer={
+                    <>
+                        <Button
+                            type="button"
+                            variant="outlined"
+                            onClick={() => {
+                                setEditingDetail(null);
+                                setEditDraft(null);
+                                setEditDirty(false);
+                            }}
+                        >
+                            {copy.cancel}
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="contained"
+                            disabled={busy}
+                            onClick={handleSaveLane}
+                            data-testid="admin-lane-save-btn"
+                        >
+                            {copy.saveAndApply}
+                        </Button>
+                    </>
+                }
+            >
+                {editingDetail && editDraft && (
+                    <SchemaDrivenConfigForm
+                        schema={editingDetail.schema}
+                        value={editDraft}
+                        disabled={busy}
+                        labels={schemaLabels}
+                        onChange={(next) => {
+                            setEditDraft(next);
+                            setEditDirty(true);
+                        }}
+                    />
+                )}
+            </AdminDialog>
+
+            {/* Create Lane Dialog */}
+            <AdminDialog
+                open={createOpen}
+                title={copy.addLane}
+                dirty={Boolean(newLaneName || newRpmHost)}
+                confirmDiscardMessage={copy.confirmDiscardChanges}
+                onClose={() => setCreateOpen(false)}
+                testId="admin-lane-create-dialog"
+                closeAriaLabel={copy.cancel}
+                footer={
+                    <>
+                        <Button type="button" variant="outlined" onClick={() => setCreateOpen(false)}>
+                            {copy.cancel}
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="contained"
+                            disabled={busy}
+                            onClick={handleCreateLane}
+                            data-testid="admin-lane-create-submit"
+                        >
+                            {copy.create}
+                        </Button>
+                    </>
+                }
+            >
+                <Stack spacing={1.75}>
+                    <TextField
+                        fullWidth
+                        size="small"
+                        required
+                        label={copy.colLane}
+                        value={newLaneName}
+                        onChange={(e) => setNewLaneName(e.target.value)}
+                        inputProps={{ 'data-testid': 'admin-lane-create-name' }}
+                    />
+                    <AdminDialogSelect
+                        fullWidth
+                        size="small"
+                        label={copy.colRpm}
+                        value={newRpmType}
+                        onChange={(e) => setNewRpmType(e.target.value)}
+                        inputProps={{ 'data-testid': 'admin-lane-create-rpm-type' }}
+                    >
+                        <MenuItem value="RAPISCAN">Rapiscan RPM</MenuItem>
+                        <MenuItem value="ASPECT">Aspect RPM (Modbus TCP)</MenuItem>
+                        <MenuItem value="RS350">RS-350</MenuItem>
+                        <MenuItem value="KROMEK_D5">Kromek D5</MenuItem>
+                    </AdminDialogSelect>
+                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25}>
+                        <TextField
+                            fullWidth
+                            size="small"
+                            label={copy.rpmHostLabel}
+                            value={newRpmHost}
+                            onChange={(e) => setNewRpmHost(e.target.value)}
+                            inputProps={{ 'data-testid': 'admin-lane-create-rpm-host' }}
+                        />
+                        <TextField
+                            size="small"
+                            type="number"
+                            label={copy.rpmPortLabel}
+                            value={newRpmPort}
+                            onChange={(e) => setNewRpmPort(e.target.value)}
+                            sx={{ minInlineSize: 130 }}
+                            inputProps={{ 'data-testid': 'admin-lane-create-rpm-port' }}
+                        />
+                    </Stack>
+                    <TextField
+                        fullWidth
+                        size="small"
+                        label={copy.operationalViewsCsvLabel}
+                        placeholder="east-gate, truck-lane"
+                        value={newViewsCsv}
+                        onChange={(e) => setNewViewsCsv(e.target.value)}
+                        inputProps={{ 'data-testid': 'admin-lane-create-views' }}
+                    />
+                </Stack>
+            </AdminDialog>
+
+            {/* Destructive Delete Confirm Dialog (Cancel focused by default per Modern Web Guidance) */}
+            <AdminDialog
+                open={Boolean(deleteTarget)}
+                title={copy.confirmDeleteTitle}
+                onClose={() => setDeleteTarget(null)}
+                testId="admin-lane-delete-dialog"
+                closeAriaLabel={copy.cancel}
+                footer={
+                    <>
+                        <Button
+                            type="button"
+                            variant="outlined"
+                            autoFocus
+                            onClick={() => setDeleteTarget(null)}
+                        >
+                            {copy.cancel}
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="contained"
+                            color="error"
+                            disabled={busy}
+                            onClick={handleDeleteLane}
+                            data-testid="admin-lane-delete-confirm"
+                        >
+                            {copy.delete}
+                        </Button>
+                    </>
+                }
+            >
+                <Typography variant="body2">
+                    {copy.confirmDeleteLaneBody.replace('{name}', deleteTarget?.name ?? '')}
+                </Typography>
+            </AdminDialog>
+
+            {/* CSV Dry-Run Preview & Import Dialog */}
+            <AdminDialog
+                open={Boolean(csvPreview)}
+                title={copy.csvPreviewTitle}
+                onClose={() => setCsvPreview(null)}
+                testId="admin-csv-preview-dialog"
+                closeAriaLabel={copy.cancel}
+                footer={
+                    <>
+                        <Button type="button" variant="outlined" onClick={() => setCsvPreview(null)}>
+                            {copy.cancel}
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="contained"
+                            disabled={busy || !csvPreview?.valid}
+                            onClick={handleConfirmCsvImport}
+                            data-testid="admin-csv-import-confirm"
+                        >
+                            {copy.applyCsvImport}
+                        </Button>
+                    </>
+                }
+            >
+                {csvPreview && (
+                    <Stack spacing={1.5}>
+                        <Alert severity="info">
+                            {copy.csvPreviewSummary
+                                .replace('{total}', String(csvPreview.totalRows))
+                                .replace('{newCount}', String(csvPreview.newLaneCount))
+                                .replace('{skipCount}', String(csvPreview.skippedLaneCount))}
+                        </Alert>
+                        {csvPreview.newLanes.length > 0 && (
+                            <div className="oscar-admin-table-wrap">
+                                <table className="oscar-admin-table">
+                                    <caption>{copy.csvNewLanesCaption}</caption>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">{copy.colLane}</th>
+                                            <th scope="col">{copy.colRpm}</th>
+                                            <th scope="col">{copy.colCameras}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {csvPreview.newLanes.map((l) => (
+                                            <tr key={l.uniqueID}>
+                                                <td>{l.name}</td>
+                                                <td>
+                                                    {l.rpmType} ({l.rpmHost || '-'})
+                                                </td>
+                                                <td>{l.cameraCount}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                        {csvPreview.retentionChanges.length > 0 && (
+                            <div className="oscar-admin-table-wrap">
+                                <table className="oscar-admin-table">
+                                    <caption>{copy.csvRetentionChangesCaption}</caption>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Setting</th>
+                                            <th scope="col">Current</th>
+                                            <th scope="col">Proposed</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {csvPreview.retentionChanges.map((ch) => (
+                                            <tr key={ch.field}>
+                                                <td>
+                                                    <code>{ch.field}</code>
+                                                </td>
+                                                <td>{String(ch.current ?? '-')}</td>
+                                                <td>{String(ch.proposed ?? '-')}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </Stack>
+                )}
+            </AdminDialog>
+
+            {/* Reuse existing LaneWebRelayDialog cleanly */}
+            <LaneWebRelayDialog
+                open={Boolean(webRelayLane)}
+                initialLaneNameOrUid={webRelayLane ?? undefined}
+                onClose={() => setWebRelayLane(null)}
+                onUpdated={() => {
+                    loadLanes();
+                    onDataChanged?.();
+                }}
+            />
+        </Stack>
+    );
+}

@@ -5,7 +5,7 @@
 
 import { Locale } from '@/app/contexts/LanguageContext';
 import { getIntlLocale } from '@/app/utils/LocaleUtils';
-import { EnrolledInviteCard, OscarRoleId } from '@/lib/data/oscar/AuthSessionApi';
+import { EnrolledInviteCard, OscarUserRoleId } from '@/lib/data/oscar/AuthSessionApi';
 import { getEnglishLocaleBundle, getLoadedAdminPack } from '@/lib/i18n/localeLoader';
 import { interpolateTemplate } from '@/lib/i18n/localeRegistry';
 
@@ -37,7 +37,9 @@ export interface UsersUiCopy {
         systemUpdate: string;
         operatorOversight: string;
     };
-    roles: Record<OscarRoleId, { label: string; desc: string }>;
+    roles: Record<OscarUserRoleId, { label: string; desc: string }>;
+    /** Shown when an administrator picks the OSCAR-MIKE phone upload role. */
+    phoneAccountHint: string;
     accountSummaryTitle: string;
     staySignedInBadge: string;
     timedSessionBadge: (idleMin: number, maxHours: number) => string;

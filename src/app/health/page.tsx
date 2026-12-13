@@ -33,6 +33,7 @@ import {
     ErrorRounded,
     ExpandLessRounded,
     ExpandMoreRounded,
+    AccountTreeRounded,
     GridViewRounded,
     LockRounded,
     MonitorHeartRounded,
@@ -45,6 +46,7 @@ import {
 } from "@mui/icons-material";
 
 import {useLanguage} from "@/app/contexts/LanguageContext";
+import {downloadSiteReference} from "@/lib/data/oscar/AdminApi";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
 import LaneWebRelayDialog from "@/app/_components/webrelay/LaneWebRelayDialog";
@@ -814,6 +816,20 @@ export default function HealthPage() {
                     </Box>
                 </Stack>
                 <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" useFlexGap>
+                    {isAdmin && (
+                        <Button
+                            type="button"
+                            variant="outlined"
+                            size="small"
+                            startIcon={<AccountTreeRounded aria-hidden="true"/>}
+                            onClick={() => {
+                                void downloadSiteReference('html', language).catch((): void => undefined);
+                            }}
+                            data-testid="health-export-site-reference-btn"
+                        >
+                            {t("exportSiteReference")}
+                        </Button>
+                    )}
                     {isAdmin && laneRows.length > 0 && (
                         <Button
                             type="button"

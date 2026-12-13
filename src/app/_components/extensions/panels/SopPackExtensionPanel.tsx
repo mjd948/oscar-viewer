@@ -33,6 +33,7 @@ import {
     uploadSopPack,
 } from '@/lib/data/oscar/RuntimeExtensionsApi';
 import { getDefaultSopPack } from '@/lib/data/oscar/DefaultSopPack';
+import { localizeSopPackForDisplay } from '@/lib/data/oscar/localizeSopPack';
 import { ExtUiCopy } from '@/app/_components/extensions/extensionTypes';
 import {
     ExtensionDropzone,
@@ -243,6 +244,15 @@ export default function SopPackExtensionPanel({
     };
 
     const pack = activeSop.pack;
+    const displayPack = React.useMemo(
+        () => localizeSopPackForDisplay(
+            activeSop,
+            language,
+            bundle.admin.sopDefaultPack,
+            getEnglishLocaleBundle().admin.sopDefaultPack,
+        ),
+        [activeSop, bundle.admin.sopDefaultPack, language],
+    );
 
     return (
         <Stack spacing={3} data-testid="sop-extension-panel">
@@ -275,11 +285,11 @@ export default function SopPackExtensionPanel({
                             <Divider sx={{ mb: 1.5 }} />
                             <Stack spacing={0.75}>
                                 <Typography variant="body2" data-testid="sop-status-org-name">
-                                    <strong>{sopCopy.organizationLabel}</strong> {pack.organizationName}
+                                    <strong>{sopCopy.organizationLabel}</strong> {displayPack.organizationName}
                                 </Typography>
-                                {pack.siteName && (
+                                {displayPack.siteName && (
                                     <Typography variant="body2">
-                                        <strong>{sopCopy.siteLabel}</strong> {pack.siteName}
+                                        <strong>{sopCopy.siteLabel}</strong> {displayPack.siteName}
                                     </Typography>
                                 )}
                                 <Typography variant="body2" data-testid="sop-status-revision">

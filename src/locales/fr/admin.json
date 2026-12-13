@@ -79,7 +79,7 @@
     "roles": {
       "admin": {
         "label": "Administrateur",
-        "desc": "Contrôle complet sur OSCAR Viewer, Utilisateurs et accès, Jetons de fédération et SensorHub Admin."
+        "desc": "Contrôle complet sur OSCAR Viewer, Utilisateurs et accès, Jetons de fédération et Console d'Administration."
       },
       "operator": {
         "label": "Opérateur",
@@ -88,8 +88,13 @@
       "viewer": {
         "label": "Lecteur (Lecture seule)",
         "desc": "Accès en lecture seule aux voies en direct, événements, vidéos/courbes et rapports."
+      },
+      "mobile-ingest": {
+        "label": "Envoi téléphone OSCAR-MIKE",
+        "desc": "Permet à un téléphone OSCAR-MIKE d'envoyer ses mesures et alarmes à sa propre voie mobile. Ne peut pas se connecter à l'interface web."
       }
     },
+    "phoneAccountHint": "Pour un téléphone OSCAR-MIKE. Le compte ne peut qu'envoyer vers le compartiment mobile et ne peut pas utiliser l'interface web : il n'est donc jamais invité à changer son mot de passe. Saisissez cet utilisateur et ce mot de passe dans l'application, puis ajoutez l'utilisateur aux Utilisateurs autorisés de la voie du téléphone (Console d'administration, Détecteurs mobiles).",
     "accountSummaryTitle": "Résumé du compte connecté",
     "staySignedInBadge": "Reste connecté jusqu’au clic sur Déconnexion",
     "timedSessionBadge": "Expire après {idle}m d’inactivité / {max}h max",
@@ -555,7 +560,8 @@
       "high": "Haute priorité",
       "medium": "Standard",
       "info": "Conseil"
-    }
+    },
+    "codeChipLabel": "Code {code}"
   },
   "sopTrainingFlow": {
     "cardTitle": "Personnaliser le parcours de formation du site",
@@ -597,5 +603,387 @@
     "resetBtn": "Réinitialiser le parcours",
     "saveSuccessMsg": "Personnalisation du parcours de formation enregistrée.",
     "unsavedChangesHint": "Modifications non enregistrées — cliquez sur Enregistrer le parcours pour publier sur toutes les consoles."
+  },
+  "sopDefaultPack": {
+    "organizationName": "POS standard de portique de détection radiologique (par défaut)",
+    "siteName": "Référence opérationnelle par défaut (à remplacer par la POS du site)",
+    "summary": "Procédures normalisées en langage clair de triage sur portique radiologique livrées avec OSCAR. Les administrateurs peuvent téléverser une POS d'organisation personnalisée (.json) dans Extensions d'exécution afin d'adapter les contacts d'escalade, les étapes de triage et les consignes locales de codes de disposition.",
+    "notes": "Les administrateurs peuvent personnaliser chaque scénario, canal de contact, guide de disposition et règle trainingFlow en téléversant un pack POS d'organisation (.json) dans Extensions d'exécution -> POS de l'organisation.",
+    "contacts": {
+      "shiftSupervisor": {
+        "role": "Superviseur de quart / Chef de poste d'entrée",
+        "channel": "Radio principale du poste d'entrée / Poste interne du quart",
+        "whenToContact": "Toute alarme Neutrons ou Gamma+Neutrons, cargaison blindée ou suspecte, alarme primaire non résolue ou sabotage d'armoire de voie."
+      },
+      "secondaryInspection": {
+        "role": "Inspection secondaire / Responsable de la radioprotection (RSO)",
+        "channel": "Ligne directe de la zone d'inspection secondaire / RSO d'astreinte",
+        "whenToContact": "Véhicule orienté pour spectrométrie RIID portable (.n42), vérification rayons X cargo haut Z ou Alarme réelle confirmée Code 1/2."
+      },
+      "maintenance": {
+        "role": "Technicien de maintenance du site / Support NMT",
+        "channel": "Dispatch maintenance / Dossier de transfert NMT",
+        "whenToContact": "Défauts persistants Gamma haut/bas ou Neutrons hauts, flux RPM/caméra hors ligne ou alertes de diagnostic prédictif sur /health."
+      },
+      "reachback": {
+        "role": "Appui expert (Reachback) / Centre national d'opérations",
+        "channel": "Téléphone Reachback / Transfert d'alarme QR hors ligne",
+        "whenToContact": "Spectres d'isotopes non identifiés ou de MNS (U-235, Pu-239), anomalies blindées haut Z ou escalades multi-passages inter-sites."
+      }
+    },
+    "scenarios": {
+      "neutron-snm": {
+        "title": "Alarme Neutrons ou Gamma+Neutrons (MNS potentielle)",
+        "summary": "Alarme radiologique de priorité maximale indiquant une possible Matière Nucléaire Spéciale (MNS/SNM) ou une source de neutrons non blindée. OSCAR ne lève jamais automatiquement une alarme Neutrons.",
+        "trigger": "Ligne prioritaire du Tableau de bord avec Statut = Neutrons ou Gamma & Neutrons | Bandeau rouge global d'Alarme active signalant des comptages neutrons au-dessus du bruit de fond",
+        "steps": [
+          "Retenez immédiatement le véhicule à la barrière ou escortez-le directement vers l'Inspection secondaire selon la posture de sûreté du site.",
+          "Alertez immédiatement le Superviseur de quart et le Responsable de la radioprotection (RSO) : ne levez jamais seul une alarme Neutrons.",
+          "Ouvrez Détails de l'événement pour vérifier le taux de comptage neutron maximal, le bruit de fond neutron, la séquence des 5 images caméra et tout blindage haut Z corrélé aux rayons X cargo (WCO UFF).",
+          "Maintenez Inspection secondaire sur Demandée jusqu'à l'achèvement du contrôle portable neutrons/RIID et de la vérification spectrométrique .n42.",
+          "Joignez le spectre secondaire .n42, étiquetez les isotopes confirmés, consignez des notes de quart complètes et soumettez le Code de disposition vérifié avec validation du superviseur."
+        ],
+        "doNot": [
+          "NE réalisez PAS d'adjudication groupée et NE levez PAS une alarme Neutrons sans mesures secondaires portables neutrons/RIID vérifiées.",
+          "NE classez PAS une alarme Neutrons en NORM (Code 4) ni en Isotope médical (Code 3) : aucun des deux n'émet de neutrons.",
+          "NE libérez PAS le véhicule si une dépression Gamma simultanée (blindage dense) accompagne des comptages neutrons."
+        ],
+        "escalation": "Escalade immédiate obligatoire vers le Superviseur de quart, le RSO et le Centre d'opérations Reachback."
+      },
+      "gamma-point-source": {
+        "title": "Alarme Gamma ponctuelle localisée (revue primaire et déviation secondaire)",
+        "summary": "Alarme gamma exploitable affichée en gras dans la file du Tableau de bord. Examinez la vidéo, le profil de comptage, l'identité OCR et le manifeste de cargaison avant de libérer ou dévier.",
+        "trigger": "Ligne d'alarme active sur le Tableau de bord avec Statut = Gamma (non adjudiquée) | Pic gamma net et localisé dans un ou deux panneaux détecteurs plutôt qu'une hausse uniforme de la cargaison",
+        "steps": [
+          "Cliquez sur la ligne d'alarme en gras sur le Tableau de bord (/) pour ouvrir l'Aperçu ou les Détails complets de l'événement.",
+          "Examinez les 5 images caméra conservées (frame-01 à frame-05) et confirmez exactement le véhicule, conteneur ou piéton concerné.",
+          "Comparez la courbe gamma au bruit de fond (NSIGMA) et vérifiez si le pic est localisé (source ponctuelle ou patient médical possible) ou large et uniforme (NORM possible).",
+          "Confirmez l'identifiant de conteneur ou la plaque proposé par l'OCR, vérifiez l'Historique multi-passages et examinez la radiographie cargo (WCO UFF) corrélée si elle est activée.",
+          "Si la cause innocente est confirmée (Médical Code 3, NORM Code 4 ou Expédition déclarée Code 5), soumettez le Code de disposition approprié et vos notes ; sinon, réglez Inspection secondaire = Demandée et déviez le véhicule."
+        ],
+        "doNot": [
+          "NE cliquez PAS sur Acquitter en quittant l'événement : Acquitter retire uniquement l'indicateur non lu en gras et n'adjudique jamais l'alarme.",
+          "NE sélectionnez PAS le Code 6 (Inspection physique négative) ni le Code 7 (RIID bruit de fond seul) sans avoir effectué le contrôle secondaire correspondant.",
+          "NE libérez PAS un véhicule présentant une anomalie inexpliquée de blindage haut Z aux rayons X sans inspection secondaire."
+        ],
+        "escalation": "Déviez vers l'Inspection secondaire et informez le Superviseur de quart dès que l'identité de la source ne peut être confirmée au contrôle primaire."
+      },
+      "norm-and-extended": {
+        "title": "Cargaison NORM (Code 4), transit médical (Code 3), libération auto EML (Code 9999) et occupation prolongée (Code 9998)",
+        "summary": "Distinguez les transits innocents courants (NORM/médical) et les véhicules arrêtés des menaces réelles tout en contrôlant les adjudications automatisées d'OSCAR.",
+        "trigger": "Hausse gamma uniforme sur les 4 panneaux pour cargaison en vrac (potasse K-40, granit, carrelage céramique, litière) | Véhicule de tourisme avec patient récent de médecine nucléaire (ex. Tc-99m, I-131) | Ligne automatique Code 9999 (EML non-menace) ou Code 9998 (Occupation prolongée Gamma) dans Événements",
+        "steps": [
+          "Pour une cargaison en vrac au profil gamma uniforme, vérifiez le manifeste et le visuel du véhicule (ex. plateau d'engrais ou de maçonnerie) avant d'enregistrer le Code 4 (NORM détecté).",
+          "Pour un véhicule de tourisme dont le conducteur ou un passager déclare un examen ou traitement récent par isotope médical, suivez la procédure locale de confidentialité et vérification puis enregistrez le Code 3 (Isotope médical détecté).",
+          "Pour un transport radioactif autorisé et placardé accompagné de documents valides, enregistrez le Code 5 (Expédition déclarée de matière radioactive) — jamais Code 4 ni Fausse alarme.",
+          "Pour les maintiens Code 9998 (Occupation prolongée), vérifiez sur la Vue voie en direct que le trafic s'est dégagé sans déclenchement neutron ; auditez régulièrement les lignes Code 9999/9998 dans Événements."
+        ],
+        "doNot": [
+          "NE confondez PAS le Code 4 (NORM naturel non réglementé) avec le Code 5 (expédition radioactive déclarée/autorisée) ni avec les Codes 6/7 (fausse alarme : aucune matière).",
+          "N'ignorez PAS les défauts récurrents d'Occupation prolongée sur une voie vide : des capteurs de présence désalignés peuvent masquer de vrais passages.",
+          "NE requalifiez PAS une escalade Neutrons en NORM ou en Occupation prolongée."
+        ],
+        "escalation": "Escaladez vers l'Inspection secondaire si le manifeste, le type de véhicule ou le profil spatial de comptage contredit un scénario NORM ou médical bénin."
+      },
+      "detector-fault-offline": {
+        "title": "Défaut détecteur (GH / GL / NH), voie hors ligne ou sabotage d'armoire (TT)",
+        "summary": "Un portique en défaut, saboté ou hors ligne ne peut pas contrôler le trafic de manière fiable. Consultez l'État de santé (/health) et protégez immédiatement l'intégrité du contrôle.",
+        "trigger": "Voyant rouge Défaut - Gamma haut (GH), Gamma bas (GL) ou Neutrons hauts (NH) | Alerte Sabotage actif (TT) d'armoire ou statut RPM / Caméra hors ligne sur /health",
+        "steps": [
+          "Ouvrez immédiatement État de santé (/health) pour vérifier quelle voie et quel sous-système (RPM, caméra, contact de sabotage ou hôte) sont touchés.",
+          "Considérez les passages dans un portique en défaut ou hors ligne comme NON VÉRIFIÉS jusqu'au retour à la normale ; redirigez le trafic vers une voie opérationnelle si possible.",
+          "En cas de Sabotage d'armoire (TT), inspectez physiquement le coffret du détecteur et prévenez le Superviseur de quart avant d'effacer l'alerte.",
+          "Consultez Problèmes de maintenance (/health?tab=issues) pour les causes diagnostiques en langage clair et les contrôles conseillés, puis Différez à la maintenance ou exportez un dossier NMT."
+        ],
+        "doNot": [
+          "N'effacez PAS à distance une alerte Sabotage d'armoire (TT) sans vérification physique que le coffret est intact et autorisé.",
+          "NE marquez PAS une panne matérielle comme Résolue avant qu'un technicien ait physiquement terminé la réparation : utilisez Différer à la maintenance."
+        ],
+        "escalation": "Informez immédiatement le Superviseur de quart en cas de sabotage (enregistrez Code 10 s'il est non autorisé) et mobilisez la Maintenance du site / NMT pour les défauts détecteur."
+      },
+      "ups-power-loss": {
+        "title": "Perte d'alimentation onduleur (UPS) et arrêt contrôlé",
+        "summary": "Protégez le contrôle d'alarmes en cours et évitez toute corruption de la base de données ou des archives Parquet lorsque le secteur tombe et que le serveur bascule sur batterie UPS.",
+        "trigger": "Bandeau global rouge ou ambre de perte d'alimentation UPS dans OSCAR Viewer | Avertissement UPS sur batterie / Batterie faible dans État de santé (/health?tab=infrastructure)",
+        "steps": [
+          "Vérifiez la charge restante de la batterie UPS et l'autonomie estimée dans État de santé (/health?tab=infrastructure).",
+          "Terminez et soumettez immédiatement toute adjudication ouverte avant que la batterie atteigne le seuil configuré d'arrêt contrôlé.",
+          "Laissez le démon d'arrêt automatique UPS d'OSCAR exécuter PostgreSQL CHECKPOINT et arrêter proprement les conteneurs lorsque la batterie devient critique.",
+          "Prévenez les Services techniques du site et le Superviseur de quart pour activer le groupe électrogène ou les protocoles de contrôle portable manuel."
+        ],
+        "doNot": [
+          "NE débranchez PAS les câbles secteur et NE forcez PAS le redémarrage de l'hôte OSCAR pendant l'exécution de l'arrêt contrôlé UPS.",
+          "NE laissez PAS d'adjudications critiques Neutrons/MNS non soumises dans des brouillons navigateur durant une coupure électrique active."
+        ],
+        "escalation": "Alertez immédiatement les Services techniques / Maintenance électrique et le Superviseur de quart en cas de coupure secteur prolongée."
+      },
+      "hub-network-offline": {
+        "title": "Coupure Hub de fédération / WAN / OIDC et fonctionnement hors ligne sécurisé",
+        "summary": "Maintenez sans interruption le contrôle primaire, l'adjudication et le transfert d'appui expert lorsque les liens WAN, tunnels VPN ou le SSO central sont indisponibles.",
+        "trigger": "Hub de fédération ou nœud distant injoignable, ou connexion OIDC SSO indisponible | Bandeau de coupure WAN ou serveur Reachback inaccessible",
+        "steps": [
+          "Poursuivez le contrôle local sans interruption : OSCAR enregistre localement sur le serveur du site toutes les observations, vidéos et adjudications.",
+          "Connectez-vous avec votre identifiant/mot de passe OSCAR local ou une clé d'accès FIDO2 hors ligne si le SSO OIDC du Hub central est injoignable.",
+          "Pour transmettre des dossiers d'alarme prioritaires à l'appui expert ou aux postes secondaires sans réseau, exportez un QR code hors ligne ou un fichier .oscar-alarm.json via Transfert d'alarme (/alarm-transfer).",
+          "Une fois la connectivité rétablie, vérifiez l'état de synchronisation des nœuds distants sur État de santé (/health)."
+        ],
+        "doNot": [
+          "N'interrompez PAS le contrôle des voies et n'attendez PAS le retour du SSO cloud/Hub pendant une alarme active : l'authentification locale fonctionne à 100 % hors ligne.",
+          "N'envoyez PAS de captures brutes non anonymisées via des appareils personnels lorsque le transfert d'alarme intégré d'OSCAR est disponible."
+        ],
+        "escalation": "Informez l'équipe IT du site / Exploitation réseau et le Superviseur de quart si la coupure WAN ou du Hub persiste."
+      }
+    },
+    "dispositionGroups": {
+      "real": "Alarme réelle",
+      "innocent": "Alarme innocente",
+      "falseAlarm": "Fausse alarme",
+      "testMaintenance": "Test/Maintenance",
+      "tamperFault": "Sabotage/Défaut",
+      "other": "Autre"
+    },
+    "dispositionGuidance": {
+      "1": {
+        "group": "Alarme réelle",
+        "label": "Code 1 : Contrebande détectée",
+        "whenToUse": "L'inspection secondaire a confirmé une matière radioactive ou nucléaire illicite, non déclarée ou prohibée (ex. MNS ou source de contrebande).",
+        "example": "Le RIID portable a confirmé de l'U-235, du Pu-239 ou une source dissimulée de Cs-137 non manifestée dans un fret commercial.",
+        "doNotConfuseWith": "Ne jamais utiliser pour des expéditions légalement déclarées/autorisées (Code 5) ni pour une cargaison naturelle bénigne vérifiée (Code 4)."
+      },
+      "2": {
+        "group": "Alarme réelle",
+        "label": "Code 2 : Autre (Alarme réelle)",
+        "whenToUse": "Source radioactive réelle confirmée ou anomalie industrielle blindée/non déclarée hautement suspecte exigeant une action sûreté/RSO hors Code 1.",
+        "example": "Source de radiographie industrielle non déclarée (Ir-192/Co-60) ou anomalie cargo blindée haut Z retenue pour résolution RSO/Reachback.",
+        "doNotConfuseWith": "Distinct du Code 6 (Inspection physique négative) : NE déclassez JAMAIS un fret blindé ou suspect en Fausse alarme."
+      },
+      "3": {
+        "group": "Alarme innocente",
+        "label": "Code 3 : Isotope médical détecté",
+        "whenToUse": "Alarme gamma seule confirmée chez un conducteur, passager ou patient récemment traité par un radiopharmaceutique diagnostique ou thérapeutique.",
+        "example": "Conducteur de berline (plaque MED42) ayant subi récemment un test cardiaque au Tc-99m ou une thérapie thyroïdienne à l'I-131 confirmé en contrôle secondaire.",
+        "doNotConfuseWith": "Ne jamais utiliser si les comptages neutrons sont élevés ou si la source se trouve dans le fret commercial plutôt que sur une personne."
+      },
+      "4": {
+        "group": "Alarme innocente",
+        "label": "Code 4 : NORM détecté",
+        "whenToUse": "Alarme gamma confirmée comme Matière Radioactive d'Origine Naturelle (isotopes naturels bénins non réglementés dans un fret commercial en vrac).",
+        "example": "Plateau ou conteneur transportant de l'engrais potassique (K-40), des dalles de granit, du carrelage céramique ou de la litière correspondant au profil gamma uniforme et au manifeste.",
+        "doNotConfuseWith": "Bien distinct du Code 5 (expédition radioactive autorisée/déclarée), du Code 6 (inspection physique négative : aucune matière) et du Code 7 (RIID bruit de fond seul)."
+      },
+      "5": {
+        "group": "Alarme innocente",
+        "label": "Code 5 : Expédition déclarée de matière radioactive",
+        "whenToUse": "Expédition radioactive commerciale, médicale ou industrielle autorisée, correctement manifestée et placardée, vérifiée selon les documents de transport.",
+        "example": "Transporteur agréé de radiopharmaceutiques ou jauge industrielle manifestée munie de documents de transport ONU et de placards DOT/ADR valides.",
+        "doNotConfuseWith": "Bien distinct du Code 4 (NORM naturel non réglementé) et des Codes 6–8 (Fausse alarme : une vraie matière radioactive EST présente, mais autorisée et déclarée)."
+      },
+      "6": {
+        "group": "Fausse alarme",
+        "label": "Code 6 : Inspection physique négative",
+        "whenToUse": "Une inspection physique secondaire complète du véhicule et du fret a confirmé l'absence de toute source radioactive et de tout blindage non déclaré expliquant l'alarme.",
+        "example": "Plateau vide ou fourgon ouvert minutieusement contrôlé avec zéro source et zéro compartiment blindé après un pic transitoire du portique.",
+        "doNotConfuseWith": "NE confondez PAS avec un fret blindé ou suspect (utilisez Code 2 Alarme réelle ou escaladez) et N'utilisez PAS si un fret dense n'a pas pu être inspecté."
+      },
+      "7": {
+        "group": "Fausse alarme",
+        "label": "Code 7 : RIID/ASP indique uniquement le bruit de fond",
+        "whenToUse": "Le RIID portable secondaire ou le portique spectrométrique a mesuré uniquement le bruit de fond ambiant sans signature isotopique élevée sur le véhicule.",
+        "example": "Lessivage de radon par forte pluie ou bruit détecteur passager où un balayage RIID portable complet confirme le seul bruit de fond ambiant.",
+        "doNotConfuseWith": "Exige une mesure RIID/ASP réellement achevée : NE l'utilisez PAS pour des alarmes non résolues sans contrôle secondaire (escaladez ou consignez Code 11 avec notes)."
+      },
+      "8": {
+        "group": "Fausse alarme",
+        "label": "Code 8 : Autre (Fausse alarme)",
+        "whenToUse": "Fausse alarme confirmée causée par un facteur identifié sans source hors Codes 6 et 7.",
+        "example": "Diaphonie de voie adjacente due à un véhicule avec isotope médical vérifié franchissant le portique voisin au même instant.",
+        "doNotConfuseWith": "Documentez explicitement la cause vérifiée sans source dans les notes de quart."
+      },
+      "9": {
+        "group": "Test/Maintenance",
+        "label": "Code 9 : Activité autorisée de test, maintenance ou formation",
+        "whenToUse": "Étalonnage planifié du détecteur, vérification par source de contrôle, intervention technique ou exercice de formation autorisé.",
+        "example": "Technicien de maintenance passant une source de contrôle enregistrée dans la Voie 01 lors d'une maintenance préventive planifiée.",
+        "doNotConfuseWith": "Ne jamais sélectionner sans autorisation confirmée du Superviseur de quart ou bon de maintenance actif."
+      },
+      "10": {
+        "group": "Sabotage/Défaut",
+        "label": "Code 10 : Activité non autorisée",
+        "whenToUse": "Ouverture non autorisée d'une armoire détecteur, sabotage physique ou interférence délibérée avec l'équipement de contrôle du portique.",
+        "example": "Contact de sabotage d'armoire (TT) déclenché sans aucun ticket de maintenance planifié.",
+        "doNotConfuseWith": "Utilisez le Code 9 pour un accès technicien autorisé ; alertez immédiatement la sûreté et le Superviseur de quart pour un Code 10."
+      },
+      "11": {
+        "group": "Autre",
+        "label": "Code 11 : Autre",
+        "whenToUse": "Cas exceptionnels ou non résolus non couverts par les Codes 1–10 (ex. suivi d'agence externe ou fuite de véhicule lorsqu'aucun code personnalisé 101+ ne s'applique).",
+        "example": "Le véhicule a quitté la voie avant la déviation secondaire ; alerte de sûreté diffusée et numéro d'incident superviseur consigné.",
+        "doNotConfuseWith": "Incluez toujours des notes explicatives complètes et les références superviseur/incident ; ne laissez jamais les notes de quart vides."
+      }
+    }
+  },
+  "adminConsole": {
+    "pageTitle": "Console d'administration OSCAR",
+    "pageSubtitle": "Configurez les voies, le service OSCAR, les détecteurs mobiles, les plans du site, les modules SensorHub et la référence d'architecture zéro secret.",
+    "adminRequired": "Le rôle d'administrateur est requis pour accéder à la console d'administration OSCAR.",
+    "returnToDashboard": "Retour au tableau de bord",
+    "tablistLabel": "Sections de la console d'administration OSCAR",
+    "moreTabsLabel": "Plus de sections d'administration",
+    "tabLanes": "Voies et CSV",
+    "tabOscarService": "Service OSCAR",
+    "tabMobileDetectors": "Détecteurs mobiles",
+    "tabSiteDiagram": "Plan du site",
+    "tabAllModules": "Tous les modules",
+    "tabSiteReference": "Référence du site",
+    "exportSiteReferenceBtn": "Exporter la référence du site",
+    "loading": "Chargement de la configuration...",
+    "refresh": "Actualiser",
+    "edit": "Modifier",
+    "configure": "Configurer",
+    "inspect": "Inspecter",
+    "create": "Créer",
+    "delete": "Supprimer",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "start": "Démarrer",
+    "stop": "Arrêter",
+    "restart": "Redémarrer",
+    "docs": "Manuel",
+    "saveAndApply": "Enregistrer et appliquer",
+    "disabled": "Désactivé",
+    "configured": "Configuré",
+    "none": "Aucun",
+    "loadError": "Impossible de charger la configuration depuis OSCAR.",
+    "saveError": "Impossible d'enregistrer les modifications.",
+    "deleteError": "Impossible de supprimer le module.",
+    "lifecycleError": "Échec de l'action de cycle de vie du module.",
+    "savedNotice": "Configuration enregistrée et appliquée.",
+    "deletedNotice": "Module supprimé et configuration enregistrée.",
+    "restartedNotice": "Module redémarré.",
+    "lifecycleUpdatedNotice": "État du module mis à jour.",
+    "confirmDiscardChanges": "Des modifications ne sont pas enregistrées. Ignorer et fermer ?",
+    "confirmDeleteTitle": "Confirmer la suppression",
+    "confirmDeleteLaneBody": "Supprimer définitivement « {name} » de ce nœud OSCAR ? Cette action est irréversible.",
+    "confirmDeleteModuleBody": "Supprimer définitivement le module « {name} » de ce nœud OSCAR ?",
+    "searchLanesPlaceholder": "Filtrer par nom, UID, hôte RPM...",
+    "filterByView": "Vue opérationnelle",
+    "allViews": "Toutes les vues",
+    "addLane": "Ajouter une voie",
+    "editLaneTitle": "Modifier la voie",
+    "laneNameRequired": "Le nom de la voie est obligatoire.",
+    "laneCreatedNotice": "Voie créée et enregistrée.",
+    "noLanes": "Aucune voie RPM fixe n'est encore configurée.",
+    "lanesTableCaption": "Voies RPM configurées",
+    "rpmHostLabel": "Hôte / IP du détecteur",
+    "rpmPortLabel": "Port",
+    "operationalViewsCsvLabel": "Clés de vues opérationnelles (séparées par des virgules)",
+    "exportCsv": "Exporter CSV",
+    "importCsv": "Importer CSV",
+    "csvExportedNotice": "Feuille CSV des voies exportée.",
+    "csvImportedNotice": "CSV importé et configuration enregistrée.",
+    "csvError": "Échec de l'opération CSV.",
+    "csvPreviewTitle": "Aperçu de l'importation CSV",
+    "csvPreviewSummary": "{total} ligne(s) analysée(s) : {newCount} nouvelle(s) voie(s), {skipCount} existante(s) ignorée(s).",
+    "csvNewLanesCaption": "Nouvelles voies à ajouter",
+    "csvRetentionChangesCaption": "Modifications de rétention",
+    "applyCsvImport": "Confirmer et importer",
+    "oscarServiceHeading": "Configuration du service OSCAR",
+    "emlLoadedBadge": "Extension EML chargée",
+    "emlNotLoadedBadge": "Extension EML absente",
+    "manageExtensions": "Gérer EML et extensions",
+    "viewManual": "Manuel opérateur",
+    "mobileHeading": "Détecteurs mobiles de radiation (RS-350 / Kromek D5)",
+    "addMobileDetector": "Ajouter un détecteur mobile",
+    "mobileNameRequired": "Le nom du détecteur mobile est requis.",
+    "mobileCreatedNotice": "Détecteur mobile créé.",
+    "detectorTypePhone": "Téléphone OSCAR-MIKE",
+    "mobilePhoneHint": "Le téléphone se connecte à ce nœud : il n'a besoin ni d'hôte ni de port. Une fois la voie créée, saisissez sa clé dans OSCAR-MIKE, sous « Identifiant du portique sur le serveur ».",
+    "mobilePhoneCreatedNotice": "Voie téléphone créée. Dans OSCAR-MIKE, réglez « Identifiant du portique sur le serveur » sur {laneKey}.",
+    "noMobileDetectors": "Aucun détecteur mobile configuré.",
+    "siteDiagramHeading": "Plan du site et coordonnées des voies",
+    "uploadSiteDiagram": "Téléverser PNG/JPEG",
+    "siteDiagramUploadedNotice": "Plan du site téléversé.",
+    "siteDiagramBoundsHeading": "Limites géographiques (degrés WGS84)",
+    "siteDiagramBoundsInvalid": "Saisissez des limites géographiques valides avant de placer des repères.",
+    "lowerLeftLat": "Latitude bas-gauche",
+    "lowerLeftLon": "Longitude bas-gauche",
+    "upperRightLat": "Latitude haut-droite",
+    "upperRightLon": "Longitude haut-droite",
+    "placeLanePinHint": "Sélectionnez une voie et cliquez sur le plan pour placer son repère.",
+    "selectLaneToPlace": "Voie à placer",
+    "noSiteDiagramUploaded": "Aucune image de plan du site n'a encore été téléversée.",
+    "searchModulesPlaceholder": "Rechercher par nom, type ou classe...",
+    "filterByCategory": "Catégorie",
+    "allCategories": "Toutes les catégories",
+    "addModule": "Ajouter un module",
+    "moduleCreatedNotice": "Module créé et enregistré.",
+    "modulesTableCaption": "Modules SensorHub",
+    "moduleManualTitle": "Documentation du module",
+    "moduleManualUnavailable": "Aucune documentation intégrée disponible pour ce module.",
+    "managedInUsersAlert": "Les utilisateurs, rôles, mots de passe et secrets SSO sont gérés exclusivement dans Utilisateurs et accès.",
+    "openUsersConsole": "Ouvrir Utilisateurs et accès",
+    "secretStoredBadge": "Secret enregistré",
+    "secretLeaveBlankHint": "Laisser vide pour conserver le secret actuel",
+    "clearSecretLabel": "Effacer le secret enregistré lors de la sauvegarde",
+    "addItem": "Ajouter",
+    "removeItem": "Retirer",
+    "subtypeLabel": "Type de configuration",
+    "noneSelected": "Aucun",
+    "showPasswordAria": "Afficher le secret",
+    "hidePasswordAria": "Masquer le secret",
+    "zeroSecretsVerifiedBadge": "Vérifié zéro secret",
+    "printPdf": "Imprimer / PDF",
+    "downloadHtml": "Télécharger HTML",
+    "downloadJson": "Télécharger JSON",
+    "siteRefDownloadedNotice": "Référence du site zéro secret téléchargée : {file}",
+    "siteRefExportError": "Impossible d'exporter la référence du site.",
+    "siterefLevel1Title": "Vue d'ensemble exécutive et du site",
+    "siterefLevel2Title": "Vues opérationnelles / Portails et voies",
+    "siterefLevel3Title": "Inventaire détaillé réseau, capteurs et périphériques",
+    "siterefLevel4Title": "Infrastructure, stockage, ports et comptes",
+    "generatedAt": "Généré le",
+    "kpiLanes": "Voies",
+    "kpiRpms": "RPM",
+    "kpiCameras": "Caméras",
+    "kpiMobile": "Mobiles",
+    "kpiCargoUff": "Cargo UFF",
+    "kpiAccounts": "Comptes",
+    "overallStatus": "État global",
+    "genericModulesCaption": "Tous les modules et services SensorHub enregistrés",
+    "hostEnvironmentTitle": "Environnement hôte et exécution",
+    "storageProtectionTitle": "Stockage, sauvegarde, onduleur et TLS",
+    "portBoundaryTitle": "Matrice des ports et périmètres réseau",
+    "accountsRosterTitle": "Comptes par rôle (identifiants et rôles uniquement)",
+    "colLane": "Voie",
+    "colViews": "Vues",
+    "colRpm": "RPM",
+    "colCameras": "Caméras",
+    "colWebRelay": "WebRelay",
+    "colOcrEml": "OCR / EML",
+    "colState": "État",
+    "colActions": "Actions",
+    "colName": "Nom",
+    "colDetectorType": "Type de détecteur",
+    "colEndpoint": "Point d'accès",
+    "colCategory": "Catégorie",
+    "colType": "Type",
+    "colProtocol": "Protocole",
+    "colSanitizedUrl": "URL / Chemin nettoyé",
+    "colAuth": "Auth.",
+    "colRelay": "Relais MediaMTX",
+    "colCodecFps": "Codec / IPS",
+    "colMode": "Mode",
+    "colService": "Service",
+    "colPort": "Port",
+    "colDirection": "Direction",
+    "colBoundary": "Périmètre réseau",
+    "colUsername": "Utilisateur",
+    "colRoles": "Rôles",
+    "mapKeyLabel": "Clé",
+    "mapValueLabel": "Valeur",
+    "subsystemsLabel": "Sous-systèmes ({count})",
+    "selectedPinLat": "Latitude du repère",
+    "selectedPinLon": "Longitude du repère",
+    "pinsPlacedCount": "{placed} / {total} placés"
   }
 }

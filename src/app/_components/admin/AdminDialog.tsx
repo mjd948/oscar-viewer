@@ -1,0 +1,186 @@
+"use client";
+
+/*
+ * Copyright (c) 2026. Oak Ridge National Laboratory / Botts Innovative Research, Inc.
+ * All Rights Reserved
+ */
+
+import React, { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
+import { IconButton, TextField, TextFieldProps, Typography, useTheme } from '@mui/material';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+
+const AdminDialogContainerContext = createContext<HTMLElement | null>(null);
+
+/**
+ * Returns the active native top-layer {@code <dialog>} element when rendered
+ * inside an {@link AdminDialog}, or {@code null} outside a dialog. Pass this to
+ * MUI {@code SelectProps={{ MenuProps: { container: dialogContainer ?? undefined } }}}
+ * so dropdown popovers mount inside the browser top layer above the dialog
+ * backdrop without being clipped by scrollable modal bodies.
+ */
+export function useAdminDialogContainer(): HTMLElement | null {
+    return useContext(AdminDialogContainerContext);
+}
+
+/**
+ * Drop-in replacement for MUI {@code <TextField select>} inside an {@link AdminDialog}
+ * that mounts the Popover menu into the active top-layer {@code <dialog>} container.
+ */
+export function AdminDialogSelect({ SelectProps, ...rest }: TextFieldProps) {
+    const dialogContainer = useAdminDialogContainer();
+    return (
+        <TextField
+            select
+            {...rest}
+            SelectProps={{
+                ...SelectProps,
+                MenuProps: {
+                    ...SelectProps?.MenuProps,
+                    ...(dialogContainer ? { container: dialogContainer } : {}),
+                },
+            }}
+        />
+    );
+}
+
+export interface AdminDialogProps {
+    open: boolean;
+    title: string;
+    onClose: () => void;
+    dirty?: boolean;
+    confirmDiscardMessage?: string;
+    children: React.ReactNode;
+    footer?: React.ReactNode;
+    testId?: string;
+    closeAriaLabel?: string;
+}
+
+/**
+ * Accessible native HTML {@code <dialog>} shell following Modern Web Guidance:
+ * top-layer {@code showModal()}, scroll containment, Escape/dirty-form guard,
+ * and WCAG 2.1 AA theme-aware contrast in both light and dark modes.
+ */
+export default function AdminDialog({
+    open,
+    title,
+    onClose,
+    dirty = false,
+    confirmDiscardMessage,
+    children,
+    footer,
+    testId,
+    closeAriaLabel = 'Close dialog',
+}: AdminDialogProps) {
+    const [dialogEl, setDialogEl] = useState<HTMLDialogElement | null>(null);
+    const mouseDownTargetRef = useRef<EventTarget | null>(null);
+    const dialogCallbackRef = useCallback((node: HTMLDialogElement | null) => {
+        setDialogEl(node);
+    }, []);
+    const titleId = useId();
+    const theme = useTheme();
+
+    useEffect(() => {
+        const el = dialogEl;
+        if (!el) return;
+        if (open) {
+            if (!el.open) {
+                try {
+                    el.showModal();
+                } catch {
+                    el.setAttribute('open', '');
+                }
+            }
+        } else if (el.open) {
+            el.close();
+        }
+    }, [open, dialogEl]);
+
+    const requestClose = () => {
+        if (dirty && confirmDiscardMessage && typeof window !== 'undefined') {
+            if (!window.confirm(confirmDiscardMessage)) {
+                return;
+            }
+        }
+        onClose();
+    };
+
+    const handleCancel = (event: React.SyntheticEvent<HTMLDialogElement>) => {
+        event.preventDefault();
+        // If a nested MUI Select/Popover menu is open inside this top-layer <dialog>,
+        // let Escape close only the dropdown menu without dismissing the parent modal.
+        if (dialogEl?.querySelector('.MuiPopover-root')) {
+            return;
+        }
+        requestClose();
+    };
+
+    const handleBackdropMouseDown = (event: React.MouseEvent<HTMLDialogElement>) => {
+        mouseDownTargetRef.current = event.target;
+    };
+
+    const handleBackdropClick = (event: React.MouseEvent<HTMLDialogElement>) => {
+        const startedOnBackdrop = mouseDownTargetRef.current === dialogEl;
+        mouseDownTargetRef.current = null;
+        if (!startedOnBackdrop || event.target !== dialogEl || dirty) {
+            return;
+        }
+        // Only dismiss when the pointer landed outside the dialog content box (on ::backdrop),
+        // never when a child control (such as a MUI Select opening a Popover on mousedown)
+        // shifts mouseup onto a sibling backdrop and causes the browser to dispatch click on <dialog>.
+        const rect = dialogEl.getBoundingClientRect();
+        const outsideBox =
+            event.clientX < rect.left ||
+            event.clientX > rect.right ||
+            event.clientY < rect.top ||
+            event.clientY > rect.bottom;
+        if (outsideBox) {
+            onClose();
+        }
+    };
+
+    if (!open) {
+        return null;
+    }
+
+    const dialogStyle = {
+        position: 'fixed',
+        inset: 0,
+        margin: 'auto',
+        '--oscar-admin-dialog-bg': theme.palette.background.paper,
+        '--oscar-admin-dialog-fg': theme.palette.text.primary,
+    } as React.CSSProperties;
+
+    return (
+        <dialog
+            ref={dialogCallbackRef}
+            className="oscar-admin-dialog"
+            aria-labelledby={titleId}
+            data-testid={testId}
+            style={dialogStyle}
+            onCancel={handleCancel}
+            onMouseDown={handleBackdropMouseDown}
+            onClick={handleBackdropClick}
+        >
+            <AdminDialogContainerContext.Provider value={dialogEl}>
+                <div className="oscar-admin-dialog-inner">
+                    <div className="oscar-admin-dialog-header">
+                        <Typography id={titleId} variant="h6" component="h2" fontWeight={700}>
+                            {title}
+                        </Typography>
+                        <IconButton
+                            type="button"
+                            size="small"
+                            onClick={requestClose}
+                            aria-label={closeAriaLabel}
+                            sx={{ minInlineSize: 40, minBlockSize: 40 }}
+                        >
+                            <CloseRoundedIcon fontSize="small" aria-hidden="true" />
+                        </IconButton>
+                    </div>
+                    <div className="oscar-admin-dialog-body">{children}</div>
+                    {footer && <div className="oscar-admin-dialog-footer">{footer}</div>}
+                </div>
+            </AdminDialogContainerContext.Provider>
+        </dialog>
+    );
+}
