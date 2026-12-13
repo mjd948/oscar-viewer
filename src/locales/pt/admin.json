@@ -88,8 +88,13 @@
       "viewer": {
         "label": "Visualizador (Somente Leitura)",
         "desc": "Acesso somente leitura a faixas ao vivo, eventos históricos, vídeo/formas de onda e relatórios (não pode adjudicar nem modificar configurações)."
+      },
+      "mobile-ingest": {
+        "label": "Envio do telefone OSCAR-MIKE",
+        "desc": "Permite que um telefone OSCAR-MIKE envie leituras e alarmes para a sua própria faixa móvel. Não pode entrar na interface web."
       }
     },
+    "phoneAccountHint": "Para um telefone OSCAR-MIKE. A conta só pode enviar para o bucket mobile e não usa a interface web, por isso nunca é solicitada a trocar a senha. Informe este usuário e senha no app e adicione o usuário aos Usuários permitidos da faixa do telefone (Console de administração, Detectores móveis).",
     "accountSummaryTitle": "Resumo da Conta Conectada",
     "staySignedInBadge": "Permanece conectado até você clicar em Sair",
     "timedSessionBadge": "Expira automaticamente após {idle} min inativo / {max} h máx.",

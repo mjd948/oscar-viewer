@@ -88,8 +88,13 @@
       "viewer": {
         "label": "Lector (Solo lectura)",
         "desc": "Acceso de solo lectura a carriles en vivo, eventos, vídeo/curvas e informes (no puede adjudicar ni cambiar ajustes)."
+      },
+      "mobile-ingest": {
+        "label": "Carga de teléfono OSCAR-MIKE",
+        "desc": "Permite que un teléfono OSCAR-MIKE envíe sus lecturas y alarmas a su propio carril móvil. No puede iniciar sesión en la interfaz web."
       }
     },
+    "phoneAccountHint": "Para un teléfono OSCAR-MIKE. La cuenta solo puede cargar en el depósito mobile y no puede usar la interfaz web, así que nunca se le pide cambiar la contraseña. Introduzca este usuario y contraseña en la app y añada el usuario a Usuarios permitidos del carril del teléfono (Consola de administración, Detectores móviles).",
     "accountSummaryTitle": "Resumen de la cuenta conectada",
     "staySignedInBadge": "Permanece conectado hasta pulsar Cerrar sesión",
     "timedSessionBadge": "Caduca tras {idle}m inactivo / {max}h máx.",

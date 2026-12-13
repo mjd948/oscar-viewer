@@ -88,8 +88,13 @@
       "viewer": {
         "label": "Lecteur (Lecture seule)",
         "desc": "Accès en lecture seule aux voies en direct, événements, vidéos/courbes et rapports."
+      },
+      "mobile-ingest": {
+        "label": "Envoi téléphone OSCAR-MIKE",
+        "desc": "Permet à un téléphone OSCAR-MIKE d'envoyer ses mesures et alarmes à sa propre voie mobile. Ne peut pas se connecter à l'interface web."
       }
     },
+    "phoneAccountHint": "Pour un téléphone OSCAR-MIKE. Le compte ne peut qu'envoyer vers le compartiment mobile et ne peut pas utiliser l'interface web : il n'est donc jamais invité à changer son mot de passe. Saisissez cet utilisateur et ce mot de passe dans l'application, puis ajoutez l'utilisateur aux Utilisateurs autorisés de la voie du téléphone (Console d'administration, Détecteurs mobiles).",
     "accountSummaryTitle": "Résumé du compte connecté",
     "staySignedInBadge": "Reste connecté jusqu’au clic sur Déconnexion",
     "timedSessionBadge": "Expire après {idle}m d’inactivité / {max}h max",

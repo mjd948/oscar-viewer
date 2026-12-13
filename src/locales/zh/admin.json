@@ -88,8 +88,13 @@
       "viewer": {
         "label": "查看员（只读）",
         "desc": "仅对实时通道、历史事件、视频/波形及报告拥有只读访问权限（不可研判或修改设置）。"
+      },
+      "mobile-ingest": {
+        "label": "OSCAR-MIKE 手机上传",
+        "desc": "允许 OSCAR-MIKE 手机将读数和报警上传到自己的移动通道。不能登录网页界面。"
       }
     },
+    "phoneAccountHint": "用于 OSCAR-MIKE 手机。该账户只能上传到 mobile 存储桶，不能使用网页界面，因此从不要求修改密码。请在应用中输入此用户名和密码，并将用户名添加到该手机通道的“允许的用户”中（管理控制台 > 移动探测器）。",
     "accountSummaryTitle": "当前登录账户摘要",
     "staySignedInBadge": "保持登录状态，直至您点击退出登录",
     "timedSessionBadge": "空闲 {idle} 分钟后自动过期 / 最长 {max} 小时",
