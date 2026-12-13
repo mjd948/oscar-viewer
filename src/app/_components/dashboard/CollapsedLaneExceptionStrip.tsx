@@ -249,6 +249,37 @@ export default function CollapsedLaneExceptionStrip({
         },
     } as const;
 
+    // WCAG 2.1 AA (>= 4.5:1) filled pill surfaces across both light and dark modes.
+    // MUI v5 dark palette.error.main (#f44336) with #ffffff text is only 3.68:1, and
+    // light palette.warning.main (#ed6c02) with #ffffff text is 3.17:1.
+    const errorPillButtonSx = {
+        ...pillButtonSx,
+        backgroundColor: "#c62828",
+        color: "#ffffff",
+        "&:hover": {
+            backgroundColor: "#b71c1c",
+        },
+    } as const;
+
+    const warningPillButtonSx = (theme: {palette: {mode: string}}) => ({
+        ...pillButtonSx,
+        ...(theme.palette.mode === "dark"
+            ? {
+                backgroundColor: "#ffa726",
+                color: "#121212",
+                "&:hover": {
+                    backgroundColor: "#ffb74d",
+                },
+            }
+            : {
+                backgroundColor: "#9a3412",
+                color: "#ffffff",
+                "&:hover": {
+                    backgroundColor: "#7c2d12",
+                },
+            }),
+    });
+
     const popoverOpen = Boolean(anchorEl && activeCategory);
 
     return (
@@ -293,7 +324,7 @@ export default function CollapsedLaneExceptionStrip({
                             startIcon={<NotificationsActiveRounded fontSize="small" aria-hidden="true"/>}
                             onClick={() => onSelectLane?.(alarm.laneName)}
                             data-testid={`exception-pill-active-alarm-${alarm.laneName}`}
-                            sx={pillButtonSx}
+                            sx={errorPillButtonSx}
                         >
                             {`${t("alarmBadgeShort")}: ${alarm.laneName}`}
                         </Button>
@@ -329,7 +360,7 @@ export default function CollapsedLaneExceptionStrip({
                             aria-controls={popoverOpen && activeCategory === "cameras" ? popoverId : undefined}
                             onClick={(e) => openPopover("cameras", e)}
                             data-testid="exception-pill-cameras"
-                            sx={pillButtonSx}
+                            sx={errorPillButtonSx}
                         >
                             {t("diagExceptionCamerasPill", {count: camerasDown})}
                         </Button>
@@ -347,7 +378,7 @@ export default function CollapsedLaneExceptionStrip({
                             aria-controls={popoverOpen && activeCategory === "rpms" ? popoverId : undefined}
                             onClick={(e) => openPopover("rpms", e)}
                             data-testid="exception-pill-rpms"
-                            sx={pillButtonSx}
+                            sx={errorPillButtonSx}
                         >
                             {t("diagExceptionRpmsPill", {count: rpmsOffline})}
                         </Button>
@@ -365,7 +396,7 @@ export default function CollapsedLaneExceptionStrip({
                             aria-controls={popoverOpen && activeCategory === "tampers" ? popoverId : undefined}
                             onClick={(e) => openPopover("tampers", e)}
                             data-testid="exception-pill-tampers"
-                            sx={pillButtonSx}
+                            sx={warningPillButtonSx}
                         >
                             {t("diagExceptionTampersPill", {count: tampersActive})}
                         </Button>
@@ -383,7 +414,7 @@ export default function CollapsedLaneExceptionStrip({
                             aria-controls={popoverOpen && activeCategory === "maintenance" ? popoverId : undefined}
                             onClick={(e) => openPopover("maintenance", e)}
                             data-testid="exception-pill-maintenance"
-                            sx={pillButtonSx}
+                            sx={criticalMaintenanceCount > 0 ? errorPillButtonSx : warningPillButtonSx}
                         >
                             {t("diagExceptionMaintenancePill", {count: activeMaintenanceCount})}
                         </Button>

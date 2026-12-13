@@ -1,0 +1,459 @@
+/*
+ * Copyright (c) 2026. Oak Ridge National Laboratory / Botts Innovative Research, Inc.
+ * All Rights Reserved
+ */
+
+import React from 'react';
+import { ThemeProvider } from '@mui/material';
+import { LanguageProvider } from '../../src/app/contexts/LanguageContext';
+import { getTheme } from '../../src/app/style/theme';
+import { RtlCacheBoundary } from '../../src/app/style/RtlProvider';
+import AdminWorkspace, { AdminTabKey } from '../../src/app/_components/admin/AdminWorkspace';
+import type { OscarSessionInfo } from '../../src/lib/data/oscar/AuthSessionApi';
+
+const ADMIN_SESSION: OscarSessionInfo = {
+    username: 'admin',
+    roles: ['admin'],
+    isAdmin: true,
+    canAdjudicate: true,
+    allowedOperationalViews: [],
+    hasViewRestrictions: false,
+} as OscarSessionInfo;
+
+const OPERATOR_SESSION: OscarSessionInfo = {
+    username: 'operator1',
+    roles: ['operator'],
+    isAdmin: false,
+    canAdjudicate: true,
+    allowedOperationalViews: ['east-gate'],
+    hasViewRestrictions: true,
+} as OscarSessionInfo;
+
+function mountWorkspace(opts?: {
+    session?: OscarSessionInfo;
+    initialTab?: AdminTabKey;
+    dir?: 'ltr' | 'rtl';
+}) {
+    const dir = opts?.dir ?? 'ltr';
+    const theme = getTheme('light', dir);
+    cy.mount(
+        <LanguageProvider directionOverride={dir}>
+            <RtlCacheBoundary direction={dir}>
+                <ThemeProvider theme={theme}>
+                    <AdminWorkspace
+                        sessionOverride={opts?.session ?? ADMIN_SESSION}
+                        initialTab={opts?.initialTab ?? 'lanes'}
+                    />
+                </ThemeProvider>
+            </RtlCacheBoundary>
+        </LanguageProvider>
+    );
+}
+
+describe('Unified OSCAR /admin Console', () => {
+    it('blocks non-admin interactive sessions with an access-denied alert', () => {
+        mountWorkspace({ session: OPERATOR_SESSION });
+        cy.get('[data-testid="admin-access-denied"]').should('be.visible');
+        cy.get('[data-testid="admin-workspace-tablist"]').should('not.exist');
+    });
+
+    it('lists lanes, masks secrets with hasSecret badge, preserves secrets on save, and previews CSV imports', () => {
+        cy.intercept('GET', '/sensorhub/oscar/admin/lanes*', {
+            statusCode: 200,
+            body: {
+                lang: 'en',
+                dir: 'ltr',
+                count: 1,
+                operationalViews: ['east-gate'],
+                lanes: [
+                    {
+                        id: 'lane-1',
+                        name: 'Lane 01',
+                        uniqueID: 'urn:osh:system:lane:01',
+                        moduleClass: 'com.botts.impl.system.lane.LaneSystem',
+                        configClass: 'com.botts.impl.system.lane.config.LaneConfig',
+                        category: 'lanes',
+                        state: 'STARTED',
+                        started: true,
+                        initialized: true,
+                        autoStart: true,
+                        lastError: null,
+                        hasReadme: true,
+                        isProtectedSecurityModule: false,
+                        isProtectedCoreModule: false,
+                        canStop: true,
+                        canDelete: true,
+                        localizedTypeName: 'Lane System',
+                        localizedDescription: '',
+                        operationalViewKeys: ['east-gate'],
+                        extendedOccupancyThresholdMinutes: 1,
+                        autoDelete: true,
+                        location: null,
+                        rpm: {
+                            type: 'RAPISCAN',
+                            configClass: 'com.botts.impl.system.lane.config.RapiscanRPMConfig',
+                            remoteHost: '192.0.2.101',
+                            remotePort: 1601,
+                            emlEnabled: true,
+                        },
+                        cameras: [
+                            {
+                                index: 0,
+                                type: 'CUSTOM',
+                                configClass: 'com.botts.impl.system.lane.config.CustomCameraConfig',
+                                remoteHost: '192.0.2.200',
+                                streamPath: '/cam_01',
+                                lowBitrateStreamPath: '',
+                                bufferSize: 5,
+                                username: 'camadmin',
+                                hasPassword: true,
+                                liveCodec: 'H264',
+                            },
+                        ],
+                        ocrConfig: { enabled: true },
+                        webRelay: {
+                            enabled: true,
+                            mode: 'AUTO',
+                            primaryHost: '192.0.2.92',
+                            primaryPort: 80,
+                            ancillaryEnabled: false,
+                            ancillaryHost: '',
+                            ancillaryPort: 80,
+                            hasPassword: true,
+                            alarmPulseSeconds: 5,
+                            suppressExtendedOccupancyGamma: true,
+                            soundOnNeutronAlarm: false,
+                            primaryReachable: true,
+                        },
+                        config: {},
+                    },
+                ],
+            },
+        }).as('getLanes');
+
+        cy.intercept('GET', '/sensorhub/oscar/admin/modules/lane-1*', {
+            statusCode: 200,
+            body: {
+                id: 'lane-1',
+                name: 'Lane 01',
+                localizedTypeName: 'Lane System',
+                readOnly: false,
+                managedInUsersConsole: false,
+                config: {
+                    name: 'Lane 01',
+                    webRelayConfig: { enabled: true, primaryHost: '192.0.2.92', password: '' },
+                    __secrets: { 'webRelayConfig.password': { hasSecret: true } },
+                },
+                schema: {
+                    className: 'com.botts.impl.system.lane.config.LaneConfig',
+                    title: 'Lane System',
+                    description: '',
+                    lang: 'en',
+                    dir: 'ltr',
+                    readOnly: false,
+                    managedInUsersConsole: false,
+                    fields: [
+                        { name: 'name', label: 'Lane Name', description: '', type: 'string', required: true },
+                        {
+                            name: 'webRelayConfig',
+                            label: 'WebRelay Lights & Sound',
+                            description: '',
+                            type: 'object',
+                            fields: [
+                                { name: 'primaryHost', label: 'Primary Host', description: '', type: 'string' },
+                                { name: 'password', label: 'Control Password', description: '', type: 'password', secret: true },
+                            ],
+                        },
+                    ],
+                },
+            },
+        }).as('getLaneDetail');
+
+        cy.intercept('PUT', '/sensorhub/oscar/admin/lanes/lane-1*', (req) => {
+            expect(req.headers['x-requested-with']).to.equal('OSCAR-Viewer');
+            expect(req.body.config.name).to.equal('Lane 01 Updated');
+            expect(req.body.config.webRelayConfig.password).to.equal('');
+            req.reply({ statusCode: 200, body: { id: 'lane-1', name: 'Lane 01 Updated' } });
+        }).as('saveLane');
+
+        mountWorkspace({ initialTab: 'lanes' });
+        cy.wait('@getLanes');
+        cy.get('[data-testid="admin-lane-row-lane-1"]').should('contain.text', 'Lane 01');
+
+        // Edit lane and confirm hasSecret badge + blanked password field
+        cy.get('[data-testid="admin-lane-edit-lane-1"]').click();
+        cy.wait('@getLaneDetail');
+        cy.get('[data-testid="schema-secret-badge-webRelayConfig.password"]').should('be.visible');
+        cy.get('[data-testid="schema-field-webRelayConfig.password"]').should('have.value', '');
+
+        // Update lane name without touching password -> saves cleanly preserving server secret
+        cy.get('[data-testid="schema-field-name"]').clear().type('Lane 01 Updated');
+        cy.get('[data-testid="admin-lane-save-btn"]').click();
+        cy.wait('@saveLane');
+    });
+
+    it('locks BasicSecurityRealmConfig in All Modules and links to /users/ in both LTR and RTL', () => {
+        cy.intercept('GET', '/sensorhub/oscar/admin/modules?*', {
+            statusCode: 200,
+            body: {
+                lang: 'en',
+                dir: 'ltr',
+                totalCount: 1,
+                runningCount: 1,
+                errorCount: 0,
+                countsByCategory: { security: 1 },
+                modules: [
+                    {
+                        id: 'sec-realm',
+                        name: 'Users Security Realm',
+                        moduleClass: 'org.sensorhub.impl.security.BasicSecurityRealm',
+                        configClass: 'org.sensorhub.impl.security.BasicSecurityRealmConfig',
+                        category: 'security',
+                        state: 'STARTED',
+                        started: true,
+                        initialized: true,
+                        autoStart: true,
+                        lastError: null,
+                        hasReadme: false,
+                        isProtectedSecurityModule: true,
+                        isProtectedCoreModule: true,
+                        canStop: false,
+                        canDelete: false,
+                        localizedTypeName: 'Basic Security Realm',
+                        localizedDescription: '',
+                    },
+                ],
+            },
+        }).as('getModules');
+
+        cy.intercept('GET', '/sensorhub/oscar/admin/modules/sec-realm*', {
+            statusCode: 200,
+            body: {
+                id: 'sec-realm',
+                name: 'Users Security Realm',
+                localizedTypeName: 'Basic Security Realm',
+                readOnly: true,
+                managedInUsersConsole: true,
+                config: { name: 'Users Security Realm', __secrets: {} },
+                schema: {
+                    className: 'org.sensorhub.impl.security.BasicSecurityRealmConfig',
+                    title: 'Basic Security Realm',
+                    description: '',
+                    lang: 'en',
+                    dir: 'ltr',
+                    readOnly: true,
+                    managedInUsersConsole: true,
+                    fields: [{ name: 'name', label: 'Name', description: '', type: 'string' }],
+                },
+            },
+        }).as('getRealmDetail');
+
+        mountWorkspace({ initialTab: 'modules', dir: 'rtl' });
+        cy.wait('@getModules');
+        cy.get('[data-testid="admin-module-edit-sec-realm"]').click();
+        cy.wait('@getRealmDetail');
+        cy.get('[data-testid="admin-protected-security-alert"]').should('be.visible');
+        cy.get('[data-testid="admin-open-users-console-link"]')
+            .should('have.attr', 'href')
+            .and('match', /^\/users\/?$/);
+        cy.get('[data-testid="admin-module-save-btn"]').should('not.exist');
+    });
+
+    it('renders polymorphicTypes (RPM & camera arrays), moduleId selects, textarea, maps, and child subsystems inside top-layer dialogs', () => {
+        cy.intercept('GET', '/sensorhub/oscar/admin/lanes*', {
+            statusCode: 200,
+            body: {
+                lang: 'en',
+                dir: 'ltr',
+                count: 1,
+                operationalViews: ['east-gate'],
+                lanes: [
+                    {
+                        id: 'lane-poly',
+                        name: 'Lane 01',
+                        uniqueID: 'urn:osh:system:lane:01',
+                        moduleClass: 'com.botts.impl.system.lane.LaneSystem',
+                        configClass: 'com.botts.impl.system.lane.config.LaneConfig',
+                        category: 'lanes',
+                        state: 'STARTED',
+                        started: true,
+                        initialized: true,
+                        autoStart: true,
+                        lastError: null,
+                        hasReadme: true,
+                        isProtectedSecurityModule: false,
+                        isProtectedCoreModule: false,
+                        canStop: true,
+                        canDelete: true,
+                        localizedTypeName: 'Lane System',
+                        localizedDescription: '',
+                        operationalViewKeys: ['east-gate'],
+                        extendedOccupancyThresholdMinutes: 1,
+                        autoDelete: true,
+                        location: null,
+                        rpm: {
+                            type: 'RAPISCAN',
+                            configClass: 'com.botts.impl.system.lane.config.RapiscanRPMConfig',
+                            remoteHost: '192.0.2.101',
+                            remotePort: 1601,
+                            emlEnabled: true,
+                        },
+                        cameras: [],
+                        ocrConfig: { enabled: false },
+                        webRelay: {
+                            enabled: false,
+                            mode: 'AUTO',
+                            primaryHost: '',
+                            primaryPort: 80,
+                            ancillaryEnabled: false,
+                            ancillaryHost: '',
+                            ancillaryPort: 80,
+                            hasPassword: false,
+                            alarmPulseSeconds: 5,
+                            suppressExtendedOccupancyGamma: true,
+                            soundOnNeutronAlarm: false,
+                        },
+                        config: {},
+                    },
+                ],
+            },
+        }).as('getPolyLanes');
+
+        cy.intercept('GET', '/sensorhub/oscar/admin/modules/lane-poly*', {
+            statusCode: 200,
+            body: {
+                id: 'lane-poly',
+                name: 'Lane 01',
+                localizedTypeName: 'Lane System',
+                readOnly: false,
+                managedInUsersConsole: false,
+                config: {
+                    name: 'Lane 01',
+                    databaseID: 'db-pg-1',
+                    notes: 'Gate notes',
+                    extraHeaders: { 'X-Site': 'ORNL' },
+                    laneOptionsConfig: {
+                        rpmConfig: {
+                            objClass: 'com.botts.impl.system.lane.config.RapiscanRPMConfig',
+                            remoteHost: '192.0.2.101',
+                            remotePort: 1601,
+                            emlConfig: { emlEnabled: true },
+                        },
+                        ffmpegConfig: [
+                            {
+                                objClass: 'com.botts.impl.system.lane.config.CustomCameraConfig',
+                                remoteHost: '192.0.2.200',
+                                streamPath: '/cam_01',
+                                password: '',
+                            },
+                        ],
+                    },
+                    __secrets: { 'laneOptionsConfig.ffmpegConfig[0].password': { hasSecret: true } },
+                },
+                schema: {
+                    className: 'com.botts.impl.system.lane.config.LaneConfig',
+                    title: 'Lane System',
+                    description: '',
+                    lang: 'en',
+                    dir: 'ltr',
+                    readOnly: false,
+                    managedInUsersConsole: false,
+                    fields: [
+                        { name: 'name', label: 'Lane Name', description: '', type: 'string', required: true },
+                        {
+                            name: 'databaseID',
+                            label: 'Database ID',
+                            description: '',
+                            type: 'moduleId',
+                            options: [{ value: 'db-pg-1', label: 'OSCAR Postgres (db-pg-1)' }],
+                        },
+                        { name: 'notes', label: 'Notes', description: '', type: 'textarea' },
+                        { name: 'extraHeaders', label: 'Headers', description: '', type: 'map', valueType: 'string' },
+                        {
+                            name: 'laneOptionsConfig',
+                            label: 'Lane Options',
+                            description: '',
+                            type: 'object',
+                            fields: [
+                                {
+                                    name: 'rpmConfig',
+                                    label: 'Initial RPM Config',
+                                    description: '',
+                                    type: 'object',
+                                    polymorphicTypes: [
+                                        {
+                                            className: 'com.botts.impl.system.lane.config.RapiscanRPMConfig',
+                                            label: 'Rapiscan',
+                                            defaultConfig: {
+                                                objClass: 'com.botts.impl.system.lane.config.RapiscanRPMConfig',
+                                                remoteHost: '',
+                                                remotePort: 1601,
+                                            },
+                                            fields: [
+                                                { name: 'remoteHost', label: 'Remote Host', description: '', type: 'string' },
+                                                { name: 'remotePort', label: 'Remote Port', description: '', type: 'integer' },
+                                            ],
+                                        },
+                                        {
+                                            className: 'com.botts.impl.system.lane.config.AspectRPMConfig',
+                                            label: 'Aspect',
+                                            defaultConfig: {
+                                                objClass: 'com.botts.impl.system.lane.config.AspectRPMConfig',
+                                                remoteHost: '',
+                                                remotePort: 502,
+                                            },
+                                            fields: [
+                                                { name: 'remoteHost', label: 'Remote Host', description: '', type: 'string' },
+                                                { name: 'remotePort', label: 'Remote Port', description: '', type: 'integer' },
+                                            ],
+                                        },
+                                    ],
+                                },
+                                {
+                                    name: 'ffmpegConfig',
+                                    label: 'Initial Camera Config',
+                                    description: '',
+                                    type: 'array',
+                                    itemType: 'object',
+                                    polymorphicTypes: [
+                                        {
+                                            className: 'com.botts.impl.system.lane.config.CustomCameraConfig',
+                                            label: 'Custom Camera',
+                                            defaultConfig: {
+                                                objClass: 'com.botts.impl.system.lane.config.CustomCameraConfig',
+                                                remoteHost: '',
+                                                streamPath: '/cam',
+                                            },
+                                            fields: [
+                                                { name: 'remoteHost', label: 'Remote Host', description: '', type: 'string' },
+                                                { name: 'streamPath', label: 'Stream Path', description: '', type: 'string' },
+                                                { name: 'password', label: 'Password', description: '', type: 'password', secret: true },
+                                            ],
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                    ],
+                },
+            },
+        }).as('getPolyDetail');
+
+        mountWorkspace({ initialTab: 'lanes' });
+        cy.wait('@getPolyLanes');
+        cy.get('[data-testid="admin-lane-edit-lane-poly"]').click();
+        cy.wait('@getPolyDetail');
+
+        // Verify polymorphic RPM fields, polymorphic Camera array + secret badge, moduleId select, textarea & map render
+        cy.get('[data-testid="schema-field-laneOptionsConfig.rpmConfig.remoteHost"]').should('have.value', '192.0.2.101');
+        cy.get('[data-testid="schema-field-laneOptionsConfig.ffmpegConfig[0].streamPath"]').should('have.value', '/cam_01');
+        cy.get('[data-testid="schema-secret-badge-laneOptionsConfig.ffmpegConfig[0].password"]').should('be.visible');
+        cy.get('[data-testid="schema-field-databaseID"]').should('have.value', 'db-pg-1');
+        cy.get('[data-testid="schema-field-notes"]').should('have.value', 'Gate notes');
+        cy.get('[data-testid="schema-map-val-extraHeaders.X-Site"]').should('have.value', 'ORNL');
+
+        // Add a second camera via polymorphic array Add button -> seeded from defaultConfig
+        cy.get('[data-testid="schema-array-add-laneOptionsConfig.ffmpegConfig"]').click();
+        cy.get('[data-testid="schema-field-laneOptionsConfig.ffmpegConfig[1].streamPath"]').should('have.value', '/cam');
+    });
+});

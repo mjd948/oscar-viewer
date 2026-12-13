@@ -399,4 +399,63 @@ describe("AlarmTransferImport live camera scanner", () => {
         cy.get('[data-testid="alarm-transfer-import-uuid"]')
             .should("have.text", "123e4567-e89b-42d3-a456-426614174000");
     });
+
+    it("renders single-point imported gamma charts with filled red markers inside reported chartArea bounds", () => {
+        const doc = transferDocument();
+        doc.payload.series.gamma = {
+            originalCount: 1,
+            exportedCount: 1,
+            points: [[871, 390]],
+            unit: "cps",
+            downsampled: false,
+        };
+        doc.payload.series.threshold = {
+            originalCount: 1,
+            exportedCount: 1,
+            constant: 187.411,
+            unit: "cps",
+            downsampled: false,
+        };
+
+        cy.wrap(encodeAlarmTransfer(doc.payload)).then(encoded => {
+            mountImport({});
+            cy.get('[data-testid="alarm-transfer-file-input"]').selectFile({
+                contents: Cypress.Buffer.from(JSON.stringify(encoded)),
+                fileName: "single-point.oscar-alarm.json",
+                mimeType: "application/vnd.oscar.alarm+json",
+            }, {force: true});
+        });
+
+        cy.get("canvas")
+            .should("have.length", 1)
+            .and(($canvases) => {
+                const canvas = $canvases[0] as HTMLCanvasElement;
+                const plotTop = Number(canvas.dataset.plotTop);
+                const plotBottom = Number(canvas.dataset.plotBottom);
+                const plotLeft = Number(canvas.dataset.plotLeft);
+                const plotRight = Number(canvas.dataset.plotRight);
+                expect(Number.isFinite(plotTop) && plotTop > 0, "plotTop dataset attribute").to.equal(true);
+                expect(plotBottom, "plotBottom > plotTop").to.be.greaterThan(plotTop);
+                expect(plotRight, "plotRight > plotLeft").to.be.greaterThan(plotLeft);
+
+                const ctx = canvas.getContext("2d");
+                expect(ctx, "2d context").to.exist;
+                const pixels = ctx!.getImageData(0, 0, canvas.width, canvas.height).data;
+                let gammaPlotPixels = 0;
+                for (let y = plotTop; y < plotBottom; y++) {
+                    for (let x = plotLeft; x < plotRight; x++) {
+                        const idx = (y * canvas.width + x) * 4;
+                        if (
+                            pixels[idx + 3] > 0 &&
+                            Math.abs(pixels[idx] - 244) <= 24 &&
+                            Math.abs(pixels[idx + 1] - 67) <= 24 &&
+                            Math.abs(pixels[idx + 2] - 54) <= 24
+                        ) {
+                            gammaPlotPixels += 1;
+                        }
+                    }
+                }
+                expect(gammaPlotPixels, "single-point red gamma marker pixels inside chartArea").to.be.greaterThan(0);
+            });
+    });
 });

@@ -442,6 +442,57 @@ function runSelfTest() {
     console.log('UI invariants self-test passed.');
 }
 
+function checkAdminSchemaAndDialogInvariants(relPath, code, errors) {
+    // 1. Canonical cross-layer Admin Schema Contract (sync with AdminSchemaContractTest.java)
+    if (relPath === 'src/app/_components/admin/SchemaDrivenConfigForm.tsx') {
+        const requiredTypes = [
+            'boolean',
+            'password',
+            'enum',
+            'moduleId',
+            'integer',
+            'number',
+            'textarea',
+            'map',
+            'object',
+            'array',
+        ];
+        for (const t of requiredTypes) {
+            if (!code.includes(`'${t}'`) && !code.includes(`"${t}"`)) {
+                errors.push(
+                    `${relPath}: missing canonical AdminConfigSchemaReflector field type handler '${t}'`,
+                );
+            }
+        }
+        if (!code.includes('polymorphicTypes')) {
+            errors.push(
+                `${relPath}: must read canonical 'polymorphicTypes' emitted by AdminConfigSchemaReflector`,
+            );
+        }
+        if (!code.includes('useAdminDialogContainer')) {
+            errors.push(
+                `${relPath}: must mount MUI Select popovers inside useAdminDialogContainer() so native top-layer <dialog> selects are never hidden`,
+            );
+        }
+    }
+
+    // 2. Forbid raw MUI <TextField select ...> inside <AdminDialog> (must use <AdminDialogSelect>)
+    if (relPath.startsWith('src/app/_components/admin/') && code.includes('<AdminDialog')) {
+        const dialogBlockRe = /<AdminDialog\b[\s\S]*?<\/AdminDialog>/g;
+        let match;
+        while ((match = dialogBlockRe.exec(code)) !== null) {
+            const block = match[0];
+            const badSelect = /<TextField\b[^>]*\bselect\b/.exec(block);
+            if (badSelect) {
+                const line = lineNumberAt(code, match.index + badSelect.index);
+                errors.push(
+                    `${relPath}:${line}: raw <TextField select> inside <AdminDialog> portals behind native top-layer <dialog>; use <AdminDialogSelect> instead`,
+                );
+            }
+        }
+    }
+}
+
 function main() {
     if (process.argv.includes('--self-test')) {
         runSelfTest();
@@ -471,6 +522,7 @@ function main() {
             const code = stripJsComments(raw);
             checkLegacyMuiTabs(relPath, code, errors);
             checkHiddenScrollbars(relPath, code, errors);
+            checkAdminSchemaAndDialogInvariants(relPath, code, errors);
             serverPagedDataGridCount += checkServerPagedDataGrids(relPath, code, errors);
             alarmAudioMountCount += checkAlarmAudioMounts(relPath, code, errors);
         } else if (ext === '.css') {

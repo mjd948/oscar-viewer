@@ -1575,5 +1575,7 @@
   "hostAdminVhdxCompactConfirmStats": "موجودہ ڈسک ٹیلی میٹری: {vhdx} VHDX فائل ({ext4} فعال ext4 ڈیٹا، {slack} قابل بحالی NTFS جگہ)۔",
   "hostAdminVhdxCompactConfirmStatsFallback": "WSL 2 VHDX ٹیلی میٹری لوڈ ہو رہی ہے۔",
   "hostAdminVhdxCompactConfirmBody": "PostgreSQL CHECKPOINT، غیر استعمال شدہ ext4 بلاکس ٹرم، ext4.vhdx کمپیکشن اور خودکار ری اسٹارٹ و صحت کی جانچ کے لیے OSCAR اور PostgreSQL مختصر وقت (عام طور پر 1-2 منٹ) کے لیے رکیں گے۔ AC پاور ضروری ہے اور بیٹری پر محفوظ طریقے سے مسترد ہوگا۔ انتظار کے دوران OSCAR آن لائن رہتا ہے اور بند ہونے سے پہلے انتظار منسوخ کیا جا سکتا ہے۔",
-  "hostAdminVhdxCompactConfirmBtn": "محفوظ کمپیکشن شروع کریں"
+  "hostAdminVhdxCompactConfirmBtn": "محفوظ کمپیکشن شروع کریں",
+  "adminConsole": "ایڈمن کنسول",
+  "exportSiteReference": "سائٹ حوالہ برآمد کریں"
 }

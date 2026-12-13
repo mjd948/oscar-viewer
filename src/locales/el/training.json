@@ -24,7 +24,7 @@
     "stopSandboxBtn": "Διακοπή",
     "practiceBridgeHint": "Η εκκίνηση με 1 κλικ σε Ubuntu ενεργοποιείται μία φορά με `sudo bash oscar.sh sandbox enable-ui-bridge`, ή μέσω CLI (`sudo bash oscar.sh sandbox start` / `.\\oscar.bat sandbox start`).",
     "refresherSimulationNote": "Η έγχυση εικονικών συναγερμών και τα δείγματα αρχείων ενεργοποιούνται αυτόματα μέσα στο περιβάλλον :8444.",
-    "refresherAdminTabLabel": "Άνοιγμα SensorHub Admin (νέα καρτέλα — ζωντανή κονσόλα)",
+    "refresherAdminTabLabel": "Άνοιγμα Κονσόλα Διαχείρισης (νέα καρτέλα — ζωντανή κονσόλα)",
     "activeSandboxShutdownBanner": "Αυτόματος τερματισμός σε {dur}{atSuffix}: όλα τα δεδομένα εξάσκησης διαγράφονται αυτόματα στη λήξη. Εξαγάγετε το PDF ολοκλήρωσης παρακάτω πριν από τον τερματισμό.",
     "hideCoachLabel": "Ελαχιστοποίηση οδηγού",
     "quickInjectLabel": "Έγχυση συμβάντος",
@@ -42,7 +42,7 @@
     "nextLabLabel": "Επόμενη ({badge}) →",
     "whyItMattersLabel": "Επιχειρησιακή σημασία:",
     "openPageLabel": "Μετάβαση στη σελίδα άσκησης",
-    "openSplitAdminLabel": "Άνοιγμα SensorHub Admin σε διπλή προβολή",
+    "openSplitAdminLabel": "Άνοιγμα Κονσόλας Διαχείρισης σε Διαιρούμενο Παράθυρο",
     "closeSplitAdminLabel": "Επιστροφή στο OSCAR Viewer",
     "showMeWhereLabel": "Επισήμανση στοιχείου στην οθόνη",
     "markCompleteLabel": "Σήμανση ως ολοκληρωμένο",
@@ -122,7 +122,7 @@
       "shortLabel": "3 · Διαχειριστής (Βασ.)",
       "title": "Διαδρομή 3 — Βασικός Διαχειριστής (5 εργαστήρια · Κενή βάση)",
       "subtitle": "Βασικός κύκλος ζωής σε καθαρό περιβάλλον (0 λωρίδες): χειροκίνητη & CSV ρύθμιση λωρίδων, Χρήστες/RBAC/Passkeys/SSO, αντίγραφα USB χωρίς διακοπή και Ενημερώσεις + UPS + 10ετής αποθήκευση.",
-      "roleScope": "Οδηγός ρόλων: Απαιτεί ρόλο Διαχειριστή (/sensorhub/admin, /users, /extensions, /usb-backups, Ενημέρωση συστήματος). Τίποτα στο :8444 δεν επηρεάζει την παραγωγή."
+      "roleScope": "Οδηγός ρόλων: Απαιτεί ρόλο Διαχειριστή (/admin/, /users, /extensions, /usb-backups, Ενημέρωση συστήματος). Τίποτα στο :8444 δεν επηρεάζει την παραγωγή."
     },
     "specialty": {
       "shortLabel": "4 · Ειδικότητες",
@@ -499,16 +499,16 @@
     "adm-1": {
       "chipLabel": "Χειροκίνητη λωρίδα",
       "title": "Χειροκίνητη ρύθμιση λωρίδας, Rapiscan RPM, διαγράμματος & κάμερας RTSP",
-      "screenshotCaption": "Ρύθμιση Lane System στο SensorHub Admin με Rapiscan RPM, κάμερα RTSP, συντεταγμένες και διάγραμμα.",
-      "whyItMatters": "Ξεκινώντας από 0 λωρίδες στην Ενότητα 3 εξασκείστε με ασφάλεια στη δημιουργία `Lane System` στο SensorHub Admin {{icon:split-admin}} χωρίς επαφή με παραγωγικούς αισθητήρες ή `config.json`.",
+      "screenshotCaption": "Ρύθμιση Lane System στο Κονσόλα Διαχείρισης με Rapiscan RPM, κάμερα RTSP, συντεταγμένες και διάγραμμα.",
+      "whyItMatters": "Ξεκινώντας από 0 λωρίδες στην Ενότητα 3 εξασκείστε με ασφάλεια στη δημιουργία `Lane System` στο Κονσόλα Διαχείρισης {{icon:split-admin}} χωρίς επαφή με παραγωγικούς αισθητήρες ή `config.json`.",
       "steps": [
-        "Πατήστε «Άνοιγμα SensorHub Admin σε διπλή προβολή» {{icon:split-admin}} επάνω για να ανοίξει το `/sensorhub/admin` δίπλα στον Οδηγό.",
+        "Πατήστε «Άνοιγμα Κονσόλα Διαχείρισης σε διπλή προβολή» {{icon:split-admin}} επάνω για να ανοίξει το `/admin/` δίπλα στον Οδηγό.",
         "Δεξί κλικ στο `Systems` -> `Add Module` -> `Lane System` (`DemoLane01`, UID `tutorial-lane-01`, `Auto-Start` ενεργό). Ορίστε συντεταγμένες, Initial RPM Config (`Rapiscan`, Host `127.0.0.1`, Port `10099`, EML ενεργό) και Initial Camera Config (`Custom`, Host `127.0.0.1:8554`, Path `/tutorial-cam`).",
-        "Πατήστε `Apply Changes` και `Start`, έπειτα επιβεβαιώστε στην Κατάσταση υγείας {{icon:health}} (`/health`) ότι η `DemoLane01` είναι Σε σύνδεση."
+        "Πατήστε `Αποθήκευση & εφαρμογή` και `Start`, έπειτα επιβεβαιώστε στην Κατάσταση υγείας {{icon:health}} (`/health`) ότι η `DemoLane01` είναι Σε σύνδεση."
       ],
       "keyTerms": [
         {
-          "term": "SensorHub Admin (`/sensorhub/admin`)",
+          "term": "Κονσόλα Διαχείρισης (`/admin/`)",
           "meaning": "Κονσόλα διαχείρισης για λωρίδες, κινητούς ανιχνευτές, διατήρηση/EML και μαζική εισαγωγή CSV."
         },
         {
@@ -521,7 +521,7 @@
         }
       ],
       "commonPitfalls": [
-        "Αν ξεχάσετε `Auto-Start` ή `Start` μετά το `Apply Changes`, η λωρίδα μένει σταματημένη.",
+        "Αν ξεχάσετε `Auto-Start` ή `Start` μετά το `Αποθήκευση & εφαρμογή`, η λωρίδα μένει σταματημένη.",
         "Στην παραγωγή ρυθμίστε κάμερες σε `1080p` @ `15 fps` με GOP `1 s` (15 καρέ)."
       ],
       "objectiveSummary": "Ρύθμιση και εκκίνηση τουλάχιστον 1 ενεργού Lane System.",
@@ -539,11 +539,11 @@
     "adm-2": {
       "chipLabel": "Εισαγωγή CSV",
       "title": "Μαζική εισαγωγή λωρίδων με φύλλο CSV (config.csv)",
-      "screenshotCaption": "Μαζική εισαγωγή CSV πολλαπλών λωρίδων στο SensorHub Admin -> Services -> OSCAR Service.",
-      "whyItMatters": "Σε εγκαταστάσεις έως 50 λωρίδων, ένα επικυρωμένο `config.csv` στο SensorHub Admin {{icon:split-admin}} ρυθμίζει RPM, κάμερες RTSP, συντεταγμένες, EML, OCR και `OperationalViews` σε δευτερόλεπτα.",
+      "screenshotCaption": "Μαζική εισαγωγή CSV πολλαπλών λωρίδων στο Κονσόλα Διαχείρισης -> καρτέλα Υπηρεσία OSCAR στο /admin/.",
+      "whyItMatters": "Σε εγκαταστάσεις έως 50 λωρίδων, ένα επικυρωμένο `config.csv` στο Κονσόλα Διαχείρισης {{icon:split-admin}} ρυθμίζει RPM, κάμερες RTSP, συντεταγμένες, EML, OCR και `OperationalViews` σε δευτερόλεπτα.",
       "steps": [
         "Πατήστε «Λήψη CSV εξάσκησης (1 λωρίδα)» παρακάτω για να αποθηκεύσετε το `tutorial-1-lane.csv`.",
-        "Ανοίξτε SensorHub Admin σε διπλή προβολή {{icon:split-admin}} -> `Services -> OSCAR Service`, μεταφορτώστε το `tutorial-1-lane.csv` και πατήστε `Apply`.",
+        "Ανοίξτε Κονσόλα Διαχείρισης σε διπλή προβολή {{icon:split-admin}} -> `καρτέλα Υπηρεσία OSCAR στο /admin/`, μεταφορτώστε το `tutorial-1-lane.csv` και πατήστε `Apply`.",
         "Επιστρέψτε στο OSCAR Viewer στον Πίνακα {{icon:dashboard}} (`/`) και επιβεβαιώστε ότι η `DemoLane01` είναι σε σύνδεση."
       ],
       "keyTerms": [
@@ -780,8 +780,8 @@
       "screenshotCaption": "Ζωντανό ίχνος GPS και δείκτης συναγερμού Cs-137 στον Χάρτη (/map) σε συνδυασμό με φάσμα γάμμα 1.024 καναλιών στην Προβολή λωρίδας (/lane-view).",
       "whyItMatters": "Οι κινητές περίπολοι (`RS-350 Backpack` και `Kromek D5`) λειτουργούν ως εξειδικευμένα συστήματα `Mobile Detector System` χωρίς κάμερες πύλης ή σφάλματα παρατεταμένης διέλευσης, μεταδίδοντας ζωντανά ίχνη GPS στον Χάρτη {{icon:map}} και φάσματα 1.024 καναλιών στην `/lane-view`.",
       "steps": [
-        "Ανοίξτε το SensorHub Admin σε διπλή προβολή {{icon:split-admin}}, κάντε δεξί κλικ στο Systems -> Add Module -> `Mobile Detector System` (`PatrolRS350`, UID `patrol-rs350`, Auto-Start ενεργό) και επιλέξτε `RS-350 Backpack` με Host `127.0.0.1` και Θύρα `10110`.",
-        "Πατήστε Apply Changes και εκκινήστε (Start) τη μονάδα ώστε να λαμβάνει πλαίσια ANSI N42.42 1 Hz από τον ενσωματωμένο εξομοιωτή της θύρας .",
+        "Ανοίξτε το Κονσόλα Διαχείρισης σε διπλή προβολή {{icon:split-admin}}, κάντε δεξί κλικ στο Systems -> Add Module -> `Mobile Detector System` (`PatrolRS350`, UID `patrol-rs350`, Auto-Start ενεργό) και επιλέξτε `RS-350 Backpack` με Host `127.0.0.1` και Θύρα `10110`.",
+        "Πατήστε Αποθήκευση & εφαρμογή και εκκινήστε (Start) τη μονάδα ώστε να λαμβάνει πλαίσια ANSI N42.42 1 Hz από τον ενσωματωμένο εξομοιωτή της θύρας .",
         "Επιστρέψτε στο OSCAR Viewer, ανοίξτε τον Χάρτη {{icon:map}} (`/map`) για παρακολούθηση του ίχνους GPS και των συναγερμών `Cs-137` και επιθεωρήστε το φάσμα 1.024 καναλιών στην `/lane-view`."
       ],
       "keyTerms": [
@@ -848,10 +848,10 @@
       "chipLabel": "EML, OCR & Proxy",
       "title": "Πρόσθετα EML, OCR ανά λωρίδα, Παρατεταμένη διέλευση & CAS RPM Proxy",
       "screenshotCaption": "Μεταφόρτωση προσθέτου EML, ρύθμιση OCR ανά λωρίδα, όριο παρατεταμένης διέλευσης και αρχιτεκτονική RPM Proxy.",
-      "whyItMatters": "Οι διαχειριστές ελέγχουν στο SensorHub Admin {{icon:split-admin}} τα αδειοδοτημένα πρόσθετα EML `.jar` (`Κωδικός 9999`), το OCR ανά λωρίδα και το `oscar-rpm-proxy` για παράλληλη λειτουργία με υφιστάμενο CAS.",
+      "whyItMatters": "Οι διαχειριστές ελέγχουν στο Κονσόλα Διαχείρισης {{icon:split-admin}} τα αδειοδοτημένα πρόσθετα EML `.jar` (`Κωδικός 9999`), το OCR ανά λωρίδα και το `oscar-rpm-proxy` για παράλληλη λειτουργία με υφιστάμενο CAS.",
       "steps": [
-        "Ανοίξτε SensorHub Admin {{icon:split-admin}} -> `Services -> OSCAR Service` για μεταφόρτωση `.jar` EML, προσαρμοσμένους κωδικούς και όρια δίσκου (`75% / 85% / 92%`).",
-        "Στο `Systems -> DemoLane01`, ελέγξτε `extendedOccupancyThresholdMinutes` (`1` λεπτό) και `OCR Config` (`enabled`, `alarmsOnly`, `framesPerVideo = 4`). Όριο κλιμάκωσης: `<= 6` λωρίδες 100% OCR σε Windows 11 WSL 2 έναντι `50` σε Ubuntu 24.04.",
+        "Ανοίξτε Κονσόλα Διαχείρισης {{icon:split-admin}} -> `καρτέλα Υπηρεσία OSCAR στο /admin/` για μεταφόρτωση `.jar` EML, προσαρμοσμένους κωδικούς και όρια δίσκου (`75% / 85% / 92%`).",
+        "Στο `καρτέλα Λωρίδες & CSV -> DemoLane01`, ελέγξτε `extendedOccupancyThresholdMinutes` (`1` λεπτό) και `OCR Config` (`enabled`, `alarmsOnly`, `framesPerVideo = 4`). Όριο κλιμάκωσης: `<= 6` λωρίδες 100% OCR σε Windows 11 WSL 2 έναντι `50` σε Ubuntu 24.04.",
         "Για συνύπαρξη με υπάρχον CAS (η θύρα TCP Rapiscan δέχεται 1 πελάτη), χρησιμοποιήστε `sudo bash oscar.sh rpm-proxy` ή `.\\oscar.bat rpm-proxy` (`< 1 ms`, μετάδοση διακοπής σε `<= 4,0 s`)."
       ],
       "keyTerms": [

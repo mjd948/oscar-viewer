@@ -1,0 +1,509 @@
+"use client";
+
+/*
+ * Copyright (c) 2026. Oak Ridge National Laboratory / Botts Innovative Research, Inc.
+ * All Rights Reserved
+ */
+
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+    Alert,
+    Button,
+    Chip,
+    CircularProgress,
+    MenuItem,
+    Paper,
+    Stack,
+    TextField,
+    Typography,
+} from '@mui/material';
+import AddRoundedIcon from '@mui/icons-material/AddRounded';
+import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
+import EditRoundedIcon from '@mui/icons-material/EditRounded';
+import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
+import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
+import RestartAltRoundedIcon from '@mui/icons-material/RestartAltRounded';
+import StopRoundedIcon from '@mui/icons-material/StopRounded';
+import AdminDialog, { AdminDialogSelect } from '../AdminDialog';
+import SchemaDrivenConfigForm, { SchemaFormLabels } from '../SchemaDrivenConfigForm';
+import {
+    AdminMobileDetectorSummary,
+    AdminModuleDetail,
+    AdminSanitizedConfig,
+    createMobileDetector,
+    deleteMobileDetector,
+    fetchAdminModuleDetail,
+    fetchMobileDetectors,
+    runAdminModuleLifecycle,
+    updateMobileDetector,
+} from '@/lib/data/oscar/AdminApi';
+
+export interface AdminMobileDetectorsPanelProps {
+    locale: string;
+    copy: Record<string, string>;
+    schemaLabels: SchemaFormLabels;
+    onDataChanged?: () => void;
+}
+
+export default function AdminMobileDetectorsPanel({
+    locale,
+    copy,
+    schemaLabels,
+    onDataChanged,
+}: AdminMobileDetectorsPanelProps) {
+    const [loading, setLoading] = useState(true);
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [notice, setNotice] = useState<string | null>(null);
+    const [detectors, setDetectors] = useState<AdminMobileDetectorSummary[]>([]);
+
+    const [createOpen, setCreateOpen] = useState(false);
+    const [newName, setNewName] = useState('');
+    const [newType, setNewType] = useState<'RS350' | 'KROMEK_D5'>('RS350');
+    const [newHost, setNewHost] = useState('');
+    const [newPort, setNewPort] = useState('8000');
+
+    const [editingDetail, setEditingDetail] = useState<AdminModuleDetail | null>(null);
+    const [editDraft, setEditDraft] = useState<AdminSanitizedConfig | null>(null);
+    const [editDirty, setEditDirty] = useState(false);
+    const [deleteTarget, setDeleteTarget] = useState<AdminMobileDetectorSummary | null>(null);
+
+    const loadDetectors = useCallback(
+        async (signal?: AbortSignal) => {
+            setLoading(true);
+            setError(null);
+            try {
+                const res = await fetchMobileDetectors(locale, signal);
+                setDetectors(res.mobileDetectors ?? []);
+            } catch (err) {
+                if ((err as Error)?.name !== 'AbortError') {
+                    setError((err as Error)?.message || copy.loadError);
+                }
+            } finally {
+                setLoading(false);
+            }
+        },
+        [locale, copy.loadError]
+    );
+
+    useEffect(() => {
+        const controller = new AbortController();
+        loadDetectors(controller.signal);
+        return () => controller.abort();
+    }, [loadDetectors]);
+
+    const handleCreate = async () => {
+        if (!newName.trim()) {
+            setError(copy.mobileNameRequired);
+            return;
+        }
+        setBusy(true);
+        setError(null);
+        try {
+            const detClass =
+                newType === 'KROMEK_D5'
+                    ? 'com.botts.impl.system.lane.config.D5RPMConfig'
+                    : 'com.botts.impl.system.lane.config.RS350RPMConfig';
+            const parsedPort = parseInt(newPort, 10);
+            await createMobileDetector(
+                {
+                    name: newName.trim(),
+                    autoStart: true,
+                    config: {
+                        detectorConfig: {
+                            objClass: detClass,
+                            remoteHost: newHost.trim(),
+                            remotePort: Number.isFinite(parsedPort) ? parsedPort : 8000,
+                        },
+                    },
+                },
+                locale
+            );
+            setCreateOpen(false);
+            setNewName('');
+            setNewHost('');
+            setNotice(copy.mobileCreatedNotice);
+            await loadDetectors();
+            onDataChanged?.();
+        } catch (err) {
+            setError((err as Error)?.message || copy.saveError);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const openEdit = async (item: AdminMobileDetectorSummary) => {
+        setBusy(true);
+        setError(null);
+        try {
+            const detail = await fetchAdminModuleDetail(item.id, locale);
+            setEditingDetail(detail);
+            setEditDraft(detail.config);
+            setEditDirty(false);
+        } catch (err) {
+            setError((err as Error)?.message || copy.loadError);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const handleSave = async () => {
+        if (!editingDetail || !editDraft) return;
+        setBusy(true);
+        setError(null);
+        try {
+            await updateMobileDetector(editingDetail.id, editDraft, true, locale);
+            setEditingDetail(null);
+            setEditDraft(null);
+            setEditDirty(false);
+            setNotice(copy.savedNotice);
+            await loadDetectors();
+            onDataChanged?.();
+        } catch (err) {
+            setError((err as Error)?.message || copy.saveError);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const handleLifecycle = async (
+        det: AdminMobileDetectorSummary,
+        action: 'start' | 'stop' | 'restart'
+    ) => {
+        setBusy(true);
+        setError(null);
+        try {
+            await runAdminModuleLifecycle(det.id, action, locale);
+            setNotice(action === 'restart' ? copy.restartedNotice : copy.lifecycleUpdatedNotice);
+            await loadDetectors();
+            onDataChanged?.();
+        } catch (err) {
+            setError((err as Error)?.message || copy.lifecycleError);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const handleDelete = async () => {
+        if (!deleteTarget) return;
+        setBusy(true);
+        setError(null);
+        try {
+            await deleteMobileDetector(deleteTarget.id);
+            setDeleteTarget(null);
+            setNotice(copy.deletedNotice);
+            await loadDetectors();
+            onDataChanged?.();
+        } catch (err) {
+            setError((err as Error)?.message || copy.deleteError);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    return (
+        <Stack spacing={2} data-testid="admin-mobile-panel">
+            <Paper variant="outlined" sx={{ p: 1.5 }}>
+                <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1}>
+                    <Typography variant="subtitle1" fontWeight={700}>
+                        {copy.mobileHeading}
+                    </Typography>
+                    <Stack direction="row" spacing={1}>
+                        <Button
+                            type="button"
+                            size="small"
+                            variant="contained"
+                            startIcon={<AddRoundedIcon aria-hidden="true" />}
+                            onClick={() => setCreateOpen(true)}
+                            disabled={busy}
+                            data-testid="admin-add-mobile-btn"
+                        >
+                            {copy.addMobileDetector}
+                        </Button>
+                        <Button
+                            type="button"
+                            size="small"
+                            variant="text"
+                            startIcon={<RefreshRoundedIcon aria-hidden="true" />}
+                            onClick={() => loadDetectors()}
+                            disabled={loading || busy}
+                        >
+                            {copy.refresh}
+                        </Button>
+                    </Stack>
+                </Stack>
+            </Paper>
+
+            {error && <Alert severity="error" onClose={() => setError(null)}>{error}</Alert>}
+            {notice && <Alert severity="success" onClose={() => setNotice(null)}>{notice}</Alert>}
+
+            {loading ? (
+                <Stack direction="row" spacing={1.5} alignItems="center" sx={{ py: 4 }}>
+                    <CircularProgress size={24} />
+                    <Typography variant="body2">{copy.loading}</Typography>
+                </Stack>
+            ) : detectors.length === 0 ? (
+                <Alert severity="info">{copy.noMobileDetectors}</Alert>
+            ) : (
+                <div className="oscar-admin-table-wrap">
+                    <table className="oscar-admin-table" data-testid="admin-mobile-table">
+                        <caption>
+                            {copy.mobileHeading} ({detectors.length})
+                        </caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">{copy.colName}</th>
+                                <th scope="col">{copy.colDetectorType}</th>
+                                <th scope="col">{copy.colEndpoint}</th>
+                                <th scope="col">{copy.colState}</th>
+                                <th scope="col">{copy.colActions}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {detectors.map((det) => (
+                                <tr key={det.id} data-testid={`admin-mobile-row-${det.id}`}>
+                                    <td>
+                                        <Typography variant="body2" fontWeight={700}>
+                                            {det.name}
+                                        </Typography>
+                                        <code>{det.uniqueID}</code>
+                                    </td>
+                                    <td>{det.detector.type}</td>
+                                    <td>
+                                        <code>
+                                            {det.detector.remoteHost
+                                                ? `${det.detector.remoteHost}${det.detector.remotePort ? `:${det.detector.remotePort}` : ''}`
+                                                : '-'}
+                                        </code>
+                                    </td>
+                                    <td>
+                                        <Chip
+                                            size="small"
+                                            color={det.lastError ? 'error' : det.started ? 'success' : 'default'}
+                                            label={det.state}
+                                        />
+                                    </td>
+                                    <td>
+                                        <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                                            <Button
+                                                type="button"
+                                                size="small"
+                                                variant="outlined"
+                                                startIcon={<EditRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                onClick={() => openEdit(det)}
+                                                disabled={busy}
+                                                data-testid={`admin-mobile-edit-${det.id}`}
+                                            >
+                                                {copy.edit}
+                                            </Button>
+                                            {!det.started ? (
+                                                <Button
+                                                    type="button"
+                                                    size="small"
+                                                    variant="text"
+                                                    color="success"
+                                                    startIcon={<PlayArrowRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                    onClick={() => handleLifecycle(det, 'start')}
+                                                    disabled={busy}
+                                                    data-testid={`admin-mobile-start-${det.id}`}
+                                                >
+                                                    {copy.start}
+                                                </Button>
+                                            ) : (
+                                                <>
+                                                    <Button
+                                                        type="button"
+                                                        size="small"
+                                                        variant="text"
+                                                        color="warning"
+                                                        startIcon={<StopRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                        onClick={() => handleLifecycle(det, 'stop')}
+                                                        disabled={busy}
+                                                        data-testid={`admin-mobile-stop-${det.id}`}
+                                                    >
+                                                        {copy.stop}
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        size="small"
+                                                        variant="text"
+                                                        startIcon={<RestartAltRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                        onClick={() => handleLifecycle(det, 'restart')}
+                                                        disabled={busy}
+                                                        data-testid={`admin-mobile-restart-${det.id}`}
+                                                    >
+                                                        {copy.restart}
+                                                    </Button>
+                                                </>
+                                            )}
+                                            <Button
+                                                type="button"
+                                                size="small"
+                                                color="error"
+                                                variant="text"
+                                                startIcon={<DeleteOutlineRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                onClick={() => setDeleteTarget(det)}
+                                                disabled={busy}
+                                                data-testid={`admin-mobile-delete-${det.id}`}
+                                            >
+                                                {copy.delete}
+                                            </Button>
+                                        </Stack>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+
+            <AdminDialog
+                open={createOpen}
+                title={copy.addMobileDetector}
+                dirty={Boolean(newName || newHost)}
+                confirmDiscardMessage={copy.confirmDiscardChanges}
+                onClose={() => setCreateOpen(false)}
+                testId="admin-mobile-create-dialog"
+                closeAriaLabel={copy.cancel}
+                footer={
+                    <>
+                        <Button type="button" variant="outlined" onClick={() => setCreateOpen(false)}>
+                            {copy.cancel}
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="contained"
+                            disabled={busy}
+                            onClick={handleCreate}
+                            data-testid="admin-mobile-create-submit"
+                        >
+                            {copy.create}
+                        </Button>
+                    </>
+                }
+            >
+                <Stack spacing={1.5}>
+                    <TextField
+                        fullWidth
+                        size="small"
+                        required
+                        label={copy.colName}
+                        value={newName}
+                        onChange={(e) => setNewName(e.target.value)}
+                        inputProps={{ 'data-testid': 'admin-mobile-create-name' }}
+                    />
+                    <AdminDialogSelect
+                        fullWidth
+                        size="small"
+                        label={copy.colDetectorType}
+                        value={newType}
+                        onChange={(e) => setNewType(e.target.value as 'RS350' | 'KROMEK_D5')}
+                        inputProps={{ 'data-testid': 'admin-mobile-create-type' }}
+                    >
+                        <MenuItem value="RS350">RS-350 Backpack</MenuItem>
+                        <MenuItem value="KROMEK_D5">Kromek D5 Handheld</MenuItem>
+                    </AdminDialogSelect>
+                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25}>
+                        <TextField
+                            fullWidth
+                            size="small"
+                            label={copy.rpmHostLabel}
+                            value={newHost}
+                            onChange={(e) => setNewHost(e.target.value)}
+                            inputProps={{ 'data-testid': 'admin-mobile-create-host' }}
+                        />
+                        <TextField
+                            size="small"
+                            type="number"
+                            label={copy.rpmPortLabel}
+                            value={newPort}
+                            onChange={(e) => setNewPort(e.target.value)}
+                            sx={{ minInlineSize: 130 }}
+                            inputProps={{ 'data-testid': 'admin-mobile-create-port' }}
+                        />
+                    </Stack>
+                </Stack>
+            </AdminDialog>
+
+            <AdminDialog
+                open={Boolean(editingDetail && editDraft)}
+                title={editingDetail ? `${copy.edit}: ${editingDetail.name}` : ''}
+                dirty={editDirty}
+                confirmDiscardMessage={copy.confirmDiscardChanges}
+                onClose={() => {
+                    setEditingDetail(null);
+                    setEditDraft(null);
+                    setEditDirty(false);
+                }}
+                testId="admin-mobile-edit-dialog"
+                closeAriaLabel={copy.cancel}
+                footer={
+                    <>
+                        <Button
+                            type="button"
+                            variant="outlined"
+                            onClick={() => {
+                                setEditingDetail(null);
+                                setEditDraft(null);
+                                setEditDirty(false);
+                            }}
+                        >
+                            {copy.cancel}
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="contained"
+                            disabled={busy}
+                            onClick={handleSave}
+                            data-testid="admin-mobile-save-btn"
+                        >
+                            {copy.saveAndApply}
+                        </Button>
+                    </>
+                }
+            >
+                {editingDetail && editDraft && (
+                    <SchemaDrivenConfigForm
+                        schema={editingDetail.schema}
+                        value={editDraft}
+                        disabled={busy}
+                        labels={schemaLabels}
+                        onChange={(next) => {
+                            setEditDraft(next);
+                            setEditDirty(true);
+                        }}
+                    />
+                )}
+            </AdminDialog>
+
+            <AdminDialog
+                open={Boolean(deleteTarget)}
+                title={copy.confirmDeleteTitle}
+                onClose={() => setDeleteTarget(null)}
+                testId="admin-mobile-delete-dialog"
+                closeAriaLabel={copy.cancel}
+                footer={
+                    <>
+                        <Button type="button" variant="outlined" autoFocus onClick={() => setDeleteTarget(null)}>
+                            {copy.cancel}
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="contained"
+                            color="error"
+                            disabled={busy}
+                            onClick={handleDelete}
+                            data-testid="admin-mobile-delete-confirm"
+                        >
+                            {copy.delete}
+                        </Button>
+                    </>
+                }
+            >
+                <Typography variant="body2">
+                    {copy.confirmDeleteLaneBody.replace('{name}', deleteTarget?.name ?? '')}
+                </Typography>
+            </AdminDialog>
+        </Stack>
+    );
+}

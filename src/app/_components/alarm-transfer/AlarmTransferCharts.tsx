@@ -12,6 +12,25 @@ function points(series: CompactAlarmSeries): {x: number; y: number}[] {
     return (series.points ?? []).map(([milliseconds, value]) => ({x: milliseconds / 1000, y: value}));
 }
 
+function syncPlotAreaAttributes(chart: Chart): void {
+    const canvas = chart.canvas;
+    const area = chart.chartArea;
+    if (!canvas || !area) return;
+    const scaleX = canvas.clientWidth > 0 ? canvas.width / canvas.clientWidth : (chart.currentDevicePixelRatio || 1);
+    const scaleY = canvas.clientHeight > 0 ? canvas.height / canvas.clientHeight : (chart.currentDevicePixelRatio || 1);
+    canvas.dataset.plotLeft = String(Math.max(0, Math.floor(area.left * scaleX)));
+    canvas.dataset.plotTop = String(Math.max(0, Math.floor(area.top * scaleY)));
+    canvas.dataset.plotRight = String(Math.min(canvas.width, Math.ceil(area.right * scaleX)));
+    canvas.dataset.plotBottom = String(Math.min(canvas.height, Math.ceil(area.bottom * scaleY)));
+}
+
+const plotAreaDatasetPlugin = {
+    id: "oscarPlotAreaDataset",
+    afterDraw(chart: Chart) {
+        syncPlotAreaAttributes(chart);
+    },
+};
+
 export default function AlarmTransferCharts({payload}: {payload: AlarmTransferPayload}) {
     const {t} = useLanguage();
     const gammaCanvas = useRef<HTMLCanvasElement>(null);
@@ -30,10 +49,27 @@ export default function AlarmTransferCharts({payload}: {payload: AlarmTransferPa
                 type: "line",
                 data: {
                     datasets: [
-                        {label: t("gamma"), data: gamma, borderColor: "#f44336", pointRadius: 2},
-                        {label: t("threshold"), data: threshold, borderColor: "#9b27b0", pointRadius: 1},
+                        {
+                            label: t("gamma"),
+                            data: gamma,
+                            borderColor: "#f44336",
+                            backgroundColor: "#f44336",
+                            pointBackgroundColor: "#f44336",
+                            pointRadius: gamma.length === 1 ? 4 : 2,
+                            fill: false,
+                        },
+                        {
+                            label: t("threshold"),
+                            data: threshold,
+                            borderColor: "#9b27b0",
+                            backgroundColor: "#9b27b0",
+                            pointBackgroundColor: "#9b27b0",
+                            pointRadius: threshold.length === 1 ? 3 : 1,
+                            fill: false,
+                        },
                     ],
                 },
+                plugins: [plotAreaDatasetPlugin],
                 options: {
                     parsing: false,
                     animation: false,
@@ -52,9 +88,18 @@ export default function AlarmTransferCharts({payload}: {payload: AlarmTransferPa
                 type: "line",
                 data: {
                     datasets: [
-                        {label: t("neutron"), data: neutron, borderColor: "#29b6f6", pointRadius: 3},
+                        {
+                            label: t("neutron"),
+                            data: neutron,
+                            borderColor: "#29b6f6",
+                            backgroundColor: "#29b6f6",
+                            pointBackgroundColor: "#29b6f6",
+                            pointRadius: neutron.length === 1 ? 4 : 3,
+                            fill: false,
+                        },
                     ],
                 },
+                plugins: [plotAreaDatasetPlugin],
                 options: {
                     parsing: false,
                     animation: false,

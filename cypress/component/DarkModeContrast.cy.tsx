@@ -10,6 +10,9 @@ import "leaflet/dist/leaflet.css";
 import "../../src/app/style/map.css";
 import "../../src/app/_components/usb-backups/UsbBackupManager.css";
 import LaneItem from "../../src/app/_components/lane-view/LaneItem";
+import CollapsedLaneExceptionStrip from "../../src/app/_components/dashboard/CollapsedLaneExceptionStrip";
+import type {ExceptionStripSummary} from "../../src/lib/data/oscar/SubsystemDiagnosticsApi";
+import type {ActiveLiveAlarm} from "../../src/lib/state/EventDataSlice";
 import {LanguageProvider} from "../../src/app/contexts/LanguageContext";
 import {getTheme} from "../../src/app/style/theme";
 import {RtlCacheBoundary} from "../../src/app/style/RtlProvider";
@@ -319,6 +322,107 @@ describe("WCAG AA/AAA Dark & Light Mode Contrast (LaneItem, Leaflet Map, Sibling
         cy.get('[data-testid="usb-copy-light"]').then(($el) => {
             const {ratio} = elementContrast($el[0], [255, 255, 255]);
             expect(ratio, "light-mode usb-copy-status contrast").to.be.at.least(4.5);
+        });
+    });
+
+    const EXCEPTION_STRIP_CASES: Array<{
+        mode: PaletteMode;
+        direction: LocaleDirection;
+        lang: string;
+    }> = [
+        {mode: "dark", direction: "ltr", lang: "en"},
+        {mode: "dark", direction: "rtl", lang: "ar"},
+        {mode: "dark", direction: "rtl", lang: "ur"},
+        {mode: "light", direction: "ltr", lang: "en"},
+        {mode: "light", direction: "rtl", lang: "ar"},
+    ];
+
+    EXCEPTION_STRIP_CASES.forEach(({mode, direction, lang}) => {
+        it(`keeps CollapsedLaneExceptionStrip maintenance & alert pills >= 4.5:1 WCAG AA in ${mode} mode (${lang}/${direction})`, () => {
+            window.localStorage.setItem("language", lang);
+            const fallbackCanvas: Rgb = mode === "dark" ? [18, 18, 18] : [255, 255, 255];
+            const theme = getTheme(mode, direction);
+            const criticalStrip: ExceptionStripSummary = {
+                camerasDown: 2,
+                rpmsOffline: 1,
+                tampersActive: 1,
+                activeMaintenanceCount: 3,
+                criticalMaintenanceCount: 1,
+                affectedSummary: [
+                    {
+                        type: "MAINTENANCE_DTC",
+                        targetUid: "host",
+                        label: "Host",
+                        dtcCode: "DIAG-HOST-STORAGE-THERMAL",
+                        severity: "CRITICAL",
+                    },
+                ],
+            };
+            const advisoryStrip: ExceptionStripSummary = {
+                camerasDown: 0,
+                rpmsOffline: 0,
+                tampersActive: 0,
+                activeMaintenanceCount: 2,
+                criticalMaintenanceCount: 0,
+                affectedSummary: [],
+            };
+            const liveAlarms: ActiveLiveAlarm[] = [
+                {
+                    laneName: "Lane01",
+                    status: "Gamma",
+                    timestamp: "2026-12-12T12:00:00Z",
+                } as ActiveLiveAlarm,
+            ];
+
+            cy.mount(
+                <LanguageProvider directionOverride={direction}>
+                    <RtlCacheBoundary direction={direction}>
+                        <ThemeProvider theme={theme}>
+                            <CssBaseline />
+                            <Box sx={{backgroundColor: "background.default", p: 2, display: "flex", flexDirection: "column", gap: 2}}>
+                                <Box data-testid="critical-strip-box">
+                                    <CollapsedLaneExceptionStrip
+                                        onExpand={() => {}}
+                                        exceptionStrip={criticalStrip}
+                                        activeLiveAlarms={liveAlarms}
+                                        laneCount={50}
+                                        fetchEnabled={false}
+                                    />
+                                </Box>
+                                <Box data-testid="advisory-strip-box">
+                                    <CollapsedLaneExceptionStrip
+                                        onExpand={() => {}}
+                                        exceptionStrip={advisoryStrip}
+                                        laneCount={50}
+                                        fetchEnabled={false}
+                                    />
+                                </Box>
+                            </Box>
+                        </ThemeProvider>
+                    </RtlCacheBoundary>
+                </LanguageProvider>,
+            );
+
+            const selectors = [
+                '[data-testid="critical-strip-box"] [data-testid="exception-pill-maintenance"]',
+                '[data-testid="critical-strip-box"] [data-testid="exception-pill-cameras"]',
+                '[data-testid="critical-strip-box"] [data-testid="exception-pill-rpms"]',
+                '[data-testid="critical-strip-box"] [data-testid="exception-pill-tampers"]',
+                '[data-testid="critical-strip-box"] [data-testid="exception-pill-active-alarm-Lane01"]',
+                '[data-testid="advisory-strip-box"] [data-testid="exception-pill-maintenance"]',
+            ];
+
+            selectors.forEach((selector) => {
+                cy.get(selector)
+                    .should("be.visible")
+                    .then(($btn) => {
+                        const {ratio, fg, bg} = elementContrast($btn[0], fallbackCanvas);
+                        expect(
+                            ratio,
+                            `${selector} (${mode}/${lang}/${direction}) contrast (fg=${fg.map(Math.round).join(",")}, bg=${bg.map(Math.round).join(",")})`,
+                        ).to.be.at.least(4.5);
+                    });
+            });
         });
     });
 });

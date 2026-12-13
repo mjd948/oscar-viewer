@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.3.3 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.5.0 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -55,6 +55,10 @@
         {
           "title": "Runtime Extensions (`/extensions`)",
           "summary": "Upgrade-safe administrator hub for hot-swapping regional OCR model and Unicode plate-rule packs, air-gapped `.pmtiles` v3 basemaps, spectroscopy isotope libraries, trusted enterprise X.509 CA certificates, disposition policy packs, Enhanced Machine Learning (EML) plugins, optional read-only SMBv2/SMBv3 Cargo NII (WCO UFF 2.0 / 3.0) shares, and Predictive Maintenance rules — including the Visual 20-Rule Threshold Editor, `diagnostics-rules.json` packs, and Java SPI `.jar`/`.zip` diagnostic advisors (`/extensions?tab=diagnostics`) — while keeping OSCAR’s built-in defaults intact."
+        },
+        {
+          "title": "Admin Console (`/admin`)",
+          "summary": "Unified administrator workspace (replacing legacy `/sensorhub/admin`) with tabbed Lanes & CSV Sync, OSCAR Service retention/custom codes, Mobile Detectors, Georeferenced Site Diagram, All Modules lifecycle + localized Manuals, and the 4-Level Zero-Secret Site Architecture & Network Reference exporter."
         }
       ],
       "reportsIntro": "Every request generates a fresh report and overwrites earlier files with the same parameters. CSV, JSON, and Excel stream complete multi-year results without truncation; PDF detail tables cap at 10,000 rows with a warning notice, and multi-year Event PDFs roll up automatically to monthly summaries:",
@@ -193,11 +197,11 @@
         },
         {
           "term": "Hands-On Training Sandbox & Guided Academy (`oscar-sandbox`)",
-          "meaning": "Isolated ephemeral `:8444` practice environment (`sudo bash oscar.sh sandbox start` / `.\\oscar.bat sandbox start`) that never writes to production PostgreSQL, Parquet archives, or site configuration. Includes a built-in RPM, camera, OCR, Cargo UFF, WebRelay, and RS-350 simulator, a 4-language Training Coach with 1-click scenario injection, Split-Pane SensorHub Admin, an Extend `+2h` session timer, 1-page PDF Completion Record, and full cleanup (`< 2 s`) on exit."
+          "meaning": "Isolated ephemeral `:8444` practice environment (`sudo bash oscar.sh sandbox start` / `.\\oscar.bat sandbox start`) that never writes to production PostgreSQL, Parquet archives, or site configuration. Includes a built-in RPM, camera, OCR, Cargo UFF, WebRelay, and RS-350 simulator, a 4-language Training Coach with 1-click scenario injection, Split-Pane Admin Console, an Extend `+2h` session timer, 1-page PDF Completion Record, and full cleanup (`< 2 s`) on exit."
         },
         {
           "term": "RPM Lights & Sound (`webRelayConfig` — WebRelay-Quad)",
-          "meaning": "Optional per-lane network relay control (off by default) for ControlByWeb WebRelay-Quad units driving RPM pillar beacons, audible sounders, and optional auxiliary dry-contact relays. Supports Automatic (`AUTO`) gating (suppressing `Code 9999` and optionally `Code 9998`, pulsing Gamma/Neutron alerts on actionable alarms, and failing safe to hardware pass-through when stopped), Pass-Through, Muted, and live Administrator manual controls in `/health`, `/lane-view`, and `/sensorhub/admin`."
+          "meaning": "Optional per-lane network relay control (off by default) for ControlByWeb WebRelay-Quad units driving RPM pillar beacons, audible sounders, and optional auxiliary dry-contact relays. Supports Automatic (`AUTO`) gating (suppressing `Code 9999` and optionally `Code 9998`, pulsing Gamma/Neutron alerts on actionable alarms, and failing safe to hardware pass-through when stopped), Pass-Through, Muted, and live Administrator manual controls in `/health`, `/lane-view`, and `/admin/`."
         },
         {
           "term": "Side-by-Side CAS RPM Edge Proxy (`oscar-rpm-proxy`)",
@@ -272,9 +276,9 @@
           "meaning": "When a lane camera is configured with an optional low-bandwidth HLS substream, the corner `Video quality` selector lets operators keep `Auto` (automatic downgrade on weak cellular or WAN links without stalling) or pin `High` / `Low` manually. Brief network dips show a non-blocking `Buffering live video…` badge over the last frame instead of resetting to initial stream preparation."
         }
       ],
-      "linksIntro": "Open the full administrator manual in SensorHub Admin or watch the bite-sized how-to video guides:",
-      "adminLinkLabel": "Open SensorHub Admin & In-UI Operator Manual (`/sensorhub/admin`)",
-      "adminLinkDesc": "Requires administrator sign-in. Select OSCAR Service or any sensor module and open its README tab for the localized manual.",
+      "linksIntro": "Open the full administrator manual in the unified Admin Console or watch the bite-sized how-to video guides:",
+      "adminLinkLabel": "Open Unified Admin Console & In-UI Operator Manual (/admin/)",
+      "adminLinkDesc": "Requires administrator sign-in. Open OSCAR Service or any sensor module in /admin/ and select Operator Manual or Docs for the localized manual.",
       "videoGuidesLinkLabel": "Open OSCAR How-To Video Guides (`ORNL/oscar-video-guides`)",
       "videoGuidesLinkDesc": "40 bite-sized (< 2 min) narrated/captioned screen recordings covering Ubuntu Server Bare-Metal Autoinstall USB (recommended production deployment) plus manual Ubuntu Server and Windows 11 + WSL 2 field setup, Zero-Trust Federation Hub, native UPS monitoring & graceful controlled shutdown, Predictive Subsystem Health, Post-Maintenance Verification & Bulk Maintenance Triage (/health), Operator Assessment & Bulk Adjudication Oversight (/national-view, /users), Multi-Year Operational Analytics & Cross-Site Fleet Benchmarking (/national-view), Visual 20-Rule Predictive Maintenance Editor & Zero-SSH Host Administration (/extensions, /health), launching & using the Hands-On Training Sandbox, Custom Dashboards (/dashboards), Mobile Radiation Detectors (RS-350 & Kromek D5), per-lane WebRelay RPM Lights & Sound control, USB NVMe backups, pluggable extensions, offline .pmtiles maps, WCO Cargo UFF 16-bit X-ray inspection, lane setup, adjudication, EML, Vehicle OCR, Users & Passkeys, federation, support bundles, and multi-format reports.",
       "supportBundleTitle": "Troubleshooting & Support Bundle (`.zip`)",
@@ -316,6 +320,27 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.5.0": {
+        "title": "OSCAR 4.5.0 (Gelato) — Unified Next.js Admin Console, Zero-Vaadin Packaging & 4-Level Zero-Secret Site Reference",
+        "subtitle": "Replaces legacy EOL Vaadin 8 (/sensorhub/admin) with a native, 11-language Next.js Admin Console (/admin/), adds a built-in 4-level Zero-Secret Site Architecture & Network Reference exporter (UI + CLI), and embeds native React Admin directly inside the Training Sandbox split-pane.",
+        "items": {
+          "unified-nextjs-admin-console": {
+            "title": "Unified Next.js Admin Console (/admin/) & Complete Vaadin 8 Removal",
+            "summary": "Manage Lanes & CSV sync, OSCAR Service retention/custom codes, Mobile Detectors, Georeferenced Site Diagrams, generic Module Registry lifecycle, and localized Module Manuals natively inside OSCAR Viewer (/admin/) with atomic Save & Apply, strict secret masking, and zero legacy Vaadin/GWT JARs.",
+            "routeLabel": "Open Admin Console"
+          },
+          "zero-secret-site-reference": {
+            "title": "4-Level Zero-Secret Site Architecture & Network Reference (/admin?tab=siteReference)",
+            "summary": "Generate a live, printable 11-language HTML or JSON Site Reference packet covering Site Overview + auto-generated SVG topology, View/Gate groupings, complete attached RPM/Camera/WebRelay/Mobile/Cargo UFF/Sensor network inventory with zero credentials, and Infrastructure + Port Boundary Matrix—available in /admin, /health, Help (?), and oscar.sh / oscar.bat site-reference.",
+            "routeLabel": "Open Site Reference"
+          },
+          "native-sandbox-admin-split-pane": {
+            "title": "Native React Split-Pane Admin in Hands-On Training Sandbox",
+            "summary": "The Training Sandbox split-pane now renders the unified React Admin Console natively alongside the Training Coach with zero iframes, instant locale/theme sync, and updated Track 3 Administrator lab workflows.",
+            "routeLabel": "Open Admin Console"
+          }
+        }
+      },
       "4.3.3": {
         "title": "OSCAR 4.3.3 — Adaptive Live Video Quality, Cellular Buffering, Mobile Language Switcher & Map/Diagnostics Reliability",
         "subtitle": "Adds dual-stream HLS adaptive quality controls (Auto / High / Low) and non-blocking cellular buffering in Lane View, exposes a compact touch-friendly language button directly in narrow mobile top bars, hardens live Map popup navigation, and aligns 11-language predictive diagnostics telemetry.",
@@ -449,16 +474,16 @@
       "watchButtonAriaLabelWithContext": "{visibleLabel} — {guideTitle} ({contextTitle})",
       "watchButtonAriaLabelSimple": "{visibleLabel} — {guideTitle}",
       "closeVideoLabel": "Close video",
-      "captionsNote": "1080p H.264 · synchronized closed captions (.vtt) in 4 languages (English, Español, Français, Ελληνικά) included; zero data loaded until played.",
-      "localCatalogCardTitle": "Built-In How-To Video Guides (`/video-guides/index.html`)",
-      "localCatalogCardDesc": "40 compressed 1080p workflow screen recordings (< 2 min each, ~105 MiB total) bundled directly inside OSCAR for offline and air-gapped workstations, with synchronized closed captions.",
+      "captionsNote": "1080p H.264 · synchronized closed captions (.vtt) in all 11 supported languages included; zero data loaded until played.",
+      "localCatalogCardTitle": "Built-In How-To Video Guides (/video-guides/index.html)",
+      "localCatalogCardDesc": "42 compressed 1080p workflow screen recordings (< 2 min each, ~109 MiB total) bundled directly inside OSCAR for offline and air-gapped workstations, with synchronized closed captions.",
       "openLocalCatalogButtonLabel": "Open Local Video Guide Page",
       "openGithubCatalogButtonLabel": "ORNL/oscar-video-guides (GitHub)",
-      "inAppCatalogHeading": "Browse & Play All 40 Workflow Video Guides Inline",
+      "inAppCatalogHeading": "Browse & Play All 42 Workflow Video Guides Inline",
       "inAppCatalogHint": "Expand a track below and select any workflow to play it directly inside this dialog.",
       "tracks": {
         "A": "Track A — CLI Deployment, Zero-Trust Hub, UPS Protection, Field Staging, Storage & Regression (01–03, 22–23, 26, 31, 35–36)",
-        "B": "Track B — SensorHub Admin Configuration (04–07)",
+        "B": "Track B — Unified Admin Console Configuration & Site Reference (04–07, 41–42)",
         "C": "Track C — OSCAR Viewer Console, Predictive Health, Operator Oversight, Multi-Year Analytics, Fleet Benchmarks, Visual Rules, Zero-SSH Host Admin, Dashboards, Mobile Detectors, USB Backups, Extensions, Cargo UFF, Sandbox & Federation (08–21, 24–25, 27–30, 32–34, 37–40)"
       }
     },
@@ -476,12 +501,12 @@
         "summary": "Inspect PARQUET_PRIMARY cold-tier generation status, verify SHA-256 parity receipts, and run a coordinated single-snapshot backup."
       },
       "04-admin-oscar-service-and-custom-codes": {
-        "title": "Configure OSCAR Service Retention & Custom Disposition Codes",
-        "summary": "Open Services -> OSCAR Service in SensorHub Admin to review 5-JPEG media retention, storage-pressure thresholds, and custom disposition codes."
+        "title": "Configure OSCAR Service, Custom Codes & Site Reference (/admin)",
+        "summary": "Open OSCAR Service and Site Reference in the unified Admin Console (/admin/) to configure 5-JPEG media retention, storage guardrails, custom disposition codes, and export the 4-level Zero-Secret Site Architecture & Network Reference."
       },
       "05-admin-lane-spreadsheet-sync": {
         "title": "Sync Multi-Lane Spreadsheet Configuration (config.csv)",
-        "summary": "Import or download config.csv in OSCAR Service to provision RPM endpoints, RTSP cameras, and OperationalViews assignments in bulk."
+        "summary": "Import or download config.csv on the Lanes & CSV tab in the unified Admin Console (/admin/) to provision RPM endpoints, RTSP cameras, and OperationalViews in bulk."
       },
       "06-admin-manual-lane-and-site-diagram": {
         "title": "Configure a Lane System & Georeferenced Site Diagram",
@@ -489,7 +514,7 @@
       },
       "07-admin-eml-plugin-setup": {
         "title": "Upload External EML VM-250 Plugin & Enable Per-Lane EML",
-        "summary": "Upload a licensed Enhanced Machine Learning (EML) VM-250 .jar plugin in OSCAR Service and enable per-lane EML for Code 9999 auto-adjudication."
+        "summary": "Upload a licensed Enhanced Machine Learning (EML) VM-250 .jar plugin in Runtime Extensions (/extensions?tab=eml), verify live status in /admin/?tab=service, and enable per-lane EML for Code 9999 auto-adjudication."
       },
       "08-viewer-signin-language-and-nodes": {
         "title": "Sign In to OSCAR Viewer, Switch Language & Manage Nodes",
@@ -577,7 +602,7 @@
       },
       "29-lane-webrelay-lights-and-sound": {
         "title": "Configure & Control Per-Lane Physical RPM Lights & Sound (WebRelay-Quad)",
-        "summary": "Enable per-lane ControlByWeb WebRelay-Quad HTTP/XML control in Status of Health (/health) or SensorHub Admin, verify AUTO occupancy/EML gatekeeping (Code 9999 & Code 9998 suppression), and test live Gamma + Sound and Neutron Light pulses."
+        "summary": "Enable per-lane ControlByWeb WebRelay-Quad HTTP/XML control in Status of Health (/health) or Admin Console, verify AUTO occupancy/EML gatekeeping (Code 9999 & Code 9998 suppression), and test live Gamma + Sound and Neutron Light pulses."
       },
       "30-zero-login-github-system-update": {
         "title": "Update OSCAR From the GUI Without a GitHub Login (GitHub & Offline .zip)",
@@ -593,7 +618,7 @@
       },
       "33-mobile-radiation-detectors": {
         "title": "Configure & Monitor Mobile Radiation Detectors (RS-350 & Kromek D5)",
-        "summary": "Provision a Mobile Detector System (RS-350 Backpack or Kromek D5 walker) in SensorHub Admin, track live GPS breadcrumb trails and hotspot alarms on Map (/map), and inspect 1,024-channel gamma spectra and indoor fallback status in Lane View (/lane-view)."
+        "summary": "Provision a Mobile Detector System (RS-350 Backpack or Kromek D5 walker) on the Mobile Detectors tab in /admin/, track live GPS breadcrumb trails and hotspot alarms on Map (/map), and inspect 1,024-channel gamma spectra in Lane View (/lane-view)."
       },
       "34-start-training-sandbox-and-academy": {
         "title": "Launch the Training Sandbox & Start Your First Guided Academy Lab",
@@ -622,6 +647,14 @@
       "40-visual-diagnostic-rule-editor-and-host-admin-console": {
         "title": "Tune Predictive Maintenance Rules Visually & Run Zero-SSH Host Administration",
         "summary": "Use the Visual Predictive Maintenance Rule & Threshold Editor (/extensions?tab=diagnostics) to search, toggle, and tune bounded numeric parameters across all 20 built-in diagnostic rules without hand-editing JSON, then open the detached Zero-SSH Host Administration Console (/health?tab=infrastructure) to confirm zero-docker.sock security, inspect allowlisted host operations, and audit recent task history."
+      },
+      "41-site-architecture-and-network-reference": {
+        "title": "Inspect & Export the 4-Level Zero-Secret Site Reference (UI & CLI)",
+        "summary": "Review all 4 progressive levels of the built-in Zero-Secret Site Architecture & Network Reference in /admin/?tab=siteReference (SVG topology, Operational Views, sanitized RPM/camera/WebRelay/UFF inventory, host & port boundary matrix), download print-ready HTML/JSON from /admin/, /health, or Help (?), and export offline via oscar.sh / oscar.bat site-reference."
+      },
+      "42-admin-modules-subsystems-and-guardrails": {
+        "title": "Manage All Modules, Child Subsystems, Localized Docs & Storage Guardrails",
+        "summary": "Use the All Modules tab in /admin/ to filter SensorHub modules by category, expand a lane's Subsystems accordion to configure or restart child RPM/camera drivers, open localized in-UI Docs drawers, inspect + Add Module (with obsolete H2/PostGIS drivers safely excluded), and verify PARQUET_PRIMARY/DuckDB and core-module protection guardrails."
       }
     }
   },
@@ -713,7 +746,7 @@
     },
     "split-admin": {
       "symbolName": "split-pane icon",
-      "locationNote": "Training Coach action button: split-pane SensorHub Admin icon.",
+      "locationNote": "Training Coach action button: split-pane Admin Console icon.",
       "highlightLabel": "Highlight Split-Pane Admin Button"
     },
     "webrelay": {

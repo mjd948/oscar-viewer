@@ -24,7 +24,7 @@
     "stopSandboxBtn": "روکیں",
     "practiceBridgeHint": "Ubuntu پر `sudo bash oscar.sh sandbox enable-ui-bridge` چلا کر ایک بار 1-کلک براؤزر لانچ فعال کیا جا سکتا ہے، یا CLI کے ذریعے شروع کریں (`sudo bash oscar.sh sandbox start` / `.\\oscar.bat sandbox start`)۔",
     "refresherSimulationNote": "نقلی الارم شامل کرنے کی سہولت اور مشقی نمونہ فائلیں :8444 مشقی سینڈ باکس کے اندر خودکار طور پر فعال ہو جاتی ہیں۔",
-    "refresherAdminTabLabel": "SensorHub Admin کھولیں (نیا ٹیب — لائیو کنسول)",
+    "refresherAdminTabLabel": "ایڈمن کنسول کھولیں (نیا ٹیب — لائیو کنسول)",
     "activeSandboxShutdownBanner": "{dur}{atSuffix} میں خودکار بندش: ٹائمر ختم ہونے پر تمام مشقی الارمز، اپ لوڈز اور لین ترامیم خودکار طور پر مٹ جائیں گی۔ بند ہونے سے پہلے نیچے سے اپنا PDF تکمیل ریکارڈ ایکسپورٹ کر لیں۔",
     "hideCoachLabel": "کوچ کو چھوٹا کریں",
     "quickInjectLabel": "واقعہ شامل کریں",
@@ -42,7 +42,7 @@
     "nextLabLabel": "اگلی لیب ({badge}) ←",
     "whyItMattersLabel": "آپریشنل اہمیت:",
     "openPageLabel": "لیب کے صفحے پر جائیں",
-    "openSplitAdminLabel": "اسپلٹ پین SensorHub Admin کھولیں",
+    "openSplitAdminLabel": "اسپلٹ پین ایڈمن کنسول کھولیں",
     "closeSplitAdminLabel": "Viewer کے صفحے پر واپس جائیں",
     "showMeWhereLabel": "اسکرین پر کنٹرول نمایاں کریں",
     "markCompleteLabel": "مرحلہ مکمل نشان زد کریں",
@@ -122,7 +122,7 @@
       "shortLabel": "3 · منتظم بنیادی",
       "title": "ٹریک 3 — بنیادی منتظم (5 لیبز · صفر سے)",
       "subtitle": "0 لینز کے صاف سینڈ باکس پر بنیادی لائف سائیکل: دستی و CSV لین سیٹ اپ، صارفین/RBAC/پاس کیز/SSO، بغیر تعطل USB بیک اپ و بحالی، اور اپ ڈیٹس + UPS + 10 سالہ آرکائیو۔",
-      "roleScope": "کردار رہنمائی: منتظم کردار درکار ہے (/sensorhub/admin، /users، /extensions، /usb-backups، سسٹم اپ ڈیٹ)۔ :8444 پر کیا گیا کوئی عمل کبھی پروڈکشن کو متاثر نہیں کرتا۔"
+      "roleScope": "کردار رہنمائی: منتظم کردار درکار ہے (/admin/، /users، /extensions، /usb-backups، سسٹم اپ ڈیٹ)۔ :8444 پر کیا گیا کوئی عمل کبھی پروڈکشن کو متاثر نہیں کرتا۔"
     },
     "specialty": {
       "shortLabel": "4 · خصوصی ماڈیول",
@@ -502,13 +502,13 @@
       "screenshotCaption": "Rapiscan RPM، کسٹم RTSP کیمرہ اختیارات، جغرافیائی نقاط، اور سائٹ ڈایاگرام سیٹ اپ کے ساتھ SensorHub ایڈمن میں Lane System کی ترتیب۔",
       "whyItMatters": "ٹریک 3 میں 0 ترتیب شدہ لینز سے آغاز کرنے سے ایڈمنسٹریٹرز پروڈکشن سینسرز یا `config.json` کو کسی خطرے میں ڈالے بغیر اسپلٹ پین SensorHub ایڈمن {{icon:split-admin}} کے اندر محفوظ طریقے سے فکسڈ پورٹل `Lane System` شامل کرنے اور جغرافیائی سائٹ ڈایاگرام اپ لوڈ کرنے کی مشق کر سکتے ہیں۔",
       "steps": [
-        "اس کوچ کے ساتھ ساتھ `/sensorhub/admin` کھولنے کے لیے اوپر 'اسپلٹ پین SensorHub ایڈمن کھولیں' {{icon:split-admin}} پر کلک کریں۔",
+        "اس کوچ کے ساتھ ساتھ `/admin/` کھولنے کے لیے اوپر 'اسپلٹ پین SensorHub ایڈمن کھولیں' {{icon:split-admin}} پر کلک کریں۔",
         "`Systems` پین پر دائیں کلک کریں -> `Add Module` -> `Lane System` (`DemoLane01`، UID `tutorial-lane-01`، `Auto-Start` پر نشان لگائیں)۔ Location کے تحت عرض البلد/طول البلد مقرر کریں (نقشہ {{icon:map}} کے لیے)، پھر `Lane Options` کے تحت Initial RPM Config (`Rapiscan`، Host `127.0.0.1`، Port `10099`، EML فعال) اور Initial Camera Config (`Custom`، Host `127.0.0.1:8554`، Stream Path `/tutorial-cam`) شامل کریں۔",
-        "`Apply Changes` پر کلک کریں اور ماڈیول کو `Start` کریں، پھر صحت کی صورتحال {{icon:health}} (`/health`) میں تصدیق کریں کہ `DemoLane01` آن لائن ہو گئی ہے! (پروڈکشن میں، آپ کونوں کے نقاط کے ساتھ `Services -> OSCAR Service -> Site Diagram` کے تحت جغرافیائی فضائی سائٹ ڈایاگرام تصویر بھی اپ لوڈ کر سکتے ہیں۔)"
+        "`محفوظ اور لاگو کریں` پر کلک کریں اور ماڈیول کو `Start` کریں، پھر صحت کی صورتحال {{icon:health}} (`/health`) میں تصدیق کریں کہ `DemoLane01` آن لائن ہو گئی ہے! (پروڈکشن میں، آپ کونوں کے نقاط کے ساتھ `/admin/ میں OSCAR Service ٹیب -> Site Diagram` کے تحت جغرافیائی فضائی سائٹ ڈایاگرام تصویر بھی اپ لوڈ کر سکتے ہیں۔)"
       ],
       "keyTerms": [
         {
-          "term": "SensorHub ایڈمن (`/sensorhub/admin`)",
+          "term": "SensorHub ایڈمن (`/admin/`)",
           "meaning": "لین سسٹمز، موبائل ڈیٹیکٹرز، OSCAR Service ڈیٹا برقرار رکھنے کی مدت/EML، اور اجتماعی CSV درآمدات شامل کرنے/شروع کرنے کے لیے ایڈمنسٹریٹر ترتیب کنسول۔"
         },
         {
@@ -521,7 +521,7 @@
         }
       ],
       "commonPitfalls": [
-        "`Apply Changes` کے بعد `Auto-Start` پر نشان لگانا یا `Start` پر کلک کرنا بھول جانا: جب تک لین شروع نہ کی جائے، وہ `config.json` میں رکی ہوئی حالت میں محفوظ رہتی ہے۔",
+        "`محفوظ اور لاگو کریں` کے بعد `Auto-Start` پر نشان لگانا یا `Start` پر کلک کرنا بھول جانا: جب تک لین شروع نہ کی جائے، وہ `config.json` میں رکی ہوئی حالت میں محفوظ رہتی ہے۔",
         "حقیقی تعیناتیوں میں، ہموار HLS پلے بیک اور واضح 5-JPEG/OCR تصاویر کے لیے لین کیمروں کو `1 s` کلیدی فریم وقفے (GOP = 15) کے ساتھ `1080p` @ `15 fps` پر ترتیب دیں۔"
       ],
       "objectiveSummary": "کم از کم 1 آن لائن Lane System ترتیب دیں اور شروع کریں ۔",
@@ -539,11 +539,11 @@
     "adm-2": {
       "chipLabel": "بلک CSV سنک",
       "title": "1 کلک بلک لین اسپریڈشیٹ درآمد (config.csv)",
-      "screenshotCaption": "SensorHub Admin -> Services -> OSCAR Service کے اندر بلک ملٹی لین CSV کنفیگریشن کی درآمد۔",
-      "whyItMatters": "ملٹی لین داخلی بندرگاہوں (50 لینز تک) پر SensorHub Admin {{icon:split-admin}} میں ایک تصدیق شدہ `config.csv` درآمد کرنے سے چند سیکنڈز میں RPMs، RTSP کیمرے، جغرافیائی کوآرڈینیٹس، EML فلیگز، OCR ترتیبات، اور `OperationalViews` ترتیب پا جاتے ہیں — اور یہ آڈٹ کے قابل بیک اپ اسپریڈشیٹ کے طور پر صاف انداز میں برآمد بھی ہو جاتی ہے۔",
+      "screenshotCaption": "ایڈمن کنسول -> /admin/ میں OSCAR Service ٹیب کے اندر بلک ملٹی لین CSV کنفیگریشن کی درآمد۔",
+      "whyItMatters": "ملٹی لین داخلی بندرگاہوں (50 لینز تک) پر ایڈمن کنسول {{icon:split-admin}} میں ایک تصدیق شدہ `config.csv` درآمد کرنے سے چند سیکنڈز میں RPMs، RTSP کیمرے، جغرافیائی کوآرڈینیٹس، EML فلیگز، OCR ترتیبات، اور `OperationalViews` ترتیب پا جاتے ہیں — اور یہ آڈٹ کے قابل بیک اپ اسپریڈشیٹ کے طور پر صاف انداز میں برآمد بھی ہو جاتی ہے۔",
       "steps": [
         "`tutorial-1-lane.csv` محفوظ کرنے کے لیے نیچے '1-لین ٹیوٹوریل CSV ڈاؤن لوڈ کریں' پر کلک کریں (جو پہلے سے لوپ بیک `127.0.0.1:10099` اور `127.0.0.1:8554/tutorial-cam` پر `archiveEnabled=false` کے ساتھ سیٹ ہے)۔",
-        "اسپلٹ پین SensorHub Admin {{icon:split-admin}} -> `Services -> OSCAR Service` کھولیں، `Lane Configuration Spreadsheet` کے تحت `tutorial-1-lane.csv` اپ لوڈ کریں، اور `Apply` پر کلک کریں۔",
+        "اسپلٹ پین ایڈمن کنسول {{icon:split-admin}} -> `/admin/ میں OSCAR Service ٹیب` کھولیں، `Lane Configuration Spreadsheet` کے تحت `tutorial-1-lane.csv` اپ لوڈ کریں، اور `Apply` پر کلک کریں۔",
         "`Return to Viewer Page` پر کلک کریں، ڈیش بورڈ {{icon:dashboard}} (`/`) کھولیں، اور تصدیق کریں کہ `DemoLane01` آن لائن ہے اور لائیو ویڈیو اسٹریم کر رہی ہے — پروڈکشن ماحول میں آپ کسی بھی وقت `Download Current config.csv` پر کلک کر کے تمام لینز کو برآمد کر کے Excel میں آف لائن ترمیم بھی کر سکتے ہیں۔"
       ],
       "keyTerms": [
@@ -780,8 +780,8 @@
       "screenshotCaption": "نقشہ (/map) پر موبائل ڈیٹیکٹر سسٹم کا لائیو GPS راستہ اور Cs-137 ہاٹ اسپاٹ مارکر، جو لین ویو (/lane-view) میں 1,024-چینل گاما اسپیکٹرم کے ساتھ منسلک ہے۔",
       "whyItMatters": "گشتی بیک پیک اور ہینڈ ہیلڈ یونٹس (`RS-350 Backpack` اور `Kromek D5`) پورٹل کیمروں یا توسیع شدہ آکوپینسی کی خرابیوں کے بغیر مخصوص `Mobile Detector System` لینز کے طور پر کام کرتے ہیں، جو نقشہ {{icon:map}} پر لائیو GPS راستے اور `/lane-view` میں 1,024-چینل اسپیکٹرا اسٹریم کرتے ہیں۔",
       "steps": [
-        "اوپر 'اسپلٹ پین SensorHub Admin کھولیں' {{icon:split-admin}} پر کلک کریں، Systems پین پر رائٹ کلک کریں -> Add Module -> `Mobile Detector System` (نام `PatrolRS350`، UID `patrol-rs350`، Auto-Start منتخب ہو)، اور Host `127.0.0.1` اور Port `10110` (بلٹ ان لوپ بیک واکر سمیولیٹر) کے ساتھ `RS-350 Backpack` (`RS-350`) منتخب کریں۔",
-        "`Apply Changes` پر کلک کریں اور ماڈیول کو `Start` کریں تاکہ `PatrolRS350`، `127.0.0.1:10110` سے منسلک ہو کر 1 Hz پر STX/ETX ANSI N42.42 فریمز اسٹریم کر سکے۔",
+        "اوپر 'اسپلٹ پین ایڈمن کنسول کھولیں' {{icon:split-admin}} پر کلک کریں، Systems پین پر رائٹ کلک کریں -> Add Module -> `Mobile Detector System` (نام `PatrolRS350`، UID `patrol-rs350`، Auto-Start منتخب ہو)، اور Host `127.0.0.1` اور Port `10110` (بلٹ ان لوپ بیک واکر سمیولیٹر) کے ساتھ `RS-350 Backpack` (`RS-350`) منتخب کریں۔",
+        "`محفوظ اور لاگو کریں` پر کلک کریں اور ماڈیول کو `Start` کریں تاکہ `PatrolRS350`، `127.0.0.1:10110` سے منسلک ہو کر 1 Hz پر STX/ETX ANSI N42.42 فریمز اسٹریم کر سکے۔",
         "`Return to Viewer Page` پر کلک کریں، لائیو GPS راستہ اور وقفے وقفے سے آنے والے `Cs-137` ہاٹ اسپاٹ الارمز دیکھنے کے لیے نقشہ {{icon:map}} (`/map`) کھولیں، پھر `/lane-view` میں 1,024-چینل گاما اسپیکٹرم (`662 keV` فوٹو پیک) اور ڈوز ریٹ کا معائنہ کریں۔"
       ],
       "keyTerms": [
@@ -847,11 +847,11 @@
     "adm-eml-ocr": {
       "chipLabel": "EML، OCR اور پراکسی",
       "title": "EML پلگ انز، فی لین OCR، توسیع شدہ آکوپینسی اور CAS RPM پراکسی",
-      "screenshotCaption": "SensorHub Admin میں EML پلگ ان اپ لوڈ، فی لین وہیکل OCR کنفیگریشن، توسیع شدہ آکوپینسی کی حد، اور CAS RPM ایج پراکسی کا ڈھانچہ۔",
-      "whyItMatters": "ایڈمنسٹریٹرز SensorHub Admin {{icon:split-admin}} اور ہوسٹ CLI کے اندر تین اہم آپریشنل سہولیات کو کنٹرول کرتے ہیں: لائسنس یافتہ EML `.jar` پلگ انز (`Code 9999`) اپ لوڈ کرنا، فی لین کنٹینر/نمبر پلیٹ OCR کو مناسب پیمانے پر ترتیب دینا، اور کسی موجودہ CAS کے ساتھ سنگل کلائنٹ Rapiscan پورٹس شیئر کرتے وقت `oscar-rpm-proxy` تعینات کرنا۔",
+      "screenshotCaption": "ایڈمن کنسول میں EML پلگ ان اپ لوڈ، فی لین وہیکل OCR کنفیگریشن، توسیع شدہ آکوپینسی کی حد، اور CAS RPM ایج پراکسی کا ڈھانچہ۔",
+      "whyItMatters": "ایڈمنسٹریٹرز ایڈمن کنسول {{icon:split-admin}} اور ہوسٹ CLI کے اندر تین اہم آپریشنل سہولیات کو کنٹرول کرتے ہیں: لائسنس یافتہ EML `.jar` پلگ انز (`Code 9999`) اپ لوڈ کرنا، فی لین کنٹینر/نمبر پلیٹ OCR کو مناسب پیمانے پر ترتیب دینا، اور کسی موجودہ CAS کے ساتھ سنگل کلائنٹ Rapiscan پورٹس شیئر کرتے وقت `oscar-rpm-proxy` تعینات کرنا۔",
       "steps": [
-        "اسپلٹ پین SensorHub Admin {{icon:split-admin}} -> `Services -> OSCAR Service` کھولیں اور ان کا جائزہ لیں: (a) **بیرونی EML پلگ ان `.jar` اپ لوڈ** (OSCAR کو دوبارہ بلڈ کیے بغیر لائسنس یافتہ Rapiscan VM-250 یا کسٹم `EmlAlarmAssessmentAlgorithm` `.jar` شامل کریں)، (b) **کسٹم ڈسپوزیشن کوڈز**، اور (c) **5-JPEG میڈیا برقرار رکھنے کی مدت اور اسٹوریج دباؤ کی حدود (`75% / 85% / 92%`)**۔",
-        "`Systems -> DemoLane01` کے تحت اپنی لین کھولیں اور معائنہ کریں: (a) `extendedOccupancyThresholdMinutes` (ڈیفالٹ `1` منٹ -> `Code 9998` صرف گاما خودکار کلیئرنس)، اور (b) `OCR Config` (`enabled`، `alarmsOnly`، `framesPerVideo = 4`)۔ گنجائش کا اصول: Windows 11 WSL 2 آسانی سے `<= 6` عدد 100%-OCR لینز سنبھال لیتا ہے، جبکہ بیئر میٹل Ubuntu 24.04 تمام `50` لینز (`1080p` @ `15 fps`، `1 s` GOP) تک اسکیل ہو جاتا ہے۔",
+        "اسپلٹ پین ایڈمن کنسول {{icon:split-admin}} -> `/admin/ میں OSCAR Service ٹیب` کھولیں اور ان کا جائزہ لیں: (a) **بیرونی EML پلگ ان `.jar` اپ لوڈ** (OSCAR کو دوبارہ بلڈ کیے بغیر لائسنس یافتہ Rapiscan VM-250 یا کسٹم `EmlAlarmAssessmentAlgorithm` `.jar` شامل کریں)، (b) **کسٹم ڈسپوزیشن کوڈز**، اور (c) **5-JPEG میڈیا برقرار رکھنے کی مدت اور اسٹوریج دباؤ کی حدود (`75% / 85% / 92%`)**۔",
+        "`لینز اور CSV ٹیب -> DemoLane01` کے تحت اپنی لین کھولیں اور معائنہ کریں: (a) `extendedOccupancyThresholdMinutes` (ڈیفالٹ `1` منٹ -> `Code 9998` صرف گاما خودکار کلیئرنس)، اور (b) `OCR Config` (`enabled`، `alarmsOnly`، `framesPerVideo = 4`)۔ گنجائش کا اصول: Windows 11 WSL 2 آسانی سے `<= 6` عدد 100%-OCR لینز سنبھال لیتا ہے، جبکہ بیئر میٹل Ubuntu 24.04 تمام `50` لینز (`1080p` @ `15 fps`، `1 s` GOP) تک اسکیل ہو جاتا ہے۔",
         "**متوازی CAS آپریشن (`oscar-rpm-proxy`)** کو سمجھیں: Rapiscan RPM کی TCP پورٹس صرف 1 کلائنٹ قبول کرتی ہیں۔ اگر کوئی پورٹ OSCAR کے ساتھ پرانا Central Alarm Station (CAS) بھی چلا رہی ہو تو `sudo bash oscar.sh rpm-proxy` (Ubuntu) یا `.\\oscar.bat rpm-proxy` (Windows) چلائیں — یہ `< 1 ms` تاخیر کے ساتھ `1–50` RPM اسٹریمز تقسیم کرتا ہے، OSCAR اپ گریڈز کے دوران CAS کو متصل رکھتا ہے، اور فزیکل منقطع ہونے کی اطلاع `<= 4.0 s` میں منتقل کرتا ہے۔"
       ],
       "keyTerms": [
@@ -1037,7 +1037,7 @@
   "launcher": {
     "title": "رہنمائی یافتہ واک تھرو (:443) اور عملی ٹریننگ سینڈ باکس (`oscar-sandbox` :8444)",
     "badge": "پروڈکشن پر کوئی اثر نہیں",
-    "desc": "اس کنسول پر کسی بھی وقت ساتھ ساتھ صرف پڑھنے کے قابل رہنمائی یافتہ واک تھرو کھولیں، یا الگ تھلگ :8444 مشقی سینڈ باکس شروع کریں تاکہ بلٹ ان لوپ بیک Rapiscan + RTSP مائیکرو ایمولیٹر پر SensorHub Admin لین سیٹ اپ، CSV درآمد، ڈیٹیکٹر خرابیاں، 16-بٹ WCO UFF کارگو ریڈیوگرافس، .n42 اسپیکٹرا، اور الارم فیصلہ سازی کی مشق کر سکیں — لائیو PostgreSQL، Parquet آرکائیوز، یا config.json میں 100% صفر تبدیلی کے ساتھ۔",
+    "desc": "اس کنسول پر کسی بھی وقت ساتھ ساتھ صرف پڑھنے کے قابل رہنمائی یافتہ واک تھرو کھولیں، یا الگ تھلگ :8444 مشقی سینڈ باکس شروع کریں تاکہ بلٹ ان لوپ بیک Rapiscan + RTSP مائیکرو ایمولیٹر پر ایڈمن کنسول لین سیٹ اپ، CSV درآمد، ڈیٹیکٹر خرابیاں، 16-بٹ WCO UFF کارگو ریڈیوگرافس، .n42 اسپیکٹرا، اور الارم فیصلہ سازی کی مشق کر سکیں — لائیو PostgreSQL، Parquet آرکائیوز، یا config.json میں 100% صفر تبدیلی کے ساتھ۔",
     "safetyNote": "علیحدگی کی ضمانت: :8444 عارضی کنٹینرز (`archive.enabled = false`) میں چلتا ہے اور بند کیے جانے یا آٹو شٹ ڈاؤن ٹائمر ختم ہونے پر تمام مشقی ڈیٹا کو مستقل طور پر مٹا دیتا ہے (< 2 سیکنڈ میں `down -v`)۔",
     "whatToKnowTitle": "کیا توقع رکھیں اور یہ کب بند ہوتا ہے:",
     "shutdownStopped": "• آٹو شٹ ڈاؤن ٹائمر: اس وقت بند ہے — شروع ہونے کے بعد، :8444 خودکار طور پر {ttl} منٹ بعد بند ہو جاتا ہے اور تمام مشقی ڈیٹا مٹا دیتا ہے (کم از کم ≥ 3.5 GiB خالی سرور RAM درکار ہے)۔",

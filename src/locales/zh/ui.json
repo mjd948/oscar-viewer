@@ -1575,5 +1575,7 @@
   "hostAdminVhdxCompactConfirmStats": "当前磁盘遥测：VHDX 文件 {vhdx}（活动 ext4 数据 {ext4}，可回收 NTFS 空间 {slack}）。",
   "hostAdminVhdxCompactConfirmStatsFallback": "正在加载 WSL 2 虚拟磁盘遥测数据。",
   "hostAdminVhdxCompactConfirmBody": "OSCAR 和 PostgreSQL 将短暂停止（通常 1-2 分钟）以执行 PostgreSQL 检查点、修剪未用 ext4 块、压缩 ext4.vhdx 并自动重启验证健康状态。需要交流电源（电池供电时将安全拒绝）。如果正在备份并选择了等待窗口，等待期间 OSCAR 保持在线，您可在停机前随时点击取消等待。",
-  "hostAdminVhdxCompactConfirmBtn": "开始安全压缩"
+  "hostAdminVhdxCompactConfirmBtn": "开始安全压缩",
+  "adminConsole": "管理控制台",
+  "exportSiteReference": "导出站点参考文档"
 }

@@ -480,7 +480,7 @@
   "healthDescription": "प्रत्येक लेन, मोबाइल इकाई और होस्ट के लिए लाइव कनेक्शन, खराबी और दीर्घकालिक पूर्वानुमानित उपप्रणाली स्वास्थ्य",
   "extendedOccupancyThreshold": "विस्तारित आवागमन सीमा",
   "savedForThisBrowser": "इस ब्राउज़र के लिए सहेजा गया",
-  "configuredInAdminPerLane": "SensorHub Admin में प्रत्येक लेन के लिए कॉन्फ़िगर किया गया",
+  "configuredInAdminPerLane": "एडमिन कंसोल में प्रत्येक लेन के लिए कॉन्फ़िगर किया गया",
   "minutes": "मिनट",
   "healthyLanes": "स्वस्थ लेन",
   "lanesWithFaults": "खराबी वाली लेन",
@@ -1575,5 +1575,7 @@
   "hostAdminVhdxCompactConfirmStats": "वर्तमान डिस्क टेलीमेट्री: {vhdx} VHDX फ़ाइल ({ext4} सक्रिय ext4 डेटा, {slack} पुनः प्राप्त करने योग्य NTFS स्थान)।",
   "hostAdminVhdxCompactConfirmStatsFallback": "WSL 2 VHDX टेलीमेट्री लोड हो रही है।",
   "hostAdminVhdxCompactConfirmBody": "PostgreSQL CHECKPOINT, अप्रयुक्त ext4 ब्लॉक ट्रिम, ext4.vhdx कॉम्पैक्शन और स्वचालित पुनरारंभ के लिए OSCAR और PostgreSQL संक्षिप्त रूप से (आमतौर पर 1-2 मिनट) रुकेंगे। AC पावर आवश्यक है; बैटरी पर सुरक्षित रूप से अस्वीकार होगा। प्रतीक्षा के दौरान OSCAR ऑनलाइन रहेगा और बंद होने से पहले रद्द किया जा सकता है।",
-  "hostAdminVhdxCompactConfirmBtn": "सुरक्षित कॉम्पैक्शन शुरू करें"
+  "hostAdminVhdxCompactConfirmBtn": "सुरक्षित कॉम्पैक्शन शुरू करें",
+  "adminConsole": "एडमिन कंसोल",
+  "exportSiteReference": "साइट संदर्भ निर्यात करें"
 }

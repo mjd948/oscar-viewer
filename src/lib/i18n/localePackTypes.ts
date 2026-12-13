@@ -164,6 +164,62 @@ export interface TrainingPack {
     launcher: Record<string, string>;
 }
 
+export interface SopDefaultContactLocale {
+    role: string;
+    channel: string;
+    whenToContact: string;
+}
+
+export interface SopDefaultScenarioLocale {
+    title: string;
+    summary: string;
+    trigger: string;
+    steps: string[];
+    doNot: string[];
+    escalation: string;
+}
+
+export interface SopDefaultDispositionLocale {
+    group: string;
+    label: string;
+    whenToUse: string;
+    example: string;
+    doNotConfuseWith: string;
+}
+
+export interface SopDefaultPackLocale {
+    organizationName: string;
+    siteName: string;
+    summary: string;
+    notes: string;
+    contacts: {
+        shiftSupervisor: SopDefaultContactLocale;
+        secondaryInspection: SopDefaultContactLocale;
+        maintenance: SopDefaultContactLocale;
+        reachback: SopDefaultContactLocale;
+    };
+    scenarios: {
+        'neutron-snm': SopDefaultScenarioLocale;
+        'gamma-point-source': SopDefaultScenarioLocale;
+        'norm-and-extended': SopDefaultScenarioLocale;
+        'detector-fault-offline': SopDefaultScenarioLocale;
+        'ups-power-loss': SopDefaultScenarioLocale;
+        'hub-network-offline': SopDefaultScenarioLocale;
+    };
+    dispositionGroups: {
+        real: string;
+        innocent: string;
+        falseAlarm: string;
+        testMaintenance: string;
+        tamperFault: string;
+        other: string;
+    };
+    dispositionGuidance: Record<
+        '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11',
+        SopDefaultDispositionLocale
+    >;
+}
+
 export interface AdminPack {
     extensions: {
         pageTitle: string;
@@ -188,6 +244,7 @@ export interface AdminPack {
     diagnosticsExtension: Record<string, any>;
     sopExtension?: Record<string, any>;
     sopPlaybook?: Record<string, any>;
+    sopDefaultPack?: SopDefaultPackLocale;
     usersAccess: Record<string, any>;
     onboarding: Record<string, string>;
     tlsTrust: {
@@ -219,6 +276,7 @@ export interface AdminPack {
     cargoUffViewer: Record<string, string>;
     usbBackup: Record<string, any>;
     systemUpdate: Record<string, any>;
+    adminConsole?: Record<string, string>;
     overflowTabs: {
         defaultMoreLabel: string;
     };

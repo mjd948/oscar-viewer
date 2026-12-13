@@ -1920,7 +1920,7 @@ export default function TrainingCoachDock({
                                 hostStatus?.canStopOrReset && (
                                     <Button
                                         component="a"
-                                        href="/sensorhub/admin"
+                                        href="/admin/"
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         size="small"

@@ -88,6 +88,8 @@ import SchoolRoundedIcon from "@mui/icons-material/SchoolRounded";
 import SplitscreenRoundedIcon from "@mui/icons-material/SplitscreenRounded";
 import GroupRoundedIcon from "@mui/icons-material/GroupRounded";
 import VerifiedUserRoundedIcon from "@mui/icons-material/VerifiedUserRounded";
+import AdminPanelSettingsRoundedIcon from "@mui/icons-material/AdminPanelSettingsRounded";
+import AdminWorkspace from "@/app/_components/admin/AdminWorkspace";
 import TrainingCoachDock from "@/app/_components/sandbox/TrainingCoachDock";
 import {TRAINING_COACH_UI} from "@/lib/data/oscar/TrainingCurriculum";
 import {
@@ -729,6 +731,16 @@ export default function Navbar({
 
     // Settings items for drawer
     const settingsItems = [
+        ...(currentSession?.isAdmin !== false
+            ? [
+                {
+                    title: t('adminConsole'),
+                    icon: <AdminPanelSettingsRoundedIcon/>,
+                    href: "/admin/",
+                    testId: "nav-item-admin",
+                },
+            ]
+            : []),
         {
             title: t('usersAndAccess'),
             icon: <ManageAccountsRoundedIcon/>,
@@ -1397,6 +1409,7 @@ export default function Navbar({
                 whatsNewUnread={whatsNewUnread}
                 onWhatsNewViewed={() => setWhatsNewUnread(false)}
                 onClose={() => setHelpDialogOpen(false)}
+                isAdmin={currentSession?.isAdmin !== false}
                 onOpenGuidedWalkthrough={() => {
                     setHelpDialogOpen(false);
                     setCoachOpen(true);
@@ -1608,7 +1621,7 @@ export default function Navbar({
                                 <Stack direction="row" spacing={1} alignItems="center" sx={{minInlineSize: 0}}>
                                     <SplitscreenRoundedIcon fontSize="small" sx={{color: "#fbbf24"}} />
                                     <Typography variant="body2" fontWeight={700} noWrap>
-                                        SensorHub Admin (<code>/sensorhub/admin</code>) — {coachUi.sandboxBadge}
+                                        {t('adminConsole')} (<code>/admin/</code>) — {coachUi.sandboxBadge}
                                     </Typography>
                                 </Stack>
                                 <Button
@@ -1630,62 +1643,28 @@ export default function Navbar({
                                     {coachUi.closeSplitAdminLabel}
                                 </Button>
                             </Box>
-                            <iframe
-                                title="OSCAR SensorHub Admin — Hands-On Training Sandbox"
-                                src="/sensorhub/admin"
-                                className="oscar-sandbox-admin-iframe"
-                                data-testid="sandbox-admin-iframe"
-                                onLoad={(event) => {
-                                    // Keep Vaadin's left-pane header ("OpenSensorHub ?" + "English v")
-                                    // cleanly separated in narrower split-pane viewports (same-origin only).
-                                    try {
-                                        const doc = event.currentTarget.contentDocument;
-                                        if (!doc || !doc.head || doc.getElementById("oscar-split-admin-header-fix")) {
-                                            return;
-                                        }
-                                        const style = doc.createElement("style");
-                                        style.id = "oscar-split-admin-header-fix";
-                                        style.textContent = [
-                                            ".v-splitpanel-first-container .v-horizontallayout:has(.v-label-logo) {",
-                                            "  display: flex !important;",
-                                            "  flex-wrap: wrap !important;",
-                                            "  align-items: center !important;",
-                                            "  gap: 4px 6px !important;",
-                                            "  height: auto !important;",
-                                            "  min-height: 44px !important;",
-                                            "  padding: 4px 6px !important;",
-                                            "}",
-                                            ".v-splitpanel-first-container .v-horizontallayout:has(.v-label-logo) > .v-expand {",
-                                            "  display: flex !important;",
-                                            "  flex-wrap: wrap !important;",
-                                            "  align-items: center !important;",
-                                            "  gap: 4px 6px !important;",
-                                            "  padding-left: 0 !important;",
-                                            "  height: auto !important;",
-                                            "  width: 100% !important;",
-                                            "}",
-                                            ".v-splitpanel-first-container .v-horizontallayout:has(.v-label-logo) .v-slot {",
-                                            "  position: static !important;",
-                                            "  margin-left: 0 !important;",
-                                            "  height: auto !important;",
-                                            "}",
-                                            ".v-splitpanel-first-container .v-label-logo {",
-                                            "  font-size: 16px !important;",
-                                            "  line-height: 1.2 !important;",
-                                            "  white-space: nowrap !important;",
-                                            "  overflow: hidden !important;",
-                                            "  text-overflow: ellipsis !important;",
-                                            "}",
-                                            ".v-splitpanel-first-container .v-filterselect {",
-                                            "  max-width: 112px !important;",
-                                            "}",
-                                        ].join("\n");
-                                        doc.head.appendChild(style);
-                                    } catch {
-                                        // Ignore cross-origin security restrictions
-                                    }
+                            <Box
+                                sx={{
+                                    flex: 1,
+                                    minBlockSize: 0,
+                                    overflowY: 'auto',
+                                    p: 2,
+                                    bgcolor: 'background.default',
                                 }}
-                            />
+                                data-testid="sandbox-admin-native-container"
+                            >
+                                <AdminWorkspace
+                                    embeddedInSandbox
+                                    onDataChanged={() => {
+                                        dispatchSandboxRefreshEvents({
+                                            lanes: true,
+                                            telemetry: true,
+                                            events: true,
+                                        });
+                                        refreshSandboxStatus();
+                                    }}
+                                />
+                            </Box>
                         </div>
                     ) : (
                         children
