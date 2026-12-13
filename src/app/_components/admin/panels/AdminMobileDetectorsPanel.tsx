@@ -38,6 +38,15 @@ import {
     updateMobileDetector,
 } from '@/lib/data/oscar/AdminApi';
 
+type MobileDetectorType = 'RS350' | 'KROMEK_D5' | 'OSCAR_MIKE_PHONE';
+
+const DETECTOR_CONFIG_CLASSES: Record<MobileDetectorType, string> = {
+    RS350: 'com.botts.impl.system.lane.config.RS350RPMConfig',
+    KROMEK_D5: 'com.botts.impl.system.lane.config.D5RPMConfig',
+    // An OSCAR-MIKE phone dials in to this node, so it has no host or port.
+    OSCAR_MIKE_PHONE: 'com.botts.impl.system.lane.config.PhoneRPMConfig',
+};
+
 export interface AdminMobileDetectorsPanelProps {
     locale: string;
     copy: Record<string, string>;
@@ -59,7 +68,7 @@ export default function AdminMobileDetectorsPanel({
 
     const [createOpen, setCreateOpen] = useState(false);
     const [newName, setNewName] = useState('');
-    const [newType, setNewType] = useState<'RS350' | 'KROMEK_D5'>('RS350');
+    const [newType, setNewType] = useState<MobileDetectorType>('RS350');
     const [newHost, setNewHost] = useState('');
     const [newPort, setNewPort] = useState('8000');
 
@@ -100,21 +109,20 @@ export default function AdminMobileDetectorsPanel({
         setBusy(true);
         setError(null);
         try {
-            const detClass =
-                newType === 'KROMEK_D5'
-                    ? 'com.botts.impl.system.lane.config.D5RPMConfig'
-                    : 'com.botts.impl.system.lane.config.RS350RPMConfig';
+            const isPhone = newType === 'OSCAR_MIKE_PHONE';
             const parsedPort = parseInt(newPort, 10);
-            await createMobileDetector(
+            const created = await createMobileDetector(
                 {
                     name: newName.trim(),
                     autoStart: true,
                     config: {
-                        detectorConfig: {
-                            objClass: detClass,
-                            remoteHost: newHost.trim(),
-                            remotePort: Number.isFinite(parsedPort) ? parsedPort : 8000,
-                        },
+                        detectorConfig: isPhone
+                            ? { objClass: DETECTOR_CONFIG_CLASSES[newType] }
+                            : {
+                                  objClass: DETECTOR_CONFIG_CLASSES[newType],
+                                  remoteHost: newHost.trim(),
+                                  remotePort: Number.isFinite(parsedPort) ? parsedPort : 8000,
+                              },
                     },
                 },
                 locale
@@ -122,7 +130,12 @@ export default function AdminMobileDetectorsPanel({
             setCreateOpen(false);
             setNewName('');
             setNewHost('');
-            setNotice(copy.mobileCreatedNotice);
+            const laneKey = created?.detector?.laneKey;
+            setNotice(
+                isPhone && laneKey
+                    ? copy.mobilePhoneCreatedNotice.replace('{laneKey}', laneKey)
+                    : copy.mobileCreatedNotice
+            );
             await loadDetectors();
             onDataChanged?.();
         } catch (err) {
@@ -270,8 +283,10 @@ export default function AdminMobileDetectorsPanel({
                                     </td>
                                     <td>{det.detector.type}</td>
                                     <td>
-                                        <code>
-                                            {det.detector.remoteHost
+                                        <code data-testid={`admin-mobile-endpoint-${det.id}`}>
+                                            {det.detector.uploadPath
+                                                ? det.detector.uploadPath
+                                                : det.detector.remoteHost
                                                 ? `${det.detector.remoteHost}${det.detector.remotePort ? `:${det.detector.remotePort}` : ''}`
                                                 : '-'}
                                         </code>
@@ -397,31 +412,38 @@ export default function AdminMobileDetectorsPanel({
                         size="small"
                         label={copy.colDetectorType}
                         value={newType}
-                        onChange={(e) => setNewType(e.target.value as 'RS350' | 'KROMEK_D5')}
+                        onChange={(e) => setNewType(e.target.value as MobileDetectorType)}
                         inputProps={{ 'data-testid': 'admin-mobile-create-type' }}
                     >
                         <MenuItem value="RS350">RS-350 Backpack</MenuItem>
                         <MenuItem value="KROMEK_D5">Kromek D5 Handheld</MenuItem>
+                        <MenuItem value="OSCAR_MIKE_PHONE">{copy.detectorTypePhone}</MenuItem>
                     </AdminDialogSelect>
-                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25}>
-                        <TextField
-                            fullWidth
-                            size="small"
-                            label={copy.rpmHostLabel}
-                            value={newHost}
-                            onChange={(e) => setNewHost(e.target.value)}
-                            inputProps={{ 'data-testid': 'admin-mobile-create-host' }}
-                        />
-                        <TextField
-                            size="small"
-                            type="number"
-                            label={copy.rpmPortLabel}
-                            value={newPort}
-                            onChange={(e) => setNewPort(e.target.value)}
-                            sx={{ minInlineSize: 130 }}
-                            inputProps={{ 'data-testid': 'admin-mobile-create-port' }}
-                        />
-                    </Stack>
+                    {newType === 'OSCAR_MIKE_PHONE' ? (
+                        <Alert severity="info" data-testid="admin-mobile-create-phone-hint">
+                            {copy.mobilePhoneHint}
+                        </Alert>
+                    ) : (
+                        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25}>
+                            <TextField
+                                fullWidth
+                                size="small"
+                                label={copy.rpmHostLabel}
+                                value={newHost}
+                                onChange={(e) => setNewHost(e.target.value)}
+                                inputProps={{ 'data-testid': 'admin-mobile-create-host' }}
+                            />
+                            <TextField
+                                size="small"
+                                type="number"
+                                label={copy.rpmPortLabel}
+                                value={newPort}
+                                onChange={(e) => setNewPort(e.target.value)}
+                                sx={{ minInlineSize: 130 }}
+                                inputProps={{ 'data-testid': 'admin-mobile-create-port' }}
+                            />
+                        </Stack>
+                    )}
                 </Stack>
             </AdminDialog>
 

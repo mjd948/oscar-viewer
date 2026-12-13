@@ -192,6 +192,62 @@ describe('Unified OSCAR /admin Console', () => {
         cy.wait('@saveLane');
     });
 
+    it('adds an OSCAR-MIKE phone lane with no host or port and shows its lane key', () => {
+        const phoneRow = {
+            id: 'mobile-1',
+            name: 'Phone 1',
+            uniqueID: 'urn:osh:system:lane:phone-1',
+            moduleClass: 'com.botts.impl.system.lane.mobile.MobileDetectorSystem',
+            configClass: 'com.botts.impl.system.lane.mobile.config.MobileDetectorConfig',
+            category: 'mobile',
+            state: 'STARTED',
+            started: true,
+            initialized: true,
+            autoStart: true,
+            lastError: null,
+            operationalViewKeys: [],
+            detector: {
+                type: 'OSCAR_MIKE_PHONE',
+                configClass: 'com.botts.impl.system.lane.config.PhoneRPMConfig',
+                remoteHost: '',
+                remotePort: 0,
+                laneKey: 'phone-1',
+                uploadPath: '/sensorhub/buckets/mobile/phone-1',
+            },
+            config: {},
+        };
+        let created = false;
+        cy.intercept('GET', '/sensorhub/oscar/admin/mobile-detectors*', (req) => {
+            req.reply({
+                statusCode: 200,
+                body: { lang: 'en', dir: 'ltr', count: created ? 1 : 0, mobileDetectors: created ? [phoneRow] : [] },
+            });
+        }).as('getMobile');
+        cy.intercept('POST', '/sensorhub/oscar/admin/mobile-detectors*', (req) => {
+            expect(req.body.name).to.equal('Phone 1');
+            expect(req.body.config.detectorConfig).to.deep.equal({
+                objClass: 'com.botts.impl.system.lane.config.PhoneRPMConfig',
+            });
+            created = true;
+            req.reply({ statusCode: 201, body: phoneRow });
+        }).as('createMobile');
+
+        mountWorkspace({ initialTab: 'mobile' });
+        cy.wait('@getMobile');
+        cy.get('[data-testid="admin-add-mobile-btn"]').click();
+        cy.get('[data-testid="admin-mobile-create-name"]').type('Phone 1');
+        cy.get('[data-testid="admin-mobile-create-host"]').should('exist');
+        cy.get('[data-testid="admin-mobile-create-type"]').parent().find('[role="combobox"]').click();
+        cy.get('li[data-value="OSCAR_MIKE_PHONE"]').click();
+        cy.get('[data-testid="admin-mobile-create-phone-hint"]').should('be.visible');
+        cy.get('[data-testid="admin-mobile-create-host"]').should('not.exist');
+        cy.get('[data-testid="admin-mobile-create-port"]').should('not.exist');
+        cy.get('[data-testid="admin-mobile-create-submit"]').click();
+        cy.wait('@createMobile');
+        cy.contains('phone-1').should('be.visible');
+        cy.get('[data-testid="admin-mobile-endpoint-mobile-1"]').should('have.text', '/sensorhub/buckets/mobile/phone-1');
+    });
+
     it('locks BasicSecurityRealmConfig in All Modules and links to /users/ in both LTR and RTL', () => {
         cy.intercept('GET', '/sensorhub/oscar/admin/modules?*', {
             statusCode: 200,

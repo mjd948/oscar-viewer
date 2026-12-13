@@ -249,6 +249,10 @@ export interface AdminMobileDetectorSummary extends AdminModuleSummary {
         configClass: string;
         remoteHost: string;
         remotePort: number | null;
+        /** OSCAR-MIKE phones only: the lane id to enter in the app. */
+        laneKey?: string;
+        /** OSCAR-MIKE phones only: where the phone uploads, under the node root. */
+        uploadPath?: string;
     };
     config: AdminSanitizedConfig;
 }
