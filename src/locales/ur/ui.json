@@ -815,6 +815,10 @@
   "webrelayTestSuccess": "{host}:{port} ({path}, {ms} ms) سے منسلک ہو گیا — R1={r1} R2={r2} R3={r3} R4={r4}۔",
   "webrelayHostRequiredError": "فعال کرنے یا ٹیسٹ کرنے سے پہلے ایک درست WebRelay ہوسٹ یا IPv4 پتہ درج کریں۔",
   "mobileNoDataSince": "{time} سے کوئی ڈیٹا نہیں",
+  "mobilePositionAsOf": "{time} تک کا مقام",
+  "mobileDoseRate": "خوراک کی شرح",
+  "mobileDetectorBattery": "ڈیٹیکٹر کی بیٹری",
+  "mobilePhoneBattery": "فون کی بیٹری",
   "viewEvent": "واقعہ دیکھیں",
   "mobileFaultsNotMonitored": "موبائل ڈیٹیکٹرز پر پورٹل خرابیاں اور طویل آکوپینسی کی نگرانی نہیں کی جاتی",
   "gpsLocation": "GPS مقام",
@@ -1577,5 +1581,7 @@
   "hostAdminVhdxCompactConfirmBody": "PostgreSQL CHECKPOINT، غیر استعمال شدہ ext4 بلاکس ٹرم، ext4.vhdx کمپیکشن اور خودکار ری اسٹارٹ و صحت کی جانچ کے لیے OSCAR اور PostgreSQL مختصر وقت (عام طور پر 1-2 منٹ) کے لیے رکیں گے۔ AC پاور ضروری ہے اور بیٹری پر محفوظ طریقے سے مسترد ہوگا۔ انتظار کے دوران OSCAR آن لائن رہتا ہے اور بند ہونے سے پہلے انتظار منسوخ کیا جا سکتا ہے۔",
   "hostAdminVhdxCompactConfirmBtn": "محفوظ کمپیکشن شروع کریں",
   "adminConsole": "ایڈمن کنسول",
-  "exportSiteReference": "سائٹ حوالہ برآمد کریں"
+  "exportSiteReference": "سائٹ حوالہ برآمد کریں",
+  "hostAdminCautionTitle": "انتباہ: ہوسٹ آپریٹنگ سسٹم انتظامیہ",
+  "hostAdminCautionBody": "نیچے دیے گئے اقدامات علیحدہ ہوسٹ ایڈمن برج کے ذریعے ہوسٹ OS پر چلتے ہیں (UPS پالیسی، TLS سرٹیفکیٹس، آرکائیو ہولڈز اور ریموٹ رسائی)۔ ہر درخواست سیٹنگز آڈٹ لاگ میں درج ہوتی ہے۔"
 }

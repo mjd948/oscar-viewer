@@ -149,7 +149,7 @@ export const VIDEO_GUIDES_CATALOG: readonly VideoGuideEntry[] = [
     makeGuide('16', '16-national-statistics-and-reports', 'C', '34.5s', '900.9 KiB'),
     makeGuide('17', '17-vehicle-ocr-and-adjudication', 'C', '48s', '3033 KiB'),
     makeGuide('18', '18-operator-help-and-support-bundle', 'C', '38.5s', '3517.1 KiB'),
-    makeGuide('19', '19-viewer-users-passkeys-and-access', 'C', '39.5s', '3056.4 KiB'),
+    makeGuide('19', '19-viewer-users-passkeys-and-access', 'C', '40s', '3052.1 KiB'),
     makeGuide('20', '20-multi-node-federation-vehicle-search-and-report', 'C', '90s', '4423.5 KiB'),
     makeGuide('21', '21-federated-sso-passkey-onboarding-and-revocation', 'C', '60.5s', '2558.5 KiB'),
     makeGuide('22', '22-regression-suite-setup-and-certification', 'A', '42.5s', '1748.3 KiB'),
@@ -159,20 +159,22 @@ export const VIDEO_GUIDES_CATALOG: readonly VideoGuideEntry[] = [
     makeGuide('26', '26-ubuntu-hotel-staging-and-airgapped-cutover', 'A', '33.5s', '1007.3 KiB'),
     makeGuide('27', '27-cargo-uff-smb-and-xray-inspection', 'C', '55s', '3599.7 KiB'),
     makeGuide('28', '28-hands-on-training-sandbox', 'C', '100.6s', '4151.4 KiB'),
-    makeGuide('29', '29-lane-webrelay-lights-and-sound', 'C', '44s', '2607.8 KiB'),
-    makeGuide('30', '30-zero-login-github-system-update', 'C', '44s', '1328.7 KiB'),
+    makeGuide('29', '29-lane-webrelay-lights-and-sound', 'C', '44.5s', '2787.6 KiB'),
+    makeGuide('30', '30-zero-login-github-system-update', 'C', '42s', '2080.7 KiB'),
     makeGuide('31', '31-bare-metal-autoinstall-usb-creator', 'A', '67s', '1764.6 KiB'),
     makeGuide('32', '32-custom-widget-dashboards', 'C', '38.5s', '4743.3 KiB'),
-    makeGuide('33', '33-mobile-radiation-detectors', 'C', '39.5s', '2101 KiB'),
+    makeGuide('33', '33-mobile-radiation-detectors', 'C', '37.5s', '2929.7 KiB'),
     makeGuide('34', '34-start-training-sandbox-and-academy', 'C', '47.5s', '3743.8 KiB'),
-    makeGuide('35', '35-federation-hub-setup-site-connect-and-patching', 'A', '71s', '2628 KiB'),
+    makeGuide('35', '35-federation-hub-setup-site-connect-and-patching', 'A', '66.5s', '2393.1 KiB'),
     makeGuide('36', '36-ups-monitoring-and-controlled-shutdown', 'A', '57.5s', '2216.5 KiB'),
     makeGuide('37', '37-predictive-subsystem-health', 'C', '71s', '5693.2 KiB'),
     makeGuide('38', '38-operator-assessment-and-bulk-oversight', 'C', '44s', '2385.1 KiB'),
     makeGuide('39', '39-multi-year-operational-analytics-and-fleet-benchmarking', 'C', '51.5s', '2939 KiB'),
     makeGuide('40', '40-visual-diagnostic-rule-editor-and-host-admin-console', 'C', '68.5s', '3358.9 KiB'),
     makeGuide('41', '41-site-architecture-and-network-reference', 'B', '42.5s', '1658.1 KiB'),
-    makeGuide('42', '42-admin-modules-subsystems-and-guardrails', 'B', '51.5s', '2973.3 KiB'),
+    makeGuide('42', '42-admin-modules-subsystems-and-guardrails', 'B', '53s', '2948.4 KiB'),
+    makeGuide('43', '43-oscar-mike-phone-detectors-and-mobile-ingest', 'C', '52.5s', '3539.6 KiB'),
+    makeGuide('44', '44-admin-danger-zone-locked-fields-and-audit-log', 'B', '55.5s', '3676.7 KiB'),
 ];
 
 const GUIDE_BY_SLUG: ReadonlyMap<string, VideoGuideEntry> = new Map(
@@ -202,14 +204,14 @@ const ROUTE_VIDEO_GUIDE_SLUGS: Record<string, readonly string[]> = {
     '/event-preview': ['13-event-details-adjudication-and-daily-file', '17-vehicle-ocr-and-adjudication', '27-cargo-uff-smb-and-xray-inspection'],
     '/alarm-transfer': ['14-airgapped-alarm-qr-transfer'],
     '/health': ['37-predictive-subsystem-health', '40-visual-diagnostic-rule-editor-and-host-admin-console', '41-site-architecture-and-network-reference', '15-status-of-health-and-site-map', '36-ups-monitoring-and-controlled-shutdown', '29-lane-webrelay-lights-and-sound'],
-    '/map': ['33-mobile-radiation-detectors', '25-pluggable-runtime-extensions-and-pmtiles', '15-status-of-health-and-site-map', '06-admin-manual-lane-and-site-diagram'],
+    '/map': ['33-mobile-radiation-detectors', '43-oscar-mike-phone-detectors-and-mobile-ingest', '25-pluggable-runtime-extensions-and-pmtiles', '15-status-of-health-and-site-map', '06-admin-manual-lane-and-site-diagram'],
     '/national-view': ['39-multi-year-operational-analytics-and-fleet-benchmarking', '38-operator-assessment-and-bulk-oversight', '20-multi-node-federation-vehicle-search-and-report', '16-national-statistics-and-reports'],
     '/report': ['20-multi-node-federation-vehicle-search-and-report', '16-national-statistics-and-reports', '38-operator-assessment-and-bulk-oversight', '39-multi-year-operational-analytics-and-fleet-benchmarking', '17-vehicle-ocr-and-adjudication'],
-    '/users': ['38-operator-assessment-and-bulk-oversight', '35-federation-hub-setup-site-connect-and-patching', '30-zero-login-github-system-update', '19-viewer-users-passkeys-and-access', '34-start-training-sandbox-and-academy', '21-federated-sso-passkey-onboarding-and-revocation', '08-viewer-signin-language-and-nodes'],
+    '/users': ['38-operator-assessment-and-bulk-oversight', '43-oscar-mike-phone-detectors-and-mobile-ingest', '35-federation-hub-setup-site-connect-and-patching', '30-zero-login-github-system-update', '19-viewer-users-passkeys-and-access', '34-start-training-sandbox-and-academy', '21-federated-sso-passkey-onboarding-and-revocation', '08-viewer-signin-language-and-nodes'],
     '/servers': ['35-federation-hub-setup-site-connect-and-patching', '20-multi-node-federation-vehicle-search-and-report', '08-viewer-signin-language-and-nodes', '19-viewer-users-passkeys-and-access'],
     '/usb-backups': ['24-continual-and-occasional-usb-backups', '03-archive-and-snapshot-backup'],
     '/extensions': ['40-visual-diagnostic-rule-editor-and-host-admin-console', '25-pluggable-runtime-extensions-and-pmtiles', '27-cargo-uff-smb-and-xray-inspection', '07-admin-eml-plugin-setup'],
-    '/admin': ['41-site-architecture-and-network-reference', '42-admin-modules-subsystems-and-guardrails', '04-admin-oscar-service-and-custom-codes', '05-admin-lane-spreadsheet-sync', '06-admin-manual-lane-and-site-diagram', '07-admin-eml-plugin-setup'],
+    '/admin': ['44-admin-danger-zone-locked-fields-and-audit-log', '43-oscar-mike-phone-detectors-and-mobile-ingest', '41-site-architecture-and-network-reference', '42-admin-modules-subsystems-and-guardrails', '04-admin-oscar-service-and-custom-codes', '05-admin-lane-spreadsheet-sync', '06-admin-manual-lane-and-site-diagram', '07-admin-eml-plugin-setup'],
 };
 
 export function normalizeConsolePathname(pathname?: string | null): string {
@@ -229,7 +231,7 @@ export const CONSOLE_PAGE_CARD_GUIDE_SLUGS: readonly (readonly string[])[] = [
     ['09-dashboard-monitoring-and-quick-adjudication', '32-custom-widget-dashboards', '10-operational-views-scoping', '11-live-lane-video-and-charts'],
     ['12-event-log-filtering-and-adjudication-codes', '13-event-details-adjudication-and-daily-file', '17-vehicle-ocr-and-adjudication', '27-cargo-uff-smb-and-xray-inspection'],
     ['37-predictive-subsystem-health', '40-visual-diagnostic-rule-editor-and-host-admin-console', '15-status-of-health-and-site-map', '36-ups-monitoring-and-controlled-shutdown', '29-lane-webrelay-lights-and-sound'],
-    ['33-mobile-radiation-detectors', '25-pluggable-runtime-extensions-and-pmtiles', '15-status-of-health-and-site-map', '06-admin-manual-lane-and-site-diagram'],
+    ['33-mobile-radiation-detectors', '43-oscar-mike-phone-detectors-and-mobile-ingest', '25-pluggable-runtime-extensions-and-pmtiles', '15-status-of-health-and-site-map', '06-admin-manual-lane-and-site-diagram'],
     ['39-multi-year-operational-analytics-and-fleet-benchmarking', '38-operator-assessment-and-bulk-oversight', '16-national-statistics-and-reports'],
     ['16-national-statistics-and-reports', '38-operator-assessment-and-bulk-oversight', '39-multi-year-operational-analytics-and-fleet-benchmarking'],
     ['14-airgapped-alarm-qr-transfer'],
@@ -237,7 +239,7 @@ export const CONSOLE_PAGE_CARD_GUIDE_SLUGS: readonly (readonly string[])[] = [
     ['08-viewer-signin-language-and-nodes', '19-viewer-users-passkeys-and-access'],
     ['24-continual-and-occasional-usb-backups', '03-archive-and-snapshot-backup'],
     ['40-visual-diagnostic-rule-editor-and-host-admin-console', '25-pluggable-runtime-extensions-and-pmtiles', '27-cargo-uff-smb-and-xray-inspection', '07-admin-eml-plugin-setup'],
-    ['41-site-architecture-and-network-reference', '42-admin-modules-subsystems-and-guardrails', '04-admin-oscar-service-and-custom-codes', '05-admin-lane-spreadsheet-sync', '06-admin-manual-lane-and-site-diagram'],
+    ['44-admin-danger-zone-locked-fields-and-audit-log', '43-oscar-mike-phone-detectors-and-mobile-ingest', '41-site-architecture-and-network-reference', '42-admin-modules-subsystems-and-guardrails', '04-admin-oscar-service-and-custom-codes', '05-admin-lane-spreadsheet-sync', '06-admin-manual-lane-and-site-diagram', '07-admin-eml-plugin-setup'],
 ];
 
 export const REPORT_CARD_GUIDE_SLUGS: readonly (readonly string[])[] = [

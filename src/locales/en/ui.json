@@ -1581,5 +1581,7 @@
   "hostAdminVhdxCompactConfirmBody": "OSCAR and PostgreSQL will stop briefly (typically 1-2 minutes) to checkpoint PostgreSQL, trim unused ext4 blocks, compact ext4.vhdx, and automatically restart and verify health. Host AC power is required; compaction fails closed on battery. If a backup is running and a wait window is selected, OSCAR stays online while waiting and you can click Cancel Wait at any time before shutdown begins.",
   "hostAdminVhdxCompactConfirmBtn": "Start Safe Compaction",
   "adminConsole": "Admin Console",
-  "exportSiteReference": "Export Site Reference"
+  "exportSiteReference": "Export Site Reference",
+  "hostAdminCautionTitle": "Caution: Host Operating System Administration",
+  "hostAdminCautionBody": "Actions below execute on the host OS through the detached host-admin bridge (UPS shutdown policy, TLS certificates, cold-tier holds, and remote access). Every request is recorded in the Settings Audit Log."
 }

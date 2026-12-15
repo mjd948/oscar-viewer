@@ -235,6 +235,7 @@ export class LaneMapEntry {
     laneName: string;
     controlStreams: typeof ControlStream[]
     isRS350Backpack: boolean;
+    isRetired: boolean;
 
     constructor(node: INode) {
         this.systems = [];
@@ -246,6 +247,7 @@ export class LaneMapEntry {
         this.laneName = undefined;
         this.controlStreams = [];
         this.isRS350Backpack = false;
+        this.isRetired = false;
     }
 
     setLaneSystem(system: typeof System) {
@@ -308,6 +310,10 @@ export class LaneMapEntry {
 
     setIsRS350Backpack(value: boolean) {
         this.isRS350Backpack = value;
+    }
+
+    setIsRetired(value: boolean) {
+        this.isRetired = value;
     }
 
     resetDatasources() {

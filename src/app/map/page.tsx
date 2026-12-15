@@ -41,7 +41,7 @@ export default function MapViewPage() {
             </Grid>
             <Grid item xs={12} sx={{ gap: 2, minWidth: 0 }}>
                 <Paper variant='outlined' sx={{ padding: 1 }}>
-                    <Map/>
+                    <Map height="max(420px, calc(100vh - 156px))"/>
                 </Paper>
             </Grid>
         </Grid>

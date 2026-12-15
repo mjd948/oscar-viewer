@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.0 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.5.5 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -22,7 +22,7 @@
         },
         {
           "title": "Status of Health (`/health`)",
-          "summary": "Summary-first 4-tab console (`Live Lanes`, `Maintenance Issues`, `Fleet Matrix & Mobile`, and `Host, Power & Rules`) backed by a compact top posture strip. Filter live lanes with clickable status ovals, search by lane/node, and jump straight from a lane’s Maintenance badge to compact grouped diagnostics (`Flat`, `By Issue Type`, `By Lane`). Every card renders plain-language localized titles, observed telemetry, possible causes, recommended checks, and advisor text across all 4 languages (`en`, `es`, `fr`, `el`) with a subtle technical code footer chip; use row or group-header checkboxes to open the sticky Bulk Triage toolbar (`Defer to Maintenance`, `Snooze`, `Dismiss at Baseline`, `Resolve`, `Reopen`, or `Export Selected Handoff`) with a shared note and optional grouped per-target service annotations, plus automated 7-day Post-Maintenance Before/After Verification outcome chips (`Improved`, `Unchanged — Escalate`, `Worsened — Escalate`, `Pending 7d Window`). Use `Maintenance Handoff (NMT)` to export offline Ed25519-signed QR/JSON/CSV maintenance packages and site public key (`.pem`), and import closed-loop NMT Service Receipts (`OSCAR-SR:1:` webcam QR, file, or text) with dry-run preview. Inspect the 14/30-day 50-Lane Fleet Health Matrix, mobile units, and Cross-Site Fleet Benchmark launcher, or open `/health?tab=infrastructure` for Host Hardware, UPS battery status, TLS certificate health, Historical Rollup Backfill, Assessment Rules & Advisors, Fleet Reliability Export, and the detached Zero-SSH Host Administration Console."
+          "summary": "Summary-first 4-tab console (`Live Lanes`, `Maintenance Issues`, `Fleet Matrix & Mobile`, and `Host, Power & Rules`) backed by a compact top posture strip. Filter live lanes with clickable status ovals, search by lane/node, and jump straight from a lane’s Maintenance badge to compact grouped diagnostics (`Flat`, `By Issue Type`, `By Lane`). Every card renders plain-language localized titles, observed telemetry, possible causes, recommended checks, and advisor text across all 11 supported languages with a subtle technical code footer chip; use row or group-header checkboxes to open the sticky Bulk Triage toolbar (`Defer to Maintenance`, `Snooze`, `Dismiss at Baseline`, `Resolve`, `Reopen`, or `Export Selected Handoff`) with a shared note and optional grouped per-target service annotations, plus automated 7-day Post-Maintenance Before/After Verification outcome chips (`Improved`, `Unchanged — Escalate`, `Worsened — Escalate`, `Pending 7d Window`). Use `Maintenance Handoff (NMT)` to export offline Ed25519-signed QR/JSON/CSV maintenance packages and site public key (`.pem`), and import closed-loop NMT Service Receipts (`OSCAR-SR:1:` webcam QR, file, or text) with dry-run preview. Inspect the 14/30-day 50-Lane Fleet Health Matrix, mobile units, and Cross-Site Fleet Benchmark launcher, or open `/health?tab=infrastructure` for Host Hardware, UPS battery status, TLS certificate health, Historical Rollup Backfill, Assessment Rules & Advisors, Fleet Reliability Export, and the detached Zero-SSH Host Administration Console."
         },
         {
           "title": "Map (`/map`)",
@@ -58,7 +58,7 @@
         },
         {
           "title": "Admin Console (`/admin`)",
-          "summary": "Unified administrator workspace (replacing legacy `/sensorhub/admin`) with tabbed Lanes & CSV Sync, OSCAR Service retention/custom codes, Mobile Detectors, Georeferenced Site Diagram, All Modules lifecycle + localized Manuals, and the 4-Level Zero-Secret Site Architecture & Network Reference exporter."
+          "summary": "Unified administrator workspace with tabbed Lanes & CSV Sync, OSCAR Service retention/custom codes, Mobile Detectors (RS-350 / Kromek D5 / OSCAR-MIKE Phone), Georeferenced Site Diagram, All Modules lifecycle + localized Manuals, 4-Level Zero-Secret Site Reference exporter, GitHub-style Caution Notices & Danger Zones, server-locked infrastructure fields, and an append-only Settings Audit Log."
         }
       ],
       "reportsIntro": "Every request generates a fresh report and overwrites earlier files with the same parameters. CSV, JSON, and Excel stream complete multi-year results without truncation; PDF detail tables cap at 10,000 rows with a warning notice, and multi-year Event PDFs roll up automatically to monthly summaries:",
@@ -213,7 +213,7 @@
         },
         {
           "term": "Mobile Detector System",
-          "meaning": "Dedicated system module for roving radiation walkers (`RS-350 Backpack` ANSI N42.42 and `Kromek D5`). Displays live GPS patrol breadcrumb trails and georeferenced alarm pins on `/map`, renders 1,024-channel gamma energy spectra and dose-rate telemetry (plus `Indoor / GPS unavailable` fallback) in `/lane-view`, and hides fixed-portal camera, OCR, WebRelay, and Extended Occupancy options."
+          "meaning": "Dedicated system module for roving radiation walkers (`RS-350 Backpack` ANSI N42.42 and `Kromek D5, OSCAR-MIKE Phone`). Displays live GPS patrol breadcrumb trails and georeferenced alarm pins on `/map`, renders 1,024-channel gamma energy spectra and dose-rate telemetry (plus `Indoor / GPS unavailable` fallback) in `/lane-view`, and hides fixed-portal camera, OCR, WebRelay, and Extended Occupancy options."
         },
         {
           "term": "UPS (Uninterruptible Power Supply) & Controlled Graceful Shutdown",
@@ -228,8 +228,8 @@
           "meaning": "Default-collapsed Lane Status bar on Dashboard (`/`) that puts the Active Alarm Table immediately above the fold on 50-lane portals. Shows only non-zero issue pills (`Cameras down`, `RPMs offline`, `Tampers active`, `Maintenance`) with quick-jump popovers — or a compact `All subsystems nominal` badge — and restores the full Lane Status grid in one click."
         },
         {
-          "term": "Maintenance Indicators (19 Built-In) & Smart Re-Arming",
-          "meaning": "Nineteen built-in evidence-first rules across radiation detectors (including rainfall washout context that suppresses false drift alerts while preserving secondary inspection rules), lane motion, camera/OCR, mobile detectors, host health/UPS, and operational stability. Cards render plain-language localized titles, Observed Telemetry, Possible Causes, Recommended Checks, advisor guidance, and Reachback Notes across all 4 languages with a subtle technical code footer chip. Operators can act on one card or bulk-select up to 100 indicators via row or group-header checkboxes in the sticky Bulk Triage bar — applying Snooze (`24h`/`7d`/`30d`), Defer to Maintenance (hides from Dashboard indefinitely while staying open on `/health`), Mark Resolved (resets the watch clock to post-repair data), Reopen, or Dismiss at Current Baseline (Smart Re-Arming reopens automatically if rates worsen or severity escalates) with a shared note and optional per-target service annotations."
+          "term": "Maintenance Indicators (20 Built-In) & Smart Re-Arming",
+          "meaning": "Twenty built-in evidence-first rules across radiation detectors (including rainfall washout context that suppresses false drift alerts while preserving secondary inspection rules), lane motion, camera/OCR, mobile detectors, host health/UPS, and operational stability. Cards render plain-language localized titles, Observed Telemetry, Possible Causes, Recommended Checks, advisor guidance, and Reachback Notes across all 11 supported languages with a subtle technical code footer chip. Operators can act on one card or bulk-select up to 100 indicators via row or group-header checkboxes in the sticky Bulk Triage bar — applying Snooze (`24h`/`7d`/`30d`), Defer to Maintenance (hides from Dashboard indefinitely while staying open on `/health`), Mark Resolved (resets the watch clock to post-repair data), Reopen, or Dismiss at Current Baseline (Smart Re-Arming reopens automatically if rates worsen or severity escalates) with a shared note and optional per-target service annotations."
         },
         {
           "term": "Assessment Rules & Advisors (/health)",
@@ -280,7 +280,7 @@
       "adminLinkLabel": "Open Unified Admin Console & In-UI Operator Manual (/admin/)",
       "adminLinkDesc": "Requires administrator sign-in. Open OSCAR Service or any sensor module in /admin/ and select Operator Manual or Docs for the localized manual.",
       "videoGuidesLinkLabel": "Open OSCAR How-To Video Guides (`ORNL/oscar-video-guides`)",
-      "videoGuidesLinkDesc": "40 bite-sized (< 2 min) narrated/captioned screen recordings covering Ubuntu Server Bare-Metal Autoinstall USB (recommended production deployment) plus manual Ubuntu Server and Windows 11 + WSL 2 field setup, Zero-Trust Federation Hub, native UPS monitoring & graceful controlled shutdown, Predictive Subsystem Health, Post-Maintenance Verification & Bulk Maintenance Triage (/health), Operator Assessment & Bulk Adjudication Oversight (/national-view, /users), Multi-Year Operational Analytics & Cross-Site Fleet Benchmarking (/national-view), Visual 20-Rule Predictive Maintenance Editor & Zero-SSH Host Administration (/extensions, /health), launching & using the Hands-On Training Sandbox, Custom Dashboards (/dashboards), Mobile Radiation Detectors (RS-350 & Kromek D5), per-lane WebRelay RPM Lights & Sound control, USB NVMe backups, pluggable extensions, offline .pmtiles maps, WCO Cargo UFF 16-bit X-ray inspection, lane setup, adjudication, EML, Vehicle OCR, Users & Passkeys, federation, support bundles, and multi-format reports.",
+      "videoGuidesLinkDesc": "44 bite-sized (< 2 min) narrated/captioned screen recordings covering Ubuntu Server Bare-Metal Autoinstall USB (recommended production deployment) plus manual Ubuntu Server and Windows 11 + WSL 2 field setup, Zero-Trust Federation Hub, native UPS monitoring & graceful controlled shutdown, Predictive Subsystem Health, Post-Maintenance Verification & Bulk Maintenance Triage (/health), Operator Assessment & Bulk Adjudication Oversight (/national-view, /users), Multi-Year Operational Analytics & Cross-Site Fleet Benchmarking (/national-view), Visual 20-Rule Predictive Maintenance Editor & Zero-SSH Host Administration (/extensions, /health), launching & using the Hands-On Training Sandbox, Custom Dashboards (/dashboards), Mobile Radiation Detectors (RS-350 & Kromek D5), per-lane WebRelay RPM Lights & Sound control, USB NVMe backups, pluggable extensions, offline .pmtiles maps, WCO Cargo UFF 16-bit X-ray inspection, lane setup, adjudication, EML, Vehicle OCR, Users & Passkeys, federation, support bundles, and multi-format reports.",
       "supportBundleTitle": "Troubleshooting & Support Bundle (`.zip`)",
       "supportBundleDesc": "Downloads a single diagnostic `.zip` combining recent browser console/network diagnostics with OSCAR server logs, module states, and JVM/storage health. If the server cannot be reached or fails to start, run `./oscar.sh support-bundle` (Linux) or `oscar.bat support-bundle` (Windows) on the host.",
       "supportBundlePrivacyNote": "Privacy & security: collected only to diagnose technical issues; passwords, tokens, session cookies, RTSP credentials, and private keys are automatically scrubbed.",
@@ -320,6 +320,27 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.5.5": {
+        "title": "OSCAR 4.5.5 — Admin Caution Notices, Danger Zone, Settings Audit Log, OSCAR-MIKE Phone & Retired-Lane Map Hiding",
+        "subtitle": "Adds GitHub-style Caution Notices and Danger Zone guardrails across /admin, /users, and Host Admin, a bounded append-only JSONL Settings Audit Log (with JSON/CSV export and Support Bundle inclusion), native OSCAR-MIKE Android phone radiation detectors, and retired-lane hiding on live maps while preserving 100% of historical Event Log records.",
+        "items": {
+          "admin-danger-zone-and-audit-log": {
+            "title": "Admin Caution Notices, Danger Zone, Server-Locked Fields & Append-Only Settings Audit Log (/admin?tab=auditLog)",
+            "summary": "Sensitive configuration panels now display clear Caution Notices and red-bordered Danger Zones with server-locked infrastructure field badges. Every administrative change across /admin, /users, WebRelay, Extensions, Sandbox, System Update, and Host Admin is written to a bounded, redacted append-only JSONL Audit Log viewable and exportable under /admin?tab=auditLog.",
+            "routeLabel": "Open Settings Audit Log"
+          },
+          "oscar-mike-phone-detectors": {
+            "title": "OSCAR-MIKE Phone Detectors, Dedicated mobile-ingest Role & Hub Route (/admin?tab=mobile)",
+            "summary": "Provision Android OSCAR-MIKE phone radiation detectors on the Mobile Detectors tab with no host/port required, issue scoped mobile-ingest upload accounts in /users, stream live GPS/dose/battery telemetry and alarms onto /map, and optionally ingest remotely over the Zero-Trust Federation Hub.",
+            "routeLabel": "Open Mobile Detectors"
+          },
+          "retired-lane-map-hiding-and-signed-updates": {
+            "title": "Retired-Lane Live Map Hiding (Full History Preserved) & Signed-Updates Default",
+            "summary": "Retiring/deleting a lane in /admin immediately hides it from the live Map, Dashboard, and Status of Health while preserving 100% of its historical events, alarms, N42 spectra, and reports in the Event Log. Browser-triggered updates also enforce Ed25519 signature verification by default.",
+            "routeLabel": "Open Site Map"
+          }
+        }
+      },
       "4.5.0": {
         "title": "OSCAR 4.5.0 (Gelato) — Unified Next.js Admin Console, Zero-Vaadin Packaging & 4-Level Zero-Secret Site Reference",
         "subtitle": "Replaces legacy EOL Vaadin 8 (/sensorhub/admin) with a native, 11-language Next.js Admin Console (/admin/), adds a built-in 4-level Zero-Secret Site Architecture & Network Reference exporter (UI + CLI), and embeds native React Admin directly inside the Training Sandbox split-pane.",
@@ -479,12 +500,12 @@
       "localCatalogCardDesc": "42 compressed 1080p workflow screen recordings (< 2 min each, ~109 MiB total) bundled directly inside OSCAR for offline and air-gapped workstations, with synchronized closed captions.",
       "openLocalCatalogButtonLabel": "Open Local Video Guide Page",
       "openGithubCatalogButtonLabel": "ORNL/oscar-video-guides (GitHub)",
-      "inAppCatalogHeading": "Browse & Play All 42 Workflow Video Guides Inline",
+      "inAppCatalogHeading": "Browse & Play All 44 Workflow Video Guides Inline",
       "inAppCatalogHint": "Expand a track below and select any workflow to play it directly inside this dialog.",
       "tracks": {
         "A": "Track A — CLI Deployment, Zero-Trust Hub, UPS Protection, Field Staging, Storage & Regression (01–03, 22–23, 26, 31, 35–36)",
-        "B": "Track B — Unified Admin Console Configuration & Site Reference (04–07, 41–42)",
-        "C": "Track C — OSCAR Viewer Console, Predictive Health, Operator Oversight, Multi-Year Analytics, Fleet Benchmarks, Visual Rules, Zero-SSH Host Admin, Dashboards, Mobile Detectors, USB Backups, Extensions, Cargo UFF, Sandbox & Federation (08–21, 24–25, 27–30, 32–34, 37–40)"
+        "B": "Track B — Unified Admin Console Configuration & Site Reference (04–07, 41–42, 44)",
+        "C": "Track C — OSCAR Viewer Console, Predictive Health, Operator Oversight, Multi-Year Analytics, Fleet Benchmarks, Visual Rules, Zero-SSH Host Admin, Dashboards, Mobile Detectors, USB Backups, Extensions, Cargo UFF, Sandbox & Federation (08–21, 24–25, 27–30, 32–34, 37–40, 43)"
       }
     },
     "entries": {
@@ -610,7 +631,7 @@
       },
       "31-bare-metal-autoinstall-usb-creator": {
         "title": "Build an Air-Gapped Ubuntu 24.04/26.04 LTS Autoinstall USB Drive (GUI, TUI & CLI)",
-        "summary": "Use the standalone oscar-4.0.0-autoinstall-usb-creator.zip on Windows 11 or Ubuntu—via Desktop GUI, interactive terminal TUI, or CLI—to combine an Ubuntu 24.04 or 26.04 LTS Server ISO, oscar-4.0.0-ubuntu-x86_64-offline-full.zip, a PBKDF2-hashed initial OSCAR web admin password, lanes.csv with unattended first-boot setup, and a printable local Technician Handover One-Sheet PDF (never written to USB)."
+        "summary": "Use the standalone oscar-4.5.5-autoinstall-usb-creator.zip on Windows 11 or Ubuntu—via Desktop GUI, interactive terminal TUI, or CLI—to combine an Ubuntu 24.04 or 26.04 LTS Server ISO, oscar-4.0.0-ubuntu-x86_64-offline-full.zip, a PBKDF2-hashed initial OSCAR web admin password, lanes.csv with unattended first-boot setup, and a printable local Technician Handover One-Sheet PDF (never written to USB)."
       },
       "32-custom-widget-dashboards": {
         "title": "Build, Customize & Share Custom Widget Dashboards",
@@ -618,7 +639,7 @@
       },
       "33-mobile-radiation-detectors": {
         "title": "Configure & Monitor Mobile Radiation Detectors (RS-350 & Kromek D5)",
-        "summary": "Provision a Mobile Detector System (RS-350 Backpack or Kromek D5 walker) on the Mobile Detectors tab in /admin/, track live GPS breadcrumb trails and hotspot alarms on Map (/map), and inspect 1,024-channel gamma spectra in Lane View (/lane-view)."
+        "summary": "Provision a Mobile Detector System (RS-350 Backpack or Kromek D5, or OSCAR-MIKE Phone walker) on the Mobile Detectors tab in /admin/, track live GPS breadcrumb trails and hotspot alarms on Map (/map), and inspect 1,024-channel gamma spectra in Lane View (/lane-view)."
       },
       "34-start-training-sandbox-and-academy": {
         "title": "Launch the Training Sandbox & Start Your First Guided Academy Lab",
@@ -655,6 +676,14 @@
       "42-admin-modules-subsystems-and-guardrails": {
         "title": "Manage All Modules, Child Subsystems, Localized Docs & Storage Guardrails",
         "summary": "Use the All Modules tab in /admin/ to filter SensorHub modules by category, expand a lane's Subsystems accordion to configure or restart child RPM/camera drivers, open localized in-UI Docs drawers, inspect + Add Module (with obsolete H2/PostGIS drivers safely excluded), and verify PARQUET_PRIMARY/DuckDB and core-module protection guardrails."
+      },
+      "43-oscar-mike-phone-detectors-and-mobile-ingest": {
+        "title": "Configure OSCAR-MIKE Phone Detectors, mobile-ingest Role & Hub Ingest",
+        "summary": "Provision an OSCAR-MIKE Android phone radiation detector in /admin?tab=mobile without a host or port, create a scoped mobile-ingest upload account in /users, inspect live GPS/dose/battery telemetry and alarm popups on /map, and review optional Zero-Trust Federation Hub mobile-ingest routing."
+      },
+      "44-admin-danger-zone-locked-fields-and-audit-log": {
+        "title": "Admin Caution Notices, Danger Zone, Locked Fields & Settings Audit Log",
+        "summary": "Explore GitHub-style Caution Notices and Danger Zone guardrails across /admin, /users, and Host Admin, inspect server-locked infrastructure fields, retire a lane safely (hiding it from live /map while preserving historical Event Log records), and filter/export the append-only Settings Audit Log in JSON or CSV."
       }
     }
   },

@@ -1581,5 +1581,7 @@
   "hostAdminVhdxCompactConfirmBody": "OSCAR y PostgreSQL se detendrán brevemente (normalmente 1-2 minutos) para ejecutar CHECKPOINT, recortar bloques ext4 libres, compactar ext4.vhdx y reiniciar verificando el estado. Se requiere alimentación de CA; falla de forma segura con batería. Si hay una copia activa y se selecciona espera, OSCAR sigue en línea y puede cancelar la espera antes del apagado.",
   "hostAdminVhdxCompactConfirmBtn": "Iniciar compactación segura",
   "adminConsole": "Consola de administración",
-  "exportSiteReference": "Exportar referencia del sitio"
+  "exportSiteReference": "Exportar referencia del sitio",
+  "hostAdminCautionTitle": "Precaución: Administración del Sistema Operativo del Host",
+  "hostAdminCautionBody": "Las acciones siguientes se ejecutan en el sistema operativo del host mediante el puente administrativo separado (política UPS, certificados TLS, retenciones de archivo y acceso remoto). Cada solicitud queda registrada en el Registro de Auditoría."
 }

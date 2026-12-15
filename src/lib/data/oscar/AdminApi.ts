@@ -35,6 +35,8 @@ export interface AdminSubsystemSummary {
     lastError: string | null;
 }
 
+export type AdminCautionTier = 'infrastructure' | 'service' | 'none';
+
 export interface AdminModuleSummary {
     id: string;
     name: string;
@@ -51,6 +53,8 @@ export interface AdminModuleSummary {
     isProtectedCoreModule: boolean;
     canStop: boolean;
     canDelete: boolean;
+    cautionTier?: AdminCautionTier;
+    lockedFields?: string[];
     localizedTypeName: string;
     localizedDescription: string;
     subsystems?: AdminSubsystemSummary[];
@@ -941,6 +945,98 @@ export function triggerBlobDownload(blob: Blob, filename: string): void {
     } finally {
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
+}
+
+export interface AdminAuditFieldChange {
+    field: string;
+    before: string;
+    after: string;
+}
+
+export interface AdminAuditLogEntry {
+    id: string;
+    ts: string;
+    actor: string;
+    authMode: string;
+    clientIp: string;
+    category: string;
+    action: string;
+    targetType: string;
+    targetId: string;
+    targetName: string;
+    outcome: 'success' | 'denied' | 'error' | string;
+    httpStatus: number;
+    changedFields: string[];
+    changes: AdminAuditFieldChange[];
+    summary: string;
+}
+
+export interface AdminAuditLogResponse {
+    entries: AdminAuditLogEntry[];
+    returned: number;
+    totalMatched: number;
+    totalScanned: number;
+    activeFileBytes: number;
+    totalDiskBytes: number;
+    maxTotalBytes: number;
+    rotatedFiles: number;
+    maxRotatedFiles: number;
+    appendOnly: boolean;
+    truncated: boolean;
+}
+
+export interface AdminAuditLogQueryParams {
+    limit?: number;
+    offset?: number;
+    category?: string;
+    actor?: string;
+    action?: string;
+    q?: string;
+}
+
+export async function fetchAdminAuditLog(
+    params: AdminAuditLogQueryParams = {},
+    signal?: AbortSignal
+): Promise<AdminAuditLogResponse> {
+    const q = new URLSearchParams();
+    if (params.limit) q.set('limit', String(params.limit));
+    if (params.offset) q.set('offset', String(params.offset));
+    if (params.category) q.set('category', params.category);
+    if (params.actor) q.set('actor', params.actor);
+    if (params.action) q.set('action', params.action);
+    if (params.q) q.set('q', params.q);
+    const qs = q.toString();
+    const resp = await requestAdminEndpoint(`/audit-log${qs ? `?${qs}` : ''}`, {
+        method: 'GET',
+        signal,
+    });
+    return parseJsonOrThrow<AdminAuditLogResponse>(resp);
+}
+
+export async function downloadAdminAuditLog(
+    format: 'json' | 'csv',
+    params: AdminAuditLogQueryParams = {}
+): Promise<string> {
+    const q = new URLSearchParams();
+    q.set('format', format);
+    q.set('download', 'true');
+    q.set('limit', String(params.limit ?? 500));
+    if (params.category) q.set('category', params.category);
+    if (params.actor) q.set('actor', params.actor);
+    if (params.action) q.set('action', params.action);
+    if (params.q) q.set('q', params.q);
+    const resp = await requestAdminEndpoint(`/audit-log?${q.toString()}`, { method: 'GET' });
+    if (!resp.ok) {
+        await parseJsonOrThrow(resp);
+    }
+    const text = await resp.text();
+    const disp = resp.headers.get('Content-Disposition') ?? '';
+    const match = disp.match(/filename="([^"]+)"/i);
+    const ts = new Date().toISOString().replace(/[:.]/g, '').slice(0, 15) + 'Z';
+    const filename = match?.[1] ?? `oscar-settings-audit-${ts}.${format}`;
+    const mime = format === 'csv' ? 'text/csv;charset=utf-8' : 'application/json;charset=utf-8';
+    triggerBlobDownload(new Blob([text], { type: mime }), filename);
+    return filename;
 }
 
 export async function downloadSiteReference(

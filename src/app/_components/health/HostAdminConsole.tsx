@@ -47,6 +47,8 @@ import HostAdminSystemLogsCard from '@/app/_components/health/host-admin/HostAdm
 import HostAdminDiscoveryCard from '@/app/_components/health/host-admin/HostAdminDiscoveryCard';
 import HostAdminRemoteAccessCard from '@/app/_components/health/host-admin/HostAdminRemoteAccessCard';
 import HostAdminRecentTasksStrip from '@/app/_components/health/host-admin/HostAdminRecentTasksStrip';
+import { AdminCautionBanner } from '@/app/_components/admin/AdminDangerZone';
+import '@/app/_components/admin/AdminWorkspace.css';
 import './HostAdminConsole.css';
 
 export type { HostAdminSectionId };
@@ -366,6 +368,13 @@ export default function HostAdminConsole({
                     onCancelRunningTask={() => void handleCancelRunningTask()}
                     onToggleExpandAll={handleToggleExpandAll}
                     onRefreshStatus={() => void loadStatus()}
+                />
+
+                <AdminCautionBanner
+                    severity="warning"
+                    title={t('hostAdminCautionTitle')}
+                    description={t('hostAdminCautionBody')}
+                    testId="host-admin-caution-banner"
                 />
 
                 {/* Section 1: UPS Policy & Non-Destructive Dry-Run */}

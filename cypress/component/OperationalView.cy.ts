@@ -448,4 +448,31 @@ describe("operational view scoping", () => {
         expect(node.getLastDiscoveredSystems()).to.equal(null);
         expect(warnStub).to.have.been.called;
     });
+
+    it("excludes retired lanes from the operational view catalog counts when activeLaneUids is populated", async () => {
+        const retiredLane: any = geoJsonSystem("lane-1", "urn:osh:system:lane:lane-01", "Lane01");
+        const activeLane: any = geoJsonSystem("lane-50", "urn:osh:system:lane:lane-50", "Lane50");
+
+        const node: any = Object.create(Node.prototype);
+        node.operationalViewCatalogPromise = null;
+        node.discoveredActiveLaneUids = new Set(["urn:osh:system:lane:lane-50"]);
+        node.fetchSystems = cy.stub().resolves([retiredLane, activeLane]);
+        node.systemsApi = {
+            getSystemById: cy.stub().callsFake((id: string) => Promise.resolve({
+                properties: {
+                    keywords: id === "lane-1"
+                        ? ["oscar:view:east-gate", "oscar:view:entrance"]
+                        : ["oscar:view:pedestrian", "oscar:view:exit"],
+                },
+            })),
+        };
+
+        const catalog = await node.fetchOperationalViewCatalog(false, [retiredLane, activeLane]);
+        const merged = mergeOperationalViewCatalogs([catalog]);
+        expect(merged.totalLaneCount).to.equal(1);
+        expect(merged.options).to.deep.equal([
+            {key: "exit", laneCount: 1},
+            {key: "pedestrian", laneCount: 1},
+        ]);
+    });
 });

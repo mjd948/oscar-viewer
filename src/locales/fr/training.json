@@ -416,12 +416,12 @@
       }
     },
     "sup-2": {
-      "chipLabel": "7 rapports & UpSet",
-      "title": "Les 7 types de rapports, 3 périmètres et analytique UpSet SNM",
+      "chipLabel": "9 rapports & UpSet",
+      "title": "Les 9 types de rapports, 3 périmètres et analytique UpSet SNM",
       "screenshotCaption": "Graphique UpSet de co-occurrence dans le rapport d’adjudication avec mise en avant SNM et exports PDF/CSV/JSON/XLSX.",
       "whyItMatters": "Générateur de rapports {{icon:report}} (`/report`) produit bilans de direction, audits, dossiers de maintenance et dossiers multi-passages selon 7 types de rapports, 3 périmètres et 4 formats.",
       "steps": [
-        "Ouvrez Générateur de rapports {{icon:report}} (`/report`) et distinguez les **7 types** : (1) `RDS_SITE` — synthèse exécutive du site, taux `9998`/`9999`, défauts et stockage ; (2) `LANE` — KPI par voie ; (3) `EVENT` — séries quotidiennes ; (4) `ADJUDICATION` — graphique UpSet `ALL_LANES` (barres cramoisies SNM + `Other SNM`) et totaux ; (5) `ADJUDICATION_DETAILS` — audit ligne par ligne (opérateur, notes) ; (6) `VEHICLE_INCIDENT` — dossier consolidé d’un véhicule/conteneur ; (7) `SUBSYSTEM_HEALTH` — dossier de santé des sous-systèmes et historique de maintenance avec indicateurs, contrôles recommandés et annotations techniques.",
+        "Ouvrez Générateur de rapports {{icon:report}} (`/report`) et comparez les **9 types** : `RDS_SITE`, `LANE`, `EVENT`, `ADJUDICATION` (UpSet SNM), `ADJUDICATION_DETAILS`, `VEHICLE_INCIDENT`, `SUBSYSTEM_HEALTH`, `OPERATIONAL_ANALYTICS` et `OPERATOR_ASSESSMENT` en HTML, JSON, CSV et PDF.",
         "Choisissez un **Périmètre** (`Nœud complet`, `Vue opérationnelle` ou `Voies spécifiques`) et générez un PDF `ADJUDICATION` pour inspecter l’aperçu UpSet SNM et le filigrane bac à sable.",
         "Testez également **Excel (`.xlsx`)**, **CSV**, **JSON** ou un rapport `VEHICLE_INCIDENT` pour `SCFU8572724`."
       ],
@@ -467,7 +467,7 @@
       "keyTerms": [
         {
           "term": "Santé prédictive des sous-systèmes",
-          "meaning": "Diagnostic continu fondé sur les preuves sur `/health` et `/lane-view` couvrant 19 indicateurs intégrés (détecteurs, mouvement, caméras/OCR, mobiles, hôte et stabilité)."
+          "meaning": "Diagnostic continu fondé sur les preuves sur `/health` et `/lane-view` couvrant 20 indicateurs intégrés (détecteurs, mouvement, caméras/OCR, mobiles, hôte et stabilité)."
         },
         {
           "term": "Tri groupé de maintenance",
@@ -503,7 +503,7 @@
       "whyItMatters": "Démarrer à 0 voie dans le Parcours 3 permet de pratiquer l’ajout d’un `Lane System` dans Console d'Administration en vue partagée {{icon:split-admin}} sans toucher aux capteurs réels ni à `config.json`.",
       "steps": [
         "Cliquez sur « Ouvrir Console d'Administration en vue partagée » {{icon:split-admin}} ci-dessus pour afficher `/admin/` à côté du Coach.",
-        "Clic droit sur `Systems` -> `Add Module` -> `Lane System` (`DemoLane01`, UID `tutorial-lane-01`, cochez `Auto-Start`). Saisissez les coordonnées, puis ajoutez Initial RPM Config (`Rapiscan`, Hôte `127.0.0.1`, Port `10099`, EML actif) et Initial Camera Config (`Custom`, Hôte `127.0.0.1:8554`, Chemin `/tutorial-cam`).",
+        "Dans l’onglet Voies et CSV (`/admin/`), cliquez sur Ajouter une voie (`DemoLane01`, Rapiscan RPM `127.0.0.1:10099`), ouvrez Modifier pour ajouter la caméra FFmpeg (`rtsp://127.0.0.1:8554/tutorial-cam`) et l’UID `tutorial-lane-01`, puis cliquez sur Enregistrer et appliquer.",
         "Cliquez sur `Enregistrer et appliquer` puis `Start` et vérifiez dans État de santé {{icon:health}} (`/health`) que `DemoLane01` passe En ligne."
       ],
       "keyTerms": [
@@ -537,14 +537,14 @@
       }
     },
     "adm-2": {
-      "chipLabel": "Import CSV",
+      "chipLabel": "Importer & exporter CSV",
       "title": "Importation en masse des voies par tableur (config.csv)",
       "screenshotCaption": "Importation CSV multivoie dans Console d'Administration -> onglet Service OSCAR dans /admin/.",
       "whyItMatters": "Sur les ports jusqu’à 50 voies, importer un `config.csv` validé dans Console d'Administration {{icon:split-admin}} provisionne RPM, caméras RTSP, coordonnées, EML, OCR et `OperationalViews` en quelques secondes.",
       "steps": [
         "Cliquez sur « Télécharger CSV d’exercice (1 voie) » ci-dessous pour obtenir `tutorial-1-lane.csv`.",
-        "Ouvrez Console d'Administration en vue partagée {{icon:split-admin}} -> `onglet Service OSCAR dans /admin/`, importez `tutorial-1-lane.csv` sous `Lane Configuration Spreadsheet` puis cliquez sur `Apply`.",
-        "Revenez dans OSCAR Viewer sur Tableau de bord {{icon:dashboard}} (`/`) et vérifiez que `DemoLane01` est en ligne."
+        "Ouvrez Console d'Administration en vue partagée {{icon:split-admin}} -> onglet Voies et CSV, cliquez sur Importer CSV, choisissez `tutorial-1-lane.csv`, vérifiez l’aperçu et l’avertissement puis cliquez sur Confirmer et importer.",
+        "Revenez au visualiseur et vérifiez que `DemoLane01` diffuse en direct sur le Tableau de bord {{icon:dashboard}} (`/`) ; utilisez Exporter CSV à tout moment pour sauvegarder les voies."
       ],
       "keyTerms": [
         {
@@ -778,10 +778,10 @@
       "chipLabel": "Détecteurs mobiles",
       "title": "Configurer et superviser les détecteurs mobiles de rayonnement (RS-350 et Kromek D5)",
       "screenshotCaption": "Trace GPS en direct et marqueur de point chaud Cs-137 sur Carte (/map) associés au spectre gamma à 1 024 canaux dans Vue de voie (/lane-view).",
-      "whyItMatters": "Les patrouilles mobiles (`RS-350 Backpack` et `Kromek D5`) fonctionnent via `Mobile Detector System` sans caméras de portique ni défauts d’occupation prolongée, en diffusant leurs traces GPS sur Carte {{icon:map}} et leurs spectres à 1 024 canaux dans `/lane-view`.",
+      "whyItMatters": "Les patrouilles mobiles (`RS-350 Backpack` et `Kromek D5 / OSCAR-MIKE`) fonctionnent via `Mobile Detector System` sans caméras de portique ni défauts d’occupation prolongée, en diffusant leurs traces GPS sur Carte {{icon:map}} et leurs spectres à 1 024 canaux dans `/lane-view`.",
       "steps": [
-        "Ouvrez Console d'Administration en vue partagée {{icon:split-admin}}, faites un clic droit dans Systems -> Add Module -> `Mobile Detector System` (`PatrolRS350`, UID `patrol-rs350`, Auto-Start coché) et sélectionnez `RS-350 Backpack` avec Hôte `127.0.0.1` et Port `10110`.",
-        "Cliquez sur Enregistrer et appliquer puis démarrez (Start) le module afin de recevoir les trames ANSI N42.42 à 1 Hz du simulateur intégré à .",
+        "Ouvrez Console d'Administration en vue partagée {{icon:split-admin}}, ouvrez l’onglet Détecteurs Mobiles, cliquez sur Ajouter un détecteur mobile et créez `PatrolRS350` (`RS-350 Backpack`, `127.0.0.1:10110`) ; `Kromek D5` et `Téléphone OSCAR-MIKE` se configurent au même endroit.",
+        "Cliquez sur Créer (démarrage automatique activé) afin que `PatrolRS350` diffuse des trames ANSI N42.42 à 1 Hz sans caméras de portique ni faux défauts d’occupation prolongée.",
         "Revenez dans OSCAR Viewer, ouvrez Carte {{icon:map}} (`/map`) pour observer la trace GPS et les alarmes `Cs-137`, puis inspectez le spectre à 1 024 canaux dans `/lane-view`."
       ],
       "keyTerms": [

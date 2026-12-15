@@ -416,12 +416,12 @@
       }
     },
     "sup-2": {
-      "chipLabel": "7 Relatórios e UpSet",
-      "title": "Todos os 7 Tipos de Relatório, 3 Escopos e Análises UpSet de Coocorrência de SNM",
+      "chipLabel": "9 relatórios e UpSet",
+      "title": "Todos os 9 tipos de relatório, 3 escopos e análise UpSet SNM",
       "screenshotCaption": "Gráfico UpSet de coocorrência do Relatório de Adjudicação com destaque em carmesim para SNM e exportação multiformato em PDF/CSV/JSON/XLSX.",
       "whyItMatters": "O Gerador de Relatórios {{icon:report}} (`/report`, ícone de gráfico de três barras) transforma a atividade bruta do portal de radiação em resumos executivos, auditorias de turno, pacotes de ordem de serviço de manutenção e dossiês de incidentes de múltiplas passagens em 7 tipos especializados de relatório, 3 escopos de faixa e 4 formatos de exportação.",
       "steps": [
-        "Abra o Gerador de Relatórios {{icon:report}} (`/report`) e saiba quando escolher cada um dos **7 tipos de relatório**: (1) `RDS_SITE` — KPIs executivos do site, taxas de alarmes/EML (`9998`/`9999`), falhas e saúde do armazenamento; (2) `LANE` — KPIs por faixa e tendências diárias; (3) `EVENT` — série temporal diária de ocupações, alarmes ou Estado de Saúde; (4) `ADJUDICATION` — gráfico UpSet `ALL_LANES` de Coocorrência de Alarmes e Categorias de Fonte (barras carmesim de SNM + resumo `Outros SNM`) e totais de disposições/isótopos; (5) `ADJUDICATION_DETAILS` — tabela de auditoria linha a linha de cada adjudicação; (6) `VEHICLE_INCIDENT` — dossiê consolidado de múltiplas passagens para um ID de Veículo / Contêiner; (7) `SUBSYSTEM_HEALTH` — pacote de histórico de saúde e manutenção de subsistemas em fluxo com indicadores ativos/resolvidos, verificações de consultores e notas técnicas de serviço.",
+        "Abra o Gerador de Relatórios {{icon:report}} (`/report`) e compare os **9 tipos**: `RDS_SITE`, `LANE`, `EVENT`, `ADJUDICATION` (UpSet SNM), `ADJUDICATION_DETAILS`, `VEHICLE_INCIDENT`, `SUBSYSTEM_HEALTH`, `OPERATIONAL_ANALYTICS` e `OPERATOR_ASSESSMENT` em HTML, JSON, CSV e PDF.",
         "Escolha um **Escopo** (`Nó Inteiro`, `Visão Operacional` ou `Faixas Específicas`) e gere um relatório `ADJUDICATION` em PDF. Inspecione a pré-visualização incorporada: confirme o gráfico UpSet `ALL_LANES` de coocorrência de SNM (preenchido a partir dos nossos alarmes preparados de `U-235 + Cs-137`, `Pu` e `Tc-99m`) e a marca d'água do sandbox.",
         "Altere o Formato de Exportação para **Excel (`.xlsx`)**, **CSV (`.csv`)** ou **JSON (`.json`)**, OU gere um relatório `VEHICLE_INCIDENT` para `SCFU8572724` para ver um pacote completo de incidente de múltiplas passagens."
       ],
@@ -467,7 +467,7 @@
       "keyTerms": [
         {
           "term": "Saúde Preditiva de Subsistemas",
-          "meaning": "Diagnósticos de longo prazo baseados em evidências em `/health` e `/lane-view` cobrindo 19 indicadores integrados entre detectores, movimento, câmeras/OCR, unidades móveis, hardware do host e estabilidade operacional."
+          "meaning": "Diagnósticos de longo prazo baseados em evidências em `/health` e `/lane-view` cobrindo 20 indicadores integrados entre detectores, movimento, câmeras/OCR, unidades móveis, hardware do host e estabilidade operacional."
         },
         {
           "term": "Triagem de Manutenção em Lote",
@@ -503,7 +503,7 @@
       "whyItMatters": "Começar com 0 faixas configuradas na Trilha 3 permite aos administradores praticar com segurança a adição de um `Lane System` de portal fixo e o envio de um Diagrama do Site georreferenciado dentro do Console de Administração em Painel Dividido {{icon:split-admin}}, sem nunca arriscar sensores de produção ou o `config.json`.",
       "steps": [
         "Clique em 'Abrir Console de Administração em Painel Dividido' {{icon:split-admin}} acima para abrir `/admin/` lado a lado com este Guia.",
-        "Clique com o botão direito no painel `Systems` -> `Add Module` -> `Lane System` (`DemoLane01`, UID `tutorial-lane-01`, marque `Auto-Start`). Defina latitude/longitude em Location (para o Mapa {{icon:map}}), depois em `Lane Options` adicione Initial RPM Config (`Rapiscan`, Host `127.0.0.1`, Porta `10099`, EML ativado) e Initial Camera Config (`Custom`, Host `127.0.0.1:8554`, Caminho do Fluxo `/tutorial-cam`).",
+        "Na aba Faixas e CSV (`/admin/`), clique em Adicionar Faixa (`DemoLane01`, Rapiscan RPM `127.0.0.1:10099`), abra Editar para anexar a câmera FFmpeg (`rtsp://127.0.0.1:8554/tutorial-cam`) e UID `tutorial-lane-01` e clique em Salvar e aplicar.",
         "Clique em `Salvar e aplicar` e em `Start` no módulo, depois confirme em Estado de Saúde {{icon:health}} (`/health`) que `DemoLane01` fica Online! (Em produção, você também pode enviar uma imagem aérea georreferenciada de Diagrama do Site em `aba Serviço OSCAR em /admin/ -> Site Diagram` com as coordenadas dos cantos.)"
       ],
       "keyTerms": [
@@ -537,14 +537,14 @@
       }
     },
     "adm-2": {
-      "chipLabel": "CSV em Lote",
+      "chipLabel": "Importar e exportar CSV",
       "title": "Importação em Lote de Planilha de Faixas com 1 Clique (config.csv)",
       "screenshotCaption": "Importação em lote de configuração CSV multi-faixa dentro de Console de Administração -> aba Serviço OSCAR em /admin/.",
       "whyItMatters": "Em portos de entrada com várias faixas (até 50 faixas), importar um `config.csv` validado no Console de Administração {{icon:split-admin}} provisiona RPMs, câmeras RTSP, coordenadas, opções de EML, configurações de OCR e `OperationalViews` em segundos — e exporta de forma limpa como uma planilha de backup auditável.",
       "steps": [
         "Clique em 'Baixar CSV Tutorial de 1 Faixa' abaixo para salvar `tutorial-1-lane.csv` (pré-direcionado para loopback `127.0.0.1:10099` e `127.0.0.1:8554/tutorial-cam` com `archiveEnabled=false`).",
-        "Abra o Console de Administração em Painel Dividido {{icon:split-admin}} -> `aba Serviço OSCAR em /admin/`, envie `tutorial-1-lane.csv` em `Lane Configuration Spreadsheet` e clique em `Apply`.",
-        "Clique em `Voltar à Página do Viewer`, abra o Painel {{icon:dashboard}} (`/`) e confirme que `DemoLane01` está online e transmitindo vídeo ao vivo — em produção você também pode clicar em `Download Current config.csv` a qualquer momento para exportar e editar todas as faixas offline no Excel."
+        "Abra o Console Admin em painel dividido {{icon:split-admin}} -> aba Faixas e CSV, clique em Importar CSV, selecione `tutorial-1-lane.csv`, revise a prévia e o aviso de atenção e clique em Confirmar e Importar.",
+        "Volte ao Painel {{icon:dashboard}} (`/`) e confirme o streaming ao vivo de `DemoLane01`; use Exportar CSV a qualquer momento para salvar um backup."
       ],
       "keyTerms": [
         {
@@ -778,10 +778,10 @@
       "chipLabel": "Patrulhas Móveis",
       "title": "Configurar e Monitorar Detectores Móveis de Radiação (RS-350 e Kromek D5)",
       "screenshotCaption": "Trilha de pontos GPS ao vivo do Mobile Detector System e marcador de foco Cs-137 no Mapa (/map) combinados com espectro gama de 1.024 canais na Visão da Faixa (/lane-view).",
-      "whyItMatters": "Patrulhas móveis de mochila e portáteis (`RS-350 Backpack` e `Kromek D5`) operam como faixas dedicadas `Mobile Detector System` sem câmeras de portal ou falhas de Ocupação Estendida, transmitindo trilhas GPS ao vivo para o Mapa {{icon:map}} e espectros de 1.024 canais para `/lane-view`.",
+      "whyItMatters": "Patrulhas móveis de mochila e portáteis (`RS-350 Backpack` e `Kromek D5 / OSCAR-MIKE`) operam como faixas dedicadas `Mobile Detector System` sem câmeras de portal ou falhas de Ocupação Estendida, transmitindo trilhas GPS ao vivo para o Mapa {{icon:map}} e espectros de 1.024 canais para `/lane-view`.",
       "steps": [
-        "Clique em 'Abrir Console de Administração em Painel Dividido' {{icon:split-admin}} acima, clique com o botão direito no painel `Systems` -> `Add Module` -> `Mobile Detector System` (Nome `PatrolRS350`, UID `patrol-rs350`, `Auto-Start` marcado) e escolha `RS-350 Backpack` (`RS-350`) com Host `127.0.0.1` e Porta `10110` (o simulador loopback de patrulha integrado em ).",
-        "Clique em `Salvar e aplicar` e `Start` no módulo para que `PatrolRS350` se conecte a `127.0.0.1:10110` e transmita quadros ANSI N42.42 STX/ETX a 1 Hz.",
+        "Abra o Console Admin em painel dividido {{icon:split-admin}} -> aba Detectores Móveis, clique em Adicionar Detector Móvel e crie `PatrolRS350` (`RS-350 Backpack`, `127.0.0.1:10110`); `Kromek D5` e `Telefone OSCAR-MIKE` também ficam aqui.",
+        "Clique em Criar (início automático ativado) para que `PatrolRS350` transmita quadros ANSI N42.42 a 1 Hz sem câmeras de pórtico.",
         "Clique em `Voltar à Página do Viewer`, abra o Mapa {{icon:map}} (`/map`) para acompanhar a trilha GPS ao vivo e alarmes periódicos de foco `Cs-137`, depois inspecione o espectro gama de 1.024 canais (fotopico de `662 keV`) e a taxa de dose em `/lane-view`."
       ],
       "keyTerms": [

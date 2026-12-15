@@ -815,6 +815,10 @@
   "webrelayTestSuccess": "تم الاتصال بـ {host}:{port} ({path}، {ms} مللي ثانية) — R1={r1} R2={r2} R3={r3} R4={r4}.",
   "webrelayHostRequiredError": "أدخل اسم مضيف أو عنوان IPv4 صالحاً لوحدة WebRelay قبل التفعيل أو الاختبار.",
   "mobileNoDataSince": "لا توجد بيانات منذ {time}",
+  "mobilePositionAsOf": "الموقع حتى {time}",
+  "mobileDoseRate": "معدل الجرعة",
+  "mobileDetectorBattery": "بطارية الكاشف",
+  "mobilePhoneBattery": "بطارية الهاتف",
   "viewEvent": "عرض الحدث",
   "mobileFaultsNotMonitored": "لا تُراقَب أعطال البوابة والإشغال الممتد على الكواشف المتنقلة",
   "gpsLocation": "موقع GPS",
@@ -1577,5 +1581,7 @@
   "hostAdminVhdxCompactConfirmBody": "سيتوقف OSCAR وPostgreSQL لفترة وجيزة (عادة 1-2 دقيقة) لتنفيذ نقطة فحص PostgreSQL وتقليص كتل ext4 غير المستخدمة وضغط ext4.vhdx ثم إعادة التشغيل والتحقق تلقائياً. تتطلب العملية طاقة تيار متردد وتُرفض بأمان على البطارية. أثناء الانتظار يبقى OSCAR متصلاً ويمكن إلغاء الانتظار قبل بدء الإيقاف.",
   "hostAdminVhdxCompactConfirmBtn": "بدء الضغط الآمن",
   "adminConsole": "وحدة الإدارة",
-  "exportSiteReference": "تصدير مرجع الموقع"
+  "exportSiteReference": "تصدير مرجع الموقع",
+  "hostAdminCautionTitle": "تنبيه: إدارة نظام تشغيل المضيف",
+  "hostAdminCautionBody": "تُنفّذ الإجراءات أدناه على نظام تشغيل المضيف عبر جسر الإدارة المنفصل (سياسة UPS وشهادات TLS وحجز الأرشيف والوصول عن بُعد). يُسجّل كل طلب في سجل تدقيق الإعدادات."
 }

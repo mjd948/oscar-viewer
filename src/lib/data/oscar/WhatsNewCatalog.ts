@@ -10,7 +10,7 @@ import {
     getLoadedUiPack,
 } from '@/lib/i18n/localeLoader';
 
-export const CURRENT_WHATS_NEW_RELEASE_ID = '4.5.0';
+export const CURRENT_WHATS_NEW_RELEASE_ID = '4.5.5';
 export const OSCAR_LAST_SEEN_RELEASE_KEY = 'oscar.ui.lastSeenReleaseVersion.v1';
 export const OSCAR_OPEN_WHATS_NEW_EVENT = 'oscar:open-help-whats-new';
 
@@ -141,6 +141,31 @@ function makePackItem(
 }
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
+    {
+        version: '4.5.5',
+        titles: localizedFromReleaseField('4.5.5', 'title'),
+        subtitles: localizedFromReleaseField('4.5.5', 'subtitle'),
+        items: [
+            makePackItem('4.5.5', 'admin-danger-zone-and-audit-log', 'admin', {
+                helpTab: 0,
+                route: '/admin?tab=auditLog',
+                hasRouteLabel: true,
+                videoGuideSlug: '44-admin-danger-zone-locked-fields-and-audit-log',
+            }),
+            makePackItem('4.5.5', 'oscar-mike-phone-detectors', 'all', {
+                helpTab: 0,
+                route: '/admin?tab=mobile',
+                hasRouteLabel: true,
+                videoGuideSlug: '43-oscar-mike-phone-detectors-and-mobile-ingest',
+            }),
+            makePackItem('4.5.5', 'retired-lane-map-hiding-and-signed-updates', 'admin', {
+                helpTab: 0,
+                route: '/map',
+                hasRouteLabel: true,
+                videoGuideSlug: '30-zero-login-github-system-update',
+            }),
+        ],
+    },
     {
         version: '4.5.0',
         codename: 'Gelato',

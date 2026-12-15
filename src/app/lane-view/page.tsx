@@ -98,11 +98,13 @@ export default function LaneViewPage() {
         if (currentLane) {
             return;
         }
-        const mapKeys = Array.from(laneMapRef.current?.keys?.() ?? []);
-        const fallbackKeys = mapKeys.length > 0 ? mapKeys : Array.from(laneMap?.keys?.() ?? []);
-        if (fallbackKeys.length === 0) {
+        const liveRefEntries = Array.from(laneMapRef.current?.entries?.() ?? []);
+        const allEntries = liveRefEntries.length > 0 ? liveRefEntries : Array.from(laneMap?.entries?.() ?? []);
+        if (allEntries.length === 0) {
             return;
         }
+        const activeKeys = allEntries.filter(([, entry]) => !entry?.isRetired).map(([name]) => name);
+        const fallbackKeys = activeKeys.length > 0 ? activeKeys : allEntries.map(([name]) => name);
         const preferred =
             fallbackKeys.find((name) => name === "DemoLane01") ??
             fallbackKeys.find((name) => readyLaneNames.has(name)) ??

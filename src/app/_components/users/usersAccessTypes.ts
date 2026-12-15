@@ -18,6 +18,7 @@ export interface OneTimeTempPassword {
     username: string;
     password: string;
     card?: EnrolledInviteCard;
+    isPhoneAccount?: boolean;
 }
 
 export interface OneTimeFedToken {

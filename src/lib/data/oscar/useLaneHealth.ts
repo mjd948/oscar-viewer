@@ -582,6 +582,7 @@ export function useLaneHealth() {
         const healthRequestControllers = new Set<AbortController>();
         const currentLaneMap = laneMapRef.current;
         const sortedEntries = Array.from(currentLaneMap.entries())
+            .filter(([, lane]) => !lane.isRetired)
             .sort(([a], [b]) => a.localeCompare(b, undefined, {numeric: true, sensitivity: "base"}));
         const initialLanes = sortedEntries.map(([laneName, lane]) => buildLaneHealth(laneName, lane));
         const bindings: StreamBinding[] = [];

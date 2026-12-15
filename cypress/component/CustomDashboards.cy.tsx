@@ -456,7 +456,7 @@ describe("opt-in custom dashboards: validation, caps, layout scoping, and scale-
     });
 
     it("wires Video Guides #32–#40, Help glossary terms, and TrainingCurriculum labs across en, es, fr, and el", () => {
-        expect(VIDEO_GUIDES_CATALOG.length).to.equal(42);
+        expect(VIDEO_GUIDES_CATALOG.length).to.equal(44);
 
         const guide32 = getVideoGuideBySlug("32-custom-widget-dashboards");
         const guide33 = getVideoGuideBySlug("33-mobile-radiation-detectors");

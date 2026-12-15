@@ -25,6 +25,7 @@ import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import RestartAltRoundedIcon from '@mui/icons-material/RestartAltRounded';
 import StopRoundedIcon from '@mui/icons-material/StopRounded';
 import AdminDialog, { AdminDialogSelect } from '../AdminDialog';
+import { AdminCautionBanner, AdminDangerZone } from '../AdminDangerZone';
 import SchemaDrivenConfigForm, { SchemaFormLabels } from '../SchemaDrivenConfigForm';
 import {
     AdminMobileDetectorSummary,
@@ -283,7 +284,7 @@ export default function AdminMobileDetectorsPanel({
                                     </td>
                                     <td>{det.detector.type}</td>
                                     <td>
-                                        <code data-testid={`admin-mobile-endpoint-${det.id}`}>
+                                        <code dir="ltr" style={{ unicodeBidi: 'isolate' }} data-testid={`admin-mobile-endpoint-${det.id}`}>
                                             {det.detector.uploadPath
                                                 ? det.detector.uploadPath
                                                 : det.detector.remoteHost
@@ -485,16 +486,53 @@ export default function AdminMobileDetectorsPanel({
                 }
             >
                 {editingDetail && editDraft && (
-                    <SchemaDrivenConfigForm
-                        schema={editingDetail.schema}
-                        value={editDraft}
-                        disabled={busy}
-                        labels={schemaLabels}
-                        onChange={(next) => {
-                            setEditDraft(next);
-                            setEditDirty(true);
-                        }}
-                    />
+                    <Stack spacing={2}>
+                        <SchemaDrivenConfigForm
+                            schema={editingDetail.schema}
+                            value={editDraft}
+                            disabled={busy}
+                            lockedFields={editingDetail.lockedFields}
+                            labels={schemaLabels}
+                            onChange={(next) => {
+                                setEditDraft(next);
+                                setEditDirty(true);
+                            }}
+                        />
+                        {editingDetail.canDelete && (
+                            <AdminDangerZone
+                                heading={copy.dangerZoneHeading || 'Danger Zone'}
+                                subtitle={
+                                    copy.dangerZoneLaneSubtitle ||
+                                    'Retiring a detector removes it from the live Map and Status of Health while preserving all historical Event Log, alarm, N42, and report records.'
+                                }
+                                testId="admin-mobile-danger-zone"
+                                items={[
+                                    {
+                                        id: 'retire-mobile',
+                                        title: copy.dangerRetireMobileTitle || 'Retire and delete this mobile detector',
+                                        description:
+                                            copy.dangerRetireLaneDesc ||
+                                            'Stops live ingestion and removes this unit from active maps and health panels. Historical events remain searchable in the Event Log and Reports.',
+                                        buttonLabel: copy.delete,
+                                        disabled: busy,
+                                        testId: 'admin-mobile-danger-delete-btn',
+                                        onAction: () => {
+                                            const matched =
+                                                detectors.find((d) => d.id === editingDetail.id) ??
+                                                ({
+                                                    id: editingDetail.id,
+                                                    name: editingDetail.name,
+                                                } as AdminMobileDetectorSummary);
+                                            setEditingDetail(null);
+                                            setEditDraft(null);
+                                            setEditDirty(false);
+                                            setDeleteTarget(matched);
+                                        },
+                                    },
+                                ]}
+                            />
+                        )}
+                    </Stack>
                 )}
             </AdminDialog>
 
@@ -522,9 +560,18 @@ export default function AdminMobileDetectorsPanel({
                     </>
                 }
             >
-                <Typography variant="body2">
-                    {copy.confirmDeleteLaneBody.replace('{name}', deleteTarget?.name ?? '')}
-                </Typography>
+                <Stack spacing={1.25}>
+                    <AdminCautionBanner
+                        severity="critical"
+                        title={copy.dangerZoneHeading || 'Danger Zone'}
+                        description={copy.confirmDeleteLaneBody.replace('{name}', deleteTarget?.name ?? '')}
+                        testId="admin-mobile-delete-caution"
+                    />
+                    <Typography variant="caption" color="text.secondary">
+                        {copy.retireLaneHistoryNote ||
+                            'Historical records (occupancies, alarms, N42 spectra, and reports) remain preserved in the Event Log, while the retired unit is hidden from the live Map and Status of Health.'}
+                    </Typography>
+                </Stack>
             </AdminDialog>
         </Stack>
     );

@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.5.0",
+      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.5.5",
       "dialogSubtitle": "Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.",
       "tabs": {
         "pages": "Páginas de consola",
@@ -22,7 +22,7 @@
         },
         {
           "title": "Estado de salud (`/health`)",
-          "summary": "Consola de 4 pestañas orientada a resumen (`Carriles en vivo`, `Avisos de mantenimiento`, `Matriz de flota y móviles` y `Servidor, energía y reglas`) con una franja superior compacta de estado. Filtre carriles en vivo con etiquetas clicables y búsqueda, y salte desde la insignia de mantenimiento de un carril a diagnósticos agrupados (`Lista`, `Por tipo de aviso`, `Por carril`). Cada tarjeta presenta títulos en lenguaje claro, telemetría observada, posibles causas, comprobaciones recomendadas y textos de asesores en los 4 idiomas (`en`, `es`, `fr`, `el`) con una etiqueta discreta de código técnico al pie; use las casillas por fila o de cabecera de grupo para abrir la barra fija de Triaje masivo (`Diferir a mantenimiento`, `Posponer`, `Descartar en la línea base`, `Resolver`, `Reabrir` o `Exportar entrega seleccionada`) con nota compartida y anotaciones de servicio agrupadas por objetivo, junto con etiquetas de Verificación posmantenimiento de 7 días (`Mejorado`, `Sin cambios — Escalar`, `Empeorado — Escalar`, `Ventana pendiente de 7 d`). Use `Entrega de mantenimiento (NMT)` para exportar paquetes QR/JSON/CSV firmados con Ed25519 y la clave pública `.pem`, e importar recibos de servicio NMT (`OSCAR-SR:1:` por cámara, archivo o texto) con vista previa previa. Revise la Matriz de salud de la flota 14/30 días, unidades móviles y acceso a Comparativa de flota, o abra `/health?tab=infrastructure` para el hardware del servidor, estado UPS, certificado TLS, indexación histórica, Reglas de evaluación y asesores, Exportación de fiabilidad de flota y la Consola de administración del host sin SSH."
+          "summary": "Consola de 4 pestañas orientada a resumen (`Carriles en vivo`, `Avisos de mantenimiento`, `Matriz de flota y móviles` y `Servidor, energía y reglas`) con una franja superior compacta de estado. Filtre carriles en vivo con etiquetas clicables y búsqueda, y salte desde la insignia de mantenimiento de un carril a diagnósticos agrupados (`Lista`, `Por tipo de aviso`, `Por carril`). Cada tarjeta presenta títulos en lenguaje claro, telemetría observada, posibles causas, comprobaciones recomendadas y textos de asesores en los 11 idiomas compatibles con una etiqueta discreta de código técnico al pie; use las casillas por fila o de cabecera de grupo para abrir la barra fija de Triaje masivo (`Diferir a mantenimiento`, `Posponer`, `Descartar en la línea base`, `Resolver`, `Reabrir` o `Exportar entrega seleccionada`) con nota compartida y anotaciones de servicio agrupadas por objetivo, junto con etiquetas de Verificación posmantenimiento de 7 días (`Mejorado`, `Sin cambios — Escalar`, `Empeorado — Escalar`, `Ventana pendiente de 7 d`). Use `Entrega de mantenimiento (NMT)` para exportar paquetes QR/JSON/CSV firmados con Ed25519 y la clave pública `.pem`, e importar recibos de servicio NMT (`OSCAR-SR:1:` por cámara, archivo o texto) con vista previa previa. Revise la Matriz de salud de la flota 14/30 días, unidades móviles y acceso a Comparativa de flota, o abra `/health?tab=infrastructure` para el hardware del servidor, estado UPS, certificado TLS, indexación histórica, Reglas de evaluación y asesores, Exportación de fiabilidad de flota y la Consola de administración del host sin SSH."
         },
         {
           "title": "Mapa (`/map`)",
@@ -197,7 +197,7 @@
         },
         {
           "term": "Entorno práctico de formación y academia guiada (`oscar-sandbox`)",
-          "meaning": "Entorno efímero aislado en `:8444` (`sudo bash oscar.sh sandbox start` / `.\\oscar.bat sandbox start`) que nunca escribe en PostgreSQL, Parquet ni la configuración real. Incluye simulador local de RPM, cámara, OCR, UFF de carga, WebRelay y detector móvil RS-350, Guía de Práctica en 4 idiomas con inyección en 1 clic, Consola de Administración en pantalla dividida, extensión `+2h`, certificado PDF de 1 página y purga completa (`< 2 s`) al salir."
+          "meaning": "Entorno efímero aislado en `:8444` (`sudo bash oscar.sh sandbox start` / `.\\oscar.bat sandbox start`) que nunca escribe en PostgreSQL, Parquet ni la configuración real. Incluye simulador local de RPM, cámara, OCR, UFF de carga, WebRelay y detector móvil RS-350, Guía de Práctica en 11 idiomas con inyección en 1 clic, Consola de Administración en pantalla dividida, extensión `+2h`, certificado PDF de 1 página y purga completa (`< 2 s`) al salir."
         },
         {
           "term": "Luces y sonido del RPM (`webRelayConfig` — WebRelay-Quad)",
@@ -213,7 +213,7 @@
         },
         {
           "term": "Sistema de detector móvil (Mobile Detector System)",
-          "meaning": "Módulo dedicado para patrullas móviles de radiación (`RS-350 Backpack` ANSI N42.42 y `Kromek D5`). Muestra trazas GPS en vivo y marcadores de alarma georreferenciados en `/map`, espectros gamma de 1.024 canales y tasa de dosis (con estado `Interior / GPS no disponible`) en `/lane-view`, y oculta las opciones exclusivas de pórtico fijo."
+          "meaning": "Módulo dedicado para patrullas móviles de radiación (`RS-350 Backpack` ANSI N42.42 y `Kromek D5, OSCAR-MIKE Phone`). Muestra trazas GPS en vivo y marcadores de alarma georreferenciados en `/map`, espectros gamma de 1.024 canales y tasa de dosis (con estado `Interior / GPS no disponible`) en `/lane-view`, y oculta las opciones exclusivas de pórtico fijo."
         },
         {
           "term": "UPS (Sistema de Alimentación Ininterrumpida / SAI) y apagado controlado",
@@ -228,8 +228,8 @@
           "meaning": "Barra contraída de forma predeterminada en el Panel (`/`) que coloca la tabla de alarmas activas arriba del todo en portales de 50 carriles. Muestra solo etiquetas con incidencias activas (cámaras caídas, RPM sin conexión, manipulaciones, mantenimiento) con acceso rápido — o una insignia `Todos los subsistemas normales` — y expande la cuadrícula completa en un clic."
         },
         {
-          "term": "Indicadores de mantenimiento (19 integrados) y reactivación inteligente",
-          "meaning": "Diecinueve reglas integradas basadas en evidencia para detectores de radiación (incluido el contexto de lluvia que evita falsas alertas de deriva sin relajar la inspección secundaria), movimiento de carriles, cámaras/OCR, detectores móviles, salud del servidor/UPS y estabilidad operativa. Cada tarjeta muestra títulos en lenguaje claro, telemetría observada, posibles causas, comprobaciones recomendadas, orientación de asesores y notas de soporte en los 4 idiomas con una etiqueta discreta de código técnico al pie. Puede actuar sobre una tarjeta o seleccionar hasta 100 avisos con casillas por fila o cabecera de grupo en la barra fija de Triaje masivo — aplicando Posponer (`24h`/`7d`/`30d`), Diferir a mantenimiento (oculta del Panel indefinidamente y permanece abierto en `/health`), Marcar como resuelto (reinicia el reloj para datos nuevos tras la reparación), Reabrir o Descartar en la línea base actual (la reactivación inteligente reabre automáticamente si empeora la tasa o gravedad) con nota compartida y anotaciones de servicio opcionales por objetivo."
+          "term": "Indicadores de mantenimiento (20 integrados) y reactivación inteligente",
+          "meaning": "Veinte reglas integradas basadas en evidencia para detectores de radiación (incluido el contexto de lluvia que evita falsas alertas de deriva sin relajar la inspección secundaria), movimiento de carriles, cámaras/OCR, detectores móviles, salud del servidor/UPS y estabilidad operativa. Cada tarjeta muestra títulos en lenguaje claro, telemetría observada, posibles causas, comprobaciones recomendadas, orientación de asesores y notas de soporte en los 11 idiomas con una etiqueta discreta de código técnico al pie. Puede actuar sobre una tarjeta o seleccionar hasta 100 avisos con casillas por fila o cabecera de grupo en la barra fija de Triaje masivo — aplicando Posponer (`24h`/`7d`/`30d`), Diferir a mantenimiento (oculta del Panel indefinidamente y permanece abierto en `/health`), Marcar como resuelto (reinicia el reloj para datos nuevos tras la reparación), Reabrir o Descartar en la línea base actual (la reactivación inteligente reabre automáticamente si empeora la tasa o gravedad) con nota compartida y anotaciones de servicio opcionales por objetivo."
         },
         {
           "term": "Reglas de evaluación y asesores (/health)",
@@ -280,7 +280,7 @@
       "adminLinkLabel": "Abrir administración de SensorHub y manual integrado (/admin/)",
       "adminLinkDesc": "Requiere cuenta de administrador. Seleccione el Servicio OSCAR o cualquier módulo y abra la pestaña README.",
       "videoGuidesLinkLabel": "Abrir videoguías prácticas de OSCAR (`ORNL/oscar-video-guides`)",
-      "videoGuidesLinkDesc": "40 vídeos cortos (< 2 min) con subtítulos sobre instalación mediante USB de autoinstalación en servidor físico Ubuntu Server (despliegue recomendado para producción), así como instalación manual en Ubuntu Server y Windows 11 + WSL 2, Hub Zero-Trust de Federación, monitoreo UPS nativo y apagado controlado, salud predictiva de subsistemas, verificación posmantenimiento y triaje masivo (/health), evaluación y supervisión de operadores (/national-view, /users), analítica operativa multianual y comparativa de flota entre sitios (/national-view), editor visual de 20 reglas y administración del host sin SSH (/extensions, /health), entorno práctico de formación, paneles personalizados (/dashboards), detectores móviles (RS-350 y Kromek D5), luces y sonido RPM por carril (WebRelay-Quad), copias USB NVMe, extensiones, mapas .pmtiles sin conexión, radiografías WCO UFF de carga de 16 bits, carriles, adjudicación, EML, OCR de vehículos, usuarios y Passkeys, federación, soporte e informes.",
+      "videoGuidesLinkDesc": "44 vídeos cortos (< 2 min) con subtítulos sobre instalación mediante USB de autoinstalación en servidor físico Ubuntu Server (despliegue recomendado para producción), así como instalación manual en Ubuntu Server y Windows 11 + WSL 2, Hub Zero-Trust de Federación, monitoreo UPS nativo y apagado controlado, salud predictiva de subsistemas, verificación posmantenimiento y triaje masivo (/health), evaluación y supervisión de operadores (/national-view, /users), analítica operativa multianual y comparativa de flota entre sitios (/national-view), editor visual de 20 reglas y administración del host sin SSH (/extensions, /health), entorno práctico de formación, paneles personalizados (/dashboards), detectores móviles (RS-350 y Kromek D5), luces y sonido RPM por carril (WebRelay-Quad), copias USB NVMe, extensiones, mapas .pmtiles sin conexión, radiografías WCO UFF de carga de 16 bits, carriles, adjudicación, EML, OCR de vehículos, usuarios y Passkeys, federación, soporte e informes.",
       "supportBundleTitle": "Diagnóstico y paquete de soporte (`.zip`)",
       "supportBundleDesc": "Descarga un archivo `.zip` de diagnóstico que combina eventos recientes del navegador con registros del servidor OSCAR, estado de módulos y salud de JVM/almacenamiento. Si el servidor no responde o no arranca, ejecute `./oscar.sh support-bundle` (Linux) u `oscar.bat support-bundle` (Windows) en el servidor.",
       "supportBundlePrivacyNote": "Privacidad y seguridad: se recopila únicamente para diagnosticar incidencias técnicas; contraseñas, tokens, cookies de sesión, credenciales RTSP y claves privadas se redactan automáticamente.",
@@ -320,6 +320,27 @@
       "viewWhatsNewAfterUpgradeBtn": "Recargar y ver novedades"
     },
     "releases": {
+      "4.5.5": {
+        "title": "OSCAR 4.5.5 — Avisos de Precaución, Zona de Peligro, Registro de Auditoría, Teléfono OSCAR-MIKE y Carriles Retirados",
+        "subtitle": "Añade avisos de precaución y Zonas de Peligro en /admin, /users y Administración del Host, un Registro de Auditoría JSONL acotado y solo anexado (exportable en JSON/CSV e incluido en el Paquete de Soporte), detectores móviles Android OSCAR-MIKE y ocultación de carriles retirados en mapas en vivo conservando el 100 % del historial.",
+        "items": {
+          "admin-danger-zone-and-audit-log": {
+            "title": "Avisos de Precaución, Zona de Peligro, Campos Bloqueados y Registro de Auditoría (/admin?tab=auditLog)",
+            "summary": "Los paneles sensibles muestran avisos de precaución, Zonas de Peligro e insignias de campos de infraestructura bloqueados en el servidor. Cada cambio administrativo queda registrado y redactado en /admin?tab=auditLog con exportación JSON/CSV.",
+            "routeLabel": "Abrir Registro de Auditoría"
+          },
+          "oscar-mike-phone-detectors": {
+            "title": "Detectores Telefónicos OSCAR-MIKE, Rol mobile-ingest y Ruta Hub (/admin?tab=mobile)",
+            "summary": "Configure teléfonos Android OSCAR-MIKE en Detectores Móviles sin host ni puerto, emita cuentas dedicadas mobile-ingest en /users, supervise telemetría GPS/dosis en vivo en /map y reciba cargas opcionalmente mediante el Federation Hub.",
+            "routeLabel": "Abrir Detectores Móviles"
+          },
+          "retired-lane-map-hiding-and-signed-updates": {
+            "title": "Ocultación de Carriles Retirados en el Mapa (Historial Preservado) y Actualizaciones Firmadas",
+            "summary": "Eliminar un carril en /admin lo retira de inmediato del Mapa en vivo, Panel y Estado de Salud conservando todos sus eventos, alarmas, espectros N42 e informes históricos. Las actualizaciones desde el navegador exigen firmas Ed25519 por defecto.",
+            "routeLabel": "Abrir Mapa del Sitio"
+          }
+        }
+      },
       "4.5.0": {
         "title": "OSCAR 4.5.0 (Gelato) — Consola de Administración Unificada en Next.js, Empaquetado sin Vaadin y Referencia de Sitio sin Secretos en 4 Niveles",
         "subtitle": "Reemplaza el antiguo Vaadin 8 (/sensorhub/admin) por una consola de administración nativa en Next.js (/admin/) en 11 idiomas, incorpora el exportador de Referencia de Arquitectura y Red del Sitio sin secretos en 4 niveles (interfaz y CLI) e integra la consola nativa en el panel dividido del Sandbox de Capacitación.",
@@ -374,8 +395,8 @@
         }
       },
       "4.1.1": {
-        "title": "OSCAR 4.1.1 (Beignet) — Salud predictiva, triaje masivo y diagnósticos en 4 idiomas",
-        "subtitle": "Entrega de mantenimiento NMT sin conexión (QR/JSON/CSV firmado Ed25519 y recibo de servicio de circuito cerrado), triaje masivo, diagnósticos completos en 4 idiomas, laboratorio de Salud predictiva (2.6), 37 videoguías y 64 capturas actualizadas, franja de excepciones, tendencias por carril, informes SUBSYSTEM_HEALTH y exportación de fiabilidad de flota.",
+        "title": "OSCAR 4.1.1 (Beignet) — Salud predictiva, triaje masivo y diagnósticos en 11 idiomas",
+        "subtitle": "Entrega de mantenimiento NMT sin conexión (QR/JSON/CSV firmado Ed25519 y recibo de servicio de circuito cerrado), triaje masivo, diagnósticos completos en 11 idiomas, laboratorio de Salud predictiva (2.6), 37 videoguías y 64 capturas actualizadas, franja de excepciones, tendencias por carril, informes SUBSYSTEM_HEALTH y exportación de fiabilidad de flota.",
         "items": {
           "nmt-maintenance-handoff": {
             "title": "Entrega de mantenimiento NMT: QR/JSON/CSV firmado Ed25519 y recibo de servicio (/health)",
@@ -383,7 +404,7 @@
             "routeLabel": "Abrir Avisos de mantenimiento"
           },
           "bulk-maintenance-triage-and-4lang-diagnostics": {
-            "title": "Triaje masivo de mantenimiento, diagnósticos en 4 idiomas y laboratorio de formación 2.6 (/health)",
+            "title": "Triaje masivo de mantenimiento, diagnósticos en 11 idiomas y laboratorio de formación 2.6 (/health)",
             "summary": "Marque casillas por fila o por cabecera de grupo en /health?tab=issues para abrir la barra fija de Triaje masivo (Diferir a mantenimiento, Posponer, Descartar en la línea base, Resolver, Reabrir) con nota compartida y anotaciones de servicio agrupadas por objetivo para hasta 100 avisos a la vez. Cada tarjeta ofrece títulos en lenguaje claro, telemetría observada, posibles causas, comprobaciones y texto de asesores en en, es, fr y el con una etiqueta discreta de código técnico — junto con el nuevo ejercicio de supervisor 2.6 y la Videoguía #37.",
             "routeLabel": "Abrir Estado de salud"
           },
@@ -474,17 +495,17 @@
       "watchButtonAriaLabelWithContext": "{visibleLabel} — {guideTitle} ({contextTitle})",
       "watchButtonAriaLabelSimple": "{visibleLabel} — {guideTitle}",
       "closeVideoLabel": "Cerrar vídeo",
-      "captionsNote": "1080p H.264 · incluye subtítulos sincronizados (.vtt) en 4 idiomas (English, Español, Français, Ελληνικά); no descarga datos hasta reproducir.",
+      "captionsNote": "1080p H.264 · incluye subtítulos sincronizados (.vtt) en 11 idiomas (English, Español, Français, Ελληνικά); no descarga datos hasta reproducir.",
       "localCatalogCardTitle": "Videoguías prácticas integradas (/video-guides/index.html)",
       "localCatalogCardDesc": "42 grabaciones cortas en 1080p (< 2 min cada una, ~109 MiB en total) integradas localmente en OSCAR para estaciones sin conexión o aisladas, con subtítulos sincronizados.",
       "openLocalCatalogButtonLabel": "Abrir catálogo local de videoguías",
       "openGithubCatalogButtonLabel": "ORNL/oscar-video-guides (GitHub)",
-      "inAppCatalogHeading": "Explorar y reproducir las 42 videoguías aquí mismo",
+      "inAppCatalogHeading": "Explorar y reproducir las 44 videoguías aquí mismo",
       "inAppCatalogHint": "Despliegue una sección y pulse cualquier guía para reproducirla directamente en este cuadro de diálogo.",
       "tracks": {
         "A": "Bloque A — Despliegue CLI, Hub Zero-Trust, protección UPS, preparación de campo, almacenamiento y regresión (01–03, 22–23, 26, 31, 35–36)",
-        "B": "Sección B — Consola de Administración Unificada y Referencia del Sitio (04–07, 41–42)",
-        "C": "Bloque C — Operaciones de consola, salud predictiva, supervisión de operadores, analítica multianual, comparativa de flota, reglas visuales, administración sin SSH, paneles, detectores móviles, copias USB, extensiones, UFF, práctica y federación (08–21, 24–25, 27–30, 32–34, 37–40)"
+        "B": "Sección B — Consola de Administración Unificada y Referencia del Sitio (04–07, 41–42, 44)",
+        "C": "Bloque C — Operaciones de consola, salud predictiva, supervisión de operadores, analítica multianual, comparativa de flota, reglas visuales, administración sin SSH, paneles, detectores móviles, copias USB, extensiones, UFF, práctica y federación (08–21, 24–25, 27–30, 32–34, 37–40, 43)"
       }
     },
     "entries": {
@@ -610,7 +631,7 @@
       },
       "31-bare-metal-autoinstall-usb-creator": {
         "title": "Crear una unidad USB de autoinstalación Ubuntu 24.04/26.04 LTS sin conexión (GUI, TUI y CLI)",
-        "summary": "Use oscar-4.0.0-autoinstall-usb-creator.zip en Windows 11 o Ubuntu —mediante GUI de escritorio, TUI interactiva o CLI— para combinar el ISO de Ubuntu 24.04 o 26.04 LTS, offline-full.zip, contraseña web inicial admin con hash PBKDF2, lanes.csv con auto-inicialización y un PDF local imprimible de hoja técnica de entrega (nunca guardado en el USB)."
+        "summary": "Use oscar-4.5.5-autoinstall-usb-creator.zip en Windows 11 o Ubuntu —mediante GUI de escritorio, TUI interactiva o CLI— para combinar el ISO de Ubuntu 24.04 o 26.04 LTS, offline-full.zip, contraseña web inicial admin con hash PBKDF2, lanes.csv con auto-inicialización y un PDF local imprimible de hoja técnica de entrega (nunca guardado en el USB)."
       },
       "32-custom-widget-dashboards": {
         "title": "Crear, personalizar y compartir paneles de widgets a medida",
@@ -618,7 +639,7 @@
       },
       "33-mobile-radiation-detectors": {
         "title": "Configurar y supervisar detectores móviles de radiación (RS-350 y Kromek D5)",
-        "summary": "Configure un Sistema de detector móvil (mochila RS-350 o unidad portátil Kromek D5) en Consola de Administración, siga trazas GPS en vivo y alarmas puntuales en Mapa (/map) e inspeccione espectros gamma de 1.024 canales y el modo interior sin GPS en Vista de carril (/lane-view)."
+        "summary": "Configure un Sistema de detector móvil (mochila RS-350 o unidad portátil Kromek D5 / OSCAR-MIKE) en Consola de Administración, siga trazas GPS en vivo y alarmas puntuales en Mapa (/map) e inspeccione espectros gamma de 1.024 canales y el modo interior sin GPS en Vista de carril (/lane-view)."
       },
       "34-start-training-sandbox-and-academy": {
         "title": "Iniciar el Entorno de Práctica y comenzar el primer laboratorio guiado",
@@ -655,6 +676,14 @@
       "42-admin-modules-subsystems-and-guardrails": {
         "title": "Administrar Todos los Módulos, Subsistemas, Documentación y Protecciones de Almacenamiento",
         "summary": "Use la pestaña Todos los Módulos en /admin/ para filtrar módulos por categoría, expandir los Subsistemas de un carril para configurar o reiniciar controladores RPM/cámara, abrir manuales Docs localizados, usar + Añadir Módulo (excluyendo controladores H2/PostGIS obsoletos) y verificar las protecciones PARQUET_PRIMARY/DuckDB y de módulos críticos."
+      },
+      "43-oscar-mike-phone-detectors-and-mobile-ingest": {
+        "title": "Configurar Detectores Telefónicos OSCAR-MIKE, Rol mobile-ingest y Ruta Hub",
+        "summary": "Provisione un detector Android OSCAR-MIKE en /admin?tab=mobile sin host ni puerto, cree una cuenta dedicada mobile-ingest en /users, inspeccione GPS/dosis/batería y alarmas en vivo en /map y revise el enrutamiento opcional por Federation Hub."
+      },
+      "44-admin-danger-zone-locked-fields-and-audit-log": {
+        "title": "Avisos de Precaución, Zona de Peligro, Campos Bloqueados y Registro de Auditoría",
+        "summary": "Explore los avisos de precaución y Zonas de Peligro en /admin, /users y Administración del Host, inspeccione campos bloqueados en el servidor, retire un carril conservando su historial y filtre/exporte el Registro de Auditoría en JSON o CSV."
       }
     }
   },

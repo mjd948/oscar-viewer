@@ -112,6 +112,7 @@ export default function UsersRolesPanel({
     const [formExplicitPw, setFormExplicitPw] = React.useState('');
     const [formMustChangePw, setFormMustChangePw] = React.useState(true);
     const [deleteUserTarget, setDeleteUserTarget] = React.useState<AdminUserSummary | null>(null);
+    const [deleteUserConfirmInput, setDeleteUserConfirmInput] = React.useState('');
 
     const openCreateUserDialog = () => {
         setEditingUser(null);
@@ -184,6 +185,7 @@ export default function UsersRolesPanel({
                         username: res.user.username,
                         password: res.temporaryPassword,
                         card,
+                        isPhoneAccount: formRole === 'mobile-ingest',
                     });
                 }
             }
@@ -206,9 +208,10 @@ export default function UsersRolesPanel({
 
     const handleResetPassword = async (u: AdminUserSummary) => {
         try {
-            const res = await adminResetUserPassword(u.username, { mustChangePassword: true });
+            const isPhone = u.role === 'mobile-ingest';
+            const res = await adminResetUserPassword(u.username, { mustChangePassword: !isPhone });
             if (res.temporaryPassword) {
-                const card: EnrolledInviteCard | undefined = res.inviteToken
+                const card: EnrolledInviteCard | undefined = res.inviteToken && !isPhone
                     ? {
                         user: res.user,
                         createdNew: false,
@@ -221,6 +224,7 @@ export default function UsersRolesPanel({
                     username: u.username,
                     password: res.temporaryPassword,
                     card,
+                    isPhoneAccount: isPhone,
                 });
             }
             await onReloadAll();
@@ -352,7 +356,9 @@ export default function UsersRolesPanel({
                                 {oneTimeTempPassword.password}
                             </Box>
                         </Typography>
-                        <Typography variant="body2">{copy.tempPasswordHint}</Typography>
+                        <Typography variant="body2">
+                            {oneTimeTempPassword.isPhoneAccount ? copy.phoneAccountHint : copy.tempPasswordHint}
+                        </Typography>
                     </Alert>
                 )}
 
@@ -395,7 +401,11 @@ export default function UsersRolesPanel({
                                             />
                                         </TableCell>
                                         <TableCell>
-                                            {u.allowedViews.length === 0 ? (
+                                            {u.role === 'mobile-ingest' ? (
+                                                <Typography variant="body2" color="text.secondary">
+                                                    —
+                                                </Typography>
+                                            ) : u.allowedViews.length === 0 ? (
                                                 <Typography variant="body2" color="text.secondary">
                                                     {copy.allGatesScope}
                                                 </Typography>
@@ -604,18 +614,63 @@ export default function UsersRolesPanel({
             </Dialog>
 
             {/* Delete User Confirmation (Safe Cancel Focused) */}
-            <Dialog open={Boolean(deleteUserTarget)} onClose={() => setDeleteUserTarget(null)} maxWidth="xs" fullWidth>
+            <Dialog
+                open={Boolean(deleteUserTarget)}
+                onClose={() => {
+                    setDeleteUserTarget(null);
+                    setDeleteUserConfirmInput('');
+                }}
+                maxWidth="xs"
+                fullWidth
+                data-testid="users-delete-confirm-dialog"
+            >
                 <DialogTitle>{copy.confirmDeleteUserTitle}</DialogTitle>
                 <DialogContent>
-                    <Typography variant="body2">
-                        {deleteUserTarget ? copy.confirmDeleteUserBody(deleteUserTarget.username) : ''}
-                    </Typography>
+                    <Stack spacing={1.5} sx={{ mt: 0.5 }}>
+                        <Alert severity="error" variant="outlined" data-testid="users-delete-danger-alert">
+                            {deleteUserTarget ? copy.confirmDeleteUserBody(deleteUserTarget.username) : ''}
+                        </Alert>
+                        {deleteUserTarget?.role === 'admin' && (
+                            <TextField
+                                fullWidth
+                                size="small"
+                                label={deleteUserTarget.username}
+                                helperText={copy.confirmDeleteUserTitle}
+                                value={deleteUserConfirmInput}
+                                onChange={(e) => setDeleteUserConfirmInput(e.target.value)}
+                                inputProps={{
+                                    'data-testid': 'users-delete-admin-confirm-input',
+                                    spellCheck: false,
+                                    autoCapitalize: 'none',
+                                }}
+                            />
+                        )}
+                    </Stack>
                 </DialogContent>
                 <DialogActions>
-                    <Button autoFocus variant="outlined" onClick={() => setDeleteUserTarget(null)}>
+                    <Button
+                        autoFocus
+                        variant="outlined"
+                        onClick={() => {
+                            setDeleteUserTarget(null);
+                            setDeleteUserConfirmInput('');
+                        }}
+                    >
                         {copy.cancelBtn}
                     </Button>
-                    <Button color="error" variant="contained" onClick={handleConfirmDeleteUser}>
+                    <Button
+                        color="error"
+                        variant="contained"
+                        disabled={
+                            deleteUserTarget?.role === 'admin' &&
+                            deleteUserConfirmInput.trim() !== deleteUserTarget.username
+                        }
+                        onClick={() => {
+                            setDeleteUserConfirmInput('');
+                            void handleConfirmDeleteUser();
+                        }}
+                        data-testid="users-delete-confirm-btn"
+                    >
                         {copy.deleteBtn}
                     </Button>
                 </DialogActions>

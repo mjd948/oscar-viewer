@@ -534,6 +534,17 @@ describe("Users, Passkeys & Access Control Console", () => {
             });
         }).as("createUser");
 
+        cy.intercept({method: "POST", pathname: "/sensorhub/session/admin/users/pixel1/reset-password"}, (req) => {
+            expect(req.body.mustChangePassword).to.equal(false);
+            req.reply({
+                statusCode: 200,
+                body: {
+                    user: phone,
+                    temporaryPassword: "PHON-RSET-PASS-2026",
+                },
+            });
+        }).as("resetPhonePw");
+
         cy.mount(
             <LanguageProvider>
                 <UsersAccessManager />
@@ -558,6 +569,12 @@ describe("Users, Passkeys & Access Control Console", () => {
         cy.get('[data-testid="open-single-invite-qr-btn"]').should("not.exist");
         cy.contains("OSCAR-MIKE Phone Upload").should("be.visible");
         cy.get('[data-testid="issue-qr-invite-pixel1"]').should("not.exist");
+
+        // Resetting a phone account's password keeps mustChangePassword=false and never shows a web QR invite
+        cy.get('[data-testid="reset-pw-pixel1"]').click();
+        cy.wait("@resetPhonePw");
+        cy.contains("PHON-RSET-PASS-2026").should("be.visible");
+        cy.get('[data-testid="open-single-invite-qr-btn"]').should("not.exist");
     });
 
     it("surfaces 1-click Federation Service Token setup on Servers (NodeForm) and auto-switches when pasting oscar_fed_", () => {

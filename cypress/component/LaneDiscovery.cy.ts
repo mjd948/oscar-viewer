@@ -1,5 +1,6 @@
 import {discoverLanesIncrementally} from "../../src/lib/data/oscar/LaneDiscovery";
 import {sameLaneMapSnapshot} from "../../src/app/contexts/DataSourceContext";
+import {Node} from "../../src/lib/data/osh/Node";
 
 function laneEntry(node: any) {
     return {
@@ -109,5 +110,55 @@ describe("incremental lane discovery", () => {
         expect(sameLaneMapSnapshot(first, cloned)).to.equal(true);
         expect(sameLaneMapSnapshot(first, replaced)).to.equal(false);
         expect(sameLaneMapSnapshot(first, new Map([["lane1", entryA]]))).to.equal(false);
+    });
+
+    it("marks lanes absent from activeLaneUids as retired while preserving their historical datastreams", () => {
+        const node = new Node({
+            id: "node-retire-test",
+            name: "Local",
+            address: "localhost",
+            port: 8443,
+            authenticationMode: "session",
+        });
+        const activeSys = {
+            id: "sys-1",
+            properties: {
+                uid: "urn:osh:system:lane:active-01",
+                name: "Active Lane 1",
+            },
+        };
+        const retiredSys = {
+            id: "sys-2",
+            properties: {
+                uid: "urn:osh:system:lane:retired-99",
+                name: "Retired Lane 99",
+            },
+        };
+        const retiredDs = {
+            id: "ds-retired-occ",
+            "system@id": "sys-2",
+            name: "Occupancy",
+        };
+
+        const mapWithActive = node.hydrateLaneDiscoverySnapshot({
+            systems: [activeSys, retiredSys],
+            datastreams: [retiredDs],
+            controlStreams: [],
+            activeLaneUids: ["urn:osh:system:lane:active-01"],
+        });
+
+        expect(mapWithActive.get("Active Lane 1")?.isRetired).to.equal(false);
+        expect(mapWithActive.get("Retired Lane 99")?.isRetired).to.equal(true);
+        expect(mapWithActive.get("Retired Lane 99")?.datastreams.length).to.equal(1);
+
+        // Graceful pre-4.5.5 peer fallback (activeLaneUids: null -> none marked retired)
+        const legacyMap = node.hydrateLaneDiscoverySnapshot({
+            systems: [activeSys, retiredSys],
+            datastreams: [retiredDs],
+            controlStreams: [],
+            activeLaneUids: null,
+        });
+        expect(legacyMap.get("Active Lane 1")?.isRetired).to.equal(false);
+        expect(legacyMap.get("Retired Lane 99")?.isRetired).to.equal(false);
     });
 });

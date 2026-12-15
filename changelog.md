@@ -1,6 +1,30 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.5.5 — 2026-12-14
+- **Admin Caution Notices, Danger Zone, Settings Audit Log & Retired-Lane Map Hiding:**
+  - Added GitHub-style `<AdminCautionBanner>` and `<AdminDangerZone>` guardrails across `/admin`, `/users` (typed-username confirmation for deleting Administrator accounts), and Host Admin, plus client-side lock badges for server-locked infrastructure fields in `SchemaDrivenConfigForm`.
+  - Added the read-only **Audit Log** 7th tab (`/admin?tab=auditLog`, `AdminAuditLogPanel.tsx`) with zero polling, category/search filters, expandable redacted field diffs, disk-budget badge, and CSV/JSON export.
+  - Added `LaneMapEntry.isRetired` hydrated from `/sensorhub/oscar/diagnostics/active-lanes` (graceful fallback on pre-4.5.5 peers) and immediate discovery refresh from `/admin` so retired lanes vanish from `/map`, Dashboard, and Status of Health while preserving 100% of historical Event Log, Event Details, N42, Vehicle Search, and Reports data.
+  - Completed 11-language translation parity across all `adminConsole.*`, `help.json`, `training.json`, and `ui.json` packs (`4,726` validated strings), updated `WhatsNewCatalog.ts` to `4.5.5`, and expanded `VideoGuidesCatalog.ts` to `44` guides.
+
+## 4.5.4 — 2026-12-14
+- **OSCAR-MIKE Phone Detector Integration & Hardening (`ORNL/oscar-viewer#161`):**
+  - Added live OSCAR-MIKE phone walker tracking, live alarm transitions, stale-fix `"Position as of …"` indicator, escaped live count/dose/battery map popups, the **OSCAR-MIKE Phone** detector option in `/admin` Mobile Detectors, and the **OSCAR-MIKE Phone Upload** (`mobile-ingest`) account role in `/users` with full 11-locale parity.
+  - Preserved `liveCounts` on GPS-only phone lanes without static GeoJSON coordinates, guarded closed/unchanged map popups against 1–2 Hz DOM churn, hardened `toEpochMs` against zero/boolean/whitespace inputs, used RTL-safe logical CSS and BiDi isolation on popup readings and upload paths, and ensured `mobile-ingest` password resets never force password change or expose web QR invites.
+
+## 4.5.3 — 2026-12-14
+- **Release Metadata Synchronization (`ORNL/oscar` v4.5.3):**
+  - Synchronized OSCAR Viewer release metadata (`4.5.3`) with OSCAR 4.5.3 (Gelato), which completes local-cache pre-staging outside DuckDB permits and bounded metadata caches in `ParquetArchiveReader`, improves coalescer/JDBC timestamp concurrency safety in `osh-addons`, caps Aspect occupancy sample batches and hardens HLS lease teardown in `osh-oakridge-modules`, improves Academy concurrent startup RAM reservation and Federation Hub restore cleanliness, and adds the unified Ubuntu Server Browser-Managed vs. CLI-Only Maintenance Matrix.
+
+## 4.5.2 — 2026-12-13
+- **Release Metadata Synchronization (`ORNL/oscar` v4.5.2):**
+  - Synchronized OSCAR Viewer release metadata (`4.5.2`) with OSCAR 4.5.2 (Gelato), which enforces hardware neutron alarm non-suppression invariants, hardens `/admin` configuration schema/codec/CSRF/host-bound secret handling, tightens bucket and relay role boundaries, strengthens support-bundle and site-reference redaction, bounds spectroscopy uploads and N42 channel expansion, hardens archive validation and host maintenance scripts, and enables signed update verification by default for web-triggered updates.
+
+## 4.5.1 — 2026-12-13
+- **Release Metadata Synchronization (`ORNL/oscar` v4.5.1):**
+  - Synchronized OSCAR Viewer release metadata (`4.5.1`) with OSCAR 4.5.1 (Gelato), which adds defensive driver/parser input bounds, state-transition locking improvements, consistent adjudication API error handling, primary-key-scoped event-locator cleanup, and removal of unused legacy modules and runtime dependencies.
+
 ## 4.5.0 — 2026-12-12
 - **Unified Next.js `/admin` Console (`ORNL/oscar#276`):**
   - Built the complete, 11-language, WCAG 2.1 AA Next.js `/admin` console (`AdminWorkspace.tsx`, `AdminApi.ts`, `SchemaDrivenConfigForm.tsx`, `ModuleReadmeDrawer.tsx`, `AdminDialog.tsx`, and 6 panels: Lanes & CSV Sync, OSCAR Service, Mobile Detectors, Site Diagram, All Modules, and Site Reference), eliminating every dependency on legacy Vaadin 8 `/sensorhub/admin`.

@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.5.0",
+      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.5.5",
       "dialogSubtitle": "Referência em linguagem clara para fluxos de trabalho do console, relatórios multiformato e terminologia de portais de radiação.",
       "tabs": {
         "pages": "Páginas do Console",
@@ -22,7 +22,7 @@
         },
         {
           "title": "Estado de Saúde (`/health`)",
-          "summary": "Console de 4 abas com foco em resumo (`Faixas ao Vivo`, `Problemas de Manutenção`, `Matriz da Frota e Móveis` e `Host, Energia e Regras`) apoiado por uma barra superior compacta de postura. Filtre faixas ao vivo com indicadores ovais clicáveis de status, pesquise por faixa/nó e acesse diretamente do selo de Manutenção de uma faixa os diagnósticos agrupados compactos (`Lista`, `Por Tipo de Problema`, `Por Faixa`). Cada cartão apresenta títulos em linguagem clara, telemetria observada, possíveis causas, verificações recomendadas e textos de consultores em todos os 4 idiomas (`en`, `es`, `fr`, `el`) com uma etiqueta discreta de código técnico no rodapé; use as caixas de seleção por linha ou no cabeçalho do grupo para abrir a barra fixa de Triagem em Lote (`Encaminhar para Manutenção`, `Adiar`, `Descartar na Linha de Base`, `Resolver`, `Reabrir` ou `Exportar Repasse Selecionado`) com nota compartilhada e anotações de serviço opcionais agrupadas por alvo, além de selos automatizados de Verificação Pós-Manutenção Antes/Depois de 7 dias (`Melhorado`, `Inalterado — Escalar`, `Piorado — Escalar`, `Janela Pendente de 7d`). Use `Repasse de Manutenção (NMT)` para exportar pacotes de manutenção offline assinados com Ed25519 em QR/JSON/CSV e a chave pública do site (`.pem`), e importe Recibos de Serviço NMT em circuito fechado (`OSCAR-SR:1:` via QR na webcam, arquivo ou texto) com pré-visualização de simulação. Inspecione a Matriz de Saúde da Frota de 50 Faixas em 14/30 dias, unidades móveis e o iniciador de Comparativo de Frota entre Sites, ou abra `/health?tab=infrastructure` para Hardware do Host, status da bateria UPS, saúde do certificado TLS, Preenchimento Retroativo de Consolidações Históricas, Regras de Avaliação e Consultores, Exportação de Confiabilidade da Frota e o Console de Administração do Host sem SSH separado."
+          "summary": "Console de 4 abas com foco em resumo (`Faixas ao Vivo`, `Problemas de Manutenção`, `Matriz da Frota e Móveis` e `Host, Energia e Regras`) apoiado por uma barra superior compacta de postura. Filtre faixas ao vivo com indicadores ovais clicáveis de status, pesquise por faixa/nó e acesse diretamente do selo de Manutenção de uma faixa os diagnósticos agrupados compactos (`Lista`, `Por Tipo de Problema`, `Por Faixa`). Cada cartão apresenta títulos em linguagem clara, telemetria observada, possíveis causas, verificações recomendadas e textos de consultores em todos os 11 idiomas suportados com uma etiqueta discreta de código técnico no rodapé; use as caixas de seleção por linha ou no cabeçalho do grupo para abrir a barra fixa de Triagem em Lote (`Encaminhar para Manutenção`, `Adiar`, `Descartar na Linha de Base`, `Resolver`, `Reabrir` ou `Exportar Repasse Selecionado`) com nota compartilhada e anotações de serviço opcionais agrupadas por alvo, além de selos automatizados de Verificação Pós-Manutenção Antes/Depois de 7 dias (`Melhorado`, `Inalterado — Escalar`, `Piorado — Escalar`, `Janela Pendente de 7d`). Use `Repasse de Manutenção (NMT)` para exportar pacotes de manutenção offline assinados com Ed25519 em QR/JSON/CSV e a chave pública do site (`.pem`), e importe Recibos de Serviço NMT em circuito fechado (`OSCAR-SR:1:` via QR na webcam, arquivo ou texto) com pré-visualização de simulação. Inspecione a Matriz de Saúde da Frota de 50 Faixas em 14/30 dias, unidades móveis e o iniciador de Comparativo de Frota entre Sites, ou abra `/health?tab=infrastructure` para Hardware do Host, status da bateria UPS, saúde do certificado TLS, Preenchimento Retroativo de Consolidações Históricas, Regras de Avaliação e Consultores, Exportação de Confiabilidade da Frota e o Console de Administração do Host sem SSH separado."
         },
         {
           "title": "Mapa (`/map`)",
@@ -197,7 +197,7 @@
         },
         {
           "term": "Sandbox de Treinamento Prático e Academia Guiada (`oscar-sandbox`)",
-          "meaning": "Ambiente prático efêmero isolado na porta `:8444` (`sudo bash oscar.sh sandbox start` / `.\\oscar.bat sandbox start`) que nunca grava no PostgreSQL de produção, nos arquivos Parquet nem na configuração do site. Inclui simulador integrado de RPM, câmera, OCR, Cargo UFF, WebRelay e RS-350, Guia de Treinamento em 4 idiomas com injeção de cenários em 1 clique, Console de Administração em Administração em Painel Dividido, temporizador de sessão com extensão `+2h`, Certificado de Conclusão em PDF de 1 página e limpeza total (`< 2 s`) ao sair."
+          "meaning": "Ambiente prático efêmero isolado na porta `:8444` (`sudo bash oscar.sh sandbox start` / `.\\oscar.bat sandbox start`) que nunca grava no PostgreSQL de produção, nos arquivos Parquet nem na configuração do site. Inclui simulador integrado de RPM, câmera, OCR, Cargo UFF, WebRelay e RS-350, Guia de Treinamento em 11 idiomas com injeção de cenários em 1 clique, Console de Administração em Administração em Painel Dividido, temporizador de sessão com extensão `+2h`, Certificado de Conclusão em PDF de 1 página e limpeza total (`< 2 s`) ao sair."
         },
         {
           "term": "Luzes e Som do RPM (`webRelayConfig` — WebRelay-Quad)",
@@ -213,7 +213,7 @@
         },
         {
           "term": "Sistema de Detector Móvel",
-          "meaning": "Módulo de sistema dedicado a detectores portáteis de radiação em patrulha (`RS-350 Backpack` ANSI N42.42 e `Kromek D5`). Exibe trilhas GPS ao vivo de patrulha e marcadores georreferenciados de alarme em `/map`, renderiza espectros de energia gama de 1.024 canais e telemetria de taxa de dose (além do fallback `Ambiente interno / GPS indisponível`) em `/lane-view` e oculta opções exclusivas de portal fixo como câmera, OCR, WebRelay e Ocupação Prolongada."
+          "meaning": "Módulo de sistema dedicado a detectores portáteis de radiação em patrulha (`RS-350 Backpack` ANSI N42.42 e `Kromek D5, OSCAR-MIKE Phone`). Exibe trilhas GPS ao vivo de patrulha e marcadores georreferenciados de alarme em `/map`, renderiza espectros de energia gama de 1.024 canais e telemetria de taxa de dose (além do fallback `Ambiente interno / GPS indisponível`) em `/lane-view` e oculta opções exclusivas de portal fixo como câmera, OCR, WebRelay e Ocupação Prolongada."
         },
         {
           "term": "UPS (Fonte de Alimentação Ininterrupta) e Desligamento Gracioso Controlado",
@@ -228,8 +228,8 @@
           "meaning": "Barra de Estado das Faixas recolhida por padrão no Painel (`/`) que coloca a Tabela de Alarmes Ativos imediatamente acima da dobra em portais de 50 faixas. Exibe apenas etiquetas de problemas com contagem diferente de zero (`Câmeras fora do ar`, `RPMs offline`, `Violações ativas`, `Manutenção`) com janelas de salto rápido — ou um selo compacto `Todos os subsistemas nominais` — e restaura a grade completa de Estado das Faixas em um clique."
         },
         {
-          "term": "Indicadores de Manutenção (19 Integrados) e Rearme Inteligente",
-          "meaning": "Dezenove regras integradas baseadas em evidências cobrindo detectores de radiação (incluindo contexto de lavagem de radônio por chuva que suprime alertas falsos de deriva da linha de base preservando as regras de inspeção secundária), movimento da faixa, câmera/OCR, detectores móveis, saúde do host/UPS e estabilidade operacional. Os cartões exibem títulos em linguagem clara, Telemetria Observada, Possíveis Causas, Verificações Recomendadas, orientação de consultores e Notas de Suporte Especializado em todos os 4 idiomas com uma etiqueta discreta de código técnico no rodapé. Os operadores podem agir em um cartão ou selecionar em lote até 100 indicadores pelas caixas de seleção por linha ou no cabeçalho do grupo na barra fixa de Triagem em Lote — aplicando Adiar (`24h`/`7d`/`30d`), Encaminhar para Manutenção (oculta do Painel indefinidamente mantendo aberto em `/health`), Marcar como Resolvido (reinicia o relógio de monitoramento para dados pós-reparo), Reabrir ou Descartar na Linha de Base Atual (o Rearme Inteligente reabre automaticamente se as taxas piorarem ou a gravidade escalar) com nota compartilhada e anotações de serviço opcionais por alvo."
+          "term": "Indicadores de Manutenção (20 Integrados) e Rearme Inteligente",
+          "meaning": "Dezenove regras integradas baseadas em evidências cobrindo detectores de radiação (incluindo contexto de lavagem de radônio por chuva que suprime alertas falsos de deriva da linha de base preservando as regras de inspeção secundária), movimento da faixa, câmera/OCR, detectores móveis, saúde do host/UPS e estabilidade operacional. Os cartões exibem títulos em linguagem clara, Telemetria Observada, Possíveis Causas, Verificações Recomendadas, orientação de consultores e Notas de Suporte Especializado em todos os 11 idiomas com uma etiqueta discreta de código técnico no rodapé. Os operadores podem agir em um cartão ou selecionar em lote até 100 indicadores pelas caixas de seleção por linha ou no cabeçalho do grupo na barra fixa de Triagem em Lote — aplicando Adiar (`24h`/`7d`/`30d`), Encaminhar para Manutenção (oculta do Painel indefinidamente mantendo aberto em `/health`), Marcar como Resolvido (reinicia o relógio de monitoramento para dados pós-reparo), Reabrir ou Descartar na Linha de Base Atual (o Rearme Inteligente reabre automaticamente se as taxas piorarem ou a gravidade escalar) com nota compartilhada e anotações de serviço opcionais por alvo."
         },
         {
           "term": "Regras de Avaliação e Consultores (/health)",
@@ -280,7 +280,7 @@
       "adminLinkLabel": "Abrir Console de Administração e Manual Integrado do Operador (/admin/)",
       "adminLinkDesc": "Requer login de administrador. Selecione OSCAR Service ou qualquer módulo de sensor e abra a aba README para consultar o manual traduzido.",
       "videoGuidesLinkLabel": "Abrir Guias em Vídeo Práticos do OSCAR (`ORNL/oscar-video-guides`)",
-      "videoGuidesLinkDesc": "40 gravações de tela curtas (< 2 min) narradas/legendadas abrangendo USB de Autoinstalação Bare-Metal em Ubuntu Server (implantação recomendada para produção), além de configuração manual em campo no Ubuntu Server e Windows 11 + WSL 2, Hub de Federação Zero-Trust, monitoramento nativo de UPS e desligamento gracioso controlado, Saúde Preditiva de Subsistemas, Verificação Pós-Manutenção e Triagem de Manutenção em Lote (/health), Avaliação de Operadores e Supervisão de Adjudicação em Lote (/national-view, /users), Analítica Operacional Multianual e Comparativo de Frota entre Sites (/national-view), Editor Visual de 20 Regras de Manutenção Preditiva e Administração do Host sem SSH (/extensions, /health), inicialização e uso do Sandbox de Treinamento Prático, Painéis Personalizados (/dashboards), Detectores Móveis de Radiação (RS-350 e Kromek D5), controle por faixa de Luzes e Som do RPM via WebRelay, backups USB NVMe, extensões plugáveis, mapas .pmtiles offline, inspeção de radiografia de 16 bits WCO Cargo UFF, configuração de faixas, adjudicação, EML, OCR de veículos, Usuários e Passkeys, federação, pacotes de suporte e relatórios multiformato.",
+      "videoGuidesLinkDesc": "44 gravações de tela curtas (< 2 min) narradas/legendadas abrangendo USB de Autoinstalação Bare-Metal em Ubuntu Server (implantação recomendada para produção), além de configuração manual em campo no Ubuntu Server e Windows 11 + WSL 2, Hub de Federação Zero-Trust, monitoramento nativo de UPS e desligamento gracioso controlado, Saúde Preditiva de Subsistemas, Verificação Pós-Manutenção e Triagem de Manutenção em Lote (/health), Avaliação de Operadores e Supervisão de Adjudicação em Lote (/national-view, /users), Analítica Operacional Multianual e Comparativo de Frota entre Sites (/national-view), Editor Visual de 20 Regras de Manutenção Preditiva e Administração do Host sem SSH (/extensions, /health), inicialização e uso do Sandbox de Treinamento Prático, Painéis Personalizados (/dashboards), Detectores Móveis de Radiação (RS-350 e Kromek D5), controle por faixa de Luzes e Som do RPM via WebRelay, backups USB NVMe, extensões plugáveis, mapas .pmtiles offline, inspeção de radiografia de 16 bits WCO Cargo UFF, configuração de faixas, adjudicação, EML, OCR de veículos, Usuários e Passkeys, federação, pacotes de suporte e relatórios multiformato.",
       "supportBundleTitle": "Solução de Problemas e Pacote de Suporte (`.zip`)",
       "supportBundleDesc": "Baixa um único arquivo `.zip` de diagnóstico combinando diagnósticos recentes do console/rede do navegador com logs do servidor OSCAR, estados dos módulos e saúde da JVM/armazenamento. Se o servidor estiver inacessível ou não iniciar, execute `./oscar.sh support-bundle` (Linux) ou `oscar.bat support-bundle` (Windows) no host.",
       "supportBundlePrivacyNote": "Privacidade e segurança: coletado apenas para diagnosticar problemas técnicos; senhas, tokens, cookies de sessão, credenciais RTSP e chaves privadas são removidos automaticamente.",
@@ -320,6 +320,27 @@
       "viewWhatsNewAfterUpgradeBtn": "Recarregar e Ver Novidades"
     },
     "releases": {
+      "4.5.5": {
+        "title": "OSCAR 4.5.5 — Avisos de Atenção, Zona de Perigo, Log de Auditoria, Telefone OSCAR-MIKE e Faixas Desativadas",
+        "subtitle": "Adiciona avisos de atenção e Zonas de Perigo em /admin, /users e Administração do Host, um Log de Auditoria JSONL limitado e somente acréscimo (com exportação JSON/CSV e inclusão no Pacote de Suporte), detectores móveis Android OSCAR-MIKE e ocultação de faixas desativadas nos mapas ao vivo mantendo 100% do histórico.",
+        "items": {
+          "admin-danger-zone-and-audit-log": {
+            "title": "Avisos de Atenção, Zona de Perigo, Campos Bloqueados e Log de Auditoria (/admin?tab=auditLog)",
+            "summary": "Painéis sensíveis exibem avisos claros, Zona de Perigo e selos de campos de infraestrutura bloqueados no servidor. Toda alteração administrativa é gravada sem segredos em /admin?tab=auditLog.",
+            "routeLabel": "Abrir Log de Auditoria"
+          },
+          "oscar-mike-phone-detectors": {
+            "title": "Detectores Telefone OSCAR-MIKE, Função mobile-ingest e Rota Hub (/admin?tab=mobile)",
+            "summary": "Adicione telefones Android OSCAR-MIKE em Detectores Móveis sem host nem porta, crie contas mobile-ingest em /users e acompanhe GPS/dose ao vivo em /map.",
+            "routeLabel": "Abrir Detectores Móveis"
+          },
+          "retired-lane-map-hiding-and-signed-updates": {
+            "title": "Ocultação de Faixas Desativadas no Mapa (Histórico Preservado) e Atualizações Assinadas",
+            "summary": "Excluir uma faixa em /admin oculta-a imediatamente do Mapa ao vivo, Painel e Estado de Saúde preservando 100% dos eventos, alarmes, espectros N42 e relatórios históricos. Atualizações pelo navegador exigem assinatura Ed25519 por padrão.",
+            "routeLabel": "Abrir Mapa do Site"
+          }
+        }
+      },
       "4.5.0": {
         "title": "OSCAR 4.5.0 (Gelato) — Console de Administração Unificado em Next.js, Remoção Total do Vaadin 8 e Referência de Site sem Segredos em 4 Níveis",
         "subtitle": "Substitui o legado Vaadin 8 (/sensorhub/admin) por um Console de Administração nativo em Next.js (/admin/) em 11 idiomas, adiciona o exportador integrado de Referência de Arquitetura e Rede do Site sem segredos em 4 níveis (UI + CLI) e incorpora o Admin nativo em React no painel dividido do Sandbox de Treinamento.",
@@ -375,7 +396,7 @@
       },
       "4.1.1": {
         "title": "OSCAR 4.1.1 (Beignet) — Saúde Preditiva de Subsistemas, Triagem em Lote e Diagnósticos em 4 Idiomas",
-        "subtitle": "Repasse de Manutenção NMT offline (QR/JSON/CSV assinado com Ed25519 e Recibo de Serviço em Circuito Fechado), triagem de manutenção com seleção múltipla em lote, diagnósticos universais em 4 idiomas, Laboratório 2.6 da Academia de Treinamento de Saúde Preditiva de Subsistemas, guias atualizados com 37 vídeos / 64 capturas de tela, Faixa Recolhida de Exceções do Painel, Gaveta de Tendências da Faixa, relatórios SUBSYSTEM_HEALTH e Exportação de Confiabilidade da Frota.",
+        "subtitle": "Repasse de Manutenção NMT offline (QR/JSON/CSV assinado com Ed25519 e Recibo de Serviço em Circuito Fechado), triagem de manutenção com seleção múltipla em lote, diagnósticos universais em 11 idiomas, Laboratório 2.6 da Academia de Treinamento de Saúde Preditiva de Subsistemas, guias atualizados com 37 vídeos / 64 capturas de tela, Faixa Recolhida de Exceções do Painel, Gaveta de Tendências da Faixa, relatórios SUBSYSTEM_HEALTH e Exportação de Confiabilidade da Frota.",
         "items": {
           "nmt-maintenance-handoff": {
             "title": "Repasse de Manutenção NMT: QR/JSON/CSV Assinado com Ed25519 e Recibo de Serviço em Circuito Fechado (/health)",
@@ -474,17 +495,17 @@
       "watchButtonAriaLabelWithContext": "{visibleLabel} — {guideTitle} ({contextTitle})",
       "watchButtonAriaLabelSimple": "{visibleLabel} — {guideTitle}",
       "closeVideoLabel": "Fechar vídeo",
-      "captionsNote": "1080p H.264 · legendas ocultas sincronizadas (.vtt) em 4 idiomas (English, Español, Français, Ελληνικά) incluídas; zero dados carregados até a reprodução.",
+      "captionsNote": "1080p H.264 · legendas ocultas sincronizadas (.vtt) em 11 idiomas (English, Español, Français, Ελληνικά) incluídas; zero dados carregados até a reprodução.",
       "localCatalogCardTitle": "Guias em Vídeo Práticos Integrados (/video-guides/index.html)",
       "localCatalogCardDesc": "42 gravações de tela de fluxo de trabalho compactadas em 1080p (< 2 min cada, ~109 MiB no total) incluídas diretamente no OSCAR para estações offline e isoladas, com legendas ocultas sincronizadas.",
       "openLocalCatalogButtonLabel": "Abrir Página Local de Guias em Vídeo",
       "openGithubCatalogButtonLabel": "ORNL/oscar-video-guides (GitHub)",
-      "inAppCatalogHeading": "Navegar e Reproduzir Todos os 42 Guias em Vídeo no Aplicativo",
+      "inAppCatalogHeading": "Navegar e Reproduzir Todos os 44 Guias em Vídeo no Aplicativo",
       "inAppCatalogHint": "Expanda uma trilha abaixo e selecione qualquer fluxo de trabalho para reproduzi-lo diretamente nesta caixa de diálogo.",
       "tracks": {
         "A": "Trilha A — Implantação via CLI, Hub Zero-Trust, Proteção UPS, Pré-Configuração em Campo, Armazenamento e Regressão (01–03, 22–23, 26, 31, 35–36)",
-        "B": "Trilha B — Console de Administração Unificado e Referência do Site (04–07, 41–42)",
-        "C": "Trilha C — Console OSCAR Viewer, Saúde Preditiva, Supervisão de Operadores, Analítica Multianual, Comparativos de Frota, Regras Visuais, Administração do Host sem SSH, Painéis, Detectores Móveis, Backups USB, Extensões, Cargo UFF, Sandbox e Federação (08–21, 24–25, 27–30, 32–34, 37–40)"
+        "B": "Trilha B — Console de Administração Unificado e Referência do Site (04–07, 41–42, 44)",
+        "C": "Trilha C — Console OSCAR Viewer, Saúde Preditiva, Supervisão de Operadores, Analítica Multianual, Comparativos de Frota, Regras Visuais, Administração do Host sem SSH, Painéis, Detectores Móveis, Backups USB, Extensões, Cargo UFF, Sandbox e Federação (08–21, 24–25, 27–30, 32–34, 37–40, 43)"
       }
     },
     "entries": {
@@ -610,7 +631,7 @@
       },
       "31-bare-metal-autoinstall-usb-creator": {
         "title": "Criar um Pendrive USB de Autoinstalação Ubuntu 24.04/26.04 LTS Isolado (GUI, TUI e CLI)",
-        "summary": "Use o pacote independente oscar-4.0.0-autoinstall-usb-creator.zip no Windows 11 ou Ubuntu — via GUI de desktop, TUI interativa de terminal ou CLI — para combinar uma ISO Ubuntu 24.04 ou 26.04 LTS Server, oscar-4.0.0-ubuntu-x86_64-offline-full.zip, uma senha inicial de administrador web do OSCAR com hash PBKDF2, lanes.csv com configuração autônoma na primeira inicialização e um PDF local imprimível de Folha de Entrega Técnica (nunca gravado no USB)."
+        "summary": "Use o pacote independente oscar-4.5.5-autoinstall-usb-creator.zip no Windows 11 ou Ubuntu — via GUI de desktop, TUI interativa de terminal ou CLI — para combinar uma ISO Ubuntu 24.04 ou 26.04 LTS Server, oscar-4.0.0-ubuntu-x86_64-offline-full.zip, uma senha inicial de administrador web do OSCAR com hash PBKDF2, lanes.csv com configuração autônoma na primeira inicialização e um PDF local imprimível de Folha de Entrega Técnica (nunca gravado no USB)."
       },
       "32-custom-widget-dashboards": {
         "title": "Criar, Personalizar e Compartilhar Painéis Personalizados com Widgets",
@@ -618,7 +639,7 @@
       },
       "33-mobile-radiation-detectors": {
         "title": "Configurar e Monitorar Detectores Móveis de Radiação (RS-350 e Kromek D5)",
-        "summary": "Provisione um Sistema de Detector Móvel (RS-350 Backpack ou Kromek D5 portátil) no Console de Administração, acompanhe trilhas GPS ao vivo e alarmes em pontos críticos no Mapa (/map) e inspecione espectros gama de 1.024 canais e status de fallback interno na Visão de Faixa (/lane-view)."
+        "summary": "Provisione um Sistema de Detector Móvel (RS-350 Backpack ou Kromek D5 / OSCAR-MIKE portátil) no Console de Administração, acompanhe trilhas GPS ao vivo e alarmes em pontos críticos no Mapa (/map) e inspecione espectros gama de 1.024 canais e status de fallback interno na Visão de Faixa (/lane-view)."
       },
       "34-start-training-sandbox-and-academy": {
         "title": "Iniciar o Sandbox de Treinamento e Começar Seu Primeiro Laboratório da Academia Guiada",
@@ -655,6 +676,14 @@
       "42-admin-modules-subsystems-and-guardrails": {
         "title": "Gerenciar Todos os Módulos, Subsistemas, Manuais e Proteções de Armazenamento",
         "summary": "Use a aba Todos os Módulos em /admin/ para filtrar módulos por categoria, expandir os Subsistemas de uma pista para configurar ou reiniciar drivers RPM/câmera, abrir manuais Docs localizados, inspecionar + Adicionar Módulo e verificar as proteções PARQUET_PRIMARY/DuckDB e de módulos críticos."
+      },
+      "43-oscar-mike-phone-detectors-and-mobile-ingest": {
+        "title": "Configurar Detectores Telefone OSCAR-MIKE, Função mobile-ingest e Hub",
+        "summary": "Cadastre um detector Android OSCAR-MIKE em /admin?tab=mobile sem host nem porta, crie uma conta dedicada mobile-ingest em /users, acompanhe GPS/dose/bateria ao vivo em /map e revise o roteamento opcional pelo Federation Hub."
+      },
+      "44-admin-danger-zone-locked-fields-and-audit-log": {
+        "title": "Avisos de Atenção, Zona de Perigo, Campos Bloqueados e Log de Auditoria",
+        "summary": "Explore avisos de atenção e Zonas de Perigo em /admin, /users e Administração do Host, inspecione campos bloqueados no servidor, desative uma faixa preservando o histórico e exporte o Log de Auditoria em JSON ou CSV."
       }
     }
   },

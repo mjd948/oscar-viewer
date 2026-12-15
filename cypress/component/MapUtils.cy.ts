@@ -131,7 +131,8 @@ describe("map configuration", () => {
 
         expect(LANE_EXTENT_FIT_OPTIONS).to.deep.equal({
             animate: false,
-            padding: [14, 14],
+            paddingTopLeft: [14, 14],
+            paddingBottomRight: [14, 52],
             maxZoom: 18,
         });
     });

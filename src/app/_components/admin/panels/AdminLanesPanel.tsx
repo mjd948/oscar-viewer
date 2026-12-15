@@ -29,6 +29,7 @@ import RestartAltRoundedIcon from '@mui/icons-material/RestartAltRounded';
 import StopRoundedIcon from '@mui/icons-material/StopRounded';
 import UploadFileRoundedIcon from '@mui/icons-material/UploadFileRounded';
 import AdminDialog, { AdminDialogSelect } from '../AdminDialog';
+import { AdminCautionBanner, AdminDangerZone } from '../AdminDangerZone';
 import SchemaDrivenConfigForm, { SchemaFormLabels } from '../SchemaDrivenConfigForm';
 import LaneWebRelayDialog from '@/app/_components/webrelay/LaneWebRelayDialog';
 import {
@@ -647,16 +648,53 @@ export default function AdminLanesPanel({
                 }
             >
                 {editingDetail && editDraft && (
-                    <SchemaDrivenConfigForm
-                        schema={editingDetail.schema}
-                        value={editDraft}
-                        disabled={busy}
-                        labels={schemaLabels}
-                        onChange={(next) => {
-                            setEditDraft(next);
-                            setEditDirty(true);
-                        }}
-                    />
+                    <Stack spacing={2}>
+                        <SchemaDrivenConfigForm
+                            schema={editingDetail.schema}
+                            value={editDraft}
+                            disabled={busy}
+                            lockedFields={editingDetail.lockedFields}
+                            labels={schemaLabels}
+                            onChange={(next) => {
+                                setEditDraft(next);
+                                setEditDirty(true);
+                            }}
+                        />
+                        {editingDetail.canDelete && (
+                            <AdminDangerZone
+                                heading={copy.dangerZoneHeading || 'Danger Zone'}
+                                subtitle={
+                                    copy.dangerZoneLaneSubtitle ||
+                                    'Retiring a lane removes it from the live Map, Dashboard, and Status of Health while preserving all historical Event Log, alarm, N42, and report records.'
+                                }
+                                testId="admin-lane-danger-zone"
+                                items={[
+                                    {
+                                        id: 'retire-lane',
+                                        title: copy.dangerRetireLaneTitle || 'Retire and delete this lane',
+                                        description:
+                                            copy.dangerRetireLaneDesc ||
+                                            'Stops live ingestion and removes this lane from active maps and health panels. Historical events remain searchable in the Event Log and Reports.',
+                                        buttonLabel: copy.delete,
+                                        disabled: busy,
+                                        testId: 'admin-lane-danger-delete-btn',
+                                        onAction: () => {
+                                            const matched =
+                                                lanes.find((l) => l.id === editingDetail.id) ??
+                                                ({
+                                                    id: editingDetail.id,
+                                                    name: editingDetail.name,
+                                                } as AdminLaneSummary);
+                                            setEditingDetail(null);
+                                            setEditDraft(null);
+                                            setEditDirty(false);
+                                            setDeleteTarget(matched);
+                                        },
+                                    },
+                                ]}
+                            />
+                        )}
+                    </Stack>
                 )}
             </AdminDialog>
 
@@ -770,9 +808,18 @@ export default function AdminLanesPanel({
                     </>
                 }
             >
-                <Typography variant="body2">
-                    {copy.confirmDeleteLaneBody.replace('{name}', deleteTarget?.name ?? '')}
-                </Typography>
+                <Stack spacing={1.25}>
+                    <AdminCautionBanner
+                        severity="critical"
+                        title={copy.dangerZoneHeading || 'Danger Zone'}
+                        description={copy.confirmDeleteLaneBody.replace('{name}', deleteTarget?.name ?? '')}
+                        testId="admin-lane-delete-caution"
+                    />
+                    <Typography variant="caption" color="text.secondary">
+                        {copy.retireLaneHistoryNote ||
+                            'Historical records (occupancies, alarms, N42 spectra, and reports) remain preserved in the Event Log, while the retired lane is hidden from the live Map and Status of Health.'}
+                    </Typography>
+                </Stack>
             </AdminDialog>
 
             {/* CSV Dry-Run Preview & Import Dialog */}
@@ -801,6 +848,15 @@ export default function AdminLanesPanel({
             >
                 {csvPreview && (
                     <Stack spacing={1.5}>
+                        <AdminCautionBanner
+                            severity="warning"
+                            title={copy.cautionCsvImportTitle || 'Caution: Bulk Lane Import'}
+                            description={
+                                copy.cautionCsvImportBody ||
+                                'Review all proposed lanes and retention changes carefully before confirming. This import updates live configuration and is recorded in the Settings Audit Log.'
+                            }
+                            testId="admin-csv-caution-banner"
+                        />
                         <Alert severity="info">
                             {copy.csvPreviewSummary
                                 .replace('{total}', String(csvPreview.totalRows))

@@ -24,6 +24,7 @@ import SaveRoundedIcon from '@mui/icons-material/SaveRounded';
 import Link from 'next/link';
 import type { AdminTabKey } from '../AdminWorkspace';
 import SchemaDrivenConfigForm, { SchemaFormLabels } from '../SchemaDrivenConfigForm';
+import { AdminCautionBanner } from '../AdminDangerZone';
 import ModuleReadmeDrawer from '../ModuleReadmeDrawer';
 import {
     AdminModuleDetail,
@@ -233,6 +234,16 @@ export default function AdminOscarServicePanel({
                     {notice}
                 </Alert>
             )}
+
+            <AdminCautionBanner
+                severity="warning"
+                title={copy.cautionServiceTitle || 'Caution: Global OSCAR Service Settings'}
+                description={
+                    copy.cautionServiceBody ||
+                    'Changes here affect storage retention, background purge schedules, EML calibration, and live operations across all lanes on this node. Every saved change is recorded in the Settings Audit Log.'
+                }
+                testId="admin-service-caution-banner"
+            />
 
             {loading ? (
                 <Stack direction="row" spacing={1.5} alignItems="center" sx={{ py: 4 }}>

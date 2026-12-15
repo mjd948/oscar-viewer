@@ -202,7 +202,8 @@ export function isKromekD5Lane(lane: LaneSystemInspectionTarget | null | undefin
  * or keyword: by stream shape alone, a gamma alarm stream makes a lane look like a portal.
  */
 export function isLiveAlarmMobileLane(lane: LaneSystemInspectionTarget | null | undefined): boolean {
-    return isMobileDetectorLane(lane) && (lane?.datastreams ?? []).some((ds) => isGammaDataStream(ds));
+    return isMobileDetectorLane(lane)
+        && (lane?.datastreams ?? []).some((ds) => isGammaDataStream(ds) || isNeutronDataStream(ds));
 }
 
 /**

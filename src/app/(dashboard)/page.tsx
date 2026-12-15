@@ -123,6 +123,9 @@ export default function DashboardPage() {
         const nextLaneCollections = new Map<string, {lane: LaneMapEntry, collection: LaneDSColl}>();
 
         for (const [laneid, lane] of laneMap.entries()) {
+            if (lane.isRetired) {
+                continue;
+            }
             const cached = laneCollectionsRef.current.get(laneid);
             const laneDSColl = cached?.lane === lane ? cached.collection : new LaneDSColl();
 
@@ -179,6 +182,14 @@ export default function DashboardPage() {
             ssr: false
         }
     ), []);
+
+    const activeLaneCount = useMemo(() => {
+        let count = 0;
+        laneMap.forEach((lane) => {
+            if (!lane.isRetired) count += 1;
+        });
+        return count;
+    }, [laneMap]);
 
     const showLeftColumn = widgetVisibility.laneStatus || widgetVisibility.eventTable;
     const showRightColumn = isDesktop && widgetVisibility.quickView;
@@ -344,7 +355,7 @@ export default function DashboardPage() {
                     ) : (
                         <Grid item xs={12} sx={{ minInlineSize: 0 }}>
                             <CollapsedLaneExceptionStrip
-                                laneCount={laneMap.size}
+                                laneCount={activeLaneCount}
                                 activeLiveAlarms={activeLiveAlarms}
                                 onExpand={() => toggleWidget("laneStatus")}
                                 onSelectLane={(laneName) => dispatch(setCurrentLane(laneName))}

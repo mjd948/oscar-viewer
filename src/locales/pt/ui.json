@@ -815,6 +815,10 @@
   "webrelayTestSuccess": "Conectado a {host}:{port} ({path}, {ms} ms) — R1={r1} R2={r2} R3={r3} R4={r4}.",
   "webrelayHostRequiredError": "Insira um host ou endereço IPv4 válido do WebRelay antes de ativar ou testar.",
   "mobileNoDataSince": "Sem dados desde {time}",
+  "mobilePositionAsOf": "Posição em {time}",
+  "mobileDoseRate": "Taxa de dose",
+  "mobileDetectorBattery": "Bateria do detector",
+  "mobilePhoneBattery": "Bateria do telefone",
   "viewEvent": "VER EVENTO",
   "mobileFaultsNotMonitored": "Falhas de portal e ocupação prolongada não são monitoradas em detectores móveis",
   "gpsLocation": "Localização GPS",
@@ -1577,5 +1581,7 @@
   "hostAdminVhdxCompactConfirmBody": "OSCAR e PostgreSQL serão interrompidos brevemente (1-2 minutos) para executar CHECKPOINT no PostgreSQL, liberar blocos ext4 não usados, compactar ext4.vhdx e reiniciar verificando a integridade. Energia AC é obrigatória (falha segura em bateria). Enquanto aguarda um backup ativo, o OSCAR permanece online e você pode cancelar a espera antes do desligamento.",
   "hostAdminVhdxCompactConfirmBtn": "Iniciar compactação segura",
   "adminConsole": "Console de Administração",
-  "exportSiteReference": "Exportar referência do site"
+  "exportSiteReference": "Exportar referência do site",
+  "hostAdminCautionTitle": "Atenção: Administração do Sistema Operacional do Host",
+  "hostAdminCautionBody": "As ações abaixo executam no sistema do host pela ponte administrativa isolada (política UPS, certificados TLS, retenções de arquivo e acesso remoto). Cada solicitação é gravada no Log de Auditoria."
 }

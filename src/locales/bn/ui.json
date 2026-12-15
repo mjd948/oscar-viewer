@@ -815,6 +815,10 @@
   "webrelayTestSuccess": "{host}:{port}-এর সাথে সংযুক্ত ({path}, {ms} ms) — R1={r1} R2={r2} R3={r3} R4={r4}।",
   "webrelayHostRequiredError": "সক্রিয় বা পরীক্ষা করার আগে একটি বৈধ WebRelay হোস্ট বা IPv4 ঠিকানা লিখুন।",
   "mobileNoDataSince": "{time} থেকে কোনো তথ্য নেই",
+  "mobilePositionAsOf": "{time} পর্যন্ত অবস্থান",
+  "mobileDoseRate": "ডোজ হার",
+  "mobileDetectorBattery": "ডিটেক্টরের ব্যাটারি",
+  "mobilePhoneBattery": "ফোনের ব্যাটারি",
   "viewEvent": "ঘটনা দেখুন",
   "mobileFaultsNotMonitored": "মোবাইল ডিটেক্টরে পোর্টাল ত্রুটি ও দীর্ঘায়িত অতিক্রমণ পর্যবেক্ষণ করা হয় না",
   "gpsLocation": "GPS অবস্থান",
@@ -1577,5 +1581,7 @@
   "hostAdminVhdxCompactConfirmBody": "PostgreSQL CHECKPOINT, অব্যবহৃত ext4 ব্লক ট্রিম, ext4.vhdx কমপ্যাক্ট এবং স্বয়ংক্রিয় রিস্টার্ট ও স্বাস্থ্য যাচাইয়ের জন্য OSCAR এবং PostgreSQL সংক্ষিপ্তভাবে (সাধারণত 1-2 মিনিট) বন্ধ থাকবে। AC পাওয়ার প্রয়োজন; ব্যাটারিতে নিরাপদে বাতিল হবে। অপেক্ষার সময় OSCAR অনলাইন থাকবে এবং বন্ধ শুরু হওয়ার আগে বাতিল করা যাবে।",
   "hostAdminVhdxCompactConfirmBtn": "নিরাপদ কমপ্যাকশন শুরু করুন",
   "adminConsole": "অ্যাডমিন কনসোল",
-  "exportSiteReference": "সাইট রেফারেন্স এক্সপোর্ট করুন"
+  "exportSiteReference": "সাইট রেফারেন্স এক্সপোর্ট করুন",
+  "hostAdminCautionTitle": "সতর্কতা: হোস্ট অপারেটিং সিস্টেম প্রশাসন",
+  "hostAdminCautionBody": "নিচের কার্যক্রমগুলো পৃথক হোস্ট-অ্যাডমিন ব্রিজের মাধ্যমে হোস্ট ওএসে চালানো হয় (UPS নীতি, TLS সার্টিফিকেট, আর্কাইভ হোল্ড ও রিমোট অ্যাক্সেস)। প্রতিটি অনুরোধ সেটিংস অডিট লগে নথিভুক্ত হয়।"
 }

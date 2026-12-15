@@ -778,6 +778,9 @@ describe("OSCAR-MIKE phone lanes", () => {
         expect(toEpochMs(ms / 1000)).to.equal(ms);
         expect(toEpochMs(ms)).to.equal(ms);
         expect(toEpochMs("not a time")).to.equal(null);
+        expect(toEpochMs(0)).to.equal(null);
+        expect(toEpochMs("   ")).to.equal(null);
+        expect(toEpochMs(true)).to.equal(null);
     });
 
     it("reads and escapes the popup readings from gammaCounts, neutronCounts and status", () => {
@@ -805,6 +808,8 @@ describe("OSCAR-MIKE phone lanes", () => {
         expect(html).to.include("64 %");
         expect(html).not.to.include("<img");
         expect(html).to.include(escapeHtml(`<img src=x onerror="alert(1)">`));
+        expect(html).to.include("padding-inline-end:8px;text-align:start");
+        expect(html).to.include('dir="ltr"');
         expect(mobileReadingsHtml({doseUSvh: 1.5}, label, "fr")).to.include("1,5 µSv/h");
         expect(mobileReadingsHtml({gammaCps: 12}, label, "en")).not.to.include('data-reading="neutron"');
 

@@ -264,6 +264,7 @@ export class Node implements INode {
     operationalViewCatalogPromise: Promise<OperationalViewCatalog> | null = null;
     private rawNetworkProperties: Record<string, any>;
     private discoveredSystems: any[] | null = null;
+    private discoveredActiveLaneUids: Set<string> | null = null;
     private operationalViewKeywordsBySystemId: Map<string, string[]> | null = null;
 
     constructor(options: NodeOptions) {
@@ -400,6 +401,45 @@ export class Node implements INode {
             : `https://${this.address}:${this.port}${this.oshPathRoot}/buckets`;
     }
 
+    getDiagnosticsEndpoint(noProtocolPrefix: boolean = false) {
+        return noProtocolPrefix ? `${this.address}:${this.port}${this.oshPathRoot}/oscar/diagnostics`
+            : `https://${this.address}:${this.port}${this.oshPathRoot}/oscar/diagnostics`;
+    }
+
+    async fetchActiveLaneUids(): Promise<Set<string> | null> {
+        if (!this.address) {
+            return null;
+        }
+        try {
+            const ep = `${this.getDiagnosticsEndpoint()}/active-lanes`;
+            const headers = {
+                ...this.getBasicAuthHeader(),
+                Accept: 'application/json',
+            };
+            const response = await fetch(ep, {
+                method: 'GET',
+                mode: 'cors',
+                credentials: resolveFetchCredentials(ep, headers),
+                headers,
+            });
+            if (!response.ok) {
+                return null;
+            }
+            const payload = await response.json();
+            if (!payload || payload.available !== true || !Array.isArray(payload.activeLaneUids)) {
+                return null;
+            }
+            return new Set(
+                payload.activeLaneUids.filter(
+                    (uid: unknown): uid is string => typeof uid === 'string' && uid.trim().length > 0,
+                ),
+            );
+        } catch {
+            // Pre-4.5.5 peers or mocked transports gracefully fall back to showing all lanes.
+            return null;
+        }
+    }
+
     getBasicAuthHeader() {
         if (this.auth.token && this.auth.token.trim().length > 0) {
             return {"Authorization": `Bearer ${this.auth.token.trim()}`};
@@ -445,8 +485,11 @@ export class Node implements INode {
         options?: {throwOnError?: boolean},
     ): Promise<Map<string, LaneMapEntry>> {
         let systems: any[] | undefined;
+        let activeLaneUids: Set<string> | null = null;
         try {
+            const activePromise = this.fetchActiveLaneUids();
             systems = await this.fetchSystems();
+            activeLaneUids = await activePromise;
         } catch (error) {
             if (isAuthRejectionStatusOrError(error)) {
                 invalidateDiscoveryMetadataCache({nodeEndpoint: this.getConnectedSystemsEndpoint(false)});
@@ -455,6 +498,7 @@ export class Node implements INode {
                 throw error;
             }
             this.discoveredSystems = null;
+            this.discoveredActiveLaneUids = null;
             this.operationalViewKeywordsBySystemId = null;
             this.operationalViewCatalogPromise = null;
             console.warn("Node is not reachable, check endpoint properties", error);
@@ -466,10 +510,12 @@ export class Node implements INode {
 
         if (!systems || systems.length == 0) {
             this.discoveredSystems = [];
+            this.discoveredActiveLaneUids = activeLaneUids;
             return new Map<string, LaneMapEntry>();
         }
 
         this.discoveredSystems = systems;
+        this.discoveredActiveLaneUids = activeLaneUids;
 
         // The systems collection is GeoJSON and does not include SensorML
         // keywords. Load the full lane descriptions only when a scoped view
@@ -481,7 +527,7 @@ export class Node implements INode {
             await this.loadOperationalViewKeywordsBounded(laneSystems);
         }
 
-        return this.buildLaneMapFromSystems(systems, viewKey);
+        return this.buildLaneMapFromSystems(systems, viewKey, activeLaneUids);
     }
 
     /**
@@ -502,10 +548,15 @@ export class Node implements INode {
 
         if (systems.length === 0) {
             this.discoveredSystems = [];
+            this.discoveredActiveLaneUids = null;
             return new Map<string, LaneMapEntry>();
         }
 
+        const cachedActiveUids = Array.isArray(snapshot.activeLaneUids)
+            ? new Set(snapshot.activeLaneUids.filter((u): u is string => typeof u === "string" && u.trim().length > 0))
+            : null;
         this.discoveredSystems = systems;
+        this.discoveredActiveLaneUids = cachedActiveUids;
 
         if (viewKey !== null) {
             const keywordCache = new Map<string, string[]>();
@@ -531,7 +582,7 @@ export class Node implements INode {
             }
         }
 
-        const laneMap = this.buildLaneMapFromSystems(systems, viewKey);
+        const laneMap = this.buildLaneMapFromSystems(systems, viewKey, cachedActiveUids);
         if (laneMap.size === 0) {
             return laneMap;
         }
@@ -597,10 +648,15 @@ export class Node implements INode {
             systems,
             datastreams: [...datastreamById.values(), ...anonDatastreams],
             controlStreams: [...controlStreamById.values(), ...anonControlStreams],
+            activeLaneUids: this.discoveredActiveLaneUids ? [...this.discoveredActiveLaneUids] : null,
         };
     }
 
-    private buildLaneMapFromSystems(systems: any[], viewKey: string | null): Map<string, LaneMapEntry> {
+    private buildLaneMapFromSystems(
+        systems: any[],
+        viewKey: string | null,
+        activeLaneUids: Set<string> | null = null,
+    ): Map<string, LaneMapEntry> {
         systems.sort((a, b) => {
             const aIsLane = a.properties.properties?.uid.startsWith(LANE_SYSTEM_UID_PREFIX) ? 0 : 1;
             const bIsLane = b.properties.properties?.uid.startsWith(LANE_SYSTEM_UID_PREFIX) ? 0 : 1;
@@ -685,6 +741,25 @@ export class Node implements INode {
             }
         }
 
+        if (activeLaneUids !== null) {
+            for (const entry of laneMap.values()) {
+                const laneSystems = (entry.systems ?? []).filter(
+                    (s: any) =>
+                        typeof s?.properties?.properties?.uid === "string"
+                        && s.properties.properties.uid.startsWith(LANE_SYSTEM_UID_PREFIX),
+                );
+                const activeLaneSys = laneSystems.find((s: any) =>
+                    activeLaneUids.has(s.properties.properties.uid),
+                );
+                if (activeLaneSys) {
+                    entry.setLaneSystem(activeLaneSys);
+                    entry.setIsRetired(false);
+                } else {
+                    entry.setIsRetired(true);
+                }
+            }
+        }
+
         return laneMap;
     }
 
@@ -737,6 +812,9 @@ export class Node implements INode {
 
     adoptDiscoveryCacheFrom(source: Node): void {
         this.discoveredSystems = source.discoveredSystems ?? null;
+        this.discoveredActiveLaneUids = source.discoveredActiveLaneUids
+            ? new Set(source.discoveredActiveLaneUids)
+            : null;
         this.operationalViewKeywordsBySystemId = source.operationalViewKeywordsBySystemId
             ? new Map(source.operationalViewKeywordsBySystemId)
             : null;
@@ -746,6 +824,7 @@ export class Node implements INode {
     invalidateOperationalViewCatalog(): void {
         this.operationalViewCatalogPromise = null;
         this.discoveredSystems = null;
+        this.discoveredActiveLaneUids = null;
         this.operationalViewKeywordsBySystemId = null;
         invalidateDiscoveryMetadataCache({nodeEndpoint: this.getConnectedSystemsEndpoint(false)});
     }
@@ -775,8 +854,19 @@ export class Node implements INode {
                 return buildOperationalViewCatalog([]);
 
             this.discoveredSystems = systems;
-            const laneSystems = systems.filter((system) =>
-                system?.properties?.properties?.uid?.startsWith(LANE_SYSTEM_UID_PREFIX));
+            let activeLaneUids = this.discoveredActiveLaneUids ?? null;
+            if (forceRefresh || activeLaneUids === null) {
+                const fetchedActive = await this.fetchActiveLaneUids();
+                if (fetchedActive !== null) {
+                    activeLaneUids = fetchedActive;
+                    this.discoveredActiveLaneUids = fetchedActive;
+                }
+            }
+            const laneSystems = systems.filter((system) => {
+                const uid = system?.properties?.properties?.uid;
+                if (!uid?.startsWith(LANE_SYSTEM_UID_PREFIX)) return false;
+                return activeLaneUids === null || activeLaneUids.has(uid);
+            });
             await this.loadOperationalViewKeywordsBounded(laneSystems);
             return buildOperationalViewCatalog(laneSystems);
         })();

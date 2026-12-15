@@ -49,6 +49,8 @@ export interface SchemaFormLabels {
     hidePasswordAria: string;
     mapKeyLabel?: string;
     mapValueLabel?: string;
+    lockedInfraFieldBadge?: string;
+    lockedInfraBanner?: string;
 }
 
 export interface SchemaDrivenConfigFormProps {
@@ -56,6 +58,7 @@ export interface SchemaDrivenConfigFormProps {
     value: AdminSanitizedConfig;
     onChange: (next: AdminSanitizedConfig) => void;
     disabled?: boolean;
+    lockedFields?: string[];
     labels: SchemaFormLabels;
 }
 
@@ -153,6 +156,7 @@ export default function SchemaDrivenConfigForm({
     value,
     onChange,
     disabled = false,
+    lockedFields,
     labels,
 }: SchemaDrivenConfigFormProps) {
     const [visibleSecrets, setVisibleSecrets] = useState<Record<string, boolean>>({});
@@ -163,6 +167,7 @@ export default function SchemaDrivenConfigForm({
         : undefined;
 
     const effectiveDisabled = disabled || schema.readOnly;
+    const lockedFieldSet = new Set(lockedFields ?? []);
     const secretsMeta = value.__secrets ?? {};
     const clearSecretsList = Array.isArray(value.__clearSecrets) ? value.__clearSecrets : [];
 
@@ -184,7 +189,12 @@ export default function SchemaDrivenConfigForm({
     ): React.ReactNode => {
         const dotPath = toDotPath(pathSegments);
         const fieldValue = getValueAtPath(value, pathSegments);
-        const isDisabled = effectiveDisabled || Boolean(field.readOnly);
+        const isServerLocked =
+            lockedFieldSet.has(field.name) || lockedFieldSet.has(dotPath);
+        const isDisabled = effectiveDisabled || Boolean(field.readOnly) || isServerLocked;
+        const effectiveLabel = isServerLocked
+            ? `${field.label} (${labels.lockedInfraFieldBadge || 'Server-locked'})`
+            : field.label;
 
         if (field.type === 'boolean') {
             return (
@@ -203,7 +213,7 @@ export default function SchemaDrivenConfigForm({
                         label={
                             <Box>
                                 <Typography variant="body2" fontWeight={600}>
-                                    {field.label}
+                                    {effectiveLabel}
                                 </Typography>
                                 {field.description && (
                                     <Typography variant="caption" color="text.secondary" display="block">
@@ -225,8 +235,18 @@ export default function SchemaDrivenConfigForm({
                 <Box key={dotPath}>
                     <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
                         <Typography variant="body2" fontWeight={600}>
-                            {field.label}
+                            {effectiveLabel}
                         </Typography>
+                        {isServerLocked && (
+                            <Chip
+                                size="small"
+                                color="warning"
+                                variant="outlined"
+                                icon={<LockRoundedIcon fontSize="small" aria-hidden="true" />}
+                                label={labels.lockedInfraFieldBadge || 'Server-locked'}
+                                data-testid={`schema-locked-badge-${dotPath}`}
+                            />
+                        )}
                         {hasSecret && !isCleared && (
                             <Chip
                                 size="small"
@@ -313,7 +333,7 @@ export default function SchemaDrivenConfigForm({
                     select
                     fullWidth
                     size="small"
-                    label={field.label}
+                    label={effectiveLabel}
                     required={Boolean(field.required)}
                     disabled={isDisabled}
                     value={currentVal}
@@ -352,11 +372,26 @@ export default function SchemaDrivenConfigForm({
                     fullWidth
                     size="small"
                     type="number"
-                    label={field.label}
+                    label={effectiveLabel}
                     required={Boolean(field.required)}
                     disabled={isDisabled}
                     value={strVal}
                     helperText={field.description}
+                    InputProps={
+                        isServerLocked
+                            ? {
+                                  endAdornment: (
+                                      <InputAdornment position="end">
+                                          <LockRoundedIcon
+                                              fontSize="small"
+                                              color="action"
+                                              aria-hidden="true"
+                                          />
+                                      </InputAdornment>
+                                  ),
+                              }
+                            : undefined
+                    }
                     inputProps={{
                         step: field.type === 'integer' ? 1 : 'any',
                         ...(field.min !== undefined ? { min: field.min } : {}),
@@ -387,7 +422,7 @@ export default function SchemaDrivenConfigForm({
                     multiline
                     minRows={3}
                     size="small"
-                    label={field.label}
+                    label={effectiveLabel}
                     required={Boolean(field.required)}
                     disabled={isDisabled}
                     value={typeof fieldValue === 'string' ? fieldValue : fieldValue != null ? String(fieldValue) : ''}
@@ -851,7 +886,7 @@ export default function SchemaDrivenConfigForm({
                 key={dotPath}
                 fullWidth
                 size="small"
-                label={field.label}
+                label={effectiveLabel}
                 required={Boolean(field.required)}
                 disabled={isDisabled}
                 value={typeof fieldValue === 'string' ? fieldValue : fieldValue != null ? String(fieldValue) : ''}
@@ -863,6 +898,22 @@ export default function SchemaDrivenConfigForm({
                     ...(field.pattern ? { pattern: field.pattern } : {}),
                     'data-testid': `schema-field-${dotPath}`,
                 }}
+                InputProps={
+                    isServerLocked
+                        ? {
+                              endAdornment: (
+                                  <InputAdornment position="end">
+                                      <LockRoundedIcon
+                                          fontSize="small"
+                                          color="action"
+                                          aria-hidden="true"
+                                          data-testid={`schema-locked-icon-${dotPath}`}
+                                      />
+                                  </InputAdornment>
+                              ),
+                          }
+                        : undefined
+                }
             />
         );
     };
@@ -886,6 +937,18 @@ export default function SchemaDrivenConfigForm({
                     data-testid="admin-protected-security-alert"
                 >
                     {labels.managedInUsersAlert}
+                </Alert>
+            )}
+            {lockedFieldSet.size > 0 && !schema.managedInUsersConsole && (
+                <Alert
+                    severity="warning"
+                    icon={<LockRoundedIcon fontSize="small" aria-hidden="true" />}
+                    data-testid="admin-locked-fields-alert"
+                >
+                    {(
+                        labels.lockedInfraBanner ||
+                        'Server-locked infrastructure fields ({fields}) are read-only in the browser to protect host filesystem and network bindings.'
+                    ).replace('{fields}', Array.from(lockedFieldSet).join(', '))}
                 </Alert>
             )}
             {schema.fields.map((field) => renderField(field, [field.name]))}

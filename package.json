@@ -1,7 +1,7 @@
 {
   "name": "OSCAR-Viewer",
-  "version": "4.5.0",
-  "description": "Web operator and administration interface for ORNL OSCAR (Open Source Central Alarm Monitoring)",
+  "version": "4.5.5",
+  "description": "Web operator and administration interface for ORNL OSCAR (Open Source Central Alarm and Response)",
   "main": "index.js",
   "scripts": {
     "prebuild": "npm run validate:dependencies && npm run validate:locales && npm run validate:invariants && node scripts/clean-build-output.js",

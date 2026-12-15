@@ -815,6 +815,10 @@
   "webrelayTestSuccess": "{host}:{port} ({path}, {ms} ms) से कनेक्ट हुआ — R1={r1} R2={r2} R3={r3} R4={r4}।",
   "webrelayHostRequiredError": "सक्षम करने या परीक्षण करने से पहले एक मान्य WebRelay होस्ट या IPv4 पता दर्ज करें।",
   "mobileNoDataSince": "{time} से कोई डेटा नहीं",
+  "mobilePositionAsOf": "{time} तक की स्थिति",
+  "mobileDoseRate": "डोज़ दर",
+  "mobileDetectorBattery": "डिटेक्टर बैटरी",
+  "mobilePhoneBattery": "फ़ोन बैटरी",
   "viewEvent": "घटना देखें",
   "mobileFaultsNotMonitored": "मोबाइल संसूचकों पर पोर्टल खराबियाँ और विस्तारित आवागमन की निगरानी नहीं की जाती है",
   "gpsLocation": "GPS स्थान",
@@ -1577,5 +1581,7 @@
   "hostAdminVhdxCompactConfirmBody": "PostgreSQL CHECKPOINT, अप्रयुक्त ext4 ब्लॉक ट्रिम, ext4.vhdx कॉम्पैक्शन और स्वचालित पुनरारंभ के लिए OSCAR और PostgreSQL संक्षिप्त रूप से (आमतौर पर 1-2 मिनट) रुकेंगे। AC पावर आवश्यक है; बैटरी पर सुरक्षित रूप से अस्वीकार होगा। प्रतीक्षा के दौरान OSCAR ऑनलाइन रहेगा और बंद होने से पहले रद्द किया जा सकता है।",
   "hostAdminVhdxCompactConfirmBtn": "सुरक्षित कॉम्पैक्शन शुरू करें",
   "adminConsole": "एडमिन कंसोल",
-  "exportSiteReference": "साइट संदर्भ निर्यात करें"
+  "exportSiteReference": "साइट संदर्भ निर्यात करें",
+  "hostAdminCautionTitle": "सावधानी: होस्ट ऑपरेटिंग सिस्टम प्रशासन",
+  "hostAdminCautionBody": "नीचे दी गई क्रियाएँ पृथक होस्ट-एडमिन ब्रिज के माध्यम से होस्ट OS पर चलती हैं (UPS नीति, TLS प्रमाणपत्र, आर्काइव होल्ड और रिमोट एक्सेस)। प्रत्येक अनुरोध सेटिंग्स ऑडिट लॉग में दर्ज होता है।"
 }

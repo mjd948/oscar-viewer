@@ -181,11 +181,12 @@ export default function MapComponent({
     const mapcontainer: string = containerId;
     const rawLaneMap = useSelector((state: RootState) => selectLaneMap(state));
     const laneMap = useMemo(() => {
-        if (!allowedLaneNames) return rawLaneMap;
-        const allowed = new Set(allowedLaneNames);
         const filtered = new Map<string, LaneMapEntry>();
+        const allowed = allowedLaneNames ? new Set(allowedLaneNames) : null;
         rawLaneMap.forEach((entry, key) => {
-            if (allowed.has(key)) filtered.set(key, entry);
+            if (entry.isRetired) return;
+            if (allowed && !allowed.has(key)) return;
+            filtered.set(key, entry);
         });
         return filtered;
     }, [allowedLaneNames, rawLaneMap]);
@@ -384,6 +385,10 @@ export default function MapComponent({
             });
         }
         mobileLaneSetRef.current = nextMobileSet;
+        for (const key of Array.from(mobileReadingsRef.current.keys())) {
+            if (!nextMobileSet.has(key))
+                mobileReadingsRef.current.delete(key);
+        }
         setDataSourcesByLane(laneDSMap);
 
         // Seed lane markers immediately from the lane system GeoJSON geometry
@@ -425,7 +430,7 @@ export default function MapComponent({
                     if (!systemLocation)
                         console.warn(`No configured location is available for lane ${laneName}`);
                     return systemLocation
-                        ? {laneName, location: systemLocation, status: 'None', ...(mobile ? {mobile: true} : {})} as LaneMarkerState
+                        ? {laneName, location: systemLocation, status: 'None', ...(mobile ? {mobile: true} : {}), ...(liveCounts ? {liveCounts: true} : {})} as LaneMarkerState
                         : null;
                 }
 
@@ -443,11 +448,12 @@ export default function MapComponent({
                     const fromFix = liveCounts && observed != null && observed.lat === location.lat && observed.lon === location.lon;
                     const fixTime = fromFix ? fixTimeOf(results[0], results[0]?.result) : undefined;
                     return {laneName, location, status: 'None', ...(mobile ? {mobile: true} : {}),
+                        ...(liveCounts ? {liveCounts: true} : {}),
                         ...(fixTime != null ? {fixTime} : {})} as LaneMarkerState;
                 } catch (error) {
                     console.error(`Unable to load the latest location for lane ${laneName}`, error);
                     return systemLocation
-                        ? {laneName, location: systemLocation, status: 'None', ...(mobile ? {mobile: true} : {})} as LaneMarkerState
+                        ? {laneName, location: systemLocation, status: 'None', ...(mobile ? {mobile: true} : {}), ...(liveCounts ? {liveCounts: true} : {})} as LaneMarkerState
                         : null;
                 }
             }));
@@ -461,6 +467,7 @@ export default function MapComponent({
                         return {...marker, status: existing?.status ?? marker.status};
                     const liveFixArrived = existing?.lastFixAt != null && existing.lastFixAt > seededAt;
                     const location = liveFixArrived ? existing!.location : marker.location;
+                    const hasLiveCounts = Boolean(existing?.liveCounts || marker.liveCounts);
                     return {
                         ...marker,
                         location,
@@ -468,14 +475,14 @@ export default function MapComponent({
                         fitLocation: marker.location,
                         lastFixAt: existing?.lastFixAt ?? seededAt,
                         alarmUntil: existing?.alarmUntil,
-                        ...(existing?.liveCounts ? {
+                        ...(hasLiveCounts ? {
                             liveCounts: true,
-                            liveAlarm: existing.liveAlarm,
-                            lastPositionAt: existing.lastPositionAt,
+                            liveAlarm: existing?.liveAlarm,
+                            lastPositionAt: existing?.lastPositionAt ?? seededAt,
                             // a live fix that arrived before this seed is newer than the seed's
-                            fixTime: existing.lastPositionAt != null && existing.lastPositionAt > seededAt
+                            fixTime: existing?.lastPositionAt != null && existing.lastPositionAt > seededAt
                                 ? existing.fixTime
-                                : marker.fixTime ?? existing.fixTime,
+                                : marker.fixTime ?? existing?.fixTime,
                         } : {}),
                     };
                 }));
@@ -1053,6 +1060,15 @@ export default function MapComponent({
                     offset: L.point(-5, -15),
                 });
                 marker.on('click', () => dispatchRef.current(setCurrentLane(laneName)));
+                marker.on('popupopen', () => {
+                    const currentStatus = locationListRef.current.find((item) => item.laneName === laneName)?.status ?? 'None';
+                    const latestHtml = popupContentRef.current(laneName, currentStatus);
+                    const curCached = markerRenderCacheRef.current.get(marker!);
+                    if (curCached?.popupHtml !== latestHtml) {
+                        marker!.setPopupContent(latestHtml);
+                        if (curCached) markerRenderCacheRef.current.set(marker!, {...curCached, popupHtml: latestHtml});
+                    }
+                });
                 marker.bindPopup(nextPopupHtml, {offset: L.point(-5, -15)});
                 laneMarkerLayersRef.current.set(laneName, marker);
                 markerRenderCacheRef.current.set(marker, {iconKey, popupHtml: nextPopupHtml});
@@ -1318,11 +1334,12 @@ export default function MapComponent({
         const current = mobileReadingsRef.current.get(laneName);
         mobileReadingsRef.current.set(laneName, fillOnly ? {...update, ...current} : {...current, ...update});
         const marker = laneMarkerLayersRef.current.get(laneName);
-        if (!marker?.getPopup()) return;
+        if (!marker?.getPopup() || !marker.isPopupOpen()) return;
         const status = locationListRef.current.find((item) => item.laneName === laneName)?.status ?? 'None';
         const html = popupContentRef.current(laneName, status);
-        marker.setPopupContent(html);
         const cached = markerRenderCacheRef.current.get(marker);
+        if (cached?.popupHtml === html) return;
+        marker.setPopupContent(html);
         if (cached) markerRenderCacheRef.current.set(marker, {...cached, popupHtml: html});
     }
 

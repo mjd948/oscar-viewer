@@ -10,6 +10,7 @@ import { Alert, Box, Button, Stack, Typography } from '@mui/material';
 import AccountTreeRoundedIcon from '@mui/icons-material/AccountTreeRounded';
 import AdminPanelSettingsRoundedIcon from '@mui/icons-material/AdminPanelSettingsRounded';
 import CommuteRoundedIcon from '@mui/icons-material/CommuteRounded';
+import HistoryRoundedIcon from '@mui/icons-material/HistoryRounded';
 import HubRoundedIcon from '@mui/icons-material/HubRounded';
 import MapRoundedIcon from '@mui/icons-material/MapRounded';
 import SettingsApplicationsRoundedIcon from '@mui/icons-material/SettingsApplicationsRounded';
@@ -25,6 +26,7 @@ import AdminMobileDetectorsPanel from './panels/AdminMobileDetectorsPanel';
 import AdminSiteDiagramPanel from './panels/AdminSiteDiagramPanel';
 import AdminModulesCatalogPanel from './panels/AdminModulesCatalogPanel';
 import SiteReferencePanel from './panels/SiteReferencePanel';
+import AdminAuditLogPanel from './panels/AdminAuditLogPanel';
 import type { SchemaFormLabels } from './SchemaDrivenConfigForm';
 import './AdminWorkspace.css';
 
@@ -34,7 +36,8 @@ export type AdminTabKey =
     | 'mobile'
     | 'siteDiagram'
     | 'modules'
-    | 'siteReference';
+    | 'siteReference'
+    | 'auditLog';
 
 export interface AdminWorkspaceProps {
     embeddedInSandbox?: boolean;
@@ -51,6 +54,7 @@ const VALID_TABS: ReadonlySet<string> = new Set([
     'siteDiagram',
     'modules',
     'siteReference',
+    'auditLog',
 ]);
 
 function resolveInitialTab(propTab?: AdminTabKey): AdminTabKey {
@@ -119,6 +123,8 @@ export default function AdminWorkspace({
             hidePasswordAria: copy.hidePasswordAria,
             mapKeyLabel: copy.mapKeyLabel,
             mapValueLabel: copy.mapValueLabel,
+            lockedInfraFieldBadge: copy.lockedInfraFieldBadge,
+            lockedInfraBanner: copy.lockedInfraBanner,
         }),
         [copy]
     );
@@ -170,6 +176,12 @@ export default function AdminWorkspace({
                 label: copy.tabSiteReference,
                 icon: <AccountTreeRoundedIcon fontSize="small" aria-hidden="true" />,
                 testId: 'admin-tab-site-reference',
+            },
+            {
+                value: 'auditLog',
+                label: copy.tabAuditLog || 'Audit Log',
+                icon: <HistoryRoundedIcon fontSize="small" aria-hidden="true" />,
+                testId: 'admin-tab-audit-log',
             },
         ],
         [copy]
@@ -283,6 +295,7 @@ export default function AdminWorkspace({
                 {activeTab === 'siteReference' && (
                     <SiteReferencePanel locale={language} copy={copy} />
                 )}
+                {activeTab === 'auditLog' && <AdminAuditLogPanel copy={copy} />}
             </Box>
         </Stack>
     );

@@ -512,4 +512,141 @@ describe('Unified OSCAR /admin Console', () => {
         cy.get('[data-testid="schema-array-add-laneOptionsConfig.ffmpegConfig"]').click();
         cy.get('[data-testid="schema-field-laneOptionsConfig.ffmpegConfig[1].streamPath"]').should('have.value', '/cam');
     });
+
+    it('renders Caution Notices, Server-Locked infrastructure fields, Danger Zone, and Settings Audit Log diffs', () => {
+        cy.intercept('GET', '/sensorhub/oscar/admin/modules?*', {
+            statusCode: 200,
+            body: {
+                lang: 'en',
+                dir: 'ltr',
+                totalCount: 1,
+                runningCount: 1,
+                errorCount: 0,
+                countsByCategory: { infrastructure: 1 },
+                modules: [
+                    {
+                        id: 'http-1',
+                        name: 'HTTP Server',
+                        moduleClass: 'org.sensorhub.impl.service.HttpServer',
+                        configClass: 'org.sensorhub.impl.service.HttpServerConfig',
+                        category: 'infrastructure',
+                        state: 'STARTED',
+                        started: true,
+                        initialized: true,
+                        autoStart: true,
+                        lastError: null,
+                        hasReadme: false,
+                        isProtectedSecurityModule: false,
+                        isProtectedCoreModule: false,
+                        canStop: true,
+                        canDelete: true,
+                        cautionTier: 'infrastructure',
+                        lockedFields: ['staticDocRootUrl', 'httpPort'],
+                        localizedTypeName: 'HTTP Server',
+                        localizedDescription: '',
+                    },
+                ],
+            },
+        }).as('getInfraModules');
+
+        cy.intercept('GET', '/sensorhub/oscar/admin/modules/http-1*', {
+            statusCode: 200,
+            body: {
+                id: 'http-1',
+                name: 'HTTP Server',
+                localizedTypeName: 'HTTP Server',
+                started: true,
+                canStop: true,
+                canDelete: true,
+                cautionTier: 'infrastructure',
+                lockedFields: ['staticDocRootUrl', 'httpPort'],
+                readOnly: false,
+                managedInUsersConsole: false,
+                config: {
+                    name: 'HTTP Server',
+                    staticDocRootUrl: '/opt/oscar/web',
+                    httpPort: 8181,
+                },
+                schema: {
+                    className: 'org.sensorhub.impl.service.HttpServerConfig',
+                    title: 'HTTP Server',
+                    description: '',
+                    lang: 'en',
+                    dir: 'ltr',
+                    readOnly: false,
+                    managedInUsersConsole: false,
+                    fields: [
+                        { name: 'name', label: 'Module Name', description: '', type: 'string' },
+                        { name: 'staticDocRootUrl', label: 'Static Root', description: '', type: 'string' },
+                    ],
+                },
+            },
+        }).as('getInfraDetail');
+
+        cy.intercept('GET', '/sensorhub/oscar/admin/audit-log*', {
+            statusCode: 200,
+            body: {
+                entries: [
+                    {
+                        id: 'evt-1',
+                        ts: '2026-12-14T22:10:00Z',
+                        actor: 'admin',
+                        authMode: 'session',
+                        clientIp: '192.0.2.10',
+                        category: 'lane',
+                        action: 'update',
+                        targetType: 'LaneConfig',
+                        targetId: 'lane-1',
+                        targetName: 'Lane 01',
+                        outcome: 'success',
+                        httpStatus: 200,
+                        changedFields: ['laneName', 'rtspUrl'],
+                        changes: [
+                            { field: 'laneName', before: 'Lane 1', after: 'Lane 01' },
+                            { field: 'rtspUrl', before: 'rtsp://[REDACTED]@192.0.2.10/cam', after: 'rtsp://[REDACTED]@192.0.2.10/cam' },
+                        ],
+                        summary: 'Updated Lane 01',
+                    },
+                ],
+                returned: 1,
+                totalMatched: 1,
+                totalScanned: 1,
+                activeFileBytes: 512,
+                totalDiskBytes: 512,
+                maxTotalBytes: 10485760,
+                rotatedFiles: 0,
+                maxRotatedFiles: 4,
+                appendOnly: true,
+                truncated: false,
+            },
+        }).as('getAuditLog');
+
+        mountWorkspace({ initialTab: 'modules' });
+        cy.wait('@getInfraModules');
+        cy.get('[data-testid="admin-modules-caution-banner"]').should('be.visible');
+
+        cy.get('[data-testid="admin-module-edit-http-1"]').click();
+        cy.wait('@getInfraDetail');
+        cy.get('[data-testid="admin-module-caution-banner"]').should('be.visible');
+        cy.get('[data-testid="admin-locked-fields-alert"]').should('contain.text', 'staticDocRootUrl');
+        cy.get('[data-testid="schema-field-staticDocRootUrl"]').should('be.disabled');
+        cy.get('[data-testid="schema-locked-icon-staticDocRootUrl"]').should('be.visible');
+        cy.get('[data-testid="admin-module-danger-zone"]').should('be.visible');
+
+        // Trigger Danger Zone Delete -> typed-name confirmation gates infrastructure delete
+        cy.get('[data-testid="admin-module-danger-delete-btn"]').click();
+        cy.get('[data-testid="admin-module-delete-dialog"]').should('be.visible');
+        cy.get('[data-testid="admin-module-delete-confirm"]').should('be.disabled');
+        cy.get('[data-testid="admin-module-delete-confirm-input"]').type('HTTP Server');
+        cy.get('[data-testid="admin-module-delete-confirm"]').should('not.be.disabled');
+        cy.get('[data-testid="admin-module-delete-dialog"]').find('button').first().click();
+
+        // Switch to 7th Audit Log tab -> verify bounded badge & expandable redacted field diff
+        cy.get('[data-testid="admin-tab-audit-log"]').click();
+        cy.wait('@getAuditLog');
+        cy.get('[data-testid="admin-audit-append-only-badge"]').should('be.visible');
+        cy.get('[data-testid="admin-audit-row-evt-1"]').should('contain.text', 'Updated Lane 01');
+        cy.get('[data-testid="admin-audit-diff-toggle-evt-1"]').click();
+        cy.get('[data-testid="admin-audit-diff-table-evt-1"]').should('contain.text', '[REDACTED]');
+    });
 });

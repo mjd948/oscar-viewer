@@ -193,7 +193,8 @@ export function useGlobalAlarmStreamMonitor(options?: GlobalAlarmStreamMonitorOp
     useEffect(() => {
         if (activeLiveAlarms.length === 0 || laneMap.size === 0) return;
         for (const alarm of activeLiveAlarms) {
-            if (!laneMap.has(alarm.laneName)) {
+            const entry = laneMap.get(alarm.laneName);
+            if (!entry || entry.isRetired) {
                 dispatch(dismissLiveAlarm(alarm.laneName));
             }
         }
@@ -398,6 +399,9 @@ export function useGlobalAlarmStreamMonitor(options?: GlobalAlarmStreamMonitorOp
         const shouldDeferBackground = currentTarget.isLaneView && deferMs > 0;
 
         laneMap.forEach((lane, laneId) => {
+            if (lane.isRetired) {
+                return;
+            }
             if (!shouldDeferBackground || laneId === currentTarget.priorityLane) {
                 connectLane(laneId, lane);
             } else {

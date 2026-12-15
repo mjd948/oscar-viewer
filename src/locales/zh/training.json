@@ -416,12 +416,12 @@
       }
     },
     "sup-2": {
-      "chipLabel": "7 类报告与 UpSet",
-      "title": "全部 7 类报告、3 种范围与 UpSet SNM 联合分布分析",
+      "chipLabel": "9 类报告与 UpSet",
+      "title": "全部 9 类报告、3 种范围与 UpSet SNM 共现分析",
       "screenshotCaption": "研判报告中的 UpSet 联合分布图（带深红色 SNM 高亮）以及 PDF/CSV/JSON/XLSX 多格式导出界面。",
       "whyItMatters": "报告生成器 {{icon:report}}（`/report`，三柱条形图图标）可将原始通道式辐射监测活动转化为覆盖 7 种专用报告类型、3 种通道范围和 4 种导出格式的高管简报、值班审计、维护工单数据包及多次通行事件档案。",
       "steps": [
-        "打开报告生成器 {{icon:report}}（`/report`），了解 **7 类报告**各自的适用场景：(1) `RDS_SITE` — 全站高管 KPI、报警与 EML（`9998`/`9999`）比率、故障及存储健康；(2) `LANE` — 单通道 KPI 与每日趋势；(3) `EVENT` — 通行量、报警或健康状态的按日时间序列；(4) `ADJUDICATION` — `ALL_LANES` UpSet 报警与放射源类别联合分布图（深红色 SNM 柱条 + `其他 SNM` 汇总）及处置/同位素总计；(5) `ADJUDICATION_DETAILS` — 逐条列示每笔研判的审计明细表；(6) `VEHICLE_INCIDENT` — 针对单一车辆/集装箱编号的多次通行综合档案；(7) `SUBSYSTEM_HEALTH` — 流式子系统健康与维护历史报告包，包含活跃/已解决指标、诊断顾问检查项与技术员维修备注。",
+        "打开报告生成器 {{icon:report}} (`/report`) 并对比全部 **9 类报告**：`RDS_SITE`、`LANE`、`EVENT`、`ADJUDICATION`（UpSet SNM）、`ADJUDICATION_DETAILS`、`VEHICLE_INCIDENT`、`SUBSYSTEM_HEALTH`、`OPERATIONAL_ANALYTICS` 和 `OPERATOR_ASSESSMENT`（支持 HTML/JSON/CSV/PDF）。",
         "选择一个**范围**（`整个节点`、`运行视图` 或 `指定通道`）并生成一份 `ADJUDICATION` PDF 报告。查看内置在线预览：确认 `ALL_LANES` UpSet SNM 联合分布图（数据来源于沙箱预置的 `U-235 + Cs-137`、`Pu` 与 `Tc-99m` 报警）以及沙箱水印。",
         "将导出格式切换为 **Excel（`.xlsx`）**、**CSV（`.csv`）** 或 **JSON（`.json`）**，或为 `SCFU8572724` 生成一份 `VEHICLE_INCIDENT` 报告，查看完整的多次通行事件数据包。"
       ],
@@ -467,7 +467,7 @@
       "keyTerms": [
         {
           "term": "预测性子系统健康监测",
-          "meaning": "部署在 `/health` 与 `/lane-view` 上的循证式长期诊断体系，覆盖探测器、运动传感器、摄像头/OCR、移动设备、主机硬件与运行稳定性共 19 项内置指标。"
+          "meaning": "部署在 `/health` 与 `/lane-view` 上的循证式长期诊断体系，覆盖探测器、运动传感器、摄像头/OCR、移动设备、主机硬件与运行稳定性共 20 项内置指标。"
         },
         {
           "term": "批量维护分诊",
@@ -503,7 +503,7 @@
       "whyItMatters": "课程 3 从 0 个已配置通道起步，让管理员在分屏 SensorHub 管理界面 {{icon:split-admin}} 中安全演练添加固定通道 `Lane System` 与上传地理配准站点平面图，绝不波及生产传感器或 `config.json`。",
       "steps": [
         "点击上方的“打开分屏 SensorHub 管理界面” {{icon:split-admin}}，使 `/admin/` 与本培训向导并排显示。",
-        "右键点击 `Systems` 面板 -> `Add Module` -> `Lane System`（名称填 `DemoLane01`，UID 填 `tutorial-lane-01`，勾选 `Auto-Start`）。在 Location 下设置经纬度（供地图 {{icon:map}} 显示），然后在 `Lane Options` 下添加初始 RPM 配置（`Rapiscan`，Host `127.0.0.1`，Port `10099`，启用 EML）及初始摄像头配置（`Custom`，Host `127.0.0.1:8554`，Stream Path `/tutorial-cam`）。",
+        "在“通道与 CSV”选项卡（`/admin/`）点击添加通道（`DemoLane01`，Rapiscan RPM `127.0.0.1:10099`），打开编辑附加 FFmpeg 摄像头（`rtsp://127.0.0.1:8554/tutorial-cam`）并设置 UID `tutorial-lane-01`，然后点击保存并应用。",
         "点击 `保存并应用` 并 `Start` 启动该模块，随后在健康状态 {{icon:health}}（`/health`）中验证 `DemoLane01` 已成功上线！（在生产环境中，您还可在 `/admin/ 中的 OSCAR Service 选项卡 -> Site Diagram` 下上传带四角地理坐标的航拍站点平面图。）"
       ],
       "keyTerms": [
@@ -537,14 +537,14 @@
       }
     },
     "adm-2": {
-      "chipLabel": "CSV 批量同步",
+      "chipLabel": "CSV 导入与导出",
       "title": "一键批量导入通道配置表（config.csv）",
       "screenshotCaption": "SensorHub 管理界面 -> /admin/ 中的 OSCAR Service 选项卡 中的多通道 CSV 批量配置导入界面。",
       "whyItMatters": "在多通道大型口岸（最高可达 50 条通道），通过 SensorHub 管理界面 {{icon:split-admin}} 导入经校验的 `config.csv` 可在数秒内批量配好 RPM、RTSP 摄像头、地理坐标、EML 标志、OCR 设置与 `OperationalViews`，并支持随时导出为可审计的备份表格。",
       "steps": [
         "点击下方的“下载单通道教程 CSV”，保存 `tutorial-1-lane.csv`（已预配置指向回环地址 `127.0.0.1:10099` 与 `127.0.0.1:8554/tutorial-cam`，且 `archiveEnabled=false`）。",
-        "打开分屏 SensorHub 管理界面 {{icon:split-admin}} -> `/admin/ 中的 OSCAR Service 选项卡`，在 `Lane Configuration Spreadsheet` 处上传 `tutorial-1-lane.csv`，并点击 `Apply`。",
-        "点击 `返回查看器页面`，打开仪表板 {{icon:dashboard}}（`/`），确认 `DemoLane01` 已上线并正常推送实时视频 — 在生产环境中，您也可随时点击 `Download Current config.csv` 导出全站通道并在 Excel 中离线编辑。"
+        "打开分屏管理控制台 {{icon:split-admin}} -> 通道与 CSV 选项卡，点击导入 CSV 选择 `tutorial-1-lane.csv`，核对试运行预览与注意提示后点击确认并导入。",
+        "返回仪表板 {{icon:dashboard}} (`/`) 验证 `DemoLane01` 实时在线，并可随时使用导出 CSV 备份所有通道配置。"
       ],
       "keyTerms": [
         {
@@ -778,10 +778,10 @@
       "chipLabel": "移动巡检",
       "title": "配置与监控移动辐射探测器（RS-350 与 Kromek D5）",
       "screenshotCaption": "移动探测器系统在地图（/map）上的实时 GPS 轨迹点与 Cs-137 热点标记，配合通道视图（/lane-view）中的 1,024 道伽马能谱。",
-      "whyItMatters": "背负式与手持式移动巡检设备（`RS-350 Backpack` 与 `Kromek D5`）作为专用的 `Mobile Detector System` 通道运行，不启用固定通道摄像头或超时占用故障检测，可将实时 GPS 轨迹推送至地图 {{icon:map}} 并将 1,024 道能谱推送至 `/lane-view`。",
+      "whyItMatters": "背负式与手持式移动巡检设备（`RS-350 Backpack` 与 `Kromek D5 / OSCAR-MIKE`）作为专用的 `Mobile Detector System` 通道运行，不启用固定通道摄像头或超时占用故障检测，可将实时 GPS 轨迹推送至地图 {{icon:map}} 并将 1,024 道能谱推送至 `/lane-view`。",
       "steps": [
-        "点击上方的“打开分屏 SensorHub 管理界面” {{icon:split-admin}}，右键点击 Systems 面板 -> Add Module -> `Mobile Detector System`（名称填 `PatrolRS350`，UID 填 `patrol-rs350`，勾选 Auto-Start），选择 `RS-350 Backpack`（`RS-350`），并将 Host 设为 `127.0.0.1`、Port 设为 `10110`（内置回环移动巡检模拟器）。",
-        "点击 `保存并应用` 并 `Start` 启动该模块，使 `PatrolRS350` 连接 `127.0.0.1:10110` 并以 1 Hz 频率接收 STX/ETX ANSI N42.42 数据帧。",
+        "打开分屏管理控制台 {{icon:split-admin}} -> 移动探测器选项卡，点击添加移动探测器并创建 `PatrolRS350`（`RS-350 Backpack`，`127.0.0.1:10110`）；此处同样支持 `Kromek D5` 与 `OSCAR-MIKE 手机`。",
+        "点击创建（启用自动启动），让 `PatrolRS350` 以 1 Hz 流式发送 ANSI N42.42 帧，无需固定龙门摄像头。",
         "点击 `返回查看器页面`，打开地图 {{icon:map}}（`/map`）观看实时 GPS 轨迹与周期性 `Cs-137` 热点报警，随后进入 `/lane-view` 查看 1,024 道伽马能谱（`662 keV` 光电峰）与实时剂量率。"
       ],
       "keyTerms": [

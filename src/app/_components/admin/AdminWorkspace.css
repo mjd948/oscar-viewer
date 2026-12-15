@@ -165,12 +165,78 @@
     z-index: 2;
 }
 
+/* GitHub-style Caution Notices & Danger Zone */
+.oscar-caution-banner {
+    border-radius: 8px;
+    border: 1px solid rgba(217, 119, 6, 0.45);
+    border-inline-start: 4px solid #d97706;
+    background: rgba(217, 119, 6, 0.08);
+    padding-block: 10px;
+    padding-inline: 14px;
+}
+
+.oscar-caution-banner.is-critical {
+    border-color: rgba(220, 38, 38, 0.5);
+    border-inline-start-color: #dc2626;
+    background: rgba(220, 38, 38, 0.08);
+}
+
+.oscar-danger-zone {
+    border-radius: 10px;
+    border: 1px solid rgba(220, 38, 38, 0.55);
+    overflow: hidden;
+    margin-block-start: 16px;
+}
+
+.oscar-danger-zone-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-block: 10px;
+    padding-inline: 14px;
+    background: rgba(220, 38, 38, 0.1);
+    border-bottom: 1px solid rgba(220, 38, 38, 0.35);
+}
+
+.oscar-danger-zone-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 12px;
+    padding-inline: 14px;
+    border-bottom: 1px solid rgba(220, 38, 38, 0.22);
+}
+
+.oscar-danger-zone-row:last-child {
+    border-bottom: none;
+}
+
+.oscar-audit-diff-table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    margin-block-start: 6px;
+}
+
+.oscar-audit-diff-table th,
+.oscar-audit-diff-table td {
+    text-align: start;
+    padding-block: 4px;
+    padding-inline: 8px;
+    border: 1px solid var(--mui-palette-divider, rgba(148, 163, 184, 0.28));
+    vertical-align: top;
+}
+
 @media (forced-colors: active) {
     .oscar-admin-table-wrap,
     .oscar-admin-dialog,
     .oscar-admin-fieldset,
     .oscar-site-diagram-canvas,
-    .oscar-site-diagram-pin {
+    .oscar-site-diagram-pin,
+    .oscar-caution-banner,
+    .oscar-danger-zone {
         border: 1px solid CanvasText;
     }
 }

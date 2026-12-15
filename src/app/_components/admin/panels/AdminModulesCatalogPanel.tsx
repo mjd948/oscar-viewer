@@ -28,6 +28,7 @@ import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import RestartAltRoundedIcon from '@mui/icons-material/RestartAltRounded';
 import StopRoundedIcon from '@mui/icons-material/StopRounded';
 import AdminDialog, { AdminDialogSelect } from '../AdminDialog';
+import { AdminCautionBanner, AdminDangerZone } from '../AdminDangerZone';
 import ModuleReadmeDrawer from '../ModuleReadmeDrawer';
 import SchemaDrivenConfigForm, { SchemaFormLabels } from '../SchemaDrivenConfigForm';
 import {
@@ -86,6 +87,7 @@ export default function AdminModulesCatalogPanel({
 
     // Delete, README & expanded subsystem rows
     const [deleteTarget, setDeleteTarget] = useState<AdminModuleSummary | null>(null);
+    const [deleteConfirmText, setDeleteConfirmText] = useState('');
     const [readmeTarget, setReadmeTarget] = useState<{ id: string; name: string } | null>(null);
     const [expandedSubsystems, setExpandedSubsystems] = useState<Record<string, boolean>>({});
 
@@ -236,6 +238,7 @@ export default function AdminModulesCatalogPanel({
         try {
             await deleteAdminModule(deleteTarget.id);
             setDeleteTarget(null);
+            setDeleteConfirmText('');
             setNotice(copy.deletedNotice);
             await loadModules();
             onDataChanged?.();
@@ -248,6 +251,15 @@ export default function AdminModulesCatalogPanel({
 
     return (
         <Stack spacing={2} data-testid="admin-modules-panel">
+            <AdminCautionBanner
+                severity="warning"
+                title={copy.cautionAllModulesTitle || 'Caution: Advanced Module Catalog'}
+                description={
+                    copy.cautionAllModulesBody ||
+                    'This catalog exposes underlying HTTP, database, and driver modules. Prefer the Lanes, Mobile Detectors, and OSCAR Service tabs for routine changes; every modification here is recorded in the Settings Audit Log.'
+                }
+                testId="admin-modules-caution-banner"
+            />
             <Paper variant="outlined" sx={{ p: 1.5 }}>
                 <Stack
                     direction={{ xs: 'column', md: 'row' }}
@@ -620,16 +632,96 @@ export default function AdminModulesCatalogPanel({
                 }
             >
                 {editingDetail && editDraft && (
-                    <SchemaDrivenConfigForm
-                        schema={editingDetail.schema}
-                        value={editDraft}
-                        disabled={busy}
-                        labels={schemaLabels}
-                        onChange={(next) => {
-                            setEditDraft(next);
-                            setEditDirty(true);
-                        }}
-                    />
+                    <Stack spacing={2}>
+                        {editingDetail.cautionTier === 'infrastructure' && (
+                            <AdminCautionBanner
+                                severity="critical"
+                                title={copy.cautionInfraTitle || 'Caution: Core Infrastructure Module'}
+                                description={
+                                    copy.cautionInfraBody ||
+                                    'Misconfiguring HTTP, storage, or database infrastructure modules can disrupt operator access or stop data collection. Filesystem and port bindings are locked on the server.'
+                                }
+                                testId="admin-module-caution-banner"
+                            />
+                        )}
+                        {editingDetail.cautionTier === 'service' && (
+                            <AdminCautionBanner
+                                severity="warning"
+                                title={copy.cautionServiceTitle || 'Caution: Shared System Service'}
+                                description={
+                                    copy.cautionServiceBody ||
+                                    'Changes to shared system services affect all lanes and operators on this node and are recorded in the Settings Audit Log.'
+                                }
+                                testId="admin-module-caution-banner"
+                            />
+                        )}
+                        <SchemaDrivenConfigForm
+                            schema={editingDetail.schema}
+                            value={editDraft}
+                            disabled={busy}
+                            lockedFields={editingDetail.lockedFields}
+                            labels={schemaLabels}
+                            onChange={(next) => {
+                                setEditDraft(next);
+                                setEditDirty(true);
+                            }}
+                        />
+                        {(editingDetail.canStop || editingDetail.canDelete) && (
+                            <AdminDangerZone
+                                heading={copy.dangerZoneHeading || 'Danger Zone'}
+                                subtitle={
+                                    copy.dangerZoneModuleSubtitle ||
+                                    'High-impact module lifecycle actions are logged to the Settings Audit Log.'
+                                }
+                                testId="admin-module-danger-zone"
+                                items={[
+                                    ...(editingDetail.canStop && editingDetail.started
+                                        ? [
+                                              {
+                                                  id: 'stop',
+                                                  title: copy.dangerStopModuleTitle || 'Stop this module',
+                                                  description:
+                                                      copy.dangerStopModuleDesc ||
+                                                      'Stops live execution immediately until manually started again.',
+                                                  buttonLabel: copy.stop,
+                                                  disabled: busy,
+                                                  testId: 'admin-module-danger-stop-btn',
+                                                  onAction: () => {
+                                                      const id = editingDetail.id;
+                                                      setEditingDetail(null);
+                                                      setEditDraft(null);
+                                                      setEditDirty(false);
+                                                      void handleLifecycleById(id, 'stop');
+                                                  },
+                                              },
+                                          ]
+                                        : []),
+                                    ...(editingDetail.canDelete
+                                        ? [
+                                              {
+                                                  id: 'delete',
+                                                  title: copy.dangerDeleteModuleTitle || 'Delete this module',
+                                                  description:
+                                                      copy.dangerDeleteModuleDesc ||
+                                                      'Removes this module from live configuration. Historical database records remain intact.',
+                                                  buttonLabel: copy.delete,
+                                                  disabled: busy,
+                                                  testId: 'admin-module-danger-delete-btn',
+                                                  onAction: () => {
+                                                      const target = editingDetail;
+                                                      setEditingDetail(null);
+                                                      setEditDraft(null);
+                                                      setEditDirty(false);
+                                                      setDeleteConfirmText('');
+                                                      setDeleteTarget(target);
+                                                  },
+                                              },
+                                          ]
+                                        : []),
+                                ]}
+                            />
+                        )}
+                    </Stack>
                 )}
             </AdminDialog>
 
@@ -687,19 +779,38 @@ export default function AdminModulesCatalogPanel({
             <AdminDialog
                 open={Boolean(deleteTarget)}
                 title={copy.confirmDeleteTitle}
-                onClose={() => setDeleteTarget(null)}
+                onClose={() => {
+                    setDeleteTarget(null);
+                    setDeleteConfirmText('');
+                }}
                 testId="admin-module-delete-dialog"
                 closeAriaLabel={copy.cancel}
                 footer={
                     <>
-                        <Button type="button" variant="outlined" autoFocus onClick={() => setDeleteTarget(null)}>
+                        <Button
+                            type="button"
+                            variant="outlined"
+                            autoFocus
+                            onClick={() => {
+                                setDeleteTarget(null);
+                                setDeleteConfirmText('');
+                            }}
+                        >
                             {copy.cancel}
                         </Button>
                         <Button
                             type="button"
                             variant="contained"
                             color="error"
-                            disabled={busy}
+                            disabled={
+                                busy ||
+                                Boolean(
+                                    deleteTarget &&
+                                        deleteTarget.cautionTier &&
+                                        deleteTarget.cautionTier !== 'none' &&
+                                        deleteConfirmText.trim() !== deleteTarget.name
+                                )
+                            }
                             onClick={handleDelete}
                             data-testid="admin-module-delete-confirm"
                         >
@@ -708,9 +819,27 @@ export default function AdminModulesCatalogPanel({
                     </>
                 }
             >
-                <Typography variant="body2">
-                    {copy.confirmDeleteModuleBody.replace('{name}', deleteTarget?.name ?? '')}
-                </Typography>
+                <Stack spacing={1.5}>
+                    <AdminCautionBanner
+                        severity="critical"
+                        title={copy.dangerZoneHeading || 'Danger Zone'}
+                        description={copy.confirmDeleteModuleBody.replace('{name}', deleteTarget?.name ?? '')}
+                        testId="admin-module-delete-caution"
+                    />
+                    {deleteTarget && deleteTarget.cautionTier && deleteTarget.cautionTier !== 'none' && (
+                        <TextField
+                            fullWidth
+                            size="small"
+                            label={(copy.dangerTypeToConfirmLabel || 'Type "{name}" to confirm').replace(
+                                '{name}',
+                                deleteTarget.name
+                            )}
+                            value={deleteConfirmText}
+                            onChange={(e) => setDeleteConfirmText(e.target.value)}
+                            inputProps={{ 'data-testid': 'admin-module-delete-confirm-input' }}
+                        />
+                    )}
+                </Stack>
             </AdminDialog>
 
             <ModuleReadmeDrawer

@@ -617,14 +617,6 @@
     }
 }
 
-.oscar-sandbox-admin-iframe {
-    flex: 1 1 0%;
-    inline-size: 100%;
-    min-block-size: 0;
-    border: 0;
-    background-color: #ffffff;
-}
-
 .oscar-sr-only {
     position: absolute;
     inline-size: 1px;

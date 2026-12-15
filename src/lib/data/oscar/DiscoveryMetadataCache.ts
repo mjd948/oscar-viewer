@@ -21,6 +21,8 @@ export interface RawDiscoverySnapshot {
     systems: any[];
     datastreams: any[];
     controlStreams: any[];
+    /** Active configured lane/mobile UIDs from /oscar/diagnostics/active-lanes (null/omitted on pre-4.5.5 peers). */
+    activeLaneUids?: string[] | null;
 }
 
 export interface DiscoveryCacheEntry {
@@ -256,9 +258,15 @@ function hashCollection(items: any[], volatileKeys: ReadonlySet<string> | null =
  * and command time-extent fields that advance every second on active lanes).
  */
 export function computeDiscoverySnapshotFingerprint(snapshot: RawDiscoverySnapshot): string {
+    const baseSystemsHash = hashCollection(snapshot.systems);
+    const systemsHash = Array.isArray(snapshot.activeLaneUids)
+        ? fingerprintString(
+            `${baseSystemsHash}\u001c${snapshot.activeLaneUids.length}\u001c${[...snapshot.activeLaneUids].sort().join("\u001d")}`,
+        )
+        : baseSystemsHash;
     return [
         snapshot.systems.length,
-        hashCollection(snapshot.systems),
+        systemsHash,
         snapshot.datastreams.length,
         hashCollection(snapshot.datastreams, VOLATILE_DATASTREAM_FIELDS),
         snapshot.controlStreams.length,

@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.0 操作员快速指南与术语表",
+      "dialogTitle": "OSCAR 4.5.5 操作员快速指南与术语表",
       "dialogSubtitle": "以通俗易懂的方式说明控制台工作流、多格式报告以及通道式辐射监测术语。",
       "tabs": {
         "pages": "控制台页面",
@@ -22,7 +22,7 @@
         },
         {
           "title": "健康状态 (`/health`)",
-          "summary": "以摘要优先的 4 标签页控制台（`实时通道`、`维护问题`、`设备群矩阵与移动单元` 及 `主机、电源与规则`），顶部配有紧凑的整体态势条。可通过可点击状态胶囊筛选实时通道、按通道/节点搜索，并直接从通道的“维护”徽章跳转到紧凑分组诊断视图（`平铺`、`按问题类型`、`按通道`）。每张诊断卡片均以全部 4 种语言（`en`、`es`、`fr`、`el`）展示通俗易懂的本地化标题、观测遥测数据、可能原因、建议排查项与诊断顾问说明，并在底部附带低调的技术代码标签；勾选单行或分组标题复选框可打开吸顶“批量处置”工具栏（`转入维护处理`、`暂缓提醒`、`按当前基线忽略`、`标记已解决`、`重新打开` 或 `导出所选交接包`），支持统一备注、可选的按目标分组维护批注，以及自动 7 天维护前后对比验证结果标签（`已改善`、`无变化 — 建议升级处理`、`恶化 — 建议升级处理`、`等待 7 天窗口`）。通过 `维护交接 (NMT)` 可离线导出 Ed25519 签名的 QR/JSON/CSV 维护交接包及站点公钥（`.pem`），并导入闭环 NMT 维护回执（`OSCAR-SR:1:` 摄像头扫码、文件或文本）且提供试运行预览。还可查看 14/30 天 50 通道设备群健康矩阵、移动探测单元和跨站设备群基准对比入口，或打开 `/health?tab=infrastructure` 查看主机硬件、UPS 电池状态、TLS 证书健康度、历史汇总回填、评估规则与诊断顾问、设备群可靠性导出，以及独立的零 SSH 主机管理控制台。"
+          "summary": "以摘要优先的 4 标签页控制台（`实时通道`、`维护问题`、`设备群矩阵与移动单元` 及 `主机、电源与规则`），顶部配有紧凑的整体态势条。可通过可点击状态胶囊筛选实时通道、按通道/节点搜索，并直接从通道的“维护”徽章跳转到紧凑分组诊断视图（`平铺`、`按问题类型`、`按通道`）。每张诊断卡片均以全部 11 种受支持语言展示通俗易懂的本地化标题、观测遥测数据、可能原因、建议排查项与诊断顾问说明，并在底部附带低调的技术代码标签；勾选单行或分组标题复选框可打开吸顶“批量处置”工具栏（`转入维护处理`、`暂缓提醒`、`按当前基线忽略`、`标记已解决`、`重新打开` 或 `导出所选交接包`），支持统一备注、可选的按目标分组维护批注，以及自动 7 天维护前后对比验证结果标签（`已改善`、`无变化 — 建议升级处理`、`恶化 — 建议升级处理`、`等待 7 天窗口`）。通过 `维护交接 (NMT)` 可离线导出 Ed25519 签名的 QR/JSON/CSV 维护交接包及站点公钥（`.pem`），并导入闭环 NMT 维护回执（`OSCAR-SR:1:` 摄像头扫码、文件或文本）且提供试运行预览。还可查看 14/30 天 50 通道设备群健康矩阵、移动探测单元和跨站设备群基准对比入口，或打开 `/health?tab=infrastructure` 查看主机硬件、UPS 电池状态、TLS 证书健康度、历史汇总回填、评估规则与诊断顾问、设备群可靠性导出，以及独立的零 SSH 主机管理控制台。"
         },
         {
           "title": "地图 (`/map`)",
@@ -213,7 +213,7 @@
         },
         {
           "term": "移动探测器系统",
-          "meaning": "面向巡检便携式辐射监测仪（`RS-350 Backpack` ANSI N42.42 与 `Kromek D5`）的专用系统模块。在 `/map` 上显示实时 GPS 巡检轨迹与地理配准报警图钉，在 `/lane-view` 中呈现 1,024 道伽马能谱和剂量率遥测数据（含 `室内 / GPS 不可用` 回退状态），并自动隐藏固定通道专用的摄像头、OCR、WebRelay 和超时通行选项。"
+          "meaning": "面向巡检便携式辐射监测仪（`RS-350 Backpack` ANSI N42.42 与 `Kromek D5, OSCAR-MIKE Phone`）的专用系统模块。在 `/map` 上显示实时 GPS 巡检轨迹与地理配准报警图钉，在 `/lane-view` 中呈现 1,024 道伽马能谱和剂量率遥测数据（含 `室内 / GPS 不可用` 回退状态），并自动隐藏固定通道专用的摄像头、OCR、WebRelay 和超时通行选项。"
         },
         {
           "term": "UPS（不间断电源）与受控优雅关机",
@@ -228,8 +228,8 @@
           "meaning": "仪表板（`/`）上默认折叠的通道状态栏，使 50 通道站点的“活动报警表”直接呈现在首屏可见区域。仅在存在异常时显示非零问题胶囊（`摄像头离线`、`RPM 离线`、`防拆触发`、`维护项`）及快速跳转浮层——全部正常时仅显示紧凑的 `全部子系统正常` 徽章——并支持一键展开完整通道状态网格。"
         },
         {
-          "term": "维护诊断指标（19 项内置）与智能重新触发",
-          "meaning": "内置 19 项以实证为先的诊断规则，覆盖辐射探测器（含降雨氡冲刷上下文感知，可抑制误报的基线漂移告警同时保留二次查验规则）、通道交通运动、摄像头光学/OCR、移动探测器、主机健康/UPS 及运行稳定性。卡片以全部 4 种语言展示通俗易懂的本地化标题、观测遥测、可能原因、建议排查项、诊断顾问指导和远程支援备注，并在底部附带低调的技术代码标签。操作员可通过单行或分组标题复选框处理单项或一次批量选择多达 100 项指标，在吸顶批量处置栏中执行暂缓提醒（`24h`/`7d`/`30d`）、转入维护处理（从仪表板永久隐藏但在 `/health` 保持打开）、标记已解决（将监测计时重置为维修后数据）、重新打开，或按当前基线忽略（若异常率恶化或严重级别升级，“智能重新触发”将自动重新激活该指标），同时支持统一备注与可选的按目标维护批注。"
+          "term": "维护诊断指标（20 项内置）与智能重新触发",
+          "meaning": "内置 20 项以实证为先的诊断规则，覆盖辐射探测器（含降雨氡冲刷上下文感知，可抑制误报的基线漂移告警同时保留二次查验规则）、通道交通运动、摄像头光学/OCR、移动探测器、主机健康/UPS 及运行稳定性。卡片以全部 11 种语言展示通俗易懂的本地化标题、观测遥测、可能原因、建议排查项、诊断顾问指导和远程支援备注，并在底部附带低调的技术代码标签。操作员可通过单行或分组标题复选框处理单项或一次批量选择多达 100 项指标，在吸顶批量处置栏中执行暂缓提醒（`24h`/`7d`/`30d`）、转入维护处理（从仪表板永久隐藏但在 `/health` 保持打开）、标记已解决（将监测计时重置为维修后数据）、重新打开，或按当前基线忽略（若异常率恶化或严重级别升级，“智能重新触发”将自动重新激活该指标），同时支持统一备注与可选的按目标维护批注。"
         },
         {
           "term": "评估规则与诊断顾问 (/health)",
@@ -280,7 +280,7 @@
       "adminLinkLabel": "打开 SensorHub 管理界面与内置操作员手册 (/admin/)",
       "adminLinkDesc": "需要管理员登录。选择 OSCAR Service 或任意传感器模块，打开其 README 标签页即可阅读本地化手册。",
       "videoGuidesLinkLabel": "打开 OSCAR 操作视频指南 (`ORNL/oscar-video-guides`)",
-      "videoGuidesLinkDesc": "包含 40 个精简（< 2 分钟）配音/字幕录屏教程，涵盖 Ubuntu Server 裸机自动安装 U 盘（推荐生产部署）、手动 Ubuntu Server 及 Windows 11 + WSL 2 现场部署、零信任联邦中心、原生 UPS 监控与优雅受控关机、预测性子系统健康、维护前后验证与批量维护处置 (/health)、操作员评估与批量研判监督 (/national-view、/users)、多年期运营分析与跨站设备群基准对比 (/national-view)、可视化 20 条预测性维护规则编辑器与零 SSH 主机管理 (/extensions、/health)、启动与使用实操培训沙箱、自定义仪表板 (/dashboards)、移动辐射探测器（RS-350 与 Kromek D5）、按通道 WebRelay RPM 声光报警控制、USB NVMe 备份、可插拔扩展、离线 .pmtiles 地图、WCO Cargo UFF 16 位 X 射线查验、通道配置、研判流程、EML、车辆 OCR、用户与通行密钥、多站点联邦、支持诊断包以及多格式报告。",
+      "videoGuidesLinkDesc": "包含 44 个精简（< 2 分钟）配音/字幕录屏教程，涵盖 Ubuntu Server 裸机自动安装 U 盘（推荐生产部署）、手动 Ubuntu Server 及 Windows 11 + WSL 2 现场部署、零信任联邦中心、原生 UPS 监控与优雅受控关机、预测性子系统健康、维护前后验证与批量维护处置 (/health)、操作员评估与批量研判监督 (/national-view、/users)、多年期运营分析与跨站设备群基准对比 (/national-view)、可视化 20 条预测性维护规则编辑器与零 SSH 主机管理 (/extensions、/health)、启动与使用实操培训沙箱、自定义仪表板 (/dashboards)、移动辐射探测器（RS-350 与 Kromek D5）、按通道 WebRelay RPM 声光报警控制、USB NVMe 备份、可插拔扩展、离线 .pmtiles 地图、WCO Cargo UFF 16 位 X 射线查验、通道配置、研判流程、EML、车辆 OCR、用户与通行密钥、多站点联邦、支持诊断包以及多格式报告。",
       "supportBundleTitle": "故障排查与支持诊断包 (`.zip`)",
       "supportBundleDesc": "一键下载单个诊断 `.zip` 压缩包，整合近期浏览器控制台/网络诊断信息、OSCAR 服务器日志、模块运行状态及 JVM/存储健康数据。如果服务器无法访问或未能启动，请在主机上运行 `./oscar.sh support-bundle`（Linux）或 `oscar.bat support-bundle`（Windows）。",
       "supportBundlePrivacyNote": "隐私与安全：仅用于排查技术故障；密码、令牌、会话 Cookie、RTSP 凭据和私钥均会自动脱敏清除。",
@@ -320,6 +320,27 @@
       "viewWhatsNewAfterUpgradeBtn": "重新加载并查看新增功能"
     },
     "releases": {
+      "4.5.5": {
+        "title": "OSCAR 4.5.5 — 管理注意提示、危险操作区、设置审计日志、OSCAR-MIKE 手机探测器与停用通道隐藏",
+        "subtitle": "在 /admin、/users 和主机管理中新增注意提示与危险操作区，新增受容量约束的仅追加 JSONL 设置审计日志（支持 JSON/CSV 导出并纳入支持包），原生支持 OSCAR-MIKE Android 手机辐射探测器，并在删除通道后自动将其从实时地图隐藏而完整保留历史记录。",
+        "items": {
+          "admin-danger-zone-and-audit-log": {
+            "title": "管理注意提示、危险操作区、服务端锁定字段与设置审计日志 (/admin?tab=auditLog)",
+            "summary": "敏感配置面板新增注意提示、危险操作区及服务端锁定字段标识。所有跨 /admin、/users、WebRelay、扩展、沙盒、系统更新与主机管理的变更均脱敏记录至 /admin?tab=auditLog。",
+            "routeLabel": "打开设置审计日志"
+          },
+          "oscar-mike-phone-detectors": {
+            "title": "OSCAR-MIKE 手机探测器、mobile-ingest 角色与 Hub 路由 (/admin?tab=mobile)",
+            "summary": "在移动探测器选项卡免主机/端口添加 OSCAR-MIKE Android 手机，在 /users 创建专用 mobile-ingest 上传账户，在 /map 实时查看 GPS、剂量与报警，并可选通过 Federation Hub 远程接入。",
+            "routeLabel": "打开移动探测器"
+          },
+          "retired-lane-map-hiding-and-signed-updates": {
+            "title": "停用通道实时地图隐藏（完整保留历史）与默认签名更新验证",
+            "summary": "在 /admin 删除通道后会立即将其从实时地图、仪表板与健康状态中隐藏，同时完整保留事件日志、报警、N42 谱图与报告中的所有历史记录；浏览器触发的系统更新默认强制验证 Ed25519 签名。",
+            "routeLabel": "打开站点地图"
+          }
+        }
+      },
       "4.5.0": {
         "title": "OSCAR 4.5.0 (Gelato) — 统一 Next.js 管理控制台、彻底移除 Vaadin 8 与 4 级零密钥站点架构参考导出",
         "subtitle": "以支持 11 种语言的原生 Next.js 管理控制台 (/admin/) 全面取代已停服的 Vaadin 8 (/sensorhub/admin)，内置 4 级零密钥站点架构与网络参考导出器（界面 + CLI），并在实操培训沙箱分屏中直接嵌入原生 React 管理界面。",
@@ -384,7 +405,7 @@
           },
           "bulk-maintenance-triage-and-4lang-diagnostics": {
             "title": "多选批量维护处置、通用 4 语言诊断与实训实验 2.6 (/health)",
-            "summary": "在 /health?tab=issues 勾选单项问题复选框或分组标题全选框，即可打开吸顶批量处置工具栏（转入维护处理、暂缓提醒、按当前基线忽略、标记已解决、重新打开），一次最多对 100 项指标附加统一备注及可选的按目标分组维护批注。每张问题卡片现均支持 en、es、fr、el 4 种语言的通俗标题、观测遥测、可能原因、建议排查项与顾问说明（底部附低调技术代码标签），并配套新增主管实训实验 2.6 与视频指南 #37。",
+            "summary": "在 /health?tab=issues 勾选单项问题复选框或分组标题全选框，即可打开吸顶批量处置工具栏（转入维护处理、暂缓提醒、按当前基线忽略、标记已解决、重新打开），一次最多对 100 项指标附加统一备注及可选的按目标分组维护批注。每张问题卡片现均支持 en、es、fr、el 11 种语言的通俗标题、观测遥测、可能原因、建议排查项与顾问说明（底部附低调技术代码标签），并配套新增主管实训实验 2.6 与视频指南 #37。",
             "routeLabel": "打开健康状态"
           },
           "predictive-subsystem-health": {
@@ -474,17 +495,17 @@
       "watchButtonAriaLabelWithContext": "{visibleLabel} — {guideTitle} ({contextTitle})",
       "watchButtonAriaLabelSimple": "{visibleLabel} — {guideTitle}",
       "closeVideoLabel": "关闭视频",
-      "captionsNote": "1080p H.264 · 内置 4 种语言同步隐藏字幕 (.vtt)（English、Español、Français、Ελληνικά）；点击播放前不加载任何视频数据。",
+      "captionsNote": "1080p H.264 · 内置 11 种语言同步隐藏字幕 (.vtt)（English、Español、Français、Ελληνικά）；点击播放前不加载任何视频数据。",
       "localCatalogCardTitle": "内置操作视频指南 (/video-guides/index.html)",
       "localCatalogCardDesc": "内置于 OSCAR 中的 42 个高压缩 1080p 工作流录屏（每个 < 2 分钟，总计约 105 MiB），专为离线及气隙工作站打造，并配备同步隐藏字幕。",
       "openLocalCatalogButtonLabel": "打开本地视频指南页面",
       "openGithubCatalogButtonLabel": "ORNL/oscar-video-guides（GitHub）",
-      "inAppCatalogHeading": "在线浏览并内嵌播放全部 42 个工作流视频指南",
+      "inAppCatalogHeading": "在线浏览并内嵌播放全部 44 个工作流视频指南",
       "inAppCatalogHint": "展开下方任意专题轨道并选择工作流，即可直接在此对话框内播放。",
       "tracks": {
         "A": "轨道 A — CLI 部署、零信任联邦中心、UPS 保护、现场预配、存储与回归认证 (01–03、22–23、26、31、35–36)",
-        "B": "单元 B — 统一管理控制台配置与站点参考 (04–07, 41–42)",
-        "C": "轨道 C — OSCAR Viewer 控制台、预测性健康、操作员监督、多年期分析、设备群基准、可视化规则、零 SSH 主机管理、自定义仪表板、移动探测器、USB 备份、扩展、货物 UFF、培训沙箱与联邦 (08–21、24–25、27–30、32–34、37–40)"
+        "B": "单元 B — 统一管理控制台配置与站点参考 (04–07, 41–42, 44)",
+        "C": "轨道 C — OSCAR Viewer 控制台、预测性健康、操作员监督、多年期分析、设备群基准、可视化规则、零 SSH 主机管理、自定义仪表板、移动探测器、USB 备份、扩展、货物 UFF、培训沙箱与联邦 (08–21、24–25、27–30、32–34、37–40, 43)"
       }
     },
     "entries": {
@@ -610,7 +631,7 @@
       },
       "31-bare-metal-autoinstall-usb-creator": {
         "title": "制作气隙 Ubuntu 24.04/26.04 LTS 裸机自动安装 U 盘（GUI、TUI 与 CLI）",
-        "summary": "在 Windows 11 或 Ubuntu 上通过桌面 GUI、交互式终端 TUI 或 CLI 运行独立的 oscar-4.0.0-autoinstall-usb-creator.zip，将 Ubuntu 24.04/26.04 LTS Server ISO、oscar-4.0.0-ubuntu-x86_64-offline-full.zip、PBKDF2 哈希初始 OSCAR Web 管理员密码和 lanes.csv 打包实现首次启动无人值守安装，并在本地生成可打印的单页技术人员交接单 PDF（绝不写入 U 盘）。"
+        "summary": "在 Windows 11 或 Ubuntu 上通过桌面 GUI、交互式终端 TUI 或 CLI 运行独立的 oscar-4.5.5-autoinstall-usb-creator.zip，将 Ubuntu 24.04/26.04 LTS Server ISO、oscar-4.0.0-ubuntu-x86_64-offline-full.zip、PBKDF2 哈希初始 OSCAR Web 管理员密码和 lanes.csv 打包实现首次启动无人值守安装，并在本地生成可打印的单页技术人员交接单 PDF（绝不写入 U 盘）。"
       },
       "32-custom-widget-dashboards": {
         "title": "构建、定制与共享自定义组件仪表板",
@@ -618,7 +639,7 @@
       },
       "33-mobile-radiation-detectors": {
         "title": "配置并监控移动辐射探测器（RS-350 与 Kromek D5）",
-        "summary": "在 SensorHub 管理界面配置移动探测器系统（RS-350 背负式或 Kromek D5 手持巡检仪），在地图 (/map) 上追踪实时 GPS 巡检轨迹与热点报警，并在通道视图 (/lane-view) 中查验 1,024 道伽马能谱和室内回退状态。"
+        "summary": "在 SensorHub 管理界面配置移动探测器系统（RS-350 背负式或 Kromek D5 / OSCAR-MIKE 手持巡检仪），在地图 (/map) 上追踪实时 GPS 巡检轨迹与热点报警，并在通道视图 (/lane-view) 中查验 1,024 道伽马能谱和室内回退状态。"
       },
       "34-start-training-sandbox-and-academy": {
         "title": "启动培训沙箱并开启首个引导式实训学院实验",
@@ -655,6 +676,14 @@
       "42-admin-modules-subsystems-and-guardrails": {
         "title": "管理全部模块、子系统、多语言文档与存储防护栏",
         "summary": "在 /admin/ 的“全部模块”选项卡中按类别筛选 SensorHub 模块，展开通道子系统以配置或重启单个 RPM/摄像头驱动，打开内置多语言 Docs 手册，查看“+ 添加模块”（已安全过滤旧版 H2/PostGIS），并验证 PARQUET_PRIMARY/DuckDB 与核心模块防误停保护。"
+      },
+      "43-oscar-mike-phone-detectors-and-mobile-ingest": {
+        "title": "配置 OSCAR-MIKE 手机探测器、mobile-ingest 角色与 Hub 接入",
+        "summary": "在 /admin?tab=mobile 免主机/端口添加 OSCAR-MIKE Android 手机探测器，在 /users 创建专用 mobile-ingest 上传账户，在 /map 查看实时 GPS/剂量/电量与报警弹窗，并了解可选的 Federation Hub 路由。"
+      },
+      "44-admin-danger-zone-locked-fields-and-audit-log": {
+        "title": "管理注意提示、危险操作区、服务端锁定字段与设置审计日志",
+        "summary": "查看 /admin、/users 和主机管理中的注意提示与危险操作区，检查服务端锁定的基础设施字段，安全停用通道（实时地图隐藏、历史日志保留），并按 JSON 或 CSV 筛选导出仅追加的设置审计日志。"
       }
     }
   },
