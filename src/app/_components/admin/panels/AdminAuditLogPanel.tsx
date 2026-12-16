@@ -41,12 +41,14 @@ const AUDIT_CATEGORIES = [
     'service',
     'module',
     'site_diagram',
-    'users',
-    'federation',
-    'extensions',
+    'user',
+    'token',
+    'security',
+    'extension',
+    'sop',
     'webrelay',
     'host_admin',
-    'system_update',
+    'update',
     'sandbox',
 ];
 

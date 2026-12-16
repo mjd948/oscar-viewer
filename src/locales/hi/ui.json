@@ -1583,5 +1583,13 @@
   "adminConsole": "एडमिन कंसोल",
   "exportSiteReference": "साइट संदर्भ निर्यात करें",
   "hostAdminCautionTitle": "सावधानी: होस्ट ऑपरेटिंग सिस्टम प्रशासन",
-  "hostAdminCautionBody": "नीचे दी गई क्रियाएँ पृथक होस्ट-एडमिन ब्रिज के माध्यम से होस्ट OS पर चलती हैं (UPS नीति, TLS प्रमाणपत्र, आर्काइव होल्ड और रिमोट एक्सेस)। प्रत्येक अनुरोध सेटिंग्स ऑडिट लॉग में दर्ज होता है।"
+  "hostAdminCautionBody": "नीचे दी गई क्रियाएँ पृथक होस्ट-एडमिन ब्रिज के माध्यम से होस्ट OS पर चलती हैं (UPS नीति, TLS प्रमाणपत्र, आर्काइव होल्ड और रिमोट एक्सेस)। प्रत्येक अनुरोध सेटिंग्स ऑडिट लॉग में दर्ज होता है।",
+  "alarmBannerSetting": "अलार्म बैनर",
+  "alarmBannerSettingHint": "नए गैर-डाउनग्रेडेड अलार्म की जाँच के लिए त्वरित लिंक वाला अस्थायी शीर्ष बैनर दिखाएँ।",
+  "globalAlarmReadySingle": "नया अलार्म:",
+  "globalAlarmReadyMultiple": "{count} नए अलार्म:",
+  "globalAlarmPillLabel": "{lane} · {type}",
+  "globalAlarmDismissPill": "{lane} {type} अलार्म हटाएँ",
+  "globalAlarmDismissAll": "सभी हटाएँ",
+  "globalAlarmOverflowLabel": "इवेंट लॉग में +{count} और"
 }

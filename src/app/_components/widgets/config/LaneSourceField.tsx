@@ -40,7 +40,10 @@ export default function LaneSourceField({value, onChange}: LaneSourceFieldProps)
         const converted = convertToMap(laneMapRaw);
         const effective = converted.size > 0 ? converted : laneMapRef?.current;
         return effective
-            ? [...effective.keys()].sort((a, b) => a.localeCompare(b, undefined, {numeric: true}))
+            ? [...effective.entries()]
+                .filter(([, entry]) => !entry?.isRetired)
+                .map(([name]) => name)
+                .sort((a, b) => a.localeCompare(b, undefined, {numeric: true}))
             : [];
     }, [laneMapRaw, laneMapRef]);
 

@@ -1583,5 +1583,13 @@
   "adminConsole": "وحدة الإدارة",
   "exportSiteReference": "تصدير مرجع الموقع",
   "hostAdminCautionTitle": "تنبيه: إدارة نظام تشغيل المضيف",
-  "hostAdminCautionBody": "تُنفّذ الإجراءات أدناه على نظام تشغيل المضيف عبر جسر الإدارة المنفصل (سياسة UPS وشهادات TLS وحجز الأرشيف والوصول عن بُعد). يُسجّل كل طلب في سجل تدقيق الإعدادات."
+  "hostAdminCautionBody": "تُنفّذ الإجراءات أدناه على نظام تشغيل المضيف عبر جسر الإدارة المنفصل (سياسة UPS وشهادات TLS وحجز الأرشيف والوصول عن بُعد). يُسجّل كل طلب في سجل تدقيق الإعدادات.",
+  "alarmBannerSetting": "شريط الإنذار",
+  "alarmBannerSettingHint": "عرض شريط علوي مؤقت يحتوي على روابط سريعة لفحص الإنذارات الجديدة غير المخفّضة.",
+  "globalAlarmReadySingle": "إنذار جديد:",
+  "globalAlarmReadyMultiple": "{count} إنذارات جديدة:",
+  "globalAlarmPillLabel": "{lane} · {type}",
+  "globalAlarmDismissPill": "إغلاق إنذار {type} في {lane}",
+  "globalAlarmDismissAll": "إغلاق الكل",
+  "globalAlarmOverflowLabel": "+{count} إضافية في سجل الأحداث"
 }

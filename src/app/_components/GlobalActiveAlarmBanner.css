@@ -37,6 +37,37 @@
     animation: oscarLaneAlarmGlow 1.5s ease-in-out infinite;
 }
 
+.oscar-alarm-pill-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    min-inline-size: 0;
+}
+
+.oscar-alarm-pill {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    background-color: rgba(0, 0, 0, 0.16);
+    max-inline-size: 100%;
+    overflow: hidden;
+}
+
+.oscar-alarm-pill--neutron {
+    border: 2px solid #ffffff;
+    background-color: rgba(0, 0, 0, 0.34);
+}
+
+.oscar-alarm-pill-overflow {
+    display: inline-flex;
+    align-items: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .oscar-alarm-pulse-beacon,
     .oscar-lane-alarm-pulsing {
@@ -48,5 +79,11 @@
     .oscar-alarm-pulse-beacon {
         background-color: Highlight;
         border: 1px solid CanvasText;
+    }
+
+    .oscar-alarm-pill,
+    .oscar-alarm-pill--neutron {
+        border: 2px solid Highlight;
+        background-color: Canvas;
     }
 }

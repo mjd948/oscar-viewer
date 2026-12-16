@@ -86,6 +86,7 @@ export default function EventTableConfigForm({draft, onChange}: WidgetConfigForm
             <LaneSelectionField
                 value={filters.lanes ?? {mode: 'all'}}
                 onChange={(lanes) => setFilters({...filters, lanes})}
+                includeRetired
             />
 
             <Typography variant="caption" color="text.secondary">{t('eventTableWidgetFilterHint')}</Typography>

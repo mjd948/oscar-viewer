@@ -270,5 +270,14 @@ describe("ORNL/oscar#223 Mobile Viewport Language Selector & Zero-Overflow Navba
         cy.get("#language-select").should("exist");
         cy.get('[data-testid="navbar-user-account-btn"]').should("be.visible");
         cy.get('[data-testid="navbar-walkthrough-button"]').should("be.visible");
+
+        // Settings menu exposes Alarm banner switch alongside notification & volume controls (default ON)
+        cy.get('[data-testid="navbar-settings-button"]').click();
+        cy.get('[data-testid="toggle-alarm-banner"] input[type="checkbox"]')
+            .should("be.checked")
+            .click({force: true})
+            .should("not.be.checked");
+        cy.get('[data-testid="toggle-visual-unread-alert"]').should("be.visible");
+        cy.get('[data-testid="toggle-continuous-alarm-audio"]').should("be.visible");
     });
 });

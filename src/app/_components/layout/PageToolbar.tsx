@@ -87,7 +87,10 @@ export default function PageToolbar({pageId, leading}: PageToolbarProps) {
         const map = convertToMap(laneMapRaw);
         const effective = map.size > 0 ? map : laneMapRef?.current;
         return effective
-            ? [...effective.keys()].sort((a, b) => a.localeCompare(b, undefined, {numeric: true}))
+            ? [...effective.entries()]
+                .filter(([, entry]) => !entry?.isRetired)
+                .map(([name]) => name)
+                .sort((a, b) => a.localeCompare(b, undefined, {numeric: true}))
             : [];
     }, [laneMapRaw, laneMapRef]);
 

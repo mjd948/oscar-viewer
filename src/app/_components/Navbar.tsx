@@ -57,9 +57,11 @@ import {Download, InsertChart, VolumeDown, VolumeUp} from "@mui/icons-material";
 import AlarmAudio, { applyAlarmAudioVolume } from "@/app/_components/AlarmAudio";
 import {
     selectAlarmAudioVolume,
+    selectAlarmBannerEnabled,
     selectContinuousAlarmAudio,
     selectVisualUnreadAlert,
     setAlarmAudioVolume,
+    setAlarmBannerEnabled,
     setContinuousAlarmAudio,
     setVisualUnreadAlert,
 } from "@/lib/state/OSCARClientSlice";
@@ -285,6 +287,7 @@ export default function Navbar({
         [pathname, router, setActiveView],
     );
     const savedVolume = useSelector(selectAlarmAudioVolume);
+    const alarmBannerEnabled = useSelector(selectAlarmBannerEnabled);
     const continuousAlarmAudio = useSelector(selectContinuousAlarmAudio);
     const visualUnreadAlert = useSelector(selectVisualUnreadAlert);
     const unreadAlarmCount = useSelector(selectDashboardUnreadAlarmCount);
@@ -1465,6 +1468,28 @@ export default function Navbar({
                                 <Box sx={{marginInlineStart: 2}}>
                                     <Typography variant="body2" fontWeight={500}>
                                         {t('browserNotificationPermission')}
+                                    </Typography>
+                                </Box>
+                            }
+                        />
+                        <FormControlLabel
+                            sx={{alignItems: 'flex-start', m: 0}}
+                            control={
+                                <Switch
+                                    checked={alarmBannerEnabled}
+                                    onChange={(_event, checked) => dispatch(setAlarmBannerEnabled(checked))}
+                                    size="small"
+                                    inputProps={{'aria-label': t('alarmBannerSetting')}}
+                                    data-testid="toggle-alarm-banner"
+                                />
+                            }
+                            label={
+                                <Box sx={{marginInlineStart: 1.5}}>
+                                    <Typography variant="body2" fontWeight={500}>
+                                        {t('alarmBannerSetting')}
+                                    </Typography>
+                                    <Typography variant="caption" color="text.secondary" sx={{display: 'block', whiteSpace: 'normal', lineHeight: 1.3}}>
+                                        {t('alarmBannerSettingHint')}
                                     </Typography>
                                 </Box>
                             }

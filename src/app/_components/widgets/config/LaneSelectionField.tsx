@@ -29,10 +29,12 @@ import {useLanguage} from "@/app/contexts/LanguageContext";
 interface LaneSelectionFieldProps {
     value: LaneSelection;
     onChange: (next: LaneSelection) => void;
+    /** Include retired lanes for historical widgets (Event Table, Alarm Statistics). Defaults to false for live widgets. */
+    includeRetired?: boolean;
 }
 
 /** "All lanes" toggle and multi-lane selector shared across widget configuration forms. */
-export default function LaneSelectionField({value, onChange}: LaneSelectionFieldProps) {
+export default function LaneSelectionField({value, onChange, includeRetired = false}: LaneSelectionFieldProps) {
     const {laneMapRef} = useContext(DataSourceContext);
     const laneMapRaw = useSelector((state: RootState) => selectLaneMap(state));
     const {t} = useLanguage();
@@ -41,9 +43,12 @@ export default function LaneSelectionField({value, onChange}: LaneSelectionField
         const converted = convertToMap(laneMapRaw);
         const effective = converted.size > 0 ? converted : laneMapRef?.current;
         return effective
-            ? [...effective.keys()].sort((a, b) => a.localeCompare(b, undefined, {numeric: true}))
+            ? [...effective.entries()]
+                .filter(([, entry]) => includeRetired || !entry?.isRetired)
+                .map(([name]) => name)
+                .sort((a, b) => a.localeCompare(b, undefined, {numeric: true}))
             : [];
-    }, [laneMapRaw, laneMapRef]);
+    }, [includeRetired, laneMapRaw, laneMapRef]);
 
     const allLanes = value.mode === 'all';
     const selected = value.mode === 'include' && Array.isArray(value.lanes) ? value.lanes : laneNames;

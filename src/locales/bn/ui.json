@@ -1583,5 +1583,13 @@
   "adminConsole": "অ্যাডমিন কনসোল",
   "exportSiteReference": "সাইট রেফারেন্স এক্সপোর্ট করুন",
   "hostAdminCautionTitle": "সতর্কতা: হোস্ট অপারেটিং সিস্টেম প্রশাসন",
-  "hostAdminCautionBody": "নিচের কার্যক্রমগুলো পৃথক হোস্ট-অ্যাডমিন ব্রিজের মাধ্যমে হোস্ট ওএসে চালানো হয় (UPS নীতি, TLS সার্টিফিকেট, আর্কাইভ হোল্ড ও রিমোট অ্যাক্সেস)। প্রতিটি অনুরোধ সেটিংস অডিট লগে নথিভুক্ত হয়।"
+  "hostAdminCautionBody": "নিচের কার্যক্রমগুলো পৃথক হোস্ট-অ্যাডমিন ব্রিজের মাধ্যমে হোস্ট ওএসে চালানো হয় (UPS নীতি, TLS সার্টিফিকেট, আর্কাইভ হোল্ড ও রিমোট অ্যাক্সেস)। প্রতিটি অনুরোধ সেটিংস অডিট লগে নথিভুক্ত হয়।",
+  "alarmBannerSetting": "অ্যালার্ম ব্যানার",
+  "alarmBannerSettingHint": "নতুন নন-ডাউনগ্রেডেড অ্যালার্ম পরিদর্শনের দ্রুত লিংকসহ একটি অস্থায়ী শীর্ষ ব্যানার দেখান।",
+  "globalAlarmReadySingle": "নতুন অ্যালার্ম:",
+  "globalAlarmReadyMultiple": "{count}টি নতুন অ্যালার্ম:",
+  "globalAlarmPillLabel": "{lane} · {type}",
+  "globalAlarmDismissPill": "{lane} {type} অ্যালার্ম বাতিল করুন",
+  "globalAlarmDismissAll": "সব বাতিল করুন",
+  "globalAlarmOverflowLabel": "ইভেন্ট লগে আরও +{count}টি"
 }

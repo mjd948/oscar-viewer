@@ -1583,5 +1583,13 @@
   "adminConsole": "Admin Console",
   "exportSiteReference": "Export Site Reference",
   "hostAdminCautionTitle": "Caution: Host Operating System Administration",
-  "hostAdminCautionBody": "Actions below execute on the host OS through the detached host-admin bridge (UPS shutdown policy, TLS certificates, cold-tier holds, and remote access). Every request is recorded in the Settings Audit Log."
+  "hostAdminCautionBody": "Actions below execute on the host OS through the detached host-admin bridge (UPS shutdown policy, TLS certificates, cold-tier holds, and remote access). Every request is recorded in the Settings Audit Log.",
+  "alarmBannerSetting": "Alarm banner",
+  "alarmBannerSettingHint": "Show a temporary top banner with quick links to inspect new non-downgraded alarms.",
+  "globalAlarmReadySingle": "New alarm:",
+  "globalAlarmReadyMultiple": "{count} new alarms:",
+  "globalAlarmPillLabel": "{lane} · {type}",
+  "globalAlarmDismissPill": "Dismiss {lane} {type} alarm",
+  "globalAlarmDismissAll": "Dismiss all",
+  "globalAlarmOverflowLabel": "+{count} more in Event Log"
 }

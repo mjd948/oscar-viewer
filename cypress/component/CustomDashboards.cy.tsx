@@ -15,6 +15,9 @@ import {DataSourceContext} from "../../src/app/contexts/DataSourceContext";
 import {getTheme} from "../../src/app/style/theme";
 import HelpDialog from "../../src/app/_components/HelpDialog";
 import AddWidgetDialog from "../../src/app/_components/layout/AddWidgetDialog";
+import {useResolvedLane} from "../../src/app/_components/layout/useResolvedLane";
+import LaneSelectionField from "../../src/app/_components/widgets/config/LaneSelectionField";
+import LaneSourceField from "../../src/app/_components/widgets/config/LaneSourceField";
 import ChartLane from "../../src/app/_components/lane-view/ChartLane";
 import {
     getLocalizedTrainingLab,
@@ -53,7 +56,7 @@ import EventDetailsReducer from "../../src/lib/state/EventDetailsSlice";
 import EventPreviewReducer from "../../src/lib/state/EventPreviewSlice";
 import LaneViewReducer from "../../src/lib/state/LaneViewSlice";
 import OSCARClientReducer from "../../src/lib/state/OSCARClientSlice";
-import OSCARLaneReducer from "../../src/lib/state/OSCARLaneSlice";
+import OSCARLaneReducer, {setLaneMap} from "../../src/lib/state/OSCARLaneSlice";
 import OSHReducer from "../../src/lib/state/OSHSlice";
 import {AlarmStatsRegistry} from "../../src/lib/data/oscar/stats/AlarmStatsRegistry";
 import {BUCKET_MS, MAX_PROFILE_INTERVALS} from "../../src/lib/data/oscar/stats/alarmStatsTypes";
@@ -71,6 +74,7 @@ function makeDashboardStore() {
             oscarClientSlice: OSCARClientReducer,
             eventDataSlice: EventDataReducer,
             eventPreviewSlice: EventPreviewSliceReducer(),
+            laneView: LaneViewReducer,
             laneViewSlice: LaneViewReducer,
             eventDetailsSlice: EventDetailsReducer,
             pageLayoutSlice: PageLayoutReducer,
@@ -658,5 +662,68 @@ describe("opt-in custom dashboards: validation, caps, layout scoping, and scale-
         cy.get('[data-testid="set-help-locale-el"]').click({force: true});
         cy.contains("Προσαρμοσμένοι πίνακες").should("be.visible");
         cy.contains("Σύστημα κινητού ανιχνευτή").should("be.visible");
+    });
+
+    it("hides retired lanes from live custom-dashboard selectors while retaining them when includeRetired is enabled", () => {
+        const store = makeDashboardStore();
+        const laneMap = new Map<string, any>([
+            ["Lane01", {laneName: "Lane01", isRetired: true}],
+            ["Lane02", {laneName: "Lane02", isRetired: false}],
+        ]);
+        store.dispatch(setLaneMap(laneMap));
+
+        const Harness = () => {
+            const resolved = useResolvedLane(
+                {
+                    id: "p-retired",
+                    title: "Live",
+                    widgets: [],
+                    layouts: {lg: []},
+                    laneContext: {mode: "fixed", lane: "Lane01"},
+                },
+                {source: "page"},
+            );
+            const [liveSel, setLiveSel] = React.useState<any>({mode: "include", lanes: []});
+            const [histSel, setHistSel] = React.useState<any>({mode: "include", lanes: []});
+            const [src, setSrc] = React.useState<any>({source: "explicit", lane: ""});
+            return (
+                <div>
+                    <div data-testid="resolved-lane">{resolved ?? "none"}</div>
+                    <div data-testid="live-source">
+                        <LaneSourceField value={src} onChange={setSrc}/>
+                    </div>
+                    <div data-testid="live-selection">
+                        <LaneSelectionField value={liveSel} onChange={setLiveSel}/>
+                    </div>
+                    <div data-testid="historical-selection">
+                        <LaneSelectionField value={histSel} onChange={setHistSel} includeRetired/>
+                    </div>
+                </div>
+            );
+        };
+
+        cy.mount(
+            <Provider store={store}>
+                <DataSourceContext.Provider value={{laneMapRef: {current: laneMap}} as any}>
+                    <ThemeProvider theme={getTheme("light")}>
+                        <LanguageProvider>
+                            <Harness/>
+                        </LanguageProvider>
+                    </ThemeProvider>
+                </DataSourceContext.Provider>
+            </Provider>,
+        );
+
+        cy.get('[data-testid="resolved-lane"]').should("have.text", "Lane02");
+        cy.get('[data-testid="live-source"] [role="combobox"]').click();
+        cy.get('[role="listbox"]').should("contain.text", "Lane02").and("not.contain.text", "Lane01");
+        cy.get("body").type("{esc}");
+
+        cy.get('[data-testid="live-selection"] [role="combobox"]').click();
+        cy.get('[role="listbox"]').should("contain.text", "Lane02").and("not.contain.text", "Lane01");
+        cy.get("body").type("{esc}");
+
+        cy.get('[data-testid="historical-selection"] [role="combobox"]').click();
+        cy.get('[role="listbox"]').should("contain.text", "Lane01").and("contain.text", "Lane02");
     });
 });

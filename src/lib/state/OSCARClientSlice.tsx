@@ -11,6 +11,7 @@ export interface IOSCARClientState {
     alarmAudioVolume: number;
     continuousAlarmAudio: boolean;
     visualUnreadAlert: boolean;
+    alarmBannerEnabled: boolean;
 }
 
 const initialState: IOSCARClientState = {
@@ -20,6 +21,7 @@ const initialState: IOSCARClientState = {
     alarmAudioVolume: 30,
     continuousAlarmAudio: false,
     visualUnreadAlert: false,
+    alarmBannerEnabled: true,
 };
 
 export const Slice = createSlice({
@@ -44,6 +46,9 @@ export const Slice = createSlice({
         setVisualUnreadAlert: (state, action: PayloadAction<boolean>) => {
             state.visualUnreadAlert = action.payload;
         },
+        setAlarmBannerEnabled: (state, action: PayloadAction<boolean>) => {
+            state.alarmBannerEnabled = action.payload;
+        },
     }
 });
 
@@ -54,11 +59,13 @@ export const {
     setAlarmAudioVolume,
     setContinuousAlarmAudio,
     setVisualUnreadAlert,
+    setAlarmBannerEnabled,
 } = Slice.actions;
 
 export const selectCurrentUser = (state: RootState) => state.oscarClientSlice?.currentUser ?? 'testuser';
 export const selectAlarmAudioVolume = (state: RootState) => state.oscarClientSlice?.alarmAudioVolume ?? 30;
 export const selectContinuousAlarmAudio = (state: RootState) => Boolean(state.oscarClientSlice?.continuousAlarmAudio);
 export const selectVisualUnreadAlert = (state: RootState) => Boolean(state.oscarClientSlice?.visualUnreadAlert);
+export const selectAlarmBannerEnabled = (state: RootState) => state.oscarClientSlice?.alarmBannerEnabled ?? true;
 
 export default Slice.reducer;

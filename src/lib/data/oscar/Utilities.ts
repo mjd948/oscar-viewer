@@ -206,6 +206,16 @@ export function isLiveAlarmMobileLane(lane: LaneSystemInspectionTarget | null | 
         && (lane?.datastreams ?? []).some((ds) => isGammaDataStream(ds) || isNeutronDataStream(ds));
 }
 
+/** True when a lane is backed by an OSCAR-MIKE phone detector (`urn:osh:sensor:phone:*`). */
+export function isPhoneDetectorLane(lane: LaneSystemInspectionTarget | null | undefined): boolean {
+    if (!lane) return false;
+    const allSystems = [lane.laneSystem, ...(lane.systems ?? [])].filter(Boolean);
+    if (allSystems.some((sys) => getSystemUidValue(sys).toLowerCase().startsWith("urn:osh:sensor:phone:"))) {
+        return true;
+    }
+    return isLiveAlarmMobileLane(lane) && !isKromekD5Lane(lane) && !lane.isRS350Backpack;
+}
+
 /**
  * True when a lane's alarms reach the operator only as occupancies, so its occupancy has to
  * sound the alarm: a mobile lane with no live gamma alarm state (RS-350, D5). A phone lane

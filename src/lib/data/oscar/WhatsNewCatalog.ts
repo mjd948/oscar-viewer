@@ -10,7 +10,7 @@ import {
     getLoadedUiPack,
 } from '@/lib/i18n/localeLoader';
 
-export const CURRENT_WHATS_NEW_RELEASE_ID = '4.5.5';
+export const CURRENT_WHATS_NEW_RELEASE_ID = '4.5.7';
 export const OSCAR_LAST_SEEN_RELEASE_KEY = 'oscar.ui.lastSeenReleaseVersion.v1';
 export const OSCAR_OPEN_WHATS_NEW_EVENT = 'oscar:open-help-whats-new';
 
@@ -141,6 +141,18 @@ function makePackItem(
 }
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
+    {
+        version: '4.5.7',
+        titles: localizedFromReleaseField('4.5.7', 'title'),
+        subtitles: localizedFromReleaseField('4.5.7', 'subtitle'),
+        items: [
+            makePackItem('4.5.7', 'post-occupancy-multi-pill-alarm-banner', 'all', {
+                helpTab: 0,
+                route: '/',
+                hasRouteLabel: true,
+            }),
+        ],
+    },
     {
         version: '4.5.5',
         titles: localizedFromReleaseField('4.5.5', 'title'),

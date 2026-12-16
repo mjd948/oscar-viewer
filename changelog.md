@@ -1,6 +1,26 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.5.8 — 2026-12-15
+- **Release Metadata Synchronization (`ORNL/oscar` v4.5.8):**
+  - Synchronized OSCAR Viewer release metadata (`4.5.8`) with OSCAR 4.5.8 (Gelato), which hardens `RestApiServlet`, `FileHandler`, and `BucketServlet` request logging (`org.vast.ows.trustProxyHeaders` gating, control-character stripping, and query-parameter redaction), caps UCUM expression length in `UnitParserUCUM`, invokes `EmlRuntimeRegistry` listeners outside `installLock`, redacts unexpected HTTP 500 details in `TrainingSandboxServlet`, adds malformed/non-finite numeric guards in `SetupNeutronConfig`/`SetupNeutronOutput`, adds per-user sliding-window rate limiting to `SupportBundleHandler`, rejects Unicode BiDi characters in `HostAdminBridge` hold reasons, clears stale `AspectStateManager` parsed lines on malformed frames, and enables weekly Gradle Dependabot coverage.
+
+## 4.5.7 — 2026-12-15
+- **Post-Occupancy Multi-Pill Global Alarm Banner & Settings Toggle:**
+  - Redesigned `GlobalActiveAlarmBanner` and `useGlobalAlarmStreamMonitor` so the top banner and fixed-lane alarm sound trigger only after a completed occupancy event arrives with a Gamma or Neutron alarm and no EML (`Code 9999`) or extended-occupancy (`Code 9998`) downgrade, while preserving live Dashboard lane highlights and OSCAR-MIKE live phone audio.
+  - Replaced the single-lane mid-transit `Watch Live` jump with a temporary multi-pill simultaneous alarm bar (`Lane · Type`), sorted Neutron-first, with a 30-second TTL paused on hover or keyboard focus, direct `/event-details` routing per pill (removing only the opened pill), per-pill dismiss (`×`), a 5-pill cap with `+N more in Event Log` overflow, and **Dismiss all**.
+  - Added a persisted **Alarm banner** switch (default ON) in the Navbar Settings menu right alongside Desktop Notifications and Alarm Volume, with full 11-language translation parity across `ui.json` and refreshed Operator Quick Guide & What's New entries across all 11 `help.json` packs.
+
+## 4.5.6 — 2026-12-15
+- **Admin Audit Log & Server-Locked Nested Fields:**
+  - Aligned `AdminAuditLogPanel` category filter values with canonical backend categories (`user`, `token`, `security`, `extension`, `sop`, `update`, etc.) so every category returns matching audit records.
+  - Propagated `parentDisabled` recursively through `object` and `array` containers in `SchemaDrivenConfigForm` with `(Server-locked)` fieldset legends and disabled Add/Remove buttons whenever a parent infrastructure container is locked.
+- **Retired-Lane Scoping & Historical Report Completeness:**
+  - Filtered retired lanes (`isRetired: true`) out of live custom-dashboard controls (`useResolvedLane`, `LaneSourceField`, `PageToolbar`, and live `LaneSelectionField`) while keeping retired lanes selectable in historical widgets (`EventTableConfigForm`, `AlarmStatsConfigForm`).
+  - Added an `includeRetired` option with separate promise caching to `Node.fetchOperationalViewCatalog`, enabled it in the Report Generator (`/report`) and Vehicle Search scoped-view fallback, and fixed `VehicleSearch` to read `laneUids` from `catalog.views.get(activeViewKey)`.
+- **OSCAR-MIKE Phone Lane View:**
+  - Added `isPhoneDetectorLane`, phone telemetry subscriptions (`gammaCounts`, `neutronCounts`, `status`) in `MobileDetectorSummaryCard`, and a dedicated `PhoneDetectorLaneView` on `/lane-view` rendering live counts, GPS/telemetry summary, and occupancy history without fixed-portal camera placeholders, fault tables, or portal long-term health panels.
+
 ## 4.5.5 — 2026-12-14
 - **Admin Caution Notices, Danger Zone, Settings Audit Log & Retired-Lane Map Hiding:**
   - Added GitHub-style `<AdminCautionBanner>` and `<AdminDangerZone>` guardrails across `/admin`, `/users` (typed-username confirmation for deleting Administrator accounts), and Host Admin, plus client-side lock badges for server-locked infrastructure fields in `SchemaDrivenConfigForm`.

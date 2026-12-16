@@ -1583,5 +1583,13 @@
   "adminConsole": "Console d'administration",
   "exportSiteReference": "Exporter la référence du site",
   "hostAdminCautionTitle": "Attention : Administration du Système d’Exploitation Hôte",
-  "hostAdminCautionBody": "Les actions ci-dessous s’exécutent sur le système hôte via le pont d’administration détaché (politique onduleur, certificats TLS, gel d’archives et accès distant). Chaque requête est consignée dans le Journal d’Audit."
+  "hostAdminCautionBody": "Les actions ci-dessous s’exécutent sur le système hôte via le pont d’administration détaché (politique onduleur, certificats TLS, gel d’archives et accès distant). Chaque requête est consignée dans le Journal d’Audit.",
+  "alarmBannerSetting": "Bandeau d’alarme",
+  "alarmBannerSettingHint": "Affiche un bandeau supérieur temporaire avec des liens rapides pour inspecter les nouvelles alarmes non déclassées.",
+  "globalAlarmReadySingle": "Nouvelle alarme :",
+  "globalAlarmReadyMultiple": "{count} nouvelles alarmes :",
+  "globalAlarmPillLabel": "{lane} · {type}",
+  "globalAlarmDismissPill": "Fermer l’alarme {type} de {lane}",
+  "globalAlarmDismissAll": "Tout fermer",
+  "globalAlarmOverflowLabel": "+{count} autres dans le Journal des événements"
 }

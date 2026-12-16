@@ -474,5 +474,25 @@ describe("operational view scoping", () => {
             {key: "exit", laneCount: 1},
             {key: "pedestrian", laneCount: 1},
         ]);
+
+        // Historical report / vehicle-search callers requesting includeRetired see retired-lane
+        // views without contaminating the active-only operational view catalog cache.
+        const historicalCatalog = await node.fetchOperationalViewCatalog(false, [retiredLane, activeLane], {
+            includeRetired: true,
+        });
+        const mergedHistorical = mergeOperationalViewCatalogs([historicalCatalog]);
+        expect(mergedHistorical.totalLaneCount).to.equal(2);
+        expect(mergedHistorical.options.map((o) => o.key)).to.deep.equal([
+            "east-gate",
+            "entrance",
+            "exit",
+            "pedestrian",
+        ]);
+        expect(historicalCatalog.views.get("east-gate")?.map((lane) => lane.uid)).to.deep.equal([
+            "urn:osh:system:lane:lane-01",
+        ]);
+
+        const stillActiveOnly = await node.fetchOperationalViewCatalog(false, [retiredLane, activeLane]);
+        expect(mergeOperationalViewCatalogs([stillActiveOnly]).totalLaneCount).to.equal(1);
     });
 });

@@ -559,13 +559,17 @@ describe('Unified OSCAR /admin Console', () => {
                 canStop: true,
                 canDelete: true,
                 cautionTier: 'infrastructure',
-                lockedFields: ['staticDocRootUrl', 'httpPort'],
+                lockedFields: ['staticDocRootUrl', 'httpPort', 'security'],
                 readOnly: false,
                 managedInUsersConsole: false,
                 config: {
                     name: 'HTTP Server',
                     staticDocRootUrl: '/opt/oscar/web',
                     httpPort: 8181,
+                    security: {
+                        requireAuth: true,
+                        allowedRoles: ['admin'],
+                    },
                 },
                 schema: {
                     className: 'org.sensorhub.impl.service.HttpServerConfig',
@@ -578,6 +582,16 @@ describe('Unified OSCAR /admin Console', () => {
                     fields: [
                         { name: 'name', label: 'Module Name', description: '', type: 'string' },
                         { name: 'staticDocRootUrl', label: 'Static Root', description: '', type: 'string' },
+                        {
+                            name: 'security',
+                            label: 'Security',
+                            description: '',
+                            type: 'object',
+                            fields: [
+                                { name: 'requireAuth', label: 'Require Auth', description: '', type: 'boolean' },
+                                { name: 'allowedRoles', label: 'Allowed Roles', description: '', type: 'array', itemType: 'string' },
+                            ],
+                        },
                     ],
                 },
             },
@@ -631,6 +645,10 @@ describe('Unified OSCAR /admin Console', () => {
         cy.get('[data-testid="admin-locked-fields-alert"]').should('contain.text', 'staticDocRootUrl');
         cy.get('[data-testid="schema-field-staticDocRootUrl"]').should('be.disabled');
         cy.get('[data-testid="schema-locked-icon-staticDocRootUrl"]').should('be.visible');
+        // Nested children inside server-locked object containers inherit disabled state and hide Add/Remove buttons
+        cy.get('[data-testid="schema-field-security.requireAuth"]').should('be.disabled');
+        cy.get('[data-testid="schema-field-security.allowedRoles[0]"]').should('be.disabled');
+        cy.get('[data-testid="schema-array-add-security.allowedRoles"]').should('not.exist');
         cy.get('[data-testid="admin-module-danger-zone"]').should('be.visible');
 
         // Trigger Danger Zone Delete -> typed-name confirmation gates infrastructure delete
@@ -648,5 +666,13 @@ describe('Unified OSCAR /admin Console', () => {
         cy.get('[data-testid="admin-audit-row-evt-1"]').should('contain.text', 'Updated Lane 01');
         cy.get('[data-testid="admin-audit-diff-toggle-evt-1"]').click();
         cy.get('[data-testid="admin-audit-diff-table-evt-1"]').should('contain.text', '[REDACTED]');
+
+        // Audit log category dropdown lists canonical backend category identifiers
+        cy.get('[data-testid="admin-audit-category-filter"]').parent().click();
+        cy.get('[role="listbox"]').should('contain.text', 'user');
+        cy.get('[role="listbox"]').should('contain.text', 'token');
+        cy.get('[role="listbox"]').should('contain.text', 'extension');
+        cy.get('[role="listbox"]').should('contain.text', 'update');
+        cy.get('[role="listbox"]').should('not.contain.text', 'system_update');
     });
 });

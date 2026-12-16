@@ -20,6 +20,7 @@ import {
     pruneExpiredLiveAlarms,
     reportLiveAlarm,
     selectActiveLiveAlarms,
+    selectAlarmBannerEvents,
     setAlarmTrigger,
     updateLiveAlarmEventId,
 } from "@/lib/state/EventDataSlice";
@@ -57,6 +58,15 @@ export const BACKGROUND_LANE_STREAM_DEFER_MS = 2_000;
 const BACKGROUND_IDLE_TIMEOUT_MS = 500;
 
 let activeSingletonOwner: symbol | null = null;
+let alarmBannerInteractionPaused = false;
+
+export function setAlarmBannerInteractionPaused(paused: boolean): void {
+    alarmBannerInteractionPaused = Boolean(paused);
+}
+
+export function isAlarmBannerInteractionPaused(): boolean {
+    return alarmBannerInteractionPaused;
+}
 
 export interface GlobalAlarmStreamMonitorOptions {
     /** Override route pathname (primarily provided by Navbar or tests). */
@@ -124,9 +134,10 @@ function waitForResolveRetry(milliseconds: number, signal: AbortSignal): Promise
 /**
  * Subscribes once across the application to realtime Gamma, Neutron, and Occupancy
  * alarm streams across all lanes (fixed RPM portals and mobile detectors) using shared
- * MQTT leases so audible radiation alarms and the two-stage global active-alarm banner
- * (Stage 1 Watch Live while alarming -> Stage 2 Inspect Alarm once the occupancy event
- * completes) work on every route without duplicating listeners or connections.
+ * MQTT leases so live Dashboard lane highlights, audible radiation alarms, and the
+ * post-occupancy global alarm inspection banner (populated strictly after a completed,
+ * non-downgraded alarm occupancy event is created) work on every route without
+ * duplicating listeners or connections.
  *
  * When mounted on `/lane-view`, prioritizes the active/selected lane immediately
  * and defers non-selected background lanes cleanly (~2 s + idle callback) so initial
@@ -144,7 +155,11 @@ export function useGlobalAlarmStreamMonitor(options?: GlobalAlarmStreamMonitorOp
     const activeLiveAlarms = useSelector((state: RootState) =>
         state?.eventLogSlice ? selectActiveLiveAlarms(state) : [],
     );
+    const bannerAlarmEvents = useSelector((state: RootState) =>
+        state?.eventLogSlice ? selectAlarmBannerEvents(state) : [],
+    );
     const hasLatchedClearedAlarms = activeLiveAlarms.some((entry) => entry.clearedAt !== null);
+    const hasBannerAlarmEvents = bannerAlarmEvents.length > 0;
 
     const effectivePathname = options?.pathname
         ?? routerPathname
@@ -166,14 +181,17 @@ export function useGlobalAlarmStreamMonitor(options?: GlobalAlarmStreamMonitorOp
     }
 
     useEffect(() => {
-        if (!hasLatchedClearedAlarms) {
+        if (!hasLatchedClearedAlarms && !hasBannerAlarmEvents) {
             return;
         }
         const timer = window.setInterval(() => {
-            dispatch(pruneExpiredLiveAlarms({now: Date.now()}));
+            dispatch(pruneExpiredLiveAlarms({
+                now: Date.now(),
+                pauseBannerExpiry: isAlarmBannerInteractionPaused(),
+            }));
         }, 1_000);
         return () => window.clearInterval(timer);
-    }, [dispatch, hasLatchedClearedAlarms]);
+    }, [dispatch, hasLatchedClearedAlarms, hasBannerAlarmEvents]);
 
     // Clear stale active alarm banners immediately whenever Training Sandbox
     // re-stages or resets its lanes (e.g. switching from Track 2 -> Track 3).
@@ -191,14 +209,21 @@ export function useGlobalAlarmStreamMonitor(options?: GlobalAlarmStreamMonitorOp
 
     // Dismiss alarms targeting lanes that were removed from an active laneMap.
     useEffect(() => {
-        if (activeLiveAlarms.length === 0 || laneMap.size === 0) return;
+        if ((activeLiveAlarms.length === 0 && bannerAlarmEvents.length === 0) || laneMap.size === 0) return;
+        const laneNamesToCheck = new Set<string>();
         for (const alarm of activeLiveAlarms) {
-            const entry = laneMap.get(alarm.laneName);
+            laneNamesToCheck.add(alarm.laneName);
+        }
+        for (const bannerEvent of bannerAlarmEvents) {
+            laneNamesToCheck.add(bannerEvent.laneName);
+        }
+        for (const laneName of laneNamesToCheck) {
+            const entry = laneMap.get(laneName);
             if (!entry || entry.isRetired) {
-                dispatch(dismissLiveAlarm(alarm.laneName));
+                dispatch(dismissLiveAlarm(laneName));
             }
         }
-    }, [activeLiveAlarms, dispatch, laneMap]);
+    }, [activeLiveAlarms, bannerAlarmEvents, dispatch, laneMap]);
 
     useEffect(() => {
         const owner = ownerRef.current!;
@@ -278,8 +303,15 @@ export function useGlobalAlarmStreamMonitor(options?: GlobalAlarmStreamMonitorOp
                     if (isOccupancy) {
                         const gammaHit = Boolean(data?.gammaAlarm);
                         const neutronHit = Boolean(data?.neutronAlarm);
-                        const alarming = (gammaHit || neutronHit) && !(data?.adjudicatedIds?.length > 0);
+                        const adjudicatedIds = Array.isArray(data?.adjudicatedIds) ? data.adjudicatedIds : [];
+                        const adjudicatedCount = Number(data?.adjudicatedIdsCount ?? adjudicatedIds.length);
+                        const alreadyAdjudicated = adjudicatedIds.length > 0
+                            || (Number.isFinite(adjudicatedCount) && adjudicatedCount > 0);
+                        const alarming = (gammaHit || neutronHit) && !alreadyAdjudicated;
                         if (!alarming) {
+                            if (gammaHit || neutronHit) {
+                                dispatch(markLiveAlarmCleared({laneName: laneId, timestamp: now}));
+                            }
                             return;
                         }
                         const channel = gammaHit && neutronHit ? "both" : neutronHit ? "neutron" : "gamma";
@@ -358,7 +390,13 @@ export function useGlobalAlarmStreamMonitor(options?: GlobalAlarmStreamMonitorOp
                     if (alarmState === "Alarm") {
                         if (isGamma) state.gamma = true;
                         if (isNeutron) state.neutron = true;
-                        dispatch(setAlarmTrigger(true));
+                        // Fixed RPM portals sound and surface the top banner strictly after a
+                        // completed non-downgraded occupancy event arrives (so EML-downgraded
+                        // alarms never beep or flash the banner). Phone detectors have no EML
+                        // downgrade and continue sounding live once when the handheld alarms.
+                        if (silentOccupancy) {
+                            dispatch(setAlarmTrigger(true));
+                        }
                         dispatch(reportLiveAlarm({
                             laneName: laneId,
                             channel: isGamma && isNeutron ? "both" : isNeutron ? "neutron" : "gamma",

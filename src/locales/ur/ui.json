@@ -1583,5 +1583,13 @@
   "adminConsole": "ایڈمن کنسول",
   "exportSiteReference": "سائٹ حوالہ برآمد کریں",
   "hostAdminCautionTitle": "انتباہ: ہوسٹ آپریٹنگ سسٹم انتظامیہ",
-  "hostAdminCautionBody": "نیچے دیے گئے اقدامات علیحدہ ہوسٹ ایڈمن برج کے ذریعے ہوسٹ OS پر چلتے ہیں (UPS پالیسی، TLS سرٹیفکیٹس، آرکائیو ہولڈز اور ریموٹ رسائی)۔ ہر درخواست سیٹنگز آڈٹ لاگ میں درج ہوتی ہے۔"
+  "hostAdminCautionBody": "نیچے دیے گئے اقدامات علیحدہ ہوسٹ ایڈمن برج کے ذریعے ہوسٹ OS پر چلتے ہیں (UPS پالیسی، TLS سرٹیفکیٹس، آرکائیو ہولڈز اور ریموٹ رسائی)۔ ہر درخواست سیٹنگز آڈٹ لاگ میں درج ہوتی ہے۔",
+  "alarmBannerSetting": "الارم بینر",
+  "alarmBannerSettingHint": "نئے غیر کم شدہ الارمز کا معائنہ کرنے کے لیے فوری لنکس کے ساتھ عارضی بالائی بینر دکھائیں۔",
+  "globalAlarmReadySingle": "نیا الارم:",
+  "globalAlarmReadyMultiple": "{count} نئے الارمز:",
+  "globalAlarmPillLabel": "{lane} · {type}",
+  "globalAlarmDismissPill": "{lane} {type} الارم بند کریں",
+  "globalAlarmDismissAll": "سب بند کریں",
+  "globalAlarmOverflowLabel": "ایونٹ لاگ میں +{count} مزید"
 }

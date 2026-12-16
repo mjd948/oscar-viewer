@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.5.5",
+      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.5.7",
       "dialogSubtitle": "Referência em linguagem clara para fluxos de trabalho do console, relatórios multiformato e terminologia de portais de radiação.",
       "tabs": {
         "pages": "Páginas do Console",
@@ -14,7 +14,7 @@
       "pages": [
         {
           "title": "Painel (`/`)",
-          "summary": "Mapa do site em tempo real, feed de Alarmes Não Adjudicados com Pré-visualização de Evento (gráficos `Gama (CPS)` / `Nêutrons (CPS)` e seletor de isótopos agrupado com NORM primeiro), Banner Global de Alarme Ativo em todas as rotas com destaque pulsante da faixa, personalização de layout e gaveta de adjudicação rápida. O Estado das Faixas inicia recolhido como a Faixa de Exceções do Painel para manter a tabela de Alarmes Não Adjudicados visível acima da dobra em portais de 50 faixas, exibindo apenas alarmes/problemas ativos ou um selo Todos os Subsistemas Nominais com expansão em 1 clique. Alarmes não lidos aparecem em negrito com um marcador e sincronizam por faixa entre estações de trabalho; filtre com Somente não lidos ou janelas rápidas de tempo (`15m`, `1h`, `24h`, `15d`) e reconheça linhas individualmente, em lote ou em toda a sua Visão Operacional ativa. Abra qualquer bloco de faixa para a Visão de Faixa ao vivo (`/lane-view`): quando uma câmera oferece um substream opcional de baixa largura de banda, o seletor `Qualidade do vídeo` no canto (`Auto` / `Alta` / `Baixa`) permite manter `Auto` (redução automática em enlaces celulares ou WAN fracos sem travamentos) ou fixar `Alta` / `Baixa` manualmente; quedas breves de rede exibem um selo não bloqueante `Carregando vídeo ao vivo em buffer…` sobre o último quadro em vez de reiniciar a reprodução."
+          "summary": "Mapa do site em tempo real, feed de Alarmes Não Adjudicados com Pré-visualização de Evento (gráficos `Gama (CPS)` / `Nêutrons (CPS)` e seletor de isótopos agrupado com NORM primeiro), Banner Global de Alarme multipílula pós-ocupação em todas as rotas para alarmes não rebaixados (ordenados por Nêutrons primeiro, abrindo Detalhes do Evento diretamente e alternável por Banner de alarme em Configurações) junto com destaque pulsante das faixas ao vivo, personalização de layout e gaveta de adjudicação rápida. O Estado das Faixas inicia recolhido como a Faixa de Exceções do Painel para manter a tabela de Alarmes Não Adjudicados visível acima da dobra em portais de 50 faixas, exibindo apenas alarmes/problemas ativos ou um selo Todos os Subsistemas Nominais com expansão em 1 clique. Alarmes não lidos aparecem em negrito com um marcador e sincronizam por faixa entre estações de trabalho; filtre com Somente não lidos ou janelas rápidas de tempo (`15m`, `1h`, `24h`, `15d`) e reconheça linhas individualmente, em lote ou em toda a sua Visão Operacional ativa. Abra qualquer bloco de faixa para a Visão de Faixa ao vivo (`/lane-view`): quando uma câmera oferece um substream opcional de baixa largura de banda, o seletor `Qualidade do vídeo` no canto (`Auto` / `Alta` / `Baixa`) permite manter `Auto` (redução automática em enlaces celulares ou WAN fracos sem travamentos) ou fixar `Alta` / `Baixa` manualmente; quedas breves de rede exibem um selo não bloqueante `Carregando vídeo ao vivo em buffer…` sobre o último quadro em vez de reiniciar a reprodução."
         },
         {
           "title": "Eventos (`/event-log`)",
@@ -320,6 +320,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recarregar e Ver Novidades"
     },
     "releases": {
+      "4.5.7": {
+        "title": "OSCAR 4.5.7 — Banner de alarme multipílula pós-ocupação e alternador em Configurações",
+        "subtitle": "Redesenha o banner superior global para aparecer apenas após a conclusão de um alarme não rebaixado, exibe pílulas clicáveis para Detalhes do Evento em alarmes simultâneos (Nêutrons primeiro) e adiciona um alternador nas Configurações.",
+        "items": {
+          "post-occupancy-multi-pill-alarm-banner": {
+            "title": "Banner global de alarme multipílula pós-ocupação e alternador em Configurações",
+            "summary": "O banner superior e o áudio de alarme de faixas fixas agora disparam apenas após a chegada de um evento de ocupação concluído com alarme Gama ou de Nêutrons não rebaixado por EML (Código 9999) nem por ocupação prolongada (Código 9998). Alarmes simultâneos aparecem como pílulas individuais ordenadas por Nêutrons primeiro que abrem Detalhes do Evento diretamente, pausam o temporizador de 30 s ao passar o cursor ou focar, permitem dispensar uma ou todas as pílulas e podem ser desativados via Banner de alarme nas Configurações.",
+            "routeLabel": "Abrir Painel"
+          }
+        }
+      },
       "4.5.5": {
         "title": "OSCAR 4.5.5 — Avisos de Atenção, Zona de Perigo, Log de Auditoria, Telefone OSCAR-MIKE e Faixas Desativadas",
         "subtitle": "Adiciona avisos de atenção e Zonas de Perigo em /admin, /users e Administração do Host, um Log de Auditoria JSONL limitado e somente acréscimo (com exportação JSON/CSV e inclusão no Pacote de Suporte), detectores móveis Android OSCAR-MIKE e ocultação de faixas desativadas nos mapas ao vivo mantendo 100% do histórico.",
@@ -631,7 +642,7 @@
       },
       "31-bare-metal-autoinstall-usb-creator": {
         "title": "Criar um Pendrive USB de Autoinstalação Ubuntu 24.04/26.04 LTS Isolado (GUI, TUI e CLI)",
-        "summary": "Use o pacote independente oscar-4.5.5-autoinstall-usb-creator.zip no Windows 11 ou Ubuntu — via GUI de desktop, TUI interativa de terminal ou CLI — para combinar uma ISO Ubuntu 24.04 ou 26.04 LTS Server, oscar-4.0.0-ubuntu-x86_64-offline-full.zip, uma senha inicial de administrador web do OSCAR com hash PBKDF2, lanes.csv com configuração autônoma na primeira inicialização e um PDF local imprimível de Folha de Entrega Técnica (nunca gravado no USB)."
+        "summary": "Use o pacote independente oscar-4.5.6-autoinstall-usb-creator.zip no Windows 11 ou Ubuntu — via GUI de desktop, TUI interativa de terminal ou CLI — para combinar uma ISO Ubuntu 24.04 ou 26.04 LTS Server, oscar-4.0.0-ubuntu-x86_64-offline-full.zip, uma senha inicial de administrador web do OSCAR com hash PBKDF2, lanes.csv com configuração autônoma na primeira inicialização e um PDF local imprimível de Folha de Entrega Técnica (nunca gravado no USB)."
       },
       "32-custom-widget-dashboards": {
         "title": "Criar, Personalizar e Compartilhar Painéis Personalizados com Widgets",

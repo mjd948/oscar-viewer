@@ -809,14 +809,28 @@ export async function searchVehiclePassesAcrossNodes(
                     ? Array.from(dir.laneSystemUids)
                     : Array.from(dir.byLaneUid.keys());
                 if (scopedLaneUids.length === 0) {
-                    const fetchCat = (dir.node as {fetchOperationalViewCatalog?: (force?: boolean) => Promise<{options?: Array<{key?: string; laneUids?: string[]}>}>}).fetchOperationalViewCatalog;
+                    type CatalogLike = {
+                        views?: Map<string, Array<{uid?: string} | string>>;
+                        options?: Array<{key?: string; laneUids?: string[]}>;
+                    };
+                    const fetchCat = (dir.node as {
+                        fetchOperationalViewCatalog?: (
+                            force?: boolean,
+                            existingSystems?: any[],
+                            opts?: {includeRetired?: boolean},
+                        ) => Promise<CatalogLike>;
+                    }).fetchOperationalViewCatalog;
                     if (typeof fetchCat === "function") {
-                        const cat: {options?: Array<{key?: string; laneUids?: string[]}>} | null =
-                            await fetchCat.call(dir.node, false).catch((): null => null);
-                        const matchOpt = cat?.options?.find((opt: {key?: string; laneUids?: string[]}) => opt?.key === options.activeViewKey);
-                        scopedLaneUids = Array.isArray(matchOpt?.laneUids)
-                            ? matchOpt!.laneUids.filter(Boolean)
-                            : [];
+                        const cat: CatalogLike | null =
+                            await fetchCat.call(dir.node, false, undefined, {includeRetired: true}).catch((): null => null);
+                        const viewLanes = cat?.views instanceof Map ? cat.views.get(options.activeViewKey) : undefined;
+                        const matchOpt = cat?.options?.find((opt) => opt?.key === options.activeViewKey);
+                        const resolvedUids = Array.isArray(viewLanes)
+                            ? viewLanes.map((lane) => (typeof lane === "string" ? lane : lane?.uid ?? ""))
+                            : Array.isArray(matchOpt?.laneUids)
+                                ? matchOpt!.laneUids
+                                : [];
+                        scopedLaneUids = resolvedUids.filter(Boolean);
                     }
                     if (scopedLaneUids.length === 0) {
                         return {passes: [] as VehiclePassItem[], truncated: false, effectiveLimit: limitPerNode};

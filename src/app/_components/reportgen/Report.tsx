@@ -721,7 +721,7 @@ export default function ReportGeneratorView() {
 
         setIsLoadingOperationalViews(true);
         setOperationalViewLoadFailed(false);
-        selectedNode.fetchOperationalViewCatalog()
+        selectedNode.fetchOperationalViewCatalog(false, undefined, {includeRetired: true})
             .then((catalog) => {
                 if (!cancelled)
                     setOperationalViewCatalog(catalog);

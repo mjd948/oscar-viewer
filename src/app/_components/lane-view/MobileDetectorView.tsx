@@ -24,12 +24,17 @@ import {getGammaGrossCount, getNeutronGrossCount} from "@/app/utils/ChartUtils";
 import {
     isD5RadiometricStatusDataStream,
     isD5SpectrumDataStream,
+    isDeviceStatusDataStream,
     isForegroundDataStream,
+    isGammaDataStream,
     isKromekD5Lane,
     isMobileDetectorLane,
     isMobileGpsDataStream,
+    isNeutronDataStream,
+    isPhoneDetectorLane,
 } from "@/lib/data/oscar/Utilities";
 import {toLaneMapLocation, toLaneMapLocationFromSystem} from "@/app/_components/maps/MapUtils";
+import ChartLane from "@/app/_components/lane-view/ChartLane";
 import N42Chart from "@/app/_components/n42/N42Chart";
 import VideoMedia from "@/app/_components/lane-view/VideoMedia";
 import {getUniqueVideoControlStreams} from "@/app/_components/lane-view/VideoStreamUtils";
@@ -41,9 +46,16 @@ interface TelemetrySnapshot {
     gammaCounts: number | null;
     neutronCounts: number | null;
     alarmActive: boolean;
+    detectorLabel: string | null;
     lat: number | null;
     lon: number | null;
     lastDataAt: number | null;
+}
+
+function isLiveAlarmStateString(value: unknown): boolean {
+    if (typeof value !== "string") return false;
+    const norm = value.trim().toLowerCase();
+    return norm === "alarm" || norm === "gamma" || norm === "neutron" || norm === "gamma - neutron";
 }
 
 export function MobileDetectorSummaryCard({
@@ -61,6 +73,7 @@ export function MobileDetectorSummaryCard({
             gammaCounts: null,
             neutronCounts: null,
             alarmActive: false,
+            detectorLabel: null,
             lat: seeded?.lat ?? null,
             lon: seeded?.lon ?? null,
             lastDataAt: null,
@@ -139,6 +152,39 @@ export function MobileDetectorSummaryCard({
                         lastDataAt: Date.now(),
                     }));
                 });
+            } else if (isGammaDataStream(ds)) {
+                attach(ds, (data) => {
+                    const gamma = getGammaGrossCount(data);
+                    const dose = typeof data.dose === "number" && Number.isFinite(data.dose) ? data.dose : null;
+                    setTelemetry((prev) => ({
+                        ...prev,
+                        doseRateUsvH: dose ?? prev.doseRateUsvH,
+                        gammaCounts: gamma ?? prev.gammaCounts,
+                        alarmActive: isLiveAlarmStateString(data.alarmState),
+                        lastDataAt: Date.now(),
+                    }));
+                });
+            } else if (isNeutronDataStream(ds)) {
+                attach(ds, (data) => {
+                    const neutron = getNeutronGrossCount(data);
+                    setTelemetry((prev) => ({
+                        ...prev,
+                        neutronCounts: neutron ?? prev.neutronCounts,
+                        alarmActive: prev.alarmActive || isLiveAlarmStateString(data.alarmState),
+                        lastDataAt: Date.now(),
+                    }));
+                });
+            } else if (isDeviceStatusDataStream(ds)) {
+                attach(ds, (data) => {
+                    const rawDetector = typeof data.detector === "string" ? data.detector.trim() : "";
+                    const rawModel = typeof data.model === "string" ? data.model.trim() : "";
+                    const nextLabel = rawDetector || rawModel || null;
+                    setTelemetry((prev) => ({
+                        ...prev,
+                        detectorLabel: nextLabel ?? prev.detectorLabel,
+                        lastDataAt: Date.now(),
+                    }));
+                });
             }
         });
 
@@ -153,7 +199,11 @@ export function MobileDetectorSummaryCard({
 
     const hasValidGps = telemetry.lat != null && telemetry.lon != null
         && !(Math.abs(telemetry.lat) < 1e-6 && Math.abs(telemetry.lon) < 1e-6);
-    const detectorModel = isKromekD5Lane(entry) ? "Kromek D5" : "RS-350";
+    const detectorModel = isPhoneDetectorLane(entry)
+        ? (telemetry.detectorLabel ? `OSCAR-MIKE · ${telemetry.detectorLabel}` : "OSCAR-MIKE")
+        : isKromekD5Lane(entry)
+            ? "Kromek D5"
+            : "RS-350";
 
     return (
         <Paper
@@ -313,6 +363,95 @@ export default function KromekD5LaneView({
                                 ) : (
                                     <MobileDetectorSummaryCard entry={entry} currentLane={currentLane}/>
                                 )}
+                            </Grid>
+                        </Grid>
+                    </Paper>
+                </Grid>
+            </Grid>
+
+            <Grid container spacing={2} sx={{width: "100%", mt: 1}}>
+                <Grid item xs={12}>
+                    <Paper variant="outlined" sx={{width: "100%", p: 2}}>
+                        <Box sx={{width: "100%", height: {xs: 400, sm: 500, md: 600, lg: 800}}}>
+                            <EventTable
+                                tableMode="lanelog"
+                                laneMap={laneMap}
+                                viewLane
+                                viewAdjudicated
+                                currentLane={currentLane}
+                            />
+                        </Box>
+                    </Paper>
+                </Grid>
+            </Grid>
+        </>
+    );
+}
+
+/**
+ * Dedicated lane view for OSCAR-MIKE Android phone detectors: renders the live gamma/neutron
+ * count chart alongside the mobile detector GPS/telemetry summary card and the occupancy log,
+ * without fixed-portal camera placeholders, fault tables, or portal long-term health panels.
+ */
+export function PhoneDetectorLaneView({
+    entry,
+    currentLane,
+    laneMap,
+    gammaDS,
+    neutronDS,
+}: {
+    entry: LaneMapEntry;
+    currentLane: string;
+    laneMap: Map<string, LaneMapEntry>;
+    gammaDS?: any;
+    neutronDS?: any;
+}) {
+    const [, setChartReady] = useState(false);
+
+    useEffect(() => {
+        const sources = [gammaDS, neutronDS].filter(Boolean);
+        if (sources.length === 0) return;
+
+        let active = true;
+        const leases = sources.map((source) => {
+            const lease = acquireSharedConnection(source);
+            void lease.ready.catch((error) => {
+                if (active) {
+                    console.warn("Unable to connect phone lane chart stream", error);
+                }
+            });
+            return lease;
+        });
+
+        return () => {
+            active = false;
+            leases.forEach((lease) => {
+                void lease.release().catch((error) => {
+                    console.warn("Unable to disconnect phone lane chart stream", error);
+                });
+            });
+        };
+    }, [currentLane, gammaDS, neutronDS]);
+
+    return (
+        <>
+            <Grid container spacing={2} sx={{width: "100%", mt: 1}} data-testid="phone-detector-lane-view">
+                <Grid item xs={12}>
+                    <Paper variant="outlined" sx={{width: "100%", p: 2, overflow: "hidden"}}>
+                        <Grid container spacing={2}>
+                            <Grid item xs={12} md={7}>
+                                <ChartLane
+                                    laneName={currentLane}
+                                    setChartReady={setChartReady}
+                                    datasources={{
+                                        gamma: gammaDS,
+                                        neutron: neutronDS,
+                                        threshold: undefined,
+                                    }}
+                                />
+                            </Grid>
+                            <Grid item xs={12} md={5}>
+                                <MobileDetectorSummaryCard entry={entry} currentLane={currentLane}/>
                             </Grid>
                         </Grid>
                     </Paper>

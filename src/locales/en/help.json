@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.5 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.5.7 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -14,7 +14,7 @@
       "pages": [
         {
           "title": "Dashboard (`/`)",
-          "summary": "Real-time site map, Unadjudicated Alarms feed with Event Preview (`Gamma (CPS)` / `Neutron (CPS)` charts and grouped NORM-first isotope selector), Global Active-Alarm Banner across every route with pulsing lane highlight, layout customization, and quick adjudication drawer. Lane Status starts collapsed as the Dashboard Exception Strip so the Unadjudicated Alarms table sits above the fold on 50-lane portals, showing only active alarms/issues or an All Subsystems Nominal badge with 1-click expand. Unread alarms appear in bold with a dot and sync per lane across workstations; filter with Unread only or quick time windows (`15m`, `1h`, `24h`, `15d`) and acknowledge rows individually, in bulk, or across your active Operational View. Open any lane tile for live Lane View (`/lane-view`): when a camera includes an optional low-bandwidth substream, use the corner `Video quality` selector (`Auto` / `High` / `Low`) to let playback step down automatically on weak cellular or WAN links without stalling or pin a tier manually; brief network dips show a non-blocking `Buffering live video…` badge over the last frame instead of resetting playback."
+          "summary": "Real-time site map, Unadjudicated Alarms feed with Event Preview (`Gamma (CPS)` / `Neutron (CPS)` charts and grouped NORM-first isotope selector), post-occupancy multi-pill Global Alarm Banner across every route for non-downgraded alarms (sorted Neutron-first, opening Event Details directly, toggleable via Alarm banner in Settings) alongside pulsing live lane highlights, layout customization, and quick adjudication drawer. Lane Status starts collapsed as the Dashboard Exception Strip so the Unadjudicated Alarms table sits above the fold on 50-lane portals, showing only active alarms/issues or an All Subsystems Nominal badge with 1-click expand. Unread alarms appear in bold with a dot and sync per lane across workstations; filter with Unread only or quick time windows (`15m`, `1h`, `24h`, `15d`) and acknowledge rows individually, in bulk, or across your active Operational View. Open any lane tile for live Lane View (`/lane-view`): when a camera includes an optional low-bandwidth substream, use the corner `Video quality` selector (`Auto` / `High` / `Low`) to let playback step down automatically on weak cellular or WAN links without stalling or pin a tier manually; brief network dips show a non-blocking `Buffering live video…` badge over the last frame instead of resetting playback."
         },
         {
           "title": "Events (`/event-log`)",
@@ -320,6 +320,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.5.7": {
+        "title": "OSCAR 4.5.7 — Post-Occupancy Multi-Pill Alarm Banner & Settings Toggle",
+        "subtitle": "Redesigns the global top alarm banner to appear only after a non-downgraded alarm event completes, displays individual clickable Event Details pills for simultaneous alarms (Neutron-first), and adds a Settings toggle beside Alarm Volume and Desktop Notifications.",
+        "items": {
+          "post-occupancy-multi-pill-alarm-banner": {
+            "title": "Post-Occupancy Multi-Pill Global Alarm Banner & Settings Toggle",
+            "summary": "The top alarm banner and fixed-lane alarm audio now fire only after a completed occupancy event arrives with a Gamma or Neutron alarm that was not downgraded by EML (Code 9999) or extended occupancy (Code 9998). Simultaneous alarms appear as separate clickable pills sorted Neutron-first that open Event Details directly, pause their 30-second timer on hover or focus, support per-pill or full dismissal, and can be disabled anytime via Alarm banner in Navbar Settings.",
+            "routeLabel": "Open Dashboard"
+          }
+        }
+      },
       "4.5.5": {
         "title": "OSCAR 4.5.5 — Admin Caution Notices, Danger Zone, Settings Audit Log, OSCAR-MIKE Phone & Retired-Lane Map Hiding",
         "subtitle": "Adds GitHub-style Caution Notices and Danger Zone guardrails across /admin, /users, and Host Admin, a bounded append-only JSONL Settings Audit Log (with JSON/CSV export and Support Bundle inclusion), native OSCAR-MIKE Android phone radiation detectors, and retired-lane hiding on live maps while preserving 100% of historical Event Log records.",
@@ -631,7 +642,7 @@
       },
       "31-bare-metal-autoinstall-usb-creator": {
         "title": "Build an Air-Gapped Ubuntu 24.04/26.04 LTS Autoinstall USB Drive (GUI, TUI & CLI)",
-        "summary": "Use the standalone oscar-4.5.5-autoinstall-usb-creator.zip on Windows 11 or Ubuntu—via Desktop GUI, interactive terminal TUI, or CLI—to combine an Ubuntu 24.04 or 26.04 LTS Server ISO, oscar-4.0.0-ubuntu-x86_64-offline-full.zip, a PBKDF2-hashed initial OSCAR web admin password, lanes.csv with unattended first-boot setup, and a printable local Technician Handover One-Sheet PDF (never written to USB)."
+        "summary": "Use the standalone oscar-4.5.6-autoinstall-usb-creator.zip on Windows 11 or Ubuntu—via Desktop GUI, interactive terminal TUI, or CLI—to combine an Ubuntu 24.04 or 26.04 LTS Server ISO, oscar-4.0.0-ubuntu-x86_64-offline-full.zip, a PBKDF2-hashed initial OSCAR web admin password, lanes.csv with unattended first-boot setup, and a printable local Technician Handover One-Sheet PDF (never written to USB)."
       },
       "32-custom-widget-dashboards": {
         "title": "Build, Customize & Share Custom Widget Dashboards",

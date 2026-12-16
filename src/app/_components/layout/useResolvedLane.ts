@@ -30,13 +30,15 @@ export function useResolvedLane(page: PageConfig | undefined, laneSource: LaneSo
         if (!activeLaneMap || activeLaneMap.size === 0) {
             return candidate || null;
         }
-        if (candidate && activeLaneMap.has(candidate)) {
+        const activeEntries = [...activeLaneMap.entries()].filter(([, entry]) => !entry?.isRetired);
+        const candidateEntry = candidate ? activeLaneMap.get(candidate) : undefined;
+        if (candidate && candidateEntry && !candidateEntry.isRetired) {
             return candidate;
         }
         if (allowFirstFallback) {
-            const sorted = [...activeLaneMap.keys()].sort((a, b) =>
-                a.localeCompare(b, undefined, {numeric: true})
-            );
+            const sorted = activeEntries
+                .map(([name]) => name)
+                .sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
             return sorted[0] ?? null;
         }
         return null;

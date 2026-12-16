@@ -185,13 +185,14 @@ export default function SchemaDrivenConfigForm({
 
     const renderField = (
         field: AdminSchemaField,
-        pathSegments: Array<string | number>
+        pathSegments: Array<string | number>,
+        parentDisabled = false
     ): React.ReactNode => {
         const dotPath = toDotPath(pathSegments);
         const fieldValue = getValueAtPath(value, pathSegments);
         const isServerLocked =
             lockedFieldSet.has(field.name) || lockedFieldSet.has(dotPath);
-        const isDisabled = effectiveDisabled || Boolean(field.readOnly) || isServerLocked;
+        const isDisabled = effectiveDisabled || parentDisabled || Boolean(field.readOnly) || isServerLocked;
         const effectiveLabel = isServerLocked
             ? `${field.label} (${labels.lockedInfraFieldBadge || 'Server-locked'})`
             : field.label;
@@ -449,7 +450,7 @@ export default function SchemaDrivenConfigForm({
             return (
                 <fieldset key={dotPath} className="oscar-admin-fieldset">
                     <legend>
-                        {field.label} ({entries.length})
+                        {effectiveLabel} ({entries.length})
                     </legend>
                     {field.description && (
                         <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
@@ -588,7 +589,7 @@ export default function SchemaDrivenConfigForm({
 
             return (
                 <fieldset key={dotPath} className="oscar-admin-fieldset">
-                    <legend>{field.label}</legend>
+                    <legend>{effectiveLabel}</legend>
                     {field.description && (
                         <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
                             {field.description}
@@ -631,7 +632,7 @@ export default function SchemaDrivenConfigForm({
                             </TextField>
                         )}
                         {childFields.map((child) =>
-                            renderField(child, [...pathSegments, child.name])
+                            renderField(child, [...pathSegments, child.name], isDisabled)
                         )}
                     </Stack>
                 </fieldset>
@@ -648,7 +649,7 @@ export default function SchemaDrivenConfigForm({
             return (
                 <fieldset key={dotPath} className="oscar-admin-fieldset">
                     <legend>
-                        {field.label} ({arrVal.length})
+                        {effectiveLabel} ({arrVal.length})
                     </legend>
                     {field.description && (
                         <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
@@ -835,7 +836,7 @@ export default function SchemaDrivenConfigForm({
                                             </TextField>
                                         )}
                                         {subFields.map((sf) =>
-                                            renderField(sf, [...itemPath, sf.name])
+                                            renderField(sf, [...itemPath, sf.name], isDisabled)
                                         )}
                                     </Stack>
                                 </Box>

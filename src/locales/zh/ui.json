@@ -1583,5 +1583,13 @@
   "adminConsole": "管理控制台",
   "exportSiteReference": "导出站点参考文档",
   "hostAdminCautionTitle": "注意：主机操作系统管理",
-  "hostAdminCautionBody": "以下操作通过独立的主机管理桥接在宿主机操作系统上执行（UPS 策略、TLS 证书、归档保留与远程访问）。每次请求都会记录到设置审计日志。"
+  "hostAdminCautionBody": "以下操作通过独立的主机管理桥接在宿主机操作系统上执行（UPS 策略、TLS 证书、归档保留与远程访问）。每次请求都会记录到设置审计日志。",
+  "alarmBannerSetting": "报警横幅",
+  "alarmBannerSettingHint": "在顶部显示临时横幅，提供快速按钮以查看新的未降级报警事件。",
+  "globalAlarmReadySingle": "新报警：",
+  "globalAlarmReadyMultiple": "{count} 条新报警：",
+  "globalAlarmPillLabel": "{lane} · {type}",
+  "globalAlarmDismissPill": "关闭 {lane} {type} 报警",
+  "globalAlarmDismissAll": "全部关闭",
+  "globalAlarmOverflowLabel": "事件日志中另有 +{count} 条"
 }

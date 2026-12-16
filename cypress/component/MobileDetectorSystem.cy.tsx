@@ -56,6 +56,7 @@ import {
     isKromekD5Lane,
     isLiveAlarmMobileLane,
     isMobileDetectorLane,
+    isPhoneDetectorLane,
     isSpectroscopicDetectorLane,
 } from "../../src/lib/data/oscar/Utilities";
 import {
@@ -945,5 +946,40 @@ describe("OSCAR-MIKE phone lanes", () => {
         // an RS-350 backpack still alarms through its occupancy, as before
         cy.then(() => backpackOcc.emit({gammaAlarm: true, neutronAlarm: false, adjudicatedIds: []}));
         cy.then(() => expect(triggered(), "RS-350 occupancy").to.equal(true));
+    });
+
+    it("identifies OSCAR-MIKE phone lanes and renders live gamma/status telemetry in MobileDetectorSummaryCard", () => {
+        const gammaSource = makeFakeRealtimeSource();
+        const statusSource = makeFakeRealtimeSource();
+        const phone = mobileLane(
+            "Phone 1",
+            [gammaCountsStream(), phoneStream("ds-status", "status")],
+            [realtimeFor("ds-gamma", gammaSource), realtimeFor("ds-status", statusSource)],
+        );
+        phone.systems = [{properties: {properties: {uid: "urn:osh:sensor:phone:phone-1"}}}];
+        expect(isPhoneDetectorLane(phone)).to.equal(true);
+        expect(isPhoneDetectorLane({
+            laneSystem: {properties: {properties: {uid: "urn:osh:system:lane:portal-1"}}},
+            systems: [],
+            datastreams: [gammaCountsStream()],
+        })).to.equal(false);
+
+        cy.mount(
+            <ThemeProvider theme={getTheme("light")}>
+                <LanguageProvider>
+                    <MobileDetectorSummaryCard entry={phone as any} currentLane="Phone 1"/>
+                </LanguageProvider>
+            </ThemeProvider>,
+        );
+
+        cy.get('[data-testid="mobile-detector-summary-card"]').should("contain.text", "OSCAR-MIKE");
+        cy.then(() => {
+            statusSource.emit({detector: "D3S", model: "Pixel 8"});
+            gammaSource.emit({alarmState: "Background", gammaGrossCount: 240, dose: 0.145});
+        });
+        cy.get('[data-testid="mobile-detector-summary-card"]')
+            .should("contain.text", "OSCAR-MIKE · D3S")
+            .and("contain.text", "240")
+            .and("contain.text", "0.145");
     });
 });

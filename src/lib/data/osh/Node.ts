@@ -174,7 +174,11 @@ export interface INode {
         laneMap: Map<string, LaneMapEntry>,
     ): RawDiscoverySnapshot | null,
 
-    fetchOperationalViewCatalog(forceRefresh?: boolean, existingSystems?: any[]): Promise<OperationalViewCatalog>,
+    fetchOperationalViewCatalog(
+        forceRefresh?: boolean,
+        existingSystems?: any[],
+        options?: { includeRetired?: boolean },
+    ): Promise<OperationalViewCatalog>,
 
     getLastDiscoveredSystems?(): any[] | null,
 
@@ -262,6 +266,7 @@ export class Node implements INode {
     oscarServiceSystem: typeof System;
     controlStreamApi: typeof ControlStreams;
     operationalViewCatalogPromise: Promise<OperationalViewCatalog> | null = null;
+    operationalViewCatalogWithRetiredPromise: Promise<OperationalViewCatalog> | null = null;
     private rawNetworkProperties: Record<string, any>;
     private discoveredSystems: any[] | null = null;
     private discoveredActiveLaneUids: Set<string> | null = null;
@@ -819,19 +824,27 @@ export class Node implements INode {
             ? new Map(source.operationalViewKeywordsBySystemId)
             : null;
         this.operationalViewCatalogPromise = source.operationalViewCatalogPromise ?? null;
+        this.operationalViewCatalogWithRetiredPromise = source.operationalViewCatalogWithRetiredPromise ?? null;
     }
 
     invalidateOperationalViewCatalog(): void {
         this.operationalViewCatalogPromise = null;
+        this.operationalViewCatalogWithRetiredPromise = null;
         this.discoveredSystems = null;
         this.discoveredActiveLaneUids = null;
         this.operationalViewKeywordsBySystemId = null;
         invalidateDiscoveryMetadataCache({nodeEndpoint: this.getConnectedSystemsEndpoint(false)});
     }
 
-    async fetchOperationalViewCatalog(forceRefresh = false, existingSystems?: any[]): Promise<OperationalViewCatalog> {
+    async fetchOperationalViewCatalog(
+        forceRefresh = false,
+        existingSystems?: any[],
+        options?: { includeRetired?: boolean },
+    ): Promise<OperationalViewCatalog> {
+        const includeRetired = Boolean(options?.includeRetired);
         if (forceRefresh) {
             this.operationalViewCatalogPromise = null;
+            this.operationalViewCatalogWithRetiredPromise = null;
             if (!existingSystems) {
                 this.discoveredSystems = null;
                 this.operationalViewKeywordsBySystemId = null;
@@ -843,39 +856,56 @@ export class Node implements INode {
             this.discoveredSystems = existingSystems;
             this.operationalViewKeywordsBySystemId = null;
             this.operationalViewCatalogPromise = null;
+            this.operationalViewCatalogWithRetiredPromise = null;
         }
 
-        if (this.operationalViewCatalogPromise)
-            return this.operationalViewCatalogPromise;
+        const cachedPromise = includeRetired
+            ? this.operationalViewCatalogWithRetiredPromise
+            : this.operationalViewCatalogPromise;
+        if (cachedPromise)
+            return cachedPromise;
 
-        this.operationalViewCatalogPromise = (async () => {
+        const nextPromise = (async () => {
             const systems = existingSystems ?? this.discoveredSystems ?? await this.fetchSystems();
             if (!systems || systems.length === 0)
                 return buildOperationalViewCatalog([]);
 
             this.discoveredSystems = systems;
-            let activeLaneUids = this.discoveredActiveLaneUids ?? null;
-            if (forceRefresh || activeLaneUids === null) {
-                const fetchedActive = await this.fetchActiveLaneUids();
-                if (fetchedActive !== null) {
-                    activeLaneUids = fetchedActive;
-                    this.discoveredActiveLaneUids = fetchedActive;
+            let activeLaneUids: Set<string> | null = null;
+            if (!includeRetired) {
+                activeLaneUids = this.discoveredActiveLaneUids ?? null;
+                if (forceRefresh || activeLaneUids === null) {
+                    const fetchedActive = await this.fetchActiveLaneUids();
+                    if (fetchedActive !== null) {
+                        activeLaneUids = fetchedActive;
+                        this.discoveredActiveLaneUids = fetchedActive;
+                    }
                 }
             }
             const laneSystems = systems.filter((system) => {
                 const uid = system?.properties?.properties?.uid;
                 if (!uid?.startsWith(LANE_SYSTEM_UID_PREFIX)) return false;
-                return activeLaneUids === null || activeLaneUids.has(uid);
+                return includeRetired || activeLaneUids === null || activeLaneUids.has(uid);
             });
             await this.loadOperationalViewKeywordsBounded(laneSystems);
             return buildOperationalViewCatalog(laneSystems);
         })();
 
+        if (includeRetired) {
+            this.operationalViewCatalogWithRetiredPromise = nextPromise;
+        } else {
+            this.operationalViewCatalogPromise = nextPromise;
+        }
+
         try {
-            return await this.operationalViewCatalogPromise;
+            return await nextPromise;
         } catch (error) {
             // Permit a later retry after a transient discovery failure.
-            this.operationalViewCatalogPromise = null;
+            if (includeRetired) {
+                this.operationalViewCatalogWithRetiredPromise = null;
+            } else {
+                this.operationalViewCatalogPromise = null;
+            }
             throw error;
         }
     }

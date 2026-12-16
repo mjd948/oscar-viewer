@@ -20,14 +20,27 @@ export interface ActiveLiveAlarm {
     eventReadyAt?: number | null;
 }
 
+export interface AlarmBannerEvent {
+    id: string;
+    laneName: string;
+    alarmType: LiveAlarmType;
+    eventData: EventTableData;
+    eventId: string | null;
+    nodeId: string | null;
+    eventReadyAt: number;
+}
+
 export const LIVE_ALARM_MIN_LATCH_MS = 10_000;
 export const LIVE_ALARM_EVENT_READY_LATCH_MS = 15_000;
+export const ALARM_BANNER_EVENT_TTL_MS = 30_000;
+const MAX_ALARM_BANNER_EVENTS = 50;
 
 export interface IEventDataState {
     selectedEvent: EventTableData | null;
     adjudicatedEventId: number | null;
     triggerAlarm: boolean;
     activeLiveAlarms: Record<string, ActiveLiveAlarm>;
+    recentAlarmBannerEvents: Record<string, AlarmBannerEvent>;
     dashboardUnreadAlarmCount: number;
     dashboardUnreadCountCapped: boolean;
     dashboardAcknowledgeNonce: number;
@@ -39,11 +52,34 @@ const initialState: IEventDataState = {
     adjudicatedEventId: null,
     triggerAlarm: false,
     activeLiveAlarms: {},
+    recentAlarmBannerEvents: {},
     dashboardUnreadAlarmCount: 0,
     dashboardUnreadCountCapped: false,
     dashboardAcknowledgeNonce: 0,
     dashboardUnreadOnly: false,
 };
+
+function alarmTypePriority(type: LiveAlarmType): number {
+    switch (type) {
+        case "Gamma & Neutron":
+            return 2;
+        case "Neutron":
+            return 1;
+        default:
+            return 0;
+    }
+}
+
+function buildAlarmBannerKey(
+    laneName: string,
+    eventData: EventTableData,
+    normalizedEventId: string | null,
+): string {
+    if (normalizedEventId) {
+        return normalizedEventId;
+    }
+    return `${laneName}#${eventData.id}`;
+}
 
 function mergeAlarmType(
     existing: LiveAlarmType | undefined,
@@ -167,9 +203,13 @@ export const Slice = createSlice({
                 ? withEventObservationId(action.payload.eventData, normalizedEventId)
                 : action.payload.eventData;
             const continuingInProgress = Boolean(existing && existing.eventReadyAt == null);
+            const resolvedAlarmType = mergeAlarmType(
+                continuingInProgress ? existing?.alarmType : undefined,
+                action.payload.channel,
+            );
             state.activeLiveAlarms[laneName] = {
                 laneName,
-                alarmType: mergeAlarmType(continuingInProgress ? existing?.alarmType : undefined, action.payload.channel),
+                alarmType: resolvedAlarmType,
                 detectedAt: continuingInProgress && existing ? existing.detectedAt : now,
                 lastSeenAlarmAt: now,
                 clearedAt: continuingInProgress ? (existing?.clearedAt ?? now) : now,
@@ -178,6 +218,29 @@ export const Slice = createSlice({
                 nodeId: normalizedNodeId,
                 eventReadyAt: now,
             };
+
+            if (!state.recentAlarmBannerEvents) {
+                state.recentAlarmBannerEvents = {};
+            }
+            const bannerKey = buildAlarmBannerKey(laneName, eventData, normalizedEventId);
+            state.recentAlarmBannerEvents[bannerKey] = {
+                id: bannerKey,
+                laneName,
+                alarmType: resolvedAlarmType,
+                eventData,
+                eventId: normalizedEventId,
+                nodeId: normalizedNodeId,
+                eventReadyAt: now,
+            };
+            const bannerKeys = Object.keys(state.recentAlarmBannerEvents);
+            if (bannerKeys.length > MAX_ALARM_BANNER_EVENTS) {
+                const oldestKey = bannerKeys.reduce((oldest, key) =>
+                    state.recentAlarmBannerEvents[key].eventReadyAt < state.recentAlarmBannerEvents[oldest].eventReadyAt
+                        ? key
+                        : oldest,
+                );
+                delete state.recentAlarmBannerEvents[oldestKey];
+            }
         },
         updateLiveAlarmEventId(
             state,
@@ -190,14 +253,34 @@ export const Slice = createSlice({
         ) {
             const laneName = action.payload?.laneName?.trim();
             const eventId = action.payload?.eventId?.trim();
-            if (!laneName || !eventId || !state.activeLiveAlarms) return;
-            const entry = state.activeLiveAlarms[laneName];
-            if (!entry?.eventData || entry.eventData.id !== action.payload.eventLocalId) return;
-            entry.eventId = eventId;
-            if (action.payload.nodeId !== undefined) {
-                entry.nodeId = action.payload.nodeId?.trim() || null;
+            if (!laneName || !eventId) return;
+            if (state.activeLiveAlarms) {
+                const entry = state.activeLiveAlarms[laneName];
+                if (entry?.eventData && entry.eventData.id === action.payload.eventLocalId) {
+                    entry.eventId = eventId;
+                    if (action.payload.nodeId !== undefined) {
+                        entry.nodeId = action.payload.nodeId?.trim() || null;
+                    }
+                    entry.eventData = withEventObservationId(entry.eventData, eventId);
+                }
             }
-            entry.eventData = withEventObservationId(entry.eventData, eventId);
+            if (state.recentAlarmBannerEvents) {
+                for (const [key, bannerEntry] of Object.entries(state.recentAlarmBannerEvents)) {
+                    if (bannerEntry.laneName === laneName && bannerEntry.eventData.id === action.payload.eventLocalId) {
+                        bannerEntry.eventId = eventId;
+                        if (action.payload.nodeId !== undefined) {
+                            bannerEntry.nodeId = action.payload.nodeId?.trim() || null;
+                        }
+                        bannerEntry.eventData = withEventObservationId(bannerEntry.eventData, eventId);
+                        if (key !== eventId) {
+                            bannerEntry.id = eventId;
+                            state.recentAlarmBannerEvents[eventId] = bannerEntry;
+                            delete state.recentAlarmBannerEvents[key];
+                        }
+                        break;
+                    }
+                }
+            }
         },
         markLiveAlarmCleared(
             state,
@@ -219,28 +302,59 @@ export const Slice = createSlice({
         },
         pruneExpiredLiveAlarms(
             state,
-            action: PayloadAction<{now?: number; minLatchMs?: number} | undefined>,
+            action: PayloadAction<{
+                now?: number;
+                minLatchMs?: number;
+                bannerTtlMs?: number;
+                pauseBannerExpiry?: boolean;
+            } | undefined>,
         ) {
-            if (!state.activeLiveAlarms) return;
             const now = typeof action.payload?.now === "number" && Number.isFinite(action.payload.now)
                 ? action.payload.now
                 : Date.now();
             const customMinLatchMs = typeof action.payload?.minLatchMs === "number" && Number.isFinite(action.payload.minLatchMs)
                 ? action.payload.minLatchMs
                 : undefined;
-            for (const [laneName, entry] of Object.entries(state.activeLiveAlarms)) {
-                if (isLiveAlarmExpired(entry, now, customMinLatchMs)) {
-                    delete state.activeLiveAlarms[laneName];
+            if (state.activeLiveAlarms) {
+                for (const [laneName, entry] of Object.entries(state.activeLiveAlarms)) {
+                    if (isLiveAlarmExpired(entry, now, customMinLatchMs)) {
+                        delete state.activeLiveAlarms[laneName];
+                    }
+                }
+            }
+            if (state.recentAlarmBannerEvents && !action.payload?.pauseBannerExpiry) {
+                const ttlMs = typeof action.payload?.bannerTtlMs === "number" && Number.isFinite(action.payload.bannerTtlMs)
+                    ? action.payload.bannerTtlMs
+                    : ALARM_BANNER_EVENT_TTL_MS;
+                for (const [key, entry] of Object.entries(state.recentAlarmBannerEvents)) {
+                    if (now - entry.eventReadyAt >= ttlMs) {
+                        delete state.recentAlarmBannerEvents[key];
+                    }
                 }
             }
         },
+        dismissAlarmBannerEvent(state, action: PayloadAction<string>) {
+            const id = action.payload?.trim();
+            if (!id || !state.recentAlarmBannerEvents) return;
+            delete state.recentAlarmBannerEvents[id];
+        },
         dismissLiveAlarm(state, action: PayloadAction<string>) {
             const laneName = action.payload?.trim();
-            if (!laneName || !state.activeLiveAlarms) return;
-            delete state.activeLiveAlarms[laneName];
+            if (!laneName) return;
+            if (state.activeLiveAlarms) {
+                delete state.activeLiveAlarms[laneName];
+            }
+            if (state.recentAlarmBannerEvents) {
+                for (const [key, entry] of Object.entries(state.recentAlarmBannerEvents)) {
+                    if (entry.laneName === laneName || key === laneName) {
+                        delete state.recentAlarmBannerEvents[key];
+                    }
+                }
+            }
         },
         dismissAllLiveAlarms(state) {
             state.activeLiveAlarms = {};
+            state.recentAlarmBannerEvents = {};
         },
         setDashboardUnreadAlarmCount(state, action: PayloadAction<number>) {
             state.dashboardUnreadAlarmCount = Math.max(0, Math.floor(action.payload || 0));
@@ -269,6 +383,7 @@ export const Slice = createSlice({
         builder.addCase(REHYDRATE, (state) => {
             state.triggerAlarm = false;
             state.activeLiveAlarms = {};
+            state.recentAlarmBannerEvents = {};
             state.dashboardUnreadAlarmCount = 0;
             state.dashboardUnreadCountCapped = false;
             state.dashboardAcknowledgeNonce = 0;
@@ -286,6 +401,7 @@ export const {
     updateLiveAlarmEventId,
     markLiveAlarmCleared,
     pruneExpiredLiveAlarms,
+    dismissAlarmBannerEvent,
     dismissLiveAlarm,
     dismissAllLiveAlarms,
     setDashboardUnreadAlarmCount,
@@ -296,6 +412,7 @@ export const {
 } = Slice.actions;
 
 const EMPTY_LIVE_ALARM_MAP: Record<string, ActiveLiveAlarm> = {};
+const EMPTY_ALARM_BANNER_MAP: Record<string, AlarmBannerEvent> = {};
 
 export const selectTriggeredAlarm = (state: RootState) => Boolean(state.eventLogSlice?.triggerAlarm);
 export const selectActiveLiveAlarmMap = (state: RootState): Record<string, ActiveLiveAlarm> =>
@@ -304,6 +421,18 @@ export const selectActiveLiveAlarms = createSelector(
     [selectActiveLiveAlarmMap],
     (alarmMap): ActiveLiveAlarm[] =>
         Object.values(alarmMap).sort((a, b) => b.detectedAt - a.detectedAt || a.laneName.localeCompare(b.laneName)),
+);
+export const selectAlarmBannerEventMap = (state: RootState): Record<string, AlarmBannerEvent> =>
+    state.eventLogSlice?.recentAlarmBannerEvents ?? EMPTY_ALARM_BANNER_MAP;
+export const selectAlarmBannerEvents = createSelector(
+    [selectAlarmBannerEventMap],
+    (bannerMap): AlarmBannerEvent[] =>
+        Object.values(bannerMap).sort(
+            (a, b) =>
+                alarmTypePriority(b.alarmType) - alarmTypePriority(a.alarmType)
+                || b.eventReadyAt - a.eventReadyAt
+                || a.laneName.localeCompare(b.laneName),
+        ),
 );
 export const selectSelectedEvent = (state: RootState) => state.eventLogSlice?.selectedEvent ?? null;
 export const selectAdjudicatedEventId = (state: RootState) => state.eventLogSlice?.adjudicatedEventId ?? null;

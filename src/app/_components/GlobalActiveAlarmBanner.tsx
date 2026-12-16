@@ -5,9 +5,9 @@
  * All Rights Reserved
  */
 
-import React, {useContext} from "react";
+import React, {useContext, useEffect} from "react";
 import {useSelector} from "react-redux";
-import {Alert, Button, Stack, Typography} from "@mui/material";
+import {Alert, Box, Button, IconButton, Stack, Typography} from "@mui/material";
 import {CloseRounded, OpenInNewRounded} from "@mui/icons-material";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
@@ -15,21 +15,27 @@ import {useAppDispatch} from "@/lib/state/Hooks";
 import {RootState} from "@/lib/state/Store";
 import {
     type ActiveLiveAlarm,
+    type AlarmBannerEvent,
+    dismissAlarmBannerEvent,
     dismissAllLiveAlarms,
-    dismissLiveAlarm,
     type LiveAlarmType,
-    selectActiveLiveAlarms,
+    selectAlarmBannerEvents,
     setSelectedEvent,
 } from "@/lib/state/EventDataSlice";
+import {selectAlarmBannerEnabled} from "@/lib/state/OSCARClientSlice";
 import {setEventPreview, setSelectedRowId} from "@/lib/state/EventPreviewSlice";
-import {setCurrentLane} from "@/lib/state/LaneViewSlice";
 import {buildEventDetailsHref} from "@/lib/data/oscar/EventLookup";
+import {setAlarmBannerInteractionPaused} from "@/app/hooks/useGlobalAlarmStreamMonitor";
 import "./GlobalActiveAlarmBanner.css";
+
+export const MAX_VISIBLE_ALARM_BANNER_PILLS = 5;
 
 export interface GlobalActiveAlarmBannerProps {
     /** Optional navigation handler (e.g. Next.js router.push). */
     onNavigate?: (href: string) => void;
-    /** Optional controlled alarms list for focused tests. */
+    /** Optional controlled completed alarm events for focused tests. */
+    eventsOverride?: AlarmBannerEvent[];
+    /** Backward-compatible controlled alarms list (only event-ready alarms render). */
     alarmsOverride?: ActiveLiveAlarm[];
 }
 
@@ -42,12 +48,6 @@ function localizedAlarmType(type: LiveAlarmType, t: (key: string) => string): st
         default:
             return t("alarmTypeGamma");
     }
-}
-
-function buildLaneViewHref(scopedHref: (path: string) => string, laneName: string): string {
-    const base = scopedHref("/lane-view");
-    const sep = base.includes("?") ? "&" : "?";
-    return `${base}${sep}name=${encodeURIComponent(laneName)}`;
 }
 
 function buildEventHref(
@@ -66,67 +66,80 @@ function buildEventHref(
     }
 }
 
+function coerceAlarmsOverride(alarms: ActiveLiveAlarm[]): AlarmBannerEvent[] {
+    const ready: AlarmBannerEvent[] = [];
+    for (const alarm of alarms) {
+        const resolvedId = alarm.eventId?.trim() || alarm.eventData?.occupancyObsId?.trim() || null;
+        if (!alarm.eventData && !resolvedId) {
+            continue;
+        }
+        ready.push({
+            id: resolvedId || `${alarm.laneName}#${alarm.eventData?.id ?? alarm.detectedAt}`,
+            laneName: alarm.laneName,
+            alarmType: alarm.alarmType,
+            eventData: alarm.eventData as any,
+            eventId: resolvedId,
+            nodeId: alarm.nodeId ?? null,
+            eventReadyAt: alarm.eventReadyAt ?? alarm.lastSeenAlarmAt ?? alarm.detectedAt,
+        });
+    }
+    return ready;
+}
+
 /**
- * High-visibility, non-blocking global active radiation alarm banner rendered across
- * every OSCAR route while one or more lanes report an active live alarm.
+ * High-visibility, non-blocking global alarm banner rendered across OSCAR routes
+ * strictly after a non-downgraded alarm occupancy event has been created.
  *
- * Two-stage primary CTA:
- * - Stage 1 (alarm in progress): links directly to live lane monitoring (`/lane-view`).
- * - Stage 2 (occupancy alarm event available): switches automatically to direct alarm
- *   inspection (`/event-details`), seeding Redux state for instant rendering even before
- *   the persisted ConSys observation ID finishes resolving.
+ * Displays individual temporary clickable pills for simultaneous alarms so operators
+ * can jump straight into `/event-details` for any specific alarm, dismiss single pills,
+ * or disable the banner completely in Alert / Notification settings.
  */
 export default function GlobalActiveAlarmBanner({
     onNavigate,
+    eventsOverride,
     alarmsOverride,
 }: GlobalActiveAlarmBannerProps) {
     const {t} = useLanguage();
     const dispatch = useAppDispatch();
     const dataSourceCtx = useContext(DataSourceContext);
     const scopedHref = dataSourceCtx?.scopedHref ?? ((path: string) => path);
-    const storeAlarms = useSelector((state: RootState) =>
-        state?.eventLogSlice ? selectActiveLiveAlarms(state) : [],
+    const alarmBannerEnabled = useSelector((state: RootState) => selectAlarmBannerEnabled(state));
+    const storeEvents = useSelector((state: RootState) =>
+        state?.eventLogSlice ? selectAlarmBannerEvents(state) : [],
     );
 
-    const alarms = alarmsOverride ?? storeAlarms;
-    if (!alarms || alarms.length === 0) {
+    const hasOverride = eventsOverride !== undefined || alarmsOverride !== undefined;
+    const events: AlarmBannerEvent[] = eventsOverride !== undefined
+        ? eventsOverride
+        : alarmsOverride !== undefined
+            ? coerceAlarmsOverride(alarmsOverride)
+            : storeEvents;
+
+    useEffect(() => {
+        return () => {
+            setAlarmBannerInteractionPaused(false);
+        };
+    }, []);
+
+    if (!hasOverride && !alarmBannerEnabled) {
         return null;
     }
 
-    const primary = alarms[0];
-    const resolvedEventId = primary.eventId?.trim() || primary.eventData?.occupancyObsId?.trim() || null;
-    const isEventReady = Boolean(resolvedEventId || primary.eventData);
-    const primaryLaneHref = buildLaneViewHref(scopedHref, primary.laneName);
-    const primaryEventHref = buildEventHref(scopedHref, resolvedEventId, primary.nodeId);
+    if (!events || events.length === 0) {
+        return null;
+    }
 
-    const headline = alarms.length === 1
-        ? t("globalAlarmSingle", {
-            type: localizedAlarmType(primary.alarmType, t),
-            lane: primary.laneName,
-        })
-        : (() => {
-            const shownNames = alarms.slice(0, 3).map((a) => a.laneName).join(", ");
-            const overflow = alarms.length > 3
-                ? ` ${t("globalAlarmMoreSuffix", {count: alarms.length - 3})}`
-                : "";
-            return t("globalAlarmMultiple", {
-                count: alarms.length,
-                lanes: `${shownNames}${overflow}`,
-            });
-        })();
+    const visibleEvents = events.slice(0, MAX_VISIBLE_ALARM_BANNER_PILLS);
+    const overflowCount = Math.max(0, events.length - visibleEvents.length);
+    const eventLogHref = scopedHref("/event-log");
 
-    const handleOpenLane = (event: React.MouseEvent<HTMLAnchorElement>, laneName: string, href: string) => {
-        dispatch(setCurrentLane(laneName));
-        dispatch(dismissLiveAlarm(laneName));
-        if (onNavigate) {
-            event.preventDefault();
-            onNavigate(href);
-        }
-    };
+    const headline = events.length === 1
+        ? t("globalAlarmReadySingle")
+        : t("globalAlarmReadyMultiple", {count: events.length});
 
     const handleOpenEvent = (
         event: React.MouseEvent<HTMLAnchorElement>,
-        alarm: ActiveLiveAlarm,
+        alarm: AlarmBannerEvent,
         href: string,
     ) => {
         if (alarm.eventData) {
@@ -134,37 +147,37 @@ export default function GlobalActiveAlarmBanner({
             dispatch(setSelectedRowId(alarm.eventData.id));
             dispatch(setSelectedEvent(alarm.eventData));
         }
-        dispatch(dismissLiveAlarm(alarm.laneName));
+        dispatch(dismissAlarmBannerEvent(alarm.id));
+        setAlarmBannerInteractionPaused(false);
         if (onNavigate) {
             event.preventDefault();
             onNavigate(href);
         }
     };
 
+    const handleOpenOverflow = (event: React.MouseEvent<HTMLAnchorElement>) => {
+        setAlarmBannerInteractionPaused(false);
+        if (onNavigate) {
+            event.preventDefault();
+            onNavigate(eventLogHref);
+        }
+    };
+
+    const handleDismissPill = (alarmId: string) => {
+        dispatch(dismissAlarmBannerEvent(alarmId));
+    };
+
     const handleDismissAll = () => {
+        setAlarmBannerInteractionPaused(false);
         dispatch(dismissAllLiveAlarms());
     };
 
-    const primaryButtonSx = {
-        textTransform: "none",
-        fontWeight: 700,
-        whiteSpace: "nowrap",
-        borderColor: "rgba(255, 255, 255, 0.72)",
-        minBlockSize: "28px",
-        minInlineSize: "28px",
-        "@media (pointer: coarse)": {
-            minBlockSize: "44px",
-            minInlineSize: "44px",
-        },
-        "&:hover": {
-            borderColor: "#ffffff",
-            bgcolor: "rgba(255, 255, 255, 0.14)",
-        },
-        "&:focus-visible": {
-            outline: "2px solid #ffffff",
-            outlineOffset: "2px",
-        },
-    } as const;
+    const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
+        const nextFocused = event.relatedTarget as Node | null;
+        if (!nextFocused || !event.currentTarget.contains(nextFocused)) {
+            setAlarmBannerInteractionPaused(false);
+        }
+    };
 
     return (
         <Alert
@@ -174,72 +187,41 @@ export default function GlobalActiveAlarmBanner({
             aria-live="assertive"
             icon={<span className="oscar-alarm-pulse-beacon" aria-hidden="true"/>}
             data-testid="global-active-alarm-banner"
+            onMouseEnter={() => setAlarmBannerInteractionPaused(true)}
+            onMouseLeave={() => setAlarmBannerInteractionPaused(false)}
+            onFocus={() => setAlarmBannerInteractionPaused(true)}
+            onBlur={handleBlur}
             action={
-                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-                    {isEventReady ? (
-                        <Button
-                            component="a"
-                            href={primaryEventHref}
-                            color="inherit"
-                            size="small"
-                            variant="outlined"
-                            endIcon={<OpenInNewRounded fontSize="small" aria-hidden="true"/>}
-                            onClick={(event: React.MouseEvent<HTMLAnchorElement>) =>
-                                handleOpenEvent(event, primary, primaryEventHref)
-                            }
-                            data-testid="global-alarm-open-event-btn"
-                            sx={primaryButtonSx}
-                        >
-                            {t("globalAlarmOpenEvent", {lane: primary.laneName})}
-                        </Button>
-                    ) : (
-                        <Button
-                            component="a"
-                            href={primaryLaneHref}
-                            color="inherit"
-                            size="small"
-                            variant="outlined"
-                            endIcon={<OpenInNewRounded fontSize="small" aria-hidden="true"/>}
-                            onClick={(event: React.MouseEvent<HTMLAnchorElement>) =>
-                                handleOpenLane(event, primary.laneName, primaryLaneHref)
-                            }
-                            data-testid="global-alarm-open-lane-btn"
-                            sx={primaryButtonSx}
-                        >
-                            {t("globalAlarmOpenLane", {lane: primary.laneName})}
-                        </Button>
-                    )}
-                    <Button
-                        type="button"
-                        color="inherit"
-                        size="small"
-                        variant="text"
-                        startIcon={<CloseRounded fontSize="small" aria-hidden="true"/>}
-                        onClick={handleDismissAll}
-                        data-testid="global-alarm-dismiss-btn"
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: 600,
-                            whiteSpace: "nowrap",
-                            minBlockSize: "28px",
-                            minInlineSize: "28px",
-                            "@media (pointer: coarse)": {
-                                minBlockSize: "44px",
-                                minInlineSize: "44px",
-                            },
-                            "&:focus-visible": {
-                                outline: "2px solid #ffffff",
-                                outlineOffset: "2px",
-                            },
-                        }}
-                    >
-                        {t("globalAlarmDismiss")}
-                    </Button>
-                </Stack>
+                <Button
+                    type="button"
+                    color="inherit"
+                    size="small"
+                    variant="text"
+                    startIcon={<CloseRounded fontSize="small" aria-hidden="true"/>}
+                    onClick={handleDismissAll}
+                    data-testid="global-alarm-dismiss-btn"
+                    sx={{
+                        textTransform: "none",
+                        fontWeight: 600,
+                        whiteSpace: "nowrap",
+                        minBlockSize: "28px",
+                        minInlineSize: "28px",
+                        "@media (pointer: coarse)": {
+                            minBlockSize: "44px",
+                            minInlineSize: "44px",
+                        },
+                        "&:focus-visible": {
+                            outline: "2px solid #ffffff",
+                            outlineOffset: "2px",
+                        },
+                    }}
+                >
+                    {events.length > 1 ? t("globalAlarmDismissAll") : t("globalAlarmDismiss")}
+                </Button>
             }
             sx={{
                 mb: 2,
-                py: 0.5,
+                py: 0.75,
                 alignItems: "center",
                 displayPrint: "none",
                 border: "1px solid rgba(255, 255, 255, 0.35)",
@@ -248,21 +230,171 @@ export default function GlobalActiveAlarmBanner({
                 },
                 "& .MuiAlert-icon": {
                     py: 0.25,
-                    alignItems: "center",
+                    alignSelf: "center",
                 },
                 "& .MuiAlert-message": {
                     py: 0.25,
+                    flex: "1 1 auto",
                     minInlineSize: 0,
                 },
                 "& .MuiAlert-action": {
                     pt: 0,
                     alignItems: "center",
+                    marginInlineStart: "auto",
+                    paddingInlineStart: 1,
                 },
             }}
         >
-            <Typography variant="body2" component="span" fontWeight={700}>
-                {headline}
-            </Typography>
+            <Stack
+                direction="row"
+                spacing={1}
+                alignItems="center"
+                flexWrap="wrap"
+                useFlexGap
+            >
+                <Typography
+                    variant="body2"
+                    component="span"
+                    sx={{fontWeight: 700, letterSpacing: "0.01em", whiteSpace: "nowrap"}}
+                >
+                    {headline}
+                </Typography>
+                <Box
+                    component="ul"
+                    role="list"
+                    className="oscar-alarm-pill-list"
+                    data-testid="global-alarm-pill-list"
+                >
+                    {visibleEvents.map((alarm, index) => {
+                        const resolvedEventId = alarm.eventId?.trim()
+                            || alarm.eventData?.occupancyObsId?.trim()
+                            || null;
+                        const eventHref = buildEventHref(scopedHref, resolvedEventId, alarm.nodeId);
+                        const typeLabel = localizedAlarmType(alarm.alarmType, t);
+                        const pillText = t("globalAlarmPillLabel", {
+                            lane: alarm.laneName,
+                            type: typeLabel,
+                        });
+                        const isNeutron = alarm.alarmType === "Neutron" || alarm.alarmType === "Gamma & Neutron";
+                        return (
+                            <Box
+                                component="li"
+                                key={alarm.id}
+                                className={isNeutron ? "oscar-alarm-pill oscar-alarm-pill--neutron" : "oscar-alarm-pill"}
+                                data-testid={`global-alarm-pill-${alarm.id}`}
+                                data-lane={alarm.laneName}
+                                data-alarm-type={alarm.alarmType}
+                            >
+                                <Button
+                                    component="a"
+                                    href={eventHref}
+                                    color="inherit"
+                                    size="small"
+                                    variant="text"
+                                    endIcon={<OpenInNewRounded sx={{fontSize: "0.95rem"}} aria-hidden="true"/>}
+                                    onClick={(event: React.MouseEvent<HTMLAnchorElement>) =>
+                                        handleOpenEvent(event, alarm, eventHref)
+                                    }
+                                    data-testid={index === 0 ? "global-alarm-open-event-btn" : `global-alarm-open-event-${index}`}
+                                    sx={{
+                                        textTransform: "none",
+                                        fontWeight: 700,
+                                        whiteSpace: "nowrap",
+                                        color: "inherit",
+                                        borderRadius: 0,
+                                        paddingInlineStart: 1.25,
+                                        paddingInlineEnd: 0.75,
+                                        paddingBlock: 0.25,
+                                        minBlockSize: "28px",
+                                        minInlineSize: "28px",
+                                        "@media (pointer: coarse)": {
+                                            minBlockSize: "44px",
+                                            minInlineSize: "44px",
+                                        },
+                                        "&:hover": {
+                                            bgcolor: "rgba(255, 255, 255, 0.16)",
+                                        },
+                                        "&:focus-visible": {
+                                            outline: "2px solid #ffffff",
+                                            outlineOffset: "-2px",
+                                        },
+                                    }}
+                                >
+                                    {pillText}
+                                </Button>
+                                <IconButton
+                                    type="button"
+                                    size="small"
+                                    color="inherit"
+                                    aria-label={t("globalAlarmDismissPill", {
+                                        lane: alarm.laneName,
+                                        type: typeLabel,
+                                    })}
+                                    onClick={() => handleDismissPill(alarm.id)}
+                                    data-testid={`global-alarm-dismiss-pill-${alarm.id}`}
+                                    sx={{
+                                        borderRadius: 0,
+                                        borderInlineStart: "1px solid rgba(255, 255, 255, 0.35)",
+                                        paddingInline: 0.6,
+                                        paddingBlock: 0.25,
+                                        minBlockSize: "28px",
+                                        minInlineSize: "28px",
+                                        "@media (pointer: coarse)": {
+                                            minBlockSize: "44px",
+                                            minInlineSize: "44px",
+                                        },
+                                        "&:hover": {
+                                            bgcolor: "rgba(255, 255, 255, 0.2)",
+                                        },
+                                        "&:focus-visible": {
+                                            outline: "2px solid #ffffff",
+                                            outlineOffset: "-2px",
+                                        },
+                                    }}
+                                >
+                                    <CloseRounded sx={{fontSize: "0.95rem"}} aria-hidden="true"/>
+                                </IconButton>
+                            </Box>
+                        );
+                    })}
+                    {overflowCount > 0 && (
+                        <Box component="li" className="oscar-alarm-pill-overflow">
+                            <Button
+                                component="a"
+                                href={eventLogHref}
+                                color="inherit"
+                                size="small"
+                                variant="outlined"
+                                onClick={handleOpenOverflow}
+                                data-testid="global-alarm-overflow-btn"
+                                sx={{
+                                    textTransform: "none",
+                                    fontWeight: 700,
+                                    whiteSpace: "nowrap",
+                                    borderRadius: "999px",
+                                    borderColor: "rgba(255, 255, 255, 0.72)",
+                                    minBlockSize: "28px",
+                                    minInlineSize: "28px",
+                                    "@media (pointer: coarse)": {
+                                        minBlockSize: "44px",
+                                        minInlineSize: "44px",
+                                    },
+                                    "&:hover": {
+                                        borderColor: "#ffffff",
+                                        bgcolor: "rgba(255, 255, 255, 0.14)",
+                                    },
+                                    "&:focus-visible": {
+                                        outline: "2px solid #ffffff",
+                                        outlineOffset: "2px",
+                                    },
+                                }}
+                            >
+                                {t("globalAlarmOverflowLabel", {count: overflowCount})}
+                            </Button>
+                        </Box>
+                    )}
+                </Box>
+            </Stack>
         </Alert>
     );
 }

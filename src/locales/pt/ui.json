@@ -1583,5 +1583,13 @@
   "adminConsole": "Console de Administração",
   "exportSiteReference": "Exportar referência do site",
   "hostAdminCautionTitle": "Atenção: Administração do Sistema Operacional do Host",
-  "hostAdminCautionBody": "As ações abaixo executam no sistema do host pela ponte administrativa isolada (política UPS, certificados TLS, retenções de arquivo e acesso remoto). Cada solicitação é gravada no Log de Auditoria."
+  "hostAdminCautionBody": "As ações abaixo executam no sistema do host pela ponte administrativa isolada (política UPS, certificados TLS, retenções de arquivo e acesso remoto). Cada solicitação é gravada no Log de Auditoria.",
+  "alarmBannerSetting": "Banner de alarme",
+  "alarmBannerSettingHint": "Exibir um banner superior temporário com links rápidos para inspecionar novos alarmes não rebaixados.",
+  "globalAlarmReadySingle": "Novo alarme:",
+  "globalAlarmReadyMultiple": "{count} novos alarmes:",
+  "globalAlarmPillLabel": "{lane} · {type}",
+  "globalAlarmDismissPill": "Dispensar alarme {type} de {lane}",
+  "globalAlarmDismissAll": "Dispensar tudo",
+  "globalAlarmOverflowLabel": "+{count} mais no Registro de Eventos"
 }

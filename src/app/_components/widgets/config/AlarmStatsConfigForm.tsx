@@ -121,6 +121,7 @@ export default function AlarmStatsConfigForm({draft, onChange}: WidgetConfigForm
             <LaneSelectionField
                 value={config.lanes ?? {mode: 'all'}}
                 onChange={(lanes) => set({lanes})}
+                includeRetired
             />
 
             <FormControl size="small" fullWidth>

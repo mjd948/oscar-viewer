@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.5.5",
+      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.5.7",
       "dialogSubtitle": "Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.",
       "tabs": {
         "pages": "Pages de la console",
@@ -14,7 +14,7 @@
       "pages": [
         {
           "title": "Tableau de bord (`/`)",
-          "summary": "Carte du site en temps réel, tableau Alarmes non adjudiquées avec Aperçu de l’événement (courbes `Gamma (CPS)` / `Neutrons (CPS)` et sélecteur d’isotopes groupé avec `NORM` en tête), bannière globale d’alarme active sur toutes les vues avec mise en évidence pulsante de la voie, personnalisation des cartes et adjudication rapide. L’État des voies démarre réduit sous forme de bandeau d’exceptions afin d’afficher le tableau d’alarmes d’emblée sur 50 voies, avec uniquement les alertes actives ou un badge nominal et un dépliage en 1 clic. Les alarmes non lues s’affichent en gras et se synchronisent entre postes ; filtrez par Non lues uniquement ou fenêtres rapides (`15m`, `1h`, `24h`, `15j`) et acquittez ligne par ligne, par sélection ou sur toute la Vue opérationnelle. Ouvrez une vignette de voie pour afficher la Vue de voie en direct (`/lane-view`) : lorsqu’une caméra fournit un sous-flux optionnel à faible bande passante, le sélecteur `Qualité vidéo` dans le coin (`Auto` / `Élevée` / `Basse`) permet de laisser `Auto` (bascule automatique sur liaisons cellulaires ou WAN faibles sans blocage) ou de fixer manuellement `Élevée` / `Basse` ; les brèves coupures réseau affichent un badge non bloquant `Mise en mémoire tampon de la vidéo en direct…` sur la dernière image sans réinitialiser le flux."
+          "summary": "Carte du site en temps réel, tableau Alarmes non adjudiquées avec Aperçu de l’événement (courbes `Gamma (CPS)` / `Neutrons (CPS)` et sélecteur d’isotopes groupé avec `NORM` en tête), bannière globale d’alarme multi-pastilles post-occupation sur toutes les vues pour les alarmes non déclassées (triées Neutrons en premier, ouvrant directement les Détails de l’événement et activable via Bannière d’alarme dans Paramètres) avec mise en évidence pulsante des voies en direct, personnalisation des cartes et adjudication rapide. L’État des voies démarre réduit sous forme de bandeau d’exceptions afin d’afficher le tableau d’alarmes d’emblée sur 50 voies, avec uniquement les alertes actives ou un badge nominal et un dépliage en 1 clic. Les alarmes non lues s’affichent en gras et se synchronisent entre postes ; filtrez par Non lues uniquement ou fenêtres rapides (`15m`, `1h`, `24h`, `15j`) et acquittez ligne par ligne, par sélection ou sur toute la Vue opérationnelle. Ouvrez une vignette de voie pour afficher la Vue de voie en direct (`/lane-view`) : lorsqu’une caméra fournit un sous-flux optionnel à faible bande passante, le sélecteur `Qualité vidéo` dans le coin (`Auto` / `Élevée` / `Basse`) permet de laisser `Auto` (bascule automatique sur liaisons cellulaires ou WAN faibles sans blocage) ou de fixer manuellement `Élevée` / `Basse` ; les brèves coupures réseau affichent un badge non bloquant `Mise en mémoire tampon de la vidéo en direct…` sur la dernière image sans réinitialiser le flux."
         },
         {
           "title": "Événements (`/event-log`)",
@@ -320,6 +320,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recharger et voir les nouveautés"
     },
     "releases": {
+      "4.5.7": {
+        "title": "OSCAR 4.5.7 — Bannière d’alarme multi-pastilles post-occupation et option dans Paramètres",
+        "subtitle": "Refond la bannière d’alarme supérieure pour n’apparaître qu’après la création d’une alarme non déclassée, affiche des pastilles cliquables vers les Détails de l’événement pour les alarmes simultanées (Neutrons en premier) et ajoute un interrupteur dans Paramètres.",
+        "items": {
+          "post-occupancy-multi-pill-alarm-banner": {
+            "title": "Bannière globale d’alarme multi-pastilles post-occupation et interrupteur Paramètres",
+            "summary": "La bannière supérieure et le signal sonore des voies fixes ne se déclenchent désormais qu’à réception d’un événement d’occupation terminé avec alarme Gamma ou Neutrons non déclassé par EML (Code 9999) ou occupation prolongée (Code 9998). Les alarmes simultanées s’affichent sous forme de pastilles individuelles triées Neutrons en premier ouvrant directement les Détails de l’événement, mettent en pause leur délai de 30 s au survol ou au focus, se ferment à l’unité ou toutes ensemble, et peuvent être désactivées via Bannière d’alarme dans Paramètres.",
+            "routeLabel": "Ouvrir le tableau de bord"
+          }
+        }
+      },
       "4.5.5": {
         "title": "OSCAR 4.5.5 — Avertissements, Zone de Danger, Journal d’Audit, Téléphone OSCAR-MIKE et Voies Retirées",
         "subtitle": "Ajoute des avertissements et Zones de Danger dans /admin, /users et l’Administration Hôte, un Journal d’Audit JSONL borné en ajout seul (export JSON/CSV et inclusion dans le Pack de Support), les détecteurs Android OSCAR-MIKE et le masquage des voies retirées sur la carte en direct tout en conservant 100 % de l’historique.",
@@ -631,7 +642,7 @@
       },
       "31-bare-metal-autoinstall-usb-creator": {
         "title": "Créer une clé USB d’installation automatique Ubuntu 24.04/26.04 LTS hors ligne (GUI, TUI et CLI)",
-        "summary": "Utilisez oscar-4.5.5-autoinstall-usb-creator.zip sous Windows 11 ou Ubuntu — via GUI de bureau, TUI interactive ou CLI — pour assembler l’ISO Ubuntu 24.04 ou 26.04 LTS, offline-full.zip, mot de passe web admin PBKDF2, lanes.csv avec initialisation automatique et une fiche technique PDF imprimable locale (jamais écrite sur la clé USB)."
+        "summary": "Utilisez oscar-4.5.6-autoinstall-usb-creator.zip sous Windows 11 ou Ubuntu — via GUI de bureau, TUI interactive ou CLI — pour assembler l’ISO Ubuntu 24.04 ou 26.04 LTS, offline-full.zip, mot de passe web admin PBKDF2, lanes.csv avec initialisation automatique et une fiche technique PDF imprimable locale (jamais écrite sur la clé USB)."
       },
       "32-custom-widget-dashboards": {
         "title": "Créer, personnaliser et partager des tableaux de bord à widgets sur mesure",

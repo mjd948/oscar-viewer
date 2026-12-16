@@ -23,6 +23,7 @@ import ChartTimeHighlight from "../../src/app/_components/event-preview/ChartTim
 import EventTable from "../../src/app/_components/event-table/EventTable";
 import {EventTableData} from "../../src/lib/data/oscar/TableHelpers";
 import eventDataReducer, {
+    ALARM_BANNER_EVENT_TTL_MS,
     attachLiveAlarmEvent,
     LIVE_ALARM_EVENT_READY_LATCH_MS,
     LIVE_ALARM_MIN_LATCH_MS,
@@ -30,13 +31,14 @@ import eventDataReducer, {
     pruneExpiredLiveAlarms,
     reportLiveAlarm,
     selectActiveLiveAlarms,
+    selectAlarmBannerEvents,
     updateLiveAlarmEventId,
 } from "../../src/lib/state/EventDataSlice";
 import eventPreviewReducer, {setEventPreview} from "../../src/lib/state/EventPreviewSlice";
 import eventDetailsReducer from "../../src/lib/state/EventDetailsSlice";
 import laneReducer, {setLaneMap} from "../../src/lib/state/OSCARLaneSlice";
 import laneViewReducer from "../../src/lib/state/LaneViewSlice";
-import oscarClientReducer from "../../src/lib/state/OSCARClientSlice";
+import oscarClientReducer, {setAlarmBannerEnabled} from "../../src/lib/state/OSCARClientSlice";
 import {
     ALARM_DEF,
     CONNECTION_DEF,
@@ -563,16 +565,17 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
         cy.get('[data-testid="selected-isotopes"]').should("have.text", "Radium");
     });
 
-    it("surfaces GlobalActiveAlarmBanner across routes, honors 10s visual latch, highlights Dashboard LaneStatusItem, and surfaces active alarm chip in CollapsedLaneExceptionStrip", () => {
+    it("highlights Dashboard LaneStatusItem and CollapsedLaneExceptionStrip during live alarms without showing GlobalActiveAlarmBanner until a completed non-downgraded event arrives", () => {
         const store = configureStore({
             reducer: {
                 eventLogSlice: eventDataReducer,
                 laneViewSlice: laneViewReducer,
+                oscarClientSlice: oscarClientReducer,
             },
         });
         const onNavigate = cy.stub().as("alarmNavigate");
 
-        // Verify Redux 10s visual latch logic
+        // Verify Redux 10s visual latch logic for live Dashboard highlights
         const t0 = 1_700_000_000_000;
         store.dispatch(reportLiveAlarm({laneName: "Lane12", channel: "gamma", timestamp: t0}));
         store.dispatch(markLiveAlarmCleared({laneName: "Lane12", timestamp: t0 + 2_000}));
@@ -583,7 +586,7 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
         store.dispatch(pruneExpiredLiveAlarms({now: t0 + LIVE_ALARM_MIN_LATCH_MS}));
         expect(selectActiveLiveAlarms(store.getState() as any)).to.have.length(0);
 
-        // Trigger active Gamma + Neutron alarm on Lane12
+        // Trigger active Gamma + Neutron alarm on Lane12 (in-progress, no occupancy event yet)
         store.dispatch(reportLiveAlarm({laneName: "Lane12", channel: "gamma", timestamp: t0 + 20_000}));
         store.dispatch(reportLiveAlarm({laneName: "Lane12", channel: "neutron", timestamp: t0 + 20_500}));
 
@@ -642,17 +645,11 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
             </Provider>,
         );
 
-        cy.get('[data-testid="global-active-alarm-banner"]')
-            .should("be.visible")
-            .and("have.attr", "role", "alert")
-            .and("contain.text", "Active Gamma & Neutron Alarm: Lane12");
-        cy.get('[data-testid="global-alarm-open-lane-btn"]')
-            .should("have.attr", "href", "/lane-view?view=north-gate&name=Lane12")
-            .and("contain.text", "Watch Live: Lane12");
-        cy.get('[data-testid="global-alarm-open-queue-btn"]').should("not.exist");
-        cy.get('[data-testid="global-alarm-open-event-btn"]').should("not.exist");
+        // Top global banner stays hidden during mid-transit (no Watch Live jump before EML / completion)
+        cy.get('[data-testid="global-active-alarm-banner"]').should("not.exist");
+        cy.get('[data-testid="global-alarm-open-lane-btn"]').should("not.exist");
 
-        // Lane card has pulsing highlight, data-alarm-active="true", and ALARM badge
+        // Lane card still has pulsing highlight, data-alarm-active="true", and ALARM badge
         cy.get('[data-testid="lane-health-card-Lane12"]')
             .should("have.attr", "data-alarm-active", "true")
             .and("have.class", "oscar-lane-alarm-pulsing");
@@ -660,23 +657,19 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
             .should("be.visible")
             .and("contain.text", "ALARM");
 
-        // CollapsedLaneExceptionStrip shows active alarming lane chip at start
+        // CollapsedLaneExceptionStrip still shows active alarming lane chip at start
         cy.get('[data-testid="exception-pill-active-alarm-Lane12"]')
             .should("be.visible")
             .and("contain.text", "ALARM: Lane12");
-
-        // Clicking Watch Live: Lane12 navigates and clears the banner
-        cy.get('[data-testid="global-alarm-open-lane-btn"]').click();
-        cy.get("@alarmNavigate").should("have.been.calledWith", "/lane-view?view=north-gate&name=Lane12");
-        cy.get('[data-testid="global-active-alarm-banner"]').should("not.exist");
     });
 
-    it("transitions GlobalActiveAlarmBanner from Stage 1 (Watch Live) to Stage 2 (Inspect Alarm) when occupancy event completes, upgrades deep-link on eventId resolution, and seeds Redux event state on click", () => {
+    it("surfaces GlobalActiveAlarmBanner only after a completed non-downgraded event arrives, upgrades deep-link on eventId resolution, supports simultaneous multi-pill dismissal, overflow, and settings disable toggle", () => {
         const store = configureStore({
             reducer: {
                 eventLogSlice: eventDataReducer,
                 eventPreview: eventPreviewReducer,
                 laneViewSlice: laneViewReducer,
+                oscarClientSlice: oscarClientReducer,
             },
             middleware: (getDefaultMiddleware) => getDefaultMiddleware({serializableCheck: false}),
         });
@@ -705,15 +698,10 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
             </Provider>,
         );
 
-        // Stage 1: in-progress alarm links to live lane monitoring, never Alarm Queue or Event Details
-        cy.get('[data-testid="global-alarm-open-lane-btn"]')
-            .should("be.visible")
-            .and("have.attr", "href", "/lane-view?view=north-gate&name=Lane%201")
-            .and("contain.text", "Watch Live: Lane 1");
-        cy.get('[data-testid="global-alarm-open-queue-btn"]').should("not.exist");
-        cy.get('[data-testid="global-alarm-open-event-btn"]').should("not.exist");
+        // No banner while alarm is only in-progress
+        cy.get('[data-testid="global-active-alarm-banner"]').should("not.exist");
 
-        // Stage 2: occupancy alarm completes -> switches automatically to Inspect Alarm
+        // Completed non-downgraded occupancy event appears as an inspectable pill
         const completedEvent = new EventTableData(
             101,
             "Lane 1",
@@ -734,6 +722,26 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
             false,
         );
 
+        const neutronEvent = new EventTableData(
+            102,
+            "Lane 4",
+            {
+                occupancyCount: "102",
+                startTime: "2026-12-04T12:00:02.000Z",
+                endTime: "2026-12-04T12:00:09.000Z",
+                maxGamma: 120,
+                maxNeutron: 14,
+                gammaAlarm: false,
+                neutronAlarm: true,
+                adjudicatedIds: [],
+                videoPaths: [],
+            },
+            "obs-neutron-4",
+            "foi-lane4",
+            "Local Node",
+            false,
+        );
+
         cy.then(() => {
             store.dispatch(attachLiveAlarmEvent({
                 laneName: "Lane 1",
@@ -745,12 +753,14 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
             }));
         });
 
+        cy.get('[data-testid="global-active-alarm-banner"]')
+            .should("be.visible")
+            .and("have.attr", "role", "alert");
         cy.get('[data-testid="global-alarm-open-lane-btn"]').should("not.exist");
-        cy.get('[data-testid="global-alarm-open-queue-btn"]').should("not.exist");
         cy.get('[data-testid="global-alarm-open-event-btn"]')
             .should("be.visible")
             .and("have.attr", "href", "/event-details?view=north-gate")
-            .and("contain.text", "Inspect Alarm: Lane 1");
+            .and("contain.text", "Lane 1 · Gamma");
 
         // Background ConSys ID resolution upgrades href to direct deep-link
         cy.then(() => {
@@ -763,7 +773,45 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
         });
 
         cy.get('[data-testid="global-alarm-open-event-btn"]')
-            .should("have.attr", "href", "/event-details?eventId=obs-alarm-77&nodeId=node-local&view=north-gate")
+            .should("have.attr", "href", "/event-details?eventId=obs-alarm-77&nodeId=node-local&view=north-gate");
+
+        // Simultaneous Neutron alarm on Lane 4 renders alongside Lane 1 and sorts first
+        cy.then(() => {
+            store.dispatch(attachLiveAlarmEvent({
+                laneName: "Lane 4",
+                channel: "neutron",
+                eventData: neutronEvent,
+                eventId: "obs-neutron-4",
+                nodeId: "node-local",
+                timestamp: t0 + 9_000,
+            }));
+        });
+
+        cy.get('[data-testid="global-active-alarm-banner"]').should("contain.text", "2 new alarms:");
+        cy.get('[data-testid="global-alarm-open-event-btn"]')
+            .should("contain.text", "Lane 4 · Neutron")
+            .and("have.attr", "href", "/event-details?eventId=obs-neutron-4&nodeId=node-local&view=north-gate");
+        cy.get('[data-testid="global-alarm-open-event-1"]')
+            .should("contain.text", "Lane 1 · Gamma")
+            .and("have.attr", "href", "/event-details?eventId=obs-alarm-77&nodeId=node-local&view=north-gate");
+
+        // Disabling the Alarm banner setting hides the banner cleanly without losing pending pills
+        cy.then(() => {
+            store.dispatch(setAlarmBannerEnabled(false));
+        });
+        cy.get('[data-testid="global-active-alarm-banner"]').should("not.exist");
+
+        // Re-enabling restores both active pills
+        cy.then(() => {
+            store.dispatch(setAlarmBannerEnabled(true));
+        });
+        cy.get('[data-testid="global-active-alarm-banner"]').should("be.visible");
+
+        // Dismissing only the Neutron pill leaves the Lane 1 pill clickable
+        cy.get('[data-testid="global-alarm-dismiss-pill-obs-neutron-4"]').click();
+        cy.get('[data-testid="global-alarm-pill-obs-neutron-4"]').should("not.exist");
+        cy.get('[data-testid="global-alarm-open-event-btn"]')
+            .should("contain.text", "Lane 1 · Gamma")
             .click();
 
         cy.get("@eventNavigate").should(
@@ -780,14 +828,53 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
             expect(state.eventLogSlice.selectedEvent?.id).to.equal(101);
             expect(state.eventLogSlice.selectedEvent?.occupancyObsId).to.equal("obs-alarm-77");
         });
+
+        // Overflow (> 5 simultaneous alarms) caps visible pills at 5 and shows +N more Event Log link
+        cy.then(() => {
+            for (let i = 1; i <= 7; i += 1) {
+                const ev = new EventTableData(
+                    500 + i,
+                    `Lane ${i}`,
+                    {
+                        occupancyCount: String(500 + i),
+                        startTime: "2026-12-04T12:01:00.000Z",
+                        endTime: "2026-12-04T12:01:05.000Z",
+                        maxGamma: 520,
+                        maxNeutron: 0,
+                        gammaAlarm: true,
+                        neutronAlarm: false,
+                        adjudicatedIds: [],
+                        videoPaths: [],
+                    },
+                    `obs-burst-${i}`,
+                    `foi-lane${i}`,
+                    "Local Node",
+                    false,
+                );
+                store.dispatch(attachLiveAlarmEvent({
+                    laneName: `Lane ${i}`,
+                    channel: "gamma",
+                    eventData: ev,
+                    eventId: `obs-burst-${i}`,
+                    nodeId: "node-local",
+                    timestamp: t0 + 20_000 + i * 100,
+                }));
+            }
+        });
+        cy.get('[data-testid="global-alarm-pill-list"] > li.oscar-alarm-pill').should("have.length", 5);
+        cy.get('[data-testid="global-alarm-overflow-btn"]')
+            .should("be.visible")
+            .and("contain.text", "+2 more in Event Log")
+            .and("have.attr", "href", "/event-log?view=north-gate");
     });
 
-    it("supports Stage 2 fallback navigation to /event-details with Redux event state before eventId resolves", () => {
+    it("supports fallback navigation to /event-details with Redux event state before eventId resolves", () => {
         const store = configureStore({
             reducer: {
                 eventLogSlice: eventDataReducer,
                 eventPreview: eventPreviewReducer,
                 laneViewSlice: laneViewReducer,
+                oscarClientSlice: oscarClientReducer,
             },
             middleware: (getDefaultMiddleware) => getDefaultMiddleware({serializableCheck: false}),
         });
@@ -840,7 +927,7 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
         cy.get('[data-testid="global-alarm-open-event-btn"]')
             .should("be.visible")
             .and("have.attr", "href", "/event-details?view=north-gate")
-            .and("contain.text", "Inspect Alarm: Lane 1")
+            .and("contain.text", "Lane 1 · Gamma & Neutron")
             .click();
 
         cy.get("@fallbackEventNavigate").should("have.been.calledWith", "/event-details?view=north-gate");
@@ -854,13 +941,14 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
         });
     });
 
-    it("honors LIVE_ALARM_EVENT_READY_LATCH_MS after eventReadyAt, clears stale eventData on a new live alarm, and transitions fixed-lane streams in GlobalAlarmStreamMonitor", () => {
+    it("honors banner TTL with pause-on-interaction, suppresses EML-downgraded alarms, and fires GlobalAlarmStreamMonitor only on completed non-downgraded occupancy events", () => {
         const store = configureStore({
             reducer: {
                 eventLogSlice: eventDataReducer,
                 eventPreview: eventPreviewReducer,
                 laneSlice: laneReducer,
                 laneViewSlice: laneViewReducer,
+                oscarClientSlice: oscarClientReducer,
             },
             middleware: (getDefaultMiddleware) => getDefaultMiddleware({serializableCheck: false}),
         });
@@ -886,7 +974,7 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
             false,
         );
 
-        // 1. Stage 2 latch honors LIVE_ALARM_EVENT_READY_LATCH_MS from eventReadyAt
+        // 1. Live latch honors LIVE_ALARM_EVENT_READY_LATCH_MS; banner pill honors ALARM_BANNER_EVENT_TTL_MS & pauseBannerExpiry
         store.dispatch(reportLiveAlarm({laneName: "Lane 1", channel: "gamma", timestamp: t0}));
         store.dispatch(attachLiveAlarmEvent({
             laneName: "Lane 1",
@@ -896,15 +984,25 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
             nodeId: "node-local",
             timestamp: t0 + 4_000,
         }));
-        // Delayed Background tick past LIVE_ALARM_MIN_LATCH_MS from detectedAt must not expire Stage 2
         store.dispatch(markLiveAlarmCleared({laneName: "Lane 1", timestamp: t0 + 11_000}));
         expect(selectActiveLiveAlarms(store.getState() as any)).to.have.length(1);
         store.dispatch(pruneExpiredLiveAlarms({now: t0 + 4_000 + LIVE_ALARM_EVENT_READY_LATCH_MS - 1}));
         expect(selectActiveLiveAlarms(store.getState() as any)).to.have.length(1);
         store.dispatch(pruneExpiredLiveAlarms({now: t0 + 4_000 + LIVE_ALARM_EVENT_READY_LATCH_MS}));
         expect(selectActiveLiveAlarms(store.getState() as any)).to.have.length(0);
+        // Banner pill remains available until ALARM_BANNER_EVENT_TTL_MS, and respects pauseBannerExpiry
+        expect(selectAlarmBannerEvents(store.getState() as any)).to.have.length(1);
+        store.dispatch(pruneExpiredLiveAlarms({
+            now: t0 + 4_000 + ALARM_BANNER_EVENT_TTL_MS + 5_000,
+            pauseBannerExpiry: true,
+        }));
+        expect(selectAlarmBannerEvents(store.getState() as any)).to.have.length(1);
+        store.dispatch(pruneExpiredLiveAlarms({
+            now: t0 + 4_000 + ALARM_BANNER_EVENT_TTL_MS,
+        }));
+        expect(selectAlarmBannerEvents(store.getState() as any)).to.have.length(0);
 
-        // 2. Starting a new live alarm on the same lane clears stale Stage 2 event metadata
+        // 2. Starting a new live alarm on the same lane clears stale live event metadata
         store.dispatch(attachLiveAlarmEvent({
             laneName: "Lane 1",
             channel: "gamma",
@@ -928,10 +1026,11 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
         expect(resetAlarms[0].eventReadyAt).to.equal(null);
         // Clear before mounting GlobalAlarmStreamMonitor
         store.dispatch(markLiveAlarmCleared({laneName: "Lane 1", timestamp: t0 + 33_000}));
-        store.dispatch(pruneExpiredLiveAlarms({now: t0 + 50_000}));
+        store.dispatch(pruneExpiredLiveAlarms({now: t0 + 80_000}));
         expect(selectActiveLiveAlarms(store.getState() as any)).to.have.length(0);
+        expect(selectAlarmBannerEvents(store.getState() as any)).to.have.length(0);
 
-        // 3. End-to-end fixed RPM lane GlobalAlarmStreamMonitor Stage 1 -> Stage 2 + ID resolution
+        // 3. End-to-end fixed RPM lane GlobalAlarmStreamMonitor: EML-downgraded ignored, non-downgraded creates pill + audio
         class MockRealtimeSource {
             properties: Record<string, any>;
             eventSubscriptionMap: Record<string, Array<(msg: any) => void>> = {};
@@ -1036,7 +1135,17 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
             expect(Object.values(occSource.eventSubscriptionMap).flat().length).to.be.greaterThan(0);
         });
 
-        // Already-adjudicated occupancy must be ignored (no false Stage 2 banner)
+        // Raw mid-transit Gamma "Alarm" on fixed lane must NOT show the top banner or sound the alarm yet
+        cy.then(() => {
+            gammaSource.emitData({alarmState: "Alarm"});
+        });
+        cy.get('[data-testid="global-active-alarm-banner"]').should("not.exist");
+        cy.then(() => {
+            expect((store.getState() as any).eventLogSlice.triggerAlarm).to.equal(false);
+            expect(selectActiveLiveAlarms(store.getState() as any)).to.have.length(1);
+        });
+
+        // EML-downgraded occupancy must NOT show the banner and must NOT sound the alarm
         cy.then(() => {
             occSource.emitData({
                 occupancyCount: "900",
@@ -1046,21 +1155,17 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
                 maxNeutron: 0,
                 gammaAlarm: true,
                 neutronAlarm: false,
-                adjudicatedIds: ["adj-already-closed"],
+                adjudicatedIdsCount: 1,
+                adjudicatedIds: ["eml-non-threat", "code:9999"],
                 videoPaths: [],
             });
         });
         cy.get('[data-testid="global-active-alarm-banner"]').should("not.exist");
-
-        // Emit Gamma "Alarm" -> Stage 1 Watch Live
         cy.then(() => {
-            gammaSource.emitData({alarmState: "Alarm"});
+            expect((store.getState() as any).eventLogSlice.triggerAlarm).to.equal(false);
         });
-        cy.get('[data-testid="global-alarm-open-lane-btn"]')
-            .should("be.visible")
-            .and("contain.text", "Watch Live: Lane 1");
 
-        // Emit completed alarming occupancy -> Stage 2 Inspect Alarm + resolved eventId href
+        // Completed non-downgraded alarming occupancy creates banner pill, sounds alarm, and resolves eventId deep-link
         cy.then(() => {
             occSource.emitData({
                 occupancyCount: "901",
@@ -1070,16 +1175,20 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
                 maxNeutron: 0,
                 gammaAlarm: true,
                 neutronAlarm: false,
+                adjudicatedIdsCount: 0,
                 adjudicatedIds: [],
                 videoPaths: [],
             });
         });
 
         cy.wait("@resolveLiveAlarmObsId");
+        cy.then(() => {
+            expect((store.getState() as any).eventLogSlice.triggerAlarm).to.equal(true);
+        });
         cy.get('[data-testid="global-alarm-open-lane-btn"]').should("not.exist");
         cy.get('[data-testid="global-alarm-open-event-btn"]')
             .should("be.visible")
-            .and("contain.text", "Inspect Alarm: Lane 1")
+            .and("contain.text", "Lane 1 · Gamma")
             .and("have.attr", "href", "/event-details?eventId=obs-live-901&nodeId=node-local&view=north-gate");
     });
 

@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.5.5",
+      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.5.7",
       "dialogSubtitle": "Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.",
       "tabs": {
         "pages": "Páginas de consola",
@@ -14,7 +14,7 @@
       "pages": [
         {
           "title": "Panel (`/`)",
-          "summary": "Mapa del sitio en vivo, tabla de Alarmas sin adjudicar con Vista previa del evento (gráficos `Gamma (CPS)` / `Neutrones (CPS)` y selector de isótopos agrupado con `NORM` primero), banner global de alarma activa en todas las rutas con resalte pulsante del carril, personalización de tarjetas y adjudicación rápida. El Estado del carril inicia contraído como la franja de excepciones para dejar la tabla de alarmas en primer plano en 50 carriles, mostrando solo incidencias activas o normalidad con expansión en 1 clic. Las alarmas no leídas aparecen en negrita y se sincronizan entre estaciones; filtre con Solo no leídas o ventanas rápidas (`15m`, `1h`, `24h`, `15d`) y reconozca filas de forma individual, en lote o en toda la Vista operativa. Abra cualquier tarjeta de carril para acceder a la Vista de carril en directo (`/lane-view`): cuando una cámara incluye un subflujo opcional de bajo ancho de banda, el selector `Calidad del vídeo` en la esquina (`Auto` / `Alta` / `Baja`) permite mantener `Auto` para reducir la calidad automáticamente en enlaces celulares o WAN débiles sin cortes, o fijar `Alta` / `Baja` manualmente; las caídas breves de red muestran una insignia no bloqueante `Almacenando en búfer el vídeo en directo…` sobre el último fotograma en lugar de reiniciar la reproducción."
+          "summary": "Mapa del sitio en vivo, tabla de Alarmas sin adjudicar con Vista previa del evento (gráficos `Gamma (CPS)` / `Neutrones (CPS)` y selector de isótopos agrupado con `NORM` primero), banner global de alarma multipíldora posterior a la ocupación en todas las rutas para alarmas no degradadas (ordenadas por Neutrones primero, abriendo Detalles del evento directamente y activable mediante Banner de alarma en Configuración) junto con resalte pulsante de carriles en vivo, personalización de tarjetas y adjudicación rápida. El Estado del carril inicia contraído como la franja de excepciones para dejar la tabla de alarmas en primer plano en 50 carriles, mostrando solo incidencias activas o normalidad con expansión en 1 clic. Las alarmas no leídas aparecen en negrita y se sincronizan entre estaciones; filtre con Solo no leídas o ventanas rápidas (`15m`, `1h`, `24h`, `15d`) y reconozca filas de forma individual, en lote o en toda la Vista operativa. Abra cualquier tarjeta de carril para acceder a la Vista de carril en directo (`/lane-view`): cuando una cámara incluye un subflujo opcional de bajo ancho de banda, el selector `Calidad del vídeo` en la esquina (`Auto` / `Alta` / `Baja`) permite mantener `Auto` para reducir la calidad automáticamente en enlaces celulares o WAN débiles sin cortes, o fijar `Alta` / `Baja` manualmente; las caídas breves de red muestran una insignia no bloqueante `Almacenando en búfer el vídeo en directo…` sobre el último fotograma en lugar de reiniciar la reproducción."
         },
         {
           "title": "Eventos (`/event-log`)",
@@ -320,6 +320,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recargar y ver novedades"
     },
     "releases": {
+      "4.5.7": {
+        "title": "OSCAR 4.5.7 — Banner de alarma multipíldora posterior a la ocupación y conmutador en Configuración",
+        "subtitle": "Rediseña el banner superior de alarma para mostrarse solo tras completarse un evento de alarma no degradado, muestra píldoras clicables hacia Detalles del evento para alarmas simultáneas (Neutrones primero) y añade un conmutador junto al volumen y las notificaciones.",
+        "items": {
+          "post-occupancy-multi-pill-alarm-banner": {
+            "title": "Banner global de alarma multipíldora posterior a la ocupación y ajuste en Configuración",
+            "summary": "El banner superior y el audio de alarma de carriles fijos ahora se activan únicamente cuando llega un evento de ocupación completado con alarma Gamma o de Neutrones no degradado por EML (Código 9999) ni por ocupación prolongada (Código 9998). Las alarmas simultáneas aparecen como píldoras separadas ordenadas por Neutrones primero que abren Detalles del evento directamente, pausan su temporizador de 30 s al pasar el cursor o enfocar, permiten descartar cada píldora o todas y se pueden desactivar desde Banner de alarma en Configuración.",
+            "routeLabel": "Abrir Panel"
+          }
+        }
+      },
       "4.5.5": {
         "title": "OSCAR 4.5.5 — Avisos de Precaución, Zona de Peligro, Registro de Auditoría, Teléfono OSCAR-MIKE y Carriles Retirados",
         "subtitle": "Añade avisos de precaución y Zonas de Peligro en /admin, /users y Administración del Host, un Registro de Auditoría JSONL acotado y solo anexado (exportable en JSON/CSV e incluido en el Paquete de Soporte), detectores móviles Android OSCAR-MIKE y ocultación de carriles retirados en mapas en vivo conservando el 100 % del historial.",
@@ -631,7 +642,7 @@
       },
       "31-bare-metal-autoinstall-usb-creator": {
         "title": "Crear una unidad USB de autoinstalación Ubuntu 24.04/26.04 LTS sin conexión (GUI, TUI y CLI)",
-        "summary": "Use oscar-4.5.5-autoinstall-usb-creator.zip en Windows 11 o Ubuntu —mediante GUI de escritorio, TUI interactiva o CLI— para combinar el ISO de Ubuntu 24.04 o 26.04 LTS, offline-full.zip, contraseña web inicial admin con hash PBKDF2, lanes.csv con auto-inicialización y un PDF local imprimible de hoja técnica de entrega (nunca guardado en el USB)."
+        "summary": "Use oscar-4.5.6-autoinstall-usb-creator.zip en Windows 11 o Ubuntu —mediante GUI de escritorio, TUI interactiva o CLI— para combinar el ISO de Ubuntu 24.04 o 26.04 LTS, offline-full.zip, contraseña web inicial admin con hash PBKDF2, lanes.csv con auto-inicialización y un PDF local imprimible de hoja técnica de entrega (nunca guardado en el USB)."
       },
       "32-custom-widget-dashboards": {
         "title": "Crear, personalizar y compartir paneles de widgets a medida",
