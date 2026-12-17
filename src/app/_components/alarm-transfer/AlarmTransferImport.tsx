@@ -460,25 +460,59 @@ export default function AlarmTransferImport({
                 <Card variant="outlined">
                     <CardContent>
                         <Grid container spacing={2}>
-                            <Grid item xs={6} md={3}><b>{t("sourceNode")}</b><br/>{payload.source.nodeName ?? payload.source.nodeId}</Grid>
-                            <Grid item xs={6} md={3}><b>{t("laneId")}</b><br/>{payload.source.laneId}</Grid>
-                            <Grid item xs={6} md={3}><b>{t("occupancyId")}</b><br/>{payload.event.occupancyId}</Grid>
-                            <Grid item xs={6} md={3}><b>{t("status")}</b><br/>{formatOccupancyStatus(payload.event.status, t, "unknown")}</Grid>
-                            <Grid item xs={12}>
+                            <Grid
+                                size={{
+                                    xs: 6,
+                                    md: 3
+                                }}><b>{t("sourceNode")}</b><br/>{payload.source.nodeName ?? payload.source.nodeId}</Grid>
+                            <Grid
+                                size={{
+                                    xs: 6,
+                                    md: 3
+                                }}><b>{t("laneId")}</b><br/>{payload.source.laneId}</Grid>
+                            <Grid
+                                size={{
+                                    xs: 6,
+                                    md: 3
+                                }}><b>{t("occupancyId")}</b><br/>{payload.event.occupancyId}</Grid>
+                            <Grid
+                                size={{
+                                    xs: 6,
+                                    md: 3
+                                }}><b>{t("status")}</b><br/>{formatOccupancyStatus(payload.event.status, t, "unknown")}</Grid>
+                            <Grid size={12}>
                                 <b>{t("occupancyUuid")}</b><br/>
                                 <span data-testid="alarm-transfer-import-uuid" style={{overflowWrap: "anywhere"}}>
                                     {payload.event.observationId ?? t("legacyOccupancyUuidUnavailable")}
                                 </span>
                             </Grid>
-                            <Grid item xs={6} md={3}><b>{t("startTime")}</b><br/>{new Date(payload.event.startTime).toLocaleString(getIntlLocale(language))}</Grid>
-                            <Grid item xs={6} md={3}><b>{t("endTime")}</b><br/>{new Date(payload.event.endTime).toLocaleString(getIntlLocale(language))}</Grid>
-                            <Grid item xs={6} md={3}><b>{t("maxGamma")}</b><br/>{payload.event.maxGamma ?? t("unknown")}</Grid>
-                            <Grid item xs={6} md={3}><b>{t("maxNeutron")}</b><br/>{payload.event.maxNeutron ?? t("unknown")}</Grid>
+                            <Grid
+                                size={{
+                                    xs: 6,
+                                    md: 3
+                                }}><b>{t("startTime")}</b><br/>{new Date(payload.event.startTime).toLocaleString(getIntlLocale(language))}</Grid>
+                            <Grid
+                                size={{
+                                    xs: 6,
+                                    md: 3
+                                }}><b>{t("endTime")}</b><br/>{new Date(payload.event.endTime).toLocaleString(getIntlLocale(language))}</Grid>
+                            <Grid
+                                size={{
+                                    xs: 6,
+                                    md: 3
+                                }}><b>{t("maxGamma")}</b><br/>{payload.event.maxGamma ?? t("unknown")}</Grid>
+                            <Grid
+                                size={{
+                                    xs: 6,
+                                    md: 3
+                                }}><b>{t("maxNeutron")}</b><br/>{payload.event.maxNeutron ?? t("unknown")}</Grid>
                         </Grid>
                     </CardContent>
                 </Card>
                 <Card variant="outlined"><CardContent><AlarmTransferCharts payload={payload}/></CardContent></Card>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                }}>
                     {t("alarmQrIncludedPoints", {
                         gammaExported: payload.series.gamma.exportedCount,
                         gammaOriginal: payload.series.gamma.originalCount,
@@ -545,7 +579,9 @@ export default function AlarmTransferImport({
                 {scannerStatus}
             </Alert>
             {videoVisible && activeCamera && (
-                <Typography variant="body2" color="text.secondary" data-testid="alarm-qr-active-camera">
+                <Typography variant="body2" data-testid="alarm-qr-active-camera" sx={{
+                    color: "text.secondary"
+                }}>
                     {t("alarmQrActiveCamera", {camera: activeCamera.label})}
                     {activeCamera.width && activeCamera.height
                         ? ` · ${t("alarmQrCameraResolution", {width: activeCamera.width, height: activeCamera.height})}`
@@ -560,15 +596,18 @@ export default function AlarmTransferImport({
                     value={selectedCamera}
                     onChange={changeCamera}
                     disabled={scannerState !== "scanning"}
-                    SelectProps={{native: true}}
-                    inputProps={{"data-testid": "alarm-qr-camera-selector"}}
-                >
+                    slotProps={{
+                        htmlInput: {"data-testid": "alarm-qr-camera-selector"},
+                        select: {native: true}
+                    }}>
                     {cameras.map(camera => (
                         <option key={camera.id} value={camera.id}>{camera.label || t("alarmQrUnknownCamera")}</option>
                     ))}
                 </TextField>
             )}
-            <Stack direction={{xs: "column", sm: "row"}} spacing={1} flexWrap="wrap">
+            <Stack direction={{xs: "column", sm: "row"}} spacing={1} sx={{
+                flexWrap: "wrap"
+            }}>
                 {scannerState === "idle" || scannerState === "error" ? (
                     <Button variant="contained" startIcon={<QrCodeScannerRoundedIcon/>} onClick={startScanner}>
                         {t("startCameraScan")}

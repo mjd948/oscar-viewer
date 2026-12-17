@@ -182,7 +182,9 @@ export default function HostAdminArchiveCard({
                 onToggle={onToggle}
             >
                 <Stack spacing={1.5}>
-                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                    <Stack direction="row" spacing={1} useFlexGap sx={{
+                        flexWrap: "wrap"
+                    }}>
                         <Button
                             type="button"
                             size="small"
@@ -287,13 +289,17 @@ export default function HostAdminArchiveCard({
                             </table>
                         </div>
                     ) : (
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{
+                            color: "text.secondary"
+                        }}>
                             {t('hostAdminArchiveHoldsEmpty')}
                         </Typography>
                     )}
 
                     {/* Direct release by UUID */}
-                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} alignItems={{ xs: 'stretch', sm: 'flex-start' }}>
+                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{
+                        alignItems: { xs: 'stretch', sm: 'flex-start' }
+                    }}>
                         <TextField
                             size="small"
                             label={t('hostAdminArchiveHoldReleaseByIdLabel')}
@@ -306,10 +312,12 @@ export default function HostAdminArchiveCard({
                             }}
                             sx={{ minInlineSize: { xs: '100%', sm: 320 } }}
                             data-testid="host-admin-archive-hold-release-id-input"
-                            inputProps={{
-                                autoCorrect: 'off',
-                                autoCapitalize: 'none',
-                                spellCheck: false,
+                            slotProps={{
+                                htmlInput: {
+                                    autoCorrect: 'off',
+                                    autoCapitalize: 'none',
+                                    spellCheck: false,
+                                }
                             }}
                         />
                         <Button
@@ -363,7 +371,12 @@ export default function HostAdminArchiveCard({
                     >
                         {t('hostAdminArchiveCreateDialogTitle')}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                    <Typography
+                        variant="body2"
+                        sx={{
+                            color: "text.secondary",
+                            mb: 2
+                        }}>
                         {t('hostAdminArchiveCreateDialogBody')}
                     </Typography>
                     <Box
@@ -384,10 +397,12 @@ export default function HostAdminArchiveCard({
                                     setCreateHoldError(null);
                                 }}
                                 data-testid="host-admin-create-hold-store-key"
-                                inputProps={{
-                                    autoCorrect: 'off',
-                                    autoCapitalize: 'none',
-                                    spellCheck: false,
+                                slotProps={{
+                                    htmlInput: {
+                                        autoCorrect: 'off',
+                                        autoCapitalize: 'none',
+                                        spellCheck: false,
+                                    }
                                 }}
                             />
                             <TextField
@@ -402,7 +417,9 @@ export default function HostAdminArchiveCard({
                                     setCreateHoldError(null);
                                 }}
                                 data-testid="host-admin-create-hold-id-scope"
-                                inputProps={{ inputMode: 'numeric', autoCorrect: 'off' }}
+                                slotProps={{
+                                    htmlInput: { inputMode: 'numeric', autoCorrect: 'off' }
+                                }}
                             />
                             <TextField
                                 size="small"
@@ -415,10 +432,12 @@ export default function HostAdminArchiveCard({
                                     setCreateHoldError(null);
                                 }}
                                 data-testid="host-admin-create-hold-generation"
-                                inputProps={{
-                                    autoCorrect: 'off',
-                                    autoCapitalize: 'none',
-                                    spellCheck: false,
+                                slotProps={{
+                                    htmlInput: {
+                                        autoCorrect: 'off',
+                                        autoCapitalize: 'none',
+                                        spellCheck: false,
+                                    }
                                 }}
                             />
                             <TextField
@@ -440,7 +459,13 @@ export default function HostAdminArchiveCard({
                                     {createHoldError}
                                 </Alert>
                             )}
-                            <Stack direction="row" spacing={1.5} justifyContent="flex-end" sx={{ pt: 0.5 }}>
+                            <Stack
+                                direction="row"
+                                spacing={1.5}
+                                sx={{
+                                    justifyContent: "flex-end",
+                                    pt: 0.5
+                                }}>
                                 <Button
                                     type="button"
                                     variant="outlined"

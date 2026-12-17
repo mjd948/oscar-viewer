@@ -82,12 +82,17 @@ export default function EventIdentity({
             data-testid="event-identity"
             direction={{xs: "column", md: "row"}}
             spacing={1.5}
-            alignItems={{xs: "stretch", md: "center"}}
-            justifyContent="space-between"
-            sx={{p: 2, borderBottom: 1, borderColor: "divider"}}
-        >
+            sx={{
+                alignItems: {xs: "stretch", md: "center"},
+                justifyContent: "space-between",
+                p: 2,
+                borderBottom: 1,
+                borderColor: "divider"
+            }}>
             <div>
-                <Typography variant="caption" color="text.secondary">
+                <Typography variant="caption" sx={{
+                    color: "text.secondary"
+                }}>
                     {t("occupancyUuid")}
                 </Typography>
                 <Typography
@@ -128,9 +133,10 @@ export default function EventIdentity({
                 <Stack
                     direction={{xs: "column", sm: "row"}}
                     spacing={1}
-                    alignItems={{xs: "stretch", sm: "center"}}
-                    sx={{displayPrint: "none"}}
-                >
+                    sx={{
+                        alignItems: {xs: "stretch", sm: "center"},
+                        displayPrint: "none"
+                    }}>
                     <Button data-testid="copy-event-uuid" size="small" startIcon={<ContentCopyRoundedIcon/>} onClick={copyUuid}>
                         {t("copyOccupancyUuid")}
                     </Button>

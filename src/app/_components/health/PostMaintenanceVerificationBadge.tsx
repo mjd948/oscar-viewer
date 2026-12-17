@@ -23,16 +23,14 @@ import {
     Typography,
     useTheme,
 } from "@mui/material";
-import {
-    CheckCircleRounded,
-    ErrorRounded,
-    ExpandLessRounded,
-    ExpandMoreRounded,
-    HelpOutlineRounded,
-    ReplayRounded,
-    ScheduleRounded,
-    WarningAmberRounded,
-} from "@mui/icons-material";
+import CheckCircleRounded from "@mui/icons-material/CheckCircleRounded";
+import ErrorRounded from "@mui/icons-material/ErrorRounded";
+import ExpandLessRounded from "@mui/icons-material/ExpandLessRounded";
+import ExpandMoreRounded from "@mui/icons-material/ExpandMoreRounded";
+import HelpOutlineRounded from "@mui/icons-material/HelpOutlineRounded";
+import ReplayRounded from "@mui/icons-material/ReplayRounded";
+import ScheduleRounded from "@mui/icons-material/ScheduleRounded";
+import WarningAmberRounded from "@mui/icons-material/WarningAmberRounded";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
 import type {
@@ -237,13 +235,26 @@ export default function PostMaintenanceVerificationPanel({
                 <Stack
                     direction={{xs: "column", sm: "row"}}
                     spacing={1}
-                    alignItems={{xs: "flex-start", sm: "center"}}
-                    justifyContent="space-between"
-                    flexWrap="wrap"
                     useFlexGap
-                >
-                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-                        <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                    sx={{
+                        alignItems: {xs: "flex-start", sm: "center"},
+                        justifyContent: "space-between",
+                        flexWrap: "wrap"
+                    }}>
+                    <Stack
+                        direction="row"
+                        spacing={1}
+                        useFlexGap
+                        sx={{
+                            alignItems: "center",
+                            flexWrap: "wrap"
+                        }}>
+                        <Typography
+                            variant="caption"
+                            sx={{
+                                color: "text.secondary",
+                                fontWeight: 700
+                            }}>
                             {t("diagVerifyHeading")}
                         </Typography>
                         {!hideChip && (
@@ -252,10 +263,11 @@ export default function PostMaintenanceVerificationPanel({
                         {verification.primaryMetricLabel && verification.deltaPct != null && (
                             <Typography
                                 variant="caption"
-                                color="text.secondary"
-                                sx={{fontVariantNumeric: "tabular-nums"}}
                                 data-testid="verification-primary-delta"
-                            >
+                                sx={{
+                                    color: "text.secondary",
+                                    fontVariantNumeric: "tabular-nums"
+                                }}>
                                 {`${verification.primaryMetricLabel}: ${formatMetricNumber(verification.preValue, verification.unit, intlLocale)} → ${formatMetricNumber(verification.postValue, verification.unit, intlLocale)} (${formatDeltaPct(verification.deltaPct, null, intlLocale)})`}
                             </Typography>
                         )}
@@ -282,12 +294,16 @@ export default function PostMaintenanceVerificationPanel({
                 </Stack>
 
                 {verification.summary && (
-                    <Typography variant="body2" color="text.primary" data-testid="verification-summary-text">
+                    <Typography variant="body2" data-testid="verification-summary-text" sx={{
+                        color: "text.primary"
+                    }}>
                         {verification.summary}
                     </Typography>
                 )}
 
-                <Typography variant="caption" color="text.secondary">
+                <Typography variant="caption" sx={{
+                    color: "text.secondary"
+                }}>
                     {t("diagVerifyWindowCaption", {
                         preDays,
                         postDays,
@@ -314,12 +330,16 @@ export default function PostMaintenanceVerificationPanel({
                             </Button>
                         ) : undefined}
                     >
-                        <Typography variant="body2" fontWeight={600}>
+                        <Typography variant="body2" sx={{
+                            fontWeight: 600
+                        }}>
                             {verification.status === "WORSENED_ESCALATE"
                                 ? t("diagVerifyEscalateTitleWorsened")
                                 : t("diagVerifyEscalateTitleUnchanged")}
                         </Typography>
-                        <Typography variant="caption" display="block">
+                        <Typography variant="caption" sx={{
+                            display: "block"
+                        }}>
                             {t("diagVerifyEscalateGuidance")}
                         </Typography>
                     </Alert>

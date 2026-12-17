@@ -259,13 +259,20 @@ export default function SopPlaybookPanel({
                     <Stack
                         direction="row"
                         spacing={1}
-                        alignItems="center"
-                        justifyContent="space-between"
-                        flexWrap="wrap"
                         useFlexGap
-                        sx={{ mb: 0.75 }}
-                    >
-                        <Stack direction="row" spacing={0.75} alignItems="center" sx={{ minInlineSize: 0 }}>
+                        sx={{
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            flexWrap: "wrap",
+                            mb: 0.75
+                        }}>
+                        <Stack
+                            direction="row"
+                            spacing={0.75}
+                            sx={{
+                                alignItems: "center",
+                                minInlineSize: 0
+                            }}>
                             {activeSop.customActive ? (
                                 <VerifiedUserRoundedIcon color="primary" fontSize="small" aria-hidden="true" />
                             ) : (
@@ -274,10 +281,11 @@ export default function SopPlaybookPanel({
                             <Typography
                                 variant={compact ? 'subtitle2' : 'subtitle1'}
                                 component="h3"
-                                fontWeight={700}
-                                sx={{ lineHeight: 1.25 }}
                                 data-testid={`${testId}-org-name`}
-                            >
+                                sx={{
+                                    fontWeight: 700,
+                                    lineHeight: 1.25
+                                }}>
                                 {pack.organizationName}
                             </Typography>
                         </Stack>
@@ -298,9 +306,21 @@ export default function SopPlaybookPanel({
                         />
                     </Stack>
 
-                    <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap sx={{ mb: 0.5 }}>
+                    <Stack
+                        direction="row"
+                        spacing={1.5}
+                        useFlexGap
+                        sx={{
+                            flexWrap: "wrap",
+                            mb: 0.5
+                        }}>
                         {pack.siteName && (
-                            <Typography variant="caption" fontWeight={600} sx={{ color: 'var(--sop-text-secondary)' }}>
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    fontWeight: 600,
+                                    color: 'var(--sop-text-secondary)'
+                                }}>
                                 {pack.siteName}
                             </Typography>
                         )}
@@ -328,16 +348,30 @@ export default function SopPlaybookPanel({
                 {/* Escalation & Contacts */}
                 {!hideContacts && pack.contacts.length > 0 && (
                     <Box data-testid={`${testId}-contacts`}>
-                        <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mb: 0.75 }}>
+                        <Stack
+                            direction="row"
+                            spacing={0.75}
+                            sx={{
+                                alignItems: "center",
+                                mb: 0.75
+                            }}>
                             <ContactPhoneRoundedIcon fontSize="small" color="primary" aria-hidden="true" />
-                            <Typography variant={compact ? 'caption' : 'subtitle2'} fontWeight={700}>
+                            <Typography variant={compact ? 'caption' : 'subtitle2'} sx={{
+                                fontWeight: 700
+                            }}>
                                 {copy.contactsHeading}
                             </Typography>
                         </Stack>
                         <div className="oscar-sop-contacts-grid">
                             {pack.contacts.map((contact, idx) => (
                                 <div key={`${contact.role}-${idx}`} className="oscar-sop-contact-tile">
-                                    <Typography variant="caption" fontWeight={800} sx={{ display: 'block', lineHeight: 1.3 }}>
+                                    <Typography
+                                        variant="caption"
+                                        sx={{
+                                            fontWeight: 800,
+                                            display: 'block',
+                                            lineHeight: 1.3
+                                        }}>
                                         {contact.role}
                                     </Typography>
                                     {contact.channel && (
@@ -366,12 +400,15 @@ export default function SopPlaybookPanel({
                 <Box data-testid={`${testId}-scenarios`}>
                     <Stack
                         direction="row"
-                        alignItems="center"
-                        justifyContent="space-between"
                         spacing={1}
-                        sx={{ mb: 0.75 }}
-                    >
-                        <Typography variant={compact ? 'caption' : 'subtitle2'} fontWeight={700}>
+                        sx={{
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            mb: 0.75
+                        }}>
+                        <Typography variant={compact ? 'caption' : 'subtitle2'} sx={{
+                            fontWeight: 700
+                        }}>
                             {copy.scenariosHeading} ({visibleScenarios.length})
                         </Typography>
                         {(hasFilteredScenarios || (compact && showAllInCompact && focusSet.size > 0)) && (
@@ -428,9 +465,12 @@ export default function SopPlaybookPanel({
                                             <Box>
                                                 <Typography
                                                     variant="caption"
-                                                    fontWeight={700}
-                                                    sx={{ display: 'block', mb: 0.5, color: 'var(--sop-text)' }}
-                                                >
+                                                    sx={{
+                                                        fontWeight: 700,
+                                                        display: 'block',
+                                                        mb: 0.5,
+                                                        color: 'var(--sop-text)'
+                                                    }}>
                                                     {copy.stepsHeading}
                                                 </Typography>
                                                 <ol className="oscar-sop-steps-list">
@@ -458,8 +498,20 @@ export default function SopPlaybookPanel({
                                             </div>
                                         )}
                                         {scenario.recommendedCodes && scenario.recommendedCodes.length > 0 && (
-                                            <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap" useFlexGap>
-                                                <Typography variant="caption" fontWeight={700} sx={{ color: 'var(--sop-text-secondary)' }}>
+                                            <Stack
+                                                direction="row"
+                                                spacing={0.5}
+                                                useFlexGap
+                                                sx={{
+                                                    alignItems: "center",
+                                                    flexWrap: "wrap"
+                                                }}>
+                                                <Typography
+                                                    variant="caption"
+                                                    sx={{
+                                                        fontWeight: 700,
+                                                        color: 'var(--sop-text-secondary)'
+                                                    }}>
                                                     {copy.recommendedCodesLabel}
                                                 </Typography>
                                                 {scenario.recommendedCodes.map((code) => (
@@ -527,8 +579,15 @@ export default function SopPlaybookPanel({
                                         {pack.dispositionGuidance.map((entry) => (
                                             <TableRow key={entry.code} hover>
                                                 <TableCell sx={{ verticalAlign: 'top' }}>
-                                                    <Stack spacing={0.4} alignItems="flex-start">
-                                                        <Typography variant="caption" fontWeight={700} sx={{ lineHeight: 1.3 }}>
+                                                    <Stack spacing={0.4} sx={{
+                                                        alignItems: "flex-start"
+                                                    }}>
+                                                        <Typography
+                                                            variant="caption"
+                                                            sx={{
+                                                                fontWeight: 700,
+                                                                lineHeight: 1.3
+                                                            }}>
                                                             {resolveCodeLabel(entry.code, entry.label)}
                                                         </Typography>
                                                         {entry.group && (
@@ -549,9 +608,13 @@ export default function SopPlaybookPanel({
                                                     {compact && entry.example && (
                                                         <Typography
                                                             variant="caption"
-                                                            color="text.secondary"
-                                                            sx={{ display: 'block', mt: 0.35, fontStyle: 'italic', lineHeight: 1.35 }}
-                                                        >
+                                                            sx={{
+                                                                color: "text.secondary",
+                                                                display: 'block',
+                                                                mt: 0.35,
+                                                                fontStyle: 'italic',
+                                                                lineHeight: 1.35
+                                                            }}>
                                                             {entry.example}
                                                         </Typography>
                                                     )}

@@ -19,15 +19,13 @@ import {
     useTheme,
 } from "@mui/material";
 import OverflowTabs from "@/app/_components/common/OverflowTabs";
-import {
-    CalendarMonthRounded,
-    CheckCircleOutlineRounded,
-    InfoOutlined,
-    TrendingDownRounded,
-    TrendingFlatRounded,
-    TrendingUpRounded,
-    WarningAmberRounded,
-} from "@mui/icons-material";
+import CalendarMonthRounded from "@mui/icons-material/CalendarMonthRounded";
+import CheckCircleOutlineRounded from "@mui/icons-material/CheckCircleOutlineRounded";
+import InfoOutlined from "@mui/icons-material/InfoOutlined";
+import TrendingDownRounded from "@mui/icons-material/TrendingDownRounded";
+import TrendingFlatRounded from "@mui/icons-material/TrendingFlatRounded";
+import TrendingUpRounded from "@mui/icons-material/TrendingUpRounded";
+import WarningAmberRounded from "@mui/icons-material/WarningAmberRounded";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
 import type {
@@ -463,8 +461,20 @@ export default function SeasonalYoyAnalysisCard({
                 minWidth: 0,
             }}
         >
-            <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="space-between">
-                <Stack direction="row" spacing={0.5} alignItems="center" sx={{minWidth: 0}}>
+            <Stack
+                direction="row"
+                spacing={0.5}
+                sx={{
+                    alignItems: "center",
+                    justifyContent: "space-between"
+                }}>
+                <Stack
+                    direction="row"
+                    spacing={0.5}
+                    sx={{
+                        alignItems: "center",
+                        minWidth: 0
+                    }}>
                     {elevated ? (
                         <WarningAmberRounded sx={{fontSize: 15, color: "warning.main", flexShrink: 0}} aria-hidden="true"/>
                     ) : (
@@ -472,10 +482,11 @@ export default function SeasonalYoyAnalysisCard({
                     )}
                     <Typography
                         variant="caption"
-                        color="text.secondary"
-                        fontWeight={600}
-                        sx={{lineHeight: 1.25}}
-                    >
+                        sx={{
+                            color: "text.secondary",
+                            fontWeight: 600,
+                            lineHeight: 1.25
+                        }}>
                         {title}
                     </Typography>
                 </Stack>
@@ -485,23 +496,32 @@ export default function SeasonalYoyAnalysisCard({
             <Typography
                 variant="h6"
                 component="p"
-                fontWeight={700}
                 sx={{
+                    fontWeight: 700,
                     lineHeight: 1.2,
                     fontVariantNumeric: "tabular-nums",
                     color: elevated ? "warning.main" : "text.primary",
-                    m: 0,
-                }}
-            >
+                    m: 0
+                }}>
                 {valueText}
             </Typography>
 
-            <Typography variant="caption" color="text.secondary" sx={{lineHeight: 1.35}}>
+            <Typography
+                variant="caption"
+                sx={{
+                    color: "text.secondary",
+                    lineHeight: 1.35
+                }}>
                 {secondary}
             </Typography>
 
             {tertiary && (
-                <Typography variant="caption" color="text.secondary" sx={{lineHeight: 1.3}}>
+                <Typography
+                    variant="caption"
+                    sx={{
+                        color: "text.secondary",
+                        lineHeight: 1.3
+                    }}>
                     {tertiary}
                 </Typography>
             )}
@@ -523,18 +543,25 @@ export default function SeasonalYoyAnalysisCard({
                 <Stack
                     direction={{xs: "column", sm: "row"}}
                     spacing={1}
-                    alignItems={{xs: "flex-start", sm: "center"}}
-                    justifyContent="space-between"
                     useFlexGap
-                    flexWrap="wrap"
-                >
-                    <Stack direction="row" spacing={1} alignItems="center">
+                    sx={{
+                        alignItems: {xs: "flex-start", sm: "center"},
+                        justifyContent: "space-between",
+                        flexWrap: "wrap"
+                    }}>
+                    <Stack direction="row" spacing={1} sx={{
+                        alignItems: "center"
+                    }}>
                         <CalendarMonthRounded fontSize="small" color="primary" aria-hidden="true"/>
                         <Box>
-                            <Typography variant="subtitle2" component="h3" fontWeight={700}>
+                            <Typography variant="subtitle2" component="h3" sx={{
+                                fontWeight: 700
+                            }}>
                                 {t("diagSeasonalTitle")}
                             </Typography>
-                            <Typography variant="caption" color="text.secondary" data-testid="seasonal-window-subtitle">
+                            <Typography variant="caption" data-testid="seasonal-window-subtitle" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("diagSeasonalWindowSubtitle", {
                                     tz: analysis.timeZoneId || "UTC",
                                     quiet: analysis.quietWindowLocal || "02:00-05:00",
@@ -544,7 +571,14 @@ export default function SeasonalYoyAnalysisCard({
                         </Box>
                     </Stack>
 
-                    <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                    <Stack
+                        direction="row"
+                        spacing={0.75}
+                        useFlexGap
+                        sx={{
+                            alignItems: "center",
+                            flexWrap: "wrap"
+                        }}>
                         <Chip
                             size="small"
                             variant="outlined"
@@ -574,14 +608,18 @@ export default function SeasonalYoyAnalysisCard({
                         sx={{py: 0.75, "& .MuiAlert-message": {width: "100%"}}}
                     >
                         <Stack spacing={0.75}>
-                            <Typography variant="caption" color="text.primary">
+                            <Typography variant="caption" sx={{
+                                color: "text.primary"
+                            }}>
                                 {t("diagSeasonalProgressNotice", {
                                     months: analysis.monthsAvailable,
                                     seasonalTarget: SEASONAL_MONTH_TARGET,
                                     yoyTarget: YOY_MONTH_TARGET,
                                 })}
                             </Typography>
-                            <Stack direction="row" spacing={1} alignItems="center">
+                            <Stack direction="row" spacing={1} sx={{
+                                alignItems: "center"
+                            }}>
                                 <Box sx={{flex: 1}}>
                                     <LinearProgress
                                         variant="determinate"
@@ -595,9 +633,12 @@ export default function SeasonalYoyAnalysisCard({
                                 </Box>
                                 <Typography
                                     variant="caption"
-                                    color="text.secondary"
-                                    sx={{fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", fontWeight: 600}}
-                                >
+                                    sx={{
+                                        color: "text.secondary",
+                                        fontVariantNumeric: "tabular-nums",
+                                        whiteSpace: "nowrap",
+                                        fontWeight: 600
+                                    }}>
                                     {`${analysis.monthsAvailable}/${SEASONAL_MONTH_TARGET} · ${analysis.monthsAvailable}/${YOY_MONTH_TARGET}`}
                                 </Typography>
                             </Stack>
@@ -611,7 +652,9 @@ export default function SeasonalYoyAnalysisCard({
                         sx={{py: 0.5, "& .MuiAlert-message": {width: "100%"}}}
                     >
                         <Stack spacing={0.5}>
-                            <Typography variant="caption" color="text.primary">
+                            <Typography variant="caption" sx={{
+                                color: "text.primary"
+                            }}>
                                 {t("diagSeasonalYoyPendingNotice", {
                                     months: analysis.monthsAvailable,
                                     yoyTarget: YOY_MONTH_TARGET,
@@ -811,21 +854,38 @@ export default function SeasonalYoyAnalysisCard({
                                 <figure style={{margin: 0}}>
                                     <Stack spacing={1}>
                                         {/* Legend */}
-                                        <Stack direction="row" spacing={1.75} alignItems="center" flexWrap="wrap" useFlexGap>
-                                            <Stack direction="row" spacing={0.6} alignItems="center">
+                                        <Stack
+                                            direction="row"
+                                            spacing={1.75}
+                                            useFlexGap
+                                            sx={{
+                                                alignItems: "center",
+                                                flexWrap: "wrap"
+                                            }}>
+                                            <Stack direction="row" spacing={0.6} sx={{
+                                                alignItems: "center"
+                                            }}>
                                                 <Box component="span" aria-hidden="true" sx={{width: 14, height: 3, borderRadius: 1, bgcolor: quietStroke}}/>
-                                                <Typography variant="caption" color="text.secondary">
+                                                <Typography variant="caption" sx={{
+                                                    color: "text.secondary"
+                                                }}>
                                                     {t("diagSeasonalLegendQuietGamma")}
                                                 </Typography>
                                             </Stack>
-                                            <Stack direction="row" spacing={0.6} alignItems="center">
+                                            <Stack direction="row" spacing={0.6} sx={{
+                                                alignItems: "center"
+                                            }}>
                                                 <Box component="span" aria-hidden="true" sx={{width: 14, height: 3, borderRadius: 1, bgcolor: peakStroke}}/>
-                                                <Typography variant="caption" color="text.secondary">
+                                                <Typography variant="caption" sx={{
+                                                    color: "text.secondary"
+                                                }}>
                                                     {t("diagSeasonalLegendPeakGamma")}
                                                 </Typography>
                                             </Stack>
                                             {baselineChart.hasPeerSeries && (
-                                                <Stack direction="row" spacing={0.6} alignItems="center">
+                                                <Stack direction="row" spacing={0.6} sx={{
+                                                    alignItems: "center"
+                                                }}>
                                                     <Box
                                                         component="span"
                                                         aria-hidden="true"
@@ -835,7 +895,9 @@ export default function SeasonalYoyAnalysisCard({
                                                             borderColor: peerStroke,
                                                         }}
                                                     />
-                                                    <Typography variant="caption" color="text.secondary">
+                                                    <Typography variant="caption" sx={{
+                                                        color: "text.secondary"
+                                                    }}>
                                                         {t("diagSeasonalLegendSitePeer")}
                                                     </Typography>
                                                 </Stack>
@@ -1061,7 +1123,9 @@ export default function SeasonalYoyAnalysisCard({
                                         <Typography
                                             component="figcaption"
                                             variant="caption"
-                                            color="text.secondary"
+                                            sx={{
+                                                color: "text.secondary"
+                                            }}
                                         >
                                             {t("diagSeasonalBaselineFigcaption")}
                                         </Typography>
@@ -1088,36 +1152,59 @@ export default function SeasonalYoyAnalysisCard({
                                     <figure style={{margin: 0}}>
                                         <Stack spacing={1}>
                                             {/* Fano Legend */}
-                                            <Stack direction="row" spacing={1.75} alignItems="center" flexWrap="wrap" useFlexGap>
-                                                <Stack direction="row" spacing={0.6} alignItems="center">
+                                            <Stack
+                                                direction="row"
+                                                spacing={1.75}
+                                                useFlexGap
+                                                sx={{
+                                                    alignItems: "center",
+                                                    flexWrap: "wrap"
+                                                }}>
+                                                <Stack direction="row" spacing={0.6} sx={{
+                                                    alignItems: "center"
+                                                }}>
                                                     <Box component="span" aria-hidden="true" sx={{width: 14, height: 3, borderRadius: 1, bgcolor: peakStroke}}/>
-                                                    <Typography variant="caption" color="text.secondary">
+                                                    <Typography variant="caption" sx={{
+                                                        color: "text.secondary"
+                                                    }}>
                                                         {t("diagSeasonalLegendPeakFano")}
                                                     </Typography>
                                                 </Stack>
-                                                <Stack direction="row" spacing={0.6} alignItems="center">
+                                                <Stack direction="row" spacing={0.6} sx={{
+                                                    alignItems: "center"
+                                                }}>
                                                     <Box component="span" aria-hidden="true" sx={{width: 14, height: 3, borderRadius: 1, bgcolor: quietStroke}}/>
-                                                    <Typography variant="caption" color="text.secondary">
+                                                    <Typography variant="caption" sx={{
+                                                        color: "text.secondary"
+                                                    }}>
                                                         {t("diagSeasonalLegendQuietFano")}
                                                     </Typography>
                                                 </Stack>
-                                                <Stack direction="row" spacing={0.6} alignItems="center">
+                                                <Stack direction="row" spacing={0.6} sx={{
+                                                    alignItems: "center"
+                                                }}>
                                                     <Box
                                                         component="span"
                                                         aria-hidden="true"
                                                         sx={{width: 14, borderBottom: "2px dashed", borderColor: idealRefStroke}}
                                                     />
-                                                    <Typography variant="caption" color="text.secondary">
+                                                    <Typography variant="caption" sx={{
+                                                        color: "text.secondary"
+                                                    }}>
                                                         {`1.0 ${t("diagSeasonalFanoIdealLabel")}`}
                                                     </Typography>
                                                 </Stack>
-                                                <Stack direction="row" spacing={0.6} alignItems="center">
+                                                <Stack direction="row" spacing={0.6} sx={{
+                                                    alignItems: "center"
+                                                }}>
                                                     <Box
                                                         component="span"
                                                         aria-hidden="true"
                                                         sx={{width: 14, borderBottom: "2px dashed", borderColor: advisoryRefStroke}}
                                                     />
-                                                    <Typography variant="caption" color="text.secondary">
+                                                    <Typography variant="caption" sx={{
+                                                        color: "text.secondary"
+                                                    }}>
                                                         {`1.6 ${t("diagSeasonalFanoAdvisoryLabel")}`}
                                                     </Typography>
                                                 </Stack>
@@ -1357,7 +1444,9 @@ export default function SeasonalYoyAnalysisCard({
                                             <Typography
                                                 component="figcaption"
                                                 variant="caption"
-                                                color="text.secondary"
+                                                sx={{
+                                                    color: "text.secondary"
+                                                }}
                                             >
                                                 {t("diagSeasonalFanoFigcaption")}
                                             </Typography>
@@ -1416,7 +1505,12 @@ export default function SeasonalYoyAnalysisCard({
                                                                     {`${row.latestMonth} / ${row.priorMonth}`}
                                                                 </Box>
                                                                 {hasQuietPair && (
-                                                                    <Typography variant="caption" color="text.secondary" display="block">
+                                                                    <Typography
+                                                                        variant="caption"
+                                                                        sx={{
+                                                                            color: "text.secondary",
+                                                                            display: "block"
+                                                                        }}>
                                                                         {`${(row.priorQuietGamma as number).toFixed(1)} → ${(row.latestQuietGamma as number).toFixed(1)} cps`}
                                                                     </Typography>
                                                                 )}
@@ -1460,7 +1554,12 @@ export default function SeasonalYoyAnalysisCard({
                                                                         : "—"}
                                                                 </Box>
                                                                 {hasFanoPair && (
-                                                                    <Typography variant="caption" color="text.secondary" display="block">
+                                                                    <Typography
+                                                                        variant="caption"
+                                                                        sx={{
+                                                                            color: "text.secondary",
+                                                                            display: "block"
+                                                                        }}>
                                                                         {`${(row.priorPeakFano as number).toFixed(2)} → ${(row.latestPeakFano as number).toFixed(2)}`}
                                                                     </Typography>
                                                                 )}
@@ -1474,7 +1573,12 @@ export default function SeasonalYoyAnalysisCard({
                                                                             : "—"}
                                                                 </Box>
                                                                 {hasThermalPair && (
-                                                                    <Typography variant="caption" color="text.secondary" display="block">
+                                                                    <Typography
+                                                                        variant="caption"
+                                                                        sx={{
+                                                                            color: "text.secondary",
+                                                                            display: "block"
+                                                                        }}>
                                                                         {`${formatSignedPct(row.priorPeakToQuietDeltaPct as number, 1)} → ${formatSignedPct(row.latestPeakToQuietDeltaPct as number, 1)}`}
                                                                     </Typography>
                                                                 )}

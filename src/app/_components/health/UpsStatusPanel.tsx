@@ -2,13 +2,11 @@
 
 import React, {useContext} from "react";
 import {Alert, Box, Button, Chip, Paper, Stack, Typography} from "@mui/material";
-import {
-    BatteryAlertRounded,
-    BatteryChargingFullRounded,
-    BoltRounded,
-    OpenInNewRounded,
-    PowerOffRounded,
-} from "@mui/icons-material";
+import BatteryAlertRounded from "@mui/icons-material/BatteryAlertRounded";
+import BatteryChargingFullRounded from "@mui/icons-material/BatteryChargingFullRounded";
+import BoltRounded from "@mui/icons-material/BoltRounded";
+import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
+import PowerOffRounded from "@mui/icons-material/PowerOffRounded";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
@@ -194,19 +192,29 @@ export default function UpsStatusPanel({status}: UpsStatusPanelProps) {
                 <Stack
                     direction={{xs: "column", md: "row"}}
                     spacing={1.25}
-                    alignItems={{xs: "flex-start", md: "center"}}
-                    justifyContent="space-between"
                     role={isAlert ? "alert" : undefined}
                     aria-live={isAlert ? "assertive" : undefined}
                     data-testid="ups-status-primary"
-                >
-                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                    sx={{
+                        alignItems: {xs: "flex-start", md: "center"},
+                        justifyContent: "space-between"
+                    }}>
+                    <Stack
+                        direction="row"
+                        spacing={1}
+                        useFlexGap
+                        sx={{
+                            alignItems: "center",
+                            flexWrap: "wrap"
+                        }}>
                         <StatusIcon
                             aria-hidden="true"
                             fontSize="small"
                             color={chipColor}
                         />
-                        <Typography variant="body2" fontWeight={700} component="span">
+                        <Typography variant="body2" component="span" sx={{
+                            fontWeight: 700
+                        }}>
                             {t("upsPowerBackup")}
                         </Typography>
                         <Chip
@@ -264,8 +272,10 @@ export default function UpsStatusPanel({status}: UpsStatusPanelProps) {
                     <Typography
                         variant="body2"
                         color={isCritical ? "error.main" : "text.secondary"}
-                        fontWeight={isAlert ? 600 : 400}
                         data-testid="ups-status-message"
+                        sx={{
+                            fontWeight: isAlert ? 600 : 400
+                        }}
                     >
                         {operatorMessage}
                     </Typography>
@@ -314,9 +324,10 @@ export default function UpsStatusPanel({status}: UpsStatusPanelProps) {
                                     <Typography
                                         component="dt"
                                         variant="caption"
-                                        color="text.secondary"
-                                        display="block"
-                                    >
+                                        sx={{
+                                            color: "text.secondary",
+                                            display: "block"
+                                        }}>
                                         {entry.label}
                                     </Typography>
                                     <Typography
@@ -426,11 +437,15 @@ export function UpsGlobalAlertBanner({status}: UpsStatusPanelProps) {
                 },
             }}
         >
-            <Typography variant="body2" component="span" fontWeight={700}>
+            <Typography variant="body2" component="span" sx={{
+                fontWeight: 700
+            }}>
                 {t("upsGlobalAlertPrefix", {state: stateLabel})}
             </Typography>
             {metricParts.length > 0 && (
-                <Typography variant="body2" component="span" fontWeight={600} data-testid="ups-global-alert-metrics">
+                <Typography variant="body2" component="span" data-testid="ups-global-alert-metrics" sx={{
+                    fontWeight: 600
+                }}>
                     {`· ${metricParts.join(" · ")}`}
                 </Typography>
             )}

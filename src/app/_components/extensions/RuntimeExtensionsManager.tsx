@@ -301,19 +301,27 @@ export default function RuntimeExtensionsManager() {
         <main className="oscar-ext-page" data-testid="runtime-extensions-page">
             <Stack
                 direction={{ xs: 'column', sm: 'row' }}
-                justifyContent="space-between"
-                alignItems={{ xs: 'flex-start', sm: 'center' }}
                 spacing={2}
-                sx={{ mb: 2 }}
-            >
+                sx={{
+                    justifyContent: "space-between",
+                    alignItems: { xs: 'flex-start', sm: 'center' },
+                    mb: 2
+                }}>
                 <Box sx={{ minInlineSize: 0 }}>
-                    <Stack direction="row" spacing={1.5} alignItems="center">
+                    <Stack direction="row" spacing={1.5} sx={{
+                        alignItems: "center"
+                    }}>
                         <ExtensionRoundedIcon color="primary" aria-hidden="true" sx={{ fontSize: 34, flexShrink: 0 }} />
                         <Typography variant="h4" component="h1" sx={{ fontWeight: 700 }}>
                             {copy.pageTitle}
                         </Typography>
                     </Stack>
-                    <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                    <Typography
+                        variant="body2"
+                        sx={{
+                            color: "text.secondary",
+                            mt: 0.5
+                        }}>
                         {copy.pageSubtitle}
                     </Typography>
                 </Box>
@@ -584,11 +592,18 @@ export default function RuntimeExtensionsManager() {
                     <Typography id={dialogTitleId} variant="h6" component="h2" sx={{ fontWeight: 700, mb: 1 }}>
                         {pendingConfirm?.title || copy.confirmResetTitle}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
+                    <Typography
+                        variant="body2"
+                        sx={{
+                            color: "text.secondary",
+                            mb: 2.5
+                        }}>
                         {pendingConfirm?.body || copy.confirmResetBody}
                     </Typography>
                     <form method="dialog">
-                        <Stack direction="row" spacing={1.5} justifyContent="flex-end">
+                        <Stack direction="row" spacing={1.5} sx={{
+                            justifyContent: "flex-end"
+                        }}>
                             <Button type="submit" value="cancel" variant="outlined" autoFocus>
                                 {copy.cancelBtn}
                             </Button>

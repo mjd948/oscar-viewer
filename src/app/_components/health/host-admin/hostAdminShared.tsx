@@ -156,18 +156,42 @@ export function CollapsibleAdminSection({
                         },
                     }}
                 >
-                    <Stack direction="row" spacing={1.25} alignItems="center" sx={{ minInlineSize: 0 }}>
+                    <Stack
+                        direction="row"
+                        spacing={1.25}
+                        sx={{
+                            alignItems: "center",
+                            minInlineSize: 0
+                        }}>
                         {icon}
                         <Box sx={{ minInlineSize: 0 }}>
-                            <Typography component="span" variant="subtitle2" fontWeight={700} display="block">
+                            <Typography
+                                component="span"
+                                variant="subtitle2"
+                                sx={{
+                                    fontWeight: 700,
+                                    display: "block"
+                                }}>
                                 {title}
                             </Typography>
-                            <Typography component="span" variant="caption" color="text.secondary" display="block">
+                            <Typography
+                                component="span"
+                                variant="caption"
+                                sx={{
+                                    color: "text.secondary",
+                                    display: "block"
+                                }}>
                                 {description}
                             </Typography>
                         </Box>
                     </Stack>
-                    <Stack direction="row" spacing={1} alignItems="center" flexShrink={0}>
+                    <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{
+                            alignItems: "center",
+                            flexShrink: 0
+                        }}>
                         {statusChip}
                         {expanded
                             ? <ExpandLessRoundedIcon fontSize="small" aria-hidden="true" />
@@ -218,8 +242,17 @@ export function HostAdminResultOutputBox({
                 role={tone === 'error' ? 'alert' : 'status'}
                 sx={{ mb: output ? 1 : 0 }}
             >
-                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-                    <Typography variant="body2" fontWeight={700} component="span">
+                <Stack
+                    direction="row"
+                    spacing={1}
+                    useFlexGap
+                    sx={{
+                        alignItems: "center",
+                        flexWrap: "wrap"
+                    }}>
+                    <Typography variant="body2" component="span" sx={{
+                        fontWeight: 700
+                    }}>
                         {result.action}
                     </Typography>
                     <Chip

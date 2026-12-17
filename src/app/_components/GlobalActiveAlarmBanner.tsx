@@ -5,14 +5,16 @@
  * All Rights Reserved
  */
 
-import React, {useContext, useEffect} from "react";
+import React, {useCallback, useContext, useEffect, useMemo} from "react";
 import {useSelector} from "react-redux";
 import {Alert, Box, Button, IconButton, Stack, Typography} from "@mui/material";
-import {CloseRounded, OpenInNewRounded} from "@mui/icons-material";
+import CloseRounded from "@mui/icons-material/CloseRounded";
+import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import {useAppDispatch} from "@/lib/state/Hooks";
 import {RootState} from "@/lib/state/Store";
+import {INode} from "@/lib/data/osh/Node";
 import {
     type ActiveLiveAlarm,
     type AlarmBannerEvent,
@@ -22,6 +24,7 @@ import {
     selectAlarmBannerEvents,
     setSelectedEvent,
 } from "@/lib/state/EventDataSlice";
+import {useAdjudicationSync} from "@/app/_components/event-table/useAdjudicationSync";
 import {selectAlarmBannerEnabled} from "@/lib/state/OSCARClientSlice";
 import {setEventPreview, setSelectedRowId} from "@/lib/state/EventPreviewSlice";
 import {buildEventDetailsHref} from "@/lib/data/oscar/EventLookup";
@@ -107,6 +110,9 @@ export default function GlobalActiveAlarmBanner({
     const storeEvents = useSelector((state: RootState) =>
         state?.eventLogSlice ? selectAlarmBannerEvents(state) : [],
     );
+    const configuredNodes = useSelector((state: RootState) =>
+        (state?.oshSlice?.nodes ?? []) as INode[],
+    );
 
     const hasOverride = eventsOverride !== undefined || alarmsOverride !== undefined;
     const events: AlarmBannerEvent[] = eventsOverride !== undefined
@@ -114,6 +120,24 @@ export default function GlobalActiveAlarmBanner({
         : alarmsOverride !== undefined
             ? coerceAlarmsOverride(alarmsOverride)
             : storeEvents;
+
+    const handleBannerAdjudicationsReceived = useCallback((occupancyObsIds: Set<string>) => {
+        for (const obsId of occupancyObsIds) {
+            dispatch(dismissAlarmBannerEvent(obsId));
+        }
+    }, [dispatch]);
+    const handleBannerNoopReconcile = useCallback(() => {}, []);
+    const bannerSyncNodes = useMemo(
+        () => (Array.isArray(configuredNodes) ? configuredNodes : []),
+        [configuredNodes],
+    );
+
+    useAdjudicationSync({
+        enabled: !hasOverride && alarmBannerEnabled && storeEvents.length > 0 && bannerSyncNodes.length > 0,
+        nodes: bannerSyncNodes,
+        onAdjudicationsReceived: handleBannerAdjudicationsReceived,
+        onFullReconcileNeeded: handleBannerNoopReconcile,
+    });
 
     useEffect(() => {
         return () => {
@@ -248,10 +272,11 @@ export default function GlobalActiveAlarmBanner({
             <Stack
                 direction="row"
                 spacing={1}
-                alignItems="center"
-                flexWrap="wrap"
                 useFlexGap
-            >
+                sx={{
+                    alignItems: "center",
+                    flexWrap: "wrap"
+                }}>
                 <Typography
                     variant="body2"
                     component="span"

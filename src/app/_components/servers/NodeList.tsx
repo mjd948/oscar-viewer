@@ -71,7 +71,13 @@ export default function NodeList({modeChangeCallback}: NodeListProps) {
     };
     return (
         <Box sx={{width: '100%'}}>
-            <Stack direction="row" spacing={1.25} alignItems="center" sx={{margin: 2}}>
+            <Stack
+                direction="row"
+                spacing={1.25}
+                sx={{
+                    alignItems: "center",
+                    margin: 2
+                }}>
                 <PlatformIconBadge iconKey="servers" size="header" />
                 <Typography variant="h4" align="left">
                     { t('nodes') }
@@ -86,7 +92,14 @@ export default function NodeList({modeChangeCallback}: NodeListProps) {
                             <ListItem sx={{m: 0}}>
                                 <ListItemText
                                     primary={
-                                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                                        <Stack
+                                            direction="row"
+                                            spacing={1}
+                                            useFlexGap
+                                            sx={{
+                                                alignItems: "center",
+                                                flexWrap: "wrap"
+                                            }}>
                                             <span>{node.name}</span>
                                             <Chip
                                                 size="small"
@@ -138,5 +151,5 @@ export default function NodeList({modeChangeCallback}: NodeListProps) {
                 }}
             />
         </Box>
-    )
+    );
 }

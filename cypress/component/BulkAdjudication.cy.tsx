@@ -589,7 +589,9 @@ describe("BulkAdjudicationDialog progress and cancel resilience", () => {
         const visibleBefore = computeVisibleSelectionModel(rowsBefore, false, selectedKeys, new Set(), new Set());
         const visibleAfter = computeVisibleSelectionModel(rowsAfterMqtt, false, selectedKeys, new Set(), new Set());
 
-        expect(visibleBefore).to.deep.equal([keyB, keyA]);
-        expect(visibleAfter).to.deep.equal([keyB, keyA]);
+        expect(visibleBefore.type).to.equal("include");
+        expect(Array.from(visibleBefore.ids)).to.deep.equal([keyB, keyA]);
+        expect(visibleAfter.type).to.equal("include");
+        expect(Array.from(visibleAfter.ids)).to.deep.equal([keyB, keyA]);
     });
 });

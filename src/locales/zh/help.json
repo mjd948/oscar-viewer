@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.7 操作员快速指南与术语表",
+      "dialogTitle": "OSCAR 4.5.12 操作员快速指南与术语表",
       "dialogSubtitle": "以通俗易懂的方式说明控制台工作流、多格式报告以及通道式辐射监测术语。",
       "tabs": {
         "pages": "控制台页面",
@@ -320,6 +320,39 @@
       "viewWhatsNewAfterUpgradeBtn": "重新加载并查看新增功能"
     },
     "releases": {
+      "4.5.12": {
+        "title": "OSCAR 4.5.12 (Gelato) — 事件媒体视频/图片切换、存储维护健康告警与离线构建容错",
+        "subtitle": "在事件详情中新增紧凑的“视频 | 图片”切换以节省屏幕空间并延迟加载快照，在 /health 和支持包中展示 Parquet 压缩与留存媒体维护状态，并新增压缩磁盘余量保护和离线包 APT 镜像故障转移。",
+        "items": {
+          "event-media-toggle-and-storage-health": {
+            "title": "事件视频 / 图片切换与存储维护健康告警",
+            "summary": "当事件详情同时具备回溯视频和 5 张保留快照时，OSCAR 默认显示“视频”并通过单一“视频 | 图片”切换减少滚动，视频过期后自动仅显示图片。管理员还可在健康状态 (/health) 和支持包中查看 Parquet 压缩、保留媒体扫描及存储压力清理的实时健康状态。",
+            "routeLabel": "打开健康状态"
+          }
+        }
+      },
+      "4.5.11": {
+        "title": "OSCAR 4.5.11 (Gelato) — 多操作员实时告警同步、Parquet 压缩锁优化与媒体清理容错",
+        "subtitle": "在所有操作员终端和大屏墙之间实时同步告警队列与横幅，消除 10 年 Parquet 压缩时的 PostgreSQL 共享内存锁耗尽问题，并在存储压力清理时安全隔离旧版或不可读媒体集。",
+        "items": {
+          "live-multi-operator-adjudication-sync": {
+            "title": "多操作员告警实时同步与存储压力容错",
+            "summary": "由其他工作站、其他浏览器标签页或自动 EML 规则处置的告警，现可在数秒内自动从仪表板告警列表、大屏墙和全局告警横幅中清除，无需刷新页面。后端 Parquet 压缩对大批量自动升级为单锁，媒体清理会规范化旧版保留标记并跳过不可读目录。",
+            "routeLabel": "打开仪表板"
+          }
+        }
+      },
+      "4.5.10": {
+        "title": "OSCAR 4.5.10 (Gelato) — Material UI v9 / MUI X v9 界面平台、运行库升级与自动安装媒体更新",
+        "subtitle": "完成 Material UI v9 / MUI X v9 升级（WAI-ARIA DataGrid 工具栏、10 种语言按需本地化与无障碍日期选择器），集成 FFmpeg 8 / j2mod 3.4 / Tailscale / Gradle 9.9.4，并更新服务器/桌面 USB 自动安装及报警横幅截图与视频。",
+        "items": {
+          "mui-v9-platform-and-autoinstall-docs": {
+            "title": "Material UI v9 / MUI X v9 界面平台与服务器/桌面 USB 安装指南",
+            "summary": "将 OSCAR Viewer 升级至 Material UI v9.6 与 MUI X v9.0，提供 WAI-ARIA 键盘导航工具栏、10 种语言 DataGrid/日期选择器按需加载、保留中子批量研判确认防护，并更新支持 server 与 desktop 模式的 USB 自动安装及仪表板报警横幅截图与视频。",
+            "routeLabel": "打开事件日志"
+          }
+        }
+      },
       "4.5.7": {
         "title": "OSCAR 4.5.7 — 占用后多胶囊全局报警横幅与设置开关",
         "subtitle": "重构顶部全局报警横幅，使其仅在未降级报警事件完成后显示，为并发报警提供独立可点击的事件详情胶囊（中子优先），并在导航栏设置中新增“报警横幅”开关。",
@@ -641,8 +674,8 @@
         "summary": "打开用户与访问 -> 系统更新 (/users?tab=update)，无需 GitHub 登录或令牌即可匿名检查官方 ORNL/oscar GitHub Releases，校验 SHA-256 摘要，安装至全新同级目录（带自动回滚），或上传离线气隙 .zip 安装包。"
       },
       "31-bare-metal-autoinstall-usb-creator": {
-        "title": "制作气隙 Ubuntu 24.04/26.04 LTS 裸机自动安装 U 盘（GUI、TUI 与 CLI）",
-        "summary": "在 Windows 11 或 Ubuntu 上通过桌面 GUI、交互式终端 TUI 或 CLI 运行独立的 oscar-4.5.6-autoinstall-usb-creator.zip，将 Ubuntu 24.04/26.04 LTS Server ISO、oscar-4.0.0-ubuntu-x86_64-offline-full.zip、PBKDF2 哈希初始 OSCAR Web 管理员密码和 lanes.csv 打包实现首次启动无人值守安装，并在本地生成可打印的单页技术人员交接单 PDF（绝不写入 U 盘）。"
+        "title": "制作离线 Ubuntu 24.04/26.04 LTS 自动安装 U 盘（Server 与 Desktop 模式）",
+        "summary": "在 Windows 11 或 Ubuntu 上通过桌面 GUI、终端 TUI 或 CLI 运行独立的 oscar-4.5.10-autoinstall-usb-creator.zip，构建无界面 Ubuntu Server（server，默认）或带本地 Firefox 的独立 Ubuntu Desktop（desktop，oscarop）安装盘，组合 Ubuntu 24.04/26.04 LTS ISO、oscar-4.5.10-ubuntu-x86_64-offline-full.zip、PBKDF2 管理员密码、lanes.csv 自动初始化及本地技术人员交接单 PDF。"
       },
       "32-custom-widget-dashboards": {
         "title": "构建、定制与共享自定义组件仪表板",

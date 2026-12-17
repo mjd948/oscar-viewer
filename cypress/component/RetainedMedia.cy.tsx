@@ -364,19 +364,109 @@ describe("retained event media", () => {
         cy.get("video source").should("exist");
     });
 
-    it("keeps the hot source player below retained evidence during rollback grace", () => {
+    it("defaults to Video when preserved source exists, defers JPEG fetches until Pictures is selected, and hides the toggle when only pictures remain", () => {
         const payload = responseFixture("PRESERVED_FOR_ROLLBACK");
-        const fetchImpl = cy.stub().callsFake((input: RequestInfo | URL) =>
-            Promise.resolve(String(input).endsWith(`/media/${EVENT_ID}`)
+        const requestedUrls: string[] = [];
+        const fetchImpl = cy.stub().callsFake((input: RequestInfo | URL) => {
+            const url = String(input);
+            requestedUrls.push(url);
+            return Promise.resolve(url.endsWith(`/media/${EVENT_ID}`)
                 ? responseJson(payload)
-                : jpegResponse())) as unknown as RetainedMediaFetch;
+                : jpegResponse());
+        }) as unknown as RetainedMediaFetch;
 
         mountMedia(fetchImpl);
         cy.get('[data-testid="retained-media-gallery"]').should("be.visible");
+        cy.get('[data-testid="retained-media-view-toggle"]').should("be.visible");
+        cy.get('[data-testid="retained-media-view-video"]').should("have.attr", "aria-pressed", "true");
         cy.get('[data-testid="retained-media-source-video"]')
-            .should("contain.text", "Original video")
             .find("video source")
             .should("exist");
+        // No JPEG frames should be fetched while the operator is in Video mode
+        cy.get('[data-testid="retained-media-camera"]').should("not.exist");
+        cy.then(() => {
+            expect(requestedUrls).to.deep.equal([
+                `/sensorhub/buckets/videos/media/${EVENT_ID}`,
+            ]);
+        });
+
+        // Switching to Pictures mounts the 5-frame gallery and unmounts the video player
+        cy.get('[data-testid="retained-media-view-pictures"]').click();
+        cy.get('[data-testid="retained-media-view-pictures"]').should("have.attr", "aria-pressed", "true");
+        cy.get('[data-testid="retained-media-source-video"]').should("not.exist");
+        cy.get('[data-testid="retained-media-main-image"]').should("be.visible");
+        cy.get('[data-testid="retained-media-thumbnail"]').should("have.length", 5);
+        cy.then(() => {
+            expect(requestedUrls).to.deep.equal([
+                `/sensorhub/buckets/videos/media/${EVENT_ID}`,
+                `/sensorhub/buckets/videos/media/${EVENT_ID}/camera-token/frame-03.jpg`,
+            ]);
+        });
+    });
+
+    it("hides the Video/Pictures toggle and resets cleanly to Pictures when transitioning to a pictures-only event", () => {
+        const videoEventId = `${EVENT_ID}-with-video`;
+        const picturesOnlyEventId = `${EVENT_ID}-pictures-only`;
+        const rewriteEventId = (
+            payload: ReturnType<typeof responseFixture>,
+            targetId: string,
+        ) => {
+            payload.eventId = targetId;
+            payload.mediaSets.forEach(ms => {
+                ms.manifest.eventId = targetId;
+                ms.manifestPath = ms.manifestPath.replaceAll(EVENT_ID, targetId);
+                ms.assets.forEach(a => {
+                    a.path = a.path.replaceAll(EVENT_ID, targetId);
+                });
+            });
+            return payload;
+        };
+        const videoPayload = rewriteEventId(responseFixture("PRESERVED_FOR_ROLLBACK"), videoEventId);
+        const picsPayload = rewriteEventId(responseFixture("DELETED"), picturesOnlyEventId);
+
+        const fetchImpl = cy.stub().callsFake((input: RequestInfo | URL) => {
+            const url = String(input);
+            if (url.endsWith(`/media/${videoEventId}`)) return Promise.resolve(responseJson(videoPayload));
+            if (url.endsWith(`/media/${picturesOnlyEventId}`)) return Promise.resolve(responseJson(picsPayload));
+            return Promise.resolve(jpegResponse());
+        }) as unknown as RetainedMediaFetch;
+
+        function SwitchableHarness() {
+            const [activeId, setActiveId] = React.useState(videoEventId);
+            return (
+                <div>
+                    <button
+                        type="button"
+                        data-testid="switch-to-pics-only"
+                        onClick={() => setActiveId(picturesOnlyEventId)}
+                    >
+                        Switch
+                    </button>
+                    <RetainedEventMedia
+                        eventId={activeId}
+                        selectedNode={node}
+                        videos={["/sensorhub/buckets/videos/lane-01/source.mp4"]}
+                        modeType="playback"
+                        startTime="2026-04-06T12:00:00Z"
+                        endTime="2026-04-06T12:00:10Z"
+                        fetchImpl={fetchImpl}
+                    />
+                </div>
+            );
+        }
+
+        cy.mount(
+            <LanguageProvider>
+                <SwitchableHarness/>
+            </LanguageProvider>,
+        );
+        cy.get('[data-testid="retained-media-view-toggle"]').should("be.visible");
+        cy.get('[data-testid="retained-media-source-video"]').should("exist");
+
+        cy.get('[data-testid="switch-to-pics-only"]').click();
+        cy.get('[data-testid="retained-media-view-toggle"]').should("not.exist");
+        cy.get('[data-testid="retained-media-source-video"]').should("not.exist");
+        cy.get('[data-testid="retained-media-main-image"]').should("be.visible");
     });
 
     it("accepts Java Instant.MAX provisional rollbackDeleteAfter while rejecting malformed signed years", () => {

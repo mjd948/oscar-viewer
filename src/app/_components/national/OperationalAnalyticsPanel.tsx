@@ -31,16 +31,14 @@ import {
     Typography,
 } from "@mui/material";
 import {alpha, useTheme} from "@mui/material/styles";
-import {
-    AssessmentRounded,
-    DirectionsCarRounded,
-    InsightsRounded,
-    OpenInNewRounded,
-    RefreshRounded,
-    SensorsRounded,
-    SpeedRounded,
-    VideocamRounded,
-} from "@mui/icons-material";
+import AssessmentRounded from "@mui/icons-material/AssessmentRounded";
+import DirectionsCarRounded from "@mui/icons-material/DirectionsCarRounded";
+import InsightsRounded from "@mui/icons-material/InsightsRounded";
+import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
+import RefreshRounded from "@mui/icons-material/RefreshRounded";
+import SensorsRounded from "@mui/icons-material/SensorsRounded";
+import SpeedRounded from "@mui/icons-material/SpeedRounded";
+import VideocamRounded from "@mui/icons-material/VideocamRounded";
 import {INode} from "@/lib/data/osh/Node";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
@@ -396,18 +394,25 @@ export default function OperationalAnalyticsPanel({
                     <Stack
                         direction={{xs: "column", md: "row"}}
                         spacing={1.5}
-                        alignItems={{xs: "flex-start", md: "center"}}
-                        justifyContent="space-between"
-                        flexWrap="wrap"
                         useFlexGap
-                    >
-                        <Stack direction="row" spacing={1} alignItems="center">
+                        sx={{
+                            alignItems: {xs: "flex-start", md: "center"},
+                            justifyContent: "space-between",
+                            flexWrap: "wrap"
+                        }}>
+                        <Stack direction="row" spacing={1} sx={{
+                            alignItems: "center"
+                        }}>
                             <InsightsRounded color="primary" aria-hidden="true"/>
                             <Box>
-                                <Typography variant={compact ? "subtitle1" : "h6"} component="h2" fontWeight={700}>
+                                <Typography variant={compact ? "subtitle1" : "h6"} component="h2" sx={{
+                                    fontWeight: 700
+                                }}>
                                     {t("analyticsPanelTitle")}
                                 </Typography>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {payload
                                         ? t("analyticsPanelMetaSummary", {
                                             months: payload.monthsCovered,
@@ -421,7 +426,14 @@ export default function OperationalAnalyticsPanel({
                             </Box>
                         </Stack>
 
-                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            useFlexGap
+                            sx={{
+                                alignItems: "center",
+                                flexWrap: "wrap"
+                            }}>
                             <ToggleButtonGroup
                                 size="small"
                                 exclusive
@@ -475,7 +487,9 @@ export default function OperationalAnalyticsPanel({
 
                     {/* Site selector (federated) & optional Lane filter */}
                     {(availableNodes.length > 1 || mergedLaneOptions.length > 0) && (
-                        <Stack direction={{xs: "column", sm: "row"}} spacing={1.5} alignItems={{xs: "stretch", sm: "center"}}>
+                        <Stack direction={{xs: "column", sm: "row"}} spacing={1.5} sx={{
+                            alignItems: {xs: "stretch", sm: "center"}
+                        }}>
                             {availableNodes.length > 1 && (
                                 <FormControl size="small" sx={{minWidth: 220}}>
                                     <InputLabel id={`${siteSelectId}-label`}>
@@ -539,7 +553,9 @@ export default function OperationalAnalyticsPanel({
             {loading && !payload && (
                 <Paper variant="outlined" sx={{p: 4, display: "flex", justifyContent: "center", alignItems: "center", gap: 1.5}}>
                     <CircularProgress size={22}/>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{
+                        color: "text.secondary"
+                    }}>
                         {t("analyticsLoading")}
                     </Typography>
                 </Paper>
@@ -584,14 +600,32 @@ export default function OperationalAnalyticsPanel({
                         {/* KPI 1: Occupancies & Alarm Rate */}
                         <Paper variant="outlined" sx={{p: 1.75, borderRadius: 2}} data-testid="analytics-kpi-occupancies">
                             <Stack spacing={0.75}>
-                                <Stack direction="row" spacing={0.75} alignItems="center">
+                                <Stack direction="row" spacing={0.75} sx={{
+                                    alignItems: "center"
+                                }}>
                                     <DirectionsCarRounded fontSize="small" color="primary" aria-hidden="true"/>
-                                    <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                                    <Typography
+                                        variant="caption"
+                                        sx={{
+                                            color: "text.secondary",
+                                            fontWeight: 700
+                                        }}>
                                         {t("analyticsKpiOccupanciesTitle")}
                                     </Typography>
                                 </Stack>
-                                <Stack direction="row" spacing={1} alignItems="baseline" flexWrap="wrap">
-                                    <Typography variant="h5" fontWeight={800} sx={{fontVariantNumeric: "tabular-nums"}}>
+                                <Stack
+                                    direction="row"
+                                    spacing={1}
+                                    sx={{
+                                        alignItems: "baseline",
+                                        flexWrap: "wrap"
+                                    }}>
+                                    <Typography
+                                        variant="h5"
+                                        sx={{
+                                            fontWeight: 800,
+                                            fontVariantNumeric: "tabular-nums"
+                                        }}>
                                         {formatInt(summary.totalOccupancies, intlLocale)}
                                     </Typography>
                                     <Chip
@@ -602,7 +636,9 @@ export default function OperationalAnalyticsPanel({
                                         sx={{fontWeight: 700}}
                                     />
                                 </Stack>
-                                <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                                <Stack direction="row" spacing={0.5} useFlexGap sx={{
+                                    flexWrap: "wrap"
+                                }}>
                                     <Chip
                                         size="small"
                                         variant="outlined"
@@ -628,14 +664,28 @@ export default function OperationalAnalyticsPanel({
                         {/* KPI 2: RPM Uptime SLA */}
                         <Paper variant="outlined" sx={{p: 1.75, borderRadius: 2}} data-testid="analytics-kpi-rpm-uptime">
                             <Stack spacing={0.75}>
-                                <Stack direction="row" spacing={0.75} alignItems="center">
+                                <Stack direction="row" spacing={0.75} sx={{
+                                    alignItems: "center"
+                                }}>
                                     <SensorsRounded fontSize="small" color="primary" aria-hidden="true"/>
-                                    <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                                    <Typography
+                                        variant="caption"
+                                        sx={{
+                                            color: "text.secondary",
+                                            fontWeight: 700
+                                        }}>
                                         {t("analyticsKpiRpmUptimeTitle")}
                                     </Typography>
                                 </Stack>
-                                <Stack direction="row" spacing={1} alignItems="center">
-                                    <Typography variant="h5" fontWeight={800} sx={{fontVariantNumeric: "tabular-nums"}}>
+                                <Stack direction="row" spacing={1} sx={{
+                                    alignItems: "center"
+                                }}>
+                                    <Typography
+                                        variant="h5"
+                                        sx={{
+                                            fontWeight: 800,
+                                            fontVariantNumeric: "tabular-nums"
+                                        }}>
                                         {formatPct(summary.rpmUptimePct, intlLocale, 2)}
                                     </Typography>
                                     <Chip
@@ -645,7 +695,12 @@ export default function OperationalAnalyticsPanel({
                                         sx={{fontWeight: 700, height: 22}}
                                     />
                                 </Stack>
-                                <Typography variant="caption" color="text.secondary" sx={{fontVariantNumeric: "tabular-nums"}}>
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        color: "text.secondary",
+                                        fontVariantNumeric: "tabular-nums"
+                                    }}>
                                     {t("analyticsDisconnectsAndHours", {
                                         disconnects: formatInt(summary.rpmDisconnects, intlLocale),
                                         hours: formatInt(summary.observedLaneHours, intlLocale),
@@ -657,14 +712,28 @@ export default function OperationalAnalyticsPanel({
                         {/* KPI 3: Camera Uptime SLA */}
                         <Paper variant="outlined" sx={{p: 1.75, borderRadius: 2}} data-testid="analytics-kpi-camera-uptime">
                             <Stack spacing={0.75}>
-                                <Stack direction="row" spacing={0.75} alignItems="center">
+                                <Stack direction="row" spacing={0.75} sx={{
+                                    alignItems: "center"
+                                }}>
                                     <VideocamRounded fontSize="small" color="primary" aria-hidden="true"/>
-                                    <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                                    <Typography
+                                        variant="caption"
+                                        sx={{
+                                            color: "text.secondary",
+                                            fontWeight: 700
+                                        }}>
                                         {t("analyticsKpiCameraUptimeTitle")}
                                     </Typography>
                                 </Stack>
-                                <Stack direction="row" spacing={1} alignItems="center">
-                                    <Typography variant="h5" fontWeight={800} sx={{fontVariantNumeric: "tabular-nums"}}>
+                                <Stack direction="row" spacing={1} sx={{
+                                    alignItems: "center"
+                                }}>
+                                    <Typography
+                                        variant="h5"
+                                        sx={{
+                                            fontWeight: 800,
+                                            fontVariantNumeric: "tabular-nums"
+                                        }}>
                                         {formatPct(summary.cameraUptimePct, intlLocale, 2)}
                                     </Typography>
                                     <Chip
@@ -674,7 +743,12 @@ export default function OperationalAnalyticsPanel({
                                         sx={{fontWeight: 700, height: 22}}
                                     />
                                 </Stack>
-                                <Typography variant="caption" color="text.secondary" sx={{fontVariantNumeric: "tabular-nums"}}>
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        color: "text.secondary",
+                                        fontVariantNumeric: "tabular-nums"
+                                    }}>
                                     {t("analyticsCameraDisconnectsCaption", {
                                         disconnects: formatInt(summary.cameraDisconnects, intlLocale),
                                     })}
@@ -685,14 +759,32 @@ export default function OperationalAnalyticsPanel({
                         {/* KPI 4: Speed Compliance (> 8 kph MDQ) */}
                         <Paper variant="outlined" sx={{p: 1.75, borderRadius: 2}} data-testid="analytics-kpi-speed-compliance">
                             <Stack spacing={0.75}>
-                                <Stack direction="row" spacing={0.75} alignItems="center">
+                                <Stack direction="row" spacing={0.75} sx={{
+                                    alignItems: "center"
+                                }}>
                                     <SpeedRounded fontSize="small" color="primary" aria-hidden="true"/>
-                                    <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                                    <Typography
+                                        variant="caption"
+                                        sx={{
+                                            color: "text.secondary",
+                                            fontWeight: 700
+                                        }}>
                                         {t("analyticsKpiSpeedTitle")}
                                     </Typography>
                                 </Stack>
-                                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
-                                    <Typography variant="h5" fontWeight={800} sx={{fontVariantNumeric: "tabular-nums"}}>
+                                <Stack
+                                    direction="row"
+                                    spacing={1}
+                                    sx={{
+                                        alignItems: "center",
+                                        flexWrap: "wrap"
+                                    }}>
+                                    <Typography
+                                        variant="h5"
+                                        sx={{
+                                            fontWeight: 800,
+                                            fontVariantNumeric: "tabular-nums"
+                                        }}>
                                         {formatPct(summary.speedAbove8KphPct, intlLocale, 1)}
                                     </Typography>
                                     <Chip
@@ -707,10 +799,11 @@ export default function OperationalAnalyticsPanel({
                                 </Stack>
                                 <Typography
                                     variant="caption"
-                                    color="text.secondary"
                                     data-testid="analytics-speed-artifacts-caption"
-                                    sx={{fontVariantNumeric: "tabular-nums"}}
-                                >
+                                    sx={{
+                                        color: "text.secondary",
+                                        fontVariantNumeric: "tabular-nums"
+                                    }}>
                                     {t("analyticsSpeedArtifactsCaption", {
                                         valid: formatInt(summary.speedSamplesValid, intlLocale),
                                         excluded: formatInt(summary.speedArtifactsExcludedGt100, intlLocale),
@@ -724,29 +817,55 @@ export default function OperationalAnalyticsPanel({
                     {/* Trend Chart */}
                     <Paper variant="outlined" sx={{p: 2, borderRadius: 2}} data-testid="analytics-trend-chart">
                         <Stack spacing={1}>
-                            <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" useFlexGap>
+                            <Stack
+                                direction="row"
+                                useFlexGap
+                                sx={{
+                                    justifyContent: "space-between",
+                                    alignItems: "center",
+                                    flexWrap: "wrap"
+                                }}>
                                 <Box>
-                                    <Typography variant="subtitle1" component="h3" fontWeight={700}>
+                                    <Typography variant="subtitle1" component="h3" sx={{
+                                        fontWeight: 700
+                                    }}>
                                         {t("analyticsTrendChartTitle")}
                                     </Typography>
-                                    <Typography variant="caption" color="text.secondary">
+                                    <Typography variant="caption" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         {t("analyticsTrendChartSubtitle")}
                                     </Typography>
                                 </Box>
-                                <Stack direction="row" spacing={1.5} alignItems="center">
-                                    <Stack direction="row" spacing={0.5} alignItems="center">
+                                <Stack direction="row" spacing={1.5} sx={{
+                                    alignItems: "center"
+                                }}>
+                                    <Stack direction="row" spacing={0.5} sx={{
+                                        alignItems: "center"
+                                    }}>
                                         <Box sx={{width: 12, height: 12, borderRadius: 0.5, bgcolor: alpha(theme.palette.primary.main, 0.55)}}/>
-                                        <Typography variant="caption" color="text.secondary">{t("occupancies")}</Typography>
+                                        <Typography variant="caption" sx={{
+                                            color: "text.secondary"
+                                        }}>{t("occupancies")}</Typography>
                                     </Stack>
-                                    <Stack direction="row" spacing={0.5} alignItems="center">
+                                    <Stack direction="row" spacing={0.5} sx={{
+                                        alignItems: "center"
+                                    }}>
                                         <Box sx={{width: 14, height: 3, borderRadius: 1, bgcolor: theme.palette.warning.main}}/>
-                                        <Typography variant="caption" color="text.secondary">{t("analyticsAlarmRateLegend")}</Typography>
+                                        <Typography variant="caption" sx={{
+                                            color: "text.secondary"
+                                        }}>{t("analyticsAlarmRateLegend")}</Typography>
                                     </Stack>
                                 </Stack>
                             </Stack>
 
                             {series.length === 0 ? (
-                                <Typography variant="body2" color="text.secondary" sx={{py: 2}}>
+                                <Typography
+                                    variant="body2"
+                                    sx={{
+                                        color: "text.secondary",
+                                        py: 2
+                                    }}>
                                     {t("analyticsNoSeriesData")}
                                 </Typography>
                             ) : (
@@ -858,7 +977,12 @@ export default function OperationalAnalyticsPanel({
                                         </svg>
                                     </Box>
                                     <Box component="figcaption" sx={{mt: 0.75}}>
-                                        <Typography variant="caption" color="text.secondary" sx={{fontVariantNumeric: "tabular-nums"}}>
+                                        <Typography
+                                            variant="caption"
+                                            sx={{
+                                                color: "text.secondary",
+                                                fontVariantNumeric: "tabular-nums"
+                                            }}>
                                             {hoveredBucket
                                                 ? t("analyticsTrendHoverSummary", {
                                                     bucket: hoveredBucket.bucketKey,
@@ -887,12 +1011,23 @@ export default function OperationalAnalyticsPanel({
                         {/* 24x7 Shift-Staffing Heatmap */}
                         <Paper variant="outlined" sx={{p: 2, borderRadius: 2}} data-testid="analytics-shift-heatmap">
                             <Stack spacing={1.25}>
-                                <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" useFlexGap>
+                                <Stack
+                                    direction="row"
+                                    useFlexGap
+                                    sx={{
+                                        justifyContent: "space-between",
+                                        alignItems: "center",
+                                        flexWrap: "wrap"
+                                    }}>
                                     <Box>
-                                        <Typography variant="subtitle1" component="h3" fontWeight={700}>
+                                        <Typography variant="subtitle1" component="h3" sx={{
+                                            fontWeight: 700
+                                        }}>
                                             {t("analyticsShiftHeatmapTitle")}
                                         </Typography>
-                                        <Typography variant="caption" color="text.secondary">
+                                        <Typography variant="caption" sx={{
+                                            color: "text.secondary"
+                                        }}>
                                             {t("analyticsShiftHeatmapSubtitle", {tz: heatmap?.timezone || "UTC"})}
                                         </Typography>
                                     </Box>
@@ -931,10 +1066,12 @@ export default function OperationalAnalyticsPanel({
                                                 <Typography
                                                     key={`hr-${hr}`}
                                                     variant="caption"
-                                                    color="text.secondary"
                                                     align="center"
-                                                    sx={{fontSize: "0.65rem", fontVariantNumeric: "tabular-nums"}}
-                                                >
+                                                    sx={{
+                                                        color: "text.secondary",
+                                                        fontSize: "0.65rem",
+                                                        fontVariantNumeric: "tabular-nums"
+                                                    }}>
                                                     {hr % 3 === 0 ? String(hr).padStart(2, "0") : ""}
                                                 </Typography>
                                             ))}
@@ -946,10 +1083,12 @@ export default function OperationalAnalyticsPanel({
                                                     <React.Fragment key={dayCode}>
                                                         <Typography
                                                             variant="caption"
-                                                            fontWeight={700}
-                                                            color="text.secondary"
-                                                            sx={{fontSize: "0.72rem", pr: 0.5}}
-                                                        >
+                                                            sx={{
+                                                                fontWeight: 700,
+                                                                color: "text.secondary",
+                                                                fontSize: "0.72rem",
+                                                                pr: 0.5
+                                                            }}>
                                                             {formatDayLabel(dayCode, t)}
                                                         </Typography>
                                                         {Array.from({length: 24}, (_, hr) => {
@@ -1009,7 +1148,9 @@ export default function OperationalAnalyticsPanel({
                                         </Box>
                                     </Box>
                                 ) : (
-                                    <Typography variant="body2" color="text.secondary">
+                                    <Typography variant="body2" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         {t("analyticsNoHeatmapData")}
                                     </Typography>
                                 )}
@@ -1020,10 +1161,14 @@ export default function OperationalAnalyticsPanel({
                         <Paper variant="outlined" sx={{p: 2, borderRadius: 2}} data-testid="analytics-speed-histogram">
                             <Stack spacing={1}>
                                 <Box>
-                                    <Typography variant="subtitle1" component="h3" fontWeight={700}>
+                                    <Typography variant="subtitle1" component="h3" sx={{
+                                        fontWeight: 700
+                                    }}>
                                         {t("analyticsSpeedHistogramTitle")}
                                     </Typography>
-                                    <Typography variant="caption" color="text.secondary">
+                                    <Typography variant="caption" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         {t("analyticsSpeedHistogramSubtitle", {
                                             excluded: formatInt(summary.speedArtifactsExcludedGt100, intlLocale),
                                         })}
@@ -1031,7 +1176,12 @@ export default function OperationalAnalyticsPanel({
                                 </Box>
 
                                 {speedBins.length === 0 ? (
-                                    <Typography variant="body2" color="text.secondary" sx={{py: 2}}>
+                                    <Typography
+                                        variant="body2"
+                                        sx={{
+                                            color: "text.secondary",
+                                            py: 2
+                                        }}>
                                         {t("analyticsNoSpeedData")}
                                     </Typography>
                                 ) : (
@@ -1129,14 +1279,29 @@ export default function OperationalAnalyticsPanel({
                                             </text>
                                         </svg>
                                         <Box component="figcaption" sx={{mt: 0.75}}>
-                                            <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
-                                                <Stack direction="row" spacing={0.5} alignItems="center">
+                                            <Stack
+                                                direction="row"
+                                                spacing={1.5}
+                                                useFlexGap
+                                                sx={{
+                                                    alignItems: "center",
+                                                    flexWrap: "wrap"
+                                                }}>
+                                                <Stack direction="row" spacing={0.5} sx={{
+                                                    alignItems: "center"
+                                                }}>
                                                     <Box sx={{width: 10, height: 10, borderRadius: 0.5, bgcolor: theme.palette.success.main}}/>
-                                                    <Typography variant="caption" color="text.secondary">{t("analyticsSpeedCompliantLegend")}</Typography>
+                                                    <Typography variant="caption" sx={{
+                                                        color: "text.secondary"
+                                                    }}>{t("analyticsSpeedCompliantLegend")}</Typography>
                                                 </Stack>
-                                                <Stack direction="row" spacing={0.5} alignItems="center">
+                                                <Stack direction="row" spacing={0.5} sx={{
+                                                    alignItems: "center"
+                                                }}>
                                                     <Box sx={{width: 10, height: 10, borderRadius: 0.5, bgcolor: theme.palette.warning.main}}/>
-                                                    <Typography variant="caption" color="text.secondary">{t("analyticsSpeedExceedingLegend")}</Typography>
+                                                    <Typography variant="caption" sx={{
+                                                        color: "text.secondary"
+                                                    }}>{t("analyticsSpeedExceedingLegend")}</Typography>
                                                 </Stack>
                                             </Stack>
                                         </Box>
@@ -1149,20 +1314,36 @@ export default function OperationalAnalyticsPanel({
                     {/* Per-Lane Uptime SLA & Speed Compliance Table */}
                     <Paper variant="outlined" sx={{p: 2, borderRadius: 2}}>
                         <Stack spacing={1.25}>
-                            <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap>
-                                <Stack direction="row" spacing={0.75} alignItems="center">
+                            <Stack
+                                direction="row"
+                                spacing={1}
+                                useFlexGap
+                                sx={{
+                                    alignItems: "center",
+                                    justifyContent: "space-between",
+                                    flexWrap: "wrap"
+                                }}>
+                                <Stack direction="row" spacing={0.75} sx={{
+                                    alignItems: "center"
+                                }}>
                                     <AssessmentRounded fontSize="small" color="primary" aria-hidden="true"/>
-                                    <Typography id={lanesTableCaptionId} variant="subtitle1" component="h3" fontWeight={700}>
+                                    <Typography id={lanesTableCaptionId} variant="subtitle1" component="h3" sx={{
+                                        fontWeight: 700
+                                    }}>
                                         {t("analyticsLaneTableTitle")}
                                     </Typography>
                                 </Stack>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t("analyticsLaneTableCount", {count: sortedLanes.length})}
                                 </Typography>
                             </Stack>
 
                             {sortedLanes.length === 0 ? (
-                                <Typography variant="body2" color="text.secondary">
+                                <Typography variant="body2" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t("analyticsNoLaneData")}
                                 </Typography>
                             ) : (

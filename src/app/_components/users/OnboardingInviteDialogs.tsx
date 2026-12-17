@@ -252,7 +252,9 @@ export function BulkEnrollDialog(props: {
                 <DialogTitle>{s.bulkDialogTitle}</DialogTitle>
                 <DialogContent dividers>
                     <Stack spacing={2.5}>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{
+                            color: "text.secondary"
+                        }}>
                             {s.bulkDialogSubtitle}
                         </Typography>
 
@@ -295,15 +297,21 @@ export function BulkEnrollDialog(props: {
                             placeholder={SAMPLE_ROSTER_CSV}
                             value={rosterText}
                             onChange={(e) => setRosterText(e.target.value)}
-                            inputProps={{
-                                spellCheck: false,
-                                autoCapitalize: 'none',
-                                'data-testid': 'bulk-roster-textarea',
+                            slotProps={{
+                                htmlInput: {
+                                    spellCheck: false,
+                                    autoCapitalize: 'none',
+                                    'data-testid': 'bulk-roster-textarea',
+                                }
                             }}
                         />
 
                         <Grid container spacing={2}>
-                            <Grid item xs={12} sm={7}>
+                            <Grid
+                                size={{
+                                    xs: 12,
+                                    sm: 7
+                                }}>
                                 <TextField
                                     fullWidth
                                     size="small"
@@ -311,10 +319,16 @@ export function BulkEnrollDialog(props: {
                                     helperText={s.baseOriginHelper}
                                     value={baseOrigin}
                                     onChange={(e) => onBaseOriginChange(e.target.value)}
-                                    inputProps={{ spellCheck: false, autoCapitalize: 'none' }}
+                                    slotProps={{
+                                        htmlInput: { spellCheck: false, autoCapitalize: 'none' }
+                                    }}
                                 />
                             </Grid>
-                            <Grid item xs={12} sm={5}>
+                            <Grid
+                                size={{
+                                    xs: 12,
+                                    sm: 5
+                                }}>
                                 <FormControl fullWidth size="small">
                                     <InputLabel id="bulk-invite-expiry-label">{s.expiryLabel}</InputLabel>
                                     <Select
@@ -329,7 +343,7 @@ export function BulkEnrollDialog(props: {
                                     </Select>
                                 </FormControl>
                             </Grid>
-                            <Grid item xs={12}>
+                            <Grid size={12}>
                                 <FormControlLabel
                                     control={
                                         <Checkbox
@@ -344,7 +358,13 @@ export function BulkEnrollDialog(props: {
 
                         {parsedRows.length > 0 && (
                             <Box>
-                                <Typography id="bulk-preview-heading" variant="subtitle2" fontWeight={700} sx={{ mb: 1 }}>
+                                <Typography
+                                    id="bulk-preview-heading"
+                                    variant="subtitle2"
+                                    sx={{
+                                        fontWeight: 700,
+                                        mb: 1
+                                    }}>
                                     {s.previewHeading(actionableRows.length, skippedExistingCount, errorCount)}
                                 </Typography>
                                 <Box
@@ -538,16 +558,28 @@ export function OnboardingPackDialog(props: {
     return (
         <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth data-testid="onboarding-pack-dialog">
             <DialogTitle sx={{ displayPrint: 'none' }}>
-                <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ md: 'center' }} spacing={1.5}>
+                <Stack
+                    direction={{ xs: 'column', md: 'row' }}
+                    spacing={1.5}
+                    sx={{
+                        justifyContent: "space-between",
+                        alignItems: { md: 'center' }
+                    }}>
                     <Box>
-                        <Typography variant="h6" fontWeight={700}>
+                        <Typography variant="h6" sx={{
+                            fontWeight: 700
+                        }}>
                             {s.packDialogTitle(cards.length)}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{
+                            color: "text.secondary"
+                        }}>
                             {s.packDialogSubtitle}
                         </Typography>
                     </Box>
-                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                    <Stack direction="row" spacing={1} useFlexGap sx={{
+                        flexWrap: "wrap"
+                    }}>
                         <Button
                             size="small"
                             variant="contained"
@@ -584,7 +616,9 @@ export function OnboardingPackDialog(props: {
                         label={s.baseOriginLabel}
                         value={baseOrigin}
                         onChange={(e) => onBaseOriginChange(e.target.value)}
-                        inputProps={{ spellCheck: false, autoCapitalize: 'none' }}
+                        slotProps={{
+                            htmlInput: { spellCheck: false, autoCapitalize: 'none' }
+                        }}
                     />
                 </Box>
 
@@ -597,11 +631,18 @@ export function OnboardingPackDialog(props: {
                         const mailtoUrl = buildInviteMailtoUrl(recipientEmail, card, effectiveOrigin, locale);
                         const qrSrc = qrDataUrls[card.inviteToken];
                         return (
-                            <Grid item xs={12} md={cards.length === 1 ? 12 : 6} key={`${card.user.username}-${card.inviteToken}`}>
+                            <Grid
+                                key={`${card.user.username}-${card.inviteToken}`}
+                                size={{
+                                    xs: 12,
+                                    md: cards.length === 1 ? 12 : 6
+                                }}>
                                 <Card variant="outlined" sx={{ height: '100%', breakInside: 'avoid' }}>
                                     <CardContent>
                                         <Stack spacing={1.5}>
-                                            <Stack direction="row" spacing={2} alignItems="center">
+                                            <Stack direction="row" spacing={2} sx={{
+                                                alignItems: "center"
+                                            }}>
                                                 <Box
                                                     sx={{
                                                         width: 148,
@@ -621,23 +662,31 @@ export function OnboardingPackDialog(props: {
                                                             component="img"
                                                             src={qrSrc}
                                                             alt={s.qrAlt(card.user.username)}
-                                                            width={136}
-                                                            height={136}
                                                             data-testid={`invite-qr-${card.user.username}`}
-                                                            sx={{ imageRendering: 'pixelated', display: 'block' }}
-                                                        />
+                                                            sx={{
+                                                                width: 136,
+                                                                height: 136,
+                                                                imageRendering: 'pixelated',
+                                                                display: 'block'
+                                                            }} />
                                                     ) : (
                                                         <QrCode2RoundedIcon fontSize="large" color="disabled" />
                                                     )}
                                                 </Box>
                                                 <Stack spacing={0.75} sx={{ minWidth: 0, flex: 1 }}>
-                                                    <Typography variant="subtitle1" fontWeight={700} noWrap>
+                                                    <Typography variant="subtitle1" noWrap sx={{
+                                                        fontWeight: 700
+                                                    }}>
                                                         {card.user.displayName}
                                                     </Typography>
-                                                    <Typography variant="body2" color="text.secondary" noWrap>
+                                                    <Typography variant="body2" noWrap sx={{
+                                                        color: "text.secondary"
+                                                    }}>
                                                         @{card.user.username}
                                                     </Typography>
-                                                    <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                                                    <Stack direction="row" spacing={0.75} useFlexGap sx={{
+                                                        flexWrap: "wrap"
+                                                    }}>
                                                         <Chip size="small" color="primary" label={card.user.role.toUpperCase()} />
                                                         <Chip
                                                             size="small"
@@ -679,9 +728,10 @@ export function OnboardingPackDialog(props: {
                                             <Stack
                                                 direction={{ xs: 'column', sm: 'row' }}
                                                 spacing={1}
-                                                alignItems={{ sm: 'center' }}
-                                                sx={{ displayPrint: 'none' }}
-                                            >
+                                                sx={{
+                                                    alignItems: { sm: 'center' },
+                                                    displayPrint: 'none'
+                                                }}>
                                                 <TextField
                                                     size="small"
                                                     type="email"
@@ -694,12 +744,14 @@ export function OnboardingPackDialog(props: {
                                                             [card.inviteToken]: e.target.value,
                                                         }))
                                                     }
-                                                    inputProps={{
-                                                        spellCheck: false,
-                                                        autoCapitalize: 'none',
-                                                        'data-testid': `invite-email-input-${card.user.username}`,
-                                                    }}
                                                     sx={{ flex: 1 }}
+                                                    slotProps={{
+                                                        htmlInput: {
+                                                            spellCheck: false,
+                                                            autoCapitalize: 'none',
+                                                            'data-testid': `invite-email-input-${card.user.username}`,
+                                                        }
+                                                    }}
                                                 />
                                                 <Button
                                                     component="a"
@@ -715,7 +767,14 @@ export function OnboardingPackDialog(props: {
                                                 </Button>
                                             </Stack>
 
-                                            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ displayPrint: 'none' }}>
+                                            <Stack
+                                                direction="row"
+                                                spacing={1}
+                                                useFlexGap
+                                                sx={{
+                                                    flexWrap: "wrap",
+                                                    displayPrint: 'none'
+                                                }}>
                                                 <Button
                                                     size="small"
                                                     variant="outlined"

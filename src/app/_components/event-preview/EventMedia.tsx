@@ -55,19 +55,21 @@ export default function EventMedia({selectedNode, datasources, eventData, mode, 
     }, [eventData, laneMap]);
 
     if ( mode === "preview" ){
-        return(
+        return (
             <Paper variant='outlined' sx={{ width: "100%" }}>
                 <Grid container
                       direction="row"
                       spacing={2}
-                      justifyContent={"center"}
+                      sx={{
+                          justifyContent: "center"
+                      }}
                 >
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <Box sx={{ width: "100%", height: "100%", alignItems: "center" }}>
 
                             {eventData.isRS350 ? (
                                 <Grid container spacing={2}>
-                                    <Grid item xs={12}>
+                                    <Grid size={12}>
                                         <Rs350ChartPlayback
                                             datastream={foregroundDataStream}
                                             title={t('foregroundLinearSpectrum')}
@@ -77,7 +79,7 @@ export default function EventMedia({selectedNode, datasources, eventData, mode, 
                                             currentTime={videoCurrentTime}
                                         />
                                     </Grid>
-                                    <Grid item xs={12}>
+                                    <Grid size={12}>
                                         <Rs350ChartPlayback
                                             datastream={foregroundDataStream}
                                             title={t('foregroundCompressedSpectrum')}
@@ -88,7 +90,7 @@ export default function EventMedia({selectedNode, datasources, eventData, mode, 
                                             yValue={"compressedSpectrum"}
                                         />
                                     </Grid>
-                                    <Grid item xs={12}>
+                                    <Grid size={12}>
                                         <Rs350ChartPlayback
                                             datastream={backgroundDataStream}
                                             title={t('backgroundLinearSpectrum')}
@@ -98,7 +100,7 @@ export default function EventMedia({selectedNode, datasources, eventData, mode, 
                                             currentTime={videoCurrentTime}
                                         />
                                     </Grid>
-                                    <Grid item xs={12}>
+                                    <Grid size={12}>
                                         <Rs350ChartPlayback
                                             datastream={backgroundDataStream}
                                             title={t('backgroundCompressedSpectrum')}
@@ -125,7 +127,7 @@ export default function EventMedia({selectedNode, datasources, eventData, mode, 
                             )}
                         </Box>
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <Box sx={{ width: "100%", height: "100%" }}>
                             <RetainedEventMedia
                                 eventId={eventData?.occupancyObsId}
@@ -143,7 +145,7 @@ export default function EventMedia({selectedNode, datasources, eventData, mode, 
                     </Grid>
                 </Grid>
             </Paper>
-        )
+        );
     }
 
     if ( mode === "details" ) {
@@ -153,12 +155,18 @@ export default function EventMedia({selectedNode, datasources, eventData, mode, 
                     <Grid container
                           direction="row"
                           spacing={2}
-                          justifyContent={"center"}
+                          sx={{
+                              justifyContent: "center"
+                          }}
                     >
-                        <Grid item xs={12} md={6}>
+                        <Grid
+                            size={{
+                                xs: 12,
+                                md: 6
+                            }}>
                             {eventData.isRS350 ? (
                                 <Grid container spacing={2}>
-                                    <Grid item xs={12}>
+                                    <Grid size={12}>
                                         <Rs350ChartPlayback
                                             datastream={foregroundDataStream}
                                             title={t('foregroundLinearSpectrum')}
@@ -168,7 +176,7 @@ export default function EventMedia({selectedNode, datasources, eventData, mode, 
                                             currentTime={videoCurrentTime}
                                         />
                                     </Grid>
-                                    <Grid item xs={12}>
+                                    <Grid size={12}>
                                         <Rs350ChartPlayback
                                             datastream={foregroundDataStream}
                                             title={t('foregroundCompressedSpectrum')}
@@ -179,7 +187,7 @@ export default function EventMedia({selectedNode, datasources, eventData, mode, 
                                             yValue={"compressedSpectrum"}
                                         />
                                     </Grid>
-                                    <Grid item xs={12}>
+                                    <Grid size={12}>
                                         <Rs350ChartPlayback
                                             datastream={backgroundDataStream}
                                             title={t('backgroundLinearSpectrum')}
@@ -189,7 +197,7 @@ export default function EventMedia({selectedNode, datasources, eventData, mode, 
                                             currentTime={videoCurrentTime}
                                         />
                                     </Grid>
-                                    <Grid item xs={12}>
+                                    <Grid size={12}>
                                         <Rs350ChartPlayback
                                             datastream={backgroundDataStream}
                                             title={t('backgroundCompressedSpectrum')}
@@ -216,7 +224,11 @@ export default function EventMedia({selectedNode, datasources, eventData, mode, 
                                 />
                             )}
                         </Grid>
-                        <Grid item xs={12}  md={6}>
+                        <Grid
+                            size={{
+                                xs: 12,
+                                md: 6
+                            }}>
                             <RetainedEventMedia
                                 eventId={eventData?.occupancyObsId}
                                 selectedNode={selectedNode}
@@ -233,6 +245,6 @@ export default function EventMedia({selectedNode, datasources, eventData, mode, 
                     </Grid>
                 </Box>
             </Paper>
-        )
+        );
     }
 }

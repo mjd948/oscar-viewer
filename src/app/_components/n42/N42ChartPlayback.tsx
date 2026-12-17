@@ -188,7 +188,9 @@ export default function N42ChartPlayback({
                     justifyContent: "center",
                 }}
             >
-                <Typography color="text.secondary">
+                <Typography sx={{
+                    color: "text.secondary"
+                }}>
                     {t("noSpectrumData", {spectrum: t(yValue)})}
                 </Typography>
             </Box>

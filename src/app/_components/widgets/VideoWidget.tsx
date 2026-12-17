@@ -26,14 +26,18 @@ export default function VideoWidget({page, widget}: WidgetProps) {
     if (entry && getUniqueVideoControlStreams(entry).length === 0) {
         return (
             <Box sx={{display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%'}}>
-                <Typography color="text.secondary" data-testid="video-widget-no-video">{t('noVideoAvailable')}</Typography>
+                <Typography data-testid="video-widget-no-video" sx={{
+                    color: "text.secondary"
+                }}>{t('noVideoAvailable')}</Typography>
             </Box>
         );
     }
     if (!lane) {
         return (
             <Box sx={{display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%'}}>
-                <Typography color="text.secondary">{t('noLaneSelected')}</Typography>
+                <Typography sx={{
+                    color: "text.secondary"
+                }}>{t('noLaneSelected')}</Typography>
             </Box>
         );
     }

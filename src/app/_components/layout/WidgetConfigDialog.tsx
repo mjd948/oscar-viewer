@@ -69,7 +69,9 @@ export default function WidgetConfigDialog({page, widget, onClose}: WidgetConfig
                             onChange={setDraft}
                         />
                     ) : (
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{
+                            color: "text.secondary"
+                        }}>
                             {t('noWidgetOptions')}
                         </Typography>
                     )}

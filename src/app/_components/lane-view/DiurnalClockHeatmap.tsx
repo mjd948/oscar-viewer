@@ -17,11 +17,9 @@ import {
     Typography,
     useTheme,
 } from "@mui/material";
-import {
-    CheckCircleOutlineRounded,
-    WarningAmberRounded,
-    WbSunnyRounded,
-} from "@mui/icons-material";
+import CheckCircleOutlineRounded from "@mui/icons-material/CheckCircleOutlineRounded";
+import WarningAmberRounded from "@mui/icons-material/WarningAmberRounded";
+import WbSunnyRounded from "@mui/icons-material/WbSunnyRounded";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
 import type {DiurnalMatrix} from "@/lib/data/oscar/SubsystemDiagnosticsApi";
@@ -307,18 +305,25 @@ export default function DiurnalClockHeatmap({matrix, laneLabel}: DiurnalClockHea
                 <Stack
                     direction={{xs: "column", sm: "row"}}
                     spacing={1}
-                    alignItems={{xs: "flex-start", sm: "center"}}
-                    justifyContent="space-between"
                     useFlexGap
-                    flexWrap="wrap"
-                >
-                    <Stack direction="row" spacing={1} alignItems="center">
+                    sx={{
+                        alignItems: {xs: "flex-start", sm: "center"},
+                        justifyContent: "space-between",
+                        flexWrap: "wrap"
+                    }}>
+                    <Stack direction="row" spacing={1} sx={{
+                        alignItems: "center"
+                    }}>
                         <WbSunnyRounded fontSize="small" color={isNormalPattern ? "action" : "warning"} aria-hidden="true"/>
                         <Box>
-                            <Typography variant="subtitle2" component="h3" fontWeight={700}>
+                            <Typography variant="subtitle2" component="h3" sx={{
+                                fontWeight: 700
+                            }}>
                                 {t("diagDiurnalHeatmapTitle")}
                             </Typography>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("diagDiurnalHeatmapSubtitle")}
                             </Typography>
                         </Box>
@@ -357,11 +362,12 @@ export default function DiurnalClockHeatmap({matrix, laneLabel}: DiurnalClockHea
                 <Stack
                     direction={{xs: "column", sm: "row"}}
                     spacing={1}
-                    alignItems={{xs: "flex-start", sm: "center"}}
-                    justifyContent="space-between"
-                    flexWrap="wrap"
                     useFlexGap
-                >
+                    sx={{
+                        alignItems: {xs: "flex-start", sm: "center"},
+                        justifyContent: "space-between",
+                        flexWrap: "wrap"
+                    }}>
                     <Chip
                         size="small"
                         variant={isNormalPattern ? "outlined" : "filled"}
@@ -374,18 +380,37 @@ export default function DiurnalClockHeatmap({matrix, laneLabel}: DiurnalClockHea
                         sx={{fontWeight: 600, maxWidth: "100%", height: "auto", py: 0.35, "& .MuiChip-label": {whiteSpace: "normal"}}}
                     />
 
-                    <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
-                        <Stack direction="row" spacing={0.5} alignItems="center">
+                    <Stack
+                        direction="row"
+                        spacing={1.5}
+                        useFlexGap
+                        sx={{
+                            alignItems: "center",
+                            flexWrap: "wrap"
+                        }}>
+                        <Stack direction="row" spacing={0.5} sx={{
+                            alignItems: "center"
+                        }}>
                             <Box component="span" aria-hidden="true" sx={{width: 14, height: 3, borderRadius: 1, bgcolor: curveStroke}}/>
-                            <Typography variant="caption" color="text.secondary">{t("diagDiurnalAverageCurveLabel")}</Typography>
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>{t("diagDiurnalAverageCurveLabel")}</Typography>
                         </Stack>
-                        <Stack direction="row" spacing={0.5} alignItems="center">
+                        <Stack direction="row" spacing={0.5} sx={{
+                            alignItems: "center"
+                        }}>
                             <Box component="span" aria-hidden="true" sx={{width: 12, height: 10, borderRadius: 0.5, bgcolor: spreadFill, border: "1px solid", borderColor: "divider"}}/>
-                            <Typography variant="caption" color="text.secondary">{t("diagDiurnalSpreadBandLabel")}</Typography>
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>{t("diagDiurnalSpreadBandLabel")}</Typography>
                         </Stack>
-                        <Stack direction="row" spacing={0.5} alignItems="center">
+                        <Stack direction="row" spacing={0.5} sx={{
+                            alignItems: "center"
+                        }}>
                             <Box component="span" aria-hidden="true" sx={{width: 12, height: 10, borderRadius: 0.5, bgcolor: normalBandFill, border: `1px dashed ${normalBandStroke}`}}/>
-                            <Typography variant="caption" color="text.secondary">{t("diagDiurnalNormalBandLabel")}</Typography>
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>{t("diagDiurnalNormalBandLabel")}</Typography>
                         </Stack>
                     </Stack>
                 </Stack>
@@ -597,9 +622,18 @@ export default function DiurnalClockHeatmap({matrix, laneLabel}: DiurnalClockHea
                     </Box>
 
                     <Stack spacing={1} sx={{pt: 1.25}}>
-                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            useFlexGap
+                            sx={{
+                                alignItems: "center",
+                                flexWrap: "wrap"
+                            }}>
                             {legendStops.map((stop) => (
-                                <Stack key={stop.label} direction="row" spacing={0.5} alignItems="center">
+                                <Stack key={stop.label} direction="row" spacing={0.5} sx={{
+                                    alignItems: "center"
+                                }}>
                                     <Box
                                         component="span"
                                         aria-hidden="true"
@@ -612,7 +646,9 @@ export default function DiurnalClockHeatmap({matrix, laneLabel}: DiurnalClockHea
                                             borderColor: "divider",
                                         }}
                                     />
-                                    <Typography variant="caption" color="text.secondary">{stop.label}</Typography>
+                                    <Typography variant="caption" sx={{
+                                        color: "text.secondary"
+                                    }}>{stop.label}</Typography>
                                 </Stack>
                             ))}
                         </Stack>

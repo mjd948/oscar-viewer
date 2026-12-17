@@ -19,7 +19,10 @@ import {
     Typography
 } from "@mui/material";
 import ReportTypeSelect from "@/app/_components/reportgen/ReportTypeSelector";
-import {Download, OpenInNew, PrivacyTipRounded, TableView} from "@mui/icons-material";
+import Download from "@mui/icons-material/Download";
+import OpenInNew from "@mui/icons-material/OpenInNew";
+import PrivacyTipRounded from "@mui/icons-material/PrivacyTipRounded";
+import TableView from "@mui/icons-material/TableView";
 import FleetReliabilityExportDialog from "@/app/_components/health/FleetReliabilityExportDialog";
 import {getCachedSessionInfo, subscribeSessionInfo} from "@/lib/data/oscar/AuthSessionApi";
 import React, {useContext, useEffect, useId, useRef, useState} from "react";
@@ -1189,7 +1192,11 @@ export default function ReportGeneratorView() {
     return (
         <Box>
             <Grid container spacing={4}>
-                <Grid item xs={12} md={5}>
+                <Grid
+                    size={{
+                        xs: 12,
+                        md: 5
+                    }}>
                     <Typography variant="h5" align="center" gutterBottom sx={{ textWrap: "balance" }}>
                         {t("generateAReport")}
                     </Typography>
@@ -1220,7 +1227,9 @@ export default function ReportGeneratorView() {
                                 )}
 
                                 {isLoadingOperationalViews && (
-                                    <Typography variant="body2" color="text.secondary">
+                                    <Typography variant="body2" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         {t("loadingOperationalViews")}
                                     </Typography>
                                 )}
@@ -1345,12 +1354,14 @@ export default function ReportGeneratorView() {
                                                     event.preventDefault();
                                                 }
                                             }}
-                                            inputProps={{
-                                                autoCorrect: "off",
-                                                autoCapitalize: "none",
-                                                spellCheck: false,
-                                                maxLength: 64,
-                                                "data-testid": "report-vehicle-id-input",
+                                            slotProps={{
+                                                htmlInput: {
+                                                    autoCorrect: "off",
+                                                    autoCapitalize: "none",
+                                                    spellCheck: false,
+                                                    maxLength: 64,
+                                                    "data-testid": "report-vehicle-id-input",
+                                                }
                                             }}
                                         />
                                         <FormControl size="small" fullWidth>
@@ -1446,7 +1457,9 @@ export default function ReportGeneratorView() {
                         {commandStatus && (
                             <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, mt: 1 }}>
                                 <CircularProgress size={20} aria-label={t("generatingReport")} />
-                                <Typography variant="body2" color="text.secondary">
+                                <Typography variant="body2" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t("statusValue", {status: commandStatus})}
                                 </Typography>
                             </Box>
@@ -1455,13 +1468,19 @@ export default function ReportGeneratorView() {
                         {isAdmin && (
                             <Paper variant="outlined" sx={{p: 1.5}}>
                                 <Stack spacing={1}>
-                                    <Stack direction="row" spacing={0.75} alignItems="center">
+                                    <Stack direction="row" spacing={0.75} sx={{
+                                        alignItems: "center"
+                                    }}>
                                         <PrivacyTipRounded fontSize="small" color="primary" aria-hidden="true"/>
-                                        <Typography variant="subtitle2" fontWeight={700}>
+                                        <Typography variant="subtitle2" sx={{
+                                            fontWeight: 700
+                                        }}>
                                             {t("diagFleetExportTitle")}
                                         </Typography>
                                     </Stack>
-                                    <Typography variant="caption" color="text.secondary">
+                                    <Typography variant="caption" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         {t("diagFleetExportReportShortcutDesc")}
                                     </Typography>
                                     <Box>
@@ -1483,15 +1502,21 @@ export default function ReportGeneratorView() {
                     </Stack>
                 </Grid>
 
-                <Grid item xs={12} md={7}>
+                <Grid
+                    size={{
+                        xs: 12,
+                        md: 7
+                    }}>
                     <Paper elevation={3} sx={{ padding: 2, height: "100%" }}>
                         <Stack
                             direction={{ xs: "column", sm: "row" }}
                             spacing={1}
-                            alignItems={{ xs: "stretch", sm: "center" }}
-                            justifyContent="space-between"
-                            sx={{ mb: 1.5, minInlineSize: 0 }}
-                        >
+                            sx={{
+                                alignItems: { xs: "stretch", sm: "center" },
+                                justifyContent: "space-between",
+                                mb: 1.5,
+                                minInlineSize: 0
+                            }}>
                             <Typography variant="h5" sx={{ textWrap: "balance", minInlineSize: 0 }}>
                                 {t("generatedReport")}
                             </Typography>

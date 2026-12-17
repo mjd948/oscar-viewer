@@ -365,12 +365,22 @@ export default function VehicleIdOcr({
         <Box sx={{mt: 1}} data-testid="vehicle-id-ocr-suggestions">
             <Typography
                 variant="caption"
-                color="text.secondary"
-                sx={{display: "block", mb: 0.5, fontWeight: 600}}
-            >
+                sx={{
+                    color: "text.secondary",
+                    display: "block",
+                    mb: 0.5,
+                    fontWeight: 600
+                }}>
                 {t("ocrSuggestions")}
             </Typography>
-            <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center">
+            <Stack
+                direction="row"
+                spacing={1}
+                useFlexGap
+                sx={{
+                    flexWrap: "wrap",
+                    alignItems: "center"
+                }}>
                 {results.map((candidate) => {
                     const isContainer = candidate.kind === "container";
                     const displayValue = isContainer && candidate.isoChecksumValid

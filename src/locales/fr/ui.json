@@ -1591,5 +1591,8 @@
   "globalAlarmPillLabel": "{lane} · {type}",
   "globalAlarmDismissPill": "Fermer l’alarme {type} de {lane}",
   "globalAlarmDismissAll": "Tout fermer",
-  "globalAlarmOverflowLabel": "+{count} autres dans le Journal des événements"
+  "globalAlarmOverflowLabel": "+{count} autres dans le Journal des événements",
+  "retainedMediaViewToggleAria": "Basculer entre la vue vidéo et la vue images",
+  "retainedMediaViewVideo": "Vidéo",
+  "retainedMediaViewPictures": "Images"
 }

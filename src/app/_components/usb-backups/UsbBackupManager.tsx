@@ -448,7 +448,9 @@ export default function UsbBackupManager({
     if (sessionLoaded && !session?.isAdmin) {
         return (
             <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1080, mx: 'auto' }}>
-                <Typography variant="h4" component="h1" fontWeight={700} gutterBottom>
+                <Typography variant="h4" component="h1" gutterBottom sx={{
+                    fontWeight: 700
+                }}>
                     {copy.pageTitle}
                 </Typography>
                 <Alert severity="warning">{copy.adminRequired}</Alert>
@@ -477,13 +479,23 @@ export default function UsbBackupManager({
             <Stack spacing={3}>
                 {/* Page Header (<h1>) */}
                 <Box>
-                    <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 0.75 }}>
+                    <Stack
+                        direction="row"
+                        spacing={1.5}
+                        sx={{
+                            alignItems: "center",
+                            mb: 0.75
+                        }}>
                         <UsbRoundedIcon aria-hidden="true" color="primary" fontSize="large" />
-                        <Typography variant="h4" component="h1" fontWeight={700}>
+                        <Typography variant="h4" component="h1" sx={{
+                            fontWeight: 700
+                        }}>
                             {copy.pageTitle}
                         </Typography>
                     </Stack>
-                    <Typography variant="body1" color="text.secondary">
+                    <Typography variant="body1" sx={{
+                        color: "text.secondary"
+                    }}>
                         {copy.pageSubtitle}
                     </Typography>
                 </Box>
@@ -496,7 +508,9 @@ export default function UsbBackupManager({
                                 component="label"
                                 htmlFor="usb-job-progress"
                                 variant="body2"
-                                fontWeight={600}
+                                sx={{
+                                    fontWeight: 600
+                                }}
                             >
                                 {initialLoading
                                     ? copy.loadingProgressLabel
@@ -527,7 +541,9 @@ export default function UsbBackupManager({
                         icon={<CheckCircleRoundedIcon aria-hidden="true" fontSize="inherit" />}
                         sx={{ border: '2px solid', borderColor: 'success.main' }}
                     >
-                        <Typography variant="subtitle1" fontWeight={700}>
+                        <Typography variant="subtitle1" sx={{
+                            fontWeight: 700
+                        }}>
                             {copy.safeToUnplugBannerTitle}
                         </Typography>
                         <Typography variant="body2">{copy.safeToUnplugBannerBody}</Typography>
@@ -536,7 +552,9 @@ export default function UsbBackupManager({
 
                 {driveState === 'DETACHED' && (
                     <Alert severity="info">
-                        <Typography variant="subtitle1" fontWeight={700}>
+                        <Typography variant="subtitle1" sx={{
+                            fontWeight: 700
+                        }}>
                             {copy.detachedBannerTitle}
                         </Typography>
                         <Typography variant="body2">{copy.detachedBannerBody}</Typography>
@@ -552,15 +570,20 @@ export default function UsbBackupManager({
                     <CardContent>
                         <Stack
                             direction={{ xs: 'column', sm: 'row' }}
-                            justifyContent="space-between"
-                            alignItems={{ xs: 'flex-start', sm: 'center' }}
                             spacing={1.5}
-                            sx={{ mb: 2 }}
-                        >
-                            <Typography variant="h6" component="h2" fontWeight={700}>
+                            sx={{
+                                justifyContent: "space-between",
+                                alignItems: { xs: 'flex-start', sm: 'center' },
+                                mb: 2
+                            }}>
+                            <Typography variant="h6" component="h2" sx={{
+                                fontWeight: 700
+                            }}>
                                 {copy.statusSectionTitle}
                             </Typography>
-                            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                            <Stack direction="row" spacing={1} useFlexGap sx={{
+                                flexWrap: "wrap"
+                            }}>
                                 <Chip
                                     color={stateChipColor}
                                     label={copy.stateBadges[driveState]}
@@ -581,13 +604,30 @@ export default function UsbBackupManager({
                         </Stack>
 
                         <Grid container spacing={2.5}>
-                            <Grid item xs={12} md={5}>
+                            <Grid
+                                size={{
+                                    xs: 12,
+                                    md: 5
+                                }}>
                                 <Stack spacing={1.25}>
-                                    <Typography variant="subtitle2" color="text.secondary">
+                                    <Typography variant="subtitle2" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         {copy.mountPathLabel}
                                     </Typography>
-                                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
-                                        <Typography variant="body1" fontFamily="monospace" fontWeight={600}>
+                                    <Stack
+                                        direction="row"
+                                        spacing={1}
+                                        sx={{
+                                            alignItems: "center",
+                                            flexWrap: "wrap"
+                                        }}>
+                                        <Typography
+                                            variant="body1"
+                                            sx={{
+                                                fontFamily: "monospace",
+                                                fontWeight: 600
+                                            }}>
                                             {status?.mountPath || '—'}
                                         </Typography>
                                         {status?.mountPath && (
@@ -601,10 +641,14 @@ export default function UsbBackupManager({
 
                                     {driveState === 'ATTACHED' && (status?.driveTotalBytes || 0) > 0 && (
                                         <Box sx={{ pt: 0.5 }}>
-                                            <Typography variant="subtitle2" color="text.secondary">
+                                            <Typography variant="subtitle2" sx={{
+                                                color: "text.secondary"
+                                            }}>
                                                 {copy.capacityLabel}
                                             </Typography>
-                                            <Typography variant="body2" fontWeight={600}>
+                                            <Typography variant="body2" sx={{
+                                                fontWeight: 600
+                                            }}>
                                                 {formatByteCount(status?.backupUsedBytes)} used ·{' '}
                                                 {formatByteCount(status?.driveFreeBytes)} free of{' '}
                                                 {formatByteCount(status?.driveTotalBytes)} (
@@ -615,17 +659,36 @@ export default function UsbBackupManager({
                                 </Stack>
                             </Grid>
 
-                            <Grid item xs={12} md={7}>
-                                <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                            <Grid
+                                size={{
+                                    xs: 12,
+                                    md: 7
+                                }}>
+                                <Typography variant="subtitle2" gutterBottom sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {copy.latestSnapshotHeading}
                                 </Typography>
                                 {snap ? (
                                     <Stack spacing={1}>
-                                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
-                                            <Typography variant="body2" color="text.secondary">
+                                        <Stack
+                                            direction="row"
+                                            spacing={1}
+                                            sx={{
+                                                alignItems: "center",
+                                                flexWrap: "wrap"
+                                            }}>
+                                            <Typography variant="body2" sx={{
+                                                color: "text.secondary"
+                                            }}>
                                                 {copy.snapshotIdLabel}:
                                             </Typography>
-                                            <Typography variant="body2" fontFamily="monospace" fontWeight={700}>
+                                            <Typography
+                                                variant="body2"
+                                                sx={{
+                                                    fontFamily: "monospace",
+                                                    fontWeight: 700
+                                                }}>
                                                 {snap.snapshotId}
                                             </Typography>
                                             <CopyTokenButton
@@ -635,50 +698,110 @@ export default function UsbBackupManager({
                                             />
                                         </Stack>
                                         <Grid container spacing={1.5}>
-                                            <Grid item xs={6} sm={4}>
-                                                <Typography variant="caption" color="text.secondary" display="block">
+                                            <Grid
+                                                size={{
+                                                    xs: 6,
+                                                    sm: 4
+                                                }}>
+                                                <Typography
+                                                    variant="caption"
+                                                    sx={{
+                                                        color: "text.secondary",
+                                                        display: "block"
+                                                    }}>
                                                     {copy.snapshotTimeLabel}
                                                 </Typography>
-                                                <Typography variant="body2" fontWeight={600}>
+                                                <Typography variant="body2" sx={{
+                                                    fontWeight: 600
+                                                }}>
                                                     {formattedSnapTime}
                                                 </Typography>
                                             </Grid>
-                                            <Grid item xs={6} sm={4}>
-                                                <Typography variant="caption" color="text.secondary" display="block">
+                                            <Grid
+                                                size={{
+                                                    xs: 6,
+                                                    sm: 4
+                                                }}>
+                                                <Typography
+                                                    variant="caption"
+                                                    sx={{
+                                                        color: "text.secondary",
+                                                        display: "block"
+                                                    }}>
                                                     {copy.postgresLsnLabel}
                                                 </Typography>
-                                                <Typography variant="body2" fontFamily="monospace" fontWeight={600}>
+                                                <Typography
+                                                    variant="body2"
+                                                    sx={{
+                                                        fontFamily: "monospace",
+                                                        fontWeight: 600
+                                                    }}>
                                                     {snap.postgresLsn}
                                                 </Typography>
                                             </Grid>
-                                            <Grid item xs={4} sm={4}>
-                                                <Typography variant="caption" color="text.secondary" display="block">
+                                            <Grid
+                                                size={{
+                                                    xs: 4,
+                                                    sm: 4
+                                                }}>
+                                                <Typography
+                                                    variant="caption"
+                                                    sx={{
+                                                        color: "text.secondary",
+                                                        display: "block"
+                                                    }}>
                                                     {copy.archivePacksLabel}
                                                 </Typography>
-                                                <Typography variant="body2" fontWeight={600}>
+                                                <Typography variant="body2" sx={{
+                                                    fontWeight: 600
+                                                }}>
                                                     {snap.archivePackCount}
                                                 </Typography>
                                             </Grid>
-                                            <Grid item xs={4} sm={4}>
-                                                <Typography variant="caption" color="text.secondary" display="block">
+                                            <Grid
+                                                size={{
+                                                    xs: 4,
+                                                    sm: 4
+                                                }}>
+                                                <Typography
+                                                    variant="caption"
+                                                    sx={{
+                                                        color: "text.secondary",
+                                                        display: "block"
+                                                    }}>
                                                     {copy.statePacksLabel}
                                                 </Typography>
-                                                <Typography variant="body2" fontWeight={600}>
+                                                <Typography variant="body2" sx={{
+                                                    fontWeight: 600
+                                                }}>
                                                     {snap.statePackCount}
                                                 </Typography>
                                             </Grid>
-                                            <Grid item xs={4} sm={8}>
-                                                <Typography variant="caption" color="text.secondary" display="block">
+                                            <Grid
+                                                size={{
+                                                    xs: 4,
+                                                    sm: 8
+                                                }}>
+                                                <Typography
+                                                    variant="caption"
+                                                    sx={{
+                                                        color: "text.secondary",
+                                                        display: "block"
+                                                    }}>
                                                     {copy.trackedFilesLabel}
                                                 </Typography>
-                                                <Typography variant="body2" fontWeight={600}>
+                                                <Typography variant="body2" sx={{
+                                                    fontWeight: 600
+                                                }}>
                                                     {snap.immutableStateFileCount.toLocaleString(intlLocale)}
                                                 </Typography>
                                             </Grid>
                                         </Grid>
                                     </Stack>
                                 ) : (
-                                    <Typography variant="body2" color="text.secondary">
+                                    <Typography variant="body2" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         {copy.noSnapshotYet}
                                     </Typography>
                                 )}
@@ -690,10 +813,19 @@ export default function UsbBackupManager({
                 {/* Section 2: 1-Click Field Offload & Verification Actions (<h2>) */}
                 <Card variant="outlined">
                     <CardContent>
-                        <Typography variant="h6" component="h2" fontWeight={700} gutterBottom>
+                        <Typography variant="h6" component="h2" gutterBottom sx={{
+                            fontWeight: 700
+                        }}>
                             {copy.actionsSectionTitle}
                         </Typography>
-                        <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap sx={{ mt: 1.5 }}>
+                        <Stack
+                            direction="row"
+                            spacing={1.5}
+                            useFlexGap
+                            sx={{
+                                flexWrap: "wrap",
+                                mt: 1.5
+                            }}>
                             <Button
                                 type="button"
                                 variant="contained"
@@ -767,10 +899,13 @@ export default function UsbBackupManager({
                         <Stack
                             direction={{ xs: 'column', md: 'row' }}
                             spacing={1.5}
-                            alignItems={{ xs: 'flex-start', md: 'center' }}
-                            justifyContent="space-between"
-                        >
-                            <Typography variant="body2" color="text.secondary">
+                            sx={{
+                                alignItems: { xs: 'flex-start', md: 'center' },
+                                justifyContent: "space-between"
+                            }}>
+                            <Typography variant="body2" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {copy.keyEscrowHint}
                             </Typography>
                             <Button
@@ -790,7 +925,9 @@ export default function UsbBackupManager({
                 {/* Section 3: Backup Mode & Interval Switcher (<fieldset> + visible radio buttons + explicit submit) */}
                 <Card variant="outlined">
                     <CardContent>
-                        <Typography variant="h6" component="h2" fontWeight={700} gutterBottom>
+                        <Typography variant="h6" component="h2" gutterBottom sx={{
+                            fontWeight: 700
+                        }}>
                             {copy.modeSectionTitle}
                         </Typography>
                         <Box component="form" onSubmit={handleSaveMode} sx={{ mt: 1.5 }}>
@@ -807,10 +944,14 @@ export default function UsbBackupManager({
                                             onChange={() => setSelectedMode('continual')}
                                         />
                                         <Box>
-                                            <Typography variant="subtitle2" fontWeight={700}>
+                                            <Typography variant="subtitle2" sx={{
+                                                fontWeight: 700
+                                            }}>
                                                 {copy.modeContinualTitle}
                                             </Typography>
-                                            <Typography variant="body2" color="text.secondary">
+                                            <Typography variant="body2" sx={{
+                                                color: "text.secondary"
+                                            }}>
                                                 {copy.modeContinualDesc}
                                             </Typography>
                                         </Box>
@@ -826,10 +967,14 @@ export default function UsbBackupManager({
                                             onChange={() => setSelectedMode('occasional')}
                                         />
                                         <Box>
-                                            <Typography variant="subtitle2" fontWeight={700}>
+                                            <Typography variant="subtitle2" sx={{
+                                                fontWeight: 700
+                                            }}>
                                                 {copy.modeOccasionalTitle}
                                             </Typography>
-                                            <Typography variant="body2" color="text.secondary">
+                                            <Typography variant="body2" sx={{
+                                                color: "text.secondary"
+                                            }}>
                                                 {copy.modeOccasionalDesc}
                                             </Typography>
                                         </Box>
@@ -845,10 +990,14 @@ export default function UsbBackupManager({
                                             onChange={() => setSelectedMode('disabled')}
                                         />
                                         <Box>
-                                            <Typography variant="subtitle2" fontWeight={700}>
+                                            <Typography variant="subtitle2" sx={{
+                                                fontWeight: 700
+                                            }}>
                                                 {copy.modeDisabledTitle}
                                             </Typography>
-                                            <Typography variant="body2" color="text.secondary">
+                                            <Typography variant="body2" sx={{
+                                                color: "text.secondary"
+                                            }}>
                                                 {copy.modeDisabledDesc}
                                             </Typography>
                                         </Box>
@@ -860,10 +1009,11 @@ export default function UsbBackupManager({
                                                 component="label"
                                                 htmlFor="usb-interval-minutes"
                                                 variant="body2"
-                                                fontWeight={600}
-                                                display="block"
-                                                sx={{ mb: 0.5 }}
-                                            >
+                                                sx={{
+                                                    fontWeight: 600,
+                                                    display: "block",
+                                                    mb: 0.5
+                                                }}>
                                                 {copy.intervalMinutesLabel}
                                             </Typography>
                                             <select
@@ -910,13 +1060,26 @@ export default function UsbBackupManager({
                 {/* Section 4: Initialize or Switch External USB NVMe SSD (<h2>) */}
                 <Card variant="outlined">
                     <CardContent>
-                        <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            sx={{
+                                alignItems: "center",
+                                mb: 1
+                            }}>
                             <StorageRoundedIcon aria-hidden="true" color="primary" />
-                            <Typography variant="h6" component="h2" fontWeight={700}>
+                            <Typography variant="h6" component="h2" sx={{
+                                fontWeight: 700
+                            }}>
                                 {copy.setupSectionTitle}
                             </Typography>
                         </Stack>
-                        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                        <Typography
+                            variant="body2"
+                            sx={{
+                                color: "text.secondary",
+                                mb: 2
+                            }}>
                             {copy.protectedDisksNote}
                         </Typography>
 
@@ -931,10 +1094,11 @@ export default function UsbBackupManager({
                                         component="label"
                                         htmlFor="usb-candidate-drive-select"
                                         variant="body2"
-                                        fontWeight={600}
-                                        display="block"
-                                        sx={{ mb: 0.5 }}
-                                    >
+                                        sx={{
+                                            fontWeight: 600,
+                                            display: "block",
+                                            mb: 0.5
+                                        }}>
                                         {copy.selectDriveLabel}
                                     </Typography>
                                     <select
@@ -969,10 +1133,11 @@ export default function UsbBackupManager({
                                             component="label"
                                             htmlFor="usb-filesystem-select"
                                             variant="body2"
-                                            fontWeight={600}
-                                            display="block"
-                                            sx={{ mb: 0.5 }}
-                                        >
+                                            sx={{
+                                                fontWeight: 600,
+                                                display: "block",
+                                                mb: 0.5
+                                            }}>
                                             {copy.filesystemLabel}
                                         </Typography>
                                         <select
@@ -1037,7 +1202,9 @@ export default function UsbBackupManager({
                 {/* Section 5: Quick Visiting Data Admin Field Offload Steps (<h2>) */}
                 <Card variant="outlined">
                     <CardContent>
-                        <Typography variant="h6" component="h2" fontWeight={700} gutterBottom>
+                        <Typography variant="h6" component="h2" gutterBottom sx={{
+                            fontWeight: 700
+                        }}>
                             {copy.fieldGuideTitle}
                         </Typography>
                         <Stack spacing={0.75}>
@@ -1058,7 +1225,9 @@ export default function UsbBackupManager({
             >
                 <Box component="form" onSubmit={handleConfirmFormatSubmit} sx={{ p: 3 }}>
                     <Stack spacing={2}>
-                        <Typography id="usb-format-dialog-title" variant="h6" component="h2" fontWeight={700}>
+                        <Typography id="usb-format-dialog-title" variant="h6" component="h2" sx={{
+                            fontWeight: 700
+                        }}>
                             {copy.dialogTitle}
                         </Typography>
                         <Alert severity="warning">
@@ -1074,10 +1243,11 @@ export default function UsbBackupManager({
                                 component="label"
                                 htmlFor="usb-format-confirm-input"
                                 variant="body2"
-                                fontWeight={600}
-                                display="block"
-                                sx={{ mb: 0.5 }}
-                            >
+                                sx={{
+                                    fontWeight: 600,
+                                    display: "block",
+                                    mb: 0.5
+                                }}>
                                 {copy.dialogConfirmInputLabel}
                             </Typography>
                             <input
@@ -1119,14 +1289,21 @@ export default function UsbBackupManager({
                                     id="usb-format-confirm-error"
                                     variant="caption"
                                     color="error"
-                                    display="block"
-                                    sx={{ mt: 0.5 }}
-                                >
+                                    sx={{
+                                        display: "block",
+                                        mt: 0.5
+                                    }}>
                                     {formatConfirmError}
                                 </Typography>
                             )}
                         </Box>
-                        <Stack direction="row" spacing={1.5} justifyContent="flex-end" sx={{ pt: 1 }}>
+                        <Stack
+                            direction="row"
+                            spacing={1.5}
+                            sx={{
+                                justifyContent: "flex-end",
+                                pt: 1
+                            }}>
                             <Button type="button" variant="outlined" autoFocus onClick={closeFormatDialog}>
                                 {copy.cancelBtn}
                             </Button>

@@ -1591,5 +1591,8 @@
   "globalAlarmPillLabel": "{lane} · {type}",
   "globalAlarmDismissPill": "关闭 {lane} {type} 报警",
   "globalAlarmDismissAll": "全部关闭",
-  "globalAlarmOverflowLabel": "事件日志中另有 +{count} 条"
+  "globalAlarmOverflowLabel": "事件日志中另有 +{count} 条",
+  "retainedMediaViewToggleAria": "在视频和图片视图之间切换",
+  "retainedMediaViewVideo": "视频",
+  "retainedMediaViewPictures": "图片"
 }

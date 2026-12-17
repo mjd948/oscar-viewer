@@ -764,9 +764,18 @@ export default function CargoUffViewerDialog({
             data-testid="cargo-uff-viewer-dialog"
         >
             <DialogTitle id={titleId} sx={{ pr: 6, py: 1.5 }}>
-                <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
+                <Stack
+                    direction="row"
+                    spacing={1.5}
+                    useFlexGap
+                    sx={{
+                        alignItems: "center",
+                        flexWrap: "wrap"
+                    }}>
                     <LayersRoundedIcon color="primary" />
-                    <Typography variant="h6" component="span" fontWeight={700}>
+                    <Typography variant="h6" component="span" sx={{
+                        fontWeight: 700
+                    }}>
                         {copy.title}
                     </Typography>
                     {metadata && (
@@ -825,7 +834,14 @@ export default function CargoUffViewerDialog({
                 )}
 
                 {loadingMeta && !metadata && (
-                    <Stack direction="row" spacing={1.5} alignItems="center" justifyContent="center" sx={{ py: 6 }}>
+                    <Stack
+                        direction="row"
+                        spacing={1.5}
+                        sx={{
+                            alignItems: "center",
+                            justifyContent: "center",
+                            py: 6
+                        }}>
                         <CircularProgress size={24} />
                         <Typography variant="body2">{copy.loadingPreview}</Typography>
                     </Stack>
@@ -839,11 +855,18 @@ export default function CargoUffViewerDialog({
                                 <Stack
                                     direction={{ xs: 'column', lg: 'row' }}
                                     spacing={2}
-                                    alignItems={{ lg: 'center' }}
-                                    justifyContent="space-between"
-                                >
+                                    sx={{
+                                        alignItems: { lg: 'center' },
+                                        justifyContent: "space-between"
+                                    }}>
                                     <Box sx={{ flex: '1 1 320px', px: 1 }}>
-                                        <Typography id={wlSliderId} variant="caption" fontWeight={700} display="block">
+                                        <Typography
+                                            id={wlSliderId}
+                                            variant="caption"
+                                            sx={{
+                                                fontWeight: 700,
+                                                display: "block"
+                                            }}>
                                             {copy.windowLevelLabel}: {windowRange[0].toLocaleString()} –{' '}
                                             {windowRange[1].toLocaleString()}
                                         </Typography>
@@ -863,7 +886,9 @@ export default function CargoUffViewerDialog({
                                         />
                                     </Box>
 
-                                    <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                                    <Stack direction="row" spacing={0.75} useFlexGap sx={{
+                                        flexWrap: "wrap"
+                                    }}>
                                         <Button
                                             type="button"
                                             size="small"
@@ -913,12 +938,20 @@ export default function CargoUffViewerDialog({
                                 <Stack
                                     direction="row"
                                     spacing={1.5}
-                                    alignItems="center"
-                                    justifyContent="space-between"
-                                    flexWrap="wrap"
                                     useFlexGap
-                                >
-                                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                                    sx={{
+                                        alignItems: "center",
+                                        justifyContent: "space-between",
+                                        flexWrap: "wrap"
+                                    }}>
+                                    <Stack
+                                        direction="row"
+                                        spacing={1}
+                                        useFlexGap
+                                        sx={{
+                                            alignItems: "center",
+                                            flexWrap: "wrap"
+                                        }}>
                                         <FormControlLabel
                                             control={
                                                 <Checkbox
@@ -966,7 +999,14 @@ export default function CargoUffViewerDialog({
                                                     label={<Typography variant="body2">{copy.hemdOverlay}</Typography>}
                                                 />
                                                 {showHemd && (
-                                                    <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                                                    <Stack
+                                                        direction="row"
+                                                        spacing={0.75}
+                                                        useFlexGap
+                                                        sx={{
+                                                            alignItems: "center",
+                                                            flexWrap: "wrap"
+                                                        }}>
                                                         <Box sx={{ width: 96 }}>
                                                             <Slider
                                                                 size="small"
@@ -1034,7 +1074,9 @@ export default function CargoUffViewerDialog({
                                         )}
                                     </Stack>
 
-                                    <Stack direction="row" spacing={0.75} alignItems="center">
+                                    <Stack direction="row" spacing={0.75} sx={{
+                                        alignItems: "center"
+                                    }}>
                                         <Button
                                             type="button"
                                             size="small"
@@ -1225,11 +1267,21 @@ export default function CargoUffViewerDialog({
                         {/* Longitudinal RPM Gamma / Neutron Strip Chart Spatial Alignment */}
                         {rpmPolyline && (
                             <Paper variant="outlined" sx={{ p: 1.25 }} data-testid="uff-rpm-alignment-strip">
-                                <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.5 }}>
-                                    <Typography variant="caption" fontWeight={700}>
+                                <Stack
+                                    direction="row"
+                                    sx={{
+                                        justifyContent: "space-between",
+                                        alignItems: "center",
+                                        mb: 0.5
+                                    }}>
+                                    <Typography variant="caption" sx={{
+                                        fontWeight: 700
+                                    }}>
                                         {copy.rpmAlignmentTitle}
                                     </Typography>
-                                    <Typography variant="caption" color="text.secondary">
+                                    <Typography variant="caption" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         {copy.rpmAlignmentHint} (Max γ: {Math.round(rpmPolyline.maxG)} cps · Max n:{' '}
                                         {Math.round(rpmPolyline.maxN)} cps)
                                     </Typography>
@@ -1273,7 +1325,9 @@ export default function CargoUffViewerDialog({
                                         gap: 1,
                                     }}
                                 >
-                                    <Typography variant="subtitle2" component="span" fontWeight={700}>
+                                    <Typography variant="subtitle2" component="span" sx={{
+                                        fontWeight: 700
+                                    }}>
                                         {copy.manifestSectionTitle}
                                     </Typography>
                                     {manifestBlobUrl && (
@@ -1295,9 +1349,16 @@ export default function CargoUffViewerDialog({
                                 </Box>
 
                                 <Stack spacing={1.5} sx={{ mt: 1.5 }}>
-                                    <Stack direction={{ xs: 'column', md: 'row' }} spacing={3} flexWrap="wrap" useFlexGap>
+                                    <Stack direction={{ xs: 'column', md: 'row' }} spacing={3} useFlexGap sx={{
+                                        flexWrap: "wrap"
+                                    }}>
                                         <Box>
-                                            <Typography variant="caption" color="text.secondary" display="block">
+                                            <Typography
+                                                variant="caption"
+                                                sx={{
+                                                    color: "text.secondary",
+                                                    display: "block"
+                                                }}>
                                                 UFF UUID
                                             </Typography>
                                             <Typography variant="body2" sx={{ fontFamily: 'monospace' }}>
@@ -1305,7 +1366,12 @@ export default function CargoUffViewerDialog({
                                             </Typography>
                                         </Box>
                                         <Box>
-                                            <Typography variant="caption" color="text.secondary" display="block">
+                                            <Typography
+                                                variant="caption"
+                                                sx={{
+                                                    color: "text.secondary",
+                                                    display: "block"
+                                                }}>
                                                 Scanner System
                                             </Typography>
                                             <Typography variant="body2">
@@ -1315,14 +1381,24 @@ export default function CargoUffViewerDialog({
                                             </Typography>
                                         </Box>
                                         <Box>
-                                            <Typography variant="caption" color="text.secondary" display="block">
+                                            <Typography
+                                                variant="caption"
+                                                sx={{
+                                                    color: "text.secondary",
+                                                    display: "block"
+                                                }}>
                                                 Scan Timestamp
                                             </Typography>
                                             <Typography variant="body2">{metadata.scanTimestamp || 'N/A'}</Typography>
                                         </Box>
                                         {primaryXrayInfo && (
                                             <Box>
-                                                <Typography variant="caption" color="text.secondary" display="block">
+                                                <Typography
+                                                    variant="caption"
+                                                    sx={{
+                                                        color: "text.secondary",
+                                                        display: "block"
+                                                    }}>
                                                     Beam / Geometry
                                                 </Typography>
                                                 <Typography variant="body2">
@@ -1336,7 +1412,12 @@ export default function CargoUffViewerDialog({
                                         )}
                                         {metadata.containerWeightKg != null && (
                                             <Box>
-                                                <Typography variant="caption" color="text.secondary" display="block">
+                                                <Typography
+                                                    variant="caption"
+                                                    sx={{
+                                                        color: "text.secondary",
+                                                        display: "block"
+                                                    }}>
                                                     Gross Cargo Weight
                                                 </Typography>
                                                 <Typography variant="body2">
@@ -1351,18 +1432,32 @@ export default function CargoUffViewerDialog({
                                             <Stack
                                                 direction={{ xs: 'column', md: 'row' }}
                                                 spacing={2}
-                                                justifyContent="space-between"
+                                                sx={{
+                                                    justifyContent: "space-between"
+                                                }}
                                             >
                                                 <Box>
-                                                    <Typography variant="caption" color="text.secondary" display="block">
+                                                    <Typography
+                                                        variant="caption"
+                                                        sx={{
+                                                            color: "text.secondary",
+                                                            display: "block"
+                                                        }}>
                                                         Declared Commodity (HS {metadata.declaration.hsCode || '—'})
                                                     </Typography>
-                                                    <Typography variant="body2" fontWeight={700} data-testid="uff-declared-goods">
+                                                    <Typography variant="body2" data-testid="uff-declared-goods" sx={{
+                                                        fontWeight: 700
+                                                    }}>
                                                         {metadata.declaration.goodsDescription || '—'}
                                                     </Typography>
                                                 </Box>
                                                 <Box>
-                                                    <Typography variant="caption" color="text.secondary" display="block">
+                                                    <Typography
+                                                        variant="caption"
+                                                        sx={{
+                                                            color: "text.secondary",
+                                                            display: "block"
+                                                        }}>
                                                         Consignor → Consignee
                                                     </Typography>
                                                     <Typography variant="body2">
@@ -1372,7 +1467,12 @@ export default function CargoUffViewerDialog({
                                                 </Box>
                                                 {metadata.declaration.customsId && (
                                                     <Box>
-                                                        <Typography variant="caption" color="text.secondary" display="block">
+                                                        <Typography
+                                                            variant="caption"
+                                                            sx={{
+                                                                color: "text.secondary",
+                                                                display: "block"
+                                                            }}>
                                                             Customs Declaration ID
                                                         </Typography>
                                                         <Typography variant="body2" sx={{ fontFamily: 'monospace' }}>
@@ -1386,13 +1486,23 @@ export default function CargoUffViewerDialog({
 
                                     {metadata.ocrResults.length > 0 && (
                                         <Box>
-                                            <Typography variant="caption" fontWeight={700} display="block" sx={{ mb: 0.75 }}>
+                                            <Typography
+                                                variant="caption"
+                                                sx={{
+                                                    fontWeight: 700,
+                                                    display: "block",
+                                                    mb: 0.75
+                                                }}>
                                                 {copy.ocrSectionTitle}
                                             </Typography>
-                                            <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
+                                            <Stack direction="row" spacing={1.5} useFlexGap sx={{
+                                                flexWrap: "wrap"
+                                            }}>
                                                 {metadata.ocrResults.map((ocr, i) => (
                                                     <Paper key={`${ocr.ocrType}-${i}`} variant="outlined" sx={{ p: 1 }}>
-                                                        <Stack direction="row" spacing={1} alignItems="center">
+                                                        <Stack direction="row" spacing={1} sx={{
+                                                            alignItems: "center"
+                                                        }}>
                                                             {ocr.imageEntryPath && ocrCropUrls[ocr.imageEntryPath] && (
                                                                 <img
                                                                     src={ocrCropUrls[ocr.imageEntryPath]}
@@ -1405,13 +1515,20 @@ export default function CargoUffViewerDialog({
                                                                 />
                                                             )}
                                                             <Box>
-                                                                <Typography variant="caption" color="text.secondary" display="block">
+                                                                <Typography
+                                                                    variant="caption"
+                                                                    sx={{
+                                                                        color: "text.secondary",
+                                                                        display: "block"
+                                                                    }}>
                                                                     {ocr.ocrType}{' '}
                                                                     {ocr.confidence != null
                                                                         ? `(${Math.round(ocr.confidence * 100)}%)`
                                                                         : ''}
                                                                 </Typography>
-                                                                <Typography variant="body2" fontWeight={700}>
+                                                                <Typography variant="body2" sx={{
+                                                                    fontWeight: 700
+                                                                }}>
                                                                     {ocr.value}
                                                                 </Typography>
                                                             </Box>

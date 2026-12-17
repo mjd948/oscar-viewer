@@ -50,6 +50,9 @@ function ConnectionIndicator({
     const Icon = isRpm
         ? (isOffline ? SensorsOffRoundedIcon : SensorsRoundedIcon)
         : (isOffline ? VideocamOffRoundedIcon : VideocamRoundedIcon);
+    const iconTestId = isRpm
+        ? (isOffline ? "SensorsOffRoundedIcon" : "SensorsRoundedIcon")
+        : (isOffline ? "VideocamOffRoundedIcon" : "VideocamRoundedIcon");
     const label = `${component.label}: ${labels[component.state]}`;
     return (
         <Tooltip title={label} arrow placement="top">
@@ -62,7 +65,7 @@ function ConnectionIndicator({
                 data-state={component.state}
                 sx={{display: "inline-flex", color: stateColor(component.state)}}
             >
-                <Icon sx={{fontSize: 18}}/>
+                <Icon data-testid={iconTestId} aria-hidden="true" sx={{fontSize: 18}}/>
                 {component.state === "unknown" && (
                     <Box component="span" aria-hidden sx={{fontSize: 11, fontWeight: 800, lineHeight: 1}}>?</Box>
                 )}

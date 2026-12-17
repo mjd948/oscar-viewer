@@ -1,11 +1,31 @@
-import { Badge, Box, Button, Stack } from "@mui/material";
+"use client";
+
+import React, { useId, useRef, useState } from "react";
 import {
-    GridToolbarColumnsButton,
-    GridToolbarContainer,
-    GridToolbarDensitySelector,
-    GridToolbarFilterButton,
-    GridToolbarProps,
+  Badge,
+  Box,
+  Button,
+  type ButtonProps,
+  ListItemIcon,
+  ListItemText,
+  Menu,
+  MenuItem,
+  Stack,
+} from "@mui/material";
+import {
+  ColumnsPanelTrigger,
+  FilterPanelTrigger,
+  type GridDensity,
+  gridDensitySelector,
+  type GridSlotProps,
+  Toolbar,
+  ToolbarButton,
+  ToolbarRoot,
+  useGridApiContext,
+  useGridSelector,
 } from "@mui/x-data-grid";
+import ViewColumnOutlinedIcon from "@mui/icons-material/ViewColumnOutlined";
+import FilterListRoundedIcon from "@mui/icons-material/FilterListRounded";
 import FilterAltOutlinedIcon from "@mui/icons-material/FilterAltOutlined";
 import BookmarksOutlinedIcon from "@mui/icons-material/BookmarksOutlined";
 import RestartAltRoundedIcon from "@mui/icons-material/RestartAltRounded";
@@ -14,6 +34,10 @@ import GavelOutlinedIcon from "@mui/icons-material/GavelOutlined";
 import MarkEmailReadOutlinedIcon from "@mui/icons-material/MarkEmailReadOutlined";
 import MarkEmailUnreadOutlinedIcon from "@mui/icons-material/MarkEmailUnreadOutlined";
 import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
+import DensityMediumRoundedIcon from "@mui/icons-material/DensityMediumRounded";
+import DensitySmallRoundedIcon from "@mui/icons-material/DensitySmallRounded";
+import DensityLargeRoundedIcon from "@mui/icons-material/DensityLargeRounded";
+import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import { AlarmTimeWindowPreset } from "@/lib/data/oscar/EventTableRequests";
 
 export interface ToolbarTimeWindowOption {
@@ -61,6 +85,32 @@ declare module "@mui/x-data-grid" {
   interface ToolbarPropsOverrides extends CustomToolbarProps {}
 }
 
+const toolbarRootSx = {
+  display: "flex",
+  flexWrap: "wrap",
+  rowGap: 0.5,
+  columnGap: 1,
+  justifyContent: "space-between",
+  alignItems: "center",
+  minHeight: "auto",
+  py: 0.5,
+  paddingInline: "1em",
+  borderBottom: "none",
+} as const;
+
+const toolbarGroupSx = {
+  flexWrap: "wrap",
+  alignItems: "center",
+} as const;
+
+const timeWindowGroupSx = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 0.5,
+  flexWrap: "wrap",
+  minInlineSize: 0,
+} as const;
+
 const toggleButtonSx = {
   textTransform: "none",
   minInlineSize: "24px",
@@ -103,6 +153,72 @@ const separatorSx = {
   borderColor: "divider",
 } as const;
 
+const densityCheckSlotSx = {
+  minWidth: 28,
+} as const;
+
+interface ToolbarActionButtonProps extends Omit<ButtonProps, "size" | "type"> {
+  "data-testid"?: string;
+}
+
+/**
+ * Registers every custom toolbar action with MUI X v9's ToolbarContext roving
+ * tabindex so keyboard operators navigate the entire toolbar with a single Tab
+ * stop plus ArrowLeft/ArrowRight/Home/End (auto-mirrored in RTL).
+ */
+const ToolbarActionButton = React.forwardRef<HTMLButtonElement, ToolbarActionButtonProps>(
+  function ToolbarActionButton(
+    {
+      children,
+      color,
+      startIcon,
+      sx,
+      onClick,
+      disabled,
+      id,
+      "aria-label": ariaLabel,
+      "aria-pressed": ariaPressed,
+      "aria-haspopup": ariaHaspopup,
+      "aria-expanded": ariaExpanded,
+      "aria-controls": ariaControls,
+      "data-testid": dataTestId,
+      ...rest
+    },
+    ref,
+  ) {
+    return (
+      <ToolbarButton
+        ref={ref}
+        disabled={disabled}
+        onClick={onClick as GridSlotProps["baseIconButton"]["onClick"]}
+        render={(tbProps) => {
+          const { color: _tbColor, size: _tbSize, ...rovingProps } = tbProps;
+          return (
+            <Button
+              {...rovingProps}
+              {...rest}
+              id={id}
+              type="button"
+              size="small"
+              color={color}
+              startIcon={startIcon}
+              aria-label={ariaLabel}
+              aria-pressed={ariaPressed}
+              aria-haspopup={ariaHaspopup}
+              aria-expanded={ariaExpanded}
+              aria-controls={ariaControls}
+              data-testid={dataTestId}
+              sx={sx}
+            >
+              {children}
+            </Button>
+          );
+        }}
+      />
+    );
+  },
+);
+
 export default function CustomToolbar({
   activeFilterCount = 0,
   hideClientFilterButton = false,
@@ -137,23 +253,73 @@ export default function CustomToolbar({
   onBulkAdjudicate,
   onAcknowledgeSelected,
   onAcknowledgeAll,
-}: GridToolbarProps & CustomToolbarProps) {
+}: GridSlotProps["toolbar"]) {
+  const apiRef = useGridApiContext();
+  const density = useGridSelector(apiRef, gridDensitySelector);
+  const [densityMenuOpen, setDensityMenuOpen] = useState(false);
+  const densityButtonRef = useRef<HTMLButtonElement>(null);
+  const densityButtonId = useId();
+  const densityMenuId = useId();
+
+  const columnsLabel = apiRef.current?.getLocaleText("toolbarColumns") || "Columns";
+  const clientFilterLabel = apiRef.current?.getLocaleText("toolbarFilters") || "Filters";
+  const rawFilterShow = apiRef.current?.getLocaleText("toolbarFiltersTooltipShow");
+  const rawFilterHide = apiRef.current?.getLocaleText("toolbarFiltersTooltipHide");
+  const filterTooltipShow = typeof rawFilterShow === "string" ? rawFilterShow : "Show filters";
+  const filterTooltipHide = typeof rawFilterHide === "string" ? rawFilterHide : "Hide filters";
+  const densityLabel = apiRef.current?.getLocaleText("toolbarDensity") || "Density";
+  const densityOptions: ReadonlyArray<{ value: GridDensity; label: string }> = [
+    {
+      value: "compact",
+      label: apiRef.current?.getLocaleText("toolbarDensityCompact") || "Compact",
+    },
+    {
+      value: "standard",
+      label: apiRef.current?.getLocaleText("toolbarDensityStandard") || "Standard",
+    },
+    {
+      value: "comfortable",
+      label: apiRef.current?.getLocaleText("toolbarDensityComfortable") || "Comfortable",
+    },
+  ];
+
+  const DensityIcon =
+    density === "compact"
+      ? DensitySmallRoundedIcon
+      : density === "comfortable"
+        ? DensityLargeRoundedIcon
+        : DensityMediumRoundedIcon;
+
+  const handleSelectDensity = (nextDensity: GridDensity) => {
+    apiRef.current?.setDensity(nextDensity);
+    setDensityMenuOpen(false);
+  };
+
   return (
-    <GridToolbarContainer
-      sx={{
-        display: "flex",
-        flexWrap: "wrap",
-        rowGap: 0.5,
-        justifyContent: "space-between",
-        paddingInline: "1em",
-      }}
-    >
-      <Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap" alignItems="center">
-        <GridToolbarColumnsButton />
+    <Toolbar render={<ToolbarRoot sx={toolbarRootSx} />}>
+      <Stack direction="row" spacing={0.5} sx={toolbarGroupSx}>
+        <ColumnsPanelTrigger
+          render={(triggerProps) => (
+            <ToolbarButton
+              {...(triggerProps as GridSlotProps["baseIconButton"])}
+              render={(tbProps) => {
+                const { color: _tbColor, size: _tbSize, ...buttonProps } = tbProps;
+                return (
+                  <Button
+                    {...buttonProps}
+                    type="button"
+                    size="small"
+                    startIcon={<ViewColumnOutlinedIcon fontSize="small" aria-hidden="true" />}
+                  >
+                    {columnsLabel}
+                  </Button>
+                );
+              }}
+            />
+          )}
+        />
         {onOpenFilters ? (
-          <Button
-            type="button"
-            size="small"
+          <ToolbarActionButton
             startIcon={
               <Badge color="primary" badgeContent={activeFilterCount}>
                 <FilterAltOutlinedIcon fontSize="small" aria-hidden="true" />
@@ -162,12 +328,36 @@ export default function CustomToolbar({
             onClick={onOpenFilters}
           >
             {filterLabel}
-          </Button>
-        ) : !hideClientFilterButton ? <GridToolbarFilterButton /> : null}
+          </ToolbarActionButton>
+        ) : !hideClientFilterButton ? (
+          <FilterPanelTrigger
+            render={(triggerProps, state) => (
+              <ToolbarButton
+                {...(triggerProps as GridSlotProps["baseIconButton"])}
+                render={(tbProps) => {
+                  const { color: _tbColor, size: _tbSize, ...buttonProps } = tbProps;
+                  return (
+                    <Button
+                      {...buttonProps}
+                      type="button"
+                      size="small"
+                      aria-label={state.open ? filterTooltipHide : filterTooltipShow}
+                      startIcon={
+                        <Badge color="primary" badgeContent={state.filterCount}>
+                          <FilterListRoundedIcon fontSize="small" aria-hidden="true" />
+                        </Badge>
+                      }
+                    >
+                      {clientFilterLabel}
+                    </Button>
+                  );
+                }}
+              />
+            )}
+          />
+        ) : null}
         {onOpenSavedQueries && (
-          <Button
-            type="button"
-            size="small"
+          <ToolbarActionButton
             startIcon={
               <Badge color="primary" badgeContent={savedQueryCount}>
                 <BookmarksOutlinedIcon fontSize="small" aria-hidden="true" />
@@ -177,27 +367,62 @@ export default function CustomToolbar({
             data-testid="saved-queries-btn"
           >
             {savedQueriesLabel}
-          </Button>
+          </ToolbarActionButton>
         )}
         {hasActiveQuery && onResetQuery && (
-          <Button
-            type="button"
-            size="small"
+          <ToolbarActionButton
             startIcon={<RestartAltRoundedIcon fontSize="small" aria-hidden="true" />}
             onClick={onResetQuery}
             data-testid="reset-event-query-btn"
           >
             {resetQueryLabel}
-          </Button>
+          </ToolbarActionButton>
         )}
-        <GridToolbarDensitySelector />
+        <ToolbarActionButton
+          ref={densityButtonRef}
+          id={densityButtonId}
+          aria-haspopup="menu"
+          aria-expanded={densityMenuOpen ? "true" : undefined}
+          aria-controls={densityMenuOpen ? densityMenuId : undefined}
+          startIcon={<DensityIcon fontSize="small" aria-hidden="true" />}
+          onClick={() => setDensityMenuOpen((open) => !open)}
+          data-testid="toolbar-density-btn"
+        >
+          {densityLabel}
+        </ToolbarActionButton>
+        <Menu
+          id={densityMenuId}
+          anchorEl={densityButtonRef.current}
+          open={densityMenuOpen}
+          onClose={() => setDensityMenuOpen(false)}
+          slotProps={{
+            list: {
+              "aria-labelledby": densityButtonId,
+              dense: true,
+            },
+          }}
+        >
+          {densityOptions.map((option) => (
+            <MenuItem
+              key={option.value}
+              selected={density === option.value}
+              onClick={() => handleSelectDensity(option.value)}
+              data-testid={`toolbar-density-${option.value}`}
+            >
+              <ListItemIcon sx={densityCheckSlotSx}>
+                {density === option.value ? (
+                  <CheckRoundedIcon fontSize="small" aria-hidden="true" />
+                ) : null}
+              </ListItemIcon>
+              <ListItemText>{option.label}</ListItemText>
+            </MenuItem>
+          ))}
+        </Menu>
         {(onToggleUnreadOnly || onToggleSortByTimeOnly) && (
           <>
             <Box component="span" role="separator" aria-orientation="vertical" sx={separatorSx} />
             {onToggleUnreadOnly && (
-              <Button
-                type="button"
-                size="small"
+              <ToolbarActionButton
                 aria-pressed={Boolean(unreadOnly)}
                 startIcon={<MarkEmailUnreadOutlinedIcon fontSize="small" aria-hidden="true" />}
                 onClick={onToggleUnreadOnly}
@@ -205,12 +430,10 @@ export default function CustomToolbar({
                 sx={toggleButtonSx}
               >
                 {unreadOnlyLabel}
-              </Button>
+              </ToolbarActionButton>
             )}
             {onToggleSortByTimeOnly && (
-              <Button
-                type="button"
-                size="small"
+              <ToolbarActionButton
                 aria-pressed={Boolean(sortByTimeOnly)}
                 startIcon={<ScheduleRoundedIcon fontSize="small" aria-hidden="true" />}
                 onClick={onToggleSortByTimeOnly}
@@ -218,7 +441,7 @@ export default function CustomToolbar({
                 sx={toggleButtonSx}
               >
                 {sortByTimeOnlyLabel}
-              </Button>
+              </ToolbarActionButton>
             )}
           </>
         )}
@@ -229,81 +452,65 @@ export default function CustomToolbar({
               role="group"
               aria-label={timeWindowGroupLabel}
               data-testid="toolbar-time-window-group"
-              sx={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 0.5,
-                flexWrap: "wrap",
-                minInlineSize: 0,
-              }}
+              sx={timeWindowGroupSx}
             >
               {timeWindowOptions.map((option) => (
-                <Button
+                <ToolbarActionButton
                   key={option.value}
-                  type="button"
-                  size="small"
                   aria-pressed={timeWindowPreset === option.value}
                   onClick={() => onSelectTimeWindowPreset(option.value)}
                   data-testid={`toolbar-time-window-${option.value}`}
                   sx={toggleButtonSx}
                 >
                   {option.label}
-                </Button>
+                </ToolbarActionButton>
               ))}
             </Box>
           </>
         )}
       </Stack>
-      <Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap" alignItems="center">
+      <Stack direction="row" spacing={0.5} sx={toolbarGroupSx}>
         {selectedCount > 0 && (
-          <Button type="button" size="small" onClick={onClearSelection}>
+          <ToolbarActionButton onClick={onClearSelection}>
             {clearSelectionLabel}
-          </Button>
+          </ToolbarActionButton>
         )}
         {rowCount > 0 && !allFilteredSelected && (
-          <Button
-            type="button"
-            size="small"
+          <ToolbarActionButton
             startIcon={<DoneAllOutlinedIcon fontSize="small" aria-hidden="true" />}
             onClick={onSelectAllFiltered}
           >
             {selectAllFilteredLabel}
-          </Button>
+          </ToolbarActionButton>
         )}
         {onAcknowledgeSelected && selectedCount > 0 && (
-          <Button
-            type="button"
-            size="small"
+          <ToolbarActionButton
             startIcon={<MarkEmailReadOutlinedIcon fontSize="small" aria-hidden="true" />}
             onClick={onAcknowledgeSelected}
             data-testid="toolbar-acknowledge-selected"
           >
             {acknowledgeSelectedLabel}
-          </Button>
+          </ToolbarActionButton>
         )}
         {onAcknowledgeAll && rowCount > 0 && (
-          <Button
-            type="button"
-            size="small"
+          <ToolbarActionButton
             startIcon={<MarkEmailReadOutlinedIcon fontSize="small" aria-hidden="true" />}
             onClick={onAcknowledgeAll}
             data-testid="toolbar-acknowledge-all"
           >
             {acknowledgeAllLabel}
-          </Button>
+          </ToolbarActionButton>
         )}
         {selectedCount > 0 && (
-          <Button
-            type="button"
-            size="small"
+          <ToolbarActionButton
             color="success"
             startIcon={<GavelOutlinedIcon fontSize="small" aria-hidden="true" />}
             onClick={onBulkAdjudicate}
           >
             {bulkAdjudicateLabel}
-          </Button>
+          </ToolbarActionButton>
         )}
       </Stack>
-    </GridToolbarContainer>
+    </Toolbar>
   );
 }

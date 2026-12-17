@@ -330,9 +330,11 @@ export default function AlarmStatsConfigForm({draft, onChange}: WidgetConfigForm
                 fullWidth
                 label={t('refreshInterval')}
                 value={config.refreshSec ?? 300}
-                inputProps={{min: 0, step: 60}}
                 onChange={(e) => handleRefreshChange(e.target.value)}
                 helperText={t('refreshIntervalHelp')}
+                slotProps={{
+                    htmlInput: {min: 0, step: 60}
+                }}
             />
         </Stack>
     );

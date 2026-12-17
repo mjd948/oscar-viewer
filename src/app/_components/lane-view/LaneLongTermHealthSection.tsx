@@ -28,13 +28,11 @@ import {
     Tooltip,
     Typography,
 } from "@mui/material";
-import {
-    BuildRounded,
-    CheckCircleOutlineRounded,
-    ExpandLessRounded,
-    ExpandMoreRounded,
-    MonitorHeartRounded,
-} from "@mui/icons-material";
+import BuildRounded from "@mui/icons-material/BuildRounded";
+import CheckCircleOutlineRounded from "@mui/icons-material/CheckCircleOutlineRounded";
+import ExpandLessRounded from "@mui/icons-material/ExpandLessRounded";
+import ExpandMoreRounded from "@mui/icons-material/ExpandMoreRounded";
+import MonitorHeartRounded from "@mui/icons-material/MonitorHeartRounded";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
 import {
@@ -316,20 +314,30 @@ export default function LaneLongTermHealthSection({
                 <Stack
                     direction={{xs: "column", md: "row"}}
                     spacing={1.25}
-                    alignItems={{xs: "flex-start", md: "center"}}
-                    justifyContent="space-between"
                     useFlexGap
-                    flexWrap="wrap"
-                >
-                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                    sx={{
+                        alignItems: {xs: "flex-start", md: "center"},
+                        justifyContent: "space-between",
+                        flexWrap: "wrap"
+                    }}>
+                    <Stack
+                        direction="row"
+                        spacing={1}
+                        useFlexGap
+                        sx={{
+                            alignItems: "center",
+                            flexWrap: "wrap"
+                        }}>
                         {isNominalCollapsed ? (
                             <>
                                 <CheckCircleOutlineRounded color="success" fontSize="small" aria-hidden="true"/>
                                 <Typography
                                     variant="body2"
                                     component="h2"
-                                    fontWeight={600}
                                     data-testid="lane-long-term-health-nominal-summary"
+                                    sx={{
+                                        fontWeight: 600
+                                    }}
                                 >
                                     {t("diagLaneHealthNominalSummary", {days})}
                                 </Typography>
@@ -340,7 +348,9 @@ export default function LaneLongTermHealthSection({
                         ) : (
                             <>
                                 <MonitorHeartRounded color="primary" fontSize="small" aria-hidden="true"/>
-                                <Typography variant="subtitle1" component="h2" fontWeight={700}>
+                                <Typography variant="subtitle1" component="h2" sx={{
+                                    fontWeight: 700
+                                }}>
                                     {t("diagLaneLongTermHealthTitle")}
                                 </Typography>
                                 {trends.equipmentFamily && (
@@ -361,7 +371,14 @@ export default function LaneLongTermHealthSection({
                         )}
                     </Stack>
 
-                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                    <Stack
+                        direction="row"
+                        spacing={1}
+                        useFlexGap
+                        sx={{
+                            alignItems: "center",
+                            flexWrap: "wrap"
+                        }}>
                         {expanded && (
                             <>
                                 <ToggleButtonGroup
@@ -455,9 +472,13 @@ export default function LaneLongTermHealthSection({
                                 data-testid="lane-service-annotations-list"
                             >
                                 <Stack spacing={1.25}>
-                                    <Stack direction="row" spacing={0.75} alignItems="center">
+                                    <Stack direction="row" spacing={0.75} sx={{
+                                        alignItems: "center"
+                                    }}>
                                         <BuildRounded fontSize="small" color="primary" aria-hidden="true"/>
-                                        <Typography variant="subtitle2" component="h3" fontWeight={700}>
+                                        <Typography variant="subtitle2" component="h3" sx={{
+                                            fontWeight: 700
+                                        }}>
                                             {t("diagServiceHistoryTitle")}
                                         </Typography>
                                     </Stack>
@@ -476,7 +497,14 @@ export default function LaneLongTermHealthSection({
                                                     }}
                                                 >
                                                     <Stack spacing={0.75}>
-                                                        <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                                                        <Stack
+                                                            direction="row"
+                                                            spacing={0.75}
+                                                            useFlexGap
+                                                            sx={{
+                                                                alignItems: "center",
+                                                                flexWrap: "wrap"
+                                                            }}>
                                                             <Chip
                                                                 size="small"
                                                                 variant="outlined"
@@ -484,11 +512,15 @@ export default function LaneLongTermHealthSection({
                                                                 label={categoryMeta ? t(categoryMeta.labelKey) : ann.category}
                                                                 sx={{fontWeight: 600}}
                                                             />
-                                                            <Typography variant="caption" color="text.secondary">
+                                                            <Typography variant="caption" sx={{
+                                                                color: "text.secondary"
+                                                            }}>
                                                                 {formatDiagnosticTimestamp(ann.serviceTimeUtc, intlLocale)}
                                                             </Typography>
                                                             {ann.author && (
-                                                                <Typography variant="caption" color="text.secondary">
+                                                                <Typography variant="caption" sx={{
+                                                                    color: "text.secondary"
+                                                                }}>
                                                                     {`· ${ann.author}`}
                                                                 </Typography>
                                                             )}
@@ -557,9 +589,10 @@ export default function LaneLongTermHealthSection({
                             label={t("diagServiceTimeUtcLabel")}
                             value={serviceTimeUtc}
                             onChange={(e) => setServiceTimeUtc(e.target.value)}
-                            InputLabelProps={{shrink: true}}
-                            inputProps={{"data-testid": "service-annotation-time-input"}}
-                        />
+                            slotProps={{
+                                htmlInput: {"data-testid": "service-annotation-time-input"},
+                                inputLabel: {shrink: true}
+                            }} />
 
                         <TextField
                             size="small"
@@ -571,7 +604,9 @@ export default function LaneLongTermHealthSection({
                             placeholder={t("diagServiceSummaryPlaceholder")}
                             value={serviceSummary}
                             onChange={(e) => setServiceSummary(e.target.value)}
-                            inputProps={{maxLength: 500, "data-testid": "service-annotation-summary-input"}}
+                            slotProps={{
+                                htmlInput: {maxLength: 500, "data-testid": "service-annotation-summary-input"}
+                            }}
                         />
 
                         {submitError && (

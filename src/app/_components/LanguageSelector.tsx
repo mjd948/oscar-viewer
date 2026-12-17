@@ -107,15 +107,17 @@ export default function LanguageSelector({
                         vertical: 'top',
                         horizontal: menuHorizontal,
                     }}
-                    MenuListProps={{
-                        'aria-labelledby': triggerId,
-                        role: 'listbox',
-                    }}
-                    PaperProps={{
-                        sx: {
-                            minInlineSize: 180,
-                            maxInlineSize: 'calc(100dvw - 16px)',
-                            maxBlockSize: 'calc(100dvh - 80px)',
+                    slotProps={{
+                        paper: {
+                            sx: {
+                                minInlineSize: 180,
+                                maxInlineSize: 'calc(100dvw - 16px)',
+                                maxBlockSize: 'calc(100dvh - 80px)',
+                            },
+                        },
+                        list: {
+                            'aria-labelledby': triggerId,
+                            role: 'listbox',
                         },
                     }}
                 >

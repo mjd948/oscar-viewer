@@ -12,7 +12,7 @@ import {useSelector} from "react-redux";
 import ConSysApi from "osh-js/source/core/datasource/consysapi/ConSysApi.datasource";
 import {selectEventPreview, setEventPreview, setLatestGB, setSelectedRowId} from "@/lib/state/EventPreviewSlice";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
-import {PictureAsPdfRounded} from "@mui/icons-material";
+import PictureAsPdfRounded from "@mui/icons-material/PictureAsPdfRounded";
 import {useReactToPrint} from "react-to-print";
 import EventMedia from "../_components/event-preview/EventMedia";
 import {getEventPreviewIdentityKey} from "../_components/event-preview/EventPreview";
@@ -390,13 +390,30 @@ export default function EventDetailsPage() {
 
     return (
         <Grid container spacing={2} sx={{ width: "100%", height: "auto" }} ref={contentRef}>
-            <Grid item container xs={12} lg={12} sx={{ gap: 2 }}>
+            <Grid
+                container
+                sx={{ gap: 2 }}
+                size={{
+                    xs: 12,
+                    lg: 12
+                }}>
 
                 {/* HEADER */}
-                <Grid item container xs={12} spacing={2} justifyContent={"space-between"}>
-                    <Grid item container spacing={2} xs alignItems={"center"}>
-                        <Grid item sx={{ displayPrint: 'none' }}>
-                            <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap">
+                <Grid container spacing={2} size={12} sx={{
+                    justifyContent: "space-between"
+                }}>
+                    <Grid container spacing={2} size="grow" sx={{
+                        alignItems: "center"
+                    }}>
+                        <Grid sx={{ displayPrint: 'none' }}>
+                            <Stack
+                                direction="row"
+                                spacing={1}
+                                useFlexGap
+                                sx={{
+                                    alignItems: "center",
+                                    flexWrap: "wrap"
+                                }}>
                                 <BackButton/>
                                 {fromFiltered && (
                                     <>
@@ -425,13 +442,18 @@ export default function EventDetailsPage() {
                                 )}
                             </Stack>
                         </Grid>
-                        <Grid item>
+                        <Grid>
                             <Typography variant="h4" sx={{ textWrap: 'balance' }}>
                                 { t('eventDetails') }
                             </Typography>
                         </Grid>
                     </Grid>
-                    {eventData && <Grid item xs={12} sm={"auto"} sx={{ displayPrint: 'none' }}>
+                    {eventData && <Grid
+                        sx={{ displayPrint: 'none' }}
+                        size={{
+                            xs: 12,
+                            sm: "auto"
+                        }}>
                         <Stack direction={{xs: "column", sm: "row"}} spacing={1}>
                             {laneEntry && <ShareOccupancyButton key={`${eventData.id}:share`} event={eventData} lane={laneEntry}/>}
                             {laneEntry && <AlarmQrExportButton event={eventData} lane={laneEntry}/>}
@@ -451,15 +473,15 @@ export default function EventDetailsPage() {
                 </Grid>
 
                 {sharedRequested && shared.loading ? (
-                    <Grid item xs={12}><SuspenseLoad /></Grid>
+                    <Grid size={12}><SuspenseLoad /></Grid>
                 ) : sharedRequested && shared.error ? (
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <Alert severity="error" action={<Button onClick={shared.retry}>{t("retry")}</Button>}>
                             {t(shared.error)}
                         </Alert>
                     </Grid>
                 ) : lookupRequested && (lookupState === "idle" || lookupState === "loading") ? (
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <Alert severity="info" data-testid="event-lookup-loading">
                             {t("eventLookupLoading", {
                                 uuid: requestedEventId.trim().slice(0, 128) || t("unknown"),
@@ -467,7 +489,7 @@ export default function EventDetailsPage() {
                         </Alert>
                     </Grid>
                 ) : lookupRequested && lookupState === "not-found" ? (
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <Alert severity="warning" data-testid="event-lookup-not-found">
                             {t("eventLookupNotFound", {
                                 uuid: requestedEventId.trim().slice(0, 128) || t("unknown"),
@@ -475,7 +497,7 @@ export default function EventDetailsPage() {
                         </Alert>
                     </Grid>
                 ) : lookupRequested && lookupState === "ambiguous" ? (
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <Alert severity="warning" data-testid="event-lookup-ambiguous">
                             {t("eventLookupAmbiguous", {
                                 uuid: requestedEventId.trim().slice(0, 128) || t("unknown"),
@@ -483,7 +505,7 @@ export default function EventDetailsPage() {
                         </Alert>
                     </Grid>
                 ) : lookupRequested && lookupState === "unavailable" ? (
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <Alert severity="error" data-testid="event-lookup-unavailable">
                             {t("eventLookupUnavailable", {
                                 uuid: requestedEventId.trim().slice(0, 128) || t("unknown"),
@@ -491,19 +513,19 @@ export default function EventDetailsPage() {
                         </Alert>
                     </Grid>
                 ) : !eventData ? (
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <Alert severity="warning">{t('eventDetailsUnavailable')}</Alert>
                     </Grid>
                 ) : !laneReady && !laneMapReady ? (
-                    <Grid item xs={12}><SuspenseLoad /></Grid>
+                    <Grid size={12}><SuspenseLoad /></Grid>
                 ) : !laneEntry ? (
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <Alert severity="error">{t('eventLaneUnavailable', {lane: eventData.laneId})}</Alert>
                     </Grid>
                 ) : (
                     <>
                         {/* EVENT PREVIEW */}
-                        <Grid item xs={12}>
+                        <Grid size={12}>
                             <Paper variant='outlined' sx={{ '@media print': { breakInside: 'avoid' } }}>
                                 <DataRow
                                     eventData={eventData}
@@ -517,7 +539,7 @@ export default function EventDetailsPage() {
                         </Grid>
 
                         {/* EVENT MEDIA */}
-                        <Grid item xs={12} sx={{ '@media print': { breakInside: 'avoid' } }}>
+                        <Grid sx={{ '@media print': { breakInside: 'avoid' } }} size={12}>
                             {dataSourceError ? (
                                 <Alert severity="error">{t('eventDataLoadFailed')}</Alert>
                             ) : datasourcesReady && loadedEvent === eventData ? (
@@ -537,14 +559,22 @@ export default function EventDetailsPage() {
                         </Grid>
 
                         {/* MISC TABLE */}
-                        <Grid item container xs={12} spacing={2}>
-                            <Grid item xs={12} md={6}>
+                        <Grid container spacing={2} size={12}>
+                            <Grid
+                                size={{
+                                    xs: 12,
+                                    md: 6
+                                }}>
                                 <Paper variant='outlined' sx={{ height: '100%', '@media print': { height: 'auto', breakInside: 'avoid' } }}>
                                     <MiscTable key={eventData.id} eventData={eventData} currentTime={eventData.startTime}/>
                                 </Paper>
                             </Grid>
 
-                            <Grid item xs={12} md={6}>
+                            <Grid
+                                size={{
+                                    xs: 12,
+                                    md: 6
+                                }}>
                                 <Paper variant='outlined' sx={{ height: '100%', '@media print': { height: 'auto', breakInside: 'avoid' } }}>
                                     <DailyFileTable event={eventData}/>
                                 </Paper>
@@ -552,7 +582,7 @@ export default function EventDetailsPage() {
                         </Grid>
 
                         {/* ADJUDICATION */}
-                        <Grid item xs={12}>
+                        <Grid size={12}>
                             <AdjudicationDetail
                                 key={eventData.occupancyObsId || eventData.id}
                                 event={eventData}

@@ -183,11 +183,12 @@ export default function LaneVideoPlayback({selectedNode, videos, modeType, start
 
                     <IconButton
                         aria-label={t('nextVideo')}
+                        data-testid="next-camera-btn"
                         onClick={handleNextPage}
                         sx={{ mx: { xs: 0.5, sm: 2 }, flexShrink: 0, cursor: 'pointer' }}
                         disabled={selVideoIdx >= videos.length - 1}
                     >
-                        <NavigateNextIcon/>
+                        <NavigateNextIcon data-testid="NavigateNextIcon" aria-hidden="true" />
                     </IconButton>
                 </div>
                 )

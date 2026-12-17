@@ -45,7 +45,11 @@ export default function RS350SpectrumWidget({page, widget}: WidgetProps) {
         return converted.size > 0 ? converted : (laneMapRef?.current ?? new Map());
     }, [laneMapRaw, laneMapRef]);
 
-    if (!lane) return <Centered><Typography color="text.secondary">{t('noLaneSelected')}</Typography></Centered>;
+    if (!lane) return (
+        <Centered><Typography sx={{
+            color: "text.secondary"
+        }}>{t('noLaneSelected')}</Typography></Centered>
+    );
     const entry = readyLaneNames.has(lane) ? (laneMapRef.current?.get(lane) ?? effectiveLaneMap.get(lane)) : undefined;
     if (!entry) return <Centered><CircularProgress size={24}/></Centered>;
 
@@ -53,7 +57,9 @@ export default function RS350SpectrumWidget({page, widget}: WidgetProps) {
     if (!entry.isRS350Backpack && !isD5) {
         return (
             <Centered>
-                <Typography color="text.secondary" data-testid="rs350-spectrum-not-rs350">
+                <Typography data-testid="rs350-spectrum-not-rs350" sx={{
+                    color: "text.secondary"
+                }}>
                     {t('rs350SpectrumOnly', {lane})}
                 </Typography>
             </Centered>

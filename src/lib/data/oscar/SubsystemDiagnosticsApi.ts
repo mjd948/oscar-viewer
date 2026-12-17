@@ -337,6 +337,57 @@ export interface BackfillStatus {
     lastError: string | null;
 }
 
+export type StorageMaintenanceStatus = "OK" | "WARNING" | "DEGRADED";
+
+export interface StorageCompactionHealth {
+    available: boolean;
+    status: StorageMaintenanceStatus;
+    consecutiveFailures: number;
+    totalFailures: number;
+    totalCyclesSucceeded: number;
+    lastSuccessAt?: string | null;
+    lastFailureAt?: string | null;
+    lastErrorSummary?: string | null;
+    pendingUncompactedEventFiles?: number | null;
+    deferredLowDisk: boolean;
+    lastObservedFreeBytes?: number | null;
+    requiredHeadroomBytes?: number | null;
+}
+
+export interface StoragePressureHealth {
+    available: boolean;
+    status: StorageMaintenanceStatus;
+    usagePercent: number;
+    tier: "NORMAL" | "EARLY_SECONDARY_PRUNE" | "PRESSURE" | "CRITICAL" | string;
+    consecutiveFailures: number;
+    totalFailures: number;
+    skippedEntryErrors: number;
+    lastSuccessAt?: string | null;
+    lastFailureAt?: string | null;
+    lastErrorSummary?: string | null;
+}
+
+export interface RetainedMediaMaintenanceHealth {
+    available: boolean;
+    status: StorageMaintenanceStatus;
+    consecutiveFailures: number;
+    totalFailures: number;
+    selfHealedDuplicateShards: number;
+    lastSuccessAt?: string | null;
+    lastFailureAt?: string | null;
+    lastErrorSummary?: string | null;
+}
+
+export interface StorageMaintenanceSnapshot {
+    generatedAt: string;
+    failureThreshold: number;
+    overallStatus: StorageMaintenanceStatus;
+    alertCount: number;
+    compaction: StorageCompactionHealth;
+    storagePressure: StoragePressureHealth;
+    retainedMedia: RetainedMediaMaintenanceHealth;
+}
+
 export interface SubsystemDiagnosticsResponse {
     schemaVersion: number;
     generatedAt: string;
@@ -351,6 +402,7 @@ export interface SubsystemDiagnosticsResponse {
     serviceAnnotations: ServiceAnnotation[];
     advisors: DiagnosticAdvisorMetadata[];
     backfill?: BackfillStatus | null;
+    storageMaintenance?: StorageMaintenanceSnapshot | null;
 }
 
 export interface NationalDtcTrendItem {

@@ -99,10 +99,20 @@ export default function CargoNiiExtensionPanel({
 
     return (
         <Grid container spacing={3}>
-            <Grid item xs={12} md={5}>
+            <Grid
+                size={{
+                    xs: 12,
+                    md: 5
+                }}>
                 <Card variant="outlined">
                     <CardContent>
-                        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
+                        <Stack
+                            direction="row"
+                            sx={{
+                                justifyContent: "space-between",
+                                alignItems: "center",
+                                mb: 1.5
+                            }}>
                             <Typography variant="h6" component="h2">
                                 Cargo NII Share Status
                             </Typography>
@@ -181,17 +191,31 @@ export default function CargoNiiExtensionPanel({
                                 )}
                                 {uff.scanners && uff.scanners.length > 0 && (
                                     <Box>
-                                        <Typography variant="caption" color="text.secondary" display="block">
+                                        <Typography
+                                            variant="caption"
+                                            sx={{
+                                                color: "text.secondary",
+                                                display: "block"
+                                            }}>
                                             Discovered Scanners
                                         </Typography>
-                                        <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mt: 0.5 }}>
+                                        <Stack
+                                            direction="row"
+                                            spacing={0.75}
+                                            useFlexGap
+                                            sx={{
+                                                flexWrap: "wrap",
+                                                mt: 0.5
+                                            }}>
                                             {uff.scanners.map((sc) => (
                                                 <Chip key={sc} size="small" variant="outlined" label={sc} />
                                             ))}
                                         </Stack>
                                     </Box>
                                 )}
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     Last incremental refresh: {uff.lastRefreshAt || '—'} ({uff.lastRefreshDurationMs} ms)
                                 </Typography>
                                 {uff.lastError && (
@@ -199,7 +223,14 @@ export default function CargoNiiExtensionPanel({
                                         {uff.lastError}
                                     </Alert>
                                 )}
-                                <Stack direction="row" spacing={1} sx={{ pt: 1 }} flexWrap="wrap" useFlexGap>
+                                <Stack
+                                    direction="row"
+                                    spacing={1}
+                                    useFlexGap
+                                    sx={{
+                                        flexWrap: "wrap",
+                                        pt: 1
+                                    }}>
                                     <Button
                                         type="button"
                                         size="small"
@@ -251,7 +282,9 @@ export default function CargoNiiExtensionPanel({
                                 </Stack>
                             </Stack>
                         ) : (
-                            <Typography variant="body2" color="text.secondary" data-testid="uff-ext-disabled-note">
+                            <Typography variant="body2" data-testid="uff-ext-disabled-note" sx={{
+                                color: "text.secondary"
+                            }}>
                                 Cargo UFF share integration is disabled by default so non-NII sites see zero extra controls, zero background threads, and zero network polling. Individual .uff files can still be inspected at any time via Upload Files in Secondary Inspection.
                             </Typography>
                         )}
@@ -259,7 +292,11 @@ export default function CargoNiiExtensionPanel({
                 </Card>
             </Grid>
 
-            <Grid item xs={12} md={7}>
+            <Grid
+                size={{
+                    xs: 12,
+                    md: 7
+                }}>
                 <Card variant="outlined">
                     <CardContent>
                         <Typography variant="h6" component="h2" sx={{ mb: 1.5 }}>
@@ -352,11 +389,13 @@ export default function CargoNiiExtensionPanel({
                                                 placeholder="\\nas.port.local\oscar-uff"
                                                 value={uffShareUrl}
                                                 onChange={(e) => setUffShareUrl(e.target.value)}
-                                                inputProps={{
-                                                    autoCorrect: 'off',
-                                                    autoCapitalize: 'none',
-                                                    spellCheck: false,
-                                                    'data-testid': 'uff-ext-share-url',
+                                                slotProps={{
+                                                    htmlInput: {
+                                                        autoCorrect: 'off',
+                                                        autoCapitalize: 'none',
+                                                        spellCheck: false,
+                                                        'data-testid': 'uff-ext-share-url',
+                                                    }
                                                 }}
                                             />
                                             <TextField
@@ -366,27 +405,33 @@ export default function CargoNiiExtensionPanel({
                                                 placeholder="smb-date-archive"
                                                 value={uffSubPath}
                                                 onChange={(e) => setUffSubPath(e.target.value)}
-                                                inputProps={{
-                                                    autoCorrect: 'off',
-                                                    autoCapitalize: 'none',
-                                                    spellCheck: false,
-                                                    'data-testid': 'uff-ext-subpath',
+                                                slotProps={{
+                                                    htmlInput: {
+                                                        autoCorrect: 'off',
+                                                        autoCapitalize: 'none',
+                                                        spellCheck: false,
+                                                        'data-testid': 'uff-ext-subpath',
+                                                    }
                                                 }}
                                             />
                                         </Stack>
 
-                                        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ sm: 'center' }}>
+                                        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{
+                                            alignItems: { sm: 'center' }
+                                        }}>
                                             <TextField
                                                 size="small"
                                                 label="Domain / Workgroup"
                                                 placeholder="WORKGROUP"
                                                 value={uffDomain}
                                                 onChange={(e) => setUffDomain(e.target.value)}
-                                                inputProps={{
-                                                    autoCorrect: 'off',
-                                                    autoCapitalize: 'none',
-                                                    spellCheck: false,
-                                                    'data-testid': 'uff-ext-domain',
+                                                slotProps={{
+                                                    htmlInput: {
+                                                        autoCorrect: 'off',
+                                                        autoCapitalize: 'none',
+                                                        spellCheck: false,
+                                                        'data-testid': 'uff-ext-domain',
+                                                    }
                                                 }}
                                             />
                                             <TextField
@@ -394,15 +439,23 @@ export default function CargoNiiExtensionPanel({
                                                 label="Read-Only Username"
                                                 value={uffUsername}
                                                 onChange={(e) => setUffUsername(e.target.value)}
-                                                inputProps={{
-                                                    autoComplete: 'username',
-                                                    autoCorrect: 'off',
-                                                    autoCapitalize: 'none',
-                                                    spellCheck: false,
-                                                    'data-testid': 'uff-ext-username',
+                                                slotProps={{
+                                                    htmlInput: {
+                                                        autoComplete: 'username',
+                                                        autoCorrect: 'off',
+                                                        autoCapitalize: 'none',
+                                                        spellCheck: false,
+                                                        'data-testid': 'uff-ext-username',
+                                                    }
                                                 }}
                                             />
-                                            <Stack direction="row" spacing={0.5} alignItems="center" sx={{ flex: 1 }}>
+                                            <Stack
+                                                direction="row"
+                                                spacing={0.5}
+                                                sx={{
+                                                    alignItems: "center",
+                                                    flex: 1
+                                                }}>
                                                 <TextField
                                                     size="small"
                                                     fullWidth
@@ -414,9 +467,11 @@ export default function CargoNiiExtensionPanel({
                                                     }
                                                     value={uffPassword}
                                                     onChange={(e) => setUffPassword(e.target.value)}
-                                                    inputProps={{
-                                                        autoComplete: 'new-password',
-                                                        'data-testid': 'uff-ext-password',
+                                                    slotProps={{
+                                                        htmlInput: {
+                                                            autoComplete: 'new-password',
+                                                            'data-testid': 'uff-ext-password',
+                                                        }
                                                     }}
                                                 />
                                                 <Button
@@ -445,16 +500,20 @@ export default function CargoNiiExtensionPanel({
                                         placeholder="/mnt/nii-uff"
                                         value={uffLocalPath}
                                         onChange={(e) => setUffLocalPath(e.target.value)}
-                                        inputProps={{
-                                            autoCorrect: 'off',
-                                            autoCapitalize: 'none',
-                                            spellCheck: false,
-                                            'data-testid': 'uff-ext-local-path',
+                                        slotProps={{
+                                            htmlInput: {
+                                                autoCorrect: 'off',
+                                                autoCapitalize: 'none',
+                                                spellCheck: false,
+                                                'data-testid': 'uff-ext-local-path',
+                                            }
                                         }}
                                     />
                                 )}
 
-                                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }}>
+                                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{
+                                    alignItems: { sm: 'center' }
+                                }}>
                                     <TextField
                                         size="small"
                                         label="Correlation Window (minutes)"
@@ -463,11 +522,13 @@ export default function CargoNiiExtensionPanel({
                                             const n = parseInt(e.target.value, 10);
                                             if (Number.isFinite(n)) setUffWindowMin(n);
                                         }}
-                                        inputProps={{
-                                            inputMode: 'numeric',
-                                            'data-testid': 'uff-ext-window-min',
-                                        }}
                                         sx={{ maxWidth: 220 }}
+                                        slotProps={{
+                                            htmlInput: {
+                                                inputMode: 'numeric',
+                                                'data-testid': 'uff-ext-window-min',
+                                            }
+                                        }}
                                     />
                                     <FormControlLabel
                                         control={
@@ -511,7 +572,9 @@ export default function CargoNiiExtensionPanel({
                                     </Alert>
                                 )}
 
-                                <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
+                                <Stack direction="row" spacing={1.5} useFlexGap sx={{
+                                    flexWrap: "wrap"
+                                }}>
                                     <Button
                                         type="button"
                                         variant="outlined"

@@ -69,14 +69,30 @@ export default function HostAdminStatusHeader({
             <Stack
                 direction={{ xs: 'column', lg: 'row' }}
                 spacing={1.5}
-                justifyContent="space-between"
-                alignItems={{ xs: 'flex-start', lg: 'center' }}
-            >
-                <Stack direction="row" spacing={1.25} alignItems="flex-start" sx={{ minInlineSize: 0 }}>
+                sx={{
+                    justifyContent: "space-between",
+                    alignItems: { xs: 'flex-start', lg: 'center' }
+                }}>
+                <Stack
+                    direction="row"
+                    spacing={1.25}
+                    sx={{
+                        alignItems: "flex-start",
+                        minInlineSize: 0
+                    }}>
                     <AdminPanelSettingsRoundedIcon color="primary" sx={{ mt: 0.25 }} aria-hidden="true" />
                     <Box sx={{ minInlineSize: 0 }}>
-                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-                            <Typography variant="h6" component="h2" fontWeight={700}>
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            useFlexGap
+                            sx={{
+                                alignItems: "center",
+                                flexWrap: "wrap"
+                            }}>
+                            <Typography variant="h6" component="h2" sx={{
+                                fontWeight: 700
+                            }}>
                                 {t('hostAdminConsoleTitle')}
                             </Typography>
                             <Chip
@@ -119,18 +135,26 @@ export default function HostAdminStatusHeader({
                                 />
                             )}
                         </Stack>
-                        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+                        <Typography
+                            variant="body2"
+                            sx={{
+                                color: "text.secondary",
+                                mt: 0.25
+                            }}>
                             {t('hostAdminConsoleSubtitle')}
                         </Typography>
                         <Stack
                             direction="row"
                             spacing={1.25}
-                            flexWrap="wrap"
                             useFlexGap
-                            sx={{ mt: 0.75 }}
-                        >
+                            sx={{
+                                flexWrap: "wrap",
+                                mt: 0.75
+                            }}>
                             {status?.hostOs && (
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t('hostAdminMetaOs', {
                                         os: status.hostOs,
                                         arch: status.hostArch || '—',
@@ -138,28 +162,47 @@ export default function HostAdminStatusHeader({
                                 </Typography>
                             )}
                             {status?.oscarVersion && (
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t('hostAdminMetaVersion', { version: status.oscarVersion })}
                                 </Typography>
                             )}
                             {status?.lastHeartbeatUtc && (
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t('hostAdminMetaHeartbeat', {
                                         time: formatUtcTimestamp(status.lastHeartbeatUtc, intlLocale),
                                     })}
                                 </Typography>
                             )}
                         </Stack>
-                        <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mt: 0.5 }}>
+                        <Stack
+                            direction="row"
+                            spacing={0.75}
+                            sx={{
+                                alignItems: "center",
+                                mt: 0.5
+                            }}>
                             <ShieldRoundedIcon fontSize="inherit" color="success" aria-hidden="true" />
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t('hostAdminSecurityZeroSocketNote')}
                             </Typography>
                         </Stack>
                     </Box>
                 </Stack>
 
-                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                <Stack
+                    direction="row"
+                    spacing={1}
+                    useFlexGap
+                    sx={{
+                        alignItems: "center",
+                        flexWrap: "wrap"
+                    }}>
                     <Button
                         type="button"
                         size="small"
@@ -205,13 +248,16 @@ export default function HostAdminStatusHeader({
                     <Stack
                         direction="row"
                         spacing={1}
-                        alignItems="center"
-                        justifyContent="space-between"
-                        flexWrap="wrap"
                         useFlexGap
-                        sx={{ mb: 0.5 }}
-                    >
-                        <Typography variant="caption" color="text.secondary">
+                        sx={{
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            flexWrap: "wrap",
+                            mb: 0.5
+                        }}>
+                        <Typography variant="caption" sx={{
+                            color: "text.secondary"
+                        }}>
                             {runningTask.summary
                                 ? `${t('hostAdminTaskRunning', {
                                     action: runningTask.action,

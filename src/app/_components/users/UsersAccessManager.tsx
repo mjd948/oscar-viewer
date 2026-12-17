@@ -198,13 +198,23 @@ export default function UsersAccessManager() {
     return (
         <Stack spacing={2.5} sx={{ maxWidth: 1360, mx: 'auto', width: '100%' }}>
             <Box>
-                <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 0.5 }}>
+                <Stack
+                    direction="row"
+                    spacing={1.5}
+                    sx={{
+                        alignItems: "center",
+                        mb: 0.5
+                    }}>
                     <PlatformIconBadge iconKey="users" size="header" />
-                    <Typography variant="h4" fontWeight={700}>
+                    <Typography variant="h4" sx={{
+                        fontWeight: 700
+                    }}>
                         {copy.pageTitle}
                     </Typography>
                 </Stack>
-                <Typography variant="body1" color="text.secondary">
+                <Typography variant="body1" sx={{
+                    color: "text.secondary"
+                }}>
                     {copy.pageSubtitle}
                 </Typography>
             </Box>

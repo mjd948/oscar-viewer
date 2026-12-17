@@ -54,12 +54,25 @@ export default function Servers() {
     }), [mobileFormOpen, t])
 
     return (
-        <Grid container spacing={2} width={"100%"} direction={{ xs: "column-reverse", md: "row" }}>
-            <Grid item xs={12} sm={12} md={6}>
+        <Grid container spacing={2} sx={{
+            width: "100%"
+        }}>
+            <Grid
+                size={{
+                    xs: 12,
+                    sm: 12,
+                    md: 6
+                }}
+                sx={{ order: { xs: 2, md: 1 } }}>
                 <NodeList modeChangeCallback={handleModeChange}/>
             </Grid>
             {isMobile || isSmallTablet ? (
-                <Grid item md={6}>
+                <Grid
+                    size={{
+                        xs: 12,
+                        md: 6
+                    }}
+                    sx={{ order: { xs: 1, md: 2 } }}>
                     <Button variant={mobileButtonConfig.variant} color={mobileButtonConfig.color} onClick={handleMobileForm} fullWidth>
                         {mobileButtonConfig.text}
                     </Button>
@@ -68,10 +81,15 @@ export default function Servers() {
                     </Collapse>
                 </Grid>
             ) : (
-                <Grid item md={6}>
+                <Grid
+                    size={{
+                        xs: 12,
+                        md: 6
+                    }}
+                    sx={{ order: { xs: 1, md: 2 } }}>
                     <NodeForm isEditNode={isEditNode} modeChangeCallback={handleModeChange} editNode={selectedNode}/>
                 </Grid>
             )}
         </Grid>
-    )
+    );
 }

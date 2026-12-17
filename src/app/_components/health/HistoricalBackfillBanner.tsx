@@ -15,15 +15,13 @@ import {
     Typography,
     useTheme,
 } from "@mui/material";
-import {
-    CheckCircleOutlineRounded,
-    ErrorOutlineRounded,
-    HistoryRounded,
-    PauseCircleOutlineRounded,
-    PauseRounded,
-    PlayArrowRounded,
-    ReplayRounded,
-} from "@mui/icons-material";
+import CheckCircleOutlineRounded from "@mui/icons-material/CheckCircleOutlineRounded";
+import ErrorOutlineRounded from "@mui/icons-material/ErrorOutlineRounded";
+import HistoryRounded from "@mui/icons-material/HistoryRounded";
+import PauseCircleOutlineRounded from "@mui/icons-material/PauseCircleOutlineRounded";
+import PauseRounded from "@mui/icons-material/PauseRounded";
+import PlayArrowRounded from "@mui/icons-material/PlayArrowRounded";
+import ReplayRounded from "@mui/icons-material/ReplayRounded";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import type {
     BackfillControlAction,
@@ -145,35 +143,53 @@ export default function HistoricalBackfillBanner({
                 <Stack
                     direction={{xs: "column", sm: "row"}}
                     spacing={1}
-                    alignItems={{xs: "flex-start", sm: "center"}}
-                    justifyContent="space-between"
                     useFlexGap
-                    flexWrap="wrap"
-                >
-                    <Stack direction="row" spacing={0.75} alignItems="center" sx={{minInlineSize: 0}}>
+                    sx={{
+                        alignItems: {xs: "flex-start", sm: "center"},
+                        justifyContent: "space-between",
+                        flexWrap: "wrap"
+                    }}>
+                    <Stack
+                        direction="row"
+                        spacing={0.75}
+                        sx={{
+                            alignItems: "center",
+                            minInlineSize: 0
+                        }}>
                         {visual.icon}
-                        <Typography id={statusLabelId} variant="subtitle2" fontWeight={700}>
+                        <Typography id={statusLabelId} variant="subtitle2" sx={{
+                            fontWeight: 700
+                        }}>
                             {visual.statusLabel}
                         </Typography>
                     </Stack>
 
-                    <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" useFlexGap>
+                    <Stack
+                        direction="row"
+                        spacing={1.25}
+                        useFlexGap
+                        sx={{
+                            alignItems: "center",
+                            flexWrap: "wrap"
+                        }}>
                         <Typography
                             variant="caption"
-                            fontWeight={700}
-                            sx={{fontVariantNumeric: "tabular-nums"}}
                             data-testid="subsystem-health-backfill-percent"
-                        >
+                            sx={{
+                                fontWeight: 700,
+                                fontVariantNumeric: "tabular-nums"
+                            }}>
                             {`${displayPct}%`}
                         </Typography>
 
                         {monthsTotal > 0 && (
                             <Typography
                                 variant="caption"
-                                color="text.secondary"
-                                sx={{fontVariantNumeric: "tabular-nums"}}
                                 data-testid="subsystem-health-backfill-months"
-                            >
+                                sx={{
+                                    color: "text.secondary",
+                                    fontVariantNumeric: "tabular-nums"
+                                }}>
                                 {t("diagBackfillMonthsProgress", {
                                     completed: monthsCompleted,
                                     total: monthsTotal,
@@ -184,10 +200,11 @@ export default function HistoricalBackfillBanner({
                         {backfill.state === "RUNNING" && backfill.currentMonth && (
                             <Typography
                                 variant="caption"
-                                color="text.secondary"
-                                sx={{fontFamily: "monospace"}}
                                 data-testid="subsystem-health-backfill-current-month"
-                            >
+                                sx={{
+                                    color: "text.secondary",
+                                    fontFamily: "monospace"
+                                }}>
                                 {t("diagBackfillCurrentMonth", {month: backfill.currentMonth})}
                             </Typography>
                         )}
@@ -222,17 +239,21 @@ export default function HistoricalBackfillBanner({
                     } as React.CSSProperties}
                 />
 
-                <Typography variant="caption" color="text.secondary">
+                <Typography variant="caption" sx={{
+                    color: "text.secondary"
+                }}>
                     {t("diagBackfillHelperText")}
                 </Typography>
 
                 {backfill.state === "FAILED" && backfill.lastError && (
                     <Typography
                         variant="caption"
-                        color="error.main"
                         data-testid="subsystem-health-backfill-error"
-                        sx={{fontFamily: "monospace", wordBreak: "break-word"}}
-                    >
+                        sx={{
+                            color: "error.main",
+                            fontFamily: "monospace",
+                            wordBreak: "break-word"
+                        }}>
                         {backfill.lastError}
                     </Typography>
                 )}
@@ -312,17 +333,22 @@ export function HistoricalBackfillFooter({
             <Stack
                 direction={{xs: "column", sm: "row"}}
                 spacing={1}
-                alignItems={{xs: "flex-start", sm: "center"}}
-                justifyContent="space-between"
                 useFlexGap
-                flexWrap="wrap"
-            >
-                <Stack direction="row" spacing={0.75} alignItems="center">
+                sx={{
+                    alignItems: {xs: "flex-start", sm: "center"},
+                    justifyContent: "space-between",
+                    flexWrap: "wrap"
+                }}>
+                <Stack direction="row" spacing={0.75} sx={{
+                    alignItems: "center"
+                }}>
                     <CheckCircleOutlineRounded
                         sx={{fontSize: 16, color: "text.secondary"}}
                         aria-hidden="true"
                     />
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" sx={{
+                        color: "text.secondary"
+                    }}>
                         {summaryText}
                     </Typography>
                 </Stack>
@@ -380,16 +406,24 @@ export function HistoricalBackfillFooter({
                             id={rebuildDialogTitleId}
                             variant="h6"
                             component="h1"
-                            fontWeight={700}
-                            sx={{mb: 1}}
-                        >
+                            sx={{
+                                fontWeight: 700,
+                                mb: 1
+                            }}>
                             {t("diagBackfillRebuildConfirmTitle")}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary" sx={{mb: 2.5}}>
+                        <Typography
+                            variant="body2"
+                            sx={{
+                                color: "text.secondary",
+                                mb: 2.5
+                            }}>
                             {t("diagBackfillRebuildConfirmBody")}
                         </Typography>
                         <form method="dialog">
-                            <Stack direction="row" spacing={1.25} justifyContent="flex-end">
+                            <Stack direction="row" spacing={1.25} sx={{
+                                justifyContent: "flex-end"
+                            }}>
                                 <Button
                                     type="submit"
                                     value="cancel"

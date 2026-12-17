@@ -218,8 +218,17 @@ export default function AdminMobileDetectorsPanel({
     return (
         <Stack spacing={2} data-testid="admin-mobile-panel">
             <Paper variant="outlined" sx={{ p: 1.5 }}>
-                <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1}>
-                    <Typography variant="subtitle1" fontWeight={700}>
+                <Stack
+                    direction="row"
+                    sx={{
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        flexWrap: "wrap",
+                        gap: 1
+                    }}>
+                    <Typography variant="subtitle1" sx={{
+                        fontWeight: 700
+                    }}>
                         {copy.mobileHeading}
                     </Typography>
                     <Stack direction="row" spacing={1}>
@@ -252,7 +261,13 @@ export default function AdminMobileDetectorsPanel({
             {notice && <Alert severity="success" onClose={() => setNotice(null)}>{notice}</Alert>}
 
             {loading ? (
-                <Stack direction="row" spacing={1.5} alignItems="center" sx={{ py: 4 }}>
+                <Stack
+                    direction="row"
+                    spacing={1.5}
+                    sx={{
+                        alignItems: "center",
+                        py: 4
+                    }}>
                     <CircularProgress size={24} />
                     <Typography variant="body2">{copy.loading}</Typography>
                 </Stack>
@@ -277,7 +292,9 @@ export default function AdminMobileDetectorsPanel({
                             {detectors.map((det) => (
                                 <tr key={det.id} data-testid={`admin-mobile-row-${det.id}`}>
                                     <td>
-                                        <Typography variant="body2" fontWeight={700}>
+                                        <Typography variant="body2" sx={{
+                                            fontWeight: 700
+                                        }}>
                                             {det.name}
                                         </Typography>
                                         <code>{det.uniqueID}</code>
@@ -300,7 +317,9 @@ export default function AdminMobileDetectorsPanel({
                                         />
                                     </td>
                                     <td>
-                                        <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                                        <Stack direction="row" spacing={0.5} useFlexGap sx={{
+                                            flexWrap: "wrap"
+                                        }}>
                                             <Button
                                                 type="button"
                                                 size="small"
@@ -406,7 +425,9 @@ export default function AdminMobileDetectorsPanel({
                         label={copy.colName}
                         value={newName}
                         onChange={(e) => setNewName(e.target.value)}
-                        inputProps={{ 'data-testid': 'admin-mobile-create-name' }}
+                        slotProps={{
+                            htmlInput: { 'data-testid': 'admin-mobile-create-name' }
+                        }}
                     />
                     <AdminDialogSelect
                         fullWidth
@@ -414,7 +435,7 @@ export default function AdminMobileDetectorsPanel({
                         label={copy.colDetectorType}
                         value={newType}
                         onChange={(e) => setNewType(e.target.value as MobileDetectorType)}
-                        inputProps={{ 'data-testid': 'admin-mobile-create-type' }}
+                        slotProps={{ htmlInput: { 'data-testid': 'admin-mobile-create-type' } }}
                     >
                         <MenuItem value="RS350">RS-350 Backpack</MenuItem>
                         <MenuItem value="KROMEK_D5">Kromek D5 Handheld</MenuItem>
@@ -432,7 +453,9 @@ export default function AdminMobileDetectorsPanel({
                                 label={copy.rpmHostLabel}
                                 value={newHost}
                                 onChange={(e) => setNewHost(e.target.value)}
-                                inputProps={{ 'data-testid': 'admin-mobile-create-host' }}
+                                slotProps={{
+                                    htmlInput: { 'data-testid': 'admin-mobile-create-host' }
+                                }}
                             />
                             <TextField
                                 size="small"
@@ -441,7 +464,9 @@ export default function AdminMobileDetectorsPanel({
                                 value={newPort}
                                 onChange={(e) => setNewPort(e.target.value)}
                                 sx={{ minInlineSize: 130 }}
-                                inputProps={{ 'data-testid': 'admin-mobile-create-port' }}
+                                slotProps={{
+                                    htmlInput: { 'data-testid': 'admin-mobile-create-port' }
+                                }}
                             />
                         </Stack>
                     )}
@@ -567,7 +592,9 @@ export default function AdminMobileDetectorsPanel({
                         description={copy.confirmDeleteLaneBody.replace('{name}', deleteTarget?.name ?? '')}
                         testId="admin-mobile-delete-caution"
                     />
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" sx={{
+                        color: "text.secondary"
+                    }}>
                         {copy.retireLaneHistoryNote ||
                             'Historical records (occupancies, alarms, N42 spectra, and reports) remain preserved in the Event Log, while the retired unit is hidden from the live Map and Status of Health.'}
                     </Typography>

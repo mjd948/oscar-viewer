@@ -30,16 +30,20 @@ export default function MapViewPage() {
     ),[])
 
     return (
-        <Grid container spacing={2} width={"100%"}>
-            <Grid item xs={12}>
-                <Stack direction="row" spacing={1.25} alignItems="center">
+        <Grid container spacing={2} sx={{
+            width: "100%"
+        }}>
+            <Grid size={12}>
+                <Stack direction="row" spacing={1.25} sx={{
+                    alignItems: "center"
+                }}>
                     <PlatformIconBadge iconKey="map" size="header" />
                     <Typography variant="h4">
                         { t('map') }
                     </Typography>
                 </Stack>
             </Grid>
-            <Grid item xs={12} sx={{ gap: 2, minWidth: 0 }}>
+            <Grid sx={{ gap: 2, minWidth: 0 }} size={12}>
                 <Paper variant='outlined' sx={{ padding: 1 }}>
                     <Map height="max(420px, calc(100vh - 156px))"/>
                 </Paper>

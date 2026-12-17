@@ -89,7 +89,9 @@ export default function HostAdminDiscoveryCard({
                         {t('hostAdminDiscoverReadOnlyNote')}
                     </Alert>
 
-                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25} alignItems={{ xs: 'stretch', sm: 'flex-start' }}>
+                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25} sx={{
+                        alignItems: { xs: 'stretch', sm: 'flex-start' }
+                    }}>
                         <TextField
                             size="small"
                             type="text"
@@ -104,10 +106,12 @@ export default function HostAdminDiscoveryCard({
                             }}
                             sx={{ minInlineSize: { xs: '100%', sm: 260 } }}
                             data-testid="host-admin-discover-iface"
-                            inputProps={{
-                                autoCorrect: 'off',
-                                autoCapitalize: 'none',
-                                spellCheck: false,
+                            slotProps={{
+                                htmlInput: {
+                                    autoCorrect: 'off',
+                                    autoCapitalize: 'none',
+                                    spellCheck: false,
+                                }
                             }}
                         />
                         <Button
@@ -160,7 +164,9 @@ export default function HostAdminDiscoveryCard({
                                     </table>
                                 </div>
                             ) : (
-                                <Typography variant="body2" color="text.secondary">
+                                <Typography variant="body2" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t('hostAdminDiscoverEmpty')}
                                 </Typography>
                             )}

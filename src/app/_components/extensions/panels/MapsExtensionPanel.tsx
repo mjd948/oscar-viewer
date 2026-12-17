@@ -70,10 +70,20 @@ export default function MapsExtensionPanel({
 
     return (
         <Grid container spacing={3}>
-            <Grid item xs={12} md={6}>
+            <Grid
+                size={{
+                    xs: 12,
+                    md: 6
+                }}>
                 <Card variant="outlined">
                     <CardContent>
-                        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
+                        <Stack
+                            direction="row"
+                            sx={{
+                                justifyContent: "space-between",
+                                alignItems: "center",
+                                mb: 1.5
+                            }}>
                             <Typography variant="h6" component="h2">
                                 Active Basemap Configuration
                             </Typography>
@@ -221,7 +231,11 @@ export default function MapsExtensionPanel({
                     </CardContent>
                 </Card>
             </Grid>
-            <Grid item xs={12} md={6}>
+            <Grid
+                size={{
+                    xs: 12,
+                    md: 6
+                }}>
                 <Card variant="outlined">
                     <CardContent>
                         <Typography variant="h6" component="h2" sx={{ mb: 1.5 }}>

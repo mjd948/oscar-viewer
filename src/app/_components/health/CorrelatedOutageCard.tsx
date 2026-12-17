@@ -7,7 +7,7 @@
 
 import React, {useContext} from "react";
 import {Box, Chip, Paper, Stack, Typography} from "@mui/material";
-import {HubRounded} from "@mui/icons-material";
+import HubRounded from "@mui/icons-material/HubRounded";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
@@ -58,14 +58,24 @@ export default function CorrelatedOutageCard({groups}: CorrelatedOutageCardProps
                         <Stack
                             direction={{xs: "column", sm: "row"}}
                             spacing={1}
-                            alignItems={{xs: "flex-start", sm: "center"}}
-                            justifyContent="space-between"
                             useFlexGap
-                            flexWrap="wrap"
-                        >
-                            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                            sx={{
+                                alignItems: {xs: "flex-start", sm: "center"},
+                                justifyContent: "space-between",
+                                flexWrap: "wrap"
+                            }}>
+                            <Stack
+                                direction="row"
+                                spacing={1}
+                                useFlexGap
+                                sx={{
+                                    alignItems: "center",
+                                    flexWrap: "wrap"
+                                }}>
                                 <HubRounded color="error" fontSize="small" aria-hidden="true"/>
-                                <Typography variant="subtitle2" component="h3" fontWeight={700}>
+                                <Typography variant="subtitle2" component="h3" sx={{
+                                    fontWeight: 700
+                                }}>
                                     {t("diagCorrelatedOutageTitle", {
                                         count: group.affectedLaneLabels.length || group.affectedLaneUids.length,
                                     })}
@@ -78,7 +88,9 @@ export default function CorrelatedOutageCard({groups}: CorrelatedOutageCardProps
                                     sx={{fontWeight: 700}}
                                 />
                             </Stack>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {formatDiagnosticTimestamp(group.occurredAt, intlLocale)}
                             </Typography>
                         </Stack>
@@ -89,7 +101,12 @@ export default function CorrelatedOutageCard({groups}: CorrelatedOutageCardProps
 
                         {group.affectedLaneLabels.length > 0 && (
                             <Box sx={{display: "flex", flexWrap: "wrap", gap: 0.75, alignItems: "center"}}>
-                                <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        color: "text.secondary",
+                                        fontWeight: 600
+                                    }}>
                                     {t("diagAffectedLanesLabel")}:
                                 </Typography>
                                 {group.affectedLaneLabels.map((laneLabel) => (

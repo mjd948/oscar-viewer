@@ -40,14 +40,20 @@ export default function SystemUpdateHubPanel({
                     <CardContent>
                         <Stack spacing={1.5}>
                             <Box>
-                                <Typography variant="h6" fontWeight={700}>
+                                <Typography variant="h6" sx={{
+                                    fontWeight: 700
+                                }}>
                                     {copy.hubUpdatesCardTitle}
                                 </Typography>
-                                <Typography variant="body2" color="text.secondary">
+                                <Typography variant="body2" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {copy.hubUpdatesCardDesc}
                                 </Typography>
                             </Box>
-                            <Stack direction="row" spacing={1.25} flexWrap="wrap" useFlexGap>
+                            <Stack direction="row" spacing={1.25} useFlexGap sx={{
+                                flexWrap: "wrap"
+                            }}>
                                 <Button
                                     component="a"
                                     href={buildHubSectionUrl(validExternalConsoleUrl, '#updates')}

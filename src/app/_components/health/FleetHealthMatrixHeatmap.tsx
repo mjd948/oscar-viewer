@@ -17,7 +17,7 @@ import {
     Typography,
     useTheme,
 } from "@mui/material";
-import {GridViewRounded} from "@mui/icons-material";
+import GridViewRounded from "@mui/icons-material/GridViewRounded";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import type {
@@ -132,29 +132,52 @@ export default function FleetHealthMatrixHeatmap({
                 <Stack
                     direction={{xs: "column", sm: "row"}}
                     spacing={1}
-                    alignItems={{xs: "flex-start", sm: "center"}}
-                    justifyContent="space-between"
                     useFlexGap
-                    flexWrap="wrap"
-                >
-                    <Stack direction="row" spacing={1} alignItems="center">
+                    sx={{
+                        alignItems: {xs: "flex-start", sm: "center"},
+                        justifyContent: "space-between",
+                        flexWrap: "wrap"
+                    }}>
+                    <Stack direction="row" spacing={1} sx={{
+                        alignItems: "center"
+                    }}>
                         <GridViewRounded fontSize="small" color="primary" aria-hidden="true"/>
                         <Box>
-                            <Typography variant="subtitle1" component="h3" fontWeight={700}>
+                            <Typography variant="subtitle1" component="h3" sx={{
+                                fontWeight: 700
+                            }}>
                                 {t("diagFleetMatrixTitle")}
                             </Typography>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("diagFleetMatrixSubtitle", {lanes: rows.length, days: visibleDays.length})}
                             </Typography>
                         </Box>
                     </Stack>
 
-                    <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
-                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                    <Stack
+                        direction="row"
+                        spacing={1.5}
+                        useFlexGap
+                        sx={{
+                            alignItems: "center",
+                            flexWrap: "wrap"
+                        }}>
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            useFlexGap
+                            sx={{
+                                alignItems: "center",
+                                flexWrap: "wrap"
+                            }}>
                             {legendStates.map((st) => {
                                 const colors = getStateColors(st, isDark);
                                 return (
-                                    <Stack key={st} direction="row" spacing={0.5} alignItems="center">
+                                    <Stack key={st} direction="row" spacing={0.5} sx={{
+                                        alignItems: "center"
+                                    }}>
                                         <Box
                                             component="span"
                                             aria-hidden="true"
@@ -176,7 +199,9 @@ export default function FleetHealthMatrixHeatmap({
                                         >
                                             {STATE_SYMBOLS[st]}
                                         </Box>
-                                        <Typography variant="caption" color="text.secondary">
+                                        <Typography variant="caption" sx={{
+                                            color: "text.secondary"
+                                        }}>
                                             {stateLabel(st)}
                                         </Typography>
                                     </Stack>

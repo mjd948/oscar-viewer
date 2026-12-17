@@ -8,7 +8,7 @@
 
 import React, {useEffect, useState} from "react";
 import {Box, Button, Stack} from "@mui/material";
-import {OpenInNewRounded} from "@mui/icons-material";
+import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import SubsystemDiagnosticsConsole from "@/app/_components/health/SubsystemDiagnosticsConsole";
 import {WidgetProps} from "@/app/_components/layout/WidgetTypes";

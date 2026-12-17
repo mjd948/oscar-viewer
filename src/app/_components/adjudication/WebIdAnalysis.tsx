@@ -17,7 +17,7 @@ import WebIdAnalysisResult from "@/lib/data/oscar/adjudication/WebId";
 import {WEB_ID_DEF} from "@/lib/data/Constants";
 import {EventType} from "osh-js/source/core/event/EventType";
 import {useLanguage} from '@/app/contexts/LanguageContext';
-import {getDataGridLocaleText, getIntlLocale} from '@/app/utils/LocaleUtils';
+import {getIntlLocale, useDataGridLocaleText} from '@/app/utils/LocaleUtils';
 import {removeRealtimeEventSubscription} from "@/lib/data/oscar/RealtimeEventNotification";
 
 
@@ -28,6 +28,7 @@ export default function WebIdAnalysis(props: {
     onWebIdResults?: (results: WebIdAnalysisResult[]) => void;
 }) {
     const {language, t} = useLanguage();
+    const dataGridLocaleText = useDataGridLocaleText(language);
     const laneMapRef = useContext(DataSourceContext).laneMapRef;
 
     const [webIdLog, setWebIdLog] = useState<any[]>([]);
@@ -385,7 +386,7 @@ export default function WebIdAnalysis(props: {
             </Stack>
             <Box sx={{ width: '100%' }}>
                 <DataGrid
-                    localeText={getDataGridLocaleText(language)}
+                    localeText={dataGridLocaleText}
                     rows={filteredLog}
                     columns={logColumns}
                     initialState={{
@@ -407,7 +408,9 @@ export default function WebIdAnalysis(props: {
             >
                 <DialogTitle>{expandDialog.title}</DialogTitle>
                 <DialogContent>
-                    <Typography whiteSpace="pre-wrap">{expandDialog.text}</Typography>
+                    <Typography sx={{
+                        whiteSpace: "pre-wrap"
+                    }}>{expandDialog.text}</Typography>
                 </DialogContent>
             </Dialog>
         </Stack>

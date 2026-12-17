@@ -123,8 +123,19 @@ export default function HostAdminRemoteAccessCard({
         >
             <Stack spacing={2}>
                 <Box>
-                    <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap sx={{ mb: 1.25 }}>
-                        <Typography variant="subtitle2" component="h4" fontWeight={700}>
+                    <Stack
+                        direction="row"
+                        spacing={1}
+                        useFlexGap
+                        sx={{
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            flexWrap: "wrap",
+                            mb: 1.25
+                        }}>
+                        <Typography variant="subtitle2" component="h4" sx={{
+                            fontWeight: 700
+                        }}>
                             {t('hostAdminRemoteEnrollHeading')}
                         </Typography>
                         <Button
@@ -167,10 +178,12 @@ export default function HostAdminRemoteAccessCard({
                                         setRemoteFormError(null);
                                     }}
                                     data-testid="host-admin-remote-domain"
-                                    inputProps={{
-                                        autoCorrect: 'off',
-                                        autoCapitalize: 'none',
-                                        spellCheck: false,
+                                    slotProps={{
+                                        htmlInput: {
+                                            autoCorrect: 'off',
+                                            autoCapitalize: 'none',
+                                            spellCheck: false,
+                                        }
                                     }}
                                 />
 
@@ -187,10 +200,12 @@ export default function HostAdminRemoteAccessCard({
                                         setRemoteFormError(null);
                                     }}
                                     data-testid="host-admin-remote-service"
-                                    inputProps={{
-                                        autoCorrect: 'off',
-                                        autoCapitalize: 'none',
-                                        spellCheck: false,
+                                    slotProps={{
+                                        htmlInput: {
+                                            autoCorrect: 'off',
+                                            autoCapitalize: 'none',
+                                            spellCheck: false,
+                                        }
                                     }}
                                 />
 
@@ -206,10 +221,12 @@ export default function HostAdminRemoteAccessCard({
                                         setRemoteFormError(null);
                                     }}
                                     data-testid="host-admin-remote-login-url"
-                                    inputProps={{
-                                        autoCorrect: 'off',
-                                        autoCapitalize: 'none',
-                                        spellCheck: false,
+                                    slotProps={{
+                                        htmlInput: {
+                                            autoCorrect: 'off',
+                                            autoCapitalize: 'none',
+                                            spellCheck: false,
+                                        }
                                     }}
                                 />
 
@@ -225,36 +242,38 @@ export default function HostAdminRemoteAccessCard({
                                         setRemoteFormError(null);
                                     }}
                                     data-testid="host-admin-remote-auth-key"
-                                    inputProps={{
-                                        'data-testid': 'host-admin-remote-auth-key-input',
-                                        autoComplete: 'new-password',
-                                        autoCorrect: 'off',
-                                        autoCapitalize: 'none',
-                                        spellCheck: false,
-                                    }}
-                                    InputProps={{
-                                        endAdornment: (
-                                            <InputAdornment position="end">
-                                                <IconButton
-                                                    type="button"
-                                                    size="small"
-                                                    edge="end"
-                                                    aria-pressed={showRemoteAuthKey}
-                                                    aria-label={
-                                                        showRemoteAuthKey
-                                                            ? t('hostAdminRemoteHideKeyAria')
-                                                            : t('hostAdminRemoteShowKeyAria')
-                                                    }
-                                                    onClick={() => setShowRemoteAuthKey((prev) => !prev)}
-                                                >
-                                                    {showRemoteAuthKey
-                                                        ? <VisibilityOffRoundedIcon fontSize="small" aria-hidden="true" />
-                                                        : <VisibilityRoundedIcon fontSize="small" aria-hidden="true" />}
-                                                </IconButton>
-                                            </InputAdornment>
-                                        ),
-                                    }}
-                                />
+                                    slotProps={{
+                                        input: {
+                                            endAdornment: (
+                                                <InputAdornment position="end">
+                                                    <IconButton
+                                                        type="button"
+                                                        size="small"
+                                                        edge="end"
+                                                        aria-pressed={showRemoteAuthKey}
+                                                        aria-label={
+                                                            showRemoteAuthKey
+                                                                ? t('hostAdminRemoteHideKeyAria')
+                                                                : t('hostAdminRemoteShowKeyAria')
+                                                        }
+                                                        onClick={() => setShowRemoteAuthKey((prev) => !prev)}
+                                                    >
+                                                        {showRemoteAuthKey
+                                                            ? <VisibilityOffRoundedIcon fontSize="small" aria-hidden="true" />
+                                                            : <VisibilityRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                    </IconButton>
+                                                </InputAdornment>
+                                            ),
+                                        },
+
+                                        htmlInput: {
+                                            'data-testid': 'host-admin-remote-auth-key-input',
+                                            autoComplete: 'new-password',
+                                            autoCorrect: 'off',
+                                            autoCapitalize: 'none',
+                                            spellCheck: false,
+                                        }
+                                    }} />
                             </Box>
 
                             <Alert severity="info" variant="outlined" icon={<ShieldRoundedIcon aria-hidden="true" />}>
@@ -287,10 +306,18 @@ export default function HostAdminRemoteAccessCard({
 
                 {/* Optional CAS RPM Edge Proxy */}
                 <Box>
-                    <Typography variant="subtitle2" component="h4" fontWeight={700} sx={{ mb: 1 }}>
+                    <Typography
+                        variant="subtitle2"
+                        component="h4"
+                        sx={{
+                            fontWeight: 700,
+                            mb: 1
+                        }}>
                         {t('hostAdminRpmProxyHeading')}
                     </Typography>
-                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                    <Stack direction="row" spacing={1} useFlexGap sx={{
+                        flexWrap: "wrap"
+                    }}>
                         <Button
                             type="button"
                             size="small"

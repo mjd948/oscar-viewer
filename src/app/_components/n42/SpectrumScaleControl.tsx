@@ -135,12 +135,14 @@ export function SpectrumScaleHeader({
     return (
         <Stack
             direction={{xs: "column", sm: "row"}}
-            alignItems={{xs: "flex-start", sm: "center"}}
-            justifyContent="space-between"
             spacing={1}
-            sx={{mb: 0.75, px: 0.5}}
             data-testid={`${chartId}-scale-header`}
-        >
+            sx={{
+                alignItems: {xs: "flex-start", sm: "center"},
+                justifyContent: "space-between",
+                mb: 0.75,
+                px: 0.5
+            }}>
             <Box sx={{display: "flex", alignItems: "center", flexWrap: "wrap", gap: 0.75}}>
                 <Chip
                     size="small"
@@ -149,7 +151,9 @@ export function SpectrumScaleHeader({
                     label={isLog ? t("countsLogBadge") : t("countsLinearBadge")}
                     sx={{fontWeight: 600}}
                 />
-                <Typography variant="caption" color="text.secondary">
+                <Typography variant="caption" sx={{
+                    color: "text.secondary"
+                }}>
                     {isLog ? t("spectrumScaleHintLog") : t("spectrumScaleHintLinear")}
                 </Typography>
             </Box>

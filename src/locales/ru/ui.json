@@ -1591,5 +1591,8 @@
   "globalAlarmPillLabel": "{lane} · {type}",
   "globalAlarmDismissPill": "Скрыть тревогу {type} на {lane}",
   "globalAlarmDismissAll": "Скрыть все",
-  "globalAlarmOverflowLabel": "Ещё +{count} в Журнале событий"
+  "globalAlarmOverflowLabel": "Ещё +{count} в Журнале событий",
+  "retainedMediaViewToggleAria": "Переключение между просмотром видео и снимков",
+  "retainedMediaViewVideo": "Видео",
+  "retainedMediaViewPictures": "Снимки"
 }

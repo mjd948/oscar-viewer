@@ -255,18 +255,34 @@ export default function TrainingSandboxLauncherCard({
             data-testid="help-training-sandbox-card"
         >
             <Stack spacing={1.25}>
-                <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap">
+                <Stack
+                    direction="row"
+                    spacing={1}
+                    useFlexGap
+                    sx={{
+                        alignItems: "center",
+                        flexWrap: "wrap"
+                    }}>
                     <SchoolRoundedIcon color="warning" fontSize="small" />
-                    <Typography variant="subtitle2" fontWeight={700}>
+                    <Typography variant="subtitle2" sx={{
+                        fontWeight: 700
+                    }}>
                         {copy.title}
                     </Typography>
                     <Chip size="small" color="warning" label={copy.badge} sx={{ fontWeight: 700, height: 22 }} />
                 </Stack>
 
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                }}>
                     {copy.desc}
                 </Typography>
-                <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                <Typography
+                    variant="caption"
+                    sx={{
+                        color: "text.secondary",
+                        display: "block"
+                    }}>
                     {copy.safetyNote}
                 </Typography>
 
@@ -287,7 +303,13 @@ export default function TrainingSandboxLauncherCard({
                             }}
                             data-testid="help-sandbox-what-to-know"
                         >
-                            <Typography variant="caption" fontWeight={700} sx={{ display: "block", mb: 0.5 }}>
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    fontWeight: 700,
+                                    display: "block",
+                                    mb: 0.5
+                                }}>
                                 {copy.whatToKnowTitle}
                             </Typography>
                             <Typography
@@ -307,12 +329,19 @@ export default function TrainingSandboxLauncherCard({
                                       )
                                     : copy.shutdownStopped(sandboxTtl)}
                             </Typography>
-                            <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    color: "text.secondary",
+                                    display: "block"
+                                }}>
                                 {copy.credentialsNote}
                             </Typography>
                         </Box>
 
-                        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+                        <Stack direction="row" spacing={1} useFlexGap sx={{
+                            flexWrap: "wrap"
+                        }}>
                             {onOpenGuidedWalkthrough && (
                                 <Button
                                     size="small"
@@ -402,7 +431,9 @@ export default function TrainingSandboxLauncherCard({
                             )}
                         </Stack>
 
-                        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+                        <Stack direction="row" spacing={1} useFlexGap sx={{
+                            flexWrap: "wrap"
+                        }}>
                             <Button
                                 size="small"
                                 variant="outlined"
@@ -426,7 +457,9 @@ export default function TrainingSandboxLauncherCard({
                         </Stack>
 
                         {hostStatus && !hostStatus.agentActive && (
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {copy.bridgeNote} <code>{hostStatus.linuxEnableBridgeCommand}</code> /{" "}
                                 <code>{hostStatus.windowsEnableBridgeCommand}</code>
                             </Typography>

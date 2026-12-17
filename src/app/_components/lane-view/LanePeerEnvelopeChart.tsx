@@ -18,7 +18,8 @@ import {
     Typography,
     useTheme,
 } from "@mui/material";
-import {BuildRounded, TimelineRounded} from "@mui/icons-material";
+import BuildRounded from "@mui/icons-material/BuildRounded";
+import TimelineRounded from "@mui/icons-material/TimelineRounded";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
 import {DETECTOR_COLORS} from "@/app/utils/ChartUtils";
@@ -248,20 +249,37 @@ export default function LanePeerEnvelopeChart({
                 <Stack
                     direction={{xs: "column", sm: "row"}}
                     spacing={1}
-                    alignItems={{xs: "flex-start", sm: "center"}}
-                    justifyContent="space-between"
                     useFlexGap
-                    flexWrap="wrap"
-                >
-                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                    sx={{
+                        alignItems: {xs: "flex-start", sm: "center"},
+                        justifyContent: "space-between",
+                        flexWrap: "wrap"
+                    }}>
+                    <Stack
+                        direction="row"
+                        spacing={1}
+                        useFlexGap
+                        sx={{
+                            alignItems: "center",
+                            flexWrap: "wrap"
+                        }}>
                         <TimelineRounded fontSize="small" color="primary" aria-hidden="true"/>
-                        <Typography variant="subtitle2" component="h3" fontWeight={700}>
+                        <Typography variant="subtitle2" component="h3" sx={{
+                            fontWeight: 700
+                        }}>
                             {t("diagPeerEnvelopeTitle")}
                         </Typography>
                         <Chip size="small" variant="outlined" label={peerModeLabel}/>
                     </Stack>
 
-                    <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" useFlexGap>
+                    <Stack
+                        direction="row"
+                        spacing={1.25}
+                        useFlexGap
+                        sx={{
+                            alignItems: "center",
+                            flexWrap: "wrap"
+                        }}>
                         {maxChannels > 0 && (
                             <FormControlLabel
                                 control={
@@ -269,11 +287,15 @@ export default function LanePeerEnvelopeChart({
                                         size="small"
                                         checked={showPerChannel}
                                         onChange={(_e, checked) => setShowPerChannel(checked)}
-                                        inputProps={{"aria-label": t("diagShowPerChannelToggle")}}
+                                        slotProps={{
+                                            input: {"aria-label": t("diagShowPerChannelToggle")}
+                                        }}
                                     />
                                 }
                                 label={
-                                    <Typography variant="caption" color="text.secondary">
+                                    <Typography variant="caption" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         {metric === "gamma"
                                             ? t("diagShowPerChannelGamma")
                                             : t("diagShowPerChannelNeutron")}
@@ -426,25 +448,42 @@ export default function LanePeerEnvelopeChart({
                 </Box>
 
                 {/* Legend */}
-                <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
+                <Stack
+                    direction="row"
+                    spacing={1.5}
+                    useFlexGap
+                    sx={{
+                        alignItems: "center",
+                        flexWrap: "wrap"
+                    }}>
                     {!showPerChannel ? (
-                        <Stack direction="row" spacing={0.5} alignItems="center">
+                        <Stack direction="row" spacing={0.5} sx={{
+                            alignItems: "center"
+                        }}>
                             <Box component="span" sx={{width: 14, height: 3, bgcolor: laneStroke, borderRadius: 1}}/>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {laneLabel} ({metric === "gamma" ? t("gamma") : t("neutron")} CPS)
                             </Typography>
                         </Stack>
                     ) : (
                         chartModel.channelPolylines.map((ch) => (
-                            <Stack key={ch.label} direction="row" spacing={0.5} alignItems="center">
+                            <Stack key={ch.label} direction="row" spacing={0.5} sx={{
+                                alignItems: "center"
+                            }}>
                                 <Box component="span" sx={{width: 12, height: 3, bgcolor: ch.color, borderRadius: 1}}/>
-                                <Typography variant="caption" color="text.secondary">{ch.label}</Typography>
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>{ch.label}</Typography>
                             </Stack>
                         ))
                     )}
 
                     {chartModel.ribbonPolygon && (
-                        <Stack direction="row" spacing={0.5} alignItems="center">
+                        <Stack direction="row" spacing={0.5} sx={{
+                            alignItems: "center"
+                        }}>
                             <Box
                                 component="span"
                                 sx={{
@@ -455,16 +494,22 @@ export default function LanePeerEnvelopeChart({
                                     borderColor: medianStroke,
                                 }}
                             />
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("diagPeerRibbonLegend")}
                             </Typography>
                         </Stack>
                     )}
 
                     {chartModel.annotationMarkers.length > 0 && (
-                        <Stack direction="row" spacing={0.5} alignItems="center">
+                        <Stack direction="row" spacing={0.5} sx={{
+                            alignItems: "center"
+                        }}>
                             <BuildRounded sx={{fontSize: 13, color: markerStroke}} aria-hidden="true"/>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("diagServiceMarkersCount", {count: chartModel.annotationMarkers.length})}
                             </Typography>
                         </Stack>
@@ -473,7 +518,9 @@ export default function LanePeerEnvelopeChart({
 
                 {/* Service annotation details list */}
                 {chartModel.annotationMarkers.length > 0 && (
-                    <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                    <Stack direction="row" spacing={0.75} useFlexGap sx={{
+                        flexWrap: "wrap"
+                    }}>
                         {chartModel.annotationMarkers.map(({ann}) => (
                             <Chip
                                 key={`chip-${ann.annotationId}`}

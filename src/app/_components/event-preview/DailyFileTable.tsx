@@ -18,7 +18,7 @@ import {
 } from "@/lib/data/oscar/Utilities";
 import DataStream from "osh-js/source/core/sweapi/datastream/DataStream";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
-import {Download} from "@mui/icons-material";
+import Download from "@mui/icons-material/Download";
 import IconButton from "@mui/material/IconButton";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
@@ -180,7 +180,7 @@ export default function DailyFileTable(props: { event: EventTableData; fetchImpl
         URL.revokeObjectURL(url);
     }
 
-    return(
+    return (
         <Box sx={{
             height: 300,
             width: '100%',
@@ -189,7 +189,14 @@ export default function DailyFileTable(props: { event: EventTableData; fetchImpl
             minInlineSize: 0,
             '@media print': { height: 'auto', overflow: 'visible' },
         }}>
-            <Stack direction="row" spacing={1} alignItems="center" sx={{ px: 1, pt: 0.5 }}>
+            <Stack
+                direction="row"
+                spacing={1}
+                sx={{
+                    alignItems: "center",
+                    px: 1,
+                    pt: 0.5
+                }}>
                 <Typography variant="h5" sx={{ textWrap: 'balance' }}>
                     {t('dailyFileOccupancy')}
                 </Typography>
@@ -238,5 +245,5 @@ export default function DailyFileTable(props: { event: EventTableData; fetchImpl
                 {logs.join('\n')}
             </Box>
         </Box>
-    )
+    );
 }

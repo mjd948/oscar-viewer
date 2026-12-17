@@ -27,13 +27,11 @@ import {
     Stack,
     Typography,
 } from "@mui/material";
-import {
-    CheckCircleRounded,
-    DownloadRounded,
-    ErrorRounded,
-    PrivacyTipRounded,
-    RefreshRounded,
-} from "@mui/icons-material";
+import CheckCircleRounded from "@mui/icons-material/CheckCircleRounded";
+import DownloadRounded from "@mui/icons-material/DownloadRounded";
+import ErrorRounded from "@mui/icons-material/ErrorRounded";
+import PrivacyTipRounded from "@mui/icons-material/PrivacyTipRounded";
+import RefreshRounded from "@mui/icons-material/RefreshRounded";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {
     downloadFleetReliabilityExport,
@@ -180,7 +178,9 @@ export default function FleetReliabilityExportDialog({
             data-testid="fleet-reliability-export-dialog"
         >
             <DialogTitle id={titleId}>
-                <Stack direction="row" spacing={1} alignItems="center">
+                <Stack direction="row" spacing={1} sx={{
+                    alignItems: "center"
+                }}>
                     <PrivacyTipRounded color="primary" aria-hidden="true"/>
                     <span>{t("diagFleetExportTitle")}</span>
                 </Stack>
@@ -257,10 +257,19 @@ export default function FleetReliabilityExportDialog({
                     </FormControl>
 
                     <Box>
-                        <Typography variant="caption" color="text.secondary" fontWeight={600} display="block" sx={{mb: 0.75}}>
+                        <Typography
+                            variant="caption"
+                            sx={{
+                                color: "text.secondary",
+                                fontWeight: 600,
+                                display: "block",
+                                mb: 0.75
+                            }}>
                             {t("diagFleetExportClimateTagsLabel")}
                         </Typography>
-                        <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                        <Stack direction="row" spacing={0.75} useFlexGap sx={{
+                            flexWrap: "wrap"
+                        }}>
                             {CLIMATE_TAG_OPTIONS.map((opt) => {
                                 const selected = climateTags.includes(opt.value);
                                 return (
@@ -287,9 +296,17 @@ export default function FleetReliabilityExportDialog({
                     )}
 
                     {loadingPreview ? (
-                        <Stack direction="row" spacing={1.25} alignItems="center" sx={{py: 2}}>
+                        <Stack
+                            direction="row"
+                            spacing={1.25}
+                            sx={{
+                                alignItems: "center",
+                                py: 2
+                            }}>
                             <CircularProgress size={20} aria-label={t("diagFleetExportGeneratingPreview")}/>
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("diagFleetExportGeneratingPreview")}
                             </Typography>
                         </Stack>
@@ -305,12 +322,24 @@ export default function FleetReliabilityExportDialog({
                                 }}
                             >
                                 <Stack spacing={1}>
-                                    <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap>
-                                        <Stack direction="row" spacing={0.75} alignItems="center">
+                                    <Stack
+                                        direction="row"
+                                        spacing={1}
+                                        useFlexGap
+                                        sx={{
+                                            alignItems: "center",
+                                            justifyContent: "space-between",
+                                            flexWrap: "wrap"
+                                        }}>
+                                        <Stack direction="row" spacing={0.75} sx={{
+                                            alignItems: "center"
+                                        }}>
                                             {checklist.passed
                                                 ? <CheckCircleRounded color="success" fontSize="small" aria-hidden="true"/>
                                                 : <ErrorRounded color="error" fontSize="small" aria-hidden="true"/>}
-                                            <Typography variant="subtitle2" fontWeight={700}>
+                                            <Typography variant="subtitle2" sx={{
+                                                fontWeight: 700
+                                            }}>
                                                 {checklist.passed
                                                     ? t("diagPrivacyChecklistPassed")
                                                     : t("diagPrivacyChecklistFailed")}
@@ -328,7 +357,9 @@ export default function FleetReliabilityExportDialog({
                                         </Button>
                                     </Stack>
 
-                                    <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                                    <Stack direction="row" spacing={0.75} useFlexGap sx={{
+                                        flexWrap: "wrap"
+                                    }}>
                                         {checklistItems.map((item) => {
                                             const clean = item.count === 0;
                                             return (

@@ -49,9 +49,11 @@ export default function TimeRangeSelect(props: {
                 value={props.timeRange}
                 onChange={handleChange}
                 MenuProps={{
-                    MenuListProps: {
-                        style: {
-                            maxHeight: 300
+                    slotProps: {
+                        list: {
+                            style: {
+                                maxHeight: 300
+                            }
                         }
                     }
                 }}

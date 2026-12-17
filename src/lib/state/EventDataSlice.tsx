@@ -337,6 +337,11 @@ export const Slice = createSlice({
             const id = action.payload?.trim();
             if (!id || !state.recentAlarmBannerEvents) return;
             delete state.recentAlarmBannerEvents[id];
+            for (const [key, entry] of Object.entries(state.recentAlarmBannerEvents)) {
+                if (entry.eventId === id || entry.eventData?.occupancyObsId === id) {
+                    delete state.recentAlarmBannerEvents[key];
+                }
+            }
         },
         dismissLiveAlarm(state, action: PayloadAction<string>) {
             const laneName = action.payload?.trim();

@@ -212,10 +212,21 @@ export function MobileDetectorSummaryCard({
             sx={{p: 2.5, height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 2}}
         >
             <Stack spacing={1.5}>
-                <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" flexWrap="wrap">
-                    <Stack direction="row" spacing={1} alignItems="center">
+                <Stack
+                    direction="row"
+                    spacing={1}
+                    sx={{
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        flexWrap: "wrap"
+                    }}>
+                    <Stack direction="row" spacing={1} sx={{
+                        alignItems: "center"
+                    }}>
                         <DirectionsWalkRoundedIcon color="primary"/>
-                        <Typography variant="subtitle1" fontWeight={700}>
+                        <Typography variant="subtitle1" sx={{
+                            fontWeight: 700
+                        }}>
                             {currentLane} · {detectorModel}
                         </Typography>
                     </Stack>
@@ -229,11 +240,23 @@ export function MobileDetectorSummaryCard({
                 </Stack>
                 <Divider/>
                 <Grid container spacing={1.5}>
-                    <Grid item xs={12} sm={6}>
-                        <Typography variant="caption" color="text.secondary">
+                    <Grid
+                        size={{
+                            xs: 12,
+                            sm: 6
+                        }}>
+                        <Typography variant="caption" sx={{
+                            color: "text.secondary"
+                        }}>
                             {t("gpsLocation")}
                         </Typography>
-                        <Stack direction="row" spacing={0.75} alignItems="center" sx={{mt: 0.25}}>
+                        <Stack
+                            direction="row"
+                            spacing={0.75}
+                            sx={{
+                                alignItems: "center",
+                                mt: 0.25
+                            }}>
                             {hasValidGps ? (
                                 <>
                                     <GpsFixedRoundedIcon fontSize="small" color="success"/>
@@ -244,15 +267,23 @@ export function MobileDetectorSummaryCard({
                             ) : (
                                 <>
                                     <GpsOffRoundedIcon fontSize="small" color="disabled"/>
-                                    <Typography variant="body2" color="text.secondary" data-testid="mobile-detector-gps-indoor">
+                                    <Typography variant="body2" data-testid="mobile-detector-gps-indoor" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         {t("mobileGpsUnavailable")}
                                     </Typography>
                                 </>
                             )}
                         </Stack>
                     </Grid>
-                    <Grid item xs={12} sm={6}>
-                        <Typography variant="caption" color="text.secondary">
+                    <Grid
+                        size={{
+                            xs: 12,
+                            sm: 6
+                        }}>
+                        <Typography variant="caption" sx={{
+                            color: "text.secondary"
+                        }}>
                             {t("lastUpdate")}
                         </Typography>
                         <Typography variant="body2" sx={{mt: 0.25}}>
@@ -260,38 +291,64 @@ export function MobileDetectorSummaryCard({
                         </Typography>
                     </Grid>
                     {telemetry.doseRateUsvH != null && (
-                        <Grid item xs={6} sm={4}>
-                            <Typography variant="caption" color="text.secondary">
+                        <Grid
+                            size={{
+                                xs: 6,
+                                sm: 4
+                            }}>
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("estimatedDose")}
                             </Typography>
-                            <Typography variant="body2" fontWeight={600}>
+                            <Typography variant="body2" sx={{
+                                fontWeight: 600
+                            }}>
                                 {telemetry.doseRateUsvH.toFixed(3)} µSv/h
                             </Typography>
                         </Grid>
                     )}
                     {telemetry.gammaCounts != null && (
-                        <Grid item xs={6} sm={4}>
-                            <Typography variant="caption" color="text.secondary">
+                        <Grid
+                            size={{
+                                xs: 6,
+                                sm: 4
+                            }}>
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("gamma")}
                             </Typography>
-                            <Typography variant="body2" fontWeight={600}>
+                            <Typography variant="body2" sx={{
+                                fontWeight: 600
+                            }}>
                                 {telemetry.gammaCounts.toLocaleString()} {t("counts")}
                             </Typography>
                         </Grid>
                     )}
                     {telemetry.neutronCounts != null && (
-                        <Grid item xs={6} sm={4}>
-                            <Typography variant="caption" color="text.secondary">
+                        <Grid
+                            size={{
+                                xs: 6,
+                                sm: 4
+                            }}>
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("neutron")}
                             </Typography>
-                            <Typography variant="body2" fontWeight={600}>
+                            <Typography variant="body2" sx={{
+                                fontWeight: 600
+                            }}>
                                 {telemetry.neutronCounts.toLocaleString()} {t("counts")}
                             </Typography>
                         </Grid>
                     )}
                 </Grid>
             </Stack>
-            <Typography variant="caption" color="text.secondary">
+            <Typography variant="caption" sx={{
+                color: "text.secondary"
+            }}>
                 {t("mobileFaultsNotMonitored")}
             </Typography>
         </Paper>
@@ -344,10 +401,14 @@ export default function KromekD5LaneView({
     return (
         <>
             <Grid container spacing={2} sx={{width: "100%", mt: 1}} data-testid="kromek-d5-lane-view">
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <Paper variant="outlined" sx={{width: "100%", p: 2, overflow: "hidden"}}>
                         <Grid container spacing={2}>
-                            <Grid item xs={12} md={7}>
+                            <Grid
+                                size={{
+                                    xs: 12,
+                                    md: 7
+                                }}>
                                 <N42Chart
                                     laneName={currentLane}
                                     datasource={spectrumSource}
@@ -357,7 +418,11 @@ export default function KromekD5LaneView({
                                     chartId={`chart-d5-spectrum-${instanceId ?? currentLane}`}
                                 />
                             </Grid>
-                            <Grid item xs={12} md={5}>
+                            <Grid
+                                size={{
+                                    xs: 12,
+                                    md: 5
+                                }}>
                                 {hasCameras ? (
                                     <VideoMedia currentLane={currentLane}/>
                                 ) : (
@@ -370,7 +435,7 @@ export default function KromekD5LaneView({
             </Grid>
 
             <Grid container spacing={2} sx={{width: "100%", mt: 1}}>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <Paper variant="outlined" sx={{width: "100%", p: 2}}>
                         <Box sx={{width: "100%", height: {xs: 400, sm: 500, md: 600, lg: 800}}}>
                             <EventTable
@@ -436,10 +501,14 @@ export function PhoneDetectorLaneView({
     return (
         <>
             <Grid container spacing={2} sx={{width: "100%", mt: 1}} data-testid="phone-detector-lane-view">
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <Paper variant="outlined" sx={{width: "100%", p: 2, overflow: "hidden"}}>
                         <Grid container spacing={2}>
-                            <Grid item xs={12} md={7}>
+                            <Grid
+                                size={{
+                                    xs: 12,
+                                    md: 7
+                                }}>
                                 <ChartLane
                                     laneName={currentLane}
                                     setChartReady={setChartReady}
@@ -450,7 +519,11 @@ export function PhoneDetectorLaneView({
                                     }}
                                 />
                             </Grid>
-                            <Grid item xs={12} md={5}>
+                            <Grid
+                                size={{
+                                    xs: 12,
+                                    md: 5
+                                }}>
                                 <MobileDetectorSummaryCard entry={entry} currentLane={currentLane}/>
                             </Grid>
                         </Grid>
@@ -459,7 +532,7 @@ export function PhoneDetectorLaneView({
             </Grid>
 
             <Grid container spacing={2} sx={{width: "100%", mt: 1}}>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <Paper variant="outlined" sx={{width: "100%", p: 2}}>
                         <Box sx={{width: "100%", height: {xs: 400, sm: 500, md: 600, lg: 800}}}>
                             <EventTable

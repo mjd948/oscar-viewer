@@ -37,9 +37,10 @@ export default function EventUuidLookup() {
             onSubmit={submit}
             direction={{xs: "column", sm: "row"}}
             spacing={1}
-            alignItems={{sm: "flex-start"}}
-            sx={{width: {xs: "100%", md: "auto"}}}
-        >
+            sx={{
+                alignItems: {sm: "flex-start"},
+                width: {xs: "100%", md: "auto"}
+            }}>
             <TextField
                 data-testid="event-uuid-search-input"
                 size="small"
@@ -51,8 +52,10 @@ export default function EventUuidLookup() {
                 }}
                 error={error}
                 helperText={error ? t("occupancyUuidInvalid") : t("occupancyUuidSearchHelp")}
-                inputProps={{maxLength: 128}}
                 sx={{minWidth: {sm: 360}}}
+                slotProps={{
+                    htmlInput: {maxLength: 128}
+                }}
             />
             <Button
                 data-testid="event-uuid-search-submit"

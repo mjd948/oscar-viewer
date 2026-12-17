@@ -89,7 +89,9 @@ export default function EventTableConfigForm({draft, onChange}: WidgetConfigForm
                 includeRetired
             />
 
-            <Typography variant="caption" color="text.secondary">{t('eventTableWidgetFilterHint')}</Typography>
+            <Typography variant="caption" sx={{
+                color: "text.secondary"
+            }}>{t('eventTableWidgetFilterHint')}</Typography>
         </Stack>
     );
 }

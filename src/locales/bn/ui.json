@@ -1591,5 +1591,8 @@
   "globalAlarmPillLabel": "{lane} · {type}",
   "globalAlarmDismissPill": "{lane} {type} অ্যালার্ম বাতিল করুন",
   "globalAlarmDismissAll": "সব বাতিল করুন",
-  "globalAlarmOverflowLabel": "ইভেন্ট লগে আরও +{count}টি"
+  "globalAlarmOverflowLabel": "ইভেন্ট লগে আরও +{count}টি",
+  "retainedMediaViewToggleAria": "ভিডিও এবং ছবির দৃশ্যের মধ্যে পরিবর্তন করুন",
+  "retainedMediaViewVideo": "ভিডিও",
+  "retainedMediaViewPictures": "ছবি"
 }

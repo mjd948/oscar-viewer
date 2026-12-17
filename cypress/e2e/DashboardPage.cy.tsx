@@ -164,7 +164,7 @@ describe('Dashboard', () => {
             cy.get('.MuiDataGrid-row.selected-row')
                 .should('exist');
 
-            cy.get('[data-testid="CloseRoundedIcon"]')
+            cy.get('button[aria-label="Close"]')
                 .click({force: true}); //click close button
 
             // event preview should not exist
@@ -316,7 +316,7 @@ describe('Dashboard', () => {
             cy.get('.MuiDataGrid-row.selected-row')
                 .should('exist');
 
-            cy.get('[data-testid="CloseRoundedIcon"]')
+            cy.get('button[aria-label="Close"]')
                 .click({force: true}); //click close button
 
             // event preview should not exist
@@ -331,8 +331,7 @@ describe('Dashboard', () => {
 
     describe('Lane Status', () => {
         it.skip('should navigate to a rapiscan lane', () => {
-            cy.get('[data-testid="CheckCircleIcon"]')
-                .get('[aria-label="Rap Lane"]')
+            cy.get('[aria-label="Rap Lane"]')
                 .should('be.visible')
                 .click();
 
@@ -349,7 +348,7 @@ describe('Dashboard', () => {
 
         it.skip('should navigate to an aspect lane', () => {
 
-            cy.get('[data-testid="CheckCircleIcon"]').get('[aria-label="Aspect Lane"]')
+            cy.get('[aria-label="Aspect Lane"]')
                 .should('be.visible')
                 .click();
 

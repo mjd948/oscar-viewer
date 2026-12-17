@@ -979,7 +979,13 @@ export default function VehiclePassComparisonDialog({
                 id={dialogTitleId}
                 sx={{display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, pb: 1}}
             >
-                <Stack direction="row" spacing={1.25} alignItems="center" sx={{minInlineSize: 0}}>
+                <Stack
+                    direction="row"
+                    spacing={1.25}
+                    sx={{
+                        alignItems: "center",
+                        minInlineSize: 0
+                    }}>
                     <CompareArrowsRoundedIcon color="primary" aria-hidden="true" />
                     <Box sx={{minInlineSize: 0}}>
                         <Typography variant="h6" component="span" sx={{fontWeight: 700}}>
@@ -993,7 +999,9 @@ export default function VehiclePassComparisonDialog({
                         />
                     </Box>
                 </Stack>
-                <Stack direction="row" spacing={0.5} alignItems="center">
+                <Stack direction="row" spacing={0.5} sx={{
+                    alignItems: "center"
+                }}>
                     {correlatedUffMatch && (
                         <Button
                             type="button"
@@ -1049,13 +1057,17 @@ export default function VehiclePassComparisonDialog({
                             data-testid="vehicle-incident-kpi-strip"
                         >
                             <Paper variant="outlined" sx={{p: 1.25}}>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t("vehicleTotalPasses")}
                                 </Typography>
                                 <Typography variant="h6" sx={{fontVariantNumeric: "tabular-nums", fontWeight: 700}}>
                                     {summary.totalPasses}
                                 </Typography>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t("vehicleLanesAndNodes", {
                                         lanes: summary.distinctLanes,
                                         nodes: summary.distinctNodes,
@@ -1064,7 +1076,9 @@ export default function VehiclePassComparisonDialog({
                             </Paper>
 
                             <Paper variant="outlined" sx={{p: 1.25}}>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t("vehicleAlarmingPasses")}
                                 </Typography>
                                 <Typography
@@ -1074,7 +1088,9 @@ export default function VehiclePassComparisonDialog({
                                 >
                                     {summary.alarmingPasses}
                                 </Typography>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t("vehicleOpenAndEmlCounts", {
                                         open: summary.openAlarmPasses,
                                         eml: summary.emlAutoReleasePasses,
@@ -1083,13 +1099,17 @@ export default function VehiclePassComparisonDialog({
                             </Paper>
 
                             <Paper variant="outlined" sx={{p: 1.25}}>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t("vehicleSpectroscopicPasses")}
                                 </Typography>
                                 <Typography variant="h6" sx={{fontVariantNumeric: "tabular-nums", fontWeight: 700}}>
                                     {summary.spectroscopicPasses}
                                 </Typography>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {summary.confirmedIsotopes.length > 0
                                         ? summary.confirmedIsotopes.join(", ")
                                         : t("noIsotopes")}
@@ -1097,7 +1117,9 @@ export default function VehiclePassComparisonDialog({
                             </Paper>
 
                             <Paper variant="outlined" sx={{p: 1.25}}>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t("vehicleLatestDisposition")}
                                 </Typography>
                                 <Typography
@@ -1126,9 +1148,18 @@ export default function VehiclePassComparisonDialog({
 
                     {/* Loading indicator */}
                     {loading && (
-                        <Stack direction="row" spacing={1.5} alignItems="center" justifyContent="center" py={3}>
+                        <Stack
+                            direction="row"
+                            spacing={1.5}
+                            sx={{
+                                alignItems: "center",
+                                justifyContent: "center",
+                                py: 3
+                            }}>
                             <CircularProgress size={22} />
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("vehicleSearchingNodes")}
                             </Typography>
                         </Stack>
@@ -1218,7 +1249,9 @@ export default function VehiclePassComparisonDialog({
                                 <thead>
                                     <tr>
                                         <th scope="col">
-                                            <Stack direction="row" spacing={0.5} alignItems="center">
+                                            <Stack direction="row" spacing={0.5} sx={{
+                                                alignItems: "center"
+                                            }}>
                                                 {openAlarmPasses.length > 0 && (
                                                     <Checkbox
                                                         size="small"
@@ -1231,8 +1264,10 @@ export default function VehiclePassComparisonDialog({
                                                             && selectedPasses.length < openAlarmPasses.length
                                                         }
                                                         onChange={handleToggleAllOpen}
-                                                        inputProps={{
-                                                            "aria-label": t("vehicleSelectAllOpenAlarms"),
+                                                        slotProps={{
+                                                            input: {
+                                                                "aria-label": t("vehicleSelectAllOpenAlarms"),
+                                                            }
                                                         }}
                                                     />
                                                 )}
@@ -1276,14 +1311,18 @@ export default function VehiclePassComparisonDialog({
                                                 }
                                             >
                                                 <th scope="row">
-                                                    <Stack direction="row" spacing={0.5} alignItems="center">
+                                                    <Stack direction="row" spacing={0.5} sx={{
+                                                        alignItems: "center"
+                                                    }}>
                                                         {isOpen ? (
                                                             <Checkbox
                                                                 size="small"
                                                                 checked={selectedPassKeys.has(pass.compositeKey)}
                                                                 onChange={() => handleTogglePass(pass.compositeKey)}
-                                                                inputProps={{
-                                                                    "aria-label": `${t("vehiclePassColumn")} #${idx + 1}`,
+                                                                slotProps={{
+                                                                    input: {
+                                                                        "aria-label": `${t("vehiclePassColumn")} #${idx + 1}`,
+                                                                    }
                                                                 }}
                                                             />
                                                         ) : null}
@@ -1297,7 +1336,13 @@ export default function VehiclePassComparisonDialog({
                                                 </th>
                                                 <td>
                                                     <Stack spacing={0.25}>
-                                                        <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap">
+                                                        <Stack
+                                                            direction="row"
+                                                            spacing={0.5}
+                                                            sx={{
+                                                                alignItems: "center",
+                                                                flexWrap: "wrap"
+                                                            }}>
                                                             <Typography variant="body2" sx={{fontWeight: 600}}>
                                                                 {pass.laneName}
                                                             </Typography>
@@ -1317,7 +1362,9 @@ export default function VehiclePassComparisonDialog({
                                                                 />
                                                             )}
                                                         </Stack>
-                                                        <Typography variant="caption" color="text.secondary">
+                                                        <Typography variant="caption" sx={{
+                                                            color: "text.secondary"
+                                                        }}>
                                                             {`${pass.nodeName} · #${pass.occupancyCount}`}
                                                         </Typography>
                                                     </Stack>
@@ -1329,7 +1376,9 @@ export default function VehiclePassComparisonDialog({
                                                                 ? new Date(passMs).toLocaleString(locale)
                                                                 : pass.startTime || "—"}
                                                         </Typography>
-                                                        <Typography variant="caption" color="text.secondary">
+                                                        <Typography variant="caption" sx={{
+                                                            color: "text.secondary"
+                                                        }}>
                                                             {idx === 0
                                                                 ? `${t("vehicleInitialPass")} (${pass.durationSeconds.toFixed(1)}s)`
                                                                 : `${formatElapsedOffset(deltaSeconds)} (${pass.durationSeconds.toFixed(1)}s)`}
@@ -1355,7 +1404,9 @@ export default function VehiclePassComparisonDialog({
                                                         {`G: ${pass.maxGammaCount.toLocaleString(locale)} / N: ${pass.maxNeutronCount.toLocaleString(locale)}`}
                                                     </Typography>
                                                     {pass.neutronBackground > 0 && (
-                                                        <Typography variant="caption" color="text.secondary">
+                                                        <Typography variant="caption" sx={{
+                                                            color: "text.secondary"
+                                                        }}>
                                                             {`NB: ${pass.neutronBackground.toFixed(1)}`}
                                                         </Typography>
                                                     )}
@@ -1369,13 +1420,21 @@ export default function VehiclePassComparisonDialog({
                                                             </Typography>
                                                         )}
                                                         {pass.webIdAnalyses.map((w, wIdx) => (
-                                                            <Typography key={`${w.obsId}-${wIdx}`} variant="caption" color="secondary.main" sx={{fontWeight: 600}}>
+                                                            <Typography
+                                                                key={`${w.obsId}-${wIdx}`}
+                                                                variant="caption"
+                                                                sx={{
+                                                                    color: "secondary.main",
+                                                                    fontWeight: 600
+                                                                }}>
                                                                 {`WebID: ${w.isotopeString || w.isotopes.join(", ") || "—"}`}
                                                                 {w.drf ? ` [${w.drf}]` : ""}
                                                             </Typography>
                                                         ))}
                                                         {pass.confirmedIsotopes.length > 0 && (
-                                                            <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                                                            <Stack direction="row" spacing={0.5} useFlexGap sx={{
+                                                                flexWrap: "wrap"
+                                                            }}>
                                                                 {pass.confirmedIsotopes.map(iso => (
                                                                     <Chip
                                                                         key={iso}
@@ -1391,7 +1450,9 @@ export default function VehiclePassComparisonDialog({
                                                         {!pass.eml?.decision
                                                             && pass.webIdAnalyses.length === 0
                                                             && pass.confirmedIsotopes.length === 0 && (
-                                                            <Typography variant="caption" color="text.secondary">
+                                                            <Typography variant="caption" sx={{
+                                                                color: "text.secondary"
+                                                            }}>
                                                                 —
                                                             </Typography>
                                                         )}
@@ -1402,7 +1463,9 @@ export default function VehiclePassComparisonDialog({
                                                         <Typography variant="body2" sx={{fontFamily: "monospace", fontWeight: 600}}>
                                                             {pass.vehicleId || "—"}
                                                         </Typography>
-                                                        <Typography variant="caption" color="text.secondary">
+                                                        <Typography variant="caption" sx={{
+                                                            color: "text.secondary"
+                                                        }}>
                                                             {pass.vehicleIdSource === "both"
                                                                 ? t("vehicleSourceBoth")
                                                                 : pass.vehicleIdSource === "ocr"
@@ -1417,7 +1480,9 @@ export default function VehiclePassComparisonDialog({
                                                             <Typography variant="body2" sx={{fontWeight: 600}}>
                                                                 {latestAdj.dispositionLabel || `Code ${latestAdj.adjudicationCode}`}
                                                             </Typography>
-                                                            <Typography variant="caption" color="text.secondary">
+                                                            <Typography variant="caption" sx={{
+                                                                color: "text.secondary"
+                                                            }}>
                                                                 {latestAdj.username}
                                                             </Typography>
                                                         </Stack>
@@ -1426,7 +1491,9 @@ export default function VehiclePassComparisonDialog({
                                                     ) : isOpen ? (
                                                         <Chip size="small" color="warning" label={t("vehicleOpenAlarmBadge")} />
                                                     ) : (
-                                                        <Typography variant="caption" color="text.secondary">
+                                                        <Typography variant="caption" sx={{
+                                                            color: "text.secondary"
+                                                        }}>
                                                             —
                                                         </Typography>
                                                     )}
@@ -1469,10 +1536,13 @@ export default function VehiclePassComparisonDialog({
                             {passes.length > MAX_HYDRATED_PROFILE_PASSES && (
                                 <Typography
                                     variant="caption"
-                                    color="text.secondary"
                                     data-testid="vehicle-filmstrip-truncated-note"
-                                    sx={{display: "block", mb: 1, textWrap: "pretty"}}
-                                >
+                                    sx={{
+                                        color: "text.secondary",
+                                        display: "block",
+                                        mb: 1,
+                                        textWrap: "pretty"
+                                    }}>
                                     {t("vehicleRecentSubsetNotice", {
                                         max: MAX_HYDRATED_PROFILE_PASSES,
                                         total: passes.length.toLocaleString(locale),
@@ -1509,7 +1579,9 @@ export default function VehiclePassComparisonDialog({
                                             <Typography variant="caption" sx={{display: "block", fontWeight: 700, mt: 0.5}}>
                                                 {`#${idx + 1} · ${pass.laneName}`}
                                             </Typography>
-                                            <Typography variant="caption" color="text.secondary">
+                                            <Typography variant="caption" sx={{
+                                                color: "text.secondary"
+                                            }}>
                                                 {thumb.source === "ocr"
                                                     ? t("vehicleThumbOcrCrop")
                                                     : t("vehicleThumbRetainedFrame")}
@@ -1527,23 +1599,28 @@ export default function VehiclePassComparisonDialog({
                             <Stack
                                 direction={{xs: "column", sm: "row"}}
                                 spacing={1}
-                                alignItems={{xs: "flex-start", sm: "center"}}
-                                justifyContent="space-between"
-                            >
+                                sx={{
+                                    alignItems: {xs: "flex-start", sm: "center"},
+                                    justifyContent: "space-between"
+                                }}>
                                 <Box>
                                     <Typography variant="subtitle2" sx={{fontWeight: 700}}>
                                         {t("vehicleProfileComparisonTitle")}
                                     </Typography>
-                                    <Typography variant="caption" color="text.secondary">
+                                    <Typography variant="caption" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         {t("vehicleProfileComparisonSubtitle")}
                                     </Typography>
                                     {passes.length > MAX_HYDRATED_PROFILE_PASSES && (
                                         <Typography
                                             variant="caption"
-                                            color="text.secondary"
                                             data-testid="vehicle-profile-truncated-note"
-                                            sx={{display: "block", textWrap: "pretty"}}
-                                        >
+                                            sx={{
+                                                color: "text.secondary",
+                                                display: "block",
+                                                textWrap: "pretty"
+                                            }}>
                                             {t("vehicleRecentSubsetNotice", {
                                                 max: MAX_HYDRATED_PROFILE_PASSES,
                                                 total: passes.length.toLocaleString(locale),
@@ -1576,7 +1653,9 @@ export default function VehiclePassComparisonDialog({
                                 <Box sx={{mt: 1.5}} data-testid="vehicle-profile-chart">
                                     {profileChartData ? (
                                         <Stack spacing={1}>
-                                            <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
+                                            <Stack direction="row" spacing={1.5} useFlexGap sx={{
+                                                flexWrap: "wrap"
+                                            }}>
                                                 {profileChartData.withSamples.map(({pass, index}, seriesIdx) => {
                                                     const sampleMaxG = pass.radiationProfile.reduce(
                                                         (m, pt) => Math.max(m, pt.gammaCounts),
@@ -1593,7 +1672,9 @@ export default function VehiclePassComparisonDialog({
                                                             key={`legend-${pass.compositeKey}`}
                                                             direction="row"
                                                             spacing={0.75}
-                                                            alignItems="center"
+                                                            sx={{
+                                                                alignItems: "center"
+                                                            }}
                                                         >
                                                             <Box
                                                                 component="span"
@@ -1736,7 +1817,9 @@ export default function VehiclePassComparisonDialog({
                                             </Box>
                                         </Stack>
                                     ) : (
-                                        <Typography variant="caption" color="text.secondary">
+                                        <Typography variant="caption" sx={{
+                                            color: "text.secondary"
+                                        }}>
                                             {t("vehicleNoProfileSamples")}
                                         </Typography>
                                     )}
@@ -1752,10 +1835,13 @@ export default function VehiclePassComparisonDialog({
                                 <Stack
                                     direction={{xs: "column", sm: "row"}}
                                     spacing={1}
-                                    alignItems={{xs: "flex-start", sm: "center"}}
-                                    justifyContent="space-between"
-                                >
-                                    <Stack direction="row" spacing={1} alignItems="center">
+                                    sx={{
+                                        alignItems: {xs: "flex-start", sm: "center"},
+                                        justifyContent: "space-between"
+                                    }}>
+                                    <Stack direction="row" spacing={1} sx={{
+                                        alignItems: "center"
+                                    }}>
                                         <FactCheckRoundedIcon color="success" aria-hidden="true" />
                                         <Typography variant="subtitle1" sx={{fontWeight: 700}}>
                                             {t("vehicleLinkedAdjudicationTitle", {
@@ -1782,41 +1868,63 @@ export default function VehiclePassComparisonDialog({
                                 )}
 
                                 <Grid container spacing={1.5}>
-                                    <Grid item xs={12} sm={6} md={3}>
+                                    <Grid
+                                        size={{
+                                            xs: 12,
+                                            sm: 6,
+                                            md: 3
+                                        }}>
                                         <AdjudicationSelect
                                             adjCode={adjCode}
                                             onSelect={setAdjCode}
                                             nodes={selectedNodes}
                                         />
                                     </Grid>
-                                    <Grid item xs={12} sm={6} md={3}>
+                                    <Grid
+                                        size={{
+                                            xs: 12,
+                                            sm: 6,
+                                            md: 3
+                                        }}>
                                         <IsotopeSelect
                                             isotopeValue={isotopes}
                                             onSelect={setIsotopes}
                                         />
                                     </Grid>
-                                    <Grid item xs={12} sm={6} md={3}>
+                                    <Grid
+                                        size={{
+                                            xs: 12,
+                                            sm: 6,
+                                            md: 3
+                                        }}>
                                         <SecondaryInspectionSelect
                                             secondarySelectVal={secondaryStatus}
                                             onSelect={setSecondaryStatus}
                                         />
                                     </Grid>
-                                    <Grid item xs={12} sm={6} md={3}>
+                                    <Grid
+                                        size={{
+                                            xs: 12,
+                                            sm: 6,
+                                            md: 3
+                                        }}>
                                         <TextField
                                             size="small"
                                             fullWidth
                                             label={t("vehicleId")}
                                             value={batchVehicleId}
                                             onChange={e => setBatchVehicleId(e.target.value)}
-                                            inputProps={{
-                                                autoCorrect: "off",
-                                                autoCapitalize: "none",
-                                                spellCheck: false,
-                                                "data-testid": "vehicle-batch-id-input",
+                                            slotProps={{
+                                                htmlInput: {
+                                                    autoCorrect: "off",
+                                                    autoCapitalize: "none",
+                                                    spellCheck: false,
+                                                    "data-testid": "vehicle-batch-id-input",
+                                                }
                                             }}
                                         />
                                     </Grid>
-                                    <Grid item xs={12}>
+                                    <Grid size={12}>
                                         <TextField
                                             size="small"
                                             fullWidth
@@ -1825,8 +1933,10 @@ export default function VehiclePassComparisonDialog({
                                             label={t("notes")}
                                             value={notes}
                                             onChange={e => setNotes(e.target.value)}
-                                            inputProps={{
-                                                "data-testid": "vehicle-batch-notes-input",
+                                            slotProps={{
+                                                htmlInput: {
+                                                    "data-testid": "vehicle-batch-notes-input",
+                                                }
                                             }}
                                         />
                                     </Grid>
@@ -1859,18 +1969,23 @@ export default function VehiclePassComparisonDialog({
                                 <Stack
                                     direction={{xs: "column", md: "row"}}
                                     spacing={1.5}
-                                    alignItems={{xs: "flex-start", md: "center"}}
-                                    justifyContent="space-between"
-                                >
+                                    sx={{
+                                        alignItems: {xs: "flex-start", md: "center"},
+                                        justifyContent: "space-between"
+                                    }}>
                                     <Box>
                                         <Typography variant="subtitle2" sx={{fontWeight: 700}}>
                                             {t("vehicleIncidentReportTitle")}
                                         </Typography>
-                                        <Typography variant="caption" color="text.secondary">
+                                        <Typography variant="caption" sx={{
+                                            color: "text.secondary"
+                                        }}>
                                             {t("vehicleIncidentReportSubtitle")}
                                         </Typography>
                                     </Box>
-                                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                                    <Stack direction="row" spacing={1} useFlexGap sx={{
+                                        flexWrap: "wrap"
+                                    }}>
                                         {(["PDF", "XLSX", "CSV", "JSON"] as ReportOutputFormat[]).map((fmt) => (
                                             <Button
                                                 key={fmt}
@@ -1904,11 +2019,17 @@ export default function VehiclePassComparisonDialog({
                                         <Stack
                                             direction={{xs: "column", sm: "row"}}
                                             spacing={1}
-                                            alignItems={{xs: "stretch", sm: "center"}}
-                                            justifyContent="space-between"
                                             data-testid="vehicle-exported-report-links"
-                                        >
-                                            <Typography variant="body2" color="success.main" sx={{fontWeight: 600}}>
+                                            sx={{
+                                                alignItems: {xs: "stretch", sm: "center"},
+                                                justifyContent: "space-between"
+                                            }}>
+                                            <Typography
+                                                variant="body2"
+                                                sx={{
+                                                    color: "success.main",
+                                                    fontWeight: 600
+                                                }}>
                                                 {t("reportCreated")} ({exportedReport.format})
                                             </Typography>
                                             <Stack direction="row" spacing={1}>

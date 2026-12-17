@@ -41,16 +41,18 @@ export default function QuickView() {
 
     if (isLoading) {
         return (
-            <Grid item xs={4}>
+            <Grid size={4}>
                 <Paper variant='outlined' sx={{height: "100%"}}>
                     <SuspenseLoad />
                 </Paper>
             </Grid>
-        )
+        );
     }
 
     return (
-        <Grid container width={"100%"}>
+        <Grid container sx={{
+            width: "100%"
+        }}>
             {eventPreview.isOpen && eventPreview.eventData && !previewUnavailable
                 ? <EventPreview />
                 : <MapComponent/>}

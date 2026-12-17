@@ -170,7 +170,7 @@ export default function DiagnosticsExtensionPanel({
 
     return (
         <Grid container spacing={3}>
-            <Grid item xs={12}>
+            <Grid size={12}>
                 <DiagnosticsVisualRuleEditor
                     active={isActive}
                     refreshNonce={refreshNonce}
@@ -178,22 +178,34 @@ export default function DiagnosticsExtensionPanel({
                 />
             </Grid>
 
-            <Grid item xs={12} md={6}>
+            <Grid
+                size={{
+                    xs: 12,
+                    md: 6
+                }}>
                 <Card variant="outlined">
                     <CardContent>
                         <Stack
                             direction="row"
-                            justifyContent="space-between"
-                            alignItems="center"
-                            flexWrap="wrap"
                             useFlexGap
                             spacing={1}
-                            sx={{ mb: 1.5 }}
-                        >
+                            sx={{
+                                justifyContent: "space-between",
+                                alignItems: "center",
+                                flexWrap: "wrap",
+                                mb: 1.5
+                            }}>
                             <Typography variant="h6" component="h2">
                                 {diagCopy.statusCardTitle}
                             </Typography>
-                            <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                            <Stack
+                                direction="row"
+                                spacing={0.75}
+                                useFlexGap
+                                sx={{
+                                    alignItems: "center",
+                                    flexWrap: "wrap"
+                                }}>
                                 <ExtensionSourceChip copy={copy} customActive={diag.customActive} />
                                 {diag.customActive && diag.packageKind && (
                                     <Chip
@@ -211,38 +223,66 @@ export default function DiagnosticsExtensionPanel({
                         {/* KPI Summary Grid */}
                         <div className="oscar-ext-kpi-grid" data-testid="diagnostics-kpi-grid">
                             <div className="oscar-ext-kpi-tile" data-testid="diagnostics-kpi-rules">
-                                <Typography variant="caption" color="text.secondary" display="block">
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        color: "text.secondary",
+                                        display: "block"
+                                    }}>
                                     {diagCopy.kpiRulesLabel}
                                 </Typography>
                                 <div className="oscar-ext-kpi-value">{diag.totalRuleCount}</div>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {diagCopy.kpiRulesBreakdown(diag.builtinRuleCount, diag.customRuleCount)}
                                 </Typography>
                             </div>
                             <div className="oscar-ext-kpi-tile" data-testid="diagnostics-kpi-advisors">
-                                <Typography variant="caption" color="text.secondary" display="block">
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        color: "text.secondary",
+                                        display: "block"
+                                    }}>
                                     {diagCopy.kpiAdvisorsLabel}
                                 </Typography>
                                 <div className="oscar-ext-kpi-value">{diag.totalAdvisorCount}</div>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {diagCopy.kpiAdvisorsBreakdown(diag.builtinAdvisorCount, diag.customAdvisorCount)}
                                 </Typography>
                             </div>
                             <div className="oscar-ext-kpi-tile" data-testid="diagnostics-kpi-overrides">
-                                <Typography variant="caption" color="text.secondary" display="block">
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        color: "text.secondary",
+                                        display: "block"
+                                    }}>
                                     {diagCopy.kpiOverridesLabel}
                                 </Typography>
                                 <div className="oscar-ext-kpi-value">{diag.parameterOverrideCount}</div>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {diagCopy.kpiOverridesCaption}
                                 </Typography>
                             </div>
                             <div className="oscar-ext-kpi-tile" data-testid="diagnostics-kpi-disabled">
-                                <Typography variant="caption" color="text.secondary" display="block">
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        color: "text.secondary",
+                                        display: "block"
+                                    }}>
                                     {diagCopy.kpiDisabledLabel}
                                 </Typography>
                                 <div className="oscar-ext-kpi-value">{diag.disabledRuleCount}</div>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {diagCopy.kpiDisabledCaption}
                                 </Typography>
                             </div>
@@ -264,7 +304,9 @@ export default function DiagnosticsExtensionPanel({
                                     </Typography>
                                 )}
                                 {diag.description && (
-                                    <Typography variant="body2" color="text.secondary">
+                                    <Typography variant="body2" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         {diag.description}
                                     </Typography>
                                 )}
@@ -281,17 +323,27 @@ export default function DiagnosticsExtensionPanel({
                                     </Typography>
                                 )}
                                 {loadedAtFormatted && (
-                                    <Typography variant="caption" color="text.secondary">
+                                    <Typography variant="caption" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         <strong>{diagCopy.loadedAtLabel}</strong> {loadedAtFormatted}
                                     </Typography>
                                 )}
 
                                 {customRuleIds.length > 0 && (
                                     <Box data-testid="diagnostics-custom-rules-list">
-                                        <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 0.5 }}>
+                                        <Typography
+                                            variant="caption"
+                                            sx={{
+                                                color: "text.secondary",
+                                                display: "block",
+                                                mb: 0.5
+                                            }}>
                                             {diagCopy.customRulesHeading} ({customRuleIds.length})
                                         </Typography>
-                                        <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                                        <Stack direction="row" spacing={0.75} useFlexGap sx={{
+                                            flexWrap: "wrap"
+                                        }}>
                                             {customRuleIds.map((id) => (
                                                 <Chip key={id} size="small" color="primary" variant="outlined" label={id} />
                                             ))}
@@ -301,10 +353,18 @@ export default function DiagnosticsExtensionPanel({
 
                                 {customAdvisorIds.length > 0 && (
                                     <Box data-testid="diagnostics-custom-advisors-list">
-                                        <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 0.5 }}>
+                                        <Typography
+                                            variant="caption"
+                                            sx={{
+                                                color: "text.secondary",
+                                                display: "block",
+                                                mb: 0.5
+                                            }}>
                                             {diagCopy.customAdvisorsHeading} ({customAdvisorIds.length})
                                         </Typography>
-                                        <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                                        <Stack direction="row" spacing={0.75} useFlexGap sx={{
+                                            flexWrap: "wrap"
+                                        }}>
                                             {customAdvisorIds.map((id) => (
                                                 <Chip key={id} size="small" color="secondary" variant="outlined" label={id} />
                                             ))}
@@ -314,10 +374,18 @@ export default function DiagnosticsExtensionPanel({
 
                                 {overriddenRuleIds.length > 0 && (
                                     <Box data-testid="diagnostics-overridden-rules-list">
-                                        <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 0.5 }}>
+                                        <Typography
+                                            variant="caption"
+                                            sx={{
+                                                color: "text.secondary",
+                                                display: "block",
+                                                mb: 0.5
+                                            }}>
                                             {diagCopy.overriddenRulesHeading} ({overriddenRuleIds.length})
                                         </Typography>
-                                        <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                                        <Stack direction="row" spacing={0.75} useFlexGap sx={{
+                                            flexWrap: "wrap"
+                                        }}>
                                             {overriddenRuleIds.map((id) => (
                                                 <Chip key={id} size="small" color="info" variant="outlined" label={id} />
                                             ))}
@@ -327,10 +395,18 @@ export default function DiagnosticsExtensionPanel({
 
                                 {disabledRuleIds.length > 0 && (
                                     <Box data-testid="diagnostics-disabled-rules-list">
-                                        <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 0.5 }}>
+                                        <Typography
+                                            variant="caption"
+                                            sx={{
+                                                color: "text.secondary",
+                                                display: "block",
+                                                mb: 0.5
+                                            }}>
                                             {diagCopy.disabledRulesHeading} ({disabledRuleIds.length})
                                         </Typography>
-                                        <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                                        <Stack direction="row" spacing={0.75} useFlexGap sx={{
+                                            flexWrap: "wrap"
+                                        }}>
                                             {disabledRuleIds.map((id) => (
                                                 <Chip key={id} size="small" color="warning" variant="outlined" label={id} />
                                             ))}
@@ -339,7 +415,9 @@ export default function DiagnosticsExtensionPanel({
                                 )}
                             </Stack>
                         ) : (
-                            <Typography variant="body2" color="text.secondary" data-testid="diagnostics-builtin-note">
+                            <Typography variant="body2" data-testid="diagnostics-builtin-note" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {diagCopy.builtinSummaryNote}
                             </Typography>
                         )}
@@ -350,7 +428,14 @@ export default function DiagnosticsExtensionPanel({
                             </Alert>
                         )}
 
-                        <Stack direction="row" spacing={1.25} sx={{ mt: 2 }} flexWrap="wrap" useFlexGap>
+                        <Stack
+                            direction="row"
+                            spacing={1.25}
+                            useFlexGap
+                            sx={{
+                                flexWrap: "wrap",
+                                mt: 2
+                            }}>
                             <Button
                                 variant="outlined"
                                 size="small"
@@ -421,13 +506,22 @@ export default function DiagnosticsExtensionPanel({
                 </Card>
             </Grid>
 
-            <Grid item xs={12} md={6}>
+            <Grid
+                size={{
+                    xs: 12,
+                    md: 6
+                }}>
                 <Card variant="outlined">
                     <CardContent>
                         <Typography variant="h6" component="h2" sx={{ mb: 1.5 }}>
                             {diagCopy.uploadCardTitle}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary" sx={{ mb: 1.75 }}>
+                        <Typography
+                            variant="body2"
+                            sx={{
+                                color: "text.secondary",
+                                mb: 1.75
+                            }}>
                             {diagCopy.uploadGuidance}
                         </Typography>
                         <ExtensionDropzone

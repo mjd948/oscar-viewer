@@ -137,7 +137,9 @@ export default function PageHost({pageId}: PageHostProps) {
                                         <entry.component page={page} widget={widget}/>
                                     ) : (
                                         <Box sx={{p: 2}}>
-                                            <Typography variant="body2" color="text.secondary">
+                                            <Typography variant="body2" sx={{
+                                                color: "text.secondary"
+                                            }}>
                                                 {t('unknownWidgetType')}: {widget.type}
                                             </Typography>
                                         </Box>
@@ -157,7 +159,9 @@ export default function PageHost({pageId}: PageHostProps) {
 
             {page.widgets.length === 0 && (
                 <Paper variant="outlined" sx={{p: 4, textAlign: 'center', mt: 2}}>
-                    <Typography color="text.secondary">{t('emptyPageHint')}</Typography>
+                    <Typography sx={{
+                        color: "text.secondary"
+                    }}>{t('emptyPageHint')}</Typography>
                 </Paper>
             )}
         </Box>

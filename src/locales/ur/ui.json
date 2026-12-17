@@ -1591,5 +1591,8 @@
   "globalAlarmPillLabel": "{lane} · {type}",
   "globalAlarmDismissPill": "{lane} {type} الارم بند کریں",
   "globalAlarmDismissAll": "سب بند کریں",
-  "globalAlarmOverflowLabel": "ایونٹ لاگ میں +{count} مزید"
+  "globalAlarmOverflowLabel": "ایونٹ لاگ میں +{count} مزید",
+  "retainedMediaViewToggleAria": "ویڈیو اور تصاویر کے منظر کے درمیان تبدیل کریں",
+  "retainedMediaViewVideo": "ویڈیو",
+  "retainedMediaViewPictures": "تصاویر"
 }

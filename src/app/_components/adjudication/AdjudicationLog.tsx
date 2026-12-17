@@ -34,7 +34,7 @@ import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {INode} from "@/lib/data/osh/Node";
 import {EventType} from "osh-js/source/core/event/EventType";
-import {getDataGridLocaleText, getIntlLocale} from '@/app/utils/LocaleUtils';
+import {getIntlLocale, useDataGridLocaleText} from '@/app/utils/LocaleUtils';
 import {removeRealtimeEventSubscription} from "@/lib/data/oscar/RealtimeEventNotification";
 
 type LaneMapReference = {current: Map<string, LaneMapEntry>};
@@ -61,7 +61,7 @@ export async function waitForAdjudicationLogSource(
                 try {
                     const laneSystemIds = new Set(lane.systems.map(
                         (system: any) => system.properties.id));
-                    const nodeControlStreams = await lane.parentNode.fetchNodeControlStreams() ?? [];
+                    const nodeControlStreams = (await lane.parentNode.fetchNodeControlStreams()) ?? [];
                     controlStream = nodeControlStreams.find((stream: typeof ControlStream) =>
                         laneSystemIds.has(stream.properties["system@id"]) &&
                         isAdjudicationControlStream(stream));
@@ -433,6 +433,7 @@ export default function AdjudicationLog(props: {
     onAdjudicationsChange?: (entries: AdjudicationData[]) => void;
 }) {
     const { language, t } = useLanguage();
+    const dataGridLocaleText = useDataGridLocaleText(language);
     const locale = getIntlLocale(language);
     const {codes: customCodes} = useCustomAdjudicationCodes(props.node ? [props.node] : []);
     const laneMapRef = useContext(DataSourceContext).laneMapRef;
@@ -522,11 +523,14 @@ export default function AdjudicationLog(props: {
                     <Stack
                         direction="row"
                         spacing={0.75}
-                        alignItems="center"
-                        flexWrap="wrap"
                         useFlexGap
-                        sx={{ whiteSpace: "normal", wordWrap: "break-word", py: 0.5 }}
-                    >
+                        sx={{
+                            alignItems: "center",
+                            flexWrap: "wrap",
+                            whiteSpace: "normal",
+                            wordWrap: "break-word",
+                            py: 0.5
+                        }}>
                         {bulkChipLabel && (
                             <Chip
                                 size="small"
@@ -776,7 +780,7 @@ export default function AdjudicationLog(props: {
             </Stack>
             <Box sx={{ width: '100%' }}>
                 <DataGrid
-                    localeText={getDataGridLocaleText(language)}
+                    localeText={dataGridLocaleText}
                     rows={filteredLog}
                     columns={logColumns}
                     sx={{
@@ -803,7 +807,9 @@ export default function AdjudicationLog(props: {
             >
                 <DialogTitle>{t('feedback')}</DialogTitle>
                 <DialogContent>
-                    <Typography whiteSpace="pre-wrap">
+                    <Typography sx={{
+                        whiteSpace: "pre-wrap"
+                    }}>
                         {feedbackDialog.text}
                     </Typography>
                 </DialogContent>

@@ -9,13 +9,11 @@ import OperatorOversightPanel from "@/app/_components/national/OperatorOversight
 import OperationalAnalyticsPanel from "@/app/_components/national/OperationalAnalyticsPanel";
 import FleetBenchmarkPanel from "@/app/_components/national/FleetBenchmarkPanel";
 import React, {useContext, useEffect, useMemo, useRef, useState} from "react";
-import {
-    AssessmentRounded,
-    BarChartRounded,
-    CompareArrowsRounded,
-    InsightsRounded,
-    RefreshRounded,
-} from "@mui/icons-material";
+import AssessmentRounded from "@mui/icons-material/AssessmentRounded";
+import BarChartRounded from "@mui/icons-material/BarChartRounded";
+import CompareArrowsRounded from "@mui/icons-material/CompareArrowsRounded";
+import InsightsRounded from "@mui/icons-material/InsightsRounded";
+import RefreshRounded from "@mui/icons-material/RefreshRounded";
 import {getCachedSessionInfo, subscribeSessionInfo} from "@/lib/data/oscar/AuthSessionApi";
 import {useSelector} from "react-redux";
 import {selectNodes} from "@/lib/state/OSHSlice";
@@ -601,11 +599,15 @@ export default function NationalViewPage() {
     const statisticsBusy = isInitialLoading || isRefreshing;
 
     return (
-        <Grid container spacing={2} width={"100%"}>
+        <Grid container spacing={2} sx={{
+            width: "100%"
+        }}>
 
             {/* HEADER */}
-            <Grid item xs={12}>
-                <Stack direction="row" spacing={1.25} alignItems="center">
+            <Grid size={12}>
+                <Stack direction="row" spacing={1.25} sx={{
+                    alignItems: "center"
+                }}>
                     <PlatformIconBadge iconKey="national" size="header" />
                     <Typography variant="h4">
                         { t('national') }
@@ -614,7 +616,7 @@ export default function NationalViewPage() {
             </Grid>
 
             {/* TAB STRIP: SITE STATISTICS | OPERATIONAL ANALYTICS | [ADMIN] OPERATOR OVERSIGHT | [ADMIN] FLEET BENCHMARK */}
-            <Grid item xs={12}>
+            <Grid size={12}>
                 <Paper variant="outlined" sx={{borderRadius: 2}}>
                     <OverflowTabs<"stats" | "analytics" | "oversight" | "benchmark">
                         items={[
@@ -663,8 +665,15 @@ export default function NationalViewPage() {
             {effectiveNationalTab === "stats" && (
                 <>
                     {/* OPTIONS */}
-                    <Grid item container xs={12} spacing={2} alignItems={"center"}>
-                        <Grid item xs={12} sm={(selectedTimeRange === 'custom') ? 12 : 6} md={"auto"}>
+                    <Grid container spacing={2} size={12} sx={{
+                        alignItems: "center"
+                    }}>
+                        <Grid
+                            size={{
+                                xs: 12,
+                                sm: (selectedTimeRange === 'custom') ? 12 : 6,
+                                md: "auto"
+                            }}>
                             <TimeRangeSelect
                                 onSelect={handleTimeRange}
                                 timeRange={selectedTimeRange}
@@ -672,7 +681,12 @@ export default function NationalViewPage() {
                             />
                         </Grid>
                         {selectedTimeRange === 'custom' && (
-                            <Grid item xs={12} sm={12} md={"auto"}>
+                            <Grid
+                                size={{
+                                    xs: 12,
+                                    sm: 12,
+                                    md: "auto"
+                                }}>
                                 <NationalDatePicker
                                     onCustomStartChange={handleCustomStartTime}
                                     onCustomEndChange={handleCustomEndTime}
@@ -681,7 +695,12 @@ export default function NationalViewPage() {
                             </Grid>
 
                         )}
-                        <Grid item xs={12} sm={(selectedTimeRange === 'custom') ? 12 : 6} md={"auto"}>
+                        <Grid
+                            size={{
+                                xs: 12,
+                                sm: (selectedTimeRange === 'custom') ? 12 : 6,
+                                md: "auto"
+                            }}>
                             <Button
                                 variant="contained"
                                 size="large"
@@ -697,7 +716,7 @@ export default function NationalViewPage() {
                     </Grid>
 
                     {/* TABLE */}
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <Paper variant='outlined' sx={{ height: "100%", padding: 0 }}>
                             <NationalStatsTable selectedTimeRangeCounts={enrichedTimeRangeCounts}/>
                         </Paper>
@@ -706,7 +725,7 @@ export default function NationalViewPage() {
             )}
 
             {effectiveNationalTab === "analytics" && (
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <OperationalAnalyticsPanel
                         nodes={nodes}
                         laneUidsByNodeId={laneUidsByNodeId}
@@ -716,7 +735,7 @@ export default function NationalViewPage() {
             )}
 
             {isAdmin && effectiveNationalTab === "oversight" && (
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <OperatorOversightPanel
                         nodes={nodes}
                         laneUidsByNodeId={laneUidsByNodeId}
@@ -726,7 +745,7 @@ export default function NationalViewPage() {
             )}
 
             {isAdmin && effectiveNationalTab === "benchmark" && (
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <FleetBenchmarkPanel
                         nodes={nodes}
                         healthSummaryBySite={healthSummaryBySite}
@@ -735,7 +754,7 @@ export default function NationalViewPage() {
             )}
 
             {/* SNACKBAR */}
-            <Grid item xs={12}>
+            <Grid size={12}>
                 <Snackbar
                     key={snackMessage}
                     anchorOrigin={{ vertical: 'top', horizontal: 'center' }}

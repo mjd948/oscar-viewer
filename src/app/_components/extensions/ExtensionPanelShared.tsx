@@ -127,9 +127,13 @@ export function ExtensionDropzone({
                 onChange={(e) => triggerUpload(e.target.files?.[0])}
                 {...(testIds?.inputTestId ? { 'data-testid': testIds.inputTestId } : {})}
             />
-            <Stack spacing={1.25} alignItems="center">
+            <Stack spacing={1.25} sx={{
+                alignItems: "center"
+            }}>
                 <CloudUploadRoundedIcon color="primary" fontSize="large" aria-hidden="true" />
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                }}>
                     {hintText}
                 </Typography>
                 <Button

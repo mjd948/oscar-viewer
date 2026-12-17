@@ -30,7 +30,13 @@ export default function LaneItem(props: {
             )
         }}
         >
-            <Stack direction="row" justifyContent="flex-start" alignItems="center" gap={2}>
+            <Stack
+                direction="row"
+                sx={{
+                    justifyContent: "flex-start",
+                    alignItems: "center",
+                    gap: 2
+                }}>
                 <CircleRoundedIcon fontSize="large"
                     color={(
                         props.status === "Alarm" ? "error"
@@ -44,7 +50,9 @@ export default function LaneItem(props: {
                     )
                     }
                 />
-                <Typography variant="h6" color="text.primary">{t('laneStatusValue', {lane: props.name, status: t(`status.${statusKey}`)})}</Typography>
+                <Typography variant="h6" sx={{
+                    color: "text.primary"
+                }}>{t('laneStatusValue', {lane: props.name, status: t(`status.${statusKey}`)})}</Typography>
             </Stack>
         </Paper>
     );

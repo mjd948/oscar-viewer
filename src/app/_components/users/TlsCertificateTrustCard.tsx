@@ -81,10 +81,21 @@ export function TlsCertificateTrustCard({
             sx={{ p: compact ? 1.75 : 2, bgcolor: 'action.hover' }}
             data-testid={`${testIdPrefix}-card`}
         >
-            <Stack spacing={1.25} alignItems="flex-start">
-                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+            <Stack spacing={1.25} sx={{
+                alignItems: "flex-start"
+            }}>
+                <Stack
+                    direction="row"
+                    spacing={1}
+                    useFlexGap
+                    sx={{
+                        alignItems: "center",
+                        flexWrap: "wrap"
+                    }}>
                     <VerifiedUserRoundedIcon fontSize="small" color="primary" aria-hidden="true" />
-                    <Typography variant="subtitle2" fontWeight={700}>
+                    <Typography variant="subtitle2" sx={{
+                        fontWeight: 700
+                    }}>
                         {copy.title}
                     </Typography>
                     {tlsStatus?.available && (
@@ -98,11 +109,20 @@ export function TlsCertificateTrustCard({
                     )}
                 </Stack>
 
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                }}>
                     {copy.subtitle}
                 </Typography>
 
-                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
+                <Stack
+                    direction="row"
+                    spacing={1}
+                    useFlexGap
+                    sx={{
+                        flexWrap: "wrap",
+                        alignItems: "center"
+                    }}>
                     <Button
                         component="a"
                         href={downloadUrl}
@@ -133,10 +153,12 @@ export function TlsCertificateTrustCard({
                 {tlsStatus?.trustCertificateSha256 && (
                     <Typography
                         variant="caption"
-                        color="text.secondary"
-                        sx={{ fontFamily: 'monospace', wordBreak: 'break-all' }}
                         data-testid={`${testIdPrefix}-fingerprint`}
-                    >
+                        sx={{
+                            color: "text.secondary",
+                            fontFamily: 'monospace',
+                            wordBreak: 'break-all'
+                        }}>
                         {copy.fingerprintLabel}: {tlsStatus.trustCertificateSha256}
                     </Typography>
                 )}
@@ -175,15 +197,32 @@ export function TlsCertificateTrustCard({
                     <Stack spacing={1} sx={{ px: 1.5, pb: 1.5, pt: 0.5 }}>
                         {copy.guides.map((g) => (
                             <Box key={g.os}>
-                                <Typography variant="caption" fontWeight={700} sx={{ display: 'block' }}>
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        fontWeight: 700,
+                                        display: 'block'
+                                    }}>
                                     {g.os}
                                 </Typography>
-                                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', lineHeight: 1.45 }}>
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        color: "text.secondary",
+                                        display: 'block',
+                                        lineHeight: 1.45
+                                    }}>
                                     {g.steps}
                                 </Typography>
                             </Box>
                         ))}
-                        <Typography variant="caption" color="text.secondary" sx={{ fontStyle: 'italic', pt: 0.25 }}>
+                        <Typography
+                            variant="caption"
+                            sx={{
+                                color: "text.secondary",
+                                fontStyle: 'italic',
+                                pt: 0.25
+                            }}>
                             {copy.tunnelTip}
                         </Typography>
                     </Stack>

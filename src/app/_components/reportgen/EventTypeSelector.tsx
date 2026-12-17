@@ -40,9 +40,11 @@ export default function EventTypeSelect(props: {
                 value= {props.event || ""}
                 onChange={handleChange}
                 MenuProps={{
-                    MenuListProps: {
-                        style: {
-                            maxHeight: 300
+                    slotProps: {
+                        list: {
+                            style: {
+                                maxHeight: 300
+                            }
                         }
                     }
                 }}

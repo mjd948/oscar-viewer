@@ -27,7 +27,7 @@ import VisibilityRoundedIcon from '@mui/icons-material/VisibilityRounded';
 import VisibilityOffRoundedIcon from '@mui/icons-material/VisibilityOffRounded';
 import LockRoundedIcon from '@mui/icons-material/LockRounded';
 import Link from 'next/link';
-import { useAdminDialogContainer } from './AdminDialog';
+import { mergeAdminDialogSelectSlotProps, useAdminDialogContainer } from './AdminDialog';
 import type {
     AdminModuleSchema,
     AdminSanitizedConfig,
@@ -162,9 +162,11 @@ export default function SchemaDrivenConfigForm({
     const [visibleSecrets, setVisibleSecrets] = useState<Record<string, boolean>>({});
     const [newMapDrafts, setNewMapDrafts] = useState<Record<string, { key: string; val: string }>>({});
     const dialogContainer = useAdminDialogContainer();
-    const selectProps = dialogContainer
-        ? { MenuProps: { container: dialogContainer } }
-        : undefined;
+    const buildSelectSlotProps = (testId: string) =>
+        mergeAdminDialogSelectSlotProps(
+            { htmlInput: { 'data-testid': testId } },
+            dialogContainer,
+        );
 
     const effectiveDisabled = disabled || schema.readOnly;
     const lockedFieldSet = new Set(lockedFields ?? []);
@@ -208,16 +210,25 @@ export default function SchemaDrivenConfigForm({
                                 onChange={(e) =>
                                     onChange(setValueAtPath(value, pathSegments, e.target.checked))
                                 }
-                                inputProps={{ 'data-testid': `schema-field-${dotPath}` } as any}
+                                slotProps={{
+                                    input: { 'data-testid': `schema-field-${dotPath}` } as any
+                                }}
                             />
                         }
                         label={
                             <Box>
-                                <Typography variant="body2" fontWeight={600}>
+                                <Typography variant="body2" sx={{
+                                    fontWeight: 600
+                                }}>
                                     {effectiveLabel}
                                 </Typography>
                                 {field.description && (
-                                    <Typography variant="caption" color="text.secondary" display="block">
+                                    <Typography
+                                        variant="caption"
+                                        sx={{
+                                            color: "text.secondary",
+                                            display: "block"
+                                        }}>
                                         {field.description}
                                     </Typography>
                                 )}
@@ -234,8 +245,16 @@ export default function SchemaDrivenConfigForm({
             const isVisible = Boolean(visibleSecrets[dotPath]);
             return (
                 <Box key={dotPath}>
-                    <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
-                        <Typography variant="body2" fontWeight={600}>
+                    <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{
+                            alignItems: "center",
+                            mb: 0.5
+                        }}>
+                        <Typography variant="body2" sx={{
+                            fontWeight: 600
+                        }}>
                             {effectiveLabel}
                         </Typography>
                         {isServerLocked && (
@@ -271,35 +290,37 @@ export default function SchemaDrivenConfigForm({
                         onChange={(e) =>
                             onChange(setValueAtPath(value, pathSegments, e.target.value))
                         }
-                        inputProps={{ 'data-testid': `schema-field-${dotPath}` }}
-                        InputProps={{
-                            endAdornment: (
-                                <InputAdornment position="end">
-                                    <IconButton
-                                        type="button"
-                                        size="small"
-                                        aria-label={
-                                            isVisible
-                                                ? labels.hidePasswordAria
-                                                : labels.showPasswordAria
-                                        }
-                                        onClick={() =>
-                                            setVisibleSecrets((prev) => ({
-                                                ...prev,
-                                                [dotPath]: !prev[dotPath],
-                                            }))
-                                        }
-                                    >
-                                        {isVisible ? (
-                                            <VisibilityOffRoundedIcon fontSize="small" aria-hidden="true" />
-                                        ) : (
-                                            <VisibilityRoundedIcon fontSize="small" aria-hidden="true" />
-                                        )}
-                                    </IconButton>
-                                </InputAdornment>
-                            ),
-                        }}
-                    />
+                        slotProps={{
+                            input: {
+                                endAdornment: (
+                                    <InputAdornment position="end">
+                                        <IconButton
+                                            type="button"
+                                            size="small"
+                                            aria-label={
+                                                isVisible
+                                                    ? labels.hidePasswordAria
+                                                    : labels.showPasswordAria
+                                            }
+                                            onClick={() =>
+                                                setVisibleSecrets((prev) => ({
+                                                    ...prev,
+                                                    [dotPath]: !prev[dotPath],
+                                                }))
+                                            }
+                                        >
+                                            {isVisible ? (
+                                                <VisibilityOffRoundedIcon fontSize="small" aria-hidden="true" />
+                                            ) : (
+                                                <VisibilityRoundedIcon fontSize="small" aria-hidden="true" />
+                                            )}
+                                        </IconButton>
+                                    </InputAdornment>
+                                ),
+                            },
+
+                            htmlInput: { 'data-testid': `schema-field-${dotPath}` }
+                        }} />
                     {hasSecret && !isDisabled && (
                         <FormControlLabel
                             control={
@@ -307,13 +328,15 @@ export default function SchemaDrivenConfigForm({
                                     size="small"
                                     checked={isCleared}
                                     onChange={(e) => toggleClearSecret(dotPath, e.target.checked)}
-                                    inputProps={
-                                        { 'data-testid': `schema-clear-secret-${dotPath}` } as any
-                                    }
+                                    slotProps={{
+                                        input: { 'data-testid': `schema-clear-secret-${dotPath}` } as any
+                                    }}
                                 />
                             }
                             label={
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {labels.clearSecretLabel}
                                 </Typography>
                             }
@@ -339,12 +362,10 @@ export default function SchemaDrivenConfigForm({
                     disabled={isDisabled}
                     value={currentVal}
                     helperText={field.description}
-                    SelectProps={selectProps}
                     onChange={(e) =>
                         onChange(setValueAtPath(value, pathSegments, e.target.value || null))
                     }
-                    inputProps={{ 'data-testid': `schema-field-${dotPath}` }}
-                >
+                    slotProps={buildSelectSlotProps(`schema-field-${dotPath}`)}>
                     <MenuItem value="">
                         <em>{labels.noneSelected}</em>
                     </MenuItem>
@@ -378,27 +399,6 @@ export default function SchemaDrivenConfigForm({
                     disabled={isDisabled}
                     value={strVal}
                     helperText={field.description}
-                    InputProps={
-                        isServerLocked
-                            ? {
-                                  endAdornment: (
-                                      <InputAdornment position="end">
-                                          <LockRoundedIcon
-                                              fontSize="small"
-                                              color="action"
-                                              aria-hidden="true"
-                                          />
-                                      </InputAdornment>
-                                  ),
-                              }
-                            : undefined
-                    }
-                    inputProps={{
-                        step: field.type === 'integer' ? 1 : 'any',
-                        ...(field.min !== undefined ? { min: field.min } : {}),
-                        ...(field.max !== undefined ? { max: field.max } : {}),
-                        'data-testid': `schema-field-${dotPath}`,
-                    }}
                     onChange={(e) => {
                         const raw = e.target.value;
                         if (raw === '') {
@@ -411,7 +411,28 @@ export default function SchemaDrivenConfigForm({
                             onChange(setValueAtPath(value, pathSegments, num));
                         }
                     }}
-                />
+                    slotProps={{
+                        input: isServerLocked
+                            ? {
+                                  endAdornment: (
+                                      <InputAdornment position="end">
+                                          <LockRoundedIcon
+                                              fontSize="small"
+                                              color="action"
+                                              aria-hidden="true"
+                                          />
+                                      </InputAdornment>
+                                  ),
+                              }
+                            : undefined,
+
+                        htmlInput: {
+                            step: field.type === 'integer' ? 1 : 'any',
+                            ...(field.min !== undefined ? { min: field.min } : {}),
+                            ...(field.max !== undefined ? { max: field.max } : {}),
+                            'data-testid': `schema-field-${dotPath}`,
+                        }
+                    }} />
             );
         }
 
@@ -429,10 +450,12 @@ export default function SchemaDrivenConfigForm({
                     value={typeof fieldValue === 'string' ? fieldValue : fieldValue != null ? String(fieldValue) : ''}
                     helperText={field.description}
                     onChange={(e) => onChange(setValueAtPath(value, pathSegments, e.target.value))}
-                    inputProps={{
-                        ...(field.minLength !== undefined ? { minLength: field.minLength } : {}),
-                        ...(field.maxLength !== undefined ? { maxLength: field.maxLength } : {}),
-                        'data-testid': `schema-field-${dotPath}`,
+                    slotProps={{
+                        htmlInput: {
+                            ...(field.minLength !== undefined ? { minLength: field.minLength } : {}),
+                            ...(field.maxLength !== undefined ? { maxLength: field.maxLength } : {}),
+                            'data-testid': `schema-field-${dotPath}`,
+                        }
                     }}
                 />
             );
@@ -453,7 +476,13 @@ export default function SchemaDrivenConfigForm({
                         {effectiveLabel} ({entries.length})
                     </legend>
                     {field.description && (
-                        <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
+                        <Typography
+                            variant="caption"
+                            sx={{
+                                color: "text.secondary",
+                                display: "block",
+                                mb: 1
+                            }}>
                             {field.description}
                         </Typography>
                     )}
@@ -479,7 +508,9 @@ export default function SchemaDrivenConfigForm({
                                     key={`${dotPath}.${k}`}
                                     direction={{ xs: 'column', sm: 'row' }}
                                     spacing={1}
-                                    alignItems="center"
+                                    sx={{
+                                        alignItems: "center"
+                                    }}
                                 >
                                     <TextField
                                         size="small"
@@ -498,7 +529,9 @@ export default function SchemaDrivenConfigForm({
                                             const nextMap = { ...mapObj, [k]: coerceMapValue(e.target.value, field.valueType) };
                                             onChange(setValueAtPath(value, pathSegments, nextMap));
                                         }}
-                                        inputProps={{ 'data-testid': `schema-map-val-${dotPath}.${k}` }}
+                                        slotProps={{
+                                            htmlInput: { 'data-testid': `schema-map-val-${dotPath}.${k}` }
+                                        }}
                                     />
                                     {!isDisabled && (
                                         <IconButton
@@ -518,7 +551,9 @@ export default function SchemaDrivenConfigForm({
                                 </Stack>
                             ))}
                             {!isDisabled && (
-                                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} alignItems="center">
+                                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{
+                                    alignItems: "center"
+                                }}>
                                     <TextField
                                         size="small"
                                         label={labels.mapKeyLabel || 'Key'}
@@ -530,7 +565,9 @@ export default function SchemaDrivenConfigForm({
                                             }))
                                         }
                                         sx={{ minInlineSize: 160 }}
-                                        inputProps={{ 'data-testid': `schema-map-add-key-${dotPath}` }}
+                                        slotProps={{
+                                            htmlInput: { 'data-testid': `schema-map-add-key-${dotPath}` }
+                                        }}
                                     />
                                     <TextField
                                         fullWidth
@@ -543,7 +580,9 @@ export default function SchemaDrivenConfigForm({
                                                 [dotPath]: { ...draft, val: e.target.value },
                                             }))
                                         }
-                                        inputProps={{ 'data-testid': `schema-map-add-val-${dotPath}` }}
+                                        slotProps={{
+                                            htmlInput: { 'data-testid': `schema-map-add-val-${dotPath}` }
+                                        }}
                                     />
                                     <Button
                                         type="button"
@@ -591,7 +630,13 @@ export default function SchemaDrivenConfigForm({
                 <fieldset key={dotPath} className="oscar-admin-fieldset">
                     <legend>{effectiveLabel}</legend>
                     {field.description && (
-                        <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
+                        <Typography
+                            variant="caption"
+                            sx={{
+                                color: "text.secondary",
+                                display: "block",
+                                mb: 1
+                            }}>
                             {field.description}
                         </Typography>
                     )}
@@ -604,7 +649,6 @@ export default function SchemaDrivenConfigForm({
                                 label={labels.subtypeLabel}
                                 disabled={isDisabled}
                                 value={selectedSubtypeClass}
-                                SelectProps={selectProps}
                                 onChange={(e) => {
                                     const nextCls = e.target.value;
                                     const targetSub = subtypes.find((s) => s.className === nextCls);
@@ -616,8 +660,7 @@ export default function SchemaDrivenConfigForm({
                                         )
                                     );
                                 }}
-                                inputProps={{ 'data-testid': `schema-subtype-${dotPath}` }}
-                            >
+                                slotProps={buildSelectSlotProps(`schema-subtype-${dotPath}`)}>
                                 <MenuItem value="">
                                     <em>{labels.noneSelected}</em>
                                 </MenuItem>
@@ -652,7 +695,13 @@ export default function SchemaDrivenConfigForm({
                         {effectiveLabel} ({arrVal.length})
                     </legend>
                     {field.description && (
-                        <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
+                        <Typography
+                            variant="caption"
+                            sx={{
+                                color: "text.secondary",
+                                display: "block",
+                                mb: 1
+                            }}>
                             {field.description}
                         </Typography>
                     )}
@@ -661,7 +710,9 @@ export default function SchemaDrivenConfigForm({
                             const itemPath = [...pathSegments, idx];
                             if (!isObjectItems) {
                                 return (
-                                    <Stack key={`${dotPath}[${idx}]`} direction="row" spacing={1} alignItems="center">
+                                    <Stack key={`${dotPath}[${idx}]`} direction="row" spacing={1} sx={{
+                                        alignItems: "center"
+                                    }}>
                                         {field.itemType === 'enum' && (field.options?.length ?? 0) > 0 ? (
                                             <TextField
                                                 select
@@ -669,14 +720,10 @@ export default function SchemaDrivenConfigForm({
                                                 size="small"
                                                 disabled={isDisabled}
                                                 value={item != null ? String(item) : ''}
-                                                SelectProps={selectProps}
                                                 onChange={(e) =>
                                                     onChange(setValueAtPath(value, itemPath, e.target.value))
                                                 }
-                                                inputProps={{
-                                                    'data-testid': `schema-field-${dotPath}[${idx}]`,
-                                                }}
-                                            >
+                                                slotProps={buildSelectSlotProps(`schema-field-${dotPath}[${idx}]`)}>
                                                 {(field.options ?? []).map((opt) => (
                                                     <MenuItem key={opt.value} value={opt.value}>
                                                         {opt.label}
@@ -690,7 +737,9 @@ export default function SchemaDrivenConfigForm({
                                                 onChange={(e) =>
                                                     onChange(setValueAtPath(value, itemPath, e.target.checked))
                                                 }
-                                                inputProps={{ 'data-testid': `schema-field-${dotPath}[${idx}]` } as any}
+                                                slotProps={{
+                                                    input: { 'data-testid': `schema-field-${dotPath}[${idx}]` } as any
+                                                }}
                                             />
                                         ) : field.itemType === 'integer' || field.itemType === 'number' ? (
                                             <TextField
@@ -713,9 +762,11 @@ export default function SchemaDrivenConfigForm({
                                                         )
                                                     );
                                                 }}
-                                                inputProps={{
-                                                    step: field.itemType === 'integer' ? 1 : 'any',
-                                                    'data-testid': `schema-field-${dotPath}[${idx}]`,
+                                                slotProps={{
+                                                    htmlInput: {
+                                                        step: field.itemType === 'integer' ? 1 : 'any',
+                                                        'data-testid': `schema-field-${dotPath}[${idx}]`,
+                                                    }
                                                 }}
                                             />
                                         ) : (
@@ -729,8 +780,10 @@ export default function SchemaDrivenConfigForm({
                                                         setValueAtPath(value, itemPath, e.target.value)
                                                     )
                                                 }
-                                                inputProps={{
-                                                    'data-testid': `schema-field-${dotPath}[${idx}]`,
+                                                slotProps={{
+                                                    htmlInput: {
+                                                        'data-testid': `schema-field-${dotPath}[${idx}]`,
+                                                    }
                                                 }}
                                             />
                                         )}
@@ -774,11 +827,14 @@ export default function SchemaDrivenConfigForm({
                                 >
                                     <Stack
                                         direction="row"
-                                        justifyContent="space-between"
-                                        alignItems="center"
-                                        sx={{ mb: 1 }}
-                                    >
-                                        <Typography variant="caption" fontWeight={700}>
+                                        sx={{
+                                            justifyContent: "space-between",
+                                            alignItems: "center",
+                                            mb: 1
+                                        }}>
+                                        <Typography variant="caption" sx={{
+                                            fontWeight: 700
+                                        }}>
                                             #{idx + 1}
                                             {activeSub ? ` — ${activeSub.label}` : ''}
                                         </Typography>
@@ -807,7 +863,6 @@ export default function SchemaDrivenConfigForm({
                                                 label={labels.subtypeLabel}
                                                 disabled={isDisabled}
                                                 value={selectedCls}
-                                                SelectProps={selectProps}
                                                 onChange={(e) => {
                                                     const nextCls = e.target.value;
                                                     const targetSub = itemSubtypes.find(
@@ -821,10 +876,7 @@ export default function SchemaDrivenConfigForm({
                                                         )
                                                     );
                                                 }}
-                                                inputProps={{
-                                                    'data-testid': `schema-subtype-${dotPath}[${idx}]`,
-                                                }}
-                                            >
+                                                slotProps={buildSelectSlotProps(`schema-subtype-${dotPath}[${idx}]`)}>
                                                 {selectedCls && !activeSub && (
                                                     <MenuItem value={selectedCls}>{selectedCls}</MenuItem>
                                                 )}
@@ -893,14 +945,8 @@ export default function SchemaDrivenConfigForm({
                 value={typeof fieldValue === 'string' ? fieldValue : fieldValue != null ? String(fieldValue) : ''}
                 helperText={field.description}
                 onChange={(e) => onChange(setValueAtPath(value, pathSegments, e.target.value))}
-                inputProps={{
-                    ...(field.minLength !== undefined ? { minLength: field.minLength } : {}),
-                    ...(field.maxLength !== undefined ? { maxLength: field.maxLength } : {}),
-                    ...(field.pattern ? { pattern: field.pattern } : {}),
-                    'data-testid': `schema-field-${dotPath}`,
-                }}
-                InputProps={
-                    isServerLocked
+                slotProps={{
+                    input: isServerLocked
                         ? {
                               endAdornment: (
                                   <InputAdornment position="end">
@@ -913,9 +959,15 @@ export default function SchemaDrivenConfigForm({
                                   </InputAdornment>
                               ),
                           }
-                        : undefined
-                }
-            />
+                        : undefined,
+
+                    htmlInput: {
+                        ...(field.minLength !== undefined ? { minLength: field.minLength } : {}),
+                        ...(field.maxLength !== undefined ? { maxLength: field.maxLength } : {}),
+                        ...(field.pattern ? { pattern: field.pattern } : {}),
+                        'data-testid': `schema-field-${dotPath}`,
+                    }
+                }} />
         );
     };
 

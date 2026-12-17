@@ -124,7 +124,7 @@ export default function IsotopeSelect(props: {
   return (
       <FormControl size="small" fullWidth>
         <InputLabel id={selectLabelId}>{t('isotope')}</InputLabel>
-        <Select
+        <Select<string[]>
             labelId={selectLabelId}
             label={t('isotope')}
             variant="outlined"
@@ -135,9 +135,11 @@ export default function IsotopeSelect(props: {
             onChange={handleChange}
             renderValue={(selected) => selected.map((item) => t(`isotope.${item}`)).join(', ')}
             MenuProps={{
-              MenuListProps: {
-                style: {
-                  maxHeight: 340
+              slotProps: {
+                list: {
+                  style: {
+                    maxHeight: 340
+                  }
                 }
               }
             }}

@@ -1591,5 +1591,8 @@
   "globalAlarmPillLabel": "{lane} · {type}",
   "globalAlarmDismissPill": "Dismiss {lane} {type} alarm",
   "globalAlarmDismissAll": "Dismiss all",
-  "globalAlarmOverflowLabel": "+{count} more in Event Log"
+  "globalAlarmOverflowLabel": "+{count} more in Event Log",
+  "retainedMediaViewToggleAria": "Switch between video and pictures view",
+  "retainedMediaViewVideo": "Video",
+  "retainedMediaViewPictures": "Pictures"
 }

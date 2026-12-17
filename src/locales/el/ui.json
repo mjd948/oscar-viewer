@@ -1591,5 +1591,8 @@
   "globalAlarmPillLabel": "{lane} · {type}",
   "globalAlarmDismissPill": "Απόρριψη συναγερμού {type} στη {lane}",
   "globalAlarmDismissAll": "Απόρριψη όλων",
-  "globalAlarmOverflowLabel": "+{count} ακόμη στο Αρχείο συμβάντων"
+  "globalAlarmOverflowLabel": "+{count} ακόμη στο Αρχείο συμβάντων",
+  "retainedMediaViewToggleAria": "Εναλλαγή μεταξύ προβολής βίντεο και εικόνων",
+  "retainedMediaViewVideo": "Βίντεο",
+  "retainedMediaViewPictures": "Εικόνες"
 }

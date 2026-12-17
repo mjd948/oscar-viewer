@@ -421,23 +421,41 @@ export default function DiagnosticsVisualRuleEditor({
                     <Stack
                         direction={{ xs: 'column', lg: 'row' }}
                         spacing={1.5}
-                        justifyContent="space-between"
-                        alignItems={{ xs: 'flex-start', lg: 'center' }}
-                        sx={{ mb: 1.5 }}
-                    >
-                        <Stack direction="row" spacing={1.25} alignItems="flex-start" sx={{ minInlineSize: 0 }}>
+                        sx={{
+                            justifyContent: "space-between",
+                            alignItems: { xs: 'flex-start', lg: 'center' },
+                            mb: 1.5
+                        }}>
+                        <Stack
+                            direction="row"
+                            spacing={1.25}
+                            sx={{
+                                alignItems: "flex-start",
+                                minInlineSize: 0
+                            }}>
                             <TuneRoundedIcon color="primary" sx={{ mt: 0.25 }} aria-hidden="true" />
                             <Box sx={{ minInlineSize: 0 }}>
-                                <Typography id={formHeadingId} variant="h6" component="h2" fontWeight={700}>
+                                <Typography id={formHeadingId} variant="h6" component="h2" sx={{
+                                    fontWeight: 700
+                                }}>
                                     {t('diagRuleEditorTitle')}
                                 </Typography>
-                                <Typography variant="body2" color="text.secondary">
+                                <Typography variant="body2" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t('diagRuleEditorSubtitle')}
                                 </Typography>
                             </Box>
                         </Stack>
 
-                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            useFlexGap
+                            sx={{
+                                alignItems: "center",
+                                flexWrap: "wrap"
+                            }}>
                             <Chip
                                 size="small"
                                 color={totalModifiedCount > 0 ? 'primary' : 'default'}
@@ -543,9 +561,10 @@ export default function DiagnosticsVisualRuleEditor({
                         <Stack
                             direction={{ xs: 'column', md: 'row' }}
                             spacing={1.25}
-                            alignItems={{ xs: 'stretch', md: 'center' }}
-                            justifyContent="space-between"
-                        >
+                            sx={{
+                                alignItems: { xs: 'stretch', md: 'center' },
+                                justifyContent: "space-between"
+                            }}>
                             <TextField
                                 size="small"
                                 label={t('diagRuleEditorSearchLabel')}
@@ -553,35 +572,44 @@ export default function DiagnosticsVisualRuleEditor({
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 sx={{ minInlineSize: { xs: '100%', md: 320 }, flex: '1 1 320px', maxInlineSize: 480 }}
-                                inputProps={{
-                                    'data-testid': 'visual-editor-search-input',
-                                    autoCorrect: 'off',
-                                    autoCapitalize: 'none',
-                                    spellCheck: false,
-                                }}
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <SearchRoundedIcon fontSize="small" aria-hidden="true" />
-                                        </InputAdornment>
-                                    ),
-                                    endAdornment: searchQuery ? (
-                                        <InputAdornment position="end">
-                                            <Button
-                                                type="button"
-                                                size="small"
-                                                onClick={() => setSearchQuery('')}
-                                                aria-label={t('diagRuleEditorCancelBtn')}
-                                                sx={{ minInlineSize: 28, p: 0.5 }}
-                                            >
-                                                <ClearRoundedIcon fontSize="small" aria-hidden="true" />
-                                            </Button>
-                                        </InputAdornment>
-                                    ) : undefined,
-                                }}
-                            />
+                                slotProps={{
+                                    input: {
+                                        startAdornment: (
+                                            <InputAdornment position="start">
+                                                <SearchRoundedIcon fontSize="small" aria-hidden="true" />
+                                            </InputAdornment>
+                                        ),
+                                        endAdornment: searchQuery ? (
+                                            <InputAdornment position="end">
+                                                <Button
+                                                    type="button"
+                                                    size="small"
+                                                    onClick={() => setSearchQuery('')}
+                                                    aria-label={t('diagRuleEditorCancelBtn')}
+                                                    sx={{ minInlineSize: 28, p: 0.5 }}
+                                                >
+                                                    <ClearRoundedIcon fontSize="small" aria-hidden="true" />
+                                                </Button>
+                                            </InputAdornment>
+                                        ) : undefined,
+                                    },
 
-                            <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                                    htmlInput: {
+                                        'data-testid': 'visual-editor-search-input',
+                                        autoCorrect: 'off',
+                                        autoCapitalize: 'none',
+                                        spellCheck: false,
+                                    }
+                                }} />
+
+                            <Stack
+                                direction="row"
+                                spacing={0.75}
+                                useFlexGap
+                                sx={{
+                                    alignItems: "center",
+                                    flexWrap: "wrap"
+                                }}>
                                 {(
                                     [
                                         {
@@ -628,7 +656,12 @@ export default function DiagnosticsVisualRuleEditor({
                                         </Button>
                                     );
                                 })}
-                                <Typography variant="caption" color="text.secondary" sx={{ ms: 0.5 }}>
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        color: "text.secondary",
+                                        ms: 0.5
+                                    }}>
                                     {t('diagRuleEditorShowingCount', {
                                         shown: filteredCatalog.length,
                                         total: catalog.length,
@@ -640,9 +673,17 @@ export default function DiagnosticsVisualRuleEditor({
 
                     {/* Body: loading, empty, or rule cards */}
                     {loading && catalog.length === 0 ? (
-                        <Stack direction="row" spacing={1.5} alignItems="center" sx={{ py: 3 }}>
+                        <Stack
+                            direction="row"
+                            spacing={1.5}
+                            sx={{
+                                alignItems: "center",
+                                py: 3
+                            }}>
                             <CircularProgress size={20} aria-hidden="true" />
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t('diagRuleEditorLoading')}
                             </Typography>
                         </Stack>
@@ -685,16 +726,26 @@ export default function DiagnosticsVisualRuleEditor({
                                             <Stack
                                                 direction={{ xs: 'column', sm: 'row' }}
                                                 spacing={1}
-                                                justifyContent="space-between"
-                                                alignItems={{ xs: 'flex-start', sm: 'center' }}
-                                            >
+                                                sx={{
+                                                    justifyContent: "space-between",
+                                                    alignItems: { xs: 'flex-start', sm: 'center' }
+                                                }}>
                                                 <Box sx={{ minInlineSize: 0 }}>
-                                                    <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                                                    <Stack
+                                                        direction="row"
+                                                        spacing={0.75}
+                                                        useFlexGap
+                                                        sx={{
+                                                            alignItems: "center",
+                                                            flexWrap: "wrap"
+                                                        }}>
                                                         <Typography
                                                             id={ruleHeadingId}
                                                             variant="subtitle1"
                                                             component="h3"
-                                                            fontWeight={700}
+                                                            sx={{
+                                                                fontWeight: 700
+                                                            }}
                                                         >
                                                             {localizedRule.displayName}
                                                         </Typography>
@@ -741,15 +792,23 @@ export default function DiagnosticsVisualRuleEditor({
                                                     </Stack>
                                                     <Typography
                                                         variant="caption"
-                                                        color="text.secondary"
                                                         component="div"
-                                                        sx={{ fontFamily: 'monospace', mt: 0.25 }}
-                                                    >
+                                                        sx={{
+                                                            color: "text.secondary",
+                                                            fontFamily: 'monospace',
+                                                            mt: 0.25
+                                                        }}>
                                                         {rule.ruleId}
                                                     </Typography>
                                                 </Box>
 
-                                                <Stack direction="row" spacing={1} alignItems="center" flexShrink={0}>
+                                                <Stack
+                                                    direction="row"
+                                                    spacing={1}
+                                                    sx={{
+                                                        alignItems: "center",
+                                                        flexShrink: 0
+                                                    }}>
                                                     <Button
                                                         type="button"
                                                         size="small"
@@ -775,15 +834,19 @@ export default function DiagnosticsVisualRuleEditor({
                                                                     handleToggleRule(rule.ruleId, checked)
                                                                 }
                                                                 data-testid={`rule-toggle-${rule.ruleId}`}
-                                                                inputProps={{
-                                                                    'aria-label': t('diagRuleEditorToggleRuleAria', {
-                                                                        rule: localizedRule.displayName,
-                                                                    }),
+                                                                slotProps={{
+                                                                    input: {
+                                                                        'aria-label': t('diagRuleEditorToggleRuleAria', {
+                                                                            rule: localizedRule.displayName,
+                                                                        }),
+                                                                    }
                                                                 }}
                                                             />
                                                         }
                                                         label={
-                                                            <Typography variant="caption" fontWeight={600}>
+                                                            <Typography variant="caption" sx={{
+                                                                fontWeight: 600
+                                                            }}>
                                                                 {isEnabled
                                                                     ? t('diagRuleEditorRuleEnabled')
                                                                     : t('diagRuleEditorRuleDisabled')}
@@ -794,14 +857,18 @@ export default function DiagnosticsVisualRuleEditor({
                                             </Stack>
 
                                             {localizedRule.description && (
-                                                <Typography variant="body2" color="text.secondary">
+                                                <Typography variant="body2" sx={{
+                                                    color: "text.secondary"
+                                                }}>
                                                     {localizedRule.description}
                                                 </Typography>
                                             )}
 
                                             {/* Parameters */}
                                             {(!rule.parameters || rule.parameters.length === 0) ? (
-                                                <Typography variant="caption" color="text.secondary">
+                                                <Typography variant="caption" sx={{
+                                                    color: "text.secondary"
+                                                }}>
                                                     {t('diagRuleEditorNoParameters')}
                                                 </Typography>
                                             ) : (
@@ -854,10 +921,11 @@ export default function DiagnosticsVisualRuleEditor({
                                                                     <Stack spacing={0.5}>
                                                                         <Stack
                                                                             direction="row"
-                                                                            justifyContent="space-between"
-                                                                            alignItems="flex-start"
                                                                             spacing={1}
-                                                                        >
+                                                                            sx={{
+                                                                                justifyContent: "space-between",
+                                                                                alignItems: "flex-start"
+                                                                            }}>
                                                                             <FormControlLabel
                                                                                 sx={{ m: 0, minInlineSize: 0 }}
                                                                                 control={
@@ -873,20 +941,21 @@ export default function DiagnosticsVisualRuleEditor({
                                                                                             )
                                                                                         }
                                                                                         data-testid={`rule-param-${rule.ruleId}-${param.name}`}
-                                                                                        inputProps={{
-                                                                                            'aria-label': param.name,
+                                                                                        slotProps={{
+                                                                                            input: {
+                                                                                                'aria-label': param.name,
+                                                                                            }
                                                                                         }}
                                                                                     />
                                                                                 }
                                                                                 label={
                                                                                     <Typography
                                                                                         variant="body2"
-                                                                                        fontWeight={600}
                                                                                         sx={{
+                                                                                            fontWeight: 600,
                                                                                             fontFamily: 'monospace',
-                                                                                            overflowWrap: 'anywhere',
-                                                                                        }}
-                                                                                    >
+                                                                                            overflowWrap: 'anywhere'
+                                                                                        }}>
                                                                                         {param.name}
                                                                                     </Typography>
                                                                                 }
@@ -901,7 +970,9 @@ export default function DiagnosticsVisualRuleEditor({
                                                                             />
                                                                         </Stack>
                                                                         {localizedParam.description && (
-                                                                            <Typography variant="caption" color="text.secondary">
+                                                                            <Typography variant="caption" sx={{
+                                                                                color: "text.secondary"
+                                                                            }}>
                                                                                 {localizedParam.description}
                                                                             </Typography>
                                                                         )}
@@ -927,21 +998,22 @@ export default function DiagnosticsVisualRuleEditor({
                                                             >
                                                                 <Stack
                                                                     direction="row"
-                                                                    justifyContent="space-between"
-                                                                    alignItems="flex-start"
                                                                     spacing={1}
-                                                                    sx={{ mb: 0.75, flexGrow: 1 }}
-                                                                >
+                                                                    sx={{
+                                                                        justifyContent: "space-between",
+                                                                        alignItems: "flex-start",
+                                                                        mb: 0.75,
+                                                                        flexGrow: 1
+                                                                    }}>
                                                                     <Typography
                                                                         variant="caption"
-                                                                        color="text.secondary"
                                                                         data-testid={`rule-param-label-${rule.ruleId}-${param.name}`}
                                                                         sx={{
+                                                                            color: "text.secondary",
                                                                             lineHeight: 1.35,
                                                                             minInlineSize: 0,
-                                                                            overflowWrap: 'break-word',
-                                                                        }}
-                                                                    >
+                                                                            overflowWrap: 'break-word'
+                                                                        }}>
                                                                         {paramLabelText}
                                                                     </Typography>
                                                                     <Chip
@@ -975,22 +1047,24 @@ export default function DiagnosticsVisualRuleEditor({
                                                                     inputRef={(el: HTMLInputElement | null) => {
                                                                         paramInputRefs.current[errKey] = el;
                                                                     }}
-                                                                    inputProps={{
-                                                                        inputMode:
-                                                                            param.type === 'INT' ? 'numeric' : 'decimal',
-                                                                        'aria-invalid': Boolean(paramError),
-                                                                        autoCorrect: 'off',
-                                                                        autoCapitalize: 'none',
-                                                                        spellCheck: false,
-                                                                    }}
-                                                                    InputProps={{
-                                                                        endAdornment: localizedParam.unit ? (
-                                                                            <InputAdornment position="end">
-                                                                                {localizedParam.unit}
-                                                                            </InputAdornment>
-                                                                        ) : undefined,
-                                                                    }}
-                                                                />
+                                                                    slotProps={{
+                                                                        input: {
+                                                                            endAdornment: localizedParam.unit ? (
+                                                                                <InputAdornment position="end">
+                                                                                    {localizedParam.unit}
+                                                                                </InputAdornment>
+                                                                            ) : undefined,
+                                                                        },
+
+                                                                        htmlInput: {
+                                                                            inputMode:
+                                                                                param.type === 'INT' ? 'numeric' : 'decimal',
+                                                                            'aria-invalid': Boolean(paramError),
+                                                                            autoCorrect: 'off',
+                                                                            autoCapitalize: 'none',
+                                                                            spellCheck: false,
+                                                                        }
+                                                                    }} />
                                                             </Box>
                                                         );
                                                     })}
@@ -1027,11 +1101,18 @@ export default function DiagnosticsVisualRuleEditor({
                     >
                         {t('diagRuleEditorResetDialogTitle')}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
+                    <Typography
+                        variant="body2"
+                        sx={{
+                            color: "text.secondary",
+                            mb: 2.5
+                        }}>
                         {t('diagRuleEditorResetDialogBody')}
                     </Typography>
                     <form method="dialog">
-                        <Stack direction="row" spacing={1.5} justifyContent="flex-end">
+                        <Stack direction="row" spacing={1.5} sx={{
+                            justifyContent: "flex-end"
+                        }}>
                             <Button
                                 type="submit"
                                 value="cancel"

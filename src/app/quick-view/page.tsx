@@ -10,11 +10,13 @@ export default function QuickViewPage() {
     const {t} = useLanguage();
 
     return (
-        <Grid container spacing={2} width={"100%"}>
-            <Grid item xs={12}>
+        <Grid container spacing={2} sx={{
+            width: "100%"
+        }}>
+            <Grid size={12}>
                 <Typography variant="h4">{t('map')}</Typography>
             </Grid>
-            <Grid item xs={12} sx={{ gap: 2, minWidth: 0 }}>
+            <Grid sx={{ gap: 2, minWidth: 0 }} size={12}>
                 <Paper variant='outlined' sx={{ flexGrow: 1, padding: 2, overflow: "hidden" }}>
                     <EventPreview />
                 </Paper>

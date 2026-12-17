@@ -24,7 +24,9 @@ export default function LaneDetailStatusWidget({page, widget}: WidgetProps) {
     if (!lane || !collection) {
         return (
             <Box sx={{display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%'}}>
-                <Typography color="text.secondary">{t('noLaneSelected')}</Typography>
+                <Typography sx={{
+                    color: "text.secondary"
+                }}>{t('noLaneSelected')}</Typography>
             </Box>
         );
     }

@@ -1,6 +1,7 @@
 import { Stack } from "@mui/material";
 import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import type { PickersLocaleText } from "@mui/x-date-pickers/locales";
 import React, { useEffect, useState } from "react";
 import dayjs, { Dayjs } from "dayjs";
 import 'dayjs/locale/el';
@@ -10,11 +11,23 @@ import { elGR, enUS, esES, frFR } from '@mui/x-date-pickers/locales';
 import { useLanguage } from '@/app/contexts/LanguageContext';
 import { getLocaleMeta } from '@/lib/i18n/localeRegistry';
 
-const PICKER_LOCALES: Record<string, typeof enUS> = {
-    en: enUS,
-    es: esES,
-    fr: frFR,
-    el: elGR,
+type PickerLocaleTextPack = Partial<PickersLocaleText>;
+
+const EAGER_PICKER_LOCALES: Record<string, PickerLocaleTextPack> = {
+    en: enUS.components.MuiLocalizationProvider.defaultProps.localeText,
+    es: esES.components.MuiLocalizationProvider.defaultProps.localeText,
+    fr: frFR.components.MuiLocalizationProvider.defaultProps.localeText,
+    el: elGR.components.MuiLocalizationProvider.defaultProps.localeText,
+};
+
+const LOADED_PICKER_LOCALES = new Map<string, PickerLocaleTextPack>();
+
+const LAZY_PICKER_LOCALE_LOADERS: Record<string, () => Promise<PickerLocaleTextPack>> = {
+    bn: () => import('@mui/x-date-pickers/locales').then((m) => m.bnBD.components.MuiLocalizationProvider.defaultProps.localeText),
+    pt: () => import('@mui/x-date-pickers/locales').then((m) => m.ptBR.components.MuiLocalizationProvider.defaultProps.localeText),
+    ru: () => import('@mui/x-date-pickers/locales').then((m) => m.ruRU.components.MuiLocalizationProvider.defaultProps.localeText),
+    ur: () => import('@mui/x-date-pickers/locales').then((m) => m.urPK.components.MuiLocalizationProvider.defaultProps.localeText),
+    zh: () => import('@mui/x-date-pickers/locales').then((m) => m.zhCN.components.MuiLocalizationProvider.defaultProps.localeText),
 };
 
 const LOADED_DAYJS_LOCALES = new Set<string>(['en', 'es', 'fr', 'el']);
@@ -40,6 +53,19 @@ const LAZY_DAYJS_LOADERS: Record<string, () => Promise<unknown>> = {
     'zh-tw': () => import('dayjs/locale/zh-tw'),
 };
 
+const DATE_PICKER_STACK_SX = {
+    width: "100%",
+    justifyContent: "stretch",
+} as const;
+
+const DATE_PICKER_FIELD_SX = {
+    width: "100%",
+} as const;
+
+function resolveImmediatePickerLocaleText(language: string): PickerLocaleTextPack {
+    return EAGER_PICKER_LOCALES[language] ?? LOADED_PICKER_LOCALES.get(language) ?? EAGER_PICKER_LOCALES.en;
+}
+
 export default function NationalDatePicker({ onCustomStartChange, onCustomEndChange, disabled }: {
     onCustomStartChange?: (value: string) => void;
     onCustomEndChange?: (value: string) => void;
@@ -50,6 +76,9 @@ export default function NationalDatePicker({ onCustomStartChange, onCustomEndCha
     const targetDayjsLocale = (meta.dayjsLocale || 'en').toLowerCase();
     const [activeAdapterLocale, setActiveAdapterLocale] = useState<string>(
         LOADED_DAYJS_LOCALES.has(targetDayjsLocale) ? targetDayjsLocale : 'en',
+    );
+    const [pickerLocaleText, setPickerLocaleText] = useState<PickerLocaleTextPack>(
+        () => resolveImmediatePickerLocaleText(language),
     );
 
     useEffect(() => {
@@ -80,52 +109,79 @@ export default function NationalDatePicker({ onCustomStartChange, onCustomEndCha
         };
     }, [targetDayjsLocale]);
 
-    const [startTime, setStartTime] = useState<Dayjs>(dayjs().subtract(1, 'year'));
-    const [endTime, setEndTime] = useState<Dayjs>(dayjs().add(1, 'hour'));
+    useEffect(() => {
+        const immediate = EAGER_PICKER_LOCALES[language] ?? LOADED_PICKER_LOCALES.get(language);
+        if (immediate) {
+            setPickerLocaleText(immediate);
+            return;
+        }
+        const loader = LAZY_PICKER_LOCALE_LOADERS[language];
+        if (!loader) {
+            setPickerLocaleText(EAGER_PICKER_LOCALES.en);
+            return;
+        }
+        let cancelled = false;
+        loader()
+            .then((pack) => {
+                LOADED_PICKER_LOCALES.set(language, pack);
+                if (!cancelled) {
+                    setPickerLocaleText(pack);
+                }
+            })
+            .catch(() => {
+                if (!cancelled) {
+                    setPickerLocaleText(EAGER_PICKER_LOCALES.en);
+                }
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [language]);
 
-    const handleStartTimeChange = (newValue: Dayjs) => {
-        if (!newValue) return;
+    const [startTime, setStartTime] = useState<Dayjs | null>(() => dayjs().subtract(1, 'year'));
+    const [endTime, setEndTime] = useState<Dayjs | null>(() => dayjs().add(1, 'hour'));
+
+    const handleStartTimeChange = (newValue: Dayjs | null) => {
+        if (!newValue || !newValue.isValid()) return;
 
         setStartTime(newValue);
 
-        if (newValue && endTime && newValue.isAfter(endTime))
+        if (endTime && newValue.isAfter(endTime))
             setEndTime(newValue);
 
         onCustomStartChange?.(newValue.toDate().toISOString());
     };
 
-    const handleEndTimeChange = (newValue: Dayjs) => {
-        if (!newValue) return;
+    const handleEndTimeChange = (newValue: Dayjs | null) => {
+        if (!newValue || !newValue.isValid()) return;
 
-        if (startTime && newValue && newValue.isBefore(startTime))
+        if (startTime && newValue.isBefore(startTime))
             return;
 
         setEndTime(newValue);
         onCustomEndChange?.(newValue.toDate().toISOString());
     };
 
-    const pickerLocale = PICKER_LOCALES[language] ?? enUS;
-
     return (
         <LocalizationProvider
             dateAdapter={AdapterDayjs}
             adapterLocale={activeAdapterLocale}
-            localeText={pickerLocale.components.MuiLocalizationProvider.defaultProps.localeText}
+            localeText={pickerLocaleText}
         >
-            <Stack direction="row" spacing={2} width={"100%"} justifyContent={"stretch"}>
+            <Stack direction="row" spacing={2} sx={DATE_PICKER_STACK_SX}>
                 <DateTimePicker
                     label={t('startDate')}
                     value={startTime}
                     onChange={handleStartTimeChange}
                     disabled={disabled}
-                    sx={{ width: "100%" }}
+                    sx={DATE_PICKER_FIELD_SX}
                 />
                 <DateTimePicker
                     label={t('endDate')}
                     value={endTime}
                     onChange={handleEndTimeChange}
                     disabled={disabled}
-                    sx={{ width: "100%" }}
+                    sx={DATE_PICKER_FIELD_SX}
                 />
             </Stack>
         </LocalizationProvider>

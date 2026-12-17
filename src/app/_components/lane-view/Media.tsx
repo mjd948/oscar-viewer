@@ -45,8 +45,19 @@ export default function Media({datasources, currentLane}: {datasources: any, cur
     return (
         <Paper variant='outlined' sx={{ width: "100%" }}>
             <Box sx={{flexGrow: 1, overflowX: "auto"}}>
-                <Grid container direction="row" spacing={2} justifyContent={"center"} alignItems={"center"}>
-                    <Grid item xs={12} md={6}>
+                <Grid
+                    container
+                    direction="row"
+                    spacing={2}
+                    sx={{
+                        justifyContent: "center",
+                        alignItems: "center"
+                    }}>
+                    <Grid
+                        size={{
+                            xs: 12,
+                            md: 6
+                        }}>
                         <ChartLane
                             laneName={currentLane}
                             setChartReady={setChartReady}
@@ -57,7 +68,11 @@ export default function Media({datasources, currentLane}: {datasources: any, cur
                             }}
                         />
                     </Grid>
-                    <Grid item xs={12} md={6}>
+                    <Grid
+                        size={{
+                            xs: 12,
+                            md: 6
+                        }}>
                         <VideoMedia currentLane={currentLane} />
                     </Grid>
                 </Grid>

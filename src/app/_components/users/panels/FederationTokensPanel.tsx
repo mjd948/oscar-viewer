@@ -110,7 +110,9 @@ export default function FederationTokensPanel({
                     <Typography id="fed-tokens-heading" variant="h6">
                         {copy.fedHeader}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{
+                        color: "text.secondary"
+                    }}>
                         {copy.fedSubheader}
                     </Typography>
                 </Box>
@@ -133,7 +135,9 @@ export default function FederationTokensPanel({
                         </Button>
                     }
                 >
-                    <Typography variant="subtitle2" fontWeight={700} gutterBottom>
+                    <Typography variant="subtitle2" gutterBottom sx={{
+                        fontWeight: 700
+                    }}>
                         {copy.fedWhereToUseTitle}
                     </Typography>
                     <Typography variant="body2">
@@ -144,8 +148,14 @@ export default function FederationTokensPanel({
                 <Card variant="outlined">
                     <CardContent>
                         <Box component="form" onSubmit={handleCreateFedToken}>
-                            <Grid container spacing={2} alignItems="center">
-                                <Grid item xs={12} md={5}>
+                            <Grid container spacing={2} sx={{
+                                alignItems: "center"
+                            }}>
+                                <Grid
+                                    size={{
+                                        xs: 12,
+                                        md: 5
+                                    }}>
                                     <TextField
                                         required
                                         fullWidth
@@ -153,10 +163,17 @@ export default function FederationTokensPanel({
                                         label={copy.fedLabelInput}
                                         value={fedLabel}
                                         onChange={(e) => setFedLabel(e.target.value)}
-                                        inputProps={{ maxLength: 80 }}
+                                        slotProps={{
+                                            htmlInput: { maxLength: 80 }
+                                        }}
                                     />
                                 </Grid>
-                                <Grid item xs={12} sm={6} md={3}>
+                                <Grid
+                                    size={{
+                                        xs: 12,
+                                        sm: 6,
+                                        md: 3
+                                    }}>
                                     <FormControl fullWidth size="small">
                                         <InputLabel id="fed-role-label">{copy.fedScopeInput}</InputLabel>
                                         <Select
@@ -170,7 +187,12 @@ export default function FederationTokensPanel({
                                         </Select>
                                     </FormControl>
                                 </Grid>
-                                <Grid item xs={12} sm={6} md={2}>
+                                <Grid
+                                    size={{
+                                        xs: 12,
+                                        sm: 6,
+                                        md: 2
+                                    }}>
                                     <FormControl fullWidth size="small">
                                         <InputLabel id="fed-exp-label">{copy.fedExpiryInput}</InputLabel>
                                         <Select
@@ -185,7 +207,11 @@ export default function FederationTokensPanel({
                                         </Select>
                                     </FormControl>
                                 </Grid>
-                                <Grid item xs={12} md={2}>
+                                <Grid
+                                    size={{
+                                        xs: 12,
+                                        md: 2
+                                    }}>
                                     <Button type="submit" variant="contained" fullWidth>
                                         {copy.mintFedTokenBtn}
                                     </Button>
@@ -210,7 +236,9 @@ export default function FederationTokensPanel({
                             </Button>
                         }
                     >
-                        <Typography variant="subtitle2" fontWeight={700}>
+                        <Typography variant="subtitle2" sx={{
+                            fontWeight: 700
+                        }}>
                             {copy.newFedTokenTitle} ({oneTimeFedToken.label})
                         </Typography>
                         <Box component="code" sx={{ display: 'block', my: 0.75, p: 1, bgcolor: 'action.hover', borderRadius: 1, wordBreak: 'break-all' }}>
@@ -234,7 +262,9 @@ export default function FederationTokensPanel({
                 )}
 
                 {federationTokens.length === 0 ? (
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{
+                        color: "text.secondary"
+                    }}>
                         {copy.noFedTokens}
                     </Typography>
                 ) : (

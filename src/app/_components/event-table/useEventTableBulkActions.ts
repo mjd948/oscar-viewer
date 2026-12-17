@@ -25,6 +25,7 @@ import {
     deduplicateEvents,
 } from "@/lib/data/oscar/EventTableRequests";
 import {BulkAdjudicationSummary} from "@/app/_components/event-table/BulkAdjudicationDialog";
+import {broadcastLocalAdjudication} from "@/app/_components/event-table/useAdjudicationSync";
 import {
     BULK_FETCH_SIZE,
     EventTableMode,
@@ -174,7 +175,7 @@ export function useEventTableBulkActions({
                 if (signal?.aborted) {
                     throw new DOMException("Aborted", "AbortError");
                 }
-                collected.push(...await fetchPlanRows(plan, BULK_FETCH_SIZE, offset, cutoff, signal, false));
+                collected.push(...(await fetchPlanRows(plan, BULK_FETCH_SIZE, offset, cutoff, signal, false)));
             }
             return collected;
         }, undefined, signal ? {signal} : undefined);
@@ -485,6 +486,15 @@ export function useEventTableBulkActions({
         const failed = outcomes.filter(outcome => !outcome.ok);
         failedBulkRef.current = failed.map(outcome => outcome.event);
         const successfulKeys = new Set(successful.map(outcome => eventSelectionKey(outcome.event)));
+        if (successful.length > 0) {
+            if (successful.length <= 25) {
+                for (const outcome of successful) {
+                    broadcastLocalAdjudication(outcome.event.occupancyObsId);
+                }
+            } else {
+                broadcastLocalAdjudication(null);
+            }
+        }
         if (tableMode === "alarmtable") {
             if (successful.length > 0) {
                 markEventsRead(successful.map(outcome => outcome.event), resolveEventNodeId);

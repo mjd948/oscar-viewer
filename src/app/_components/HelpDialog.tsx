@@ -330,7 +330,13 @@ export default function HelpDialog({
         (guides: readonly VideoGuideEntry[], contextTitle?: string, testIdPrefix = 'help-watch-guide') => {
             if (guides.length === 0) return null;
             return (
-                <Stack direction="row" flexWrap="wrap" gap={0.75} sx={{ mt: 1 }}>
+                <Stack
+                    direction="row"
+                    sx={{
+                        flexWrap: "wrap",
+                        gap: 0.75,
+                        mt: 1
+                    }}>
                     {guides.map((guide) => {
                         const visibleLabel = videoUi.watchButtonLabel(guide.badge, guide.durationLabel);
                         const localizedTitle = guide.titles[activeLocale];
@@ -401,10 +407,14 @@ export default function HelpDialog({
             aria-labelledby="oscar-operator-help-title"
         >
             <DialogTitle id="oscar-operator-help-title" sx={{ pb: 1 }}>
-                <Typography variant="h6" component="div" fontWeight={700}>
+                <Typography variant="h6" component="div" sx={{
+                    fontWeight: 700
+                }}>
                     {content.dialogTitle}
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                }}>
                     {content.dialogSubtitle}
                 </Typography>
             </DialogTitle>
@@ -456,13 +466,24 @@ export default function HelpDialog({
                         <Stack
                             direction={{ xs: 'column', sm: 'row' }}
                             spacing={1}
-                            alignItems={{ xs: 'flex-start', sm: 'center' }}
-                            justifyContent="space-between"
-                        >
-                            <Typography variant="caption" fontWeight={700} color="text.secondary">
+                            sx={{
+                                alignItems: { xs: 'flex-start', sm: 'center' },
+                                justifyContent: "space-between"
+                            }}>
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    fontWeight: 700,
+                                    color: "text.secondary"
+                                }}>
                                 {videoUi.contextualStripLabel}
                             </Typography>
-                            <Stack direction="row" flexWrap="wrap" gap={0.75}>
+                            <Stack
+                                direction="row"
+                                sx={{
+                                    flexWrap: "wrap",
+                                    gap: 0.75
+                                }}>
                                 {contextualGuides.map((guide) => {
                                     const visibleLabel = `${videoUi.watchButtonLabel(guide.badge, guide.durationLabel)}: ${guide.titles[activeLocale]}`;
                                     const isSelected = activeGuideSlug === guide.slug;
@@ -510,11 +531,18 @@ export default function HelpDialog({
                             <Stack
                                 direction="row"
                                 spacing={1}
-                                alignItems="flex-start"
-                                justifyContent="space-between"
-                            >
+                                sx={{
+                                    alignItems: "flex-start",
+                                    justifyContent: "space-between"
+                                }}>
                                 <Box>
-                                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+                                    <Stack
+                                        direction="row"
+                                        spacing={1}
+                                        sx={{
+                                            alignItems: "center",
+                                            flexWrap: "wrap"
+                                        }}>
                                         <Chip
                                             label={`#${activeGuide.badge} · ${activeGuide.durationLabel} · ${activeGuide.sizeLabel}`}
                                             size="small"
@@ -524,12 +552,19 @@ export default function HelpDialog({
                                             id={activeVideoHeadingId}
                                             variant="subtitle2"
                                             component="h3"
-                                            fontWeight={700}
+                                            sx={{
+                                                fontWeight: 700
+                                            }}
                                         >
                                             {activeGuide.titles[activeLocale]}
                                         </Typography>
                                     </Stack>
-                                    <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                                    <Typography
+                                        variant="body2"
+                                        sx={{
+                                            color: "text.secondary",
+                                            mt: 0.5
+                                        }}>
                                         {activeGuide.summaries[activeLocale]}
                                     </Typography>
                                 </Box>
@@ -580,7 +615,9 @@ export default function HelpDialog({
                                     ))}
                                 </video>
                             </Box>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {videoUi.captionsNote}
                             </Typography>
                         </Stack>
@@ -589,7 +626,9 @@ export default function HelpDialog({
 
                 {tabIndex === 0 && (
                     <Stack spacing={1.5}>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{
+                            color: "text.secondary"
+                        }}>
                             {content.pagesIntro}
                         </Typography>
                         {content.pages.map((item, pageIndex) => {
@@ -603,15 +642,24 @@ export default function HelpDialog({
                                 <Paper key={item.title} variant="outlined" sx={{ p: 1.5 }}>
                                     <Stack
                                         direction="row"
-                                        justifyContent="space-between"
-                                        alignItems="center"
                                         spacing={1}
                                         useFlexGap
-                                        flexWrap="wrap"
-                                    >
-                                        <Stack direction="row" spacing={1} alignItems="center" sx={{ minInlineSize: 0 }}>
+                                        sx={{
+                                            justifyContent: "space-between",
+                                            alignItems: "center",
+                                            flexWrap: "wrap"
+                                        }}>
+                                        <Stack
+                                            direction="row"
+                                            spacing={1}
+                                            sx={{
+                                                alignItems: "center",
+                                                minInlineSize: 0
+                                            }}>
                                             {pageIconKey && <PlatformIconBadge iconKey={pageIconKey} size="card" />}
-                                            <Typography variant="subtitle2" fontWeight={700}>
+                                            <Typography variant="subtitle2" sx={{
+                                                fontWeight: 700
+                                            }}>
                                                 {renderTextWithIconsAndCode(item.title)}
                                             </Typography>
                                         </Stack>
@@ -633,15 +681,23 @@ export default function HelpDialog({
                                     {pageIconKey && iconDef && (
                                         <Typography
                                             variant="caption"
-                                            color="primary.main"
                                             data-testid={`help-page-symbol-note-${pageIconKey}`}
-                                            sx={{ display: 'block', mt: 0.65, fontWeight: 600 }}
-                                        >
+                                            sx={{
+                                                color: "primary.main",
+                                                display: 'block',
+                                                mt: 0.65,
+                                                fontWeight: 600
+                                            }}>
                                             <PlatformIconBadge iconKey={pageIconKey} size="inline" />
                                             {iconDef.locationNote[activeLocale]}
                                         </Typography>
                                     )}
-                                    <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                                    <Typography
+                                        variant="body2"
+                                        sx={{
+                                            color: "text.secondary",
+                                            mt: 0.5
+                                        }}>
                                         {renderTextWithIconsAndCode(item.summary)}
                                     </Typography>
                                     {renderWatchButtons(pageGuides, item.title, `help-page-${pageIndex}-guide`)}
@@ -649,7 +705,12 @@ export default function HelpDialog({
                             );
                         })}
                         <Paper variant="outlined" sx={{ p: 1.5 }} data-testid="help-top-bar-tools-card">
-                            <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1 }}>
+                            <Typography
+                                variant="subtitle2"
+                                sx={{
+                                    fontWeight: 700,
+                                    mb: 1
+                                }}>
                                 {topBarToolsCardTitle}
                             </Typography>
                             <Stack spacing={1}>
@@ -660,13 +721,16 @@ export default function HelpDialog({
                                         <Stack
                                             key={toolKey}
                                             direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
                                             spacing={1}
                                             useFlexGap
-                                            flexWrap="wrap"
-                                        >
-                                            <Typography variant="body2" color="text.secondary">
+                                            sx={{
+                                                justifyContent: "space-between",
+                                                alignItems: "center",
+                                                flexWrap: "wrap"
+                                            }}>
+                                            <Typography variant="body2" sx={{
+                                                color: "text.secondary"
+                                            }}>
                                                 <PlatformIconBadge iconKey={toolKey} size="inline" />
                                                 {toolDef.locationNote[activeLocale]}
                                             </Typography>
@@ -692,7 +756,9 @@ export default function HelpDialog({
 
                 {tabIndex === 1 && (
                     <Stack spacing={2}>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{
+                            color: "text.secondary"
+                        }}>
                             {content.reportsIntro}
                         </Typography>
                         <Stack spacing={1.25}>
@@ -702,10 +768,17 @@ export default function HelpDialog({
                                 );
                                 return (
                                     <Paper key={item.title} variant="outlined" sx={{ p: 1.5 }}>
-                                        <Typography variant="subtitle2" fontWeight={700}>
+                                        <Typography variant="subtitle2" sx={{
+                                            fontWeight: 700
+                                        }}>
                                             {item.title}
                                         </Typography>
-                                        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                                        <Typography
+                                            variant="body2"
+                                            sx={{
+                                                color: "text.secondary",
+                                                mt: 0.5
+                                            }}>
                                             {item.summary}
                                         </Typography>
                                         {renderWatchButtons(
@@ -718,10 +791,17 @@ export default function HelpDialog({
                             })}
                         </Stack>
                         <Divider />
-                        <Typography variant="subtitle1" fontWeight={700}>
+                        <Typography variant="subtitle1" sx={{
+                            fontWeight: 700
+                        }}>
                             {content.formatsTitle}
                         </Typography>
-                        <Stack direction="row" flexWrap="wrap" gap={1.25}>
+                        <Stack
+                            direction="row"
+                            sx={{
+                                flexWrap: "wrap",
+                                gap: 1.25
+                            }}>
                             {content.formats.map((format) => (
                                 <Paper
                                     key={format.title}
@@ -729,7 +809,9 @@ export default function HelpDialog({
                                     sx={{ p: 1.5, flex: '1 1 220px' }}
                                 >
                                     <Chip label={format.title} size="small" color="primary" sx={{ mb: 0.75 }} />
-                                    <Typography variant="body2" color="text.secondary">
+                                    <Typography variant="body2" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         {format.summary}
                                     </Typography>
                                 </Paper>
@@ -740,7 +822,9 @@ export default function HelpDialog({
 
                 {tabIndex === 2 && (
                     <Stack spacing={1.5}>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{
+                            color: "text.secondary"
+                        }}>
                             {content.glossaryIntro}
                         </Typography>
                         <TableContainer component={Paper} variant="outlined">
@@ -784,15 +868,23 @@ export default function HelpDialog({
 
                 {tabIndex === 3 && (
                     <Stack spacing={2}>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{
+                            color: "text.secondary"
+                        }}>
                             {content.linksIntro}
                         </Typography>
                         <Paper variant="outlined" sx={{ p: 2 }}>
-                            <Stack spacing={1} alignItems="flex-start">
-                                <Typography variant="subtitle2" fontWeight={700}>
+                            <Stack spacing={1} sx={{
+                                alignItems: "flex-start"
+                            }}>
+                                <Typography variant="subtitle2" sx={{
+                                    fontWeight: 700
+                                }}>
                                     {content.adminLinkLabel}
                                 </Typography>
-                                <Typography variant="body2" color="text.secondary">
+                                <Typography variant="body2" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {content.adminLinkDesc}
                                 </Typography>
                                 <Button
@@ -810,16 +902,30 @@ export default function HelpDialog({
                             </Stack>
                         </Paper>
                         <Paper variant="outlined" sx={{ p: 2 }} data-testid="help-video-guides-card">
-                            <Stack spacing={1.25} alignItems="stretch">
+                            <Stack spacing={1.25} sx={{
+                                alignItems: "stretch"
+                            }}>
                                 <Box>
-                                    <Typography variant="subtitle2" fontWeight={700}>
+                                    <Typography variant="subtitle2" sx={{
+                                        fontWeight: 700
+                                    }}>
                                         {videoUi.localCatalogCardTitle}
                                     </Typography>
-                                    <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                                    <Typography
+                                        variant="body2"
+                                        sx={{
+                                            color: "text.secondary",
+                                            mt: 0.5
+                                        }}>
                                         {videoUi.localCatalogCardDesc}
                                     </Typography>
                                 </Box>
-                                <Stack direction="row" flexWrap="wrap" gap={1}>
+                                <Stack
+                                    direction="row"
+                                    sx={{
+                                        flexWrap: "wrap",
+                                        gap: 1
+                                    }}>
                                     <Button
                                         variant="outlined"
                                         size="small"
@@ -853,11 +959,19 @@ export default function HelpDialog({
                                         id={tracksHeadingId}
                                         variant="subtitle2"
                                         component="h3"
-                                        fontWeight={700}
+                                        sx={{
+                                            fontWeight: 700
+                                        }}
                                     >
                                         {videoUi.inAppCatalogHeading}
                                     </Typography>
-                                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+                                    <Typography
+                                        variant="caption"
+                                        sx={{
+                                            color: "text.secondary",
+                                            display: 'block',
+                                            mb: 1
+                                        }}>
                                         {videoUi.inAppCatalogHint}
                                     </Typography>
                                     <Stack spacing={1}>
@@ -893,25 +1007,32 @@ export default function HelpDialog({
                                                                     <Stack
                                                                         direction={{ xs: 'column', sm: 'row' }}
                                                                         spacing={1}
-                                                                        alignItems={{ xs: 'flex-start', sm: 'center' }}
-                                                                        justifyContent="space-between"
-                                                                    >
+                                                                        sx={{
+                                                                            alignItems: { xs: 'flex-start', sm: 'center' },
+                                                                            justifyContent: "space-between"
+                                                                        }}>
                                                                         <Box sx={{ minInlineSize: 0 }}>
-                                                                            <Typography variant="body2" fontWeight={700}>
+                                                                            <Typography variant="body2" sx={{
+                                                                                fontWeight: 700
+                                                                            }}>
                                                                                 #{guide.badge} · {localizedTitle}{' '}
                                                                                 <Typography
                                                                                     component="span"
                                                                                     variant="caption"
-                                                                                    color="text.secondary"
+                                                                                    sx={{
+                                                                                        color: "text.secondary"
+                                                                                    }}
                                                                                 >
                                                                                     ({guide.durationLabel} · {guide.sizeLabel})
                                                                                 </Typography>
                                                                             </Typography>
                                                                             <Typography
                                                                                 variant="caption"
-                                                                                color="text.secondary"
-                                                                                sx={{ display: 'block', mt: 0.25 }}
-                                                                            >
+                                                                                sx={{
+                                                                                    color: "text.secondary",
+                                                                                    display: 'block',
+                                                                                    mt: 0.25
+                                                                                }}>
                                                                                 {guide.summaries[activeLocale]}
                                                                             </Typography>
                                                                         </Box>
@@ -962,11 +1083,17 @@ export default function HelpDialog({
                             testIdPrefix="help-tls-cert"
                         />
                         <Paper variant="outlined" sx={{ p: 2 }} data-testid="help-system-update-card">
-                            <Stack spacing={1} alignItems="flex-start">
-                                <Typography variant="subtitle2" fontWeight={700}>
+                            <Stack spacing={1} sx={{
+                                alignItems: "flex-start"
+                            }}>
+                                <Typography variant="subtitle2" sx={{
+                                    fontWeight: 700
+                                }}>
                                     {systemUpdateShortcut.title}
                                 </Typography>
-                                <Typography variant="body2" color="text.secondary">
+                                <Typography variant="body2" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {systemUpdateShortcut.desc}
                                 </Typography>
                                 <Button
@@ -985,14 +1112,22 @@ export default function HelpDialog({
                             </Stack>
                         </Paper>
                         <Paper variant="outlined" sx={{ p: 2 }} data-testid="help-support-bundle-card">
-                            <Stack spacing={1} alignItems="flex-start">
-                                <Typography variant="subtitle2" fontWeight={700}>
+                            <Stack spacing={1} sx={{
+                                alignItems: "flex-start"
+                            }}>
+                                <Typography variant="subtitle2" sx={{
+                                    fontWeight: 700
+                                }}>
                                     {content.supportBundleTitle}
                                 </Typography>
-                                <Typography variant="body2" color="text.secondary">
+                                <Typography variant="body2" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {content.supportBundleDesc}
                                 </Typography>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {content.supportBundlePrivacyNote}
                                 </Typography>
                                 <Button
@@ -1020,10 +1155,14 @@ export default function HelpDialog({
                 {tabIndex === 4 && (
                     <Stack spacing={2} data-testid="help-whats-new-panel">
                         <Box>
-                            <Typography variant="subtitle1" fontWeight={700}>
+                            <Typography variant="subtitle1" sx={{
+                                fontWeight: 700
+                            }}>
                                 {whatsNewUi.heading}
                             </Typography>
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {whatsNewUi.intro}
                             </Typography>
                         </Box>
@@ -1037,18 +1176,33 @@ export default function HelpDialog({
                             >
                                 <Stack spacing={1.5}>
                                     <Box>
-                                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                                        <Stack
+                                            direction="row"
+                                            spacing={1}
+                                            useFlexGap
+                                            sx={{
+                                                alignItems: "center",
+                                                flexWrap: "wrap"
+                                            }}>
                                             <Chip
                                                 size="small"
                                                 color={release.version === CURRENT_WHATS_NEW_RELEASE_ID ? 'primary' : 'default'}
                                                 label={`v${release.version}${release.codename ? ` (${release.codename})` : ''}`}
                                                 sx={{ fontWeight: 700 }}
                                             />
-                                            <Typography variant="subtitle2" fontWeight={700}>
+                                            <Typography variant="subtitle2" sx={{
+                                                fontWeight: 700
+                                            }}>
                                                 {release.titles[activeLocale]}
                                             </Typography>
                                         </Stack>
-                                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
+                                        <Typography
+                                            variant="caption"
+                                            sx={{
+                                                color: "text.secondary",
+                                                display: 'block',
+                                                mt: 0.5
+                                            }}>
                                             {release.subtitles[activeLocale]}
                                         </Typography>
                                     </Box>
@@ -1073,7 +1227,14 @@ export default function HelpDialog({
                                                     }}
                                                 >
                                                     <Stack spacing={0.75}>
-                                                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                                                        <Stack
+                                                            direction="row"
+                                                            spacing={1}
+                                                            useFlexGap
+                                                            sx={{
+                                                                alignItems: "center",
+                                                                flexWrap: "wrap"
+                                                            }}>
                                                             <Chip
                                                                 size="small"
                                                                 variant="outlined"
@@ -1081,14 +1242,25 @@ export default function HelpDialog({
                                                                 label={whatsNewUi.audienceLabels[item.audience]}
                                                                 sx={{ height: 22, fontWeight: 600 }}
                                                             />
-                                                            <Typography variant="subtitle2" fontWeight={700}>
+                                                            <Typography variant="subtitle2" sx={{
+                                                                fontWeight: 700
+                                                            }}>
                                                                 {item.titles[activeLocale]}
                                                             </Typography>
                                                         </Stack>
-                                                        <Typography variant="body2" color="text.secondary">
+                                                        <Typography variant="body2" sx={{
+                                                            color: "text.secondary"
+                                                        }}>
                                                             {item.summaries[activeLocale]}
                                                         </Typography>
-                                                        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ pt: 0.25 }}>
+                                                        <Stack
+                                                            direction="row"
+                                                            spacing={1}
+                                                            useFlexGap
+                                                            sx={{
+                                                                flexWrap: "wrap",
+                                                                pt: 0.25
+                                                            }}>
                                                             {guide && (
                                                                 <Button
                                                                     type="button"
@@ -1171,8 +1343,15 @@ export default function HelpDialog({
                     gap: 1.5,
                 }}
             >
-                <Stack spacing={0.5} alignItems="flex-start" sx={{ flex: '1 1 320px' }}>
-                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                <Stack
+                    spacing={0.5}
+                    sx={{
+                        alignItems: "flex-start",
+                        flex: '1 1 320px'
+                    }}>
+                    <Stack direction="row" spacing={1} useFlexGap sx={{
+                        flexWrap: "wrap"
+                    }}>
                         <Button
                             variant="outlined"
                             size="small"
@@ -1217,7 +1396,9 @@ export default function HelpDialog({
                             </Button>
                         )}
                     </Stack>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" sx={{
+                        color: "text.secondary"
+                    }}>
                         {content.supportBundlePrivacyNote}
                     </Typography>
                 </Stack>

@@ -7,12 +7,10 @@
 
 import React from "react";
 import {Alert, Box, Chip, Paper, Stack, Typography} from "@mui/material";
-import {
-    BuildRounded,
-    CheckCircleOutlineRounded,
-    DnsRounded,
-    WarningAmberRounded,
-} from "@mui/icons-material";
+import BuildRounded from "@mui/icons-material/BuildRounded";
+import CheckCircleOutlineRounded from "@mui/icons-material/CheckCircleOutlineRounded";
+import DnsRounded from "@mui/icons-material/DnsRounded";
+import WarningAmberRounded from "@mui/icons-material/WarningAmberRounded";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
 import type {HostHealthSnapshot} from "@/lib/data/oscar/SubsystemDiagnosticsApi";
@@ -450,14 +448,24 @@ export default function HostHardwareHealthCard({snapshot}: HostHardwareHealthCar
                 <Stack
                     direction={{xs: "column", sm: "row"}}
                     spacing={1}
-                    alignItems={{xs: "flex-start", sm: "center"}}
-                    justifyContent="space-between"
                     useFlexGap
-                    flexWrap="wrap"
-                >
-                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                    sx={{
+                        alignItems: {xs: "flex-start", sm: "center"},
+                        justifyContent: "space-between",
+                        flexWrap: "wrap"
+                    }}>
+                    <Stack
+                        direction="row"
+                        spacing={1}
+                        useFlexGap
+                        sx={{
+                            alignItems: "center",
+                            flexWrap: "wrap"
+                        }}>
                         <DnsRounded fontSize="small" color={anyAlert ? "warning" : "primary"} aria-hidden="true"/>
-                        <Typography variant="subtitle2" component="h3" fontWeight={700}>
+                        <Typography variant="subtitle2" component="h3" sx={{
+                            fontWeight: 700
+                        }}>
                             {t("diagHostHardwareTitle")}
                         </Typography>
                         {snapshot.stale && (
@@ -498,7 +506,9 @@ export default function HostHardwareHealthCard({snapshot}: HostHardwareHealthCar
                         )}
                     </Stack>
                     {updatedLabel && (
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography variant="caption" sx={{
+                            color: "text.secondary"
+                        }}>
                             {t("diagLastUpdatedAt", {time: updatedLabel})}
                         </Typography>
                     )}
@@ -532,25 +542,35 @@ export default function HostHardwareHealthCard({snapshot}: HostHardwareHealthCar
                                         borderColor: metric.alert ? "warning.main" : "divider",
                                     }}
                                 >
-                                    <Typography component="dt" variant="caption" color="text.secondary" display="block">
+                                    <Typography
+                                        component="dt"
+                                        variant="caption"
+                                        sx={{
+                                            color: "text.secondary",
+                                            display: "block"
+                                        }}>
                                         {metric.label}
                                     </Typography>
                                     <Typography
                                         component="dd"
                                         variant="body2"
-                                        fontWeight={700}
                                         color={valueColor}
-                                        sx={{m: 0, overflowWrap: "anywhere"}}
-                                    >
+                                        sx={{
+                                            fontWeight: 700,
+                                            m: 0,
+                                            overflowWrap: "anywhere"
+                                        }}>
                                         {metric.value}
                                     </Typography>
                                     {metric.detail && (
                                         <Typography
                                             variant="caption"
                                             color={metric.alert ? "warning.main" : "text.secondary"}
-                                            display="block"
-                                            sx={{mt: 0.25, overflowWrap: "anywhere"}}
-                                        >
+                                            sx={{
+                                                display: "block",
+                                                mt: 0.25,
+                                                overflowWrap: "anywhere"
+                                            }}>
                                             {metric.detail}
                                         </Typography>
                                     )}
@@ -568,13 +588,17 @@ export default function HostHardwareHealthCard({snapshot}: HostHardwareHealthCar
                         sx={{mt: 0.5}}
                     >
                         <Stack spacing={1}>
-                            <Typography variant="subtitle2" fontWeight={700}>
+                            <Typography variant="subtitle2" sx={{
+                                fontWeight: 700
+                            }}>
                                 {t("diagWinMaintTitle")}
                             </Typography>
                             <Typography variant="body2">
                                 {t("diagWinMaintIntro")}
                             </Typography>
-                            <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                            <Stack direction="row" spacing={0.75} useFlexGap sx={{
+                                flexWrap: "wrap"
+                            }}>
                                 {wslMaintenanceReasons.map((reason, idx) => (
                                     <Chip
                                         key={idx}

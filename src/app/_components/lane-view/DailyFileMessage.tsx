@@ -236,14 +236,17 @@ export default function DailyFileMessage(props: MessageProps) {
                 </Typography>
             </AccordionSummary>
             <AccordionDetails>
-                <Stack direction="column" alignItems="flex-start" spacing={0.5}>
+                <Stack direction="column" spacing={0.5} sx={{
+                    alignItems: "flex-start"
+                }}>
                     {dailyFileMessages.length > 0 && (
                         <Typography
                             variant="caption"
-                            color="text.secondary"
                             data-testid="live-daily-file-cap-note"
-                            sx={{textWrap: "pretty"}}
-                        >
+                            sx={{
+                                color: "text.secondary",
+                                textWrap: "pretty"
+                            }}>
                             {t('liveDailyFileCapNotice', {
                                 shown: dailyFileMessages.length,
                                 max: 15,

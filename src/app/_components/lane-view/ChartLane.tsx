@@ -221,15 +221,16 @@ export default function ChartLane({laneName, datasources, setChartReady, instanc
     };
 
     const renderToggleButtons = () => (
-        <Grid item xs={12}>
+        <Grid size={12}>
             <Stack
                 direction={{xs: "column", sm: "row"}}
                 spacing={1.5}
-                alignItems={{xs: "flex-start", sm: "center"}}
-                justifyContent="space-between"
-                 useFlexGap
-                flexWrap="wrap"
-            >
+                useFlexGap
+                sx={{
+                    alignItems: {xs: "flex-start", sm: "center"},
+                    justifyContent: "space-between",
+                    flexWrap: "wrap"
+                }}>
                 <ToggleButtonGroup
                     aria-label="chart mode"
                     exclusive
@@ -269,8 +270,12 @@ export default function ChartLane({laneName, datasources, setChartReady, instanc
     );
 
     const renderTotalCharts = () => (
-        <Grid container xs={12}>
-            <Grid item xs={12} md={6}>
+        <Grid container size={12}>
+            <Grid
+                size={{
+                    xs: 12,
+                    md: 6
+                }}>
                 <div
                     id={gammaChartID}
                     style={{
@@ -279,7 +284,11 @@ export default function ChartLane({laneName, datasources, setChartReady, instanc
                     }}
                 />
             </Grid>
-            <Grid item xs={12} md={6}>
+            <Grid
+                size={{
+                    xs: 12,
+                    md: 6
+                }}>
                 <div
                     id={neutronChartID}
                     style={{
@@ -298,8 +307,8 @@ export default function ChartLane({laneName, datasources, setChartReady, instanc
                 : combinedNeutronChartID;
 
             return (
-                <Grid container spacing={2} xs={12}>
-                    <Grid item xs={12}>
+                <Grid container spacing={2} size={12}>
+                    <Grid size={12}>
                         <div
                             id={combinedChartId}
                             data-testid={`lane-${activeMode}-detectors-combined`}
@@ -315,9 +324,14 @@ export default function ChartLane({laneName, datasources, setChartReady, instanc
             : neutronDetectorChartIds;
 
         return (
-            <Grid container spacing={2} xs={12} data-testid={`lane-${activeMode}-detectors-separate`}>
+            <Grid container spacing={2} data-testid={`lane-${activeMode}-detectors-separate`} size={12}>
                 {chartIds.map(chartId => (
-                    <Grid item xs={12} md={6} key={chartId}>
+                    <Grid
+                        key={chartId}
+                        size={{
+                            xs: 12,
+                            md: 6
+                        }}>
                         <div id={chartId} style={{height: '360px'}}/>
                     </Grid>
                 ))}
@@ -354,15 +368,20 @@ export default function ChartLane({laneName, datasources, setChartReady, instanc
     }
 
     return (
-        <Grid container spacing={2} alignItems="center">
+        <Grid container spacing={2} sx={{
+            alignItems: "center"
+        }}>
             {renderChartsByMode()}
-            <Grid item xs={12}>
+            <Grid size={12}>
                 <Typography
                     variant="caption"
-                    color="text.secondary"
                     data-testid="live-chart-window-note"
-                    sx={{display: "block", px: 1, textWrap: "pretty"}}
-                >
+                    sx={{
+                        color: "text.secondary",
+                        display: "block",
+                        px: 1,
+                        textWrap: "pretty"
+                    }}>
                     {t('liveChartRollingWindowNotice', {max: LIVE_CHART_MAX_VALUES})}
                 </Typography>
             </Grid>

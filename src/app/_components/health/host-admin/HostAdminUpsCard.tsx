@@ -188,11 +188,13 @@ export default function HostAdminUpsCard({
                                 setUpsFormError(null);
                             }}
                             data-testid="host-admin-ups-min-battery"
-                            inputProps={{ inputMode: 'numeric', autoCorrect: 'off' }}
-                            InputProps={{
-                                endAdornment: <InputAdornment position="end">%</InputAdornment>,
-                            }}
-                        />
+                            slotProps={{
+                                input: {
+                                    endAdornment: <InputAdornment position="end">%</InputAdornment>,
+                                },
+
+                                htmlInput: { inputMode: 'numeric', autoCorrect: 'off' }
+                            }} />
 
                         <TextField
                             size="small"
@@ -206,15 +208,17 @@ export default function HostAdminUpsCard({
                                 setUpsFormError(null);
                             }}
                             data-testid="host-admin-ups-min-runtime"
-                            inputProps={{ inputMode: 'numeric', autoCorrect: 'off' }}
-                            InputProps={{
-                                endAdornment: (
-                                    <InputAdornment position="end">
-                                        {t('upsRuntimeSecondsShort')}
-                                    </InputAdornment>
-                                ),
-                            }}
-                        />
+                            slotProps={{
+                                input: {
+                                    endAdornment: (
+                                        <InputAdornment position="end">
+                                            {t('upsRuntimeSecondsShort')}
+                                        </InputAdornment>
+                                    ),
+                                },
+
+                                htmlInput: { inputMode: 'numeric', autoCorrect: 'off' }
+                            }} />
 
                         <TextField
                             size="small"
@@ -228,15 +232,19 @@ export default function HostAdminUpsCard({
                                 setUpsFormError(null);
                             }}
                             data-testid="host-admin-ups-name"
-                            inputProps={{
-                                autoCorrect: 'off',
-                                autoCapitalize: 'none',
-                                spellCheck: false,
+                            slotProps={{
+                                htmlInput: {
+                                    autoCorrect: 'off',
+                                    autoCapitalize: 'none',
+                                    spellCheck: false,
+                                }
                             }}
                         />
                     </Box>
 
-                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} flexWrap="wrap" useFlexGap>
+                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} useFlexGap sx={{
+                        flexWrap: "wrap"
+                    }}>
                         <FormControlLabel
                             control={
                                 <Switch
@@ -268,13 +276,22 @@ export default function HostAdminUpsCard({
                     )}
 
                     <Alert severity="info" variant="outlined" icon={<VerifiedUserRoundedIcon aria-hidden="true" />}>
-                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            useFlexGap
+                            sx={{
+                                alignItems: "center",
+                                flexWrap: "wrap"
+                            }}>
                             <Chip size="small" color="info" label={t('hostAdminUpsDryRunBadge')} />
                             <Typography variant="caption">{t('hostAdminUpsDryRunNote')}</Typography>
                         </Stack>
                     </Alert>
 
-                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                    <Stack direction="row" spacing={1} useFlexGap sx={{
+                        flexWrap: "wrap"
+                    }}>
                         <Button
                             type="submit"
                             size="small"

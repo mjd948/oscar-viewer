@@ -39,27 +39,25 @@ import {
     Typography,
 } from "@mui/material";
 import OverflowTabs from "@/app/_components/common/OverflowTabs";
-import {
-    CheckCircleRounded,
-    CheckRounded,
-    ContentCopyRounded,
-    DownloadRounded,
-    KeyRounded,
-    NavigateBeforeRounded,
-    NavigateNextRounded,
-    PauseRounded,
-    PlayArrowRounded,
-    PreviewRounded,
-    QrCode2Rounded,
-    QrCodeScannerRounded,
-    RefreshRounded,
-    RestartAltRounded,
-    StopCircleRounded,
-    TableChartRounded,
-    UploadFileRounded,
-    VerifiedUserRounded,
-    WarningAmberRounded,
-} from "@mui/icons-material";
+import CheckCircleRounded from "@mui/icons-material/CheckCircleRounded";
+import CheckRounded from "@mui/icons-material/CheckRounded";
+import ContentCopyRounded from "@mui/icons-material/ContentCopyRounded";
+import DownloadRounded from "@mui/icons-material/DownloadRounded";
+import KeyRounded from "@mui/icons-material/KeyRounded";
+import NavigateBeforeRounded from "@mui/icons-material/NavigateBeforeRounded";
+import NavigateNextRounded from "@mui/icons-material/NavigateNextRounded";
+import PauseRounded from "@mui/icons-material/PauseRounded";
+import PlayArrowRounded from "@mui/icons-material/PlayArrowRounded";
+import PreviewRounded from "@mui/icons-material/PreviewRounded";
+import QrCode2Rounded from "@mui/icons-material/QrCode2Rounded";
+import QrCodeScannerRounded from "@mui/icons-material/QrCodeScannerRounded";
+import RefreshRounded from "@mui/icons-material/RefreshRounded";
+import RestartAltRounded from "@mui/icons-material/RestartAltRounded";
+import StopCircleRounded from "@mui/icons-material/StopCircleRounded";
+import TableChartRounded from "@mui/icons-material/TableChartRounded";
+import UploadFileRounded from "@mui/icons-material/UploadFileRounded";
+import VerifiedUserRounded from "@mui/icons-material/VerifiedUserRounded";
+import WarningAmberRounded from "@mui/icons-material/WarningAmberRounded";
 import QrScanner from "qr-scanner";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
@@ -946,11 +944,18 @@ export default function MaintenanceHandoffDialog({
                                     {targetDisplay}
                                 </TableCell>
                                 <TableCell>
-                                    <Typography variant="body2" fontWeight={600}>
+                                    <Typography variant="body2" sx={{
+                                        fontWeight: 600
+                                    }}>
                                         {issueTitle}
                                     </Typography>
                                     {entry.dtcCode && (
-                                        <Typography variant="caption" color="text.secondary" sx={{fontFamily: "monospace"}}>
+                                        <Typography
+                                            variant="caption"
+                                            sx={{
+                                                color: "text.secondary",
+                                                fontFamily: "monospace"
+                                            }}>
                                             {entry.dtcCode}
                                         </Typography>
                                     )}
@@ -972,7 +977,9 @@ export default function MaintenanceHandoffDialog({
                                     </Typography>
                                 </TableCell>
                                 <TableCell>
-                                    <Stack spacing={0.25} alignItems="flex-start">
+                                    <Stack spacing={0.25} sx={{
+                                        alignItems: "flex-start"
+                                    }}>
                                         <Chip
                                             size="small"
                                             color={statusMeta.color}
@@ -980,7 +987,9 @@ export default function MaintenanceHandoffDialog({
                                             label={statusMeta.label}
                                         />
                                         {showSeparateMessage && (
-                                            <Typography variant="caption" color="text.secondary">
+                                            <Typography variant="caption" sx={{
+                                                color: "text.secondary"
+                                            }}>
                                                 {entry.message}
                                             </Typography>
                                         )}
@@ -1011,13 +1020,26 @@ export default function MaintenanceHandoffDialog({
             data-testid="maintenance-handoff-dialog"
         >
             <DialogTitle id={titleId} sx={{pb: 1}}>
-                <Stack direction="row" spacing={1} alignItems="center">
+                <Stack direction="row" spacing={1} sx={{
+                    alignItems: "center"
+                }}>
                     <QrCode2Rounded color="primary" aria-hidden="true"/>
                     <Box>
-                        <Typography variant="h6" component="span" fontWeight={700} display="block">
+                        <Typography
+                            variant="h6"
+                            component="span"
+                            sx={{
+                                fontWeight: 700,
+                                display: "block"
+                            }}>
                             {t("diagHandoffDialogTitle")}
                         </Typography>
-                        <Typography variant="caption" color="text.secondary" display="block">
+                        <Typography
+                            variant="caption"
+                            sx={{
+                                color: "text.secondary",
+                                display: "block"
+                            }}>
                             {t("diagHandoffDialogSubtitle")}
                         </Typography>
                     </Box>
@@ -1058,9 +1080,10 @@ export default function MaintenanceHandoffDialog({
                         <Stack
                             direction={{xs: "column", sm: "row"}}
                             spacing={1.5}
-                            alignItems={{xs: "stretch", sm: "center"}}
-                            justifyContent="space-between"
-                        >
+                            sx={{
+                                alignItems: {xs: "stretch", sm: "center"},
+                                justifyContent: "space-between"
+                            }}>
                             <FormControl size="small" sx={{minWidth: 250}}>
                                 <InputLabel id={`${scopeSelectId}-label`}>
                                     {t("diagHandoffScopeLabel")}
@@ -1089,7 +1112,14 @@ export default function MaintenanceHandoffDialog({
                                 </Select>
                             </FormControl>
 
-                            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                            <Stack
+                                direction="row"
+                                spacing={1}
+                                useFlexGap
+                                sx={{
+                                    alignItems: "center",
+                                    flexWrap: "wrap"
+                                }}>
                                 <FormControlLabel
                                     control={
                                         <Checkbox
@@ -1100,7 +1130,9 @@ export default function MaintenanceHandoffDialog({
                                         />
                                     }
                                     label={
-                                        <Typography variant="body2" color="text.secondary">
+                                        <Typography variant="body2" sx={{
+                                            color: "text.secondary"
+                                        }}>
                                             {t("diagHandoffIncludeHistory")}
                                         </Typography>
                                     }
@@ -1128,9 +1160,18 @@ export default function MaintenanceHandoffDialog({
                         )}
 
                         {loadingExport ? (
-                            <Stack direction="row" spacing={1.25} alignItems="center" justifyContent="center" sx={{py: 4}}>
+                            <Stack
+                                direction="row"
+                                spacing={1.25}
+                                sx={{
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    py: 4
+                                }}>
                                 <CircularProgress size={22} aria-label={t("diagHandoffLoadingPackage")}/>
-                                <Typography variant="body2" color="text.secondary">
+                                <Typography variant="body2" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t("diagHandoffLoadingPackage")}
                                 </Typography>
                             </Stack>
@@ -1139,7 +1180,14 @@ export default function MaintenanceHandoffDialog({
                                 {/* Cryptographic verification + Sandbox + Summary badges */}
                                 <Paper variant="outlined" sx={{p: 1.5}} data-testid="handoff-summary-box">
                                     <Stack spacing={1}>
-                                        <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                                        <Stack
+                                            direction="row"
+                                            spacing={0.75}
+                                            useFlexGap
+                                            sx={{
+                                                alignItems: "center",
+                                                flexWrap: "wrap"
+                                            }}>
                                             <Tooltip
                                                 title={t("diagHandoffSignedTooltip", {
                                                     fingerprint: signature.keyFingerprintSha256,
@@ -1200,7 +1248,9 @@ export default function MaintenanceHandoffDialog({
                                             )}
                                         </Stack>
 
-                                        <Typography variant="subtitle2" fontWeight={700}>
+                                        <Typography variant="subtitle2" sx={{
+                                            fontWeight: 700
+                                        }}>
                                             {t("diagHandoffSummaryCounts", {
                                                 issues: payload.summary.totalIssues,
                                                 targets: targetsSummary.count,
@@ -1210,8 +1260,10 @@ export default function MaintenanceHandoffDialog({
                                         {targetsSummary.labels.length > 0 && (
                                             <Typography
                                                 variant="body2"
-                                                color="text.secondary"
                                                 data-testid="handoff-summary-targets"
+                                                sx={{
+                                                    color: "text.secondary"
+                                                }}
                                             >
                                                 {t("diagHandoffSummaryTargetsList", {
                                                     targets: targetsSummary.labels.join(", "),
@@ -1219,7 +1271,9 @@ export default function MaintenanceHandoffDialog({
                                             </Typography>
                                         )}
 
-                                        <Typography variant="caption" color="text.secondary">
+                                        <Typography variant="caption" sx={{
+                                            color: "text.secondary"
+                                        }}>
                                             {t("diagHandoffIdMeta", {
                                                 id: payload.handoffId,
                                                 time: formatDiagnosticTimestamp(payload.generatedAt, intlLocale),
@@ -1241,7 +1295,9 @@ export default function MaintenanceHandoffDialog({
                                         sx={{p: 2}}
                                         data-testid="handoff-qr-section"
                                     >
-                                        <Stack spacing={1.5} alignItems="center">
+                                        <Stack spacing={1.5} sx={{
+                                            alignItems: "center"
+                                        }}>
                                             {qrRenderError ? (
                                                 <Alert severity="warning" sx={{width: "100%"}}>
                                                     {qrRenderError}
@@ -1296,12 +1352,13 @@ export default function MaintenanceHandoffDialog({
                                                 <Stack
                                                     direction="row"
                                                     spacing={1}
-                                                    alignItems="center"
-                                                    justifyContent="center"
-                                                    flexWrap="wrap"
                                                     useFlexGap
                                                     data-testid="handoff-qr-multiframe-controls"
-                                                >
+                                                    sx={{
+                                                        alignItems: "center",
+                                                        justifyContent: "center",
+                                                        flexWrap: "wrap"
+                                                    }}>
                                                     <Button
                                                         type="button"
                                                         size="small"
@@ -1353,8 +1410,15 @@ export default function MaintenanceHandoffDialog({
                                                         sx={{fontWeight: 700, fontVariantNumeric: "tabular-nums"}}
                                                     />
 
-                                                    <Stack direction="row" spacing={0.5} alignItems="center">
-                                                        <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                                                    <Stack direction="row" spacing={0.5} sx={{
+                                                        alignItems: "center"
+                                                    }}>
+                                                        <Typography
+                                                            variant="caption"
+                                                            sx={{
+                                                                color: "text.secondary",
+                                                                fontWeight: 600
+                                                            }}>
                                                             {`${t("diagHandoffQrSpeedLabel")}:`}
                                                         </Typography>
                                                         <ToggleButtonGroup
@@ -1384,7 +1448,9 @@ export default function MaintenanceHandoffDialog({
                                                 </Stack>
                                             )}
 
-                                            <Typography variant="caption" color="text.secondary">
+                                            <Typography variant="caption" sx={{
+                                                color: "text.secondary"
+                                            }}>
                                                 {t("diagHandoffQrPayloadMeta", {
                                                     frames: qrPackage.frameCount ?? frameCount,
                                                     chars: qrPackage.totalQrChars ?? qrFrames.join("").length,
@@ -1404,7 +1470,9 @@ export default function MaintenanceHandoffDialog({
                         )}
 
                         {/* One-Click Export Action Buttons */}
-                        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                        <Stack direction="row" spacing={1} useFlexGap sx={{
+                            flexWrap: "wrap"
+                        }}>
                             <Button
                                 type="button"
                                 size="small"
@@ -1476,7 +1544,9 @@ export default function MaintenanceHandoffDialog({
                                 </Alert>
 
                                 {/* Input Modes 1 & 2: Webcam QR Scanner + File Upload */}
-                                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                                <Stack direction="row" spacing={1} useFlexGap sx={{
+                                    flexWrap: "wrap"
+                                }}>
                                     {scannerState === "idle" || scannerState === "error" ? (
                                         <Button
                                             type="button"
@@ -1585,15 +1655,25 @@ export default function MaintenanceHandoffDialog({
 
                                         {scanProgress.total > 0 && (
                                             <Box data-testid="handoff-scanner-progress">
-                                                <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{mb: 0.5}}>
-                                                    <Typography variant="body2" fontWeight={700}>
+                                                <Stack
+                                                    direction="row"
+                                                    sx={{
+                                                        justifyContent: "space-between",
+                                                        alignItems: "center",
+                                                        mb: 0.5
+                                                    }}>
+                                                    <Typography variant="body2" sx={{
+                                                        fontWeight: 700
+                                                    }}>
                                                         {t("diagHandoffScannerProgress", {
                                                             received: scanProgress.received,
                                                             total: scanProgress.total,
                                                         })}
                                                     </Typography>
                                                     {scanProgress.missingParts.length > 0 && (
-                                                        <Typography variant="caption" color="text.secondary">
+                                                        <Typography variant="caption" sx={{
+                                                            color: "text.secondary"
+                                                        }}>
                                                             {t("diagHandoffScannerMissingFrames", {
                                                                 missing: scanProgress.missingParts.join(", "),
                                                             })}
@@ -1621,9 +1701,10 @@ export default function MaintenanceHandoffDialog({
                                                 value={selectedCamera}
                                                 onChange={(e) => void handleCameraChange(e)}
                                                 disabled={scannerState !== "scanning"}
-                                                SelectProps={{native: true}}
-                                                inputProps={{"data-testid": "handoff-scanner-camera-select"}}
-                                            >
+                                                slotProps={{
+                                                    htmlInput: {"data-testid": "handoff-scanner-camera-select"},
+                                                    select: {native: true}
+                                                }}>
                                                 {cameras.map((cam) => (
                                                     <option key={cam.id} value={cam.id}>
                                                         {cam.label || t("alarmQrUnknownCamera")}
@@ -1648,7 +1729,9 @@ export default function MaintenanceHandoffDialog({
                                         value={pasteText}
                                         onChange={(e) => setPasteText(e.target.value)}
                                         disabled={previewing || applying}
-                                        inputProps={{"data-testid": "handoff-receipt-paste-input"}}
+                                        slotProps={{
+                                            htmlInput: {"data-testid": "handoff-receipt-paste-input"}
+                                        }}
                                     />
                                     <Box>
                                         <Button
@@ -1681,10 +1764,14 @@ export default function MaintenanceHandoffDialog({
                                     >
                                         <Stack spacing={1.5}>
                                             <Box>
-                                                <Typography variant="subtitle2" fontWeight={700}>
+                                                <Typography variant="subtitle2" sx={{
+                                                    fontWeight: 700
+                                                }}>
                                                     {t("diagHandoffPreviewHeading")}
                                                 </Typography>
-                                                <Typography variant="body2" color="text.secondary">
+                                                <Typography variant="body2" sx={{
+                                                    color: "text.secondary"
+                                                }}>
                                                     {t("diagHandoffReceiptMeta", {
                                                         receiptId: previewResponse.receiptId || "—",
                                                         source: previewResponse.sourceSystem || "NMT",
@@ -1692,11 +1779,22 @@ export default function MaintenanceHandoffDialog({
                                                     })}
                                                 </Typography>
                                                 {previewResponse.handoffId && (
-                                                    <Typography variant="caption" color="text.secondary" display="block">
+                                                    <Typography
+                                                        variant="caption"
+                                                        sx={{
+                                                            color: "text.secondary",
+                                                            display: "block"
+                                                        }}>
                                                         {t("diagHandoffHandoffLinkMeta", {handoffId: previewResponse.handoffId})}
                                                     </Typography>
                                                 )}
-                                                <Typography variant="caption" color="text.secondary" display="block" sx={{mt: 0.25}}>
+                                                <Typography
+                                                    variant="caption"
+                                                    sx={{
+                                                        color: "text.secondary",
+                                                        display: "block",
+                                                        mt: 0.25
+                                                    }}>
                                                     {t("diagHandoffPreviewCounts", {
                                                         requested: previewResponse.requestedEntries,
                                                         applied: previewResponse.appliedEntries,
@@ -1712,13 +1810,17 @@ export default function MaintenanceHandoffDialog({
                                                     severity="warning"
                                                     data-testid="handoff-already-imported-alert"
                                                 >
-                                                    <Typography variant="body2" fontWeight={600}>
+                                                    <Typography variant="body2" sx={{
+                                                        fontWeight: 600
+                                                    }}>
                                                         {t("diagHandoffAlreadyImportedWarning", {
                                                             receiptId: previewResponse.receiptId || "—",
                                                         })}
                                                     </Typography>
                                                     {previewResponse.importedBy && previewResponse.importedAt && (
-                                                        <Typography variant="caption" display="block">
+                                                        <Typography variant="caption" sx={{
+                                                            display: "block"
+                                                        }}>
                                                             {t("diagHandoffAlreadyImportedBy", {
                                                                 user: previewResponse.importedBy,
                                                                 time: formatDiagnosticTimestamp(previewResponse.importedAt, intlLocale),
@@ -1730,7 +1832,9 @@ export default function MaintenanceHandoffDialog({
 
                                             {renderReceiptEntriesTable(previewResponse.results ?? [], false)}
 
-                                            <Stack direction="row" spacing={1} justifyContent="flex-end">
+                                            <Stack direction="row" spacing={1} sx={{
+                                                justifyContent: "flex-end"
+                                            }}>
                                                 <Button
                                                     type="button"
                                                     variant="contained"
@@ -1754,7 +1858,9 @@ export default function MaintenanceHandoffDialog({
                                 {appliedResponse && (
                                     <Stack spacing={1.5} data-testid="handoff-import-success">
                                         <Alert severity="success">
-                                            <Typography variant="subtitle2" fontWeight={700}>
+                                            <Typography variant="subtitle2" sx={{
+                                                fontWeight: 700
+                                            }}>
                                                 {t("diagHandoffApplySuccessTitle", {
                                                     receiptId: appliedResponse.receiptId || "—",
                                                 })}

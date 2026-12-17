@@ -238,14 +238,18 @@ export default function LaneViewPage() {
     const isPhoneLane = Boolean(entry && isPhoneDetectorLane(entry));
 
     return (
-        <Grid container spacing={2} width={"100%"}>
+        <Grid container spacing={2} sx={{
+            width: "100%"
+        }}>
 
             {/* HEADER */}
-            <Grid item container xs={12} spacing={2} alignItems={"center"}>
-                <Grid item>
+            <Grid container spacing={2} size={12} sx={{
+                alignItems: "center"
+            }}>
+                <Grid>
                     <BackButton/>
                 </Grid>
-                <Grid item xs>
+                <Grid size="grow">
                     <Typography variant="h4" data-testid="lane-view-heading">
                         {currentLane
                             ? t('laneIdValue', {lane: currentLane})
@@ -255,7 +259,7 @@ export default function LaneViewPage() {
                     </Typography>
                 </Grid>
                 {!isMobileLane && laneWebRelay?.enabled && (
-                    <Grid item>
+                    <Grid>
                         <Chip
                             size="small"
                             variant="outlined"
@@ -268,7 +272,7 @@ export default function LaneViewPage() {
                     </Grid>
                 )}
                 {!isMobileLane && isAdmin && currentLane && (
-                    <Grid item>
+                    <Grid>
                         <Button
                             type="button"
                             size="small"
@@ -284,7 +288,7 @@ export default function LaneViewPage() {
             </Grid>
 
             {laneMapReady && currentLane && !entry ? (
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <Alert severity="error">{t('eventLaneUnavailable', {lane: currentLane})}</Alert>
                 </Grid>
             ) : entry?.isRS350Backpack ? (
@@ -292,7 +296,7 @@ export default function LaneViewPage() {
             ) : isD5Lane && entry ? (
                 <>
                     {dataSourcesByLane && dataSourcesByLane.dailyFileRT.length > 0 && (
-                        <Grid item xs={12}>
+                        <Grid size={12}>
                             <DailyFileMessage dataSourcesByLane={dataSourcesByLane}/>
                         </Grid>
                     )}
@@ -301,7 +305,7 @@ export default function LaneViewPage() {
             ) : isPhoneLane && entry ? (
                 <>
                     {dataSourcesByLane && dataSourcesByLane.dailyFileRT.length > 0 && (
-                        <Grid item xs={12}>
+                        <Grid size={12}>
                             <DailyFileMessage dataSourcesByLane={dataSourcesByLane}/>
                         </Grid>
                     )}
@@ -315,19 +319,19 @@ export default function LaneViewPage() {
                 </>
             ) : (
                 <>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         {dataSourcesByLane &&
                             <LaneStatus dataSourcesByLane={dataSourcesByLane}/>
                         }
                     </Grid>
 
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         {dataSourcesByLane &&
                             <DailyFileMessage dataSourcesByLane={dataSourcesByLane}/>
                         }
                     </Grid>
 
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <Media
                             datasources={{
                                 gamma: gammaDS,
@@ -339,14 +343,21 @@ export default function LaneViewPage() {
                     </Grid>
 
                     {activeHealthIssues.length > 0 && currentLane && (
-                        <Grid item xs={12}>
+                        <Grid size={12}>
                             <Alert
                                 severity={activeHealthIssues.some((ind) => ind.severity === "CRITICAL") ? "error" : "warning"}
                                 variant="outlined"
                                 data-testid="lane-check-engine-banner"
                                 sx={{py: 0.5, alignItems: "center"}}
                                 action={
-                                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                                    <Stack
+                                        direction="row"
+                                        spacing={1}
+                                        useFlexGap
+                                        sx={{
+                                            alignItems: "center",
+                                            flexWrap: "wrap"
+                                        }}>
                                         <Button
                                             type="button"
                                             size="small"
@@ -374,7 +385,9 @@ export default function LaneViewPage() {
                                     </Stack>
                                 }
                             >
-                                <Typography variant="body2" fontWeight={600}>
+                                <Typography variant="body2" sx={{
+                                    fontWeight: 600
+                                }}>
                                     {(() => {
                                         const shown = activeHealthIssues
                                             .slice(0, 2)
@@ -393,10 +406,10 @@ export default function LaneViewPage() {
                         </Grid>
                     )}
 
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <Paper variant='outlined' sx={{ width: "100%", height: "100%", padding: 0}}>
                             <Grid container sx={{ width: "100%"}}>
-                                <Grid item xs={12} sx={{ display: "flex", justifyContent: "center", padding: 2 }}>
+                                <Grid sx={{ display: "flex", justifyContent: "center", padding: 2 }} size={12}>
                                     <ToggleButtonGroup
                                         size="small"
                                         orientation="horizontal"
@@ -414,10 +427,12 @@ export default function LaneViewPage() {
                                         {toggleButtons}
                                     </ToggleButtonGroup>
                                 </Grid>
-                                <Grid item sx={{ width: "100%", height: 800, display: toggleView === 'occupancy' ? 'block' : 'none' }}>
+                                <Grid
+                                    sx={{ width: "100%", height: 800, display: toggleView === 'occupancy' ? 'block' : 'none' }}>
                                     <EventTable tableMode={'lanelog'} laneMap={laneMap} viewLane viewAdjudicated currentLane={currentLane}/>
                                 </Grid>
-                                <Grid item sx={{ width: "100%", height: 800, display: toggleView === 'fault' ? 'block' : 'none' }}>
+                                <Grid
+                                    sx={{ width: "100%", height: 800, display: toggleView === 'fault' ? 'block' : 'none' }}>
                                     {entry && (
                                         <StatusTable currentLane={currentLane} entry={entry} />
                                     )}
@@ -427,7 +442,7 @@ export default function LaneViewPage() {
                     </Grid>
 
                     {currentLane && (
-                        <Grid item xs={12}>
+                        <Grid size={12}>
                             <LaneLongTermHealthSection
                                 laneUid={entry?.laneSystem?.properties?.properties?.uid ?? currentLane}
                                 laneLabel={currentLane}

@@ -311,17 +311,22 @@ export default function AdminLanesPanel({
                 <Stack
                     direction={{ xs: 'column', md: 'row' }}
                     spacing={1.25}
-                    alignItems={{ xs: 'stretch', md: 'center' }}
-                    justifyContent="space-between"
-                >
-                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} flex={1}>
+                    sx={{
+                        alignItems: { xs: 'stretch', md: 'center' },
+                        justifyContent: "space-between"
+                    }}>
+                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{
+                        flex: 1
+                    }}>
                         <TextField
                             size="small"
                             placeholder={copy.searchLanesPlaceholder}
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             sx={{ minInlineSize: 220 }}
-                            inputProps={{ 'data-testid': 'admin-lanes-search' }}
+                            slotProps={{
+                                htmlInput: { 'data-testid': 'admin-lanes-search' }
+                            }}
                         />
                         {views.length > 0 && (
                             <TextField
@@ -331,7 +336,9 @@ export default function AdminLanesPanel({
                                 value={viewFilter}
                                 onChange={(e) => setViewFilter(e.target.value)}
                                 sx={{ minInlineSize: 170 }}
-                                inputProps={{ 'data-testid': 'admin-lanes-view-filter' }}
+                                slotProps={{
+                                    htmlInput: { 'data-testid': 'admin-lanes-view-filter' }
+                                }}
                             >
                                 <MenuItem value="">{copy.allViews}</MenuItem>
                                 {views.map((v) => (
@@ -343,7 +350,9 @@ export default function AdminLanesPanel({
                         )}
                     </Stack>
 
-                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                    <Stack direction="row" spacing={1} useFlexGap sx={{
+                        flexWrap: "wrap"
+                    }}>
                         <Button
                             type="button"
                             variant="contained"
@@ -412,7 +421,13 @@ export default function AdminLanesPanel({
             )}
 
             {loading ? (
-                <Stack direction="row" spacing={1.5} alignItems="center" sx={{ py: 4 }}>
+                <Stack
+                    direction="row"
+                    spacing={1.5}
+                    sx={{
+                        alignItems: "center",
+                        py: 4
+                    }}>
                     <CircularProgress size={24} />
                     <Typography variant="body2">{copy.loading}</Typography>
                 </Stack>
@@ -442,26 +457,34 @@ export default function AdminLanesPanel({
                             {filteredLanes.map((lane) => (
                                 <tr key={lane.id} data-testid={`admin-lane-row-${lane.id}`}>
                                     <td>
-                                        <Typography variant="body2" fontWeight={700}>
+                                        <Typography variant="body2" sx={{
+                                            fontWeight: 700
+                                        }}>
                                             {lane.name}
                                         </Typography>
                                         <code>{lane.uniqueID}</code>
                                     </td>
                                     <td>
-                                        <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                                        <Stack direction="row" spacing={0.5} useFlexGap sx={{
+                                            flexWrap: "wrap"
+                                        }}>
                                             {(lane.operationalViewKeys ?? []).length > 0 ? (
                                                 lane.operationalViewKeys.map((v) => (
                                                     <Chip key={v} label={v} size="small" variant="outlined" />
                                                 ))
                                             ) : (
-                                                <Typography variant="caption" color="text.secondary">
+                                                <Typography variant="caption" sx={{
+                                                    color: "text.secondary"
+                                                }}>
                                                     -
                                                 </Typography>
                                             )}
                                         </Stack>
                                     </td>
                                     <td>
-                                        <Typography variant="body2" fontWeight={600}>
+                                        <Typography variant="body2" sx={{
+                                            fontWeight: 600
+                                        }}>
                                             {lane.rpm.type}
                                         </Typography>
                                         <code>
@@ -471,7 +494,9 @@ export default function AdminLanesPanel({
                                         </code>
                                     </td>
                                     <td>
-                                        <Typography variant="body2" fontWeight={600}>
+                                        <Typography variant="body2" sx={{
+                                            fontWeight: 600
+                                        }}>
                                             {lane.cameras.length}
                                         </Typography>
                                         {lane.cameras.slice(0, 2).map((cam) => (
@@ -497,7 +522,9 @@ export default function AdminLanesPanel({
                                         />
                                     </td>
                                     <td>
-                                        <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                                        <Stack direction="row" spacing={0.5} useFlexGap sx={{
+                                            flexWrap: "wrap"
+                                        }}>
                                             {Boolean(lane.ocrConfig?.enabled) && (
                                                 <Chip size="small" color="info" label="OCR" />
                                             )}
@@ -505,7 +532,9 @@ export default function AdminLanesPanel({
                                                 <Chip size="small" color="secondary" label="EML" />
                                             )}
                                             {!lane.ocrConfig?.enabled && !lane.rpm.emlEnabled && (
-                                                <Typography variant="caption" color="text.secondary">
+                                                <Typography variant="caption" sx={{
+                                                    color: "text.secondary"
+                                                }}>
                                                     -
                                                 </Typography>
                                             )}
@@ -525,7 +554,9 @@ export default function AdminLanesPanel({
                                         />
                                     </td>
                                     <td>
-                                        <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                                        <Stack direction="row" spacing={0.5} useFlexGap sx={{
+                                            flexWrap: "wrap"
+                                        }}>
                                             <Button
                                                 type="button"
                                                 size="small"
@@ -732,7 +763,9 @@ export default function AdminLanesPanel({
                         label={copy.colLane}
                         value={newLaneName}
                         onChange={(e) => setNewLaneName(e.target.value)}
-                        inputProps={{ 'data-testid': 'admin-lane-create-name' }}
+                        slotProps={{
+                            htmlInput: { 'data-testid': 'admin-lane-create-name' }
+                        }}
                     />
                     <AdminDialogSelect
                         fullWidth
@@ -740,7 +773,7 @@ export default function AdminLanesPanel({
                         label={copy.colRpm}
                         value={newRpmType}
                         onChange={(e) => setNewRpmType(e.target.value)}
-                        inputProps={{ 'data-testid': 'admin-lane-create-rpm-type' }}
+                        slotProps={{ htmlInput: { 'data-testid': 'admin-lane-create-rpm-type' } }}
                     >
                         <MenuItem value="RAPISCAN">Rapiscan RPM</MenuItem>
                         <MenuItem value="ASPECT">Aspect RPM (Modbus TCP)</MenuItem>
@@ -754,7 +787,9 @@ export default function AdminLanesPanel({
                             label={copy.rpmHostLabel}
                             value={newRpmHost}
                             onChange={(e) => setNewRpmHost(e.target.value)}
-                            inputProps={{ 'data-testid': 'admin-lane-create-rpm-host' }}
+                            slotProps={{
+                                htmlInput: { 'data-testid': 'admin-lane-create-rpm-host' }
+                            }}
                         />
                         <TextField
                             size="small"
@@ -763,7 +798,9 @@ export default function AdminLanesPanel({
                             value={newRpmPort}
                             onChange={(e) => setNewRpmPort(e.target.value)}
                             sx={{ minInlineSize: 130 }}
-                            inputProps={{ 'data-testid': 'admin-lane-create-rpm-port' }}
+                            slotProps={{
+                                htmlInput: { 'data-testid': 'admin-lane-create-rpm-port' }
+                            }}
                         />
                     </Stack>
                     <TextField
@@ -773,7 +810,9 @@ export default function AdminLanesPanel({
                         placeholder="east-gate, truck-lane"
                         value={newViewsCsv}
                         onChange={(e) => setNewViewsCsv(e.target.value)}
-                        inputProps={{ 'data-testid': 'admin-lane-create-views' }}
+                        slotProps={{
+                            htmlInput: { 'data-testid': 'admin-lane-create-views' }
+                        }}
                     />
                 </Stack>
             </AdminDialog>
@@ -815,7 +854,9 @@ export default function AdminLanesPanel({
                         description={copy.confirmDeleteLaneBody.replace('{name}', deleteTarget?.name ?? '')}
                         testId="admin-lane-delete-caution"
                     />
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" sx={{
+                        color: "text.secondary"
+                    }}>
                         {copy.retireLaneHistoryNote ||
                             'Historical records (occupancies, alarms, N42 spectra, and reports) remain preserved in the Event Log, while the retired lane is hidden from the live Map and Status of Health.'}
                     </Typography>

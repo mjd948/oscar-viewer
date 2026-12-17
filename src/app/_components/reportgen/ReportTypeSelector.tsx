@@ -92,9 +92,11 @@ export default function ReportTypeSelect(props: {
                 value= {props.report || ""}
                 onChange={handleChange}
                 MenuProps={{
-                    MenuListProps: {
-                        style: {
-                            maxHeight: 300
+                    slotProps: {
+                        list: {
+                            style: {
+                                maxHeight: 300
+                            }
                         }
                     }
                 }}

@@ -38,12 +38,16 @@ describe('National View Page (E2E)', () => {
             .click();
 
         cy.contains('label', 'Start Date')
-            .get('input[placeholder="MM/DD/YYYY hh:mm aa"]')
-            .clear().type("01/01/2024 12:00AM")
+            .parent()
+            .find('[role="spinbutton"][aria-label="Year"]')
+            .click()
+            .type('{downarrow}');
 
         cy.contains('label', 'End Date')
-            .get('input[placeholder="MM/DD/YYYY hh:mm aa"]')
-            .clear().type("01/01/2026 12:00AM")
+            .parent()
+            .find('[role="spinbutton"][aria-label="Year"]')
+            .click()
+            .type('{uparrow}');
 
         cy.contains('button', 'Back').click();
     })

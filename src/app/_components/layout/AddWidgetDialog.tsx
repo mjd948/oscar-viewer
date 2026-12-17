@@ -99,7 +99,9 @@ export default function AddWidgetDialog({pageId, open, onClose}: AddWidgetDialog
                                     data-testid={`add-widget-${type}`}
                                 >
                                     <CardContent>
-                                        <Stack alignItems="center" spacing={1}>
+                                        <Stack spacing={1} sx={{
+                                            alignItems: "center"
+                                        }}>
                                             {entry.icon}
                                             <Typography variant="body2" align="center">
                                                 {widgetLabel}
@@ -120,7 +122,13 @@ export default function AddWidgetDialog({pageId, open, onClose}: AddWidgetDialog
                         );
 
                         return (
-                            <Grid item xs={6} sm={4} md={3} key={type}>
+                            <Grid
+                                key={type}
+                                size={{
+                                    xs: 6,
+                                    sm: 4,
+                                    md: 3
+                                }}>
                                 {atCap ? (
                                     <Tooltip title={tooltipText} arrow>
                                         <Box sx={{height: '100%'}} data-testid={`widget-cap-tooltip-${type}`}>

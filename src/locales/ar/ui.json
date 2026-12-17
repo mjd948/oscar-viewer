@@ -1591,5 +1591,8 @@
   "globalAlarmPillLabel": "{lane} · {type}",
   "globalAlarmDismissPill": "إغلاق إنذار {type} في {lane}",
   "globalAlarmDismissAll": "إغلاق الكل",
-  "globalAlarmOverflowLabel": "+{count} إضافية في سجل الأحداث"
+  "globalAlarmOverflowLabel": "+{count} إضافية في سجل الأحداث",
+  "retainedMediaViewToggleAria": "التبديل بين عرض الفيديو والصور",
+  "retainedMediaViewVideo": "فيديو",
+  "retainedMediaViewPictures": "صور"
 }

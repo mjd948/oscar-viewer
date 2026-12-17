@@ -1,5 +1,5 @@
 import DataStream from "osh-js/source/core/sweapi/datastream/DataStream.js";
-import {GridCellParams, GridRowSelectionModel} from "@mui/x-data-grid";
+import {GridCellParams, GridRowId, GridRowSelectionModel} from "@mui/x-data-grid";
 
 import {LaneMapEntry} from "@/lib/data/oscar/LaneCollection";
 import {EventTableData} from "@/lib/data/oscar/TableHelpers";
@@ -427,12 +427,48 @@ export function computeVisibleSelectionModel(
     excludedKeys: ReadonlySet<string>,
     postSelectionKeys: ReadonlySet<string>,
 ): GridRowSelectionModel {
-    return activePageSourceRows
+    const ids = new Set<GridRowId>(
+        activePageSourceRows
+            .filter(isEventSelectableForBulk)
+            .filter(row => allFilteredSelected
+                ? !excludedKeys.has(eventSelectionKey(row)) && !postSelectionKeys.has(eventSelectionKey(row))
+                : selectedKeys.has(eventSelectionKey(row)))
+            .map(eventSelectionKey),
+    );
+    return {type: "include", ids};
+}
+
+/**
+ * Resolves a MUI X v9 GridRowSelectionModel (`{ type: 'include' | 'exclude', ids }`)
+ * strictly against the bulk-selectable rows on the active page.
+ *
+ * Radiation-safety boundary: page-local header checkbox selection must remain
+ * strictly scoped to the visible page (never silently selecting unseen server pages),
+ * whereas explicit "Select all filtered" locks an immutable snapshot cutoff, fences
+ * live MQTT arrivals via `postSelectionKeys`, and queries server-wide O(1) Neutron
+ * counts. Handling both `'include'` and `'exclude'` defensively guarantees Neutron
+ * rows on the active page are always accounted for in `eventCacheRef` and
+ * `computeSelectedNeutronCount`.
+ */
+export function resolveVisibleSelectionKeys(
+    model: GridRowSelectionModel,
+    activePageSourceRows: readonly EventTableData[],
+): Set<string> {
+    const selectableKeys = activePageSourceRows
         .filter(isEventSelectableForBulk)
-        .filter(row => allFilteredSelected
-            ? !excludedKeys.has(eventSelectionKey(row)) && !postSelectionKeys.has(eventSelectionKey(row))
-            : selectedKeys.has(eventSelectionKey(row)))
         .map(eventSelectionKey);
+    const modelIds = new Set<string>(Array.from(model.ids, String));
+    if (model.type === "exclude") {
+        return new Set(selectableKeys.filter(key => !modelIds.has(key)));
+    }
+    const selectableSet = new Set(selectableKeys);
+    const visible = new Set<string>();
+    for (const id of modelIds) {
+        if (selectableSet.has(id)) {
+            visible.add(id);
+        }
+    }
+    return visible;
 }
 
 export function computeSelectedNeutronCount(args: {

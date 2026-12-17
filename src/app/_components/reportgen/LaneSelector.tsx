@@ -64,18 +64,20 @@ export default function LaneSelect(props: {
     return (
         <FormControl size="small" fullWidth>
             <InputLabel id="label">{t('laneSelector')}</InputLabel>
-            <Select
+            <Select<string[]>
                 variant="outlined"
                 id="label"
                 label={t('laneSelector')}
                 multiple
-                value= {props.lane}
+                value={props.lane}
                 onChange={handleChange}
                 renderValue={(selected) => selected.join(', ')}
                 MenuProps={{
-                    MenuListProps: {
-                        style: {
-                            maxHeight: 300
+                    slotProps: {
+                        list: {
+                            style: {
+                                maxHeight: 300
+                            }
                         }
                     }
                 }}

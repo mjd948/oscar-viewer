@@ -49,10 +49,20 @@ export default function CaExtensionPanel({
 }: CaExtensionPanelProps) {
     return (
         <Grid container spacing={3}>
-            <Grid item xs={12} md={7}>
+            <Grid
+                size={{
+                    xs: 12,
+                    md: 7
+                }}>
                 <Card variant="outlined">
                     <CardContent>
-                        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
+                        <Stack
+                            direction="row"
+                            sx={{
+                                justifyContent: "space-between",
+                                alignItems: "center",
+                                mb: 1.5
+                            }}>
                             <Typography variant="h6" component="h2">
                                 Composite TLS Truststore Status
                             </Typography>
@@ -139,7 +149,11 @@ export default function CaExtensionPanel({
                     </CardContent>
                 </Card>
             </Grid>
-            <Grid item xs={12} md={5}>
+            <Grid
+                size={{
+                    xs: 12,
+                    md: 5
+                }}>
                 <Card variant="outlined">
                     <CardContent>
                         <Typography variant="h6" component="h2" sx={{ mb: 1.5 }}>

@@ -35,7 +35,9 @@ export function AdminCautionBanner({
             className={`oscar-caution-banner${isCritical ? ' is-critical' : ''}`}
             data-testid={testId}
         >
-            <Stack direction="row" spacing={1.25} alignItems="flex-start">
+            <Stack direction="row" spacing={1.25} sx={{
+                alignItems: "flex-start"
+            }}>
                 {isCritical ? (
                     <GppMaybeRoundedIcon
                         color="error"
@@ -54,12 +56,19 @@ export function AdminCautionBanner({
                 <Box sx={{ minInlineSize: 0 }}>
                     <Typography
                         variant="subtitle2"
-                        fontWeight={700}
                         color={isCritical ? 'error.main' : 'warning.main'}
+                        sx={{
+                            fontWeight: 700
+                        }}
                     >
                         {title}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+                    <Typography
+                        variant="body2"
+                        sx={{
+                            color: "text.secondary",
+                            mt: 0.25
+                        }}>
                         {description}
                     </Typography>
                 </Box>
@@ -104,11 +113,21 @@ export function AdminDangerZone({
             <Box className="oscar-danger-zone-header">
                 <GppMaybeRoundedIcon color="error" fontSize="small" aria-hidden="true" />
                 <Box sx={{ minInlineSize: 0 }}>
-                    <Typography variant="subtitle2" fontWeight={700} color="error.main">
+                    <Typography
+                        variant="subtitle2"
+                        sx={{
+                            fontWeight: 700,
+                            color: "error.main"
+                        }}>
                         {heading}
                     </Typography>
                     {subtitle && (
-                        <Typography variant="caption" color="text.secondary" display="block">
+                        <Typography
+                            variant="caption"
+                            sx={{
+                                color: "text.secondary",
+                                display: "block"
+                            }}>
                             {subtitle}
                         </Typography>
                     )}
@@ -117,10 +136,17 @@ export function AdminDangerZone({
             {items.map((item) => (
                 <Box key={item.id} className="oscar-danger-zone-row">
                     <Box sx={{ flex: '1 1 240px', minInlineSize: 0 }}>
-                        <Typography variant="body2" fontWeight={700}>
+                        <Typography variant="body2" sx={{
+                            fontWeight: 700
+                        }}>
                             {item.title}
                         </Typography>
-                        <Typography variant="caption" color="text.secondary" display="block">
+                        <Typography
+                            variant="caption"
+                            sx={{
+                                color: "text.secondary",
+                                display: "block"
+                            }}>
                             {item.description}
                         </Typography>
                     </Box>

@@ -512,7 +512,12 @@ export default function HostAdminConsole({
                     >
                         {pendingConfirm?.title || t('hostAdminConfirmBtn')}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: pendingConfirm?.requiredConfirmText ? 1.5 : 2.5 }}>
+                    <Typography
+                        variant="body2"
+                        sx={{
+                            color: "text.secondary",
+                            mb: pendingConfirm?.requiredConfirmText ? 1.5 : 2.5
+                        }}>
                         {pendingConfirm?.body || ''}
                     </Typography>
                     {pendingConfirm?.requiredConfirmText && (
@@ -523,15 +528,19 @@ export default function HostAdminConsole({
                             value={confirmTextInput}
                             onChange={(e) => setConfirmTextInput(e.target.value)}
                             sx={{ mb: 2 }}
-                            inputProps={{
-                                autoComplete: 'off',
-                                spellCheck: false,
-                                'data-testid': 'host-admin-confirm-text-input',
+                            slotProps={{
+                                htmlInput: {
+                                    autoComplete: 'off',
+                                    spellCheck: false,
+                                    'data-testid': 'host-admin-confirm-text-input',
+                                }
                             }}
                         />
                     )}
                     <form method="dialog">
-                        <Stack direction="row" spacing={1.5} justifyContent="flex-end">
+                        <Stack direction="row" spacing={1.5} sx={{
+                            justifyContent: "flex-end"
+                        }}>
                             <Button
                                 type="submit"
                                 value="cancel"

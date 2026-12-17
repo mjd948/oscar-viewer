@@ -31,7 +31,7 @@ import {ALARM_DEF, OCCUPANCY_STATUS_DEF, TAMPER_STATUS_DEF} from "@/lib/data/Con
 import {EventType} from "osh-js/source/core/event/EventType";
 import {convertToMap} from "@/app/utils/Utils";
 import {useLanguage} from '@/app/contexts/LanguageContext';
-import {getDataGridLocaleText, getIntlLocale} from '@/app/utils/LocaleUtils';
+import {getIntlLocale, useDataGridLocaleText} from '@/app/utils/LocaleUtils';
 import {removeRealtimeEventSubscription} from "@/lib/data/oscar/RealtimeEventNotification";
 
 type FaultTimeWindowPreset = "24h" | "7d" | "15d";
@@ -42,6 +42,46 @@ const FAULT_HISTORY_WINDOW_MS: Record<FaultTimeWindowPreset, number> = {
     "15d": 15 * 24 * 60 * 60 * 1000,
 };
 const STATUS_FAULT_FILTER = "tamperStatus=true OR alarmState='Fault - Neutron High' OR alarmState='Fault - Gamma High' OR alarmState='Fault - Gamma Low' OR alarmState='Fault - Extended Occupancy'";
+
+const STATUS_FAULT_WINDOW_GROUP_SX = {display: "inline-flex", alignItems: "center", gap: 0.5, flexWrap: "wrap"} as const;
+const STATUS_FAULT_WINDOW_BTN_SX = {
+    textTransform: "none",
+    minInlineSize: "24px",
+    minBlockSize: "24px",
+    px: 1,
+    py: 0.25,
+    borderRadius: 1,
+    border: "1px solid",
+    borderColor: "divider",
+    color: "text.primary",
+    "@media (pointer: coarse)": {minBlockSize: "44px", minInlineSize: "44px"},
+    "&[aria-pressed='true']": {
+        bgcolor: "primary.main",
+        color: "primary.contrastText",
+        borderColor: "primary.dark",
+        fontWeight: 700,
+    },
+} as const;
+const STATUS_TABLE_GRID_SX = {
+    // Assign styling to 'Status' column based on className
+    [`.${gridClasses.cell}.highlightGamma`]: {
+        backgroundColor: "error.main",
+        color: "error.contrastText",
+    },
+    [`.${gridClasses.cell}.highlightNeutron`]: {
+        backgroundColor: "info.main",
+        color: "info.contrastText",
+    },
+    [`.${gridClasses.cell}.highlightExtendedOccupancy`]: {
+        backgroundColor: "warning.main",
+        color: "warning.contrastText",
+    },
+    [`.${gridClasses.cell}.highlightTamper`]: {
+        backgroundColor: "secondary.main",
+        color: "secondary.contrastText",
+    },
+    border: "none",
+} as const;
 
 export function statusTableEventFromObservation(
     obs: any,
@@ -81,6 +121,7 @@ interface StatusTableProps {
 export default function StatusTable({currentLane, entry}: StatusTableProps){
     const {language, t} = useLanguage();
     const locale = getIntlLocale(language);
+    const dataGridLocaleText = useDataGridLocaleText(language);
 
     const nodes = useSelector(selectNodes);
 
@@ -440,23 +481,27 @@ export default function StatusTable({currentLane, entry}: StatusTableProps){
             });
         };
     }, [entry, currentPage, pageSize]);
-    return(
+    return (
         <Box sx={{height: 800, width: '100%', display: 'flex', flexDirection: 'column'}}>
             <Stack
                 direction={{xs: "column", sm: "row"}}
                 spacing={1}
-                alignItems={{xs: "flex-start", sm: "center"}}
-                justifyContent="space-between"
                 data-testid="lane-fault-window-bar"
                 sx={{
+                    alignItems: {xs: "flex-start", sm: "center"},
+                    justifyContent: "space-between",
                     px: 1.5,
                     py: 0.75,
                     borderBottom: "1px solid",
                     borderColor: "divider",
-                    bgcolor: "action.hover",
-                }}
-            >
-                <Typography variant="caption" color="text.secondary" sx={{textWrap: "pretty"}}>
+                    bgcolor: "action.hover"
+                }}>
+                <Typography
+                    variant="caption"
+                    sx={{
+                        color: "text.secondary",
+                        textWrap: "pretty"
+                    }}>
                     {t("laneFaultWindowNotice", {
                         window: faultWindowOptions.find(opt => opt.value === faultWindowPreset)?.label ?? faultWindowPreset,
                     })}
@@ -464,7 +509,7 @@ export default function StatusTable({currentLane, entry}: StatusTableProps){
                 <Box
                     role="group"
                     aria-label={t("laneFaultWindowGroupLabel")}
-                    sx={{display: "inline-flex", alignItems: "center", gap: 0.5, flexWrap: "wrap"}}
+                    sx={STATUS_FAULT_WINDOW_GROUP_SX}
                 >
                     {faultWindowOptions.map((option) => (
                         <Button
@@ -477,24 +522,7 @@ export default function StatusTable({currentLane, entry}: StatusTableProps){
                                 setPaginationModel(prev => prev.page === 0 ? prev : {...prev, page: 0});
                             }}
                             data-testid={`lane-fault-window-${option.value}`}
-                            sx={{
-                                textTransform: "none",
-                                minInlineSize: "24px",
-                                minBlockSize: "24px",
-                                px: 1,
-                                py: 0.25,
-                                borderRadius: 1,
-                                border: "1px solid",
-                                borderColor: "divider",
-                                color: "text.primary",
-                                "@media (pointer: coarse)": {minBlockSize: "44px", minInlineSize: "44px"},
-                                "&[aria-pressed='true']": {
-                                    bgcolor: "primary.main",
-                                    color: "primary.contrastText",
-                                    borderColor: "primary.dark",
-                                    fontWeight: 700,
-                                },
-                            }}
+                            sx={STATUS_FAULT_WINDOW_BTN_SX}
                         >
                             {option.label}
                         </Button>
@@ -503,7 +531,7 @@ export default function StatusTable({currentLane, entry}: StatusTableProps){
             </Stack>
             <Box sx={{flex: 1, minHeight: 0, width: "100%"}}>
             <DataGrid
-                localeText={getDataGridLocaleText(language)}
+                localeText={dataGridLocaleText}
                 rows={data}
                 paginationMode="server"
                 filterMode="server"
@@ -515,6 +543,7 @@ export default function StatusTable({currentLane, entry}: StatusTableProps){
                 rowCount={rowCount}
                 columns={columns}
                 pageSizeOptions={[15]}
+                showToolbar
                 slots={{ toolbar: CustomToolbar }}
                 slotProps={{ toolbar: { hideClientFilterButton: true } }}
                 autosizeOnMount
@@ -528,28 +557,9 @@ export default function StatusTable({currentLane, entry}: StatusTableProps){
                         return '';
                 }}
 
-                sx={{
-                    // Assign styling to 'Status' column based on className
-                    [`.${gridClasses.cell}.highlightGamma`]: {
-                        backgroundColor: "error.main",
-                        color: "error.contrastText",
-                    },
-                    [`.${gridClasses.cell}.highlightNeutron`]: {
-                        backgroundColor: "info.main",
-                        color: "info.contrastText",
-                    },
-                    [`.${gridClasses.cell}.highlightExtendedOccupancy`]: {
-                        backgroundColor: "warning.main",
-                        color: "warning.contrastText",
-                    },
-                    [`.${gridClasses.cell}.highlightTamper`]: {
-                        backgroundColor: "secondary.main",
-                        color: "secondary.contrastText",
-                    },
-                    border: "none",
-                }}
+                sx={STATUS_TABLE_GRID_SX}
             />
             </Box>
         </Box>
-    )
+    );
 }

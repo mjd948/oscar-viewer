@@ -219,10 +219,12 @@ export default function BulkAdjudicationDialog({
                         value={vehicleId}
                         onChange={event => setVehicleId(event.target.value)}
                         helperText={t("bulkVehicleIdHelp")}
-                        inputProps={{
-                            autoCorrect: "off",
-                            autoCapitalize: "none",
-                            spellCheck: false,
+                        slotProps={{
+                            htmlInput: {
+                                autoCorrect: "off",
+                                autoCapitalize: "none",
+                                spellCheck: false,
+                            }
                         }}
                     />
                     <TextField
@@ -238,7 +240,9 @@ export default function BulkAdjudicationDialog({
                                 ? t("bulkAdjudicationJustificationHelper", {threshold: BULK_JUSTIFICATION_THRESHOLD})
                                 : undefined
                         }
-                        inputProps={{"data-testid": "bulk-adjudication-notes-input"}}
+                        slotProps={{
+                            htmlInput: {"data-testid": "bulk-adjudication-notes-input"}
+                        }}
                     />
                     {includesNeutron && (
                         <FormControlLabel

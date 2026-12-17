@@ -383,10 +383,12 @@ export default function NodeForm({isEditNode, modeChangeCallback, editNode}: {
                         value={newNode.address}
                         onChange={handleChange}
                         onBlur={handleAddressBlur}
-                        inputProps={{
-                            spellCheck: false,
-                            autoCorrect: "off",
-                            autoCapitalize: "none",
+                        slotProps={{
+                            htmlInput: {
+                                spellCheck: false,
+                                autoCorrect: "off",
+                                autoCapitalize: "none",
+                            }
                         }}
                     />
                     <TextField
@@ -394,11 +396,13 @@ export default function NodeForm({isEditNode, modeChangeCallback, editNode}: {
                         name="port"
                         value={newNode.port}
                         onChange={handleChange}
-                        inputProps={{
-                            inputMode: "numeric",
-                            spellCheck: false,
-                            autoCorrect: "off",
-                            autoCapitalize: "none",
+                        slotProps={{
+                            htmlInput: {
+                                inputMode: "numeric",
+                                spellCheck: false,
+                                autoCorrect: "off",
+                                autoCapitalize: "none",
+                            }
                         }}
                     />
                     <TextField
@@ -406,10 +410,12 @@ export default function NodeForm({isEditNode, modeChangeCallback, editNode}: {
                         name="csAPIEndpoint"
                         value={newNode.csAPIEndpoint}
                         onChange={handleChange}
-                        inputProps={{
-                            spellCheck: false,
-                            autoCorrect: "off",
-                            autoCapitalize: "none",
+                        slotProps={{
+                            htmlInput: {
+                                spellCheck: false,
+                                autoCorrect: "off",
+                                autoCapitalize: "none",
+                            }
                         }}
                     />
 
@@ -456,7 +462,9 @@ export default function NodeForm({isEditNode, modeChangeCallback, editNode}: {
                     </FormControl>
 
                     {newNode.authenticationMode === "bearer" ? (
-                        <Stack direction="row" spacing={1} alignItems="center">
+                        <Stack direction="row" spacing={1} sx={{
+                            alignItems: "center"
+                        }}>
                             <TextField
                                 fullWidth
                                 label={t('federationTokenLabel')}
@@ -465,11 +473,13 @@ export default function NodeForm({isEditNode, modeChangeCallback, editNode}: {
                                 placeholder="oscar_fed_..."
                                 value={newNode.auth.token || ""}
                                 onChange={handleChange}
-                                inputProps={{
-                                    spellCheck: false,
-                                    autoCorrect: "off",
-                                    autoCapitalize: "none",
-                                    "data-testid": "node-federation-token-input",
+                                slotProps={{
+                                    htmlInput: {
+                                        spellCheck: false,
+                                        autoCorrect: "off",
+                                        autoCapitalize: "none",
+                                        "data-testid": "node-federation-token-input",
+                                    }
                                 }}
                             />
                             <Button
@@ -489,13 +499,17 @@ export default function NodeForm({isEditNode, modeChangeCallback, editNode}: {
                                 name="username"
                                 value={newNode.auth.username}
                                 onChange={handleChange}
-                                inputProps={{
-                                    spellCheck: false,
-                                    autoCorrect: "off",
-                                    autoCapitalize: "none",
+                                slotProps={{
+                                    htmlInput: {
+                                        spellCheck: false,
+                                        autoCorrect: "off",
+                                        autoCapitalize: "none",
+                                    }
                                 }}
                             />
-                            <Stack direction="row" spacing={1} alignItems="center">
+                            <Stack direction="row" spacing={1} sx={{
+                                alignItems: "center"
+                            }}>
                                 <TextField
                                     fullWidth
                                     label={t('password')}
@@ -503,10 +517,12 @@ export default function NodeForm({isEditNode, modeChangeCallback, editNode}: {
                                     type={showSecret ? "text" : "password"}
                                     value={newNode.auth.password}
                                     onChange={handleChange}
-                                    inputProps={{
-                                        spellCheck: false,
-                                        autoCorrect: "off",
-                                        autoCapitalize: "none",
+                                    slotProps={{
+                                        htmlInput: {
+                                            spellCheck: false,
+                                            autoCorrect: "off",
+                                            autoCapitalize: "none",
+                                        }
                                     }}
                                 />
                                 <Button
@@ -522,10 +538,14 @@ export default function NodeForm({isEditNode, modeChangeCallback, editNode}: {
                         </>
                     )}
 
-                    <Typography variant="body2" color="text.secondary" data-testid="https-enforcement-notice">
+                    <Typography variant="body2" data-testid="https-enforcement-notice" sx={{
+                        color: "text.secondary"
+                    }}>
                         {t('httpsEnforcementNotice')}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{
+                        color: "text.secondary"
+                    }}>
                         {t('passwordStorageNotice')}
                     </Typography>
 
@@ -555,5 +575,5 @@ export default function NodeForm({isEditNode, modeChangeCallback, editNode}: {
                 </Stack>
             </Box>
         </Card>
-    )
+    );
 }

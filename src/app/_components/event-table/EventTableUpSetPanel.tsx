@@ -78,12 +78,15 @@ export default function EventTableUpSetPanel({
                         <Stack
                             direction="row"
                             spacing={1.25}
-                            alignItems="center"
-                            sx={{py: 1.5}}
                             data-testid="event-log-upset-loading"
-                        >
+                            sx={{
+                                alignItems: "center",
+                                py: 1.5
+                            }}>
                             <CircularProgress size={16} />
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("eventLogUpSetLoading")}
                             </Typography>
                         </Stack>
@@ -106,10 +109,11 @@ export default function EventTableUpSetPanel({
                     ) : !eventLogUpSetData || eventLogUpSetData.totalOccupancies === 0 ? (
                         <Typography
                             variant="body2"
-                            color="text.secondary"
-                            sx={{py: 1}}
                             data-testid="event-log-upset-empty"
-                        >
+                            sx={{
+                                color: "text.secondary",
+                                py: 1
+                            }}>
                             {t("eventLogUpSetNoAlarms")}
                         </Typography>
                     ) : (
@@ -117,8 +121,10 @@ export default function EventTableUpSetPanel({
                             {!isVehicleSearchMode && upSetFetchState.capped && (
                                 <Typography
                                     variant="caption"
-                                    color="text.secondary"
                                     data-testid="event-log-upset-capped-note"
+                                    sx={{
+                                        color: "text.secondary"
+                                    }}
                                 >
                                     {t("eventLogUpSetCappedNote", {
                                         sampled: upSetFetchState.events.length.toLocaleString(locale),

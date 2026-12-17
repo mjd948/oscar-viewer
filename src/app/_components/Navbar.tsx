@@ -53,7 +53,10 @@ import {
     Tooltip,
 } from '@mui/material';
 import Link from 'next/link';
-import {Download, InsertChart, VolumeDown, VolumeUp} from "@mui/icons-material";
+import Download from "@mui/icons-material/Download";
+import InsertChart from "@mui/icons-material/InsertChart";
+import VolumeDown from "@mui/icons-material/VolumeDown";
+import VolumeUp from "@mui/icons-material/VolumeUp";
 import AlarmAudio, { applyAlarmAudioVolume } from "@/app/_components/AlarmAudio";
 import {
     selectAlarmAudioVolume,
@@ -894,8 +897,10 @@ export default function Navbar({
                                 </ListItemIcon>
                                 <ListItemText
                                     primary={page.title}
-                                    primaryTypographyProps={{noWrap: true, variant: 'body2'}}
                                     sx={{opacity: drawerOpen ? 1 : 0, display: drawerOpen ? 'block' : 'none'}}
+                                    slotProps={{
+                                        primary: {noWrap: true, variant: 'body2'}
+                                    }}
                                 />
                             </ListItemButton>
                         </ListItem>
@@ -1027,7 +1032,13 @@ export default function Navbar({
                 </Button>
             )}
             <Box>
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+                <Typography
+                    variant="caption"
+                    sx={{
+                        color: "text.secondary",
+                        display: 'block',
+                        mb: 0.5
+                    }}>
                     {t('languageSelector')}
                 </Typography>
                 <LanguageSelector
@@ -1108,8 +1119,23 @@ export default function Navbar({
                     >
                         <MenuIcon aria-hidden="true"/>
                     </IconButton>
-                    <Stack direction="row" sx={{flex: '1 1 0%', minInlineSize: 0, gap: sandboxStatus.sandboxMode ? { xs: 0.5, sm: 0.75 } : { xs: 0.5, sm: 1 }}} alignItems="center" justifyContent="space-between">
-                        <Stack direction="row" spacing={sandboxStatus.sandboxMode ? { xs: 0.5, sm: 0.75 } : { xs: 0.5, sm: 1 }} alignItems="center" sx={{minInlineSize: 0, flexShrink: 1}}>
+                    <Stack
+                        direction="row"
+                        sx={{
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            flex: '1 1 0%',
+                            minInlineSize: 0,
+                            gap: sandboxStatus.sandboxMode ? { xs: 0.5, sm: 0.75 } : { xs: 0.5, sm: 1 }
+                        }}>
+                        <Stack
+                            direction="row"
+                            spacing={sandboxStatus.sandboxMode ? { xs: 0.5, sm: 0.75 } : { xs: 0.5, sm: 1 }}
+                            sx={{
+                                alignItems: "center",
+                                minInlineSize: 0,
+                                flexShrink: 1
+                            }}>
                             <Typography variant="h6" noWrap component="div" data-testid="navbar-app-title" sx={{flexShrink: 0}}>
                                 {t('appTitle')}
                             </Typography>
@@ -1290,7 +1316,13 @@ export default function Navbar({
                                 </Select>
                             </FormControl>
                         )}
-                        <Stack direction="row" alignItems="center" spacing={sandboxStatus.sandboxMode ? { xs: 0.25, sm: 0.5 } : { xs: 0.25, sm: 1 }} sx={{flexShrink: 0}}>
+                        <Stack
+                            direction="row"
+                            spacing={sandboxStatus.sandboxMode ? { xs: 0.25, sm: 0.5 } : { xs: 0.25, sm: 1 }}
+                            sx={{
+                                alignItems: "center",
+                                flexShrink: 0
+                            }}>
                             {authenticatedUsername && (
                                 <Button
                                     component={Link}
@@ -1432,9 +1464,6 @@ export default function Navbar({
                 anchorEl={settingsAnchorEl}
                 open={settingsMenuOpen}
                 onClose={handleSettingsMenuClose}
-                MenuListProps={{
-                    'aria-labelledby': 'settings-button',
-                }}
                 anchorOrigin={{
                     vertical: 'bottom',
                     horizontal: settingsMenuHorizontal,
@@ -1443,8 +1472,13 @@ export default function Navbar({
                     vertical: 'top',
                     horizontal: settingsMenuHorizontal,
                 }}
-                PaperProps={{
-                    sx: { inlineSize: 320, maxInlineSize: 'calc(100dvw - 16px)' }
+                slotProps={{
+                    paper: {
+                        sx: { inlineSize: 320, maxInlineSize: 'calc(100dvw - 16px)' },
+                    },
+                    list: {
+                        'aria-labelledby': 'settings-button',
+                    },
                 }}
             >
                 <Box sx={{ px: 2, py: 1.5, borderBottom: 1, borderColor: 'divider' }}>
@@ -1466,7 +1500,9 @@ export default function Navbar({
                             }
                             label={
                                 <Box sx={{marginInlineStart: 2}}>
-                                    <Typography variant="body2" fontWeight={500}>
+                                    <Typography variant="body2" sx={{
+                                        fontWeight: 500
+                                    }}>
                                         {t('browserNotificationPermission')}
                                     </Typography>
                                 </Box>
@@ -1479,16 +1515,27 @@ export default function Navbar({
                                     checked={alarmBannerEnabled}
                                     onChange={(_event, checked) => dispatch(setAlarmBannerEnabled(checked))}
                                     size="small"
-                                    inputProps={{'aria-label': t('alarmBannerSetting')}}
                                     data-testid="toggle-alarm-banner"
+                                    slotProps={{
+                                        input: {'aria-label': t('alarmBannerSetting')}
+                                    }}
                                 />
                             }
                             label={
                                 <Box sx={{marginInlineStart: 1.5}}>
-                                    <Typography variant="body2" fontWeight={500}>
+                                    <Typography variant="body2" sx={{
+                                        fontWeight: 500
+                                    }}>
                                         {t('alarmBannerSetting')}
                                     </Typography>
-                                    <Typography variant="caption" color="text.secondary" sx={{display: 'block', whiteSpace: 'normal', lineHeight: 1.3}}>
+                                    <Typography
+                                        variant="caption"
+                                        sx={{
+                                            color: "text.secondary",
+                                            display: 'block',
+                                            whiteSpace: 'normal',
+                                            lineHeight: 1.3
+                                        }}>
                                         {t('alarmBannerSettingHint')}
                                     </Typography>
                                 </Box>
@@ -1501,16 +1548,27 @@ export default function Navbar({
                                     checked={visualUnreadAlert}
                                     onChange={(_event, checked) => dispatch(setVisualUnreadAlert(checked))}
                                     size="small"
-                                    inputProps={{'aria-label': t('visualUnreadAlert')}}
                                     data-testid="toggle-visual-unread-alert"
+                                    slotProps={{
+                                        input: {'aria-label': t('visualUnreadAlert')}
+                                    }}
                                 />
                             }
                             label={
                                 <Box sx={{marginInlineStart: 1.5}}>
-                                    <Typography variant="body2" fontWeight={500}>
+                                    <Typography variant="body2" sx={{
+                                        fontWeight: 500
+                                    }}>
                                         {t('visualUnreadAlert')}
                                     </Typography>
-                                    <Typography variant="caption" color="text.secondary" sx={{display: 'block', whiteSpace: 'normal', lineHeight: 1.3}}>
+                                    <Typography
+                                        variant="caption"
+                                        sx={{
+                                            color: "text.secondary",
+                                            display: 'block',
+                                            whiteSpace: 'normal',
+                                            lineHeight: 1.3
+                                        }}>
                                         {t('visualUnreadAlertHint')}
                                     </Typography>
                                 </Box>
@@ -1523,16 +1581,27 @@ export default function Navbar({
                                     checked={continuousAlarmAudio}
                                     onChange={(_event, checked) => dispatch(setContinuousAlarmAudio(checked))}
                                     size="small"
-                                    inputProps={{'aria-label': t('continuousAlarmAudio')}}
                                     data-testid="toggle-continuous-alarm-audio"
+                                    slotProps={{
+                                        input: {'aria-label': t('continuousAlarmAudio')}
+                                    }}
                                 />
                             }
                             label={
                                 <Box sx={{marginInlineStart: 1.5}}>
-                                    <Typography variant="body2" fontWeight={500}>
+                                    <Typography variant="body2" sx={{
+                                        fontWeight: 500
+                                    }}>
                                         {t('continuousAlarmAudio')}
                                     </Typography>
-                                    <Typography variant="caption" color="text.secondary" sx={{display: 'block', whiteSpace: 'normal', lineHeight: 1.3}}>
+                                    <Typography
+                                        variant="caption"
+                                        sx={{
+                                            color: "text.secondary",
+                                            display: 'block',
+                                            whiteSpace: 'normal',
+                                            lineHeight: 1.3
+                                        }}>
                                         {t('continuousAlarmAudioHint')}
                                     </Typography>
                                 </Box>
@@ -1643,9 +1712,17 @@ export default function Navbar({
                                     minInlineSize: 0,
                                 }}
                             >
-                                <Stack direction="row" spacing={1} alignItems="center" sx={{minInlineSize: 0}}>
+                                <Stack
+                                    direction="row"
+                                    spacing={1}
+                                    sx={{
+                                        alignItems: "center",
+                                        minInlineSize: 0
+                                    }}>
                                     <SplitscreenRoundedIcon fontSize="small" sx={{color: "#fbbf24"}} />
-                                    <Typography variant="body2" fontWeight={700} noWrap>
+                                    <Typography variant="body2" noWrap sx={{
+                                        fontWeight: 700
+                                    }}>
                                         {t('adminConsole')} (<code>/admin/</code>) — {coachUi.sandboxBadge}
                                     </Typography>
                                 </Stack>

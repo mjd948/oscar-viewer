@@ -48,10 +48,20 @@ export default function EmlExtensionPanel({
 }: EmlExtensionPanelProps) {
     return (
         <Grid container spacing={3}>
-            <Grid item xs={12} md={6}>
+            <Grid
+                size={{
+                    xs: 12,
+                    md: 6
+                }}>
                 <Card variant="outlined">
                     <CardContent>
-                        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
+                        <Stack
+                            direction="row"
+                            sx={{
+                                justifyContent: "space-between",
+                                alignItems: "center",
+                                mb: 1.5
+                            }}>
                             <Typography variant="h6" component="h2">
                                 EML Alarm Assessment Runtime
                             </Typography>
@@ -92,14 +102,20 @@ export default function EmlExtensionPanel({
                                 </Box>
                             </Stack>
                         ) : (
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" sx={{
+                                color: "text.secondary"
+                            }}>
                                 No external EML alarm assessment archive is currently loaded. Unlike OCR and Maps (which ship unrestricted defaults), EML models are export-controlled and optional—when unloaded, all Rapiscan occupancy alarms remain active on the Dashboard for operator review.
                             </Typography>
                         )}
                     </CardContent>
                 </Card>
             </Grid>
-            <Grid item xs={12} md={6}>
+            <Grid
+                size={{
+                    xs: 12,
+                    md: 6
+                }}>
                 <Card variant="outlined">
                     <CardContent>
                         <Typography variant="h6" component="h2" sx={{ mb: 1.5 }}>

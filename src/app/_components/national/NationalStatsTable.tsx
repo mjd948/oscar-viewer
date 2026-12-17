@@ -1,23 +1,31 @@
 import {INationalTableData} from "../../../../types/new-types";
 import {DataGrid, GridColDef} from "@mui/x-data-grid";
 import {Box, Chip, Stack, Tooltip, Typography} from "@mui/material";
-import {
-    BuildRounded,
-    CheckCircleOutlineRounded,
-    SensorsOffRounded,
-    TrendingDownRounded,
-    TrendingFlatRounded,
-    TrendingUpRounded,
-} from "@mui/icons-material";
+import BuildRounded from "@mui/icons-material/BuildRounded";
+import CheckCircleOutlineRounded from "@mui/icons-material/CheckCircleOutlineRounded";
+import SensorsOffRounded from "@mui/icons-material/SensorsOffRounded";
+import TrendingDownRounded from "@mui/icons-material/TrendingDownRounded";
+import TrendingFlatRounded from "@mui/icons-material/TrendingFlatRounded";
+import TrendingUpRounded from "@mui/icons-material/TrendingUpRounded";
 import CustomToolbar from "@/app/_components/CustomToolbar";
 import {useLanguage} from '@/app/contexts/LanguageContext';
-import {getDataGridLocaleText, getIntlLocale} from '@/app/utils/LocaleUtils';
+import {getIntlLocale, useDataGridLocaleText} from '@/app/utils/LocaleUtils';
 import {formatDtcTitle} from '@/lib/data/oscar/diagnosticsI18n';
 
+const DISABLED_DASH_SX = {color: "text.disabled"} as const;
+const UPTIME_STACK_SX = {alignItems: "center"} as const;
+const UPTIME_CHIP_SX = {fontWeight: 700, height: 22, fontSize: "0.7rem", fontVariantNumeric: "tabular-nums"} as const;
+const TREND_STACK_SX = {alignItems: "center", flexWrap: "wrap"} as const;
+const TREND_CHIP_SX = {height: 22, fontSize: "0.68rem", fontWeight: 600} as const;
+const BOLD_CHIP_SX = {fontWeight: 700} as const;
+const NATIONAL_GRID_CONTAINER_SX = {height: 800, width: '100%', overflowX: 'auto'} as const;
+const NATIONAL_GRID_SX = {border: "none", width: "100%"} as const;
+const NATIONAL_SLOTS = {toolbar: CustomToolbar} as const;
 
 export default function StatTable(selectedTimeRangeCounts: {selectedTimeRangeCounts: INationalTableData[]}){
     const {language, t} = useLanguage();
     const intlLocale = getIntlLocale(language);
+    const dataGridLocaleText = useDataGridLocaleText(language);
     const rows = selectedTimeRangeCounts.selectedTimeRangeCounts ?? [];
 
     const hasUptimeSla = rows.some(
@@ -41,7 +49,9 @@ export default function StatTable(selectedTimeRangeCounts: {selectedTimeRangeCou
                 const rpm = params.row.rpmUptimePct30d;
                 const cam = params.row.cameraUptimePct30d;
                 if (typeof rpm !== 'number' && typeof cam !== 'number') {
-                    return <Typography variant="body2" color="text.disabled">—</Typography>;
+                    return (
+                        <Typography variant="body2" sx={DISABLED_DASH_SX}>—</Typography>
+                    );
                 }
                 const fmt = (v: number) => `${new Intl.NumberFormat(intlLocale, {minimumFractionDigits: 1, maximumFractionDigits: 2}).format(v)}%`;
                 const tooltipParts: string[] = [];
@@ -55,14 +65,14 @@ export default function StatTable(selectedTimeRangeCounts: {selectedTimeRangeCou
                     tooltipParts.push(`${t("benchmarkColDtcRate")}: ${params.row.dtcRatePer1000LaneHours.toFixed(2)}`);
                 }
                 const content = (
-                    <Stack direction="row" spacing={0.5} alignItems="center" data-testid="national-site-uptime-chips">
+                    <Stack direction="row" spacing={0.5} data-testid="national-site-uptime-chips" sx={UPTIME_STACK_SX}>
                         {typeof rpm === 'number' && (
                             <Chip
                                 size="small"
                                 color={uptimeChipColor(rpm)}
                                 variant="outlined"
                                 label={t("diagNationalRpmUptimeChip", {pct: fmt(rpm)})}
-                                sx={{fontWeight: 700, height: 22, fontSize: "0.7rem", fontVariantNumeric: "tabular-nums"}}
+                                sx={UPTIME_CHIP_SX}
                             />
                         )}
                         {typeof cam === 'number' && (
@@ -71,7 +81,7 @@ export default function StatTable(selectedTimeRangeCounts: {selectedTimeRangeCou
                                 color={uptimeChipColor(cam)}
                                 variant="outlined"
                                 label={t("diagNationalCamUptimeChip", {pct: fmt(cam)})}
-                                sx={{fontWeight: 700, height: 22, fontSize: "0.7rem", fontVariantNumeric: "tabular-nums"}}
+                                sx={UPTIME_CHIP_SX}
                             />
                         )}
                     </Stack>
@@ -92,10 +102,16 @@ export default function StatTable(selectedTimeRangeCounts: {selectedTimeRangeCou
             renderCell: (params) => {
                 const trends = params.row.topDtcTrends ?? [];
                 if (trends.length === 0) {
-                    return <Typography variant="body2" color="text.disabled">—</Typography>;
+                    return (
+                        <Typography variant="body2" sx={DISABLED_DASH_SX}>—</Typography>
+                    );
                 }
                 return (
-                    <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap" useFlexGap data-testid="national-top-dtc-trends">
+                    <Stack
+                        direction="row"
+                        spacing={0.5}
+                        data-testid="national-top-dtc-trends"
+                        sx={TREND_STACK_SX}>
                         {trends.slice(0, 2).map((trend) => {
                             const icon = trend.trendDirection === "UP"
                                 ? <TrendingUpRounded fontSize="small" aria-hidden="true"/>
@@ -120,7 +136,7 @@ export default function StatTable(selectedTimeRangeCounts: {selectedTimeRangeCou
                                         variant="outlined"
                                         icon={icon}
                                         label={`${formatDtcTitle(trend.dtcCode, t)} (${trend.ratePer1000Hours.toFixed(1)})`}
-                                        sx={{height: 22, fontSize: "0.68rem", fontWeight: 600}}
+                                        sx={TREND_CHIP_SX}
                                     />
                                 </Tooltip>
                             );
@@ -147,7 +163,9 @@ export default function StatTable(selectedTimeRangeCounts: {selectedTimeRangeCou
             renderCell: (params) => {
                 const count = params.row.activeMaintenanceCount;
                 if (typeof count !== 'number') {
-                    return <Typography variant="body2" color="text.disabled">—</Typography>;
+                    return (
+                        <Typography variant="body2" sx={DISABLED_DASH_SX}>—</Typography>
+                    );
                 }
                 const critical = (params.row.criticalMaintenanceCount ?? 0) > 0;
                 const topCodes = params.row.topDtcCodes ?? [];
@@ -165,7 +183,7 @@ export default function StatTable(selectedTimeRangeCounts: {selectedTimeRangeCou
                         }
                         label={String(count)}
                         data-testid="national-maintenance-count"
-                        sx={{fontWeight: 700}}
+                        sx={BOLD_CHIP_SX}
                     />
                 );
                 return topCodes.length > 0 ? (
@@ -181,7 +199,9 @@ export default function StatTable(selectedTimeRangeCounts: {selectedTimeRangeCou
             renderCell: (params) => {
                 const count = params.row.offlineSubsystemsCount;
                 if (typeof count !== 'number') {
-                    return <Typography variant="body2" color="text.disabled">—</Typography>;
+                    return (
+                        <Typography variant="body2" sx={DISABLED_DASH_SX}>—</Typography>
+                    );
                 }
                 const chipColor = count === 0 ? "success" : "error";
                 const chipVariant = count === 0 ? "outlined" : "filled";
@@ -197,7 +217,7 @@ export default function StatTable(selectedTimeRangeCounts: {selectedTimeRangeCou
                         }
                         label={String(count)}
                         data-testid="national-offline-subsystems-count"
-                        sx={{fontWeight: 700}}
+                        sx={BOLD_CHIP_SX}
                     />
                 );
             },
@@ -278,10 +298,10 @@ export default function StatTable(selectedTimeRangeCounts: {selectedTimeRangeCou
     ]
 
     return (
-        <Box sx={{height: 800, width: '100%', overflowX: 'auto'}}>
+        <Box sx={NATIONAL_GRID_CONTAINER_SX}>
             <DataGrid
                 key={language}
-                localeText={getDataGridLocaleText(language)}
+                localeText={dataGridLocaleText}
                 rows={selectedTimeRangeCounts.selectedTimeRangeCounts ?? []}
                 columns={columns}
                 columnBufferPx={2400}
@@ -293,17 +313,15 @@ export default function StatTable(selectedTimeRangeCounts: {selectedTimeRangeCou
                     },
                 }}
                 pageSizeOptions={[20]}
-                slots={{toolbar: CustomToolbar}}
+                showToolbar
+                slots={NATIONAL_SLOTS}
                 autosizeOnMount
                 autosizeOptions={{
                     expand: true,
                     includeOutliers: true,
                     includeHeaders: true,
                 }}
-                sx={{
-                    border: "none",
-                    width: "100%"
-                }}
+                sx={NATIONAL_GRID_SX}
             />
         </Box>
     )

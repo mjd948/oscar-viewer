@@ -34,25 +34,23 @@ import {
     useTheme,
 } from "@mui/material";
 import OverflowTabs from "@/app/_components/common/OverflowTabs";
-import {
-    BuildCircleRounded,
-    CheckCircleOutlineRounded,
-    CloseRounded,
-    ErrorRounded,
-    ExtensionRounded,
-    InfoRounded,
-    OpenInNewRounded,
-    PrivacyTipRounded,
-    QrCode2Rounded,
-    RefreshRounded,
-    ScheduleRounded,
-    TaskAltRounded,
-    TuneRounded,
-    UnfoldLessRounded,
-    UnfoldMoreRounded,
-    WarningAmberRounded,
-    WaterDropRounded,
-} from "@mui/icons-material";
+import BuildCircleRounded from "@mui/icons-material/BuildCircleRounded";
+import CheckCircleOutlineRounded from "@mui/icons-material/CheckCircleOutlineRounded";
+import CloseRounded from "@mui/icons-material/CloseRounded";
+import ErrorRounded from "@mui/icons-material/ErrorRounded";
+import ExtensionRounded from "@mui/icons-material/ExtensionRounded";
+import InfoRounded from "@mui/icons-material/InfoRounded";
+import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
+import PrivacyTipRounded from "@mui/icons-material/PrivacyTipRounded";
+import QrCode2Rounded from "@mui/icons-material/QrCode2Rounded";
+import RefreshRounded from "@mui/icons-material/RefreshRounded";
+import ScheduleRounded from "@mui/icons-material/ScheduleRounded";
+import TaskAltRounded from "@mui/icons-material/TaskAltRounded";
+import TuneRounded from "@mui/icons-material/TuneRounded";
+import UnfoldLessRounded from "@mui/icons-material/UnfoldLessRounded";
+import UnfoldMoreRounded from "@mui/icons-material/UnfoldMoreRounded";
+import WarningAmberRounded from "@mui/icons-material/WarningAmberRounded";
+import WaterDropRounded from "@mui/icons-material/WaterDropRounded";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
@@ -322,13 +320,26 @@ function IndicatorComparisonSparkline({
                     />
                 )}
             </svg>
-            <Stack direction="row" spacing={1.25} alignItems="center" justifyContent="flex-end" sx={{mt: 0.25}}>
-                <Stack direction="row" spacing={0.5} alignItems="center">
+            <Stack
+                direction="row"
+                spacing={1.25}
+                sx={{
+                    alignItems: "center",
+                    justifyContent: "flex-end",
+                    mt: 0.25
+                }}>
+                <Stack direction="row" spacing={0.5} sx={{
+                    alignItems: "center"
+                }}>
                     <Box component="span" sx={{width: 12, height: 2, bgcolor: laneStroke, display: "inline-block"}}/>
-                    <Typography variant="caption" color="text.secondary">{laneLegend}</Typography>
+                    <Typography variant="caption" sx={{
+                        color: "text.secondary"
+                    }}>{laneLegend}</Typography>
                 </Stack>
                 {computed.medianPoints && (
-                    <Stack direction="row" spacing={0.5} alignItems="center">
+                    <Stack direction="row" spacing={0.5} sx={{
+                        alignItems: "center"
+                    }}>
                         <Box
                             component="span"
                             sx={{
@@ -338,7 +349,9 @@ function IndicatorComparisonSparkline({
                                 display: "inline-block",
                             }}
                         />
-                        <Typography variant="caption" color="text.secondary">{medianLegend}</Typography>
+                        <Typography variant="caption" sx={{
+                            color: "text.secondary"
+                        }}>{medianLegend}</Typography>
                     </Stack>
                 )}
             </Stack>
@@ -1077,12 +1090,6 @@ export default function SubsystemDiagnosticsConsole({
                                 }
                             }}
                             onChange={() => toggleIndicatorSelection(ind.indicatorId)}
-                            inputProps={{
-                                "aria-label": t("diagBulkSelectRowAria", {
-                                    code: issueTitle,
-                                    target: displayTarget,
-                                }),
-                            }}
                             data-testid={`dtc-select-${ind.dtcCode}-${targetSlug}`}
                             sx={{
                                 p: 0.25,
@@ -1091,16 +1098,26 @@ export default function SubsystemDiagnosticsConsole({
                                     p: 1,
                                 },
                             }}
+                            slotProps={{
+                                input: {
+                                    "aria-label": t("diagBulkSelectRowAria", {
+                                        code: issueTitle,
+                                        target: displayTarget,
+                                    }),
+                                }
+                            }}
                         />
                     )}
                     <Stack
                         direction="row"
                         spacing={0.85}
-                        alignItems="center"
-                        flexWrap="wrap"
                         useFlexGap
-                        sx={{flex: 1, minInlineSize: 0}}
-                    >
+                        sx={{
+                            alignItems: "center",
+                            flexWrap: "wrap",
+                            flex: 1,
+                            minInlineSize: 0
+                        }}>
                         <Chip
                             size="small"
                             color={sev.color}
@@ -1112,18 +1129,21 @@ export default function SubsystemDiagnosticsConsole({
                         <Typography
                             variant="subtitle2"
                             component="span"
-                            fontWeight={700}
-                            sx={{whiteSpace: "nowrap", flexShrink: 0}}
-                        >
+                            sx={{
+                                fontWeight: 700,
+                                whiteSpace: "nowrap",
+                                flexShrink: 0
+                            }}>
                             {displayTarget}
                         </Typography>
                         <Typography
                             variant="subtitle2"
                             component="span"
-                            fontWeight={700}
                             data-testid="dtc-issue-title"
-                            sx={{flexShrink: 0}}
-                        >
+                            sx={{
+                                fontWeight: 700,
+                                flexShrink: 0
+                            }}>
                             {`· ${issueTitle}`}
                         </Typography>
                         {!isActive && (
@@ -1143,20 +1163,25 @@ export default function SubsystemDiagnosticsConsole({
                         <Typography
                             variant="body2"
                             component="span"
-                            color="text.secondary"
                             sx={{
+                                color: "text.secondary",
                                 flex: "1 1 220px",
                                 minInlineSize: 0,
                                 overflow: "hidden",
                                 textOverflow: "ellipsis",
-                                whiteSpace: "nowrap",
-                            }}
-                        >
+                                whiteSpace: "nowrap"
+                            }}>
                             {observedText}
                         </Typography>
                     </Stack>
 
-                    <Stack direction="row" spacing={1} alignItems="center" sx={{flexShrink: 0}}>
+                    <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{
+                            alignItems: "center",
+                            flexShrink: 0
+                        }}>
                         {ind.sparkline && !isOpen && (
                             <MiniSummarySparkline sparkline={ind.sparkline}/>
                         )}
@@ -1202,11 +1227,19 @@ export default function SubsystemDiagnosticsConsole({
                         <Stack
                             direction={{xs: "column", md: "row"}}
                             spacing={1.25}
-                            justifyContent="space-between"
-                            alignItems={{xs: "flex-start", md: "flex-start"}}
-                        >
+                            sx={{
+                                justifyContent: "space-between",
+                                alignItems: {xs: "flex-start", md: "flex-start"}
+                            }}>
                             <Stack spacing={0.75} sx={{minInlineSize: 0, flexGrow: 1}}>
-                                <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                                <Stack
+                                    direction="row"
+                                    spacing={0.75}
+                                    useFlexGap
+                                    sx={{
+                                        alignItems: "center",
+                                        flexWrap: "wrap"
+                                    }}>
                                     {equipmentLabel && (
                                         <Chip
                                             size="small"
@@ -1227,7 +1260,9 @@ export default function SubsystemDiagnosticsConsole({
                                     )}
                                 </Stack>
 
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t("diagIndicatorMetaLine", {
                                         count: ind.occurrenceCount,
                                         days: ind.windowDays,
@@ -1256,7 +1291,13 @@ export default function SubsystemDiagnosticsConsole({
                         {/* Evidence-First Structured Copy */}
                         <Stack spacing={1}>
                             <Box>
-                                <Typography variant="caption" color="text.secondary" fontWeight={700} display="block">
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        color: "text.secondary",
+                                        fontWeight: 700,
+                                        display: "block"
+                                    }}>
                                     {t("diagObservedTelemetryHeading")}
                                 </Typography>
                                 <Typography variant="body2" data-testid="dtc-observed-telemetry">
@@ -1265,7 +1306,13 @@ export default function SubsystemDiagnosticsConsole({
                             </Box>
 
                             <Box>
-                                <Typography variant="caption" color="text.secondary" fontWeight={700} display="block">
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        color: "text.secondary",
+                                        fontWeight: 700,
+                                        display: "block"
+                                    }}>
                                     {t("diagOperatorImpactHeading")}
                                 </Typography>
                                 <Typography variant="body2" data-testid="dtc-operator-impact">
@@ -1283,7 +1330,13 @@ export default function SubsystemDiagnosticsConsole({
                                 >
                                     {guidance.possibleCauses.length > 0 && (
                                         <Box>
-                                            <Typography variant="caption" color="text.secondary" fontWeight={700} display="block">
+                                            <Typography
+                                                variant="caption"
+                                                sx={{
+                                                    color: "text.secondary",
+                                                    fontWeight: 700,
+                                                    display: "block"
+                                                }}>
                                                 {t("diagPossibleCausesHeading")}
                                             </Typography>
                                             <Box component="ul" sx={{m: 0, mt: 0.5, pl: 2.25, typography: "body2"}} data-testid="dtc-possible-causes">
@@ -1296,7 +1349,13 @@ export default function SubsystemDiagnosticsConsole({
 
                                     {guidance.recommendedChecks.length > 0 && (
                                         <Box>
-                                            <Typography variant="caption" color="text.secondary" fontWeight={700} display="block">
+                                            <Typography
+                                                variant="caption"
+                                                sx={{
+                                                    color: "text.secondary",
+                                                    fontWeight: 700,
+                                                    display: "block"
+                                                }}>
                                                 {t("diagRecommendedChecksHeading")}
                                             </Typography>
                                             <Box component="ol" sx={{m: 0, mt: 0.5, pl: 2.25, typography: "body2"}} data-testid="dtc-recommended-checks">
@@ -1317,7 +1376,13 @@ export default function SubsystemDiagnosticsConsole({
                                         bgcolor: "action.hover",
                                     }}
                                 >
-                                    <Typography variant="caption" color="text.secondary" fontWeight={700} display="block">
+                                    <Typography
+                                        variant="caption"
+                                        sx={{
+                                            color: "text.secondary",
+                                            fontWeight: 700,
+                                            display: "block"
+                                        }}>
                                         {t("diagReachbackNotesHeading")}
                                     </Typography>
                                     {guidance.reachbackNotes && (
@@ -1326,7 +1391,14 @@ export default function SubsystemDiagnosticsConsole({
                                         </Typography>
                                     )}
                                     {Array.isArray(ind.referenceTags) && ind.referenceTags.length > 0 && (
-                                        <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap sx={{mt: 0.75}}>
+                                        <Stack
+                                            direction="row"
+                                            spacing={0.5}
+                                            useFlexGap
+                                            sx={{
+                                                flexWrap: "wrap",
+                                                mt: 0.75
+                                            }}>
                                             {ind.referenceTags.map((tag) => (
                                                 <Chip
                                                     key={tag}
@@ -1342,7 +1414,9 @@ export default function SubsystemDiagnosticsConsole({
                             )}
 
                             {ind.ack?.action && (
-                                <Typography variant="caption" color="text.secondary" data-testid="dtc-ack-status-summary">
+                                <Typography variant="caption" data-testid="dtc-ack-status-summary" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t("diagAckStatusSummary", {
                                         action: formatAckAction(ind.ack.action, t),
                                         user: ind.ack.byUser || t("unknown"),
@@ -1365,12 +1439,13 @@ export default function SubsystemDiagnosticsConsole({
                             <Stack
                                 direction="row"
                                 spacing={0.75}
-                                alignItems="center"
-                                flexWrap="wrap"
                                 useFlexGap
                                 data-testid="dtc-technical-footer"
-                                sx={{pt: 0.25}}
-                            >
+                                sx={{
+                                    alignItems: "center",
+                                    flexWrap: "wrap",
+                                    pt: 0.25
+                                }}>
                                 <Chip
                                     size="small"
                                     variant="outlined"
@@ -1414,11 +1489,12 @@ export default function SubsystemDiagnosticsConsole({
                             <Stack
                                 direction="row"
                                 spacing={1}
-                                alignItems="center"
-                                flexWrap="wrap"
                                 useFlexGap
-                                sx={{pt: 0.25}}
-                            >
+                                sx={{
+                                    alignItems: "center",
+                                    flexWrap: "wrap",
+                                    pt: 0.25
+                                }}>
                                 {laneHref && (
                                     <Button
                                         component="a"
@@ -1471,35 +1547,53 @@ export default function SubsystemDiagnosticsConsole({
                     <Stack
                         direction={{xs: "column", md: "row"}}
                         spacing={1.25}
-                        alignItems={{xs: "flex-start", md: "center"}}
-                        justifyContent="space-between"
                         useFlexGap
-                        flexWrap="wrap"
-                    >
-                        <Stack direction="row" spacing={1} alignItems="center">
+                        sx={{
+                            alignItems: {xs: "flex-start", md: "center"},
+                            justifyContent: "space-between",
+                            flexWrap: "wrap"
+                        }}>
+                        <Stack direction="row" spacing={1} sx={{
+                            alignItems: "center"
+                        }}>
                             <BuildCircleRounded color="primary" aria-hidden="true"/>
                             <Box>
-                                <Typography variant={compact ? "subtitle1" : "h6"} component="h2" fontWeight={700}>
+                                <Typography variant={compact ? "subtitle1" : "h6"} component="h2" sx={{
+                                    fontWeight: 700
+                                }}>
                                     {t("diagConsoleTitle")}
                                 </Typography>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t("diagConsoleSubtitle", {days: data.windowDays ?? 30})}
                                 </Typography>
                             </Box>
                         </Stack>
 
-                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            useFlexGap
+                            sx={{
+                                alignItems: "center",
+                                flexWrap: "wrap"
+                            }}>
                             <FormControlLabel
                                 control={
                                     <Switch
                                         size="small"
                                         checked={includeDismissed}
                                         onChange={(_e, checked) => setIncludeDismissed(checked)}
-                                        inputProps={{"aria-label": t("diagIncludeDismissedLabel")}}
+                                        slotProps={{
+                                            input: {"aria-label": t("diagIncludeDismissedLabel")}
+                                        }}
                                     />
                                 }
                                 label={
-                                    <Typography variant="caption" color="text.secondary">
+                                    <Typography variant="caption" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         {t("diagIncludeDismissedLabel")}
                                     </Typography>
                                 }
@@ -1606,12 +1700,20 @@ export default function SubsystemDiagnosticsConsole({
                         <Stack
                             direction={{xs: "column", sm: "row"}}
                             spacing={1}
-                            alignItems={{xs: "flex-start", sm: "center"}}
-                            justifyContent="space-between"
-                            flexWrap="wrap"
                             useFlexGap
-                        >
-                            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                            sx={{
+                                alignItems: {xs: "flex-start", sm: "center"},
+                                justifyContent: "space-between",
+                                flexWrap: "wrap"
+                            }}>
+                            <Stack
+                                direction="row"
+                                spacing={1}
+                                useFlexGap
+                                sx={{
+                                    alignItems: "center",
+                                    flexWrap: "wrap"
+                                }}>
                                 {laneFilter && (
                                     <Chip
                                         size="small"
@@ -1637,20 +1739,29 @@ export default function SubsystemDiagnosticsConsole({
                                                     size="small"
                                                     checked={allSelectableVisibleSelected}
                                                     indeterminate={someVisibleSelected}
-                                                    inputRef={(el) => {
-                                                        if (el) {
-                                                            el.indeterminate = someVisibleSelected;
-                                                        }
-                                                    }}
                                                     onChange={toggleSelectAllVisible}
                                                     sx={{
                                                         p: 0.5,
                                                         "@media (pointer: coarse)": {p: 1},
                                                     }}
+                                                    slotProps={{
+                                                        input: {
+                                                            ref: (el) => {
+                                                                if (el) {
+                                                                    el.indeterminate = someVisibleSelected;
+                                                                }
+                                                            }
+                                                        }
+                                                    }}
                                                 />
                                             }
                                             label={
-                                                <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                                                <Typography
+                                                    variant="caption"
+                                                    sx={{
+                                                        color: "text.secondary",
+                                                        fontWeight: 600
+                                                    }}>
                                                     {visibleExceedsCap
                                                         ? t("diagBulkSelectAllVisibleCapped", {max: MAX_BULK_ACK_BATCH_SIZE})
                                                         : t("diagBulkSelectAllVisible")}
@@ -1667,8 +1778,15 @@ export default function SubsystemDiagnosticsConsole({
                                     </Tooltip>
                                 )}
                                 {visibleIndicators.length > 0 && !compact && (
-                                    <Stack direction="row" spacing={0.75} alignItems="center">
-                                        <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                                    <Stack direction="row" spacing={0.75} sx={{
+                                        alignItems: "center"
+                                    }}>
+                                        <Typography
+                                            variant="caption"
+                                            sx={{
+                                                color: "text.secondary",
+                                                fontWeight: 600
+                                            }}>
                                             {t("diagGroupByLabel")}:
                                         </Typography>
                                         <ToggleButtonGroup
@@ -1743,12 +1861,16 @@ export default function SubsystemDiagnosticsConsole({
                         >
                             <Stack spacing={0.25}>
                                 {weatherNotice.title && (
-                                    <Typography variant="subtitle2" fontWeight={700}>
+                                    <Typography variant="subtitle2" sx={{
+                                        fontWeight: 700
+                                    }}>
                                         {weatherNotice.title}
                                     </Typography>
                                 )}
                                 <Typography variant="body2">{weatherNotice.body}</Typography>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {weatherNotice.impact || t("diagWeatherSecondaryReminder")}
                                 </Typography>
                             </Stack>
@@ -1789,13 +1911,22 @@ export default function SubsystemDiagnosticsConsole({
                                     : "0 2px 10px rgba(15, 23, 42, 0.1)",
                             } as React.CSSProperties}
                         >
-                            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                            <Stack
+                                direction="row"
+                                spacing={1}
+                                useFlexGap
+                                sx={{
+                                    alignItems: "center",
+                                    flexWrap: "wrap"
+                                }}>
                                 <Typography
                                     variant="subtitle2"
                                     component="span"
-                                    fontWeight={700}
                                     color="primary"
                                     data-testid="diagnostics-bulk-selected-count"
+                                    sx={{
+                                        fontWeight: 700
+                                    }}
                                 >
                                     {t("diagBulkSelectedCount", {count: selectedCount})}
                                 </Typography>
@@ -1813,7 +1944,14 @@ export default function SubsystemDiagnosticsConsole({
                                 )}
                             </Stack>
 
-                            <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                            <Stack
+                                direction="row"
+                                spacing={0.75}
+                                useFlexGap
+                                sx={{
+                                    alignItems: "center",
+                                    flexWrap: "wrap"
+                                }}>
                                 <Button
                                     type="button"
                                     size="small"
@@ -1928,18 +2066,19 @@ export default function SubsystemDiagnosticsConsole({
                             <Stack
                                 direction={{xs: "column", sm: "row"}}
                                 spacing={1.25}
-                                alignItems={{xs: "flex-start", sm: "center"}}
-                                justifyContent="space-between"
+                                data-testid="diagnostics-lane-filter-empty"
                                 sx={{
+                                    alignItems: {xs: "flex-start", sm: "center"},
+                                    justifyContent: "space-between",
                                     px: 1.75,
                                     py: 1.25,
                                     borderRadius: 1.5,
                                     border: "1px solid",
-                                    borderColor: "divider",
-                                }}
-                                data-testid="diagnostics-lane-filter-empty"
-                            >
-                                <Typography variant="body2" color="text.secondary">
+                                    borderColor: "divider"
+                                }}>
+                                <Typography variant="body2" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t("healthNoIssuesForLane", {lane: laneFilter})}
                                 </Typography>
                                 {onClearLaneFilter && (
@@ -1974,10 +2113,14 @@ export default function SubsystemDiagnosticsConsole({
                             >
                                 <CheckCircleOutlineRounded color="success" aria-hidden="true"/>
                                 <Box>
-                                    <Typography variant="body2" fontWeight={700}>
+                                    <Typography variant="body2" sx={{
+                                        fontWeight: 700
+                                    }}>
                                         {t("diagNoActiveIndicatorsTitle")}
                                     </Typography>
-                                    <Typography variant="caption" color="text.secondary">
+                                    <Typography variant="caption" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         {t("diagNoActiveIndicatorsSubtitle")}
                                     </Typography>
                                 </Box>
@@ -2030,11 +2173,6 @@ export default function SubsystemDiagnosticsConsole({
                                                     checked={allGroupSelected}
                                                     indeterminate={someGroupSelected}
                                                     disabled={disableGroupSelect}
-                                                    inputRef={(el) => {
-                                                        if (el) {
-                                                            el.indeterminate = someGroupSelected;
-                                                        }
-                                                    }}
                                                     onClick={(event) => {
                                                         event.stopPropagation();
                                                     }}
@@ -2049,12 +2187,6 @@ export default function SubsystemDiagnosticsConsole({
                                                         }
                                                     }}
                                                     onChange={() => toggleGroupSelection(group.items)}
-                                                    inputProps={{
-                                                        "aria-label": t("diagBulkSelectGroupAria", {
-                                                            group: group.label,
-                                                            count: group.items.length,
-                                                        }),
-                                                    }}
                                                     data-testid={`dtc-group-select-${groupSlug}`}
                                                     sx={{
                                                         p: 0.25,
@@ -2063,7 +2195,20 @@ export default function SubsystemDiagnosticsConsole({
                                                             p: 1,
                                                         },
                                                     }}
-                                                />
+                                                    slotProps={{
+                                                        input: {
+                                                            "aria-label": t("diagBulkSelectGroupAria", {
+                                                                group: group.label,
+                                                                count: group.items.length,
+                                                            }),
+
+                                                            ref: (el) => {
+                                                                if (el) {
+                                                                    el.indeterminate = someGroupSelected;
+                                                                }
+                                                            }
+                                                        }
+                                                    }} />
                                             )}
                                             <Chip
                                                 size="small"
@@ -2076,15 +2221,21 @@ export default function SubsystemDiagnosticsConsole({
                                             <Typography
                                                 component="span"
                                                 variant="subtitle2"
-                                                fontWeight={700}
+                                                sx={{
+                                                    fontWeight: 700
+                                                }}
                                             >
                                                 {group.label}
                                             </Typography>
-                                            <Typography component="span" variant="caption" color="text.secondary">
+                                            <Typography component="span" variant="caption" sx={{
+                                                color: "text.secondary"
+                                            }}>
                                                 {`· ${countLabel}`}
                                             </Typography>
                                             {selectedInGroup > 0 && (
-                                                <Typography component="span" variant="caption" color="primary" fontWeight={700}>
+                                                <Typography component="span" variant="caption" color="primary" sx={{
+                                                    fontWeight: 700
+                                                }}>
                                                     {`· ${t("diagBulkGroupSelectedCount", {selected: selectedInGroup})}`}
                                                 </Typography>
                                             )}
@@ -2108,10 +2259,22 @@ export default function SubsystemDiagnosticsConsole({
                             data-testid="service-annotations-verification-section"
                         >
                             <Stack spacing={1.25}>
-                                <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap>
-                                    <Stack direction="row" spacing={0.75} alignItems="center">
+                                <Stack
+                                    direction="row"
+                                    spacing={1}
+                                    useFlexGap
+                                    sx={{
+                                        alignItems: "center",
+                                        justifyContent: "space-between",
+                                        flexWrap: "wrap"
+                                    }}>
+                                    <Stack direction="row" spacing={0.75} sx={{
+                                        alignItems: "center"
+                                    }}>
                                         <BuildCircleRounded fontSize="small" color="primary" aria-hidden="true"/>
-                                        <Typography variant="subtitle2" component="h3" fontWeight={700}>
+                                        <Typography variant="subtitle2" component="h3" sx={{
+                                            fontWeight: 700
+                                        }}>
                                             {t("diagServiceHistoryTitle")}
                                         </Typography>
                                         <Chip
@@ -2121,7 +2284,9 @@ export default function SubsystemDiagnosticsConsole({
                                             sx={{height: 20, fontSize: "0.72rem", fontWeight: 700}}
                                         />
                                     </Stack>
-                                    <Typography variant="caption" color="text.secondary">
+                                    <Typography variant="caption" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         {t("diagServiceHistorySubtitle")}
                                     </Typography>
                                 </Stack>
@@ -2149,12 +2314,20 @@ export default function SubsystemDiagnosticsConsole({
                                                     <Stack
                                                         direction={{xs: "column", sm: "row"}}
                                                         spacing={1}
-                                                        alignItems={{xs: "flex-start", sm: "center"}}
-                                                        justifyContent="space-between"
-                                                        flexWrap="wrap"
                                                         useFlexGap
-                                                    >
-                                                        <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                                                        sx={{
+                                                            alignItems: {xs: "flex-start", sm: "center"},
+                                                            justifyContent: "space-between",
+                                                            flexWrap: "wrap"
+                                                        }}>
+                                                        <Stack
+                                                            direction="row"
+                                                            spacing={0.75}
+                                                            useFlexGap
+                                                            sx={{
+                                                                alignItems: "center",
+                                                                flexWrap: "wrap"
+                                                            }}>
                                                             <Chip
                                                                 size="small"
                                                                 variant="outlined"
@@ -2162,20 +2335,28 @@ export default function SubsystemDiagnosticsConsole({
                                                                 label={formatServiceCategoryLabel(ann.category)}
                                                                 sx={{fontWeight: 600}}
                                                             />
-                                                            <Typography variant="subtitle2" fontWeight={700}>
+                                                            <Typography variant="subtitle2" sx={{
+                                                                fontWeight: 700
+                                                            }}>
                                                                 {formatTargetLabel(ann.targetUid, ann.targetLabel, t)}
                                                             </Typography>
-                                                            <Typography variant="caption" color="text.secondary">
+                                                            <Typography variant="caption" sx={{
+                                                                color: "text.secondary"
+                                                            }}>
                                                                 {formatDiagnosticTimestamp(ann.serviceTimeUtc, intlLocale)}
                                                             </Typography>
                                                             {ann.author && (
-                                                                <Typography variant="caption" color="text.secondary">
+                                                                <Typography variant="caption" sx={{
+                                                                    color: "text.secondary"
+                                                                }}>
                                                                     {`· ${ann.author}`}
                                                                 </Typography>
                                                             )}
                                                         </Stack>
                                                     </Stack>
-                                                    <Typography variant="body2" color="text.primary">
+                                                    <Typography variant="body2" sx={{
+                                                        color: "text.primary"
+                                                    }}>
                                                         {ann.summary}
                                                     </Typography>
                                                     {ann.verification && (
@@ -2308,7 +2489,9 @@ export default function SubsystemDiagnosticsConsole({
                             placeholder={t("diagAckNotePlaceholder")}
                             value={ackNote}
                             onChange={(e) => setAckNote(e.target.value)}
-                            inputProps={{maxLength: 500, "data-testid": "dtc-ack-note-input"}}
+                            slotProps={{
+                                htmlInput: {maxLength: 500, "data-testid": "dtc-ack-note-input"}
+                            }}
                         />
 
                         <FormControlLabel
@@ -2384,10 +2567,19 @@ export default function SubsystemDiagnosticsConsole({
                     <DialogContent dividers>
                         <Stack spacing={2} sx={{pt: 0.5}}>
                             <Box data-testid="diagnostics-bulk-target-preview">
-                                <Typography variant="caption" color="text.secondary" fontWeight={700} display="block" sx={{mb: 0.75}}>
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        color: "text.secondary",
+                                        fontWeight: 700,
+                                        display: "block",
+                                        mb: 0.75
+                                    }}>
                                     {t("diagBulkDialogSelectedHeading", {count: selectedIndicators.length})}
                                 </Typography>
-                                <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                                <Stack direction="row" spacing={0.5} useFlexGap sx={{
+                                    flexWrap: "wrap"
+                                }}>
                                     {selectedIndicators.slice(0, 6).map((ind) => (
                                         <Chip
                                             key={ind.indicatorId}
@@ -2451,7 +2643,9 @@ export default function SubsystemDiagnosticsConsole({
                                 placeholder={t("diagAckNotePlaceholder")}
                                 value={bulkNote}
                                 onChange={(e) => setBulkNote(e.target.value)}
-                                inputProps={{maxLength: 500, "data-testid": "diagnostics-bulk-note-input"}}
+                                slotProps={{
+                                    htmlInput: {maxLength: 500, "data-testid": "diagnostics-bulk-note-input"}
+                                }}
                             />
 
                             <FormControlLabel

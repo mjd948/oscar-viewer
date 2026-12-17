@@ -18,7 +18,7 @@ import {
     Typography,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import AccountTreeOutlinedIcon from "@mui/icons-material/AccountTreeOutlined";
 import {
     cloneEventFilter,
@@ -204,10 +204,11 @@ export default function NestedEventFilterDialog({
                     label={valueLabel}
                     value={Array.isArray(rule.value) ? rule.value[0] ?? "" : rule.value}
                     onChange={event => updateRule(rule, {value: event.target.value})}
-                    InputLabelProps={type === "date" ? {shrink: true} : undefined}
-                    inputProps={nonProseInputProps}
                     sx={{minWidth: 170, flex: 1}}
-                />
+                    slotProps={{
+                        htmlInput: nonProseInputProps,
+                        inputLabel: type === "date" ? {shrink: true} : undefined
+                    }} />
                 {rule.operator === "between" && (
                     <TextField
                         id={`event-filter-input-to-${rule.id}`}
@@ -216,10 +217,11 @@ export default function NestedEventFilterDialog({
                         label={t("filterTo")}
                         value={rule.value2 ?? ""}
                         onChange={event => updateRule(rule, {value2: event.target.value})}
-                        InputLabelProps={type === "date" ? {shrink: true} : undefined}
-                        inputProps={nonProseInputProps}
                         sx={{minWidth: 170, flex: 1}}
-                    />
+                        slotProps={{
+                            htmlInput: nonProseInputProps,
+                            inputLabel: type === "date" ? {shrink: true} : undefined
+                        }} />
                 )}
             </>
         );
@@ -230,7 +232,9 @@ export default function NestedEventFilterDialog({
             const fieldLabelId = `event-filter-field-label-${node.id}`;
             const operatorLabelId = `event-filter-operator-label-${node.id}`;
             return (
-                <Stack key={node.id} direction={{xs: "column", md: "row"}} spacing={1} alignItems={{md: "center"}}>
+                <Stack key={node.id} direction={{xs: "column", md: "row"}} spacing={1} sx={{
+                    alignItems: {md: "center"}
+                }}>
                     <FormControl size="small" sx={{minWidth: 170}}>
                         <InputLabel id={fieldLabelId}>{t("filterField")}</InputLabel>
                         <Select
@@ -274,7 +278,13 @@ export default function NestedEventFilterDialog({
 
         return (
             <Box key={node.id} sx={{border: 1, borderColor: "divider", borderRadius: 1, p: 1.5, ml: depth ? 2 : 0}}>
-                <Stack direction="row" spacing={1} alignItems="center" mb={1}>
+                <Stack
+                    direction="row"
+                    spacing={1}
+                    sx={{
+                        alignItems: "center",
+                        mb: 1
+                    }}>
                     <AccountTreeOutlinedIcon color="action" />
                     <Typography variant="subtitle2">{t("filterMatch")}</Typography>
                     <Select
@@ -285,7 +295,9 @@ export default function NestedEventFilterDialog({
                         <MenuItem value="and">{t("filterAllConditions")}</MenuItem>
                         <MenuItem value="or">{t("filterAnyCondition")}</MenuItem>
                     </Select>
-                    <Box flex={1} />
+                    <Box sx={{
+                        flex: 1
+                    }} />
                     {!isRoot && (
                         <IconButton aria-label={t("removeFilterGroup")} onClick={() => setDraft(previous => removeNode(previous, node.id))}>
                             <DeleteOutlineIcon />
@@ -294,9 +306,13 @@ export default function NestedEventFilterDialog({
                 </Stack>
                 <Stack spacing={1.25}>
                     {node.children.map(child => renderNode(child, depth + 1))}
-                    {node.children.length === 0 && <Typography color="text.secondary">{t("filterNoConditions")}</Typography>}
+                    {node.children.length === 0 && <Typography sx={{
+                        color: "text.secondary"
+                    }}>{t("filterNoConditions")}</Typography>}
                 </Stack>
-                <Stack direction="row" spacing={1} mt={1.5}>
+                <Stack direction="row" spacing={1} sx={{
+                    mt: 1.5
+                }}>
                     <Button size="small" startIcon={<AddIcon />} disabled={!canAdd} onClick={() => setDraft(previous => appendChild(previous, node.id, createEventFilterRule()))}>
                         {t("filterAddCondition")}
                     </Button>
@@ -313,7 +329,13 @@ export default function NestedEventFilterDialog({
             <DialogTitle>{t("advancedFilters")}</DialogTitle>
             <DialogContent dividers>
                 {renderNode(draft, 0, true)}
-                <Typography variant="caption" color="text.secondary" display="block" mt={1}>
+                <Typography
+                    variant="caption"
+                    sx={{
+                        color: "text.secondary",
+                        display: "block",
+                        mt: 1
+                    }}>
                     {t("filterRuleLimit", {count: activeRuleCount, max: MAX_RULES})}
                 </Typography>
             </DialogContent>

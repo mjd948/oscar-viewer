@@ -15,6 +15,7 @@ import {
     computeReconciledUnreadSummary,
     computeSelectedNeutronCount,
     computeVisibleSelectionModel,
+    resolveVisibleSelectionKeys,
     filterVehicleSearchPasses,
     getBaseServerFilter,
     MAX_EVENT_CACHE_ENTRIES,
@@ -189,7 +190,34 @@ describe("EventTable pure helpers & query-plan builders", () => {
             new Set([keyN0]),
             new Set([keyG1]),
         );
-        expect(visibleModel).to.deep.equal([keyN1]);
+        expect(visibleModel.type).to.equal("include");
+        expect(Array.from(visibleModel.ids)).to.deep.equal([keyN1]);
+
+        // MUI X v9 defensive GridRowSelectionModel resolution: both `include` and `exclude`
+        // models resolve strictly against bulk-selectable rows on the active page so Neutron
+        // alarms are always tracked and non-selectable (`None` / already adjudicated) rows
+        // can never slip into bulk selection.
+        const nonAlarmRow = makeEvent(13, "obs-none-1", "Lane1", "Port Alpha", "None", "2026-12-05T10:03:00.000Z");
+        const adjudicatedRow = makeEvent(14, "obs-adj-1", "Lane1", "Port Alpha", "Gamma", "2026-12-05T10:04:00.000Z", ["adj-1"]);
+        const pageRows = [neutronPage0, neutronPage1, gammaRow, nonAlarmRow, adjudicatedRow];
+
+        const resolvedInclude = resolveVisibleSelectionKeys(
+            {type: "include", ids: new Set([keyN0, eventSelectionKey(nonAlarmRow), eventSelectionKey(adjudicatedRow), "stale-off-page-id"])},
+            pageRows,
+        );
+        expect(Array.from(resolvedInclude)).to.deep.equal([keyN0]);
+
+        const resolvedExcludeAll = resolveVisibleSelectionKeys(
+            {type: "exclude", ids: new Set()},
+            pageRows,
+        );
+        expect(Array.from(resolvedExcludeAll)).to.deep.equal([keyN0, keyN1, keyG1]);
+
+        const resolvedExcludeOne = resolveVisibleSelectionKeys(
+            {type: "exclude", ids: new Set([keyN1])},
+            pageRows,
+        );
+        expect(Array.from(resolvedExcludeOne)).to.deep.equal([keyN0, keyG1]);
     });
 
     it("computes vehicleFilteredSummary distinctLanes/distinctNodes and respects lane/filter narrowing", () => {

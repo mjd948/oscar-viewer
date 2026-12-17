@@ -146,9 +146,18 @@ function DashboardsWorkspaceInner() {
                     gap: 1,
                 }}
             >
-                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                <Stack
+                    direction="row"
+                    spacing={1}
+                    useFlexGap
+                    sx={{
+                        alignItems: "center",
+                        flexWrap: "wrap"
+                    }}>
                     <DashboardCustomizeRoundedIcon color="primary" fontSize="small"/>
-                    <Typography variant="subtitle1" fontWeight={600}>
+                    <Typography variant="subtitle1" sx={{
+                        fontWeight: 600
+                    }}>
                         {t("customDashboards")}
                     </Typography>
                     {pages.map((p) => {
@@ -168,7 +177,14 @@ function DashboardsWorkspaceInner() {
                     })}
                 </Stack>
 
-                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                <Stack
+                    direction="row"
+                    spacing={1}
+                    useFlexGap
+                    sx={{
+                        alignItems: "center",
+                        flexWrap: "wrap"
+                    }}>
                     {pages.length > 0 && (
                         <Button
                             size="small"
@@ -207,14 +223,22 @@ function DashboardsWorkspaceInner() {
                         <Typography variant="h6" gutterBottom>
                             {t("customDashboardsWelcomeTitle")}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{
+                            color: "text.secondary"
+                        }}>
                             {t("customDashboardsWelcomeBody")}
                         </Typography>
                     </Box>
 
                     <Grid container spacing={2}>
                         {STARTER_GALLERY_TEMPLATES.map((tpl) => (
-                            <Grid item xs={12} sm={6} md={4} key={tpl.id}>
+                            <Grid
+                                key={tpl.id}
+                                size={{
+                                    xs: 12,
+                                    sm: 6,
+                                    md: 4
+                                }}>
                                 <Card variant="outlined" sx={{height: "100%"}}>
                                     <CardActionArea
                                         onClick={() => handleQuickCreateFromTemplate(tpl.id, tpl.titleKey, tpl.icon)}
@@ -223,15 +247,21 @@ function DashboardsWorkspaceInner() {
                                     >
                                         <CardContent>
                                             <Stack spacing={1}>
-                                                <Stack direction="row" spacing={1} alignItems="center">
+                                                <Stack direction="row" spacing={1} sx={{
+                                                    alignItems: "center"
+                                                }}>
                                                     <Box sx={{color: "primary.main", display: "flex"}}>
                                                         {getPageIcon(tpl.icon)}
                                                     </Box>
-                                                    <Typography variant="subtitle1" fontWeight={600}>
+                                                    <Typography variant="subtitle1" sx={{
+                                                        fontWeight: 600
+                                                    }}>
                                                         {t(tpl.titleKey)}
                                                     </Typography>
                                                 </Stack>
-                                                <Typography variant="body2" color="text.secondary">
+                                                <Typography variant="body2" sx={{
+                                                    color: "text.secondary"
+                                                }}>
                                                     {t(tpl.descriptionKey)}
                                                 </Typography>
                                             </Stack>
@@ -241,7 +271,12 @@ function DashboardsWorkspaceInner() {
                             </Grid>
                         ))}
 
-                        <Grid item xs={12} sm={6} md={4}>
+                        <Grid
+                            size={{
+                                xs: 12,
+                                sm: 6,
+                                md: 4
+                            }}>
                             <Card variant="outlined" sx={{height: "100%", borderStyle: "dashed"}}>
                                 <CardActionArea
                                     onClick={handleQuickCreateBlank}
@@ -250,13 +285,19 @@ function DashboardsWorkspaceInner() {
                                 >
                                     <CardContent>
                                         <Stack spacing={1}>
-                                            <Stack direction="row" spacing={1} alignItems="center">
+                                            <Stack direction="row" spacing={1} sx={{
+                                                alignItems: "center"
+                                            }}>
                                                 <AddRoundedIcon color="primary"/>
-                                                <Typography variant="subtitle1" fontWeight={600}>
+                                                <Typography variant="subtitle1" sx={{
+                                                    fontWeight: 600
+                                                }}>
                                                     {t("blankPage")}
                                                 </Typography>
                                             </Stack>
-                                            <Typography variant="body2" color="text.secondary">
+                                            <Typography variant="body2" sx={{
+                                                color: "text.secondary"
+                                            }}>
                                                 {t("blankPageDesc")}
                                             </Typography>
                                         </Stack>

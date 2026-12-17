@@ -50,10 +50,20 @@ export default function PolicyPackExtensionPanel({
 }: PolicyPackExtensionPanelProps) {
     return (
         <Grid container spacing={3}>
-            <Grid item xs={12} md={6}>
+            <Grid
+                size={{
+                    xs: 12,
+                    md: 6
+                }}>
                 <Card variant="outlined">
                     <CardContent>
-                        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
+                        <Stack
+                            direction="row"
+                            sx={{
+                                justifyContent: "space-between",
+                                alignItems: "center",
+                                mb: 1.5
+                            }}>
                             <Typography variant="h6" component="h2">
                                 Active Disposition Codes &amp; Policy
                             </Typography>
@@ -136,7 +146,11 @@ export default function PolicyPackExtensionPanel({
                     </CardContent>
                 </Card>
             </Grid>
-            <Grid item xs={12} md={6}>
+            <Grid
+                size={{
+                    xs: 12,
+                    md: 6
+                }}>
                 <Card variant="outlined">
                     <CardContent>
                         <Typography variant="h6" component="h2" sx={{ mb: 1.5 }}>

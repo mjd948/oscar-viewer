@@ -89,9 +89,13 @@ export default function HostAdminRecentTasksStrip({
                         },
                     }}
                 >
-                    <Stack direction="row" spacing={1} alignItems="center">
+                    <Stack direction="row" spacing={1} sx={{
+                        alignItems: "center"
+                    }}>
                         <HistoryRoundedIcon fontSize="small" color="action" aria-hidden="true" />
-                        <Typography component="span" variant="subtitle2" fontWeight={700}>
+                        <Typography component="span" variant="subtitle2" sx={{
+                            fontWeight: 700
+                        }}>
                             {t('hostAdminRecentTasksTitle', { count: recentTasks.length })}
                         </Typography>
                     </Stack>
@@ -106,7 +110,9 @@ export default function HostAdminRecentTasksStrip({
                     sx={{ p: 1.75, borderTop: '1px solid', borderColor: 'divider' }}
                 >
                     {recentTasks.length === 0 ? (
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{
+                            color: "text.secondary"
+                        }}>
                             {t('hostAdminRecentEmpty')}
                         </Typography>
                     ) : (

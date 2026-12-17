@@ -113,9 +113,11 @@ export default function AlarmStatsWidget({widget}: WidgetProps) {
         >
             <Typography
                 variant="caption"
-                color="text.secondary"
                 data-testid="alarm-stats-effective-window"
                 noWrap
+                sx={{
+                    color: "text.secondary"
+                }}
             >
                 {effectiveWindowLabel}
             </Typography>
@@ -196,11 +198,13 @@ export default function AlarmStatsWidget({widget}: WidgetProps) {
             {stats.capped && (
                 <Typography
                     variant="caption"
-                    color="text.secondary"
                     noWrap
                     data-testid="alarm-stats-capped-notice"
-                    sx={{flexShrink: 0, px: 0.5}}
-                >
+                    sx={{
+                        color: "text.secondary",
+                        flexShrink: 0,
+                        px: 0.5
+                    }}>
                     {`${t('alarmStatsCapped')} ${stats.fetchedCount.toLocaleString()} ${t('occupancies').toLowerCase()}`}
                 </Typography>
             )}

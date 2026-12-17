@@ -265,18 +265,23 @@ export default function SopPackExtensionPanel({
             )}
 
             <Grid container spacing={3}>
-                <Grid item xs={12} md={6}>
+                <Grid
+                    size={{
+                        xs: 12,
+                        md: 6
+                    }}>
                     <Card variant="outlined" sx={{ height: '100%' }}>
                         <CardContent>
                             <Stack
                                 direction="row"
-                                justifyContent="space-between"
-                                alignItems="center"
                                 spacing={1}
-                                flexWrap="wrap"
                                 useFlexGap
-                                sx={{ mb: 1.5 }}
-                            >
+                                sx={{
+                                    justifyContent: "space-between",
+                                    alignItems: "center",
+                                    flexWrap: "wrap",
+                                    mb: 1.5
+                                }}>
                                 <Typography variant="h6" component="h2">
                                     {sopCopy.statusCardTitle}
                                 </Typography>
@@ -310,7 +315,9 @@ export default function SopPackExtensionPanel({
                                     </Typography>
                                 )}
                                 {activeSop.sha256 && (
-                                    <Typography variant="caption" color="text.secondary" className="oscar-ext-sha">
+                                    <Typography variant="caption" className="oscar-ext-sha" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         <strong>{sopCopy.sha256Label}</strong> {activeSop.sha256}
                                     </Typography>
                                 )}
@@ -358,13 +365,22 @@ export default function SopPackExtensionPanel({
                     </Card>
                 </Grid>
 
-                <Grid item xs={12} md={6}>
+                <Grid
+                    size={{
+                        xs: 12,
+                        md: 6
+                    }}>
                     <Card variant="outlined" sx={{ height: '100%' }}>
                         <CardContent>
                             <Typography variant="h6" component="h2" sx={{ mb: 1 }}>
                                 {sopCopy.uploadCardTitle}
                             </Typography>
-                            <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+                            <Typography
+                                variant="body2"
+                                sx={{
+                                    color: "text.secondary",
+                                    mb: 1.5
+                                }}>
                                 {sopCopy.uploadGuidance}
                             </Typography>
                             <ExtensionDropzone
@@ -413,11 +429,18 @@ export default function SopPackExtensionPanel({
                     <Typography id={resetTitleId} variant="h6" component="h2" sx={{ fontWeight: 700, mb: 1 }}>
                         {sopCopy.confirmResetTitle}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
+                    <Typography
+                        variant="body2"
+                        sx={{
+                            color: "text.secondary",
+                            mb: 2.5
+                        }}>
                         {sopCopy.confirmResetBody}
                     </Typography>
                     <form method="dialog">
-                        <Stack direction="row" spacing={1.5} justifyContent="flex-end">
+                        <Stack direction="row" spacing={1.5} sx={{
+                            justifyContent: "flex-end"
+                        }}>
                             <Button type="submit" value="cancel" variant="outlined" autoFocus>
                                 {copy.cancelBtn}
                             </Button>

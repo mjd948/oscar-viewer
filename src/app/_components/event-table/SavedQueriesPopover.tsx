@@ -103,17 +103,25 @@ export default function SavedQueriesPopover({
             </Box>
 
             <Stack spacing={1.25}>
-                <Stack direction="row" justifyContent="space-between" alignItems="center">
-                    <Stack direction="row" spacing={0.75} alignItems="center">
+                <Stack
+                    direction="row"
+                    sx={{
+                        justifyContent: "space-between",
+                        alignItems: "center"
+                    }}>
+                    <Stack direction="row" spacing={0.75} sx={{
+                        alignItems: "center"
+                    }}>
                         <Typography id={headingId} variant="subtitle2" sx={{fontWeight: 700}}>
                             {t("savedQueriesLabel")}
                         </Typography>
                         <Typography
                             variant="caption"
-                            color="text.secondary"
                             data-testid="saved-queries-count-badge"
-                            sx={{fontVariantNumeric: "tabular-nums"}}
-                        >
+                            sx={{
+                                color: "text.secondary",
+                                fontVariantNumeric: "tabular-nums"
+                            }}>
                             {`(${t("savedQueriesCountBadge", {
                                 count: bookmarks.length,
                                 max: MAX_SAVED_EVENT_QUERIES,
@@ -133,11 +141,12 @@ export default function SavedQueriesPopover({
                 {hasActiveQuery && bookmarks.length >= MAX_SAVED_EVENT_QUERIES && (
                     <Typography
                         variant="caption"
-                        color="warning.main"
                         role="status"
                         data-testid="saved-queries-cap-note"
-                        sx={{textWrap: "pretty"}}
-                    >
+                        sx={{
+                            color: "warning.main",
+                            textWrap: "pretty"
+                        }}>
                         {t("savedQueriesLimitReplaceNotice", {max: MAX_SAVED_EVENT_QUERIES})}
                     </Typography>
                 )}
@@ -169,14 +178,16 @@ export default function SavedQueriesPopover({
                                 }}
                                 error={Boolean(nameError)}
                                 helperText={nameError ?? undefined}
-                                FormHelperTextProps={nameError ? {id: nameErrorId} : undefined}
-                                inputProps={{
-                                    maxLength: MAX_BOOKMARK_NAME_LENGTH,
-                                    "aria-invalid": Boolean(nameError),
-                                    "aria-describedby": nameError ? nameErrorId : undefined,
-                                    "data-testid": "saved-query-name-input",
-                                }}
-                            />
+                                slotProps={{
+                                    htmlInput: {
+                                        maxLength: MAX_BOOKMARK_NAME_LENGTH,
+                                        "aria-invalid": Boolean(nameError),
+                                        "aria-describedby": nameError ? nameErrorId : undefined,
+                                        "data-testid": "saved-query-name-input",
+                                    },
+
+                                    formHelperText: nameError ? {id: nameErrorId} : undefined
+                                }} />
                             <Button
                                 type="submit"
                                 size="small"
@@ -199,17 +210,16 @@ export default function SavedQueriesPopover({
                             <Stack
                                 key={bookmark.id}
                                 direction="row"
-                                alignItems="center"
                                 spacing={0.5}
                                 sx={{
+                                    alignItems: "center",
                                     px: 0.75,
                                     py: 0.4,
                                     borderRadius: 1,
                                     border: "1px solid",
                                     borderColor: "divider",
-                                    bgcolor: "action.hover",
-                                }}
-                            >
+                                    bgcolor: "action.hover"
+                                }}>
                                 <Button
                                     type="button"
                                     size="small"
@@ -231,7 +241,13 @@ export default function SavedQueriesPopover({
                                         <Typography variant="body2" noWrap sx={{fontWeight: 600}}>
                                             {bookmark.name}
                                         </Typography>
-                                        <Typography variant="caption" color="text.secondary" noWrap display="block">
+                                        <Typography
+                                            variant="caption"
+                                            noWrap
+                                            sx={{
+                                                color: "text.secondary",
+                                                display: "block"
+                                            }}>
                                             {summarizeEventLogQuery(bookmark.criteria, t)}
                                         </Typography>
                                     </Box>
@@ -252,7 +268,9 @@ export default function SavedQueriesPopover({
                         ))}
                     </Stack>
                 ) : !hasActiveQuery ? (
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{
+                        color: "text.secondary"
+                    }}>
                         {t("savedQueriesEmptyHint")}
                     </Typography>
                 ) : null}

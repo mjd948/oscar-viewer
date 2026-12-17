@@ -193,7 +193,8 @@ describe("UPS status client helpers and UI", () => {
             .should("be.visible")
             .and("have.attr", "role", "alert")
             .and("have.attr", "aria-live", "assertive")
-            .and("have.class", "MuiAlert-filledWarning")
+            .and("have.class", "MuiAlert-filled")
+            .and("have.class", "MuiAlert-colorWarning")
             .and("contain.text", "On Battery")
             .and("contain.text", "Battery: 54%")
             .and("contain.text", "Est. runtime: 15 min");
@@ -211,7 +212,8 @@ describe("UPS status client helpers and UI", () => {
             .should("be.visible")
             .and("have.attr", "role", "alert")
             .and("have.attr", "aria-live", "assertive")
-            .and("have.class", "MuiAlert-filledError")
+            .and("have.class", "MuiAlert-filled")
+            .and("have.class", "MuiAlert-colorError")
             .and("contain.text", "Shutting Down")
             .and("contain.text", "Battery: 12%")
             .and("contain.text", "Est. runtime: 2 min");
@@ -222,7 +224,8 @@ describe("UPS status client helpers and UI", () => {
         });
         cy.get('[data-testid="ups-global-alert-banner"]')
             .should("be.visible")
-            .and("have.class", "MuiAlert-filledWarning")
+            .and("have.class", "MuiAlert-filled")
+            .and("have.class", "MuiAlert-colorWarning")
             .and("contain.text", "Comms Lost");
 
         mountGlobalBanner({
@@ -232,7 +235,8 @@ describe("UPS status client helpers and UI", () => {
         });
         cy.get('[data-testid="ups-global-alert-banner"]')
             .should("be.visible")
-            .and("have.class", "MuiAlert-filledError");
+            .and("have.class", "MuiAlert-filled")
+            .and("have.class", "MuiAlert-colorError");
     });
 
     it("surfaces Video Guide #36 and the 4-locale UPS glossary entry in HelpDialog", () => {

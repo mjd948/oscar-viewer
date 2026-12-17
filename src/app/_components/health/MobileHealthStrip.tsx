@@ -16,15 +16,13 @@ import {
     Typography,
     useTheme,
 } from "@mui/material";
-import {
-    BatteryChargingFullRounded,
-    CheckCircleRounded,
-    ErrorRounded,
-    GpsFixedRounded,
-    InfoRounded,
-    SmartphoneRounded,
-    WarningAmberRounded,
-} from "@mui/icons-material";
+import BatteryChargingFullRounded from "@mui/icons-material/BatteryChargingFullRounded";
+import CheckCircleRounded from "@mui/icons-material/CheckCircleRounded";
+import ErrorRounded from "@mui/icons-material/ErrorRounded";
+import GpsFixedRounded from "@mui/icons-material/GpsFixedRounded";
+import InfoRounded from "@mui/icons-material/InfoRounded";
+import SmartphoneRounded from "@mui/icons-material/SmartphoneRounded";
+import WarningAmberRounded from "@mui/icons-material/WarningAmberRounded";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import type {MobileUnitHealthSummary} from "@/lib/data/oscar/SubsystemDiagnosticsApi";
@@ -123,9 +121,13 @@ export default function MobileHealthStrip({units}: MobileHealthStripProps) {
     return (
         <Paper variant="outlined" data-testid="mobile-health-strip" sx={{p: 1.75}}>
             <Stack spacing={1.25}>
-                <Stack direction="row" spacing={1} alignItems="center">
+                <Stack direction="row" spacing={1} sx={{
+                    alignItems: "center"
+                }}>
                     <SmartphoneRounded fontSize="small" color="primary" aria-hidden="true"/>
-                    <Typography variant="subtitle1" component="h3" fontWeight={700}>
+                    <Typography variant="subtitle1" component="h3" sx={{
+                        fontWeight: 700
+                    }}>
                         {t("diagMobileHealthTitle")}
                     </Typography>
                     <Chip size="small" variant="outlined" label={units.length}/>
@@ -162,7 +164,13 @@ export default function MobileHealthStrip({units}: MobileHealthStripProps) {
                                 : theme.palette.primary.main;
 
                         return (
-                            <Grid item xs={12} md={6} lg={4} key={unit.deviceUid}>
+                            <Grid
+                                key={unit.deviceUid}
+                                size={{
+                                    xs: 12,
+                                    md: 6,
+                                    lg: 4
+                                }}>
                                 <Paper
                                     variant="outlined"
                                     data-testid={`mobile-health-card-${unit.label}`}
@@ -173,18 +181,31 @@ export default function MobileHealthStrip({units}: MobileHealthStripProps) {
                                     }}
                                 >
                                     <Stack spacing={1}>
-                                        <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={1}>
+                                        <Stack
+                                            direction="row"
+                                            spacing={1}
+                                            sx={{
+                                                justifyContent: "space-between",
+                                                alignItems: "flex-start"
+                                            }}>
                                             <Box sx={{minInlineSize: 0}}>
                                                 <MuiLink
                                                     href={buildLaneHref(unit.label)}
                                                     underline="hover"
                                                     color="inherit"
                                                     variant="subtitle2"
-                                                    fontWeight={700}
+                                                    sx={{
+                                                        fontWeight: 700
+                                                    }}
                                                 >
                                                     {unit.label}
                                                 </MuiLink>
-                                                <Typography variant="caption" color="text.secondary" display="block">
+                                                <Typography
+                                                    variant="caption"
+                                                    sx={{
+                                                        color: "text.secondary",
+                                                        display: "block"
+                                                    }}>
                                                     {unit.deviceModel}
                                                     {formatFirmwareSuffix(unit.firmwareVersion)}
                                                 </Typography>
@@ -199,18 +220,36 @@ export default function MobileHealthStrip({units}: MobileHealthStripProps) {
                                             />
                                         </Stack>
 
-                                        <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
+                                        <Stack
+                                            direction="row"
+                                            spacing={1}
+                                            sx={{
+                                                justifyContent: "space-between",
+                                                alignItems: "center"
+                                            }}>
                                             <Box>
-                                                <Stack direction="row" spacing={0.5} alignItems="center">
+                                                <Stack direction="row" spacing={0.5} sx={{
+                                                    alignItems: "center"
+                                                }}>
                                                     <BatteryChargingFullRounded fontSize="small" color="action" aria-hidden="true"/>
-                                                    <Typography variant="caption" color="text.secondary">
+                                                    <Typography variant="caption" sx={{
+                                                        color: "text.secondary"
+                                                    }}>
                                                         {t("diagMobileBatteryRuntime")}
                                                     </Typography>
                                                 </Stack>
-                                                <Typography variant="body2" fontWeight={700}>
+                                                <Typography variant="body2" sx={{
+                                                    fontWeight: 700
+                                                }}>
                                                     {runtimeStr}
                                                     {decayStr && (
-                                                        <Typography component="span" variant="caption" color="text.secondary" sx={{ml: 0.75}}>
+                                                        <Typography
+                                                            component="span"
+                                                            variant="caption"
+                                                            sx={{
+                                                                color: "text.secondary",
+                                                                ml: 0.75
+                                                            }}>
                                                             ({decayStr})
                                                         </Typography>
                                                     )}
@@ -238,37 +277,71 @@ export default function MobileHealthStrip({units}: MobileHealthStripProps) {
                                             }}
                                         >
                                             <Box>
-                                                <Typography component="dt" variant="caption" color="text.secondary">
+                                                <Typography component="dt" variant="caption" sx={{
+                                                    color: "text.secondary"
+                                                }}>
                                                     {t("diagMobileStabilizationP50P95")}
                                                 </Typography>
-                                                <Typography component="dd" variant="body2" fontWeight={600} sx={{m: 0}}>
+                                                <Typography
+                                                    component="dd"
+                                                    variant="body2"
+                                                    sx={{
+                                                        fontWeight: 600,
+                                                        m: 0
+                                                    }}>
                                                     {stabStr}
                                                 </Typography>
                                             </Box>
                                             <Box>
-                                                <Typography component="dt" variant="caption" color="text.secondary">
+                                                <Typography component="dt" variant="caption" sx={{
+                                                    color: "text.secondary"
+                                                }}>
                                                     {t("diagMobileK40Fwhm")}
                                                 </Typography>
-                                                <Typography component="dd" variant="body2" fontWeight={600} sx={{m: 0}}>
+                                                <Typography
+                                                    component="dd"
+                                                    variant="body2"
+                                                    sx={{
+                                                        fontWeight: 600,
+                                                        m: 0
+                                                    }}>
                                                     {`${k40Str} · ${fwhmStr}`}
                                                 </Typography>
                                             </Box>
                                             <Box>
-                                                <Typography component="dt" variant="caption" color="text.secondary">
+                                                <Typography component="dt" variant="caption" sx={{
+                                                    color: "text.secondary"
+                                                }}>
                                                     {t("diagMobileRtcSkew")}
                                                 </Typography>
-                                                <Typography component="dd" variant="body2" fontWeight={600} sx={{m: 0}}>
+                                                <Typography
+                                                    component="dd"
+                                                    variant="body2"
+                                                    sx={{
+                                                        fontWeight: 600,
+                                                        m: 0
+                                                    }}>
                                                     {rtcStr}
                                                 </Typography>
                                             </Box>
                                             <Box>
-                                                <Stack direction="row" spacing={0.5} alignItems="center" component="dt">
+                                                <Stack direction="row" spacing={0.5} component="dt" sx={{
+                                                    alignItems: "center"
+                                                }}>
                                                     <GpsFixedRounded sx={{fontSize: 13}} color="action" aria-hidden="true"/>
-                                                    <Typography variant="caption" color="text.secondary">
+                                                    <Typography variant="caption" sx={{
+                                                        color: "text.secondary"
+                                                    }}>
                                                         {t("diagMobileGpsLoss")}
                                                     </Typography>
                                                 </Stack>
-                                                <Typography component="dd" variant="body2" fontWeight={600} sx={{m: 0}}>
+                                                <Typography
+                                                    component="dd"
+                                                    variant="body2"
+                                                    sx={{
+                                                        fontWeight: 600,
+                                                        m: 0
+                                                    }}>
                                                     {gpsStr}
                                                 </Typography>
                                             </Box>

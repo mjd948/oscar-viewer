@@ -39,17 +39,18 @@ export default function EventTableAlarmHeader({
                 <Stack
                     direction="row"
                     spacing={1}
-                    alignItems="center"
-                    justifyContent="space-between"
                     data-testid="dashboard-alarm-table-title"
                     sx={{
+                        alignItems: "center",
+                        justifyContent: "space-between",
                         px: 1.5,
                         py: 1,
                         borderBottom: "1px solid",
-                        borderColor: "divider",
-                    }}
-                >
-                    <Stack direction="row" spacing={1} alignItems="center">
+                        borderColor: "divider"
+                    }}>
+                    <Stack direction="row" spacing={1} sx={{
+                        alignItems: "center"
+                    }}>
                         <Typography variant="h6" component="h2">
                             {t("unadjudicatedAlarmsTitle")}
                         </Typography>

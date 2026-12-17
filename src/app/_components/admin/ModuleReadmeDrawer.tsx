@@ -94,7 +94,14 @@ function SafeMarkdownBlocks({ markdown }: { markdown: string }) {
             const level = headingMatch[1].length;
             const variant = level === 1 ? 'h6' : level === 2 ? 'subtitle1' : 'subtitle2';
             blocks.push(
-                <Typography key={`h-${i}`} variant={variant} fontWeight={700} sx={{ mt: 1.5, mb: 0.5 }}>
+                <Typography
+                    key={`h-${i}`}
+                    variant={variant}
+                    sx={{
+                        fontWeight: 700,
+                        mt: 1.5,
+                        mb: 0.5
+                    }}>
                     {renderInlineCode(headingMatch[2])}
                 </Typography>
             );
@@ -179,7 +186,13 @@ export default function ModuleReadmeDrawer({
             }
         >
             {loading && (
-                <Stack direction="row" spacing={1.5} alignItems="center" sx={{ py: 3 }}>
+                <Stack
+                    direction="row"
+                    spacing={1.5}
+                    sx={{
+                        alignItems: "center",
+                        py: 3
+                    }}>
                     <CircularProgress size={22} />
                     <Typography variant="body2">{labels.loading}</Typography>
                 </Stack>

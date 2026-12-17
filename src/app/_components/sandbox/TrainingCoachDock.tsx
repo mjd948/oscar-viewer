@@ -1149,9 +1149,17 @@ export default function TrainingCoachDock({
                     minInlineSize: 0,
                 }}
             >
-                <Stack direction="row" spacing={0.75} alignItems="center" sx={{ minInlineSize: 0 }}>
+                <Stack
+                    direction="row"
+                    spacing={0.75}
+                    sx={{
+                        alignItems: "center",
+                        minInlineSize: 0
+                    }}>
                     <SchoolRoundedIcon sx={{ color: "#fbbf24", flexShrink: 0 }} fontSize="small" />
-                    <Typography variant="subtitle2" fontWeight={700} noWrap>
+                    <Typography variant="subtitle2" noWrap sx={{
+                        fontWeight: 700
+                    }}>
                         {refresherMode ? ui.walkthroughButtonLabel : ui.coachButtonLabel}
                     </Typography>
                     {refresherMode && (
@@ -1180,7 +1188,13 @@ export default function TrainingCoachDock({
                         }}
                     />
                 </Stack>
-                <Stack direction="row" spacing={0.5} alignItems="center" sx={{ flexShrink: 0 }}>
+                <Stack
+                    direction="row"
+                    spacing={0.5}
+                    sx={{
+                        alignItems: "center",
+                        flexShrink: 0
+                    }}>
                     {!showWelcomePrimer && (
                         <Tooltip title={ui.welcomeReopenBtn}>
                             <IconButton
@@ -1258,9 +1272,12 @@ export default function TrainingCoachDock({
                             >
                                 <Typography
                                     variant="caption"
-                                    fontWeight={700}
-                                    sx={{ display: "block", color: isDark ? "#fde68a" : "#92400e", mb: 0.5 }}
-                                >
+                                    sx={{
+                                        fontWeight: 700,
+                                        display: "block",
+                                        color: isDark ? "#fde68a" : "#92400e",
+                                        mb: 0.5
+                                    }}>
                                     {ui.practiceCardTitle}
                                 </Typography>
                                 <Box component="ul" sx={{ m: 0, pl: 2, mb: 1 }}>
@@ -1289,16 +1306,16 @@ export default function TrainingCoachDock({
 
                                 <Typography
                                     variant="caption"
-                                    fontWeight={700}
+                                    data-testid="coach-sandbox-host-status"
                                     sx={{
+                                        fontWeight: 700,
                                         display: "block",
                                         mb: 0.75,
+
                                         color: hostStatus?.sandboxRunning
                                             ? (isDark ? "#4ade80" : "#15803d")
-                                            : "text.secondary",
-                                    }}
-                                    data-testid="coach-sandbox-host-status"
-                                >
+                                            : "text.secondary"
+                                    }}>
                                     {hostStatus?.sandboxRunning
                                         ? ui.practiceRunningStatus(
                                               hostShutdownSummary.durationText,
@@ -1308,7 +1325,9 @@ export default function TrainingCoachDock({
                                 </Typography>
 
                                 {hostStatus?.sandboxRunning ? (
-                                    <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
+                                    <Stack direction="row" spacing={0.75} useFlexGap sx={{
+                                        flexWrap: "wrap"
+                                    }}>
                                         <Button
                                             component="a"
                                             href={sandboxUrl}
@@ -1385,10 +1404,12 @@ export default function TrainingCoachDock({
                                 ) : (
                                     <Typography
                                         variant="caption"
-                                        color="text.secondary"
-                                        sx={{ display: "block", lineHeight: 1.35 }}
                                         data-testid="coach-sandbox-bridge-hint"
-                                    >
+                                        sx={{
+                                            color: "text.secondary",
+                                            display: "block",
+                                            lineHeight: 1.35
+                                        }}>
                                         {renderInlineCode(ui.practiceBridgeHint)}
                                     </Typography>
                                 )}
@@ -1405,7 +1426,9 @@ export default function TrainingCoachDock({
                             "& .MuiAlert-message": { fontSize: "0.76rem", lineHeight: 1.38, width: "100%" },
                         }}
                     >
-                        <Stack spacing={0.75} alignItems="flex-start">
+                        <Stack spacing={0.75} sx={{
+                            alignItems: "flex-start"
+                        }}>
                             <Box sx={{ fontWeight: 700 }}>
                                 {ui.academySessionNotice(status.academyOwner)}
                             </Box>
@@ -1417,7 +1440,9 @@ export default function TrainingCoachDock({
                                 )}
                             </Box>
                             {(academyControlBase || status.canExtend === true) && (
-                                <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
+                                <Stack direction="row" spacing={0.75} useFlexGap sx={{
+                                    flexWrap: "wrap"
+                                }}>
                                     {academyControlBase && (
                                         <>
                                             <Button
@@ -1488,7 +1513,9 @@ export default function TrainingCoachDock({
                                             ? ui.academyResetConfirmPrompt
                                             : ui.academyEndConfirmPrompt}
                                     </Typography>
-                                    <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
+                                    <Stack direction="row" spacing={0.75} useFlexGap sx={{
+                                        flexWrap: "wrap"
+                                    }}>
                                         <Button
                                             size="small"
                                             variant="contained"
@@ -1529,7 +1556,9 @@ export default function TrainingCoachDock({
                                 "& .MuiAlert-message": { fontSize: "0.76rem", lineHeight: 1.38, width: "100%" },
                             }}
                         >
-                            <Stack spacing={0.75} alignItems="flex-start">
+                            <Stack spacing={0.75} sx={{
+                                alignItems: "flex-start"
+                            }}>
                                 <Box>
                                     {ui.activeSandboxShutdownBanner(
                                         activeShutdownSummary.durationText,
@@ -1590,10 +1619,28 @@ export default function TrainingCoachDock({
                         aria-label={ui.welcomeTitle}
                         data-testid="training-welcome-primer"
                     >
-                        <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
-                            <Stack direction="row" spacing={0.75} alignItems="center" sx={{ minInlineSize: 0 }}>
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            sx={{
+                                justifyContent: "space-between",
+                                alignItems: "center"
+                            }}>
+                            <Stack
+                                direction="row"
+                                spacing={0.75}
+                                sx={{
+                                    alignItems: "center",
+                                    minInlineSize: 0
+                                }}>
                                 <TipsAndUpdatesRoundedIcon fontSize="small" color="primary" aria-hidden="true" />
-                                <Typography variant="caption" fontWeight={800} sx={{ fontSize: "0.78rem", lineHeight: 1.25 }}>
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        fontWeight: 800,
+                                        fontSize: "0.78rem",
+                                        lineHeight: 1.25
+                                    }}>
                                     {ui.welcomeTitle}
                                 </Typography>
                             </Stack>
@@ -1612,10 +1659,22 @@ export default function TrainingCoachDock({
                             <div className="oscar-coach-welcome-step">
                                 <span className="oscar-coach-welcome-step-num" aria-hidden="true">1</span>
                                 <Box sx={{ minInlineSize: 0 }}>
-                                    <Typography variant="caption" fontWeight={700} sx={{ display: "block", lineHeight: 1.25 }}>
+                                    <Typography
+                                        variant="caption"
+                                        sx={{
+                                            fontWeight: 700,
+                                            display: "block",
+                                            lineHeight: 1.25
+                                        }}>
                                         {ui.welcomeStep1Title}
                                     </Typography>
-                                    <Typography variant="caption" color="text.secondary" sx={{ display: "block", lineHeight: 1.32 }}>
+                                    <Typography
+                                        variant="caption"
+                                        sx={{
+                                            color: "text.secondary",
+                                            display: "block",
+                                            lineHeight: 1.32
+                                        }}>
                                         {ui.welcomeStep1Desc}
                                     </Typography>
                                 </Box>
@@ -1623,10 +1682,22 @@ export default function TrainingCoachDock({
                             <div className="oscar-coach-welcome-step">
                                 <span className="oscar-coach-welcome-step-num" aria-hidden="true">2</span>
                                 <Box sx={{ minInlineSize: 0 }}>
-                                    <Typography variant="caption" fontWeight={700} sx={{ display: "block", lineHeight: 1.25 }}>
+                                    <Typography
+                                        variant="caption"
+                                        sx={{
+                                            fontWeight: 700,
+                                            display: "block",
+                                            lineHeight: 1.25
+                                        }}>
                                         {ui.welcomeStep2Title}
                                     </Typography>
-                                    <Typography variant="caption" color="text.secondary" sx={{ display: "block", lineHeight: 1.32 }}>
+                                    <Typography
+                                        variant="caption"
+                                        sx={{
+                                            color: "text.secondary",
+                                            display: "block",
+                                            lineHeight: 1.32
+                                        }}>
                                         {ui.welcomeStep2Desc}
                                     </Typography>
                                 </Box>
@@ -1634,16 +1705,35 @@ export default function TrainingCoachDock({
                             <div className="oscar-coach-welcome-step">
                                 <span className="oscar-coach-welcome-step-num" aria-hidden="true">3</span>
                                 <Box sx={{ minInlineSize: 0 }}>
-                                    <Typography variant="caption" fontWeight={700} sx={{ display: "block", lineHeight: 1.25 }}>
+                                    <Typography
+                                        variant="caption"
+                                        sx={{
+                                            fontWeight: 700,
+                                            display: "block",
+                                            lineHeight: 1.25
+                                        }}>
                                         {ui.welcomeStep3Title}
                                     </Typography>
-                                    <Typography variant="caption" color="text.secondary" sx={{ display: "block", lineHeight: 1.32 }}>
+                                    <Typography
+                                        variant="caption"
+                                        sx={{
+                                            color: "text.secondary",
+                                            display: "block",
+                                            lineHeight: 1.32
+                                        }}>
                                         {ui.welcomeStep3Desc}
                                     </Typography>
                                 </Box>
                             </div>
                         </div>
-                        <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ display: "block", mb: 0.6 }}>
+                        <Typography
+                            variant="caption"
+                            sx={{
+                                fontWeight: 700,
+                                color: "text.secondary",
+                                display: "block",
+                                mb: 0.6
+                            }}>
                             {ui.welcomePickTrackLabel}
                         </Typography>
                         <div className="oscar-coach-track-grid" style={{ marginBlockEnd: 0 }}>
@@ -1738,7 +1828,9 @@ export default function TrainingCoachDock({
                             <Typography variant="caption" sx={{ display: "block", fontWeight: 600, mb: 0.75, lineHeight: 1.38 }}>
                                 {ui.trackSwitchConfirmPrompt(targetLabel)}
                             </Typography>
-                            <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
+                            <Stack direction="row" spacing={0.75} useFlexGap sx={{
+                                flexWrap: "wrap"
+                            }}>
                                 <Button
                                     type="button"
                                     size="small"
@@ -1768,7 +1860,14 @@ export default function TrainingCoachDock({
                     );
                 })()}
 
-                <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 0.9, lineHeight: 1.38 }}>
+                <Typography
+                    variant="caption"
+                    sx={{
+                        color: "text.secondary",
+                        display: "block",
+                        mb: 0.9,
+                        lineHeight: 1.38
+                    }}>
                     {renderInlineCode(activeTrackDef.subtitle[locale] ?? activeTrackDef.subtitle.en)}
                 </Typography>
 
@@ -1800,7 +1899,14 @@ export default function TrainingCoachDock({
                 </div>
 
                 {/* Lab Pills within Track */}
-                <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap" sx={{ mb: 1.5 }}>
+                <Stack
+                    direction="row"
+                    spacing={0.75}
+                    useFlexGap
+                    sx={{
+                        flexWrap: "wrap",
+                        mb: 1.5
+                    }}>
                     {trackLabs.map((lab) => {
                         const active = lab.id === activeLab.id;
                         const verified = isLabVerified(lab);
@@ -1845,8 +1951,22 @@ export default function TrainingCoachDock({
                         minInlineSize: 0,
                     }}
                 >
-                    <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1} sx={{ mb: 0.5 }}>
-                        <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap" useFlexGap>
+                    <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                            mb: 0.5
+                        }}>
+                        <Stack
+                            direction="row"
+                            spacing={0.5}
+                            useFlexGap
+                            sx={{
+                                alignItems: "center",
+                                flexWrap: "wrap"
+                            }}>
                             <Chip
                                 size="small"
                                 label={`${ui.labBadgePrefix} ${activeLab.badge} · ${activeLab.durationEstimate}`}
@@ -1889,11 +2009,22 @@ export default function TrainingCoachDock({
                         />
                     </Stack>
 
-                    <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mb: 0.75 }}>
+                    <Stack
+                        direction="row"
+                        spacing={0.75}
+                        sx={{
+                            alignItems: "center",
+                            mb: 0.75
+                        }}>
                         {activeLab.pageIconKey && (
                             <PlatformIconBadge iconKey={activeLab.pageIconKey} size="card" />
                         )}
-                        <Typography variant="subtitle1" fontWeight={700} sx={{ lineHeight: 1.28 }}>
+                        <Typography
+                            variant="subtitle1"
+                            sx={{
+                                fontWeight: 700,
+                                lineHeight: 1.28
+                            }}>
                             {renderInlineCode(activeLab.title)}
                         </Typography>
                     </Stack>
@@ -1914,7 +2045,9 @@ export default function TrainingCoachDock({
                         </div>
                     )}
 
-                    <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
+                    <Stack direction="row" spacing={0.75} useFlexGap sx={{
+                        flexWrap: "wrap"
+                    }}>
                         {activeLab.splitPaneAdmin ? (
                             refresherMode ? (
                                 hostStatus?.canStopOrReset && (
@@ -2037,7 +2170,14 @@ export default function TrainingCoachDock({
                         </Box>
 
                         {!refresherMode && activeLab.injectActions && activeLab.injectActions.length > 0 && (
-                            <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap" sx={{ mb: 1 }}>
+                            <Stack
+                                direction="row"
+                                spacing={0.75}
+                                useFlexGap
+                                sx={{
+                                    flexWrap: "wrap",
+                                    mb: 1
+                                }}>
                                 {activeLab.injectActions.map((act) => (
                                     <Button
                                         key={act.scenario}
@@ -2057,7 +2197,14 @@ export default function TrainingCoachDock({
                         )}
 
                         {!refresherMode && activeLab.sampleFiles && activeLab.sampleFiles.length > 0 && (
-                            <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap" sx={{ mb: 1 }}>
+                            <Stack
+                                direction="row"
+                                spacing={0.75}
+                                useFlexGap
+                                sx={{
+                                    flexWrap: "wrap",
+                                    mb: 1
+                                }}>
                                 {activeLab.sampleFiles.map((sample) => (
                                     <Button
                                         key={sample.fileName}
@@ -2084,16 +2231,26 @@ export default function TrainingCoachDock({
                                 (activeLab.sampleFiles && activeLab.sampleFiles.length > 0)) && (
                                 <Typography
                                     variant="caption"
-                                    color="text.secondary"
-                                    sx={{ display: "block", mb: 1, fontStyle: "italic" }}
                                     data-testid="training-refresher-simulation-note"
-                                >
+                                    sx={{
+                                        color: "text.secondary",
+                                        display: "block",
+                                        mb: 1,
+                                        fontStyle: "italic"
+                                    }}>
                                     {ui.refresherSimulationNote}
                                 </Typography>
                             )}
 
                         {activeLab.copySnippets && activeLab.copySnippets.length > 0 && (
-                            <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap" sx={{ mb: 1 }}>
+                            <Stack
+                                direction="row"
+                                spacing={0.75}
+                                useFlexGap
+                                sx={{
+                                    flexWrap: "wrap",
+                                    mb: 1
+                                }}>
                                 {activeLab.copySnippets.map((snip) => (
                                     <Button
                                         key={snip.label}
@@ -2139,7 +2296,16 @@ export default function TrainingCoachDock({
                             <Typography variant="caption" sx={{ display: "block", fontWeight: 600, color: "text.secondary" }}>
                                 {ui.objectivePrefix} {renderInlineCode(activeLab.objectiveSummary)}
                             </Typography>
-                            <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap sx={{ mt: 0.5 }}>
+                            <Stack
+                                direction="row"
+                                spacing={1}
+                                useFlexGap
+                                sx={{
+                                    alignItems: "center",
+                                    justifyContent: "space-between",
+                                    flexWrap: "wrap",
+                                    mt: 0.5
+                                }}>
                                 {!isLabVerified(activeLab) ? (
                                     <Button
                                         size="small"
@@ -2228,7 +2394,13 @@ export default function TrainingCoachDock({
                             </span>
                         </summary>
                         <div className="oscar-coach-accordion-body">
-                            <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 0.75 }}>
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    color: "text.secondary",
+                                    display: "block",
+                                    mb: 0.75
+                                }}>
                                 {videoGuide.titles[locale] ?? videoGuide.titles.en}
                             </Typography>
                             <video
@@ -2308,8 +2480,10 @@ export default function TrainingCoachDock({
                                     traineeNameDirtyRef.current = true;
                                     setTraineeName(e.target.value);
                                 }}
-                                inputProps={{ maxLength: 80, "data-testid": "training-trainee-name-input" }}
                                 sx={{ mb: 1 }}
+                                slotProps={{
+                                    htmlInput: { maxLength: 80, "data-testid": "training-trainee-name-input" }
+                                }}
                             />
                             <Button
                                 fullWidth

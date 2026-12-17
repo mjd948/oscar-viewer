@@ -128,7 +128,13 @@ export default function SiteReferencePanel({ locale, copy }: SiteReferencePanelP
 
     if (loading) {
         return (
-            <Stack direction="row" spacing={1.5} alignItems="center" sx={{ py: 4 }}>
+            <Stack
+                direction="row"
+                spacing={1.5}
+                sx={{
+                    alignItems: "center",
+                    py: 4
+                }}>
                 <CircularProgress size={24} />
                 <Typography variant="body2">{copy.loading}</Typography>
             </Stack>
@@ -156,10 +162,18 @@ export default function SiteReferencePanel({ locale, copy }: SiteReferencePanelP
                 <Stack
                     direction={{ xs: 'column', md: 'row' }}
                     spacing={1.25}
-                    justifyContent="space-between"
-                    alignItems={{ xs: 'stretch', md: 'center' }}
-                >
-                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                    sx={{
+                        justifyContent: "space-between",
+                        alignItems: { xs: 'stretch', md: 'center' }
+                    }}>
+                    <Stack
+                        direction="row"
+                        spacing={1}
+                        useFlexGap
+                        sx={{
+                            alignItems: "center",
+                            flexWrap: "wrap"
+                        }}>
                         <Chip
                             size="small"
                             color={doc.redactionVerification.verifiedZeroSecrets ? 'success' : 'error'}
@@ -167,12 +181,16 @@ export default function SiteReferencePanel({ locale, copy }: SiteReferencePanelP
                             label={copy.zeroSecretsVerifiedBadge}
                             data-testid="siteref-zero-secrets-badge"
                         />
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography variant="caption" sx={{
+                            color: "text.secondary"
+                        }}>
                             OSCAR {l1.oscarVersion} &middot; {l1.deploymentModeDetail}
                         </Typography>
                     </Stack>
 
-                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                    <Stack direction="row" spacing={1} useFlexGap sx={{
+                        flexWrap: "wrap"
+                    }}>
                         <Button
                             type="button"
                             size="small"
@@ -225,13 +243,27 @@ export default function SiteReferencePanel({ locale, copy }: SiteReferencePanelP
 
             {/* LEVEL 1: Site & Executive Overview */}
             <Paper variant="outlined" sx={{ p: 2 }} data-testid="siteref-level-1">
-                <Typography variant="h6" component="h2" fontWeight={700} gutterBottom>
+                <Typography variant="h6" component="h2" gutterBottom sx={{
+                    fontWeight: 700
+                }}>
                     1. {copy.siterefLevel1Title}
                 </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+                <Typography
+                    variant="body2"
+                    sx={{
+                        color: "text.secondary",
+                        mb: 1.5
+                    }}>
                     {l1.siteName} ({l1.nodeId || 'OSCAR'}) &middot; {copy.generatedAt}: {doc.generatedAt}
                 </Typography>
-                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 1.5 }}>
+                <Stack
+                    direction="row"
+                    spacing={1}
+                    useFlexGap
+                    sx={{
+                        flexWrap: "wrap",
+                        mb: 1.5
+                    }}>
                     <Chip label={`${copy.kpiLanes}: ${l1.assetCounts.lanes}`} color="primary" variant="outlined" />
                     <Chip label={`${copy.kpiRpms}: ${l1.assetCounts.rpms}`} variant="outlined" />
                     <Chip label={`${copy.kpiCameras}: ${l1.assetCounts.cameras}`} variant="outlined" />
@@ -264,7 +296,9 @@ export default function SiteReferencePanel({ locale, copy }: SiteReferencePanelP
 
             {/* LEVEL 2: Operational Views / Gates & Lanes */}
             <Paper variant="outlined" sx={{ p: 2 }} data-testid="siteref-level-2">
-                <Typography variant="h6" component="h2" fontWeight={700} gutterBottom>
+                <Typography variant="h6" component="h2" gutterBottom sx={{
+                    fontWeight: 700
+                }}>
                     2. {copy.siterefLevel2Title}
                 </Typography>
                 {doc.level2OperationalViews.length === 0 ? (
@@ -331,7 +365,9 @@ export default function SiteReferencePanel({ locale, copy }: SiteReferencePanelP
 
             {/* LEVEL 3: Detailed Network, Sensor & Peripheral Device Inventory */}
             <Paper variant="outlined" sx={{ p: 2 }} data-testid="siteref-level-3">
-                <Typography variant="h6" component="h2" fontWeight={700} gutterBottom>
+                <Typography variant="h6" component="h2" gutterBottom sx={{
+                    fontWeight: 700
+                }}>
                     3. {copy.siterefLevel3Title}
                 </Typography>
                 <Stack spacing={2}>
@@ -569,31 +605,47 @@ export default function SiteReferencePanel({ locale, copy }: SiteReferencePanelP
 
             {/* LEVEL 4: Infrastructure, Storage, Port Matrix & Accounts */}
             <Paper variant="outlined" sx={{ p: 2 }} data-testid="siteref-level-4">
-                <Typography variant="h6" component="h2" fontWeight={700} gutterBottom>
+                <Typography variant="h6" component="h2" gutterBottom sx={{
+                    fontWeight: 700
+                }}>
                     4. {copy.siterefLevel4Title}
                 </Typography>
                 <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ mb: 2 }}>
                     <Paper variant="outlined" sx={{ p: 1.5, flex: 1 }}>
-                        <Typography variant="subtitle2" fontWeight={700} gutterBottom>
+                        <Typography variant="subtitle2" gutterBottom sx={{
+                            fontWeight: 700
+                        }}>
                             {copy.hostEnvironmentTitle}
                         </Typography>
                         <Typography variant="body2">
                             {l4.host.osPrettyName} ({l4.host.architecture}) &middot; {l4.host.runtimeMode}
                         </Typography>
-                        <Typography variant="caption" color="text.secondary" display="block">
+                        <Typography
+                            variant="caption"
+                            sx={{
+                                color: "text.secondary",
+                                display: "block"
+                            }}>
                             CPU: {l4.host.cpuModel || '-'} ({l4.host.cpuCores ?? '-'} cores) &middot; RAM:{' '}
                             {formatBytes(l4.host.memoryTotalBytes)} &middot; /dev/shm:{' '}
                             {formatBytes(l4.host.shmBytes)}
                         </Typography>
                     </Paper>
                     <Paper variant="outlined" sx={{ p: 1.5, flex: 1 }}>
-                        <Typography variant="subtitle2" fontWeight={700} gutterBottom>
+                        <Typography variant="subtitle2" gutterBottom sx={{
+                            fontWeight: 700
+                        }}>
                             {copy.storageProtectionTitle}
                         </Typography>
                         <Typography variant="body2">
                             {l4.storage.databaseEngine} / {l4.storage.storageMode}
                         </Typography>
-                        <Typography variant="caption" color="text.secondary" display="block">
+                        <Typography
+                            variant="caption"
+                            sx={{
+                                color: "text.secondary",
+                                display: "block"
+                            }}>
                             Backup: {l4.storage.usbBackupStatus} &middot; UPS: {l4.storage.upsStatus} &middot; TLS:{' '}
                             {l4.storage.tlsStatus}
                             {l4.storage.tlsDaysRemaining != null ? ` (${l4.storage.tlsDaysRemaining}d)` : ''}

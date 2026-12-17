@@ -71,11 +71,16 @@ import InsertDriveFileRoundedIcon from '@mui/icons-material/InsertDriveFileRound
 import AdjudicationSelect from "./AdjudicationSelect";
 import IsotopeSelect from "./IsotopeSelect";
 import IconButton from "@mui/material/IconButton";
-import DeleteOutline from "@mui/icons-material/DeleteOutline"
-import {setAdjudicatedEventId, setSelectedEvent} from "@/lib/state/EventDataSlice";
+import DeleteOutline from "@mui/icons-material/DeleteOutlineOutlined"
+import {
+    dismissAlarmBannerEvent,
+    setAdjudicatedEventId,
+    setSelectedEvent,
+} from "@/lib/state/EventDataSlice";
+import {broadcastLocalAdjudication} from "@/app/_components/event-table/useAdjudicationSync";
 import {useAppDispatch} from "@/lib/state/Hooks";
 import {INode} from "@/lib/data/osh/Node";
-import {QrCode} from "@mui/icons-material";
+import QrCode from "@mui/icons-material/QrCode";
 import QrScanner from "qr-scanner";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import DetectorResponseFunction from "./DetectorResponseFunction";
@@ -1033,7 +1038,7 @@ export default function AdjudicationDetail(props: {
             if (streams.length === 0) {
                 const laneSystemIds = new Set(currLaneEntry.systems.map(
                     (system: any) => system.properties.id));
-                const nodeControlStreams = await currLaneEntry.parentNode.fetchNodeControlStreams() ?? [];
+                const nodeControlStreams = (await currLaneEntry.parentNode.fetchNodeControlStreams()) ?? [];
                 streams = nodeControlStreams.filter((stream: typeof ControlStream) =>
                     laneSystemIds.has(stream.properties["system@id"]));
             }
@@ -1139,6 +1144,8 @@ export default function AdjudicationDetail(props: {
 
             dispatch(setSelectedEvent(updatedEvent));
             dispatch(setAdjudicatedEventId(updatedEvent.id));
+            dispatch(dismissAlarmBannerEvent(tempAdjData.occupancyObsId || String(updatedEvent.id)));
+            broadcastLocalAdjudication(tempAdjData.occupancyObsId);
 
             setShouldFetchLogs(true);
             setRelatedSearchNonce(previous => previous + 1);
@@ -1470,7 +1477,7 @@ export default function AdjudicationDetail(props: {
             <Paper variant='outlined' sx={{ p: 2 }}>
                 <Grid container spacing={2} sx={{ width: '100%' }}>
                     {/*N42 Detail*/}
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <N42Detail
                             event={props.event}
                             occupancyObsIdOverride={adjData?.occupancyObsId || props.event.occupancyObsId}
@@ -1481,7 +1488,7 @@ export default function AdjudicationDetail(props: {
                         />
                     </Grid>
                     {/*WebID Results*/}
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <WebIdAnalysis
                             event={props.event}
                             occupancyObsIdOverride={adjData?.occupancyObsId || props.event.occupancyObsId}
@@ -1490,14 +1497,14 @@ export default function AdjudicationDetail(props: {
                         />
                     </Grid>
                     {/*EML Analysis*/}
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <EmlAnalysisCard
                             event={props.event}
                             adjudications={loggedAdjudications}
                         />
                     </Grid>
                     {/*Adj Log*/}
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <AdjudicationLog
                             event={props.event}
                             node={laneMapRef?.current?.get(props.event.laneId)?.parentNode ?? n42FallbackNode ?? undefined}
@@ -1519,14 +1526,14 @@ export default function AdjudicationDetail(props: {
             >
                 <Grid container spacing={2} sx={{ width: '100%' }}>
 
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <Typography variant="h5">
                             {t('evidenceCollection')}
                         </Typography>
                     </Grid>
 
                     {uploadedFiles.length > 0 && (
-                        <Grid item xs={12}>
+                        <Grid size={12}>
                             <Paper variant="outlined" sx={{ p: 1 }}>
                                 <Stack
                                     sx={{
@@ -1536,20 +1543,42 @@ export default function AdjudicationDetail(props: {
                                     spacing={1}
                                 >
                                     {uploadedFiles.map((fileData, index) => (
-                                        <Stack key={`${fileData.file.name}-${index}`} direction="row" spacing={1} alignItems="center" flexWrap="wrap" p={1}>
-                                            <Box display="flex" alignItems="center" sx={{ minWidth: 0, flex: '1 1 auto' }}>
+                                        <Stack
+                                            key={`${fileData.file.name}-${index}`}
+                                            direction="row"
+                                            spacing={1}
+                                            sx={{
+                                                alignItems: "center",
+                                                flexWrap: "wrap",
+                                                p: 1
+                                            }}>
+                                            <Box
+                                                sx={{
+                                                    display: "flex",
+                                                    alignItems: "center",
+                                                    minWidth: 0,
+                                                    flex: '1 1 auto'
+                                                }}>
                                                 <InsertDriveFileRoundedIcon fontSize="small" />
                                                 <Typography variant="body2" noWrap sx={{ ml: 0.5 }}>
                                                     {fileData.file.name}
                                                     {fileData.serverPath && (
-                                                        <Typography component="span" variant="caption" color="success.main" sx={{ ml: 1 }}>
+                                                        <Typography
+                                                            component="span"
+                                                            variant="caption"
+                                                            sx={{
+                                                                color: "success.main",
+                                                                ml: 1
+                                                            }}>
                                                             {t('uploaded')}
                                                         </Typography>
                                                     )}
                                                 </Typography>
                                             </Box>
 
-                                            <Stack direction="row" spacing={1} alignItems="center">
+                                            <Stack direction="row" spacing={1} sx={{
+                                                alignItems: "center"
+                                            }}>
                                                 {isCargoUffAttachmentPath(fileData.file.name) ? (
                                                     <Button
                                                         type="button"
@@ -1636,7 +1665,7 @@ export default function AdjudicationDetail(props: {
                     )}
 
                     {scannedData.length > 0 && (
-                        <Grid item xs={12}>
+                        <Grid size={12}>
                             <Paper variant="outlined" sx={{ p: 1 }}>
                                 <Stack
                                     sx={{
@@ -1646,20 +1675,42 @@ export default function AdjudicationDetail(props: {
                                     spacing={1}
                                 >
                                     {scannedData.map((data, index) => (
-                                        <Stack key={`scanned-${index}`} direction="row" spacing={1} alignItems="center" flexWrap="wrap" p={1}>
-                                            <Box display="flex" alignItems="center" sx={{ minWidth: 0, flex: '1 1 auto' }}>
+                                        <Stack
+                                            key={`scanned-${index}`}
+                                            direction="row"
+                                            spacing={1}
+                                            sx={{
+                                                alignItems: "center",
+                                                flexWrap: "wrap",
+                                                p: 1
+                                            }}>
+                                            <Box
+                                                sx={{
+                                                    display: "flex",
+                                                    alignItems: "center",
+                                                    minWidth: 0,
+                                                    flex: '1 1 auto'
+                                                }}>
                                                 <QrCode fontSize="small" color="action"/>
                                                 <Typography variant="body2" noWrap sx={{ ml: 0.5 }}>
                                                     {data.text.length > 40 ? data.text.substring(0, 40) + '...' : data.text}
                                                     {data.serverPath && (
-                                                        <Typography component="span" variant="caption" color="success.main" sx={{ ml: 1 }}>
+                                                        <Typography
+                                                            component="span"
+                                                            variant="caption"
+                                                            sx={{
+                                                                color: "success.main",
+                                                                ml: 1
+                                                            }}>
                                                             {t('uploaded')}
                                                         </Typography>
                                                     )}
                                                 </Typography>
                                             </Box>
 
-                                            <Stack direction="row" spacing={1} alignItems="center">
+                                            <Stack direction="row" spacing={1} sx={{
+                                                alignItems: "center"
+                                            }}>
                                                 <FormControlLabel
                                                     control={
                                                         <Checkbox
@@ -1790,9 +1841,10 @@ export default function AdjudicationDetail(props: {
                                             <Stack
                                                 key={idx}
                                                 direction="row"
-                                                justifyContent="space-between"
-                                                alignItems="center"
-                                            >
+                                                sx={{
+                                                    justifyContent: "space-between",
+                                                    alignItems: "center"
+                                                }}>
                                                 <Typography variant="body2">
                                                     {data.text.length > 60 ? data.text.substring(0, 60) + '...' : data.text}
                                                 </Typography>
@@ -1831,9 +1883,18 @@ export default function AdjudicationDetail(props: {
                             </Stack>
                         </Box>
                     </Dialog>
-                    <Grid item container xs={12} spacing={2} alignItems="center" sx={{ displayPrint: 'none' }}>
-                        <Grid item xs={"auto"}>
-                            <Stack direction="row" spacing={2} alignItems="center">
+                    <Grid
+                        container
+                        spacing={2}
+                        size={12}
+                        sx={{
+                            alignItems: "center",
+                            displayPrint: 'none'
+                        }}>
+                        <Grid size="auto">
+                            <Stack direction="row" spacing={2} sx={{
+                                alignItems: "center"
+                            }}>
                                 <Button
                                     component="label"
                                     startIcon={<UploadFileRoundedIcon/>}
@@ -1932,11 +1993,14 @@ export default function AdjudicationDetail(props: {
                     <Stack
                         direction={{xs: "column", md: "row"}}
                         spacing={1.5}
-                        alignItems={{xs: "flex-start", md: "center"}}
-                        justifyContent="space-between"
-                    >
+                        sx={{
+                            alignItems: {xs: "flex-start", md: "center"},
+                            justifyContent: "space-between"
+                        }}>
                         <Stack spacing={0.75}>
-                            <Typography variant="subtitle1" fontWeight={700}>
+                            <Typography variant="subtitle1" sx={{
+                                fontWeight: 700
+                            }}>
                                 {t("vehicleCorrelationBannerTitle", {
                                     vehicleId:
                                         relatedVehicleResult.formattedVehicleId
@@ -1945,17 +2009,25 @@ export default function AdjudicationDetail(props: {
                             </Typography>
                             <Typography
                                 variant="caption"
-                                color="text.secondary"
                                 data-testid="vehicle-related-window-note"
-                                sx={{textWrap: "pretty"}}
-                            >
+                                sx={{
+                                    color: "text.secondary",
+                                    textWrap: "pretty"
+                                }}>
                                 {relatedVehicleResult.truncated
                                     ? t("vehicleRelatedWindowTruncatedSummary", {
                                         limit: relatedVehicleResult.limitPerNode ?? 200,
                                     })
                                     : t("vehicleRelatedWindowSummary")}
                             </Typography>
-                            <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center">
+                            <Stack
+                                direction="row"
+                                spacing={1}
+                                useFlexGap
+                                sx={{
+                                    flexWrap: "wrap",
+                                    alignItems: "center"
+                                }}>
                                 <Chip
                                     size="small"
                                     color="primary"
@@ -2063,15 +2135,27 @@ export default function AdjudicationDetail(props: {
                     <Stack
                         direction={{xs: "column", md: "row"}}
                         spacing={1.5}
-                        alignItems={{xs: "flex-start", md: "center"}}
-                        justifyContent="space-between"
-                        flexWrap="wrap"
                         useFlexGap
-                        sx={{ minInlineSize: 0 }}
-                    >
-                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ minInlineSize: 0, flex: '1 1 240px' }}>
+                        sx={{
+                            alignItems: {xs: "flex-start", md: "center"},
+                            justifyContent: "space-between",
+                            flexWrap: "wrap",
+                            minInlineSize: 0
+                        }}>
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            useFlexGap
+                            sx={{
+                                alignItems: "center",
+                                flexWrap: "wrap",
+                                minInlineSize: 0,
+                                flex: '1 1 240px'
+                            }}>
                             <LayersRoundedIcon color="primary" fontSize="small" />
-                            <Typography variant="body2" fontWeight={700}>
+                            <Typography variant="body2" sx={{
+                                fontWeight: 700
+                            }}>
                                 {t('cargoUffCorrelatedTitle', {count: correlatedUffMatches.length})}
                             </Typography>
                             {typeof uffStatus?.totalMatches === 'number' && uffStatus.totalMatches > correlatedUffMatches.length && (
@@ -2106,7 +2190,15 @@ export default function AdjudicationDetail(props: {
                                 />
                             )}
                         </Stack>
-                        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ flexShrink: 0, minInlineSize: 0 }}>
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            useFlexGap
+                            sx={{
+                                flexWrap: "wrap",
+                                flexShrink: 0,
+                                minInlineSize: 0
+                            }}>
                             <Button
                                 type="button"
                                 size="small"
@@ -2140,25 +2232,32 @@ export default function AdjudicationDetail(props: {
             {/*Adjudication FORM*/}
             <Paper variant='outlined' sx={{ p: 2, displayPrint: 'none' }}>
                 <Grid container spacing={2} sx={{ width: '100%' }}>
-                    <Grid item container xs={12} spacing={2}>
-                        <Grid item xs={12}>
+                    <Grid container spacing={2} size={12}>
+                        <Grid size={12}>
                             <Typography variant="h5">
                                 {t('adjudicationForm')}
                             </Typography>
                         </Grid>
-                        <Grid item xs={12} sm={6} lg={5}>
+                        <Grid
+                            size={{
+                                xs: 12,
+                                sm: 6,
+                                lg: 5
+                            }}>
                             <TextField
                                 label={t('vehicleId')}
                                 name="vehicleId"
                                 value={vehicleId}
                                 onChange={handleChange}
                                 helperText={vehicleIdAutoFilled ? t('ocrAutoFilledHelper') : undefined}
-                                inputProps={{
-                                    autoCorrect: 'off',
-                                    autoCapitalize: 'none',
-                                    spellCheck: false,
-                                }}
                                 fullWidth
+                                slotProps={{
+                                    htmlInput: {
+                                        autoCorrect: 'off',
+                                        autoCapitalize: 'none',
+                                        spellCheck: false,
+                                    }
+                                }}
                             />
                             {normalizeVehicleId(effectiveCorrelationVehicleId).length >= 3 && (
                                 <Box sx={{mt: 0.75}}>
@@ -2186,26 +2285,41 @@ export default function AdjudicationDetail(props: {
                                 />
                             )}
                         </Grid>
-                        <Grid item xs={12} sm={6} lg={7} />
-                        <Grid item xs={12} sm={6}>
+                        <Grid
+                            size={{
+                                xs: 12,
+                                sm: 6,
+                                lg: 7
+                            }} />
+                        <Grid
+                            size={{
+                                xs: 12,
+                                sm: 6
+                            }}>
                             <AdjudicationSelect
                                 adjCode={adjudicationCode}
                                 onSelect={handleAdjudicationSelect}
                                 nodes={[laneMapRef.current.get(props.event.laneId)?.parentNode].filter(Boolean)}
                             />
                         </Grid>
-                        <Grid item xs={12} sm={6}>
+                        <Grid
+                            size={{
+                                xs: 12,
+                                sm: 6
+                            }}>
                             <IsotopeSelect
                                 isotopeValue={isotope}
                                 onSelect={handleIsotopeSelect}
                             />
                         </Grid>
                         {webIdResults.length > 0 && (
-                            <Grid item xs={12}>
-                                <Stack direction="row" spacing={1} alignItems="center">
+                            <Grid size={12}>
+                                <Stack direction="row" spacing={1} sx={{
+                                    alignItems: "center"
+                                }}>
                                     <FormControl size="small" sx={{ minWidth: 250 }}>
                                         <InputLabel id="webid-result-select-label">{t('webIdEvidence')}</InputLabel>
-                                        <Select
+                                        <Select<string[]>
                                             multiple
                                             labelId="webid-result-select-label"
                                             label={t('webIdEvidence')}
@@ -2237,7 +2351,7 @@ export default function AdjudicationDetail(props: {
                             </Grid>
                         )}
 
-                        <Grid item xs={12}>
+                        <Grid size={12}>
                             <TextField
                                 id="outlined-multiline-static"
                                 label={t('notes')}
@@ -2251,16 +2365,25 @@ export default function AdjudicationDetail(props: {
                         </Grid>
                     </Grid>
 
-                    <Grid item container xs={12} spacing={2} alignItems="center" justifyContent="flex-end">
+                    <Grid
+                        container
+                        spacing={2}
+                        size={12}
+                        sx={{
+                            alignItems: "center",
+                            justifyContent: "flex-end"
+                        }}>
                         {isReadOnlyViewer && (
-                            <Grid item xs={12}>
+                            <Grid size={12}>
                                 <Alert severity="info" data-testid="viewer-readonly-adjudication-alert">
                                     {t('viewerReadOnlyAdjudicationNotice')}
                                 </Alert>
                             </Grid>
                         )}
-                        <Grid item xs={"auto"}>
-                            <Stack direction="row" spacing={2} alignItems="center">
+                        <Grid size="auto">
+                            <Stack direction="row" spacing={2} sx={{
+                                alignItems: "center"
+                            }}>
                                 <SecondaryInspectionSelect
                                     secondarySelectVal={secondaryInspection}
                                     onSelect={handleInspectionSelect}
@@ -2293,7 +2416,9 @@ export default function AdjudicationDetail(props: {
                                 {vehicleId && (
                                     <>
                                         <Box>
-                                            <Typography variant="subtitle2" color="text.secondary">{t('vehicleId')}</Typography>
+                                            <Typography variant="subtitle2" sx={{
+                                                color: "text.secondary"
+                                            }}>{t('vehicleId')}</Typography>
                                             <Typography variant="body1">{vehicleId}</Typography>
                                         </Box>
                                         <Divider />
@@ -2301,7 +2426,9 @@ export default function AdjudicationDetail(props: {
                                 )}
 
                                 <Box>
-                                    <Typography variant="subtitle2" color="text.secondary">{t('adjudicationCode')}</Typography>
+                                    <Typography variant="subtitle2" sx={{
+                                        color: "text.secondary"
+                                    }}>{t('adjudicationCode')}</Typography>
                                     <Typography variant="body1" sx={{ wordBreak: 'break-word' }}>
                                         {adjData.adjudicationCode?.code > 11
                                             ? `Code ${adjData.adjudicationCode.code}: ${adjData.adjudicationCode.label}`
@@ -2313,7 +2440,9 @@ export default function AdjudicationDetail(props: {
                                 {isotope.length > 0 && (
                                     <>
                                         <Box>
-                                            <Typography variant="subtitle2" color="text.secondary">{t('isotopes')}</Typography>
+                                            <Typography variant="subtitle2" sx={{
+                                                color: "text.secondary"
+                                            }}>{t('isotopes')}</Typography>
                                             <Typography variant="body1" sx={{ wordBreak: 'break-word' }}>{isotope.map(item => t(`isotope.${item}`)).join(', ')}</Typography>
                                         </Box>
                                         <Divider />
@@ -2323,7 +2452,9 @@ export default function AdjudicationDetail(props: {
                                 {feedback && (
                                     <>
                                         <Box>
-                                            <Typography variant="subtitle2" color="text.secondary">{t('notes')}</Typography>
+                                            <Typography variant="subtitle2" sx={{
+                                                color: "text.secondary"
+                                            }}>{t('notes')}</Typography>
                                             <Typography variant="body1" sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{feedback}</Typography>
                                         </Box>
                                         <Divider />
@@ -2333,16 +2464,31 @@ export default function AdjudicationDetail(props: {
                                 {uploadedFiles.length > 0 && (
                                     <>
                                         <Box>
-                                            <Typography variant="subtitle2" color="text.secondary">{t('filesCount', {count: uploadedFiles.length})}</Typography>
+                                            <Typography variant="subtitle2" sx={{
+                                                color: "text.secondary"
+                                            }}>{t('filesCount', {count: uploadedFiles.length})}</Typography>
                                             <Stack spacing={0.5} sx={{ mt: 0.5 }}>
                                                 {uploadedFiles.map((fileData, index) => (
                                                     <Box key={index}>
-                                                        <Stack direction="row" spacing={0.5} alignItems="center" sx={{ minWidth: 0 }}>
+                                                        <Stack
+                                                            direction="row"
+                                                            spacing={0.5}
+                                                            sx={{
+                                                                alignItems: "center",
+                                                                minWidth: 0
+                                                            }}>
                                                             <InsertDriveFileRoundedIcon fontSize="small" sx={{ flexShrink: 0 }} />
                                                             <Typography variant="body2" noWrap sx={{ minWidth: 0 }}>{fileData.file.name}</Typography>
                                                         </Stack>
                                                         {fileData.webIdEnabled && (
-                                                            <Typography variant="caption" color="info.main" sx={{ pl: 3, display: 'block', wordBreak: 'break-word' }}>
+                                                            <Typography
+                                                                variant="caption"
+                                                                sx={{
+                                                                    color: "info.main",
+                                                                    pl: 3,
+                                                                    display: 'block',
+                                                                    wordBreak: 'break-word'
+                                                                }}>
                                                                 {t('webIdFileDetails', {spectrum: t(fileData.spectrumType), drf: fileData.detectorResponseFunction})}
                                                                 {fileData.synthesizeBackground ? `, ${t('synthesizedBackgroundShort')}` : ''}
                                                             </Typography>
@@ -2358,7 +2504,9 @@ export default function AdjudicationDetail(props: {
                                 {scannedData.length > 0 && (
                                     <>
                                         <Box>
-                                            <Typography variant="subtitle2" color="text.secondary">{t('scannedQrCodesCount', {count: scannedData.length})}</Typography>
+                                            <Typography variant="subtitle2" sx={{
+                                                color: "text.secondary"
+                                            }}>{t('scannedQrCodesCount', {count: scannedData.length})}</Typography>
                                             <Stack spacing={0.5} sx={{ mt: 0.5 }}>
                                                 {scannedData.map((data, idx) => (
                                                     <Typography key={idx} variant="body2" sx={{ fontFamily: 'monospace', wordBreak: 'break-all' }}>
@@ -2373,7 +2521,9 @@ export default function AdjudicationDetail(props: {
 
                                 {secondaryInspection && (
                                     <Box>
-                                        <Typography variant="subtitle2" color="text.secondary">{t('secondaryInspection')}</Typography>
+                                        <Typography variant="subtitle2" sx={{
+                                            color: "text.secondary"
+                                        }}>{t('secondaryInspection')}</Typography>
                                         <Typography variant="body1">{t(`secondaryInspection.${secondaryInspection.toLowerCase()}`)}</Typography>
                                     </Box>
                                 )}

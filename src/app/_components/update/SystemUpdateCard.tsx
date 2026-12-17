@@ -480,14 +480,24 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                     <Stack spacing={2.25}>
                         <Stack
                             direction={{ xs: 'column', sm: 'row' }}
-                            justifyContent="space-between"
-                            alignItems={{ sm: 'flex-start' }}
                             spacing={1.5}
-                        >
+                            sx={{
+                                justifyContent: "space-between",
+                                alignItems: { sm: 'flex-start' }
+                            }}>
                             <Box>
-                                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                                <Stack
+                                    direction="row"
+                                    spacing={1}
+                                    useFlexGap
+                                    sx={{
+                                        alignItems: "center",
+                                        flexWrap: "wrap"
+                                    }}>
                                     <SystemUpdateAltRoundedIcon color="primary" />
-                                    <Typography variant="h6" fontWeight={700}>
+                                    <Typography variant="h6" sx={{
+                                        fontWeight: 700
+                                    }}>
                                         {copy.cardTitle}
                                     </Typography>
                                     <Chip
@@ -499,7 +509,12 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                                         data-testid="system-update-zero-login-badge"
                                     />
                                 </Stack>
-                                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                                <Typography
+                                    variant="body2"
+                                    sx={{
+                                        color: "text.secondary",
+                                        mt: 0.5
+                                    }}>
                                     {copy.cardSubtitle}
                                 </Typography>
                             </Box>
@@ -516,7 +531,9 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                             </Button>
                         </Stack>
 
-                        <Stack direction="row" spacing={1.25} flexWrap="wrap" useFlexGap>
+                        <Stack direction="row" spacing={1.25} useFlexGap sx={{
+                            flexWrap: "wrap"
+                        }}>
                             <Chip
                                 color="primary"
                                 label={`${copy.installedLabel}: ${curVer}`}
@@ -549,11 +566,17 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                         <Stack
                             direction={{ xs: 'column', sm: 'row' }}
                             spacing={1.25}
-                            alignItems={{ sm: 'center' }}
-                            flexWrap="wrap"
                             useFlexGap
-                        >
-                            <Typography variant="body2" fontWeight={600} color="text.secondary">
+                            sx={{
+                                alignItems: { sm: 'center' },
+                                flexWrap: "wrap"
+                            }}>
+                            <Typography
+                                variant="body2"
+                                sx={{
+                                    fontWeight: 600,
+                                    color: "text.secondary"
+                                }}>
                                 {copy.channelLabel}:
                             </Typography>
                             <ToggleButtonGroup
@@ -620,9 +643,22 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                                     </Alert>
 
                                     <Grid container spacing={2}>
-                                        <Grid item xs={12} md={8}>
-                                            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-                                                <Typography variant="subtitle2" fontWeight={700}>
+                                        <Grid
+                                            size={{
+                                                xs: 12,
+                                                md: 8
+                                            }}>
+                                            <Stack
+                                                direction="row"
+                                                spacing={1}
+                                                useFlexGap
+                                                sx={{
+                                                    alignItems: "center",
+                                                    flexWrap: "wrap"
+                                                }}>
+                                                <Typography variant="subtitle2" sx={{
+                                                    fontWeight: 700
+                                                }}>
                                                     {rel.releaseTitle} ({rel.tagName})
                                                 </Typography>
                                                 <Chip
@@ -636,21 +672,37 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                                             {rel.expectedSha256 && (
                                                 <Typography
                                                     variant="caption"
-                                                    color="text.secondary"
-                                                    sx={{ display: 'block', fontFamily: 'monospace', wordBreak: 'break-all', mt: 0.5 }}
                                                     data-testid="system-update-expected-sha256"
-                                                >
+                                                    sx={{
+                                                        color: "text.secondary",
+                                                        display: 'block',
+                                                        fontFamily: 'monospace',
+                                                        wordBreak: 'break-all',
+                                                        mt: 0.5
+                                                    }}>
                                                     {copy.sha256Label}: {rel.expectedSha256}
                                                 </Typography>
                                             )}
                                             {rel.downloadBytes ? (
-                                                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25 }}>
+                                                <Typography
+                                                    variant="caption"
+                                                    sx={{
+                                                        color: "text.secondary",
+                                                        display: 'block',
+                                                        mt: 0.25
+                                                    }}>
                                                     {copy.sizeLabel}: {formatMegabytes(rel.downloadBytes)} ({rel.assetFileName})
                                                 </Typography>
                                             ) : null}
                                         </Grid>
-                                        <Grid item xs={12} md={4}>
-                                            <Stack spacing={1} alignItems={{ md: 'flex-end' }}>
+                                        <Grid
+                                            size={{
+                                                xs: 12,
+                                                md: 4
+                                            }}>
+                                            <Stack spacing={1} sx={{
+                                                alignItems: { md: 'flex-end' }
+                                            }}>
                                                 {normalizeTrustedHttpsConsoleUrl(rel.releasePageUrl) && (
                                                     <Button
                                                         size="small"
@@ -680,7 +732,13 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                                                 fontSize: '0.84rem',
                                             }}
                                         >
-                                            <Typography variant="caption" fontWeight={700} sx={{ display: 'block', mb: 0.5 }}>
+                                            <Typography
+                                                variant="caption"
+                                                sx={{
+                                                    fontWeight: 700,
+                                                    display: 'block',
+                                                    mb: 0.5
+                                                }}>
                                                 {copy.releaseNotesTitle}
                                             </Typography>
                                             {rel.notesSummary}
@@ -703,7 +761,9 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                                         <Alert severity="warning">{copy.bridgeInactiveHint}</Alert>
                                     )}
 
-                                    <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
+                                    <Stack direction="row" spacing={1.5} useFlexGap sx={{
+                                        flexWrap: "wrap"
+                                    }}>
                                         <Button
                                             variant={rel.updateAvailable ? 'contained' : 'outlined'}
                                             color="primary"
@@ -731,14 +791,23 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
 
                         {/* Air-Gapped / Offline .zip Bundle Upload */}
                         <Box>
-                            <Typography variant="subtitle1" fontWeight={700}>
+                            <Typography variant="subtitle1" sx={{
+                                fontWeight: 700
+                            }}>
                                 {copy.offlineSectionTitle}
                             </Typography>
-                            <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+                            <Typography
+                                variant="body2"
+                                sx={{
+                                    color: "text.secondary",
+                                    mb: 1.5
+                                }}>
                                 {copy.offlineSectionDesc}
                             </Typography>
 
-                            <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems={{ md: 'center' }}>
+                            <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} sx={{
+                                alignItems: { md: 'center' }
+                            }}>
                                 <Button
                                     component="label"
                                     variant="outlined"
@@ -764,14 +833,16 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                                     label={copy.optionalShaLabel}
                                     value={expectedUploadSha}
                                     onChange={(e) => setExpectedUploadSha(e.target.value)}
-                                    inputProps={{
-                                        maxLength: 64,
-                                        spellCheck: false,
-                                        autoCapitalize: 'none',
-                                        autoCorrect: 'off',
-                                        'data-testid': 'system-update-upload-sha-input',
-                                    }}
                                     sx={{ flex: 1, minWidth: 260 }}
+                                    slotProps={{
+                                        htmlInput: {
+                                            maxLength: 64,
+                                            spellCheck: false,
+                                            autoCapitalize: 'none',
+                                            autoCorrect: 'off',
+                                            'data-testid': 'system-update-upload-sha-input',
+                                        }
+                                    }}
                                 />
 
                                 <Button
@@ -797,18 +868,33 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
 
                         {/* Host CLI Reference */}
                         <Box>
-                            <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ display: 'block', mb: 0.75 }}>
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    fontWeight: 700,
+                                    color: "text.secondary",
+                                    display: 'block',
+                                    mb: 0.75
+                                }}>
                                 {copy.cliFallbackTitle}
                             </Typography>
                             <Grid container spacing={1.5}>
-                                <Grid item xs={12} md={6}>
+                                <Grid
+                                    size={{
+                                        xs: 12,
+                                        md: 6
+                                    }}>
                                     <Paper variant="outlined" sx={{ p: 1.25, fontFamily: 'monospace', fontSize: '0.78rem' }}>
                                         <div># Ubuntu 24.04 / 26.04 LTS</div>
                                         <div>{status?.linuxCheckCommand || 'sudo bash oscar.sh update check'}</div>
                                         <div>{status?.linuxUpgradeCommand || 'sudo bash oscar.sh update apply'}</div>
                                     </Paper>
                                 </Grid>
-                                <Grid item xs={12} md={6}>
+                                <Grid
+                                    size={{
+                                        xs: 12,
+                                        md: 6
+                                    }}>
                                     <Paper variant="outlined" sx={{ p: 1.25, fontFamily: 'monospace', fontSize: '0.78rem' }}>
                                         <div># Windows 11 (Administrator)</div>
                                         <div>{status?.windowsCheckCommand || '.\\oscar.bat update check'}</div>
@@ -831,10 +917,14 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                 {dialogPhase === 'confirm' && (
                     <Box sx={{ p: 3 }}>
                         <Stack spacing={2}>
-                            <Typography id="system-update-dialog-title" variant="h6" fontWeight={700}>
+                            <Typography id="system-update-dialog-title" variant="h6" sx={{
+                                fontWeight: 700
+                            }}>
                                 {copy.dialogConfirmTitle(pendingTargetVersion)}
                             </Typography>
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {copy.dialogConfirmBody(curVer, pendingTargetVersion)}
                             </Typography>
                             {pendingIsPrerelease && (
@@ -849,7 +939,13 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                                     </li>
                                 ))}
                             </Box>
-                            <Stack direction="row" spacing={1.5} justifyContent="flex-end" sx={{ pt: 1 }}>
+                            <Stack
+                                direction="row"
+                                spacing={1.5}
+                                sx={{
+                                    justifyContent: "flex-end",
+                                    pt: 1
+                                }}>
                                 <Button
                                     ref={cancelBtnRef}
                                     autoFocus
@@ -875,7 +971,9 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                 {dialogPhase === 'progress' && (
                     <Box sx={{ p: 3 }}>
                         <Stack spacing={2}>
-                            <Typography id="system-update-dialog-title" variant="h6" fontWeight={700}>
+                            <Typography id="system-update-dialog-title" variant="h6" sx={{
+                                fontWeight: 700
+                            }}>
                                 {copy.dialogProgressTitle(pendingTargetVersion || curVer)}
                             </Typography>
 
@@ -883,9 +981,10 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                                 <Typography
                                     id="system-update-progress-label"
                                     variant="body2"
-                                    fontWeight={600}
-                                    sx={{ mb: 1 }}
-                                >
+                                    sx={{
+                                        fontWeight: 600,
+                                        mb: 1
+                                    }}>
                                     {reconnecting ? copy.reconnectingStatus : activeStageLabel}
                                 </Typography>
                                 {isDeterminateProgress ? (
@@ -909,12 +1008,19 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                             <Box role="status" aria-live="polite">
                                 {status?.state === 'WAITING_FOR_BACKUP' && !reconnecting && (
                                     <Alert severity="info" data-testid="system-update-waiting-backup-alert">
-                                        <Typography variant="body2" fontWeight={600}>
+                                        <Typography variant="body2" sx={{
+                                            fontWeight: 600
+                                        }}>
                                             {copy.waitingForBackupBanner}
                                         </Typography>
                                         {typeof status.waitElapsedSeconds === 'number' &&
                                             typeof status.waitBudgetSeconds === 'number' && (
-                                                <Typography variant="caption" display="block" sx={{ mt: 0.5 }}>
+                                                <Typography
+                                                    variant="caption"
+                                                    sx={{
+                                                        display: "block",
+                                                        mt: 0.5
+                                                    }}>
                                                     {copy.waitingForBackupTimer(
                                                         formatDurationMmSs(status.waitElapsedSeconds),
                                                         formatDurationMmSs(status.waitBudgetSeconds),
@@ -972,7 +1078,15 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                                 </Box>
                             )}
 
-                            <Stack direction="row" spacing={1.5} justifyContent="flex-end" flexWrap="wrap" useFlexGap sx={{ pt: 1 }}>
+                            <Stack
+                                direction="row"
+                                spacing={1.5}
+                                useFlexGap
+                                sx={{
+                                    justifyContent: "flex-end",
+                                    flexWrap: "wrap",
+                                    pt: 1
+                                }}>
                                 {isWaitingForBackup && (
                                     <Button
                                         variant="outlined"

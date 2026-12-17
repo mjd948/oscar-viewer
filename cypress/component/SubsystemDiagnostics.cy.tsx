@@ -1863,7 +1863,8 @@ describe("OSCAR v4.1.0 Predictive Subsystem Health frontend", () => {
             cy.get('[data-testid="dtc-state-deferred-maintenance"]')
                 .should("be.visible")
                 .and("contain.text", "Pending Maintenance (Hidden on Dashboard)")
-                .and("have.class", "MuiChip-outlinedInfo");
+                .and("have.class", "MuiChip-outlined")
+                .and("have.class", "MuiChip-colorInfo");
         });
 
         // Open Acknowledge dialog on the ACTIVE indicator and verify contextual helper text across actions

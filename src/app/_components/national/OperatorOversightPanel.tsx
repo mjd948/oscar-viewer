@@ -478,17 +478,27 @@ export default function OperatorOversightPanel({
                 <Stack
                     direction={{xs: "column", lg: "row"}}
                     spacing={2}
-                    justifyContent="space-between"
-                    alignItems={{xs: "stretch", lg: "center"}}
-                >
+                    sx={{
+                        justifyContent: "space-between",
+                        alignItems: {xs: "stretch", lg: "center"}
+                    }}>
                     <Box sx={{minInlineSize: 0}}>
-                        <Stack direction="row" spacing={1} alignItems="center">
+                        <Stack direction="row" spacing={1} sx={{
+                            alignItems: "center"
+                        }}>
                             <AssessmentRoundedIcon color="primary" fontSize="small" aria-hidden="true"/>
-                            <Typography variant="h6" fontWeight={700}>
+                            <Typography variant="h6" sx={{
+                                fontWeight: 700
+                            }}>
                                 {t("oversightTitle")}
                             </Typography>
                         </Stack>
-                        <Typography variant="body2" color="text.secondary" sx={{mt: 0.25}}>
+                        <Typography
+                            variant="body2"
+                            sx={{
+                                color: "text.secondary",
+                                mt: 0.25
+                            }}>
                             {t("oversightSubtitle")}
                         </Typography>
                     </Box>
@@ -496,10 +506,11 @@ export default function OperatorOversightPanel({
                     <Stack
                         direction={{xs: "column", sm: "row"}}
                         spacing={1.25}
-                        alignItems={{xs: "stretch", sm: "center"}}
-                        flexWrap="wrap"
                         useFlexGap
-                    >
+                        sx={{
+                            alignItems: {xs: "stretch", sm: "center"},
+                            flexWrap: "wrap"
+                        }}>
                         <ToggleButtonGroup
                             size="small"
                             exclusive
@@ -549,10 +560,14 @@ export default function OperatorOversightPanel({
                 <Paper variant="outlined" sx={{borderRadius: 2, overflow: "hidden"}} data-testid="oversight-port-comparison-table">
                     <Box sx={{px: 2, py: 1.5, borderBottom: 1, borderColor: "divider", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1}}>
                         <Box>
-                            <Typography variant="subtitle1" fontWeight={700}>
+                            <Typography variant="subtitle1" sx={{
+                                fontWeight: 700
+                            }}>
                                 {t("oversightMultiPortTitle")}
                             </Typography>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("oversightMultiPortSubtitle", {ready: healthyPortCount, total: portEntries.length})}
                             </Typography>
                         </Box>
@@ -591,8 +606,17 @@ export default function OperatorOversightPanel({
                                             }}
                                         >
                                             <TableCell>
-                                                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-                                                    <Typography variant="body2" fontWeight={isSelected ? 700 : 500}>
+                                                <Stack
+                                                    direction="row"
+                                                    spacing={1}
+                                                    useFlexGap
+                                                    sx={{
+                                                        alignItems: "center",
+                                                        flexWrap: "wrap"
+                                                    }}>
+                                                    <Typography variant="body2" sx={{
+                                                        fontWeight: isSelected ? 700 : 500
+                                                    }}>
                                                         {entry.siteName}
                                                     </Typography>
                                                     {!entry.ok && (
@@ -663,7 +687,9 @@ export default function OperatorOversightPanel({
                                                         {isSelected ? t("oversightInspecting") : t("oversightViewDetails")}
                                                     </Button>
                                                 ) : (
-                                                    <Typography variant="caption" color="text.disabled">—</Typography>
+                                                    <Typography variant="caption" sx={{
+                                                        color: "text.disabled"
+                                                    }}>—</Typography>
                                                 )}
                                             </TableCell>
                                         </TableRow>
@@ -678,9 +704,13 @@ export default function OperatorOversightPanel({
             {/* ERROR / LOADING STATES FOR ACTIVE PORT */}
             {loading && !activePayload && (
                 <Paper variant="outlined" sx={{p: 4, borderRadius: 2, textAlign: "center"}}>
-                    <Stack spacing={1.5} alignItems="center">
+                    <Stack spacing={1.5} sx={{
+                        alignItems: "center"
+                    }}>
                         <CircularProgress size={28}/>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{
+                            color: "text.secondary"
+                        }}>
                             {t("oversightLoading")}
                         </Typography>
                     </Stack>
@@ -740,8 +770,17 @@ export default function OperatorOversightPanel({
             {activePayload && (
                 <>
                     {isMultiPort && (
-                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-                            <Typography variant="subtitle1" fontWeight={700} data-testid="oversight-active-site-heading">
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            useFlexGap
+                            sx={{
+                                alignItems: "center",
+                                flexWrap: "wrap"
+                            }}>
+                            <Typography variant="subtitle1" data-testid="oversight-active-site-heading" sx={{
+                                fontWeight: 700
+                            }}>
                                 {t("oversightInspectingSiteHeading", {site: activePayload.siteName || activeEntry?.siteName || ""})}
                             </Typography>
                             <Chip
@@ -762,13 +801,27 @@ export default function OperatorOversightPanel({
                         }}
                     >
                         <Paper variant="outlined" sx={{p: 1.75, borderRadius: 2}}>
-                            <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    color: "text.secondary",
+                                    fontWeight: 600
+                                }}>
                                 {t("oversightKpiTotalActions")}
                             </Typography>
-                            <Typography variant="h5" fontWeight={700} sx={{fontVariantNumeric: "tabular-nums", mt: 0.25}} data-testid="kpi-total-actions">
+                            <Typography
+                                variant="h5"
+                                data-testid="kpi-total-actions"
+                                sx={{
+                                    fontWeight: 700,
+                                    fontVariantNumeric: "tabular-nums",
+                                    mt: 0.25
+                                }}>
                                 {activePayload.summary.totalActions.toLocaleString(locale)}
                             </Typography>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("oversightKpiOperatorsSub", {
                                     human: activePayload.summary.humanOperatorCount,
                                     historical: activePayload.summary.inactiveHistoricalOperatorCount,
@@ -777,13 +830,27 @@ export default function OperatorOversightPanel({
                         </Paper>
 
                         <Paper variant="outlined" sx={{p: 1.75, borderRadius: 2}}>
-                            <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    color: "text.secondary",
+                                    fontWeight: 600
+                                }}>
                                 {t("oversightKpiUniqueAlarms")}
                             </Typography>
-                            <Typography variant="h5" fontWeight={700} sx={{fontVariantNumeric: "tabular-nums", mt: 0.25}} data-testid="kpi-unique-alarms">
+                            <Typography
+                                variant="h5"
+                                data-testid="kpi-unique-alarms"
+                                sx={{
+                                    fontWeight: 700,
+                                    fontVariantNumeric: "tabular-nums",
+                                    mt: 0.25
+                                }}>
                                 {activePayload.summary.uniqueAlarmsTouched.toLocaleString(locale)}
                             </Typography>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("oversightKpiOverturnSub", {
                                     revisions: activePayload.summary.totalDispositionRevisions,
                                     pct: activePayload.summary.siteOverturnRatePct.toFixed(1),
@@ -792,13 +859,27 @@ export default function OperatorOversightPanel({
                         </Paper>
 
                         <Paper variant="outlined" sx={{p: 1.75, borderRadius: 2}}>
-                            <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    color: "text.secondary",
+                                    fontWeight: 600
+                                }}>
                                 {t("oversightKpiInitialVsReAdj")}
                             </Typography>
-                            <Typography variant="h5" fontWeight={700} sx={{fontVariantNumeric: "tabular-nums", mt: 0.25}} data-testid="kpi-initial-vs-readj">
+                            <Typography
+                                variant="h5"
+                                data-testid="kpi-initial-vs-readj"
+                                sx={{
+                                    fontWeight: 700,
+                                    fontVariantNumeric: "tabular-nums",
+                                    mt: 0.25
+                                }}>
                                 {activePayload.summary.totalInitialTriages.toLocaleString(locale)} / {activePayload.summary.totalReAdjudications.toLocaleString(locale)}
                             </Typography>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("oversightKpiSecondarySub", {
                                     requested: activePayload.summary.totalSecondaryRequested,
                                     completed: activePayload.summary.totalSecondaryCompleted,
@@ -807,13 +888,27 @@ export default function OperatorOversightPanel({
                         </Paper>
 
                         <Paper variant="outlined" sx={{p: 1.75, borderRadius: 2}}>
-                            <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    color: "text.secondary",
+                                    fontWeight: 600
+                                }}>
                                 {t("oversightKpiBulkRatio")}
                             </Typography>
-                            <Typography variant="h5" fontWeight={700} sx={{fontVariantNumeric: "tabular-nums", mt: 0.25}} data-testid="kpi-bulk-ratio">
+                            <Typography
+                                variant="h5"
+                                data-testid="kpi-bulk-ratio"
+                                sx={{
+                                    fontWeight: 700,
+                                    fontVariantNumeric: "tabular-nums",
+                                    mt: 0.25
+                                }}>
                                 {activePayload.summary.siteBulkRatioPct.toFixed(1)}%
                             </Typography>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("oversightKpiBulkContextSub", {
                                     bulk: activePayload.summary.totalBulkActions,
                                     context: activePayload.summary.faultOrWeatherContextBulkCount,
@@ -822,13 +917,27 @@ export default function OperatorOversightPanel({
                         </Paper>
 
                         <Paper variant="outlined" sx={{p: 1.75, borderRadius: 2}}>
-                            <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    color: "text.secondary",
+                                    fontWeight: 600
+                                }}>
                                 {t("oversightKpiLatencyP50P90")}
                             </Typography>
-                            <Typography variant="h5" fontWeight={700} sx={{fontVariantNumeric: "tabular-nums", mt: 0.25}} data-testid="kpi-latency">
+                            <Typography
+                                variant="h5"
+                                data-testid="kpi-latency"
+                                sx={{
+                                    fontWeight: 700,
+                                    fontVariantNumeric: "tabular-nums",
+                                    mt: 0.25
+                                }}>
                                 {formatDurationSeconds(activePayload.summary.latencyP50Sec, naLabel)} / {formatDurationSeconds(activePayload.summary.latencyP90Sec, naLabel)}
                             </Typography>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("oversightKpiLatencySub", {samples: activePayload.summary.initialLatencySamples})}
                             </Typography>
                         </Paper>
@@ -841,19 +950,28 @@ export default function OperatorOversightPanel({
                                 borderColor: activePayload.summary.totalNeutronBulkCount > 0 ? "error.main" : "divider",
                             }}
                         >
-                            <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    color: "text.secondary",
+                                    fontWeight: 600
+                                }}>
                                 {t("oversightKpiNeutronBulk")}
                             </Typography>
                             <Typography
                                 variant="h5"
-                                fontWeight={700}
                                 color={activePayload.summary.totalNeutronBulkCount > 0 ? "error.main" : "text.primary"}
-                                sx={{fontVariantNumeric: "tabular-nums", mt: 0.25}}
                                 data-testid="kpi-neutron-bulk"
-                            >
+                                sx={{
+                                    fontWeight: 700,
+                                    fontVariantNumeric: "tabular-nums",
+                                    mt: 0.25
+                                }}>
                                 {activePayload.summary.totalNeutronBulkCount.toLocaleString(locale)}
                             </Typography>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("oversightKpiNeutronSub", {
                                     total: activePayload.summary.totalNeutronActions,
                                     bursts: activePayload.summary.rapidBurstClusterCount,
@@ -867,34 +985,45 @@ export default function OperatorOversightPanel({
                         <Stack
                             direction={{xs: "column", sm: "row"}}
                             spacing={1.5}
-                            justifyContent="space-between"
-                            alignItems={{xs: "stretch", sm: "center"}}
-                            sx={{p: 2, borderBottom: 1, borderColor: "divider"}}
-                        >
+                            sx={{
+                                justifyContent: "space-between",
+                                alignItems: {xs: "stretch", sm: "center"},
+                                p: 2,
+                                borderBottom: 1,
+                                borderColor: "divider"
+                            }}>
                             <Box>
-                                <Typography variant="subtitle1" fontWeight={700}>
+                                <Typography variant="subtitle1" sx={{
+                                    fontWeight: 700
+                                }}>
                                     {t("oversightOperatorsTableTitle")}
                                 </Typography>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t("oversightOperatorsTableSubtitle")}
                                 </Typography>
                             </Box>
-                            <Stack direction={{xs: "column", sm: "row"}} spacing={1.25} alignItems={{xs: "stretch", sm: "center"}}>
+                            <Stack direction={{xs: "column", sm: "row"}} spacing={1.25} sx={{
+                                alignItems: {xs: "stretch", sm: "center"}
+                            }}>
                                 <TextField
                                     size="small"
                                     placeholder={t("oversightSearchOperatorPlaceholder")}
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-                                    InputProps={{
-                                        startAdornment: (
-                                            <InputAdornment position="start">
-                                                <SearchRoundedIcon fontSize="small"/>
-                                            </InputAdornment>
-                                        ),
-                                    }}
-                                    inputProps={{"data-testid": "oversight-operator-search"}}
                                     sx={{minWidth: 200}}
-                                />
+                                    slotProps={{
+                                        input: {
+                                            startAdornment: (
+                                                <InputAdornment position="start">
+                                                    <SearchRoundedIcon fontSize="small"/>
+                                                </InputAdornment>
+                                            ),
+                                        },
+
+                                        htmlInput: {"data-testid": "oversight-operator-search"}
+                                    }} />
                                 <FormControl size="small" sx={{minWidth: 160}}>
                                     <InputLabel id="oversight-status-filter-label">
                                         {t("oversightFilterStatusLabel")}
@@ -1007,7 +1136,9 @@ export default function OperatorOversightPanel({
                                     {filteredAndSortedOperators.length === 0 ? (
                                         <TableRow>
                                             <TableCell colSpan={9} align="center" sx={{py: 3}}>
-                                                <Typography variant="body2" color="text.secondary">
+                                                <Typography variant="body2" sx={{
+                                                    color: "text.secondary"
+                                                }}>
                                                     {t("oversightNoOperators")}
                                                 </Typography>
                                             </TableCell>
@@ -1029,8 +1160,17 @@ export default function OperatorOversightPanel({
                                                     sx={{"& td": {fontVariantNumeric: "tabular-nums"}}}
                                                 >
                                                     <TableCell>
-                                                        <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
-                                                            <Typography variant="body2" fontWeight={600}>
+                                                        <Stack
+                                                            direction="row"
+                                                            spacing={0.75}
+                                                            useFlexGap
+                                                            sx={{
+                                                                alignItems: "center",
+                                                                flexWrap: "wrap"
+                                                            }}>
+                                                            <Typography variant="body2" sx={{
+                                                                fontWeight: 600
+                                                            }}>
                                                                 {op.username}
                                                             </Typography>
                                                             <Chip
@@ -1043,16 +1183,28 @@ export default function OperatorOversightPanel({
                                                             />
                                                         </Stack>
                                                         {op.displayName && op.displayName !== op.username && (
-                                                            <Typography variant="caption" color="text.secondary" display="block">
+                                                            <Typography
+                                                                variant="caption"
+                                                                sx={{
+                                                                    color: "text.secondary",
+                                                                    display: "block"
+                                                                }}>
                                                                 {op.displayName}
                                                             </Typography>
                                                         )}
                                                     </TableCell>
                                                     <TableCell align="right">
-                                                        <Typography variant="body2" fontWeight={600}>
+                                                        <Typography variant="body2" sx={{
+                                                            fontWeight: 600
+                                                        }}>
                                                             {op.totalActions.toLocaleString(locale)}
                                                         </Typography>
-                                                        <Typography variant="caption" color="text.secondary" display="block">
+                                                        <Typography
+                                                            variant="caption"
+                                                            sx={{
+                                                                color: "text.secondary",
+                                                                display: "block"
+                                                            }}>
                                                             {op.uniqueAlarmsTouched.toLocaleString(locale)} {t("oversightAlarmsShort")}
                                                         </Typography>
                                                     </TableCell>
@@ -1060,7 +1212,12 @@ export default function OperatorOversightPanel({
                                                         <Typography variant="body2">
                                                             {op.initialTriageCount} / {op.reAdjudicationCount}
                                                         </Typography>
-                                                        <Typography variant="caption" color="text.secondary" display="block">
+                                                        <Typography
+                                                            variant="caption"
+                                                            sx={{
+                                                                color: "text.secondary",
+                                                                display: "block"
+                                                            }}>
                                                             {t("oversightRevisionsOverturnShort", {
                                                                 revisions: op.dispositionRevisionCount,
                                                                 pct: op.overturnRatePct.toFixed(1),
@@ -1070,12 +1227,19 @@ export default function OperatorOversightPanel({
                                                     <TableCell align="right">
                                                         <Typography
                                                             variant="body2"
-                                                            fontWeight={op.bulkRatioPct >= 50 ? 700 : 500}
                                                             color={op.bulkRatioPct >= 50 ? "warning.main" : "text.primary"}
+                                                            sx={{
+                                                                fontWeight: op.bulkRatioPct >= 50 ? 700 : 500
+                                                            }}
                                                         >
                                                             {op.bulkRatioPct.toFixed(1)}%
                                                         </Typography>
-                                                        <Typography variant="caption" color="text.secondary" display="block">
+                                                        <Typography
+                                                            variant="caption"
+                                                            sx={{
+                                                                color: "text.secondary",
+                                                                display: "block"
+                                                            }}>
                                                             {op.bulkActionCount} / {op.singleActionCount}
                                                         </Typography>
                                                     </TableCell>
@@ -1083,7 +1247,12 @@ export default function OperatorOversightPanel({
                                                         <Typography variant="body2">
                                                             {formatDurationSeconds(op.latencyP50Sec, naLabel)}
                                                         </Typography>
-                                                        <Typography variant="caption" color="text.secondary" display="block">
+                                                        <Typography
+                                                            variant="caption"
+                                                            sx={{
+                                                                color: "text.secondary",
+                                                                display: "block"
+                                                            }}>
                                                             P90: {formatDurationSeconds(op.latencyP90Sec, naLabel)}
                                                         </Typography>
                                                     </TableCell>
@@ -1092,7 +1261,12 @@ export default function OperatorOversightPanel({
                                                             {dwellDisplay}
                                                         </Typography>
                                                         {op.observedDwellSamples > 0 && (
-                                                            <Typography variant="caption" color="text.secondary" display="block">
+                                                            <Typography
+                                                                variant="caption"
+                                                                sx={{
+                                                                    color: "text.secondary",
+                                                                    display: "block"
+                                                                }}>
                                                                 n={op.observedDwellSamples}
                                                             </Typography>
                                                         )}
@@ -1107,7 +1281,12 @@ export default function OperatorOversightPanel({
                                                             {op.distinctCodeCount}
                                                         </Typography>
                                                         {op.dominantCode !== null && (
-                                                            <Typography variant="caption" color="text.secondary" display="block">
+                                                            <Typography
+                                                                variant="caption"
+                                                                sx={{
+                                                                    color: "text.secondary",
+                                                                    display: "block"
+                                                                }}>
                                                                 #{op.dominantCode} ({op.dominantCodeSharePct.toFixed(0)}%)
                                                             </Typography>
                                                         )}
@@ -1123,7 +1302,9 @@ export default function OperatorOversightPanel({
                                                                 sx={{height: 22, fontSize: "0.72rem"}}
                                                             />
                                                         ) : (
-                                                            <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                                                            <Stack direction="row" spacing={0.5} useFlexGap sx={{
+                                                                flexWrap: "wrap"
+                                                            }}>
                                                                 {op.attentionFlags.map((flag) => {
                                                                     const meta = getAttentionFlagMeta(flag, t);
                                                                     const detail = flagDetailByCode.get(flag);
@@ -1159,10 +1340,14 @@ export default function OperatorOversightPanel({
                     {/* RECENT BULK & RAPID-BURST BATCHES TABLE */}
                     <Paper variant="outlined" sx={{borderRadius: 2, overflow: "hidden"}} data-testid="oversight-batches-table">
                         <Box sx={{p: 2, borderBottom: 1, borderColor: "divider"}}>
-                            <Typography variant="subtitle1" fontWeight={700}>
+                            <Typography variant="subtitle1" sx={{
+                                fontWeight: 700
+                            }}>
                                 {t("oversightBatchesTableTitle")}
                             </Typography>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("oversightBatchesTableSubtitle")}
                             </Typography>
                         </Box>
@@ -1185,7 +1370,9 @@ export default function OperatorOversightPanel({
                                     {activePayload.recentBulkBatches.length === 0 ? (
                                         <TableRow>
                                             <TableCell colSpan={8} align="center" sx={{py: 3}}>
-                                                <Typography variant="body2" color="text.secondary">
+                                                <Typography variant="body2" sx={{
+                                                    color: "text.secondary"
+                                                }}>
                                                     {t("oversightNoBatches")}
                                                 </Typography>
                                             </TableCell>
@@ -1211,14 +1398,28 @@ export default function OperatorOversightPanel({
                                                             {formatTimestamp(batch.startedAt)}
                                                         </Typography>
                                                         {batch.durationSec > 0 && (
-                                                            <Typography variant="caption" color="text.secondary" display="block">
+                                                            <Typography
+                                                                variant="caption"
+                                                                sx={{
+                                                                    color: "text.secondary",
+                                                                    display: "block"
+                                                                }}>
                                                                 {formatDurationSeconds(batch.durationSec, naLabel)}
                                                             </Typography>
                                                         )}
                                                     </TableCell>
                                                     <TableCell>
-                                                        <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
-                                                            <Typography variant="body2" fontWeight={600}>
+                                                        <Stack
+                                                            direction="row"
+                                                            spacing={0.75}
+                                                            useFlexGap
+                                                            sx={{
+                                                                alignItems: "center",
+                                                                flexWrap: "wrap"
+                                                            }}>
+                                                            <Typography variant="body2" sx={{
+                                                                fontWeight: 600
+                                                            }}>
                                                                 {batch.username}
                                                             </Typography>
                                                             {batch.rapidBurstDetected && (
@@ -1233,7 +1434,9 @@ export default function OperatorOversightPanel({
                                                         </Stack>
                                                     </TableCell>
                                                     <TableCell align="right">
-                                                        <Typography variant="body2" fontWeight={700}>
+                                                        <Typography variant="body2" sx={{
+                                                            fontWeight: 700
+                                                        }}>
                                                             {batch.eventCount}
                                                         </Typography>
                                                     </TableCell>
@@ -1253,7 +1456,9 @@ export default function OperatorOversightPanel({
                                                                 sx={{fontWeight: 700, height: 22}}
                                                             />
                                                         ) : (
-                                                            <Typography variant="body2" color="text.secondary">0</Typography>
+                                                            <Typography variant="body2" sx={{
+                                                                color: "text.secondary"
+                                                            }}>0</Typography>
                                                         )}
                                                     </TableCell>
                                                     <TableCell sx={{maxWidth: 180}}>

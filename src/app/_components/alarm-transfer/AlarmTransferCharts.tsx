@@ -117,15 +117,29 @@ export default function AlarmTransferCharts({payload}: {payload: AlarmTransferPa
 
     return (
         <Box sx={{width: "100%"}}>
-            <Typography variant="subtitle2" color="text.secondary" textAlign="center" gutterBottom>
+            <Typography
+                variant="subtitle2"
+                gutterBottom
+                sx={{
+                    color: "text.secondary",
+                    textAlign: "center"
+                }}>
                 {t("alarmQrPreviewLabel")}
             </Typography>
             <Grid container spacing={2}>
                 {payload.series.gamma.exportedCount > 0 && (
-                    <Grid item xs={12} md={6}><canvas ref={gammaCanvas}/></Grid>
+                    <Grid
+                        size={{
+                            xs: 12,
+                            md: 6
+                        }}><canvas ref={gammaCanvas}/></Grid>
                 )}
                 {payload.series.neutron.exportedCount > 0 && (
-                    <Grid item xs={12} md={6}><canvas ref={neutronCanvas}/></Grid>
+                    <Grid
+                        size={{
+                            xs: 12,
+                            md: 6
+                        }}><canvas ref={neutronCanvas}/></Grid>
                 )}
             </Grid>
         </Box>

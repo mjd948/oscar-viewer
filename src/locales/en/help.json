@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.7 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.5.12 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -320,6 +320,39 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.5.12": {
+        "title": "OSCAR 4.5.12 (Gelato) — Event Media Video/Pictures Toggle, Storage Maintenance Health & Offline Resilience",
+        "subtitle": "Adds a compact Video | Pictures toggle on event details to save screen space and defer picture downloads until opened, surfaces Parquet compaction and retained-media health alerts in /health and Support Bundles, and adds bounded compaction headroom guards plus APT mirror failover for offline bundle builds.",
+        "items": {
+          "event-media-toggle-and-storage-health": {
+            "title": "Video / Pictures Event Media Toggle & Storage Maintenance Health Alerts",
+            "summary": "When both a video clip and 5 retained snapshots are available on Event Details, OSCAR now displays a single Video | Pictures toggle defaulting to Video and automatically switches to Pictures once the video clip ages out. Administrators also see live Parquet compaction, retained-media scanner, and storage-pressure cleanup health inside Status of Health (/health) and Support Bundles.",
+            "routeLabel": "Open Status of Health"
+          }
+        }
+      },
+      "4.5.11": {
+        "title": "OSCAR 4.5.11 (Gelato) — Live Multi-Operator Wallboard Sync, Archive Compaction & Media Retention Resilience",
+        "subtitle": "Synchronizes alarm queues and banners across all operator workstations and wallboards in real time, eliminates PostgreSQL shared-memory lock limits during 10-year Parquet compaction, and isolates legacy or unreadable retained-media entries during storage-pressure cleanup.",
+        "items": {
+          "live-multi-operator-adjudication-sync": {
+            "title": "Live Multi-Operator Alarm Sync & Storage-Pressure Resilience",
+            "summary": "Alarms adjudicated by another workstation, another browser tab, or automated EML / extended-occupancy rules now clear automatically from live Dashboard queues, wallboards, and the Global Alarm Banner within seconds without reloading. Backend Parquet compaction now escalates large batches to a single store lock, and retained-media cleanup safely normalizes legacy holds and isolates unreadable media sets.",
+            "routeLabel": "Open Dashboard"
+          }
+        }
+      },
+      "4.5.10": {
+        "title": "OSCAR 4.5.10 (Gelato) — Material UI v9 / MUI X v9 Platform, Runtime Updates & Refreshed Autoinstall Media",
+        "subtitle": "Completes the Material UI v9 / MUI X v9 UI modernization (WAI-ARIA DataGrid toolbars, 10-language DataGrid/DatePicker locales, accessible DatePickers, and smaller client chunks), folds in FFmpeg 8 / j2mod 3.4 / Tailscale / Gradle 9.9.4 runtime updates, and refreshes the Server & Desktop Autoinstall USB and Dashboard Alarm Banner guides.",
+        "items": {
+          "mui-v9-platform-and-autoinstall-docs": {
+            "title": "Material UI v9 / MUI X v9 UI Platform & Server/Desktop Autoinstall Guides",
+            "summary": "Upgrades OSCAR Viewer to Material UI v9.6 and MUI X v9.0 with WAI-ARIA keyboard-navigable DataGrid toolbars, lazy-loaded DataGrid and DatePicker locales across 10 languages, preserved Neutron bulk-adjudication confirmation safety, and updated Server & Desktop Autoinstall USB and Dashboard Alarm Banner screenshots and videos.",
+            "routeLabel": "Open Event Log"
+          }
+        }
+      },
       "4.5.7": {
         "title": "OSCAR 4.5.7 — Post-Occupancy Multi-Pill Alarm Banner & Settings Toggle",
         "subtitle": "Redesigns the global top alarm banner to appear only after a non-downgraded alarm event completes, displays individual clickable Event Details pills for simultaneous alarms (Neutron-first), and adds a Settings toggle beside Alarm Volume and Desktop Notifications.",
@@ -641,8 +674,8 @@
         "summary": "Open Users & Access -> System Update (/users?tab=update) to check official ORNL/oscar GitHub Releases anonymously without any GitHub login or token, verify the SHA-256 digest, install into a clean sibling directory with automatic rollback, or upload an air-gapped .zip bundle."
       },
       "31-bare-metal-autoinstall-usb-creator": {
-        "title": "Build an Air-Gapped Ubuntu 24.04/26.04 LTS Autoinstall USB Drive (GUI, TUI & CLI)",
-        "summary": "Use the standalone oscar-4.5.6-autoinstall-usb-creator.zip on Windows 11 or Ubuntu—via Desktop GUI, interactive terminal TUI, or CLI—to combine an Ubuntu 24.04 or 26.04 LTS Server ISO, oscar-4.0.0-ubuntu-x86_64-offline-full.zip, a PBKDF2-hashed initial OSCAR web admin password, lanes.csv with unattended first-boot setup, and a printable local Technician Handover One-Sheet PDF (never written to USB)."
+        "title": "Build an Air-Gapped Ubuntu 24.04/26.04 LTS Autoinstall USB Drive (Server & Desktop Profiles)",
+        "summary": "Use the standalone oscar-4.5.10-autoinstall-usb-creator.zip on Windows 11 or Ubuntu—via Desktop GUI, interactive terminal TUI, or CLI—to build either a headless Ubuntu Server (server, default) or standalone Ubuntu Desktop + local Firefox (desktop, oscarop) installer pairing Ubuntu 24.04/26.04 LTS ISO, oscar-4.5.10-ubuntu-x86_64-offline-full.zip, a PBKDF2-hashed OSCAR admin password, lanes.csv auto-init, and a printable local Technician Handover One-Sheet PDF."
       },
       "32-custom-widget-dashboards": {
         "title": "Build, Customize & Share Custom Widget Dashboards",

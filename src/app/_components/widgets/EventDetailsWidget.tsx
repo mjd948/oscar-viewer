@@ -172,7 +172,9 @@ export default function EventDetailsWidget(_props: WidgetProps) {
     if (!eventData) {
         return (
             <Box sx={{display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', p: 2, textAlign: 'center'}}>
-                <Typography color="text.secondary" data-testid="event-details-widget-empty">{t('selectEventForDetails')}</Typography>
+                <Typography data-testid="event-details-widget-empty" sx={{
+                    color: "text.secondary"
+                }}>{t('selectEventForDetails')}</Typography>
             </Box>
         );
     }
@@ -189,19 +191,26 @@ export default function EventDetailsWidget(_props: WidgetProps) {
                 <SuspenseLoad/>
             ) : (
                 <Grid container spacing={1.5}>
-                    <Grid item xs={12}>
-                        <Stack direction="row" spacing={1} justifyContent="flex-end" flexWrap="wrap" useFlexGap>
+                    <Grid size={12}>
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            useFlexGap
+                            sx={{
+                                justifyContent: "flex-end",
+                                flexWrap: "wrap"
+                            }}>
                             <ShareOccupancyButton key={`${eventData.id}:share`} event={eventData} lane={laneEntry}/>
                             <AlarmQrExportButton event={eventData} lane={laneEntry}/>
                             {fullPageHref && (
-                                <Button component={Link} href={fullPageHref} size="small" variant="outlined"
+                                <Button component={Link} nativeButton={false} href={fullPageHref} size="small" variant="outlined"
                                         startIcon={<OpenInNewRoundedIcon/>} data-testid="event-details-widget-open-page">
                                     {t('openFullPage')}
                                 </Button>
                             )}
                         </Stack>
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <Paper variant="outlined">
                             <DataRow
                                 eventData={eventData}
@@ -213,7 +222,7 @@ export default function EventDetailsWidget(_props: WidgetProps) {
                             />
                         </Paper>
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         {dataSourceError ? (
                             <Alert severity="error">{t('eventDataLoadFailed')}</Alert>
                         ) : datasourcesReady && loadedEvent === eventData ? (
@@ -227,17 +236,25 @@ export default function EventDetailsWidget(_props: WidgetProps) {
                             />
                         ) : <SuspenseLoad/>}
                     </Grid>
-                    <Grid item xs={12} md={6}>
+                    <Grid
+                        size={{
+                            xs: 12,
+                            md: 6
+                        }}>
                         <Paper variant="outlined" sx={{height: '100%'}}>
                             <MiscTable key={eventData.id} eventData={eventData} currentTime={eventData.startTime}/>
                         </Paper>
                     </Grid>
-                    <Grid item xs={12} md={6}>
+                    <Grid
+                        size={{
+                            xs: 12,
+                            md: 6
+                        }}>
                         <Paper variant="outlined" sx={{height: '100%'}}>
                             <DailyFileTable event={eventData}/>
                         </Paper>
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <AdjudicationDetail key={eventData.occupancyObsId || eventData.id} event={eventData}/>
                     </Grid>
                 </Grid>

@@ -1,4 +1,3 @@
-import {CssBaseline} from "@mui/material"
 import Navbar from "./_components/Navbar"
 import Providers from "./providers"
 import StoreProvider from "@/app/StoreProvider";
@@ -68,7 +67,6 @@ export default function RootLayout({children}: {
         <body>
         <Providers>
             <StoreProvider>
-                <CssBaseline/>
                 <DataSourceProvider>
                     <Navbar>
                         {children}

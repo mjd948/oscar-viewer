@@ -1591,5 +1591,8 @@
   "globalAlarmPillLabel": "{lane} · {type}",
   "globalAlarmDismissPill": "{lane} {type} अलार्म हटाएँ",
   "globalAlarmDismissAll": "सभी हटाएँ",
-  "globalAlarmOverflowLabel": "इवेंट लॉग में +{count} और"
+  "globalAlarmOverflowLabel": "इवेंट लॉग में +{count} और",
+  "retainedMediaViewToggleAria": "वीडियो और चित्र दृश्य के बीच स्विच करें",
+  "retainedMediaViewVideo": "वीडियो",
+  "retainedMediaViewPictures": "चित्र"
 }

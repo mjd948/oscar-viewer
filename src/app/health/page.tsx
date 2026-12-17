@@ -22,28 +22,26 @@ import {
     Typography,
 } from "@mui/material";
 import OverflowTabs from "@/app/_components/common/OverflowTabs";
-import {
-    BatteryAlertRounded,
-    BuildCircleRounded,
-    CampaignRounded,
-    CheckCircleRounded,
-    ClearRounded,
-    CompareArrowsRounded,
-    DnsRounded,
-    ErrorRounded,
-    ExpandLessRounded,
-    ExpandMoreRounded,
-    AccountTreeRounded,
-    GridViewRounded,
-    LockRounded,
-    MonitorHeartRounded,
-    OpenInNewRounded,
-    PowerOffRounded,
-    RadioButtonUncheckedRounded,
-    SearchRounded,
-    VideocamRounded,
-    WarningAmberRounded,
-} from "@mui/icons-material";
+import BatteryAlertRounded from "@mui/icons-material/BatteryAlertRounded";
+import BuildCircleRounded from "@mui/icons-material/BuildCircleRounded";
+import CampaignRounded from "@mui/icons-material/CampaignRounded";
+import CheckCircleRounded from "@mui/icons-material/CheckCircleRounded";
+import ClearRounded from "@mui/icons-material/ClearRounded";
+import CompareArrowsRounded from "@mui/icons-material/CompareArrowsRounded";
+import DnsRounded from "@mui/icons-material/DnsRounded";
+import ErrorRounded from "@mui/icons-material/ErrorRounded";
+import ExpandLessRounded from "@mui/icons-material/ExpandLessRounded";
+import ExpandMoreRounded from "@mui/icons-material/ExpandMoreRounded";
+import AccountTreeRounded from "@mui/icons-material/AccountTreeRounded";
+import GridViewRounded from "@mui/icons-material/GridViewRounded";
+import LockRounded from "@mui/icons-material/LockRounded";
+import MonitorHeartRounded from "@mui/icons-material/MonitorHeartRounded";
+import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
+import PowerOffRounded from "@mui/icons-material/PowerOffRounded";
+import RadioButtonUncheckedRounded from "@mui/icons-material/RadioButtonUncheckedRounded";
+import SearchRounded from "@mui/icons-material/SearchRounded";
+import VideocamRounded from "@mui/icons-material/VideocamRounded";
+import WarningAmberRounded from "@mui/icons-material/WarningAmberRounded";
 
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {downloadSiteReference} from "@/lib/data/oscar/AdminApi";
@@ -61,6 +59,7 @@ import SubsystemDiagnosticsConsole, {
 import FleetHealthMatrixHeatmap from "@/app/_components/health/FleetHealthMatrixHeatmap";
 import MobileHealthStrip from "@/app/_components/health/MobileHealthStrip";
 import HostHardwareHealthCard from "@/app/_components/health/HostHardwareHealthCard";
+import StorageMaintenanceHealthCard from "@/app/_components/health/StorageMaintenanceHealthCard";
 import HostAdminConsole from "@/app/_components/health/HostAdminConsole";
 import HistoricalBackfillBanner, {
     HistoricalBackfillFooter,
@@ -644,7 +643,7 @@ export default function HealthPage() {
         [selectHealthTab],
     );
 
-    const postureCardSx = (selected: boolean) => ({
+    const postureCardSx = (selected: boolean) => (({
         display: "flex",
         flexDirection: "column",
         alignItems: "flex-start",
@@ -664,18 +663,21 @@ export default function HealthPage() {
         minBlockSize: 64,
         fontFamily: "inherit",
         transition: "border-color 0.15s ease",
+
         "&:hover": {
             borderColor: "primary.main",
         },
+
         "&:focus-visible": {
             outline: "2px solid",
             outlineColor: "primary.main",
             outlineOffset: "2px",
         },
+
         "@media (forced-colors: active)": {
             borderColor: selected ? "Highlight" : "ButtonText",
-        },
-    }) as const;
+        }
+    }) as const);
 
     const filterPillSx = (active: boolean, tone: "default" | "success" | "error" | "warning" | "info") => {
         const toneColor = tone === "default" ? "primary" : tone;
@@ -712,9 +714,13 @@ export default function HealthPage() {
         const maint = getLaneMaintenance(laneName);
         if (!maint || maint.total === 0) {
             return (
-                <Stack direction="row" spacing={0.5} alignItems="center">
+                <Stack direction="row" spacing={0.5} sx={{
+                    alignItems: "center"
+                }}>
                     <CheckCircleRounded sx={{fontSize: 16, color: "success.main"}} aria-hidden="true"/>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" sx={{
+                        color: "text.secondary"
+                    }}>
                         {t("diagStateNominal")}
                     </Typography>
                 </Stack>
@@ -804,18 +810,30 @@ export default function HealthPage() {
             {/* Page Header */}
             <Stack
                 direction={{xs: "column", md: "row"}}
-                justifyContent="space-between"
-                alignItems={{xs: "stretch", md: "center"}}
                 spacing={1.5}
-            >
-                <Stack direction="row" spacing={1.5} alignItems="center">
+                sx={{
+                    justifyContent: "space-between",
+                    alignItems: {xs: "stretch", md: "center"}
+                }}>
+                <Stack direction="row" spacing={1.5} sx={{
+                    alignItems: "center"
+                }}>
                     <MonitorHeartRounded color="primary" sx={{fontSize: 34}} aria-hidden="true"/>
                     <Box>
                         <Typography variant="h4" component="h1">{t("stateOfHealth")}</Typography>
-                        <Typography variant="body2" color="text.secondary">{t("healthDescription")}</Typography>
+                        <Typography variant="body2" sx={{
+                            color: "text.secondary"
+                        }}>{t("healthDescription")}</Typography>
                     </Box>
                 </Stack>
-                <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" useFlexGap>
+                <Stack
+                    direction="row"
+                    spacing={1.25}
+                    useFlexGap
+                    sx={{
+                        alignItems: "center",
+                        flexWrap: "wrap"
+                    }}>
                     {isAdmin && (
                         <Button
                             type="button"
@@ -843,12 +861,24 @@ export default function HealthPage() {
                         </Button>
                     )}
                     <Paper variant="outlined" sx={{px: 1.5, py: 1}} data-testid="health-threshold-summary">
-                        <Stack direction="row" spacing={1.25} alignItems="center">
+                        <Stack direction="row" spacing={1.25} sx={{
+                            alignItems: "center"
+                        }}>
                             <Box>
-                                <Typography variant="caption" color="text.secondary" display="block">
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        color: "text.secondary",
+                                        display: "block"
+                                    }}>
                                     {t("extendedOccupancyThreshold")}
                                 </Typography>
-                                <Typography variant="caption" color="text.primary" fontWeight={500}>
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        color: "text.primary",
+                                        fontWeight: 500
+                                    }}>
                                     {t("configuredInAdminPerLane")}
                                 </Typography>
                             </Box>
@@ -893,7 +923,9 @@ export default function HealthPage() {
                     }
                     data-testid="health-urgent-ups-banner"
                 >
-                    <Typography variant="body2" fontWeight={700} component="span">
+                    <Typography variant="body2" component="span" sx={{
+                        fontWeight: 700
+                    }}>
                         {`${t("upsPowerBackup")}: ${getUpsStatusLabel(upsStatus, t)}`}
                     </Typography>
                     <Typography variant="body2" component="span">
@@ -934,14 +966,33 @@ export default function HealthPage() {
                     data-testid="health-posture-live"
                     sx={postureCardSx(activeTab === "live")}
                 >
-                    <Stack direction="row" spacing={0.75} alignItems="center">
+                    <Stack direction="row" spacing={0.75} sx={{
+                        alignItems: "center"
+                    }}>
                         <MonitorHeartRounded fontSize="small" color={summary.faulted > 0 ? "error" : "primary"} aria-hidden="true"/>
-                        <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                        <Typography
+                            variant="caption"
+                            sx={{
+                                color: "text.secondary",
+                                fontWeight: 700
+                            }}>
                             {t("healthPostureLiveTitle")}
                         </Typography>
                     </Stack>
-                    <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
-                        <Typography variant="body2" fontWeight={700} sx={{fontVariantNumeric: "tabular-nums"}}>
+                    <Stack
+                        direction="row"
+                        spacing={0.75}
+                        useFlexGap
+                        sx={{
+                            alignItems: "center",
+                            flexWrap: "wrap"
+                        }}>
+                        <Typography
+                            variant="body2"
+                            sx={{
+                                fontWeight: 700,
+                                fontVariantNumeric: "tabular-nums"
+                            }}>
                             {t("healthPostureLiveOnline", {online: filterCounts.onlineCount, total: laneRows.length})}
                         </Typography>
                         {summary.faulted > 0 && (
@@ -971,19 +1022,38 @@ export default function HealthPage() {
                     data-testid="health-posture-issues"
                     sx={postureCardSx(activeTab === "issues")}
                 >
-                    <Stack direction="row" spacing={0.75} alignItems="center">
+                    <Stack direction="row" spacing={0.75} sx={{
+                        alignItems: "center"
+                    }}>
                         <BuildCircleRounded
                             fontSize="small"
                             color={issuesPosture.critical > 0 ? "error" : issuesPosture.total > 0 ? "warning" : "success"}
                             aria-hidden="true"
                         />
-                        <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                        <Typography
+                            variant="caption"
+                            sx={{
+                                color: "text.secondary",
+                                fontWeight: 700
+                            }}>
                             {t("healthPostureIssuesTitle")}
                         </Typography>
                     </Stack>
-                    <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap" useFlexGap>
+                    <Stack
+                        direction="row"
+                        spacing={0.5}
+                        useFlexGap
+                        sx={{
+                            alignItems: "center",
+                            flexWrap: "wrap"
+                        }}>
                         {issuesPosture.total === 0 ? (
-                            <Typography variant="body2" fontWeight={700} color="success.main">
+                            <Typography
+                                variant="body2"
+                                sx={{
+                                    fontWeight: 700,
+                                    color: "success.main"
+                                }}>
                                 {t("diagStateNominal")}
                             </Typography>
                         ) : (
@@ -1034,14 +1104,33 @@ export default function HealthPage() {
                     data-testid="health-posture-fleet"
                     sx={postureCardSx(activeTab === "fleet")}
                 >
-                    <Stack direction="row" spacing={0.75} alignItems="center">
+                    <Stack direction="row" spacing={0.75} sx={{
+                        alignItems: "center"
+                    }}>
                         <GridViewRounded fontSize="small" color="primary" aria-hidden="true"/>
-                        <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                        <Typography
+                            variant="caption"
+                            sx={{
+                                color: "text.secondary",
+                                fontWeight: 700
+                            }}>
                             {t("healthPostureFleetTitle")}
                         </Typography>
                     </Stack>
-                    <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
-                        <Typography variant="body2" fontWeight={700} sx={{fontVariantNumeric: "tabular-nums"}}>
+                    <Stack
+                        direction="row"
+                        spacing={0.75}
+                        useFlexGap
+                        sx={{
+                            alignItems: "center",
+                            flexWrap: "wrap"
+                        }}>
+                        <Typography
+                            variant="body2"
+                            sx={{
+                                fontWeight: 700,
+                                fontVariantNumeric: "tabular-nums"
+                            }}>
                             {t("healthPostureFleetLanes", {count: fleetLaneCount})}
                         </Typography>
                         <Chip
@@ -1060,17 +1149,39 @@ export default function HealthPage() {
                     data-testid="health-posture-infrastructure"
                     sx={postureCardSx(activeTab === "infrastructure")}
                 >
-                    <Stack direction="row" spacing={0.75} alignItems="center">
+                    <Stack direction="row" spacing={0.75} sx={{
+                        alignItems: "center"
+                    }}>
                         <DnsRounded
                             fontSize="small"
-                            color={isTlsExpiringOrExpired || isUpsOnBattery ? "warning" : "primary"}
+                            color={
+                                diagnosticsData?.storageMaintenance?.overallStatus === "DEGRADED"
+                                    ? "error"
+                                    : (isTlsExpiringOrExpired
+                                        || isUpsOnBattery
+                                        || diagnosticsData?.storageMaintenance?.overallStatus === "WARNING")
+                                        ? "warning"
+                                        : "primary"
+                            }
                             aria-hidden="true"
                         />
-                        <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                        <Typography
+                            variant="caption"
+                            sx={{
+                                color: "text.secondary",
+                                fontWeight: 700
+                            }}>
                             {t("healthPostureInfraTitle")}
                         </Typography>
                     </Stack>
-                    <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap" useFlexGap>
+                    <Stack
+                        direction="row"
+                        spacing={0.5}
+                        useFlexGap
+                        sx={{
+                            alignItems: "center",
+                            flexWrap: "wrap"
+                        }}>
                         {tlsPostureChip && (
                             <Chip
                                 size="small"
@@ -1124,9 +1235,41 @@ export default function HealthPage() {
                                 sx={{height: 20, fontSize: "0.7rem", fontWeight: 600}}
                             />
                         )}
+                        {diagnosticsData?.storageMaintenance && diagnosticsData.storageMaintenance.overallStatus !== "OK" && (
+                            <Chip
+                                size="small"
+                                variant="filled"
+                                color={diagnosticsData.storageMaintenance.overallStatus === "DEGRADED" ? "error" : "warning"}
+                                label={diagnosticsData.storageMaintenance.overallStatus === "DEGRADED"
+                                    ? t("storageMaintPostureDegraded")
+                                    : t("storageMaintPostureWarning")}
+                                data-testid="health-posture-storage-maint-chip"
+                                sx={{height: 20, fontSize: "0.7rem", fontWeight: 600}}
+                            />
+                        )}
                     </Stack>
                 </Box>
             </Box>
+
+            {diagnosticsData?.storageMaintenance?.overallStatus === "DEGRADED" && activeTab !== "infrastructure" && (
+                <Alert
+                    severity="warning"
+                    data-testid="health-storage-maintenance-banner"
+                    action={(
+                        <Button
+                            type="button"
+                            size="small"
+                            color="inherit"
+                            onClick={() => selectHealthTab("infrastructure")}
+                            sx={{textTransform: "none"}}
+                        >
+                            {t("storageMaintInspectAction")}
+                        </Button>
+                    )}
+                >
+                    {t("storageMaintDegradedBanner")}
+                </Alert>
+            )}
 
             {/* Single-Row URL-Synced 4-Tab Bar with modern overflow menu (modern-web-guidance: tabs Strategy 2 + menu) */}
             <OverflowTabs<HealthTabId>
@@ -1154,16 +1297,19 @@ export default function HealthPage() {
                         <Stack
                             direction={{xs: "column", lg: "row"}}
                             spacing={1.25}
-                            alignItems={{xs: "stretch", lg: "center"}}
-                            justifyContent="space-between"
-                        >
+                            sx={{
+                                alignItems: {xs: "stretch", lg: "center"},
+                                justifyContent: "space-between"
+                            }}>
                             <Stack
                                 direction="row"
                                 spacing={0.75}
-                                flexWrap="wrap"
                                 useFlexGap
                                 role="group"
                                 aria-label={t("healthFilterGroupAria")}
+                                sx={{
+                                    flexWrap: "wrap"
+                                }}
                             >
                                 <Button
                                     type="button"
@@ -1257,41 +1403,51 @@ export default function HealthPage() {
                                 placeholder={t("healthSearchLanesPlaceholder")}
                                 value={liveSearch}
                                 onChange={(event) => setLiveSearch(event.target.value)}
-                                inputProps={{"data-testid": "health-live-search"}}
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <SearchRounded fontSize="small" color="action" aria-hidden="true"/>
-                                        </InputAdornment>
-                                    ),
-                                    endAdornment: liveSearch ? (
-                                        <InputAdornment position="end">
-                                            <IconButton
-                                                size="small"
-                                                aria-label={t("healthClearSearch")}
-                                                onClick={() => setLiveSearch("")}
-                                                edge="end"
-                                            >
-                                                <ClearRounded fontSize="small"/>
-                                            </IconButton>
-                                        </InputAdornment>
-                                    ) : undefined,
-                                }}
                                 sx={{minWidth: {xs: "100%", lg: 250}, flexShrink: 0}}
-                            />
+                                slotProps={{
+                                    input: {
+                                        startAdornment: (
+                                            <InputAdornment position="start">
+                                                <SearchRounded fontSize="small" color="action" aria-hidden="true"/>
+                                            </InputAdornment>
+                                        ),
+                                        endAdornment: liveSearch ? (
+                                            <InputAdornment position="end">
+                                                <IconButton
+                                                    size="small"
+                                                    aria-label={t("healthClearSearch")}
+                                                    onClick={() => setLiveSearch("")}
+                                                    edge="end"
+                                                >
+                                                    <ClearRounded fontSize="small"/>
+                                                </IconButton>
+                                            </InputAdornment>
+                                        ) : undefined,
+                                    },
+
+                                    htmlInput: {"data-testid": "health-live-search"}
+                                }} />
                         </Stack>
 
                         {isLoading && laneRows.length === 0 ? (
                             <Paper variant="outlined" sx={{p: 6, textAlign: "center"}}>
                                 <CircularProgress size={30}/>
-                                <Typography sx={{mt: 2}} color="text.secondary">{t("loadingLaneHealth")}</Typography>
+                                <Typography
+                                    sx={{
+                                        color: "text.secondary",
+                                        mt: 2
+                                    }}>{t("loadingLaneHealth")}</Typography>
                             </Paper>
                         ) : laneRows.length === 0 ? (
                             <Alert severity="info">{t("noLanesAvailable")}</Alert>
                         ) : filteredLaneRows.length === 0 ? (
                             <Paper variant="outlined" sx={{p: 3, textAlign: "center"}} data-testid="health-live-filtered-empty">
-                                <Stack spacing={1.25} alignItems="center">
-                                    <Typography variant="body2" color="text.secondary">
+                                <Stack spacing={1.25} sx={{
+                                    alignItems: "center"
+                                }}>
+                                    <Typography variant="body2" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         {t("healthNoMatchingLanes")}
                                     </Typography>
                                     <Button
@@ -1349,7 +1505,9 @@ export default function HealthPage() {
                                                 }}
                                             >
                                                 <TableCell component="th" scope="row" sx={{verticalAlign: "top", minWidth: 165}}>
-                                                    <Stack direction="row" spacing={1} alignItems="center">
+                                                    <Stack direction="row" spacing={1} sx={{
+                                                        alignItems: "center"
+                                                    }}>
                                                         {lane.hasFault
                                                             ? <ErrorRounded color="error" aria-hidden="true"/>
                                                             : lane.hasOfflineComponent
@@ -1358,13 +1516,19 @@ export default function HealthPage() {
                                                                     ? <RadioButtonUncheckedRounded sx={{color: "text.disabled"}} aria-hidden="true"/>
                                                                     : <CheckCircleRounded color="success" aria-hidden="true"/>}
                                                         <Box>
-                                                            <Typography fontWeight={700}>{lane.laneName}</Typography>
-                                                            <Typography variant="caption" color="text.secondary">{lane.nodeName}</Typography>
+                                                            <Typography sx={{
+                                                                fontWeight: 700
+                                                            }}>{lane.laneName}</Typography>
+                                                            <Typography variant="caption" sx={{
+                                                                color: "text.secondary"
+                                                            }}>{lane.nodeName}</Typography>
                                                         </Box>
                                                     </Stack>
                                                 </TableCell>
                                                 <TableCell sx={{verticalAlign: "top", minWidth: 230}}>
-                                                    <Stack spacing={0.75} alignItems="flex-start">
+                                                    <Stack spacing={0.75} sx={{
+                                                        alignItems: "flex-start"
+                                                    }}>
                                                         <StatusIndicator
                                                             component={{...lane.rpm, label: `RPM (${lane.rpm.label})`}}
                                                             labels={{online: t("online"), offline: t("offline"), unknown: t("waiting")}}
@@ -1403,11 +1567,18 @@ export default function HealthPage() {
                                                 </TableCell>
                                                 <TableCell sx={{verticalAlign: "top", minWidth: 360}}>
                                                     {lane.mobile ? (
-                                                        <Typography variant="body2" color="text.secondary" data-testid={`health-mobile-faults-${lane.laneName}`}>
+                                                        <Typography variant="body2" data-testid={`health-mobile-faults-${lane.laneName}`} sx={{
+                                                            color: "text.secondary"
+                                                        }}>
                                                             {t("mobileFaultsNotMonitored")}
                                                         </Typography>
                                                     ) : (
-                                                        <Stack direction="row" gap={0.75} flexWrap="wrap">
+                                                        <Stack
+                                                            direction="row"
+                                                            sx={{
+                                                                gap: 0.75,
+                                                                flexWrap: "wrap"
+                                                            }}>
                                                             {(lane.monitoredFaults == null || lane.monitoredFaults.includes("gammaHigh")) && (
                                                                 <FaultIndicator label={t("gammaHigh")} state={lane.faults.gammaHigh} faultText={t("fault")} clearText={t("clear")} unknownText={t("unknown")}/>
                                                             )}
@@ -1429,33 +1600,51 @@ export default function HealthPage() {
                                                 </TableCell>
                                                 <TableCell sx={{verticalAlign: "top", minWidth: 145}}>
                                                     {lane.occupancyState === "unknown" ? (
-                                                        <Typography variant="body2" color="text.secondary">{t("waitingForTelemetry")}</Typography>
+                                                        <Typography variant="body2" sx={{
+                                                            color: "text.secondary"
+                                                        }}>{t("waitingForTelemetry")}</Typography>
                                                     ) : lane.occupancyState === "clear" ? (
                                                         <Stack spacing={0.25}>
-                                                            <Typography variant="body2" color="text.secondary">{t("notOccupied")}</Typography>
-                                                            <Typography variant="caption" color="text.disabled">
+                                                            <Typography variant="body2" sx={{
+                                                                color: "text.secondary"
+                                                            }}>{t("notOccupied")}</Typography>
+                                                            <Typography variant="caption" sx={{
+                                                                color: "text.disabled"
+                                                            }}>
                                                                 {`${t("threshold")}: ${lane.extendedOccupancyThresholdMinutes ?? DEFAULT_OCCUPANCY_THRESHOLD_MINUTES} ${t("minutes")}`}
                                                             </Typography>
                                                         </Stack>
                                                     ) : lane.occupancyStartedAt == null ? (
                                                         <Stack spacing={0.5}>
-                                                            <Typography variant="body2" color="text.secondary">{t("waitingForTelemetry")}</Typography>
-                                                            <Typography variant="caption" color="text.secondary">{t("occupancyInProgress")}</Typography>
+                                                            <Typography variant="body2" sx={{
+                                                                color: "text.secondary"
+                                                            }}>{t("waitingForTelemetry")}</Typography>
+                                                            <Typography variant="caption" sx={{
+                                                                color: "text.secondary"
+                                                            }}>{t("occupancyInProgress")}</Typography>
                                                         </Stack>
                                                     ) : (
                                                         <Stack spacing={0.5}>
-                                                            <Typography fontWeight={700} color={lane.extendedOccupancy === "active" ? "error.main" : "text.primary"}>
+                                                            <Typography color={lane.extendedOccupancy === "active" ? "error.main" : "text.primary"} sx={{
+                                                                fontWeight: 700
+                                                            }}>
                                                                 {formatHealthDuration(lane.occupancyDuration)}
                                                             </Typography>
-                                                            <Typography variant="caption" color="text.secondary">{t("occupancyInProgress")}</Typography>
-                                                            <Typography variant="caption" color="text.disabled">
+                                                            <Typography variant="caption" sx={{
+                                                                color: "text.secondary"
+                                                            }}>{t("occupancyInProgress")}</Typography>
+                                                            <Typography variant="caption" sx={{
+                                                                color: "text.disabled"
+                                                            }}>
                                                                 {`${t("threshold")}: ${lane.extendedOccupancyThresholdMinutes ?? DEFAULT_OCCUPANCY_THRESHOLD_MINUTES} ${t("minutes")}`}
                                                             </Typography>
                                                         </Stack>
                                                     )}
                                                 </TableCell>
                                                 <TableCell sx={{verticalAlign: "top", whiteSpace: "nowrap"}}>
-                                                    <Typography variant="body2" color="text.secondary">
+                                                    <Typography variant="body2" sx={{
+                                                        color: "text.secondary"
+                                                    }}>
                                                         {lane.lastUpdatedAt ? new Date(lane.lastUpdatedAt).toLocaleTimeString(intlLocale) : t("waitingForTelemetry")}
                                                     </Typography>
                                                 </TableCell>
@@ -1534,23 +1723,37 @@ export default function HealthPage() {
                                     <Stack
                                         direction={{xs: "column", sm: "row"}}
                                         spacing={1.25}
-                                        alignItems={{xs: "flex-start", sm: "center"}}
-                                        justifyContent="space-between"
-                                        flexWrap="wrap"
                                         useFlexGap
-                                    >
-                                        <Stack direction="row" spacing={1} alignItems="center">
+                                        sx={{
+                                            alignItems: {xs: "flex-start", sm: "center"},
+                                            justifyContent: "space-between",
+                                            flexWrap: "wrap"
+                                        }}>
+                                        <Stack direction="row" spacing={1} sx={{
+                                            alignItems: "center"
+                                        }}>
                                             <CompareArrowsRounded color="primary" fontSize="small" aria-hidden="true"/>
                                             <Box>
-                                                <Typography variant="subtitle2" component="h3" fontWeight={700}>
+                                                <Typography variant="subtitle2" component="h3" sx={{
+                                                    fontWeight: 700
+                                                }}>
                                                     {t("benchmarkPanelTitle")}
                                                 </Typography>
-                                                <Typography variant="caption" color="text.secondary">
+                                                <Typography variant="caption" sx={{
+                                                    color: "text.secondary"
+                                                }}>
                                                     {t("benchmarkHealthLauncherSubtitle")}
                                                 </Typography>
                                             </Box>
                                         </Stack>
-                                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                                        <Stack
+                                            direction="row"
+                                            spacing={1}
+                                            useFlexGap
+                                            sx={{
+                                                alignItems: "center",
+                                                flexWrap: "wrap"
+                                            }}>
                                             <Button
                                                 type="button"
                                                 size="small"
@@ -1609,13 +1812,19 @@ export default function HealthPage() {
                     <Stack spacing={2}>
                         <HostHardwareHealthCard snapshot={hostSnapshot}/>
 
+                        <StorageMaintenanceHealthCard snapshot={diagnosticsData?.storageMaintenance}/>
+
                         {upsStatus?.configured ? (
                             <UpsStatusPanel status={upsStatus}/>
                         ) : (
                             <Paper variant="outlined" sx={{p: 1.5}} data-testid="health-infra-ups-unconfigured">
-                                <Stack direction="row" spacing={1} alignItems="center">
+                                <Stack direction="row" spacing={1} sx={{
+                                    alignItems: "center"
+                                }}>
                                     <WarningAmberRounded fontSize="small" color="disabled" aria-hidden="true"/>
-                                    <Typography variant="body2" color="text.secondary">
+                                    <Typography variant="body2" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         {t("healthInfraUpsNotConfigured")}
                                     </Typography>
                                 </Stack>
@@ -1624,13 +1833,19 @@ export default function HealthPage() {
 
                         {!isTlsExpiringOrExpired && gatewayTlsStatus?.available && gatewayTlsStatus.status === "OK" && (
                             <Paper variant="outlined" sx={{p: 1.5}} data-testid="health-infra-tls-ok">
-                                <Stack direction="row" spacing={1} alignItems="center">
+                                <Stack direction="row" spacing={1} sx={{
+                                    alignItems: "center"
+                                }}>
                                     <LockRounded fontSize="small" color="success" aria-hidden="true"/>
                                     <Box>
-                                        <Typography variant="subtitle2" fontWeight={700}>
+                                        <Typography variant="subtitle2" sx={{
+                                            fontWeight: 700
+                                        }}>
                                             {t("healthInfraTlsCardTitle")}
                                         </Typography>
-                                        <Typography variant="body2" color="text.secondary">
+                                        <Typography variant="body2" sx={{
+                                            color: "text.secondary"
+                                        }}>
                                             {tlsValidExpiryDate
                                                 ? t("healthInfraTlsValidSummary", {
                                                     days: Math.max(0, Math.floor(gatewayTlsStatus.daysRemaining ?? 0)),

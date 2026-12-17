@@ -115,12 +115,20 @@ export default function RS350BackpackView({ entry, currentLane, laneMap, instanc
     return (
         <>
             <Grid container spacing={2} sx={{ width: "100%", mt: 1 }}>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <Paper variant="outlined" sx={{ width: "100%", p: 2, overflow: "hidden" }}>
                         <Grid container spacing={2}>
-                            <Grid item xs={12} md={6}>
+                            <Grid
+                                size={{
+                                    xs: 12,
+                                    md: 6
+                                }}>
                                 <Grid container spacing={2}>
-                                    <Grid item xs={12} sm={6}>
+                                    <Grid
+                                        size={{
+                                            xs: 12,
+                                            sm: 6
+                                        }}>
                                         <N42Chart
                                             laneName={currentLane}
                                             datasource={foregroundDatasources}
@@ -130,7 +138,11 @@ export default function RS350BackpackView({ entry, currentLane, laneMap, instanc
                                             chartId={`chart-linear-fg-ls${chartSuffix}`}
                                         />
                                     </Grid>
-                                    <Grid item xs={12} sm={6}>
+                                    <Grid
+                                        size={{
+                                            xs: 12,
+                                            sm: 6
+                                        }}>
                                         <N42Chart
                                             laneName={currentLane}
                                             datasource={foregroundDatasources}
@@ -140,7 +152,11 @@ export default function RS350BackpackView({ entry, currentLane, laneMap, instanc
                                             chartId={`chart-linear-fg-cs${chartSuffix}`}
                                         />
                                     </Grid>
-                                    <Grid item xs={12} sm={6}>
+                                    <Grid
+                                        size={{
+                                            xs: 12,
+                                            sm: 6
+                                        }}>
                                         <N42Chart
                                             laneName={currentLane}
                                             datasource={backgroundDatasources}
@@ -150,7 +166,11 @@ export default function RS350BackpackView({ entry, currentLane, laneMap, instanc
                                             chartId={`chart-linear-bkg-ls${chartSuffix}`}
                                         />
                                     </Grid>
-                                    <Grid item xs={12} sm={6}>
+                                    <Grid
+                                        size={{
+                                            xs: 12,
+                                            sm: 6
+                                        }}>
                                         <N42Chart
                                             laneName={currentLane}
                                             datasource={backgroundDatasources}
@@ -162,7 +182,11 @@ export default function RS350BackpackView({ entry, currentLane, laneMap, instanc
                                     </Grid>
                                 </Grid>
                             </Grid>
-                            <Grid item xs={12} md={6}>
+                            <Grid
+                                size={{
+                                    xs: 12,
+                                    md: 6
+                                }}>
                                 {showVideo ? (
                                     <VideoMedia currentLane={currentLane} />
                                 ) : (
@@ -175,7 +199,7 @@ export default function RS350BackpackView({ entry, currentLane, laneMap, instanc
             </Grid>
 
             <Grid container spacing={2} sx={{ width: "100%", mt: 1 }}>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <Paper variant="outlined" sx={{ width: "100%", p: 2 }}>
                         <Box sx={{ width: "100%", height: { xs: 400, sm: 500, md: 600, lg: 800 } }}>
                             <EventTable

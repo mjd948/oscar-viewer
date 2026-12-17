@@ -35,7 +35,9 @@ function Tile({label, value}: { label: string; value: string }) {
             }}
         >
             <Typography variant="h6" noWrap sx={{lineHeight: 1.2}}>{value}</Typography>
-            <Typography variant="caption" color="text.secondary" noWrap>{label}</Typography>
+            <Typography variant="caption" noWrap sx={{
+                color: "text.secondary"
+            }}>{label}</Typography>
         </Paper>
     );
 }

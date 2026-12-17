@@ -16,12 +16,10 @@ import {
     Typography,
     useTheme,
 } from "@mui/material";
-import {
-    ExtensionRounded,
-    OpenInNewRounded,
-    RefreshRounded,
-    TuneRounded,
-} from "@mui/icons-material";
+import ExtensionRounded from "@mui/icons-material/ExtensionRounded";
+import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
+import RefreshRounded from "@mui/icons-material/RefreshRounded";
+import TuneRounded from "@mui/icons-material/TuneRounded";
 import Link from "next/link";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
@@ -143,7 +141,9 @@ export default function AssessmentRulesPanel({advisors = []}: AssessmentRulesPan
                 <TuneRounded sx={{fontSize: 16}} aria-hidden="true"/>
                 <span>{t("diagRulesPanelTitle")}</span>
                 {hasFetched && response && (
-                    <Typography component="span" variant="caption" color="text.secondary">
+                    <Typography component="span" variant="caption" sx={{
+                        color: "text.secondary"
+                    }}>
                         {t("diagRulesCountCompact", {count: rules.length})}
                     </Typography>
                 )}
@@ -153,22 +153,29 @@ export default function AssessmentRulesPanel({advisors = []}: AssessmentRulesPan
                 <Stack spacing={1.5} sx={{pt: 1.25}}>
                     <Stack
                         direction="row"
-                        justifyContent="space-between"
-                        alignItems="center"
-                        flexWrap="wrap"
                         useFlexGap
                         spacing={1}
-                    >
+                        sx={{
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                            flexWrap: "wrap"
+                        }}>
                         {advisors.length > 0 ? (
                             <Stack
                                 direction="row"
                                 spacing={0.75}
-                                alignItems="center"
-                                flexWrap="wrap"
                                 useFlexGap
                                 data-testid="subsystem-health-advisors-list"
-                            >
-                                <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                                sx={{
+                                    alignItems: "center",
+                                    flexWrap: "wrap"
+                                }}>
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        color: "text.secondary",
+                                        fontWeight: 700
+                                    }}>
                                     {t("diagRulesAdvisorsHeading")}:
                                 </Typography>
                                 {advisors.map((adv) => (
@@ -203,28 +210,35 @@ export default function AssessmentRulesPanel({advisors = []}: AssessmentRulesPan
                         <Stack
                             direction="row"
                             spacing={1}
-                            alignItems="center"
-                            sx={{py: 1}}
                             data-testid="subsystem-health-rules-loading"
-                        >
+                            sx={{
+                                alignItems: "center",
+                                py: 1
+                            }}>
                             <CircularProgress size={16}/>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("diagRulesLoading")}
                             </Typography>
                         </Stack>
                     ) : hasFetched && !response ? (
                         <Typography
                             variant="caption"
-                            color="text.secondary"
                             data-testid="subsystem-health-rules-unavailable"
+                            sx={{
+                                color: "text.secondary"
+                            }}
                         >
                             {t("diagRulesUnavailable")}
                         </Typography>
                     ) : hasFetched && rules.length === 0 ? (
                         <Typography
                             variant="caption"
-                            color="text.secondary"
                             data-testid="subsystem-health-rules-empty"
+                            sx={{
+                                color: "text.secondary"
+                            }}
                         >
                             {t("diagRulesEmpty")}
                         </Typography>
@@ -232,13 +246,16 @@ export default function AssessmentRulesPanel({advisors = []}: AssessmentRulesPan
                         <Stack spacing={1}>
                             <Stack
                                 direction="row"
-                                justifyContent="space-between"
-                                alignItems="center"
-                                flexWrap="wrap"
                                 useFlexGap
                                 spacing={1}
-                            >
-                                <Typography variant="caption" color="text.secondary">
+                                sx={{
+                                    justifyContent: "space-between",
+                                    alignItems: "center",
+                                    flexWrap: "wrap"
+                                }}>
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {generatedLabel ? t("diagLastUpdatedAt", {time: generatedLabel}) : ""}
                                 </Typography>
                                 <Button
@@ -304,23 +321,36 @@ export default function AssessmentRulesPanel({advisors = []}: AssessmentRulesPan
                                                 >
                                                     <th scope="row">
                                                         <Stack spacing={0.35}>
-                                                            <Typography variant="body2" fontWeight={700}>
+                                                            <Typography variant="body2" sx={{
+                                                                fontWeight: 700
+                                                            }}>
                                                                 {ruleTitle}
                                                             </Typography>
                                                             <Typography
                                                                 variant="caption"
-                                                                color="text.secondary"
-                                                                sx={{fontFamily: "monospace", fontSize: "0.7rem"}}
-                                                            >
+                                                                sx={{
+                                                                    color: "text.secondary",
+                                                                    fontFamily: "monospace",
+                                                                    fontSize: "0.7rem"
+                                                                }}>
                                                                 {versionedId}
                                                             </Typography>
                                                             {ruleDescription && (
-                                                                <Typography variant="caption" color="text.secondary">
+                                                                <Typography variant="caption" sx={{
+                                                                    color: "text.secondary"
+                                                                }}>
                                                                     {ruleDescription}
                                                                 </Typography>
                                                             )}
                                                             {families.length > 0 && (
-                                                                <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap sx={{pt: 0.25}}>
+                                                                <Stack
+                                                                    direction="row"
+                                                                    spacing={0.5}
+                                                                    useFlexGap
+                                                                    sx={{
+                                                                        flexWrap: "wrap",
+                                                                        pt: 0.25
+                                                                    }}>
                                                                     {families.map((fam) => (
                                                                         <Chip
                                                                             key={fam}
@@ -373,9 +403,13 @@ export default function AssessmentRulesPanel({advisors = []}: AssessmentRulesPan
                                                     </td>
 
                                                     <td>
-                                                        <Stack spacing={0.35} alignItems="flex-start">
+                                                        <Stack spacing={0.35} sx={{
+                                                            alignItems: "flex-start"
+                                                        }}>
                                                             {targetDtcTitle && targetDtcTitle !== rule.targetDtc && (
-                                                                <Typography variant="caption" fontWeight={600}>
+                                                                <Typography variant="caption" sx={{
+                                                                    fontWeight: 600
+                                                                }}>
                                                                     {targetDtcTitle}
                                                                 </Typography>
                                                             )}
@@ -390,7 +424,12 @@ export default function AssessmentRulesPanel({advisors = []}: AssessmentRulesPan
                                                                     color: "text.secondary",
                                                                 }}
                                                             />
-                                                            <Typography variant="caption" color="text.secondary" sx={{fontSize: "0.7rem"}}>
+                                                            <Typography
+                                                                variant="caption"
+                                                                sx={{
+                                                                    color: "text.secondary",
+                                                                    fontSize: "0.7rem"
+                                                                }}>
                                                                 {t("diagRulePriorityLabel", {priority: rule.priority})}
                                                             </Typography>
                                                         </Stack>
@@ -398,7 +437,9 @@ export default function AssessmentRulesPanel({advisors = []}: AssessmentRulesPan
 
                                                     <td>
                                                         {params.length === 0 ? (
-                                                            <Typography variant="caption" color="text.secondary">
+                                                            <Typography variant="caption" sx={{
+                                                                color: "text.secondary"
+                                                            }}>
                                                                 —
                                                             </Typography>
                                                         ) : (
@@ -435,19 +476,21 @@ export default function AssessmentRulesPanel({advisors = []}: AssessmentRulesPan
                                                                                 <Typography
                                                                                     component="span"
                                                                                     variant="caption"
-                                                                                    fontWeight={700}
                                                                                     color={isOverridden ? "primary.main" : "text.primary"}
-                                                                                    sx={{fontVariantNumeric: "tabular-nums"}}
-                                                                                >
+                                                                                    sx={{
+                                                                                        fontWeight: 700,
+                                                                                        fontVariantNumeric: "tabular-nums"
+                                                                                    }}>
                                                                                     {effectiveStr}
                                                                                 </Typography>
                                                                                 {isOverridden && (
                                                                                     <Typography
                                                                                         component="span"
                                                                                         variant="caption"
-                                                                                        color="text.secondary"
-                                                                                        sx={{fontSize: "0.68rem"}}
-                                                                                    >
+                                                                                        sx={{
+                                                                                            color: "text.secondary",
+                                                                                            fontSize: "0.68rem"
+                                                                                        }}>
                                                                                         {t("diagRuleParamDefaultSuffix", {value: defaultStr})}
                                                                                     </Typography>
                                                                                 )}

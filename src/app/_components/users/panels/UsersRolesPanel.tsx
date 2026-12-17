@@ -280,12 +280,20 @@ export default function UsersRolesPanel({
     return (
         <>
             <Stack spacing={2.5}>
-                <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} spacing={1.5}>
+                <Stack
+                    direction={{ xs: 'column', sm: 'row' }}
+                    spacing={1.5}
+                    sx={{
+                        justifyContent: "space-between",
+                        alignItems: { sm: 'center' }
+                    }}>
                     <Box>
                         <Typography id="users-table-heading" variant="h6">
                             {copy.usersHeader}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{
+                            color: "text.secondary"
+                        }}>
                             {copy.usersSubheader}
                         </Typography>
                     </Box>
@@ -350,7 +358,9 @@ export default function UsersRolesPanel({
                             </Stack>
                         }
                     >
-                        <Typography variant="subtitle2" fontWeight={700}>
+                        <Typography variant="subtitle2" sx={{
+                            fontWeight: 700
+                        }}>
                             {copy.tempPasswordTitle} ({oneTimeTempPassword.username}):{' '}
                             <Box component="code" sx={{ fontSize: '1rem', px: 1, py: 0.25, bgcolor: 'action.hover', borderRadius: 1 }}>
                                 {oneTimeTempPassword.password}
@@ -386,10 +396,14 @@ export default function UsersRolesPanel({
                                 return (
                                     <TableRow key={u.username} hover>
                                         <TableCell>
-                                            <Typography variant="body2" fontWeight={600}>
+                                            <Typography variant="body2" sx={{
+                                                fontWeight: 600
+                                            }}>
                                                 {u.displayName}
                                             </Typography>
-                                            <Typography variant="caption" color="text.secondary">
+                                            <Typography variant="caption" sx={{
+                                                color: "text.secondary"
+                                            }}>
                                                 @{u.username}
                                             </Typography>
                                         </TableCell>
@@ -402,15 +416,21 @@ export default function UsersRolesPanel({
                                         </TableCell>
                                         <TableCell>
                                             {u.role === 'mobile-ingest' ? (
-                                                <Typography variant="body2" color="text.secondary">
+                                                <Typography variant="body2" sx={{
+                                                    color: "text.secondary"
+                                                }}>
                                                     —
                                                 </Typography>
                                             ) : u.allowedViews.length === 0 ? (
-                                                <Typography variant="body2" color="text.secondary">
+                                                <Typography variant="body2" sx={{
+                                                    color: "text.secondary"
+                                                }}>
                                                     {copy.allGatesScope}
                                                 </Typography>
                                             ) : (
-                                                <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                                                <Stack direction="row" spacing={0.5} useFlexGap sx={{
+                                                    flexWrap: "wrap"
+                                                }}>
                                                     {u.allowedViews.map((v) => (
                                                         <Chip key={v} size="small" variant="outlined" label={v} />
                                                     ))}
@@ -418,13 +438,22 @@ export default function UsersRolesPanel({
                                             )}
                                         </TableCell>
                                         <TableCell>
-                                            <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap" useFlexGap>
+                                            <Stack
+                                                direction="row"
+                                                spacing={0.5}
+                                                useFlexGap
+                                                sx={{
+                                                    alignItems: "center",
+                                                    flexWrap: "wrap"
+                                                }}>
                                                 <Switch
                                                     size="small"
                                                     checked={u.enabled}
                                                     disabled={u.username === session?.username}
-                                                    inputProps={{ 'aria-label': `${u.username} ${copy.statusActive}` }}
                                                     onChange={() => handleToggleUserEnabled(u)}
+                                                    slotProps={{
+                                                        input: { 'aria-label': `${u.username} ${copy.statusActive}` }
+                                                    }}
                                                 />
                                                 <Chip
                                                     size="small"
@@ -447,7 +476,9 @@ export default function UsersRolesPanel({
                                         </TableCell>
                                         <TableCell>{formatDateTime(u.lastLoginAt, locale)}</TableCell>
                                         <TableCell align="right">
-                                            <Stack direction="row" spacing={0.75} justifyContent="flex-end">
+                                            <Stack direction="row" spacing={0.75} sx={{
+                                                justifyContent: "flex-end"
+                                            }}>
                                                 {/* A web sign-in invite is no use to a phone upload account. */}
                                                 {u.enabled && !uIsExternalSso && u.role !== 'mobile-ingest' && (
                                                     <Button
@@ -519,13 +550,17 @@ export default function UsersRolesPanel({
                                 label={copy.colUsername}
                                 value={formUsername}
                                 onChange={(e) => setFormUsername(e.target.value)}
-                                inputProps={{ spellCheck: false, autoCapitalize: 'none', autoCorrect: 'off', maxLength: 64 }}
+                                slotProps={{
+                                    htmlInput: { spellCheck: false, autoCapitalize: 'none', autoCorrect: 'off', maxLength: 64 }
+                                }}
                             />
                             <TextField
                                 label={copy.displayNameLabel}
                                 value={formDisplayName}
                                 onChange={(e) => setFormDisplayName(e.target.value)}
-                                inputProps={{ maxLength: 128 }}
+                                slotProps={{
+                                    htmlInput: { maxLength: 128 }
+                                }}
                             />
                             <FormControl fullWidth>
                                 <InputLabel id="user-role-select-label">{copy.colRole}</InputLabel>
@@ -539,10 +574,18 @@ export default function UsersRolesPanel({
                                     {(['admin', 'operator', 'viewer', 'mobile-ingest'] as OscarUserRoleId[]).map((r) => (
                                         <MenuItem key={r} value={r}>
                                             <Box>
-                                                <Typography variant="body2" fontWeight={600}>
+                                                <Typography variant="body2" sx={{
+                                                    fontWeight: 600
+                                                }}>
                                                     {copy.roles[r].label}
                                                 </Typography>
-                                                <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: 'normal', display: 'block' }}>
+                                                <Typography
+                                                    variant="caption"
+                                                    sx={{
+                                                        color: "text.secondary",
+                                                        whiteSpace: 'normal',
+                                                        display: 'block'
+                                                    }}>
                                                     {copy.roles[r].desc}
                                                 </Typography>
                                             </Box>
@@ -563,7 +606,9 @@ export default function UsersRolesPanel({
                                     helperText={copy.gateViewsHelper}
                                     value={formViewsText}
                                     onChange={(e) => setFormViewsText(e.target.value)}
-                                    inputProps={{ spellCheck: false, autoCapitalize: 'none' }}
+                                    slotProps={{
+                                        htmlInput: { spellCheck: false, autoCapitalize: 'none' }
+                                    }}
                                 />
                             )}
 
@@ -587,7 +632,9 @@ export default function UsersRolesPanel({
                                                 value={formExplicitPw}
                                                 onChange={(e) => setFormExplicitPw(e.target.value)}
                                                 autoComplete="new-password"
-                                                inputProps={{ minLength: 14, maxLength: 512, spellCheck: false }}
+                                                slotProps={{
+                                                    htmlInput: { minLength: 14, maxLength: 512, spellCheck: false }
+                                                }}
                                             />
                                             {formRole !== 'mobile-ingest' && (
                                                 <FormControlLabel
@@ -638,10 +685,12 @@ export default function UsersRolesPanel({
                                 helperText={copy.confirmDeleteUserTitle}
                                 value={deleteUserConfirmInput}
                                 onChange={(e) => setDeleteUserConfirmInput(e.target.value)}
-                                inputProps={{
-                                    'data-testid': 'users-delete-admin-confirm-input',
-                                    spellCheck: false,
-                                    autoCapitalize: 'none',
+                                slotProps={{
+                                    htmlInput: {
+                                        'data-testid': 'users-delete-admin-confirm-input',
+                                        spellCheck: false,
+                                        autoCapitalize: 'none',
+                                    }
                                 }}
                             />
                         )}

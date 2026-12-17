@@ -14,32 +14,128 @@ import {
 import {formatOccupancyStatus} from "@/app/utils/LocaleUtils";
 import {ComparisonDialogState} from "@/app/_components/event-table/eventTableHelpers";
 
+const compactHeaderStackSx = {display: "flex", flexDirection: "column", lineHeight: 1.15, py: 0.25, minWidth: 0} as const;
+const compactHeaderTitleSx = {fontWeight: 600, fontSize: "0.78rem", whiteSpace: "nowrap"} as const;
+const compactHeaderUnitSx = {fontSize: "0.68rem", color: "text.secondary", fontWeight: 500, whiteSpace: "nowrap"} as const;
+const compactHeaderWrapSx = {
+    fontWeight: 600,
+    fontSize: "0.78rem",
+    lineHeight: 1.15,
+    whiteSpace: "normal",
+    wordBreak: "normal",
+    overflowWrap: "normal",
+} as const;
+
+const compactTimestampStackSx = {
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "center",
+    py: 0.25,
+    minWidth: 0,
+    fontVariantNumeric: "tabular-nums",
+} as const;
+const compactTimestampPrimarySx = {fontWeight: 500, fontSize: "0.81rem", lineHeight: 1.2, whiteSpace: "nowrap"} as const;
+const compactTimestampSecondarySx = {fontSize: "0.71rem", color: "text.secondary", lineHeight: 1.15, whiteSpace: "nowrap"} as const;
+
+const laneCellStackSx = {display: "flex", flexDirection: "column", justifyContent: "center", py: 0.5, minWidth: 0} as const;
+const laneCellTitleRowSx = {display: "flex", alignItems: "center", gap: 0.65, minWidth: 0} as const;
+const unreadAlarmDotSx = {
+    width: 8,
+    height: 8,
+    borderRadius: "50%",
+    bgcolor: "primary.main",
+    border: "1px solid transparent",
+    flexShrink: 0,
+} as const;
+const laneCellPrimarySx = {fontWeight: 600, fontSize: "0.83rem", lineHeight: 1.2, overflow: "hidden", textOverflow: "ellipsis"} as const;
+const laneCellNodeSx = {fontSize: "0.71rem", color: "text.secondary", lineHeight: 1.15, overflow: "hidden", textOverflow: "ellipsis"} as const;
+const numericCellSx = {fontVariantNumeric: "tabular-nums", fontWeight: 600, fontSize: "0.83rem"} as const;
+
+const statusPillBaseSx = {
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    px: 1.15,
+    py: 0.35,
+    borderRadius: "999px",
+    fontSize: "0.75rem",
+    fontWeight: 600,
+    lineHeight: 1.2,
+    letterSpacing: "0.01em",
+    whiteSpace: "nowrap",
+    maxWidth: "100%",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+} as const;
+const statusPillGammaSx = {...statusPillBaseSx, bgcolor: "error.main", color: "error.contrastText"} as const;
+const statusPillNeutronSx = {...statusPillBaseSx, bgcolor: "info.main", color: "info.contrastText"} as const;
+const statusPillGammaNeutronSx = {...statusPillBaseSx, bgcolor: "secondary.main", color: "secondary.contrastText"} as const;
+const statusPillNoneSx = {
+    ...statusPillBaseSx,
+    bgcolor: "action.hover",
+    color: "text.secondary",
+    border: "1px solid",
+    borderColor: "divider",
+} as const;
+
+const adjudicatedBaseSx = {
+    fontSize: "0.8rem",
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+} as const;
+const adjudicatedAutoSx = {...adjudicatedBaseSx, fontWeight: 600, color: "info.main"} as const;
+const adjudicatedYesSx = {...adjudicatedBaseSx, fontWeight: 600, color: "success.main"} as const;
+const adjudicatedNoSx = {...adjudicatedBaseSx, fontWeight: 400, color: "text.secondary"} as const;
+
+const emptyVehicleIdSx = {color: "text.secondary", fontSize: "0.8rem"} as const;
+const vehicleIdBtnBaseSx = {
+    appearance: "none",
+    background: "none",
+    border: "1px solid transparent",
+    borderRadius: 1,
+    px: 0.5,
+    py: 0.25,
+    cursor: "pointer",
+    fontFamily: "monospace",
+    fontSize: "0.8rem",
+    textDecoration: "underline",
+    textDecorationStyle: "dotted",
+    textUnderlineOffset: "2px",
+    minInlineSize: 0,
+    maxWidth: "100%",
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    "&:hover": {
+        bgcolor: "action.hover",
+        borderColor: "divider",
+    },
+    "&:focus-visible": {
+        outline: "2px solid",
+        outlineColor: "primary.main",
+        outlineOffset: "1px",
+    },
+} as const;
+const vehicleIdBtnOcrSx = {...vehicleIdBtnBaseSx, fontStyle: "italic", fontWeight: 500, color: "text.secondary"} as const;
+const vehicleIdBtnConfirmedSx = {...vehicleIdBtnBaseSx, fontStyle: "normal", fontWeight: 600, color: "primary.main"} as const;
+
 export function renderCompactHeader(label: string) {
     const unitMatch = label.match(/^(.*?)\s*(\([^)]+\))$/);
     if (unitMatch) {
         return (
-            <Box sx={{display: "flex", flexDirection: "column", lineHeight: 1.15, py: 0.25, minWidth: 0}}>
-                <Box component="span" sx={{fontWeight: 600, fontSize: "0.78rem", whiteSpace: "nowrap"}}>
+            <Box sx={compactHeaderStackSx}>
+                <Box component="span" sx={compactHeaderTitleSx}>
                     {unitMatch[1]}
                 </Box>
-                <Box component="span" sx={{fontSize: "0.68rem", color: "text.secondary", fontWeight: 500, whiteSpace: "nowrap"}}>
+                <Box component="span" sx={compactHeaderUnitSx}>
                     {unitMatch[2]}
                 </Box>
             </Box>
         );
     }
     return (
-        <Box
-            component="span"
-            sx={{
-                fontWeight: 600,
-                fontSize: "0.78rem",
-                lineHeight: 1.15,
-                whiteSpace: "normal",
-                wordBreak: "normal",
-                overflowWrap: "normal",
-            }}
-        >
+        <Box component="span" sx={compactHeaderWrapSx}>
             {label}
         </Box>
     );
@@ -50,11 +146,11 @@ export function renderCompactTimestamp(rawValue: unknown, locale: string) {
     const date = rawValue instanceof Date ? rawValue : new Date(String(rawValue));
     if (Number.isNaN(date.getTime())) return String(rawValue);
     return (
-        <Box sx={{display: "flex", flexDirection: "column", justifyContent: "center", py: 0.25, minWidth: 0, fontVariantNumeric: "tabular-nums"}}>
-            <Box component="span" className="alarm-cell-primary" sx={{fontWeight: 500, fontSize: "0.81rem", lineHeight: 1.2, whiteSpace: "nowrap"}}>
+        <Box sx={compactTimestampStackSx}>
+            <Box component="span" className="alarm-cell-primary" sx={compactTimestampPrimarySx}>
                 {date.toLocaleTimeString(locale)}
             </Box>
-            <Box component="span" sx={{fontSize: "0.71rem", color: "text.secondary", lineHeight: 1.15, whiteSpace: "nowrap"}}>
+            <Box component="span" sx={compactTimestampSecondarySx}>
                 {date.toLocaleDateString(locale)}
             </Box>
         </Box>
@@ -91,33 +187,26 @@ export function buildEventTableColumns({
             renderCell: params => {
                 const unread = isRowUnread(params.row);
                 return (
-                    <Box sx={{display: "flex", flexDirection: "column", justifyContent: "center", py: 0.5, minWidth: 0}}>
-                        <Box sx={{display: "flex", alignItems: "center", gap: 0.65, minWidth: 0}}>
+                    <Box sx={laneCellStackSx}>
+                        <Box sx={laneCellTitleRowSx}>
                             {unread && (
                                 <>
                                     <Box
                                         component="span"
                                         className="unread-alarm-dot"
                                         aria-hidden="true"
-                                        sx={{
-                                            width: 8,
-                                            height: 8,
-                                            borderRadius: "50%",
-                                            bgcolor: "primary.main",
-                                            border: "1px solid transparent",
-                                            flexShrink: 0,
-                                        }}
+                                        sx={unreadAlarmDotSx}
                                     />
                                     <Box component="span" className="visually-hidden">
                                         {`${t("unreadAlarm")} `}
                                     </Box>
                                 </>
                             )}
-                            <Box component="span" className="alarm-cell-primary" sx={{fontWeight: 600, fontSize: "0.83rem", lineHeight: 1.2, overflow: "hidden", textOverflow: "ellipsis"}}>
+                            <Box component="span" className="alarm-cell-primary" sx={laneCellPrimarySx}>
                                 {params.row.laneId}
                             </Box>
                         </Box>
-                        <Box component="span" sx={{fontSize: "0.71rem", color: "text.secondary", lineHeight: 1.15, overflow: "hidden", textOverflow: "ellipsis"}}>
+                        <Box component="span" sx={laneCellNodeSx}>
                             {params.row.parentNode}
                         </Box>
                     </Box>
@@ -132,7 +221,7 @@ export function buildEventTableColumns({
             sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("occupancyId")),
             renderCell: params => (
-                <Box component="span" className="alarm-cell-primary" sx={{fontVariantNumeric: "tabular-nums", fontWeight: 600, fontSize: "0.83rem"}}>
+                <Box component="span" className="alarm-cell-primary" sx={numericCellSx}>
                     {params.value}
                 </Box>
             ),
@@ -169,7 +258,7 @@ export function buildEventTableColumns({
             sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("maxGamma")),
             renderCell: params => (
-                <Box component="span" className="alarm-cell-primary" sx={{fontVariantNumeric: "tabular-nums", fontWeight: 600, fontSize: "0.83rem"}}>
+                <Box component="span" className="alarm-cell-primary" sx={numericCellSx}>
                     {params.value}
                 </Box>
             ),
@@ -182,7 +271,7 @@ export function buildEventTableColumns({
             sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("maxNeutron")),
             renderCell: params => (
-                <Box component="span" className="alarm-cell-primary" sx={{fontVariantNumeric: "tabular-nums", fontWeight: 600, fontSize: "0.83rem"}}>
+                <Box component="span" className="alarm-cell-primary" sx={numericCellSx}>
                     {params.value}
                 </Box>
             ),
@@ -200,45 +289,15 @@ export function buildEventTableColumns({
                 const isGamma = rawStatus === "Gamma";
                 const isNeutron = rawStatus === "Neutron";
                 const isGammaNeutron = rawStatus === "Gamma & Neutron" || (rawStatus !== "None" && !isGamma && !isNeutron);
+                const pillSx = isGamma
+                    ? statusPillGammaSx
+                    : isNeutron
+                        ? statusPillNeutronSx
+                        : isGammaNeutron
+                            ? statusPillGammaNeutronSx
+                            : statusPillNoneSx;
                 return (
-                    <Box
-                        component="span"
-                        className="status-pill"
-                        sx={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            px: 1.15,
-                            py: 0.35,
-                            borderRadius: "999px",
-                            fontSize: "0.75rem",
-                            fontWeight: 600,
-                            lineHeight: 1.2,
-                            letterSpacing: "0.01em",
-                            whiteSpace: "nowrap",
-                            maxWidth: "100%",
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            ...(isGamma && {
-                                bgcolor: "error.main",
-                                color: "error.contrastText",
-                            }),
-                            ...(isNeutron && {
-                                bgcolor: "info.main",
-                                color: "info.contrastText",
-                            }),
-                            ...(isGammaNeutron && {
-                                bgcolor: "secondary.main",
-                                color: "secondary.contrastText",
-                            }),
-                            ...(!isGamma && !isNeutron && !isGammaNeutron && {
-                                bgcolor: "action.hover",
-                                color: "text.secondary",
-                                border: "1px solid",
-                                borderColor: "divider",
-                            }),
-                        }}
-                    >
+                    <Box component="span" className="status-pill" sx={pillSx}>
                         {params.formattedValue ?? formatOccupancyStatus(rawStatus, t)}
                     </Box>
                 );
@@ -267,14 +326,7 @@ export function buildEventTableColumns({
                 return (
                     <Box
                         component="span"
-                        sx={{
-                            fontSize: "0.8rem",
-                            fontWeight: isAuto || isYes ? 600 : 400,
-                            color: isAuto ? "info.main" : isYes ? "success.main" : "text.secondary",
-                            whiteSpace: "nowrap",
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                        }}
+                        sx={isAuto ? adjudicatedAutoSx : isYes ? adjudicatedYesSx : adjudicatedNoSx}
                     >
                         {params.formattedValue}
                     </Box>
@@ -304,7 +356,7 @@ export function buildEventTableColumns({
                 const value = params.row.vehicleId;
                 if (!value) {
                     return (
-                        <Box component="span" sx={{color: "text.secondary", fontSize: "0.8rem"}}>
+                        <Box component="span" sx={emptyVehicleIdSx}>
                             —
                         </Box>
                     );
@@ -328,37 +380,7 @@ export function buildEventTableColumns({
                                     highlightObsId: params.row.occupancyObsId,
                                 });
                             }}
-                            sx={{
-                                appearance: "none",
-                                background: "none",
-                                border: "1px solid transparent",
-                                borderRadius: 1,
-                                px: 0.5,
-                                py: 0.25,
-                                cursor: "pointer",
-                                fontFamily: "monospace",
-                                fontStyle: params.row.vehicleIdFromOcr ? "italic" : "normal",
-                                fontWeight: params.row.vehicleIdFromOcr ? 500 : 600,
-                                fontSize: "0.8rem",
-                                color: params.row.vehicleIdFromOcr ? "text.secondary" : "primary.main",
-                                textDecoration: "underline",
-                                textDecorationStyle: "dotted",
-                                textUnderlineOffset: "2px",
-                                minInlineSize: 0,
-                                maxWidth: "100%",
-                                whiteSpace: "nowrap",
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                                "&:hover": {
-                                    bgcolor: "action.hover",
-                                    borderColor: "divider",
-                                },
-                                "&:focus-visible": {
-                                    outline: "2px solid",
-                                    outlineColor: "primary.main",
-                                    outlineOffset: "1px",
-                                },
-                            }}
+                            sx={params.row.vehicleIdFromOcr ? vehicleIdBtnOcrSx : vehicleIdBtnConfirmedSx}
                         >
                             {label}
                         </Box>

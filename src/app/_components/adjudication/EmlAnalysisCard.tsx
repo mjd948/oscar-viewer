@@ -199,10 +199,11 @@ export default function EmlAnalysisCard(props: {
                 <Stack
                     direction="row"
                     spacing={1}
-                    alignItems="center"
-                    flexWrap="wrap"
                     useFlexGap
-                >
+                    sx={{
+                        alignItems: "center",
+                        flexWrap: "wrap"
+                    }}>
                     <Typography variant="h6" sx={{mr: 0.5}}>
                         {t("emlAnalysisTitle")}
                     </Typography>
@@ -225,38 +226,88 @@ export default function EmlAnalysisCard(props: {
 
                 <Grid container spacing={1.5} sx={{width: "100%", m: 0}}>
                     {releasePct !== null && (
-                        <Grid item xs={6} sm={4} md={3} sx={{minWidth: 0}}>
-                            <Typography variant="caption" color="text.secondary" display="block">
+                        <Grid
+                            sx={{minWidth: 0}}
+                            size={{
+                                xs: 6,
+                                sm: 4,
+                                md: 3
+                            }}>
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    color: "text.secondary",
+                                    display: "block"
+                                }}>
                                 {t("emlReleaseProb")}
                             </Typography>
-                            <Typography variant="body2" fontWeight={600}>
+                            <Typography variant="body2" sx={{
+                                fontWeight: 600
+                            }}>
                                 {releasePct}
                             </Typography>
                         </Grid>
                     )}
                     {investigatePct !== null && (
-                        <Grid item xs={6} sm={4} md={3} sx={{minWidth: 0}}>
-                            <Typography variant="caption" color="text.secondary" display="block">
+                        <Grid
+                            sx={{minWidth: 0}}
+                            size={{
+                                xs: 6,
+                                sm: 4,
+                                md: 3
+                            }}>
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    color: "text.secondary",
+                                    display: "block"
+                                }}>
                                 {t("emlInvestigateProb")}
                             </Typography>
-                            <Typography variant="body2" fontWeight={600}>
+                            <Typography variant="body2" sx={{
+                                fontWeight: 600
+                            }}>
                                 {investigatePct}
                             </Typography>
                         </Grid>
                     )}
                     {typeof summary.primaryThreshold === "number" && Number.isFinite(summary.primaryThreshold) && (
-                        <Grid item xs={6} sm={4} md={3} sx={{minWidth: 0}}>
-                            <Typography variant="caption" color="text.secondary" display="block">
+                        <Grid
+                            sx={{minWidth: 0}}
+                            size={{
+                                xs: 6,
+                                sm: 4,
+                                md: 3
+                            }}>
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    color: "text.secondary",
+                                    display: "block"
+                                }}>
                                 {t("emlPrimaryThreshold")}
                             </Typography>
-                            <Typography variant="body2" fontWeight={600}>
+                            <Typography variant="body2" sx={{
+                                fontWeight: 600
+                            }}>
                                 {summary.primaryThreshold}
                             </Typography>
                         </Grid>
                     )}
                     {modelText && (
-                        <Grid item xs={12} sm={6} md={3} sx={{minWidth: 0}}>
-                            <Typography variant="caption" color="text.secondary" display="block">
+                        <Grid
+                            sx={{minWidth: 0}}
+                            size={{
+                                xs: 12,
+                                sm: 6,
+                                md: 3
+                            }}>
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    color: "text.secondary",
+                                    display: "block"
+                                }}>
                                 {t("emlModelAndVersion")}
                             </Typography>
                             <Typography variant="body2" sx={{overflowWrap: "anywhere"}}>
@@ -265,18 +316,40 @@ export default function EmlAnalysisCard(props: {
                         </Grid>
                     )}
                     {(summary.overallSourceType || hasSourceProbs) && (
-                        <Grid item xs={12} md={8} sx={{minWidth: 0}}>
-                            <Typography variant="caption" color="text.secondary" display="block">
+                        <Grid
+                            sx={{minWidth: 0}}
+                            size={{
+                                xs: 12,
+                                md: 8
+                            }}>
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    color: "text.secondary",
+                                    display: "block"
+                                }}>
                                 {t("emlOverallSource")}
                             </Typography>
                             <Box sx={{minWidth: 0}}>
                                 {summary.overallSourceType && (
-                                    <Typography component="span" variant="body2" fontWeight={600} sx={{mr: 1}}>
+                                    <Typography
+                                        component="span"
+                                        variant="body2"
+                                        sx={{
+                                            fontWeight: 600,
+                                            mr: 1
+                                        }}>
                                         {summary.overallSourceType}
                                     </Typography>
                                 )}
                                 {hasSourceProbs && (
-                                    <Typography component="span" variant="body2" color="text.secondary" sx={{overflowWrap: "anywhere"}}>
+                                    <Typography
+                                        component="span"
+                                        variant="body2"
+                                        sx={{
+                                            color: "text.secondary",
+                                            overflowWrap: "anywhere"
+                                        }}>
                                         ({t("emlSourceProbabilities", {
                                             norm: normPct,
                                             nonEmitting: nonEmitPct,
@@ -288,8 +361,18 @@ export default function EmlAnalysisCard(props: {
                         </Grid>
                     )}
                     {typeof summary.vehicleLength === "number" && summary.vehicleLength > 0 && (
-                        <Grid item xs={12} md={4} sx={{minWidth: 0}}>
-                            <Typography variant="caption" color="text.secondary" display="block">
+                        <Grid
+                            sx={{minWidth: 0}}
+                            size={{
+                                xs: 12,
+                                md: 4
+                            }}>
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    color: "text.secondary",
+                                    display: "block"
+                                }}>
                                 {t("emlVehicleMetrics")}
                             </Typography>
                             <Typography variant="body2">

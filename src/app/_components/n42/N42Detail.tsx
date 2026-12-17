@@ -359,7 +359,7 @@ export default function N42Detail(props: {
 
     return (
         <Grid container spacing={2} sx={{width: '100%'}} data-testid="n42-report-section">
-            <Grid item xs={12}>
+            <Grid size={12}>
                 <Box sx={{display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
                     <IconButton aria-label={t('previousReport')} onClick={handlePrevPage} disabled={safePage === 0}>
                         <NavigateBeforeIcon/>
@@ -380,7 +380,7 @@ export default function N42Detail(props: {
             </Grid>
 
             {(activeFile.alarmReports.length > 0 || effectiveDeviceSelection.matches.length > 0) && (
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <Paper
                         variant="outlined"
                         data-testid="n42-device-alarm-summary"
@@ -389,14 +389,24 @@ export default function N42Detail(props: {
                         <Stack
                             direction={{ xs: "column", sm: "row" }}
                             spacing={1.5}
-                            alignItems={{ xs: "flex-start", sm: "center" }}
-                            justifyContent="space-between"
-                        >
+                            sx={{
+                                alignItems: { xs: "flex-start", sm: "center" },
+                                justifyContent: "space-between"
+                            }}>
                             <Stack spacing={0.75}>
-                                <Typography variant="subtitle2" fontWeight={700}>
+                                <Typography variant="subtitle2" sx={{
+                                    fontWeight: 700
+                                }}>
                                     {t("n42DeviceIdentifiedResults")}
                                 </Typography>
-                                <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center">
+                                <Stack
+                                    direction="row"
+                                    spacing={1}
+                                    useFlexGap
+                                    sx={{
+                                        flexWrap: "wrap",
+                                        alignItems: "center"
+                                    }}>
                                     {effectiveDeviceSelection.matches.length > 0
                                         ? effectiveDeviceSelection.matches.map((match) => (
                                             <Chip
@@ -445,10 +455,16 @@ export default function N42Detail(props: {
                 </Grid>
             )}
 
-            <Grid item xs={12}>
-                <Grid container direction="row" marginTop={1} spacing={4}>
+            <Grid size={12}>
+                <Grid container direction="row" spacing={4} sx={{
+                    marginTop: 1
+                }}>
                     {activeFile.foregroundReports.length > 0 && (
-                        <Grid item xs={12} md={activeFile.backgroundReports.length > 0 ? 6 : 12}>
+                        <Grid
+                            size={{
+                                xs: 12,
+                                md: activeFile.backgroundReports.length > 0 ? 6 : 12
+                            }}>
                             <N42ChartPlayback
                                 reports={activeFile.foregroundReports}
                                 title={t('foregroundSpectrum')}
@@ -459,7 +475,11 @@ export default function N42Detail(props: {
                     )}
 
                     {activeFile.backgroundReports.length > 0 && (
-                        <Grid item xs={12} md={activeFile.foregroundReports.length > 0 ? 6 : 12}>
+                        <Grid
+                            size={{
+                                xs: 12,
+                                md: activeFile.foregroundReports.length > 0 ? 6 : 12
+                            }}>
                             <N42ChartPlayback
                                 reports={activeFile.backgroundReports}
                                 title={t('backgroundSpectrum')}

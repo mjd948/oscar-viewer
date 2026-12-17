@@ -177,10 +177,23 @@ export default function HostAdminSystemLogsCard({
             <Stack spacing={2}>
                 {/* Host Readiness Check */}
                 <Box>
-                    <Typography variant="subtitle2" component="h4" fontWeight={700} sx={{ mb: 1 }}>
+                    <Typography
+                        variant="subtitle2"
+                        component="h4"
+                        sx={{
+                            fontWeight: 700,
+                            mb: 1
+                        }}>
                         {t('hostAdminHostCheckTitle')}
                     </Typography>
-                    <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
+                    <Stack
+                        direction="row"
+                        spacing={1.5}
+                        useFlexGap
+                        sx={{
+                            alignItems: "center",
+                            flexWrap: "wrap"
+                        }}>
                         <Button
                             type="button"
                             size="small"
@@ -207,7 +220,15 @@ export default function HostAdminSystemLogsCard({
 
                     {hostCheckItems.length > 0 && (
                         <Box sx={{ mt: 1.5 }} data-testid="host-admin-host-check-list">
-                            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mb: 1 }}>
+                            <Stack
+                                direction="row"
+                                spacing={1}
+                                useFlexGap
+                                sx={{
+                                    alignItems: "center",
+                                    flexWrap: "wrap",
+                                    mb: 1
+                                }}>
                                 <Chip
                                     size="small"
                                     color="success"
@@ -223,7 +244,9 @@ export default function HostAdminSystemLogsCard({
                                     color="error"
                                     label={`${t('hostAdminHostCheckFail')}: ${hostCheckCounts.fail}`}
                                 />
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t('hostAdminHostCheckSummary', {
                                         pass: hostCheckCounts.pass,
                                         warn: hostCheckCounts.warn,
@@ -294,10 +317,23 @@ export default function HostAdminSystemLogsCard({
 
                 {/* Host Health Telemetry */}
                 <Box>
-                    <Typography variant="subtitle2" component="h4" fontWeight={700} sx={{ mb: 1 }}>
+                    <Typography
+                        variant="subtitle2"
+                        component="h4"
+                        sx={{
+                            fontWeight: 700,
+                            mb: 1
+                        }}>
                         {t('hostAdminHostHealthTitle')}
                     </Typography>
-                    <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
+                    <Stack
+                        direction="row"
+                        spacing={1.5}
+                        useFlexGap
+                        sx={{
+                            alignItems: "center",
+                            flexWrap: "wrap"
+                        }}>
                         <Button
                             type="button"
                             size="small"
@@ -333,21 +369,33 @@ export default function HostAdminSystemLogsCard({
                     <>
                         <Divider />
                         <Box data-testid="host-admin-wsl-vhdx-section">
-                            <Typography variant="subtitle2" component="h4" fontWeight={700} sx={{ mb: 0.5 }}>
+                            <Typography
+                                variant="subtitle2"
+                                component="h4"
+                                sx={{
+                                    fontWeight: 700,
+                                    mb: 0.5
+                                }}>
                                 {t('hostAdminVhdxTitle')}
                             </Typography>
-                            <Typography variant="body2" color="text.secondary" sx={{ mb: 1.25 }}>
+                            <Typography
+                                variant="body2"
+                                sx={{
+                                    color: "text.secondary",
+                                    mb: 1.25
+                                }}>
                                 {t('hostAdminVhdxDesc')}
                             </Typography>
                             {(vhdxPhysicalLabel || vhdxExt4Label || vhdxSlackLabel) && (
                                 <Stack
                                     direction="row"
                                     spacing={1}
-                                    flexWrap="wrap"
                                     useFlexGap
-                                    sx={{ mb: 1.5 }}
                                     data-testid="host-admin-wsl-vhdx-stats"
-                                >
+                                    sx={{
+                                        flexWrap: "wrap",
+                                        mb: 1.5
+                                    }}>
                                     {vhdxPhysicalLabel && (
                                         <Chip
                                             size="small"
@@ -376,10 +424,11 @@ export default function HostAdminSystemLogsCard({
                             <Stack
                                 direction={{ xs: 'column', sm: 'row' }}
                                 spacing={1.25}
-                                alignItems={{ xs: 'stretch', sm: 'center' }}
-                                flexWrap="wrap"
                                 useFlexGap
-                            >
+                                sx={{
+                                    alignItems: { xs: 'stretch', sm: 'center' },
+                                    flexWrap: "wrap"
+                                }}>
                                 <FormControl size="small" sx={{ minInlineSize: 220 }}>
                                     <InputLabel id={`${idPrefix}-vhdx-wait-label`}>
                                         {t('hostAdminVhdxWaitLabel')}
@@ -433,16 +482,23 @@ export default function HostAdminSystemLogsCard({
                     aria-label={t('hostAdminLogsTitle')}
                     noValidate
                 >
-                    <Typography variant="subtitle2" component="h4" fontWeight={700} sx={{ mb: 1 }}>
+                    <Typography
+                        variant="subtitle2"
+                        component="h4"
+                        sx={{
+                            fontWeight: 700,
+                            mb: 1
+                        }}>
                         {t('hostAdminLogsTitle')}
                     </Typography>
                     <Stack
                         direction={{ xs: 'column', sm: 'row' }}
                         spacing={1.25}
-                        alignItems={{ xs: 'stretch', sm: 'flex-start' }}
-                        flexWrap="wrap"
                         useFlexGap
-                    >
+                        sx={{
+                            alignItems: { xs: 'stretch', sm: 'flex-start' },
+                            flexWrap: "wrap"
+                        }}>
                         <FormControl size="small" sx={{ minInlineSize: 210 }}>
                             <InputLabel id={`${idPrefix}-logs-service-label`}>
                                 {t('hostAdminLogsServiceLabel')}
@@ -480,7 +536,9 @@ export default function HostAdminSystemLogsCard({
                             }}
                             sx={{ inlineSize: { xs: '100%', sm: 140 } }}
                             data-testid="host-admin-logs-tail"
-                            inputProps={{ inputMode: 'numeric', autoCorrect: 'off' }}
+                            slotProps={{
+                                htmlInput: { inputMode: 'numeric', autoCorrect: 'off' }
+                            }}
                         />
 
                         <Button

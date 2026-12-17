@@ -174,7 +174,14 @@ export default function MyAccountPasskeysPanel({
                             <Typography variant="h6" gutterBottom>
                                 {copy.accountSummaryTitle}
                             </Typography>
-                            <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap alignItems="center">
+                            <Stack
+                                direction="row"
+                                spacing={1.5}
+                                useFlexGap
+                                sx={{
+                                    flexWrap: "wrap",
+                                    alignItems: "center"
+                                }}>
                                 <Chip label={`${session.displayName} (@${session.username})`} color="primary" />
                                 <Chip
                                     label={copy.roles[session.primaryRole]?.label || session.primaryRole}
@@ -221,7 +228,9 @@ export default function MyAccountPasskeysPanel({
                                 <Typography id="my-passkeys-heading" variant="h6">
                                     {copy.passkeysTitle}
                                 </Typography>
-                                <Typography variant="body2" color="text.secondary">
+                                <Typography variant="body2" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {copy.passkeysSubtitle}
                                 </Typography>
                             </Box>
@@ -231,14 +240,18 @@ export default function MyAccountPasskeysPanel({
                             )}
 
                             {passkeySupported && rpSupported && (
-                                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ sm: 'center' }}>
+                                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{
+                                    alignItems: { sm: 'center' }
+                                }}>
                                     <TextField
                                         size="small"
                                         label={copy.passkeyNicknameLabel}
                                         value={newPasskeyName}
                                         onChange={(e) => setNewPasskeyName(e.target.value)}
-                                        inputProps={{ maxLength: 64 }}
                                         sx={{ flex: 1 }}
+                                        slotProps={{
+                                            htmlInput: { maxLength: 64 }
+                                        }}
                                     />
                                     <Button
                                         variant="contained"
@@ -269,7 +282,9 @@ export default function MyAccountPasskeysPanel({
                             />
 
                             {(!passkeyData || passkeyData.passkeys.length === 0) ? (
-                                <Typography variant="body2" color="text.secondary">
+                                <Typography variant="body2" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {copy.noPasskeysYet}
                                 </Typography>
                             ) : (
@@ -294,7 +309,9 @@ export default function MyAccountPasskeysPanel({
                                                 <TableRow key={pk.id}>
                                                     <TableCell sx={{ fontWeight: 600 }}>{pk.name}</TableCell>
                                                     <TableCell>
-                                                        <Stack direction="row" spacing={1} alignItems="center">
+                                                        <Stack direction="row" spacing={1} sx={{
+                                                            alignItems: "center"
+                                                        }}>
                                                             <span>{pk.authenticatorLabel}</span>
                                                             <Chip
                                                                 size="small"
@@ -306,7 +323,9 @@ export default function MyAccountPasskeysPanel({
                                                     <TableCell>{formatDateTime(pk.createdAt, locale)}</TableCell>
                                                     <TableCell>{formatDateTime(pk.lastUsedAt, locale)}</TableCell>
                                                     <TableCell align="right">
-                                                        <Stack direction="row" spacing={1} justifyContent="flex-end">
+                                                        <Stack direction="row" spacing={1} sx={{
+                                                            justifyContent: "flex-end"
+                                                        }}>
                                                             <Button
                                                                 size="small"
                                                                 startIcon={<EditRoundedIcon fontSize="small" />}
@@ -368,7 +387,9 @@ export default function MyAccountPasskeysPanel({
                                 <Stack spacing={2} sx={{ maxWidth: 540 }}>
                                     <Box>
                                         <Typography variant="h6">{copy.changePasswordTitle}</Typography>
-                                        <Typography variant="body2" color="text.secondary">
+                                        <Typography variant="body2" sx={{
+                                            color: "text.secondary"
+                                        }}>
                                             {copy.changePasswordDesc}
                                         </Typography>
                                     </Box>
@@ -379,11 +400,13 @@ export default function MyAccountPasskeysPanel({
                                         value={currentPassword}
                                         onChange={(e) => setCurrentPassword(e.target.value)}
                                         autoComplete="current-password"
-                                        inputProps={{
-                                            spellCheck: false,
-                                            autoCorrect: 'off',
-                                            autoCapitalize: 'none',
-                                            'data-testid': 'current-password-input',
+                                        slotProps={{
+                                            htmlInput: {
+                                                spellCheck: false,
+                                                autoCorrect: 'off',
+                                                autoCapitalize: 'none',
+                                                'data-testid': 'current-password-input',
+                                            }
                                         }}
                                     />
                                     <TextField
@@ -393,13 +416,15 @@ export default function MyAccountPasskeysPanel({
                                         value={newPassword}
                                         onChange={(e) => setNewPassword(e.target.value)}
                                         autoComplete="new-password"
-                                        inputProps={{
-                                            minLength: 14,
-                                            maxLength: 512,
-                                            spellCheck: false,
-                                            autoCorrect: 'off',
-                                            autoCapitalize: 'none',
-                                            'data-testid': 'new-password-input',
+                                        slotProps={{
+                                            htmlInput: {
+                                                minLength: 14,
+                                                maxLength: 512,
+                                                spellCheck: false,
+                                                autoCorrect: 'off',
+                                                autoCapitalize: 'none',
+                                                'data-testid': 'new-password-input',
+                                            }
                                         }}
                                     />
                                     <TextField
@@ -409,13 +434,15 @@ export default function MyAccountPasskeysPanel({
                                         value={confirmPassword}
                                         onChange={(e) => setConfirmPassword(e.target.value)}
                                         autoComplete="new-password"
-                                        inputProps={{
-                                            minLength: 14,
-                                            maxLength: 512,
-                                            spellCheck: false,
-                                            autoCorrect: 'off',
-                                            autoCapitalize: 'none',
-                                            'data-testid': 'confirm-password-input',
+                                        slotProps={{
+                                            htmlInput: {
+                                                minLength: 14,
+                                                maxLength: 512,
+                                                spellCheck: false,
+                                                autoCorrect: 'off',
+                                                autoCapitalize: 'none',
+                                                'data-testid': 'confirm-password-input',
+                                            }
                                         }}
                                     />
                                     <Stack direction="row" spacing={1.5}>
@@ -449,7 +476,9 @@ export default function MyAccountPasskeysPanel({
                         label={copy.colName}
                         value={renameTarget?.name || ''}
                         onChange={(e) => setRenameTarget((prev) => (prev ? { ...prev, name: e.target.value } : null))}
-                        inputProps={{ maxLength: 64 }}
+                        slotProps={{
+                            htmlInput: { maxLength: 64 }
+                        }}
                     />
                 </DialogContent>
                 <DialogActions>

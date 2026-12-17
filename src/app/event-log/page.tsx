@@ -31,14 +31,17 @@ export default function EventLogPage() {
 
     return (
         <Grid container spacing={2} sx={{ minInlineSize: 0 }}>
-            <Grid item xs={12} sx={{ minInlineSize: 0 }}>
+            <Grid sx={{ minInlineSize: 0 }} size={12}>
                 <Stack
                     direction={{xs: "column", md: "row"}}
                     spacing={2}
-                    justifyContent="space-between"
-                    alignItems={{md: "flex-start"}}
-                >
-                    <Stack direction="row" spacing={1.25} alignItems="center">
+                    sx={{
+                        justifyContent: "space-between",
+                        alignItems: {md: "flex-start"}
+                    }}>
+                    <Stack direction="row" spacing={1.25} sx={{
+                        alignItems: "center"
+                    }}>
                         <PlatformIconBadge iconKey="events" size="header" />
                         <Typography variant="h4">
                             { t('events') }
@@ -48,7 +51,7 @@ export default function EventLogPage() {
                 </Stack>
             </Grid>
 
-            <Grid item xs={12} sx={{ gap: 2, minInlineSize: 0 }}>
+            <Grid sx={{ gap: 2, minInlineSize: 0 }} size={12}>
                 <Paper variant='outlined' sx={{ padding: 0 }}>
                     <Suspense fallback={null}>
                         <EventLogTableWithParams laneMap={laneMap} />

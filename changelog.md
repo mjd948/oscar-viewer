@@ -1,5 +1,30 @@
+## 4.5.12 (2026-12-16)
+- Added accessible exclusive `Video | Pictures` event media toggle in `RetainedEventMedia` defaulting to Video when both clip and retained snapshots exist (deferring JPEG fetches until Pictures is opened) and hiding the toggle / auto-showing Pictures once the clip ages out.
+- Added `StorageMaintenanceHealthCard` and top-level degraded alert banner on `/health` surfacing backend Parquet compaction, retained-media scanner, and storage-pressure cleanup consecutive failures across all 11 supported languages.
+- Updated `vite` devDependency to `^8.4.4` (`0` npm audit advisories) and synced 11-locale help/What's New metadata to OSCAR `4.5.12`.
+
+## 4.5.11 — 2026-12-16
+### Multi-Operator Live Wallboard Sync & Media Hold Resilience
+- Added `useAdjudicationSync` polling the zero-database `/sensorhub/oscar/diagnostics/adjudication-events?since=` revision log while tabs are visible, paired with same-origin `BroadcastChannel` notifications from `EventPreview`, `AdjudicationDetail`, and `useEventTableBulkActions`, so dashboards, wallboards, and the Global Active Alarm Banner immediately remove alarms adjudicated by other workstations, other tabs, or automated EML / extended-occupancy rules without reloading.
+- Updated `EventTable` real-time identity resolution to immediately remove EML-resolved rows from `alarmtable` and dismiss matching Global Active Alarm Banner pills instead of leaving stale rows queued on never-reloaded wallboards.
+- Updated `EventDataSlice.dismissAlarmBannerEvent` to match entries by `id`, `eventId`, or `eventData.occupancyObsId`, and wired `GlobalActiveAlarmBanner` to auto-dismiss pills when remote adjudications arrive on non-dashboard routes.
+- Normalized legacy retained-media manifests with `hold.active === true` and `hold.placedAt == null` to `createdAt` in `RetainedMedia.ts`, matching the backend resilience fix.
+- Updated all 11 localized in-app Operator Quick Guide titles (`dialogTitle`), `WhatsNewCatalog` (`CURRENT_WHATS_NEW_RELEASE_ID = '4.5.11'`), and Video Guide `#31` artifact references to OSCAR `4.5.11`.
+
+## 4.5.10 2026-12-16
+### Documentation & Release Metadata
+- Updated all 11 localized in-app Operator Quick Guide titles (`dialogTitle`), `WhatsNewCatalog` (`CURRENT_WHATS_NEW_RELEASE_ID = '4.5.10'`), and Video Guide `#31` summaries to OSCAR `4.5.10` covering both `server` (headless) and `desktop` (standalone workstation) Ubuntu Autoinstall USB profiles and linking refreshed Video Guide `#09` for the post-occupancy multi-pill Global Alarm Banner.
+
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
+
+## 4.5.9 — 2026-12-16
+- **Material UI v9 & MUI X v9 Frontend Platform Modernization (`ORNL/oscar-viewer#171`, superseding `#150`, `#152`, `#153`):**
+  - Upgraded `@mui/material`, `@mui/icons-material`, `@mui/system`, `@mui/lab`, `@mui/x-data-grid`, and `@mui/x-date-pickers` from MUI `v5` / MUI X `v7` to MUI `v9.6.0` and MUI X `v9.0.1` alongside `@mui/x-internals` `v9.0.1`, eliminating legacy `v5`/`v7` peer workarounds and reducing the webpack client chunk graph from `223` to `198` chunks.
+  - Migrated all `DataGrid` selection models to MUI X v9's `{ type: 'include' | 'exclude', ids: Set<GridRowId> }` API with `disableRowSelectionExcludeModel` and a defensive `resolveVisibleSelectionKeys()` helper preserving the exact Neutron bulk-adjudication safety contract (`bulk-neutron-confirm-checkbox` confirmation required before bulk submission, server-side auto-adjudication never touching Neutron).
+  - Updated `CustomToolbar` to MUI X v9's WAI-ARIA roving-tabindex `<Toolbar>` / `<ToolbarButton>` / `<ColumnsPanelTrigger>` / `<FilterPanelTrigger>` / `<ExportCsv>` / `<ExportPrint>` primitives with explicit `showToolbar` on every toolbar-enabled `DataGrid`, enforced by `scripts/validate-ui-invariants.js`.
+  - Migrated `DateTimePicker` / `DatePicker` to MUI X v9's accessible DOM input (`enableAccessibleFieldDOMStructure` default), `slotProps` / `slots` (`Grid2` -> unified `Grid`, `ListItem button` -> `ListItemButton`, `Timeline` -> `<Stack>` in `ChartTimeHighlight`), hoisted static `sx` constants on 50-lane tables, direct subpath icon imports across all 31 barrel files, DRY `AdminDialogSelect` / `SchemaDrivenConfigForm` `slotProps` merging for native `<dialog>` top-layer popovers, global `MuiStack` `useFlexGap: true`, and lazy-loaded MUI X v9 DataGrid + DatePicker locales for 10 of 11 OSCAR languages (`en` eager + `es/fr/el/zh/hi/ar/bn/pt/ru` dynamic chunks, with `ur` gracefully falling back to `enUS`).
+  - Added explicit `data-testid="next-camera-btn"` and `aria-label` attributes on camera-cycling buttons and expanded Cypress component coverage (`MuiV9MigrationGuardrails.cy.tsx`, `74/74` specs, `629/629` tests).
 
 ## 4.5.8 — 2026-12-15
 - **Release Metadata Synchronization (`ORNL/oscar` v4.5.8):**

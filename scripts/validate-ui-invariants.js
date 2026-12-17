@@ -254,6 +254,29 @@ function checkServerPagedDataGrids(relPath, code, errors) {
     return serverPagedCount;
 }
 
+function checkCustomToolbarDataGrids(relPath, code, errors) {
+    const importsCustomToolbar = /CustomToolbar/.test(code);
+    if (!importsCustomToolbar) {
+        return 0;
+    }
+    let toolbarGridCount = 0;
+    const hasToolbarSlotRe = /\bslots\s*=\s*\{[\s\S]*?(?:toolbar\s*:\s*CustomToolbar|EVENT_TABLE_SLOTS|NATIONAL_SLOTS)/;
+    const hasShowToolbarRe = /\bshowToolbar(?:\s*=\s*\{\s*true\s*\}|(?=[\s/>]))/;
+
+    for (const tag of extractDataGridOpeningTags(code)) {
+        if (!hasToolbarSlotRe.test(tag.tagText)) {
+            continue;
+        }
+        toolbarGridCount++;
+        if (!hasShowToolbarRe.test(tag.tagText)) {
+            errors.push(
+                `${relPath}:${tag.line}: <${tag.component}> with CustomToolbar must explicitly pass showToolbar (required in MUI X v9)`,
+            );
+        }
+    }
+    return toolbarGridCount;
+}
+
 function checkAlarmAudioMounts(relPath, code, errors) {
     const mountRe = /<AlarmAudio(?=[\s/>])/g;
     let count = 0;
@@ -395,6 +418,31 @@ function runSelfTest() {
     assert.strictEqual(goodGrids, 2);
     assert.strictEqual(goodGridErrors.length, 0, `Unexpected DataGrid errors: ${goodGridErrors.join('; ')}`);
 
+    // 3b. CustomToolbar DataGrid showToolbar guard (MUI X v9)
+    const missingToolbarErrors = [];
+    const badToolbarGrids = checkCustomToolbarDataGrids(
+        'src/app/BadToolbarGrid.tsx',
+        stripJsComments(`
+            import CustomToolbar from '@/app/_components/CustomToolbar';
+            export const X = () => <DataGrid slots={{ toolbar: CustomToolbar }} />;
+        `),
+        missingToolbarErrors,
+    );
+    assert.strictEqual(badToolbarGrids, 1);
+    assert.strictEqual(missingToolbarErrors.length, 1);
+
+    const goodToolbarErrors = [];
+    const goodToolbarGrids = checkCustomToolbarDataGrids(
+        'src/app/GoodToolbarGrid.tsx',
+        stripJsComments(`
+            import CustomToolbar from '@/app/_components/CustomToolbar';
+            export const X = () => <DataGrid showToolbar slots={{ toolbar: CustomToolbar }} />;
+        `),
+        goodToolbarErrors,
+    );
+    assert.strictEqual(goodToolbarGrids, 1);
+    assert.strictEqual(goodToolbarErrors.length, 0);
+
     // 4. AlarmAudio mount guard
     const audioErrors = [];
     checkAlarmAudioMounts('src/app/Widget.tsx', stripJsComments('export const W = () => <AlarmAudio />;'), audioErrors);
@@ -504,6 +552,7 @@ function main() {
     let tsxCount = 0;
     let cssCount = 0;
     let serverPagedDataGridCount = 0;
+    let customToolbarDataGridCount = 0;
     let alarmAudioMountCount = 0;
     let diagnosticsMetricCallCount = 0;
 
@@ -524,6 +573,7 @@ function main() {
             checkHiddenScrollbars(relPath, code, errors);
             checkAdminSchemaAndDialogInvariants(relPath, code, errors);
             serverPagedDataGridCount += checkServerPagedDataGrids(relPath, code, errors);
+            customToolbarDataGridCount += checkCustomToolbarDataGrids(relPath, code, errors);
             alarmAudioMountCount += checkAlarmAudioMounts(relPath, code, errors);
         } else if (ext === '.css') {
             cssCount++;
@@ -542,6 +592,11 @@ function main() {
     if (serverPagedDataGridCount < 2) {
         errors.push(
             `Expected to audit >= 2 server-paginated <DataGrid paginationMode="server"> tables, found ${serverPagedDataGridCount}`,
+        );
+    }
+    if (customToolbarDataGridCount < 3) {
+        errors.push(
+            `Expected to audit >= 3 CustomToolbar <DataGrid showToolbar> tables, found ${customToolbarDataGridCount}`,
         );
     }
     if (alarmAudioMountCount !== 1) {
@@ -564,7 +619,7 @@ function main() {
     }
 
     console.log(
-        `UI invariants passed (${tsxCount} .tsx, ${cssCount} .css, ${serverPagedDataGridCount} server-paged DataGrid(s), ${alarmAudioMountCount} global AlarmAudio mount, ${diagnosticsMetricCallCount} diagnostic metric lookups).`,
+        `UI invariants passed (${tsxCount} .tsx, ${cssCount} .css, ${serverPagedDataGridCount} server-paged DataGrid(s), ${customToolbarDataGridCount} CustomToolbar DataGrid(s), ${alarmAudioMountCount} global AlarmAudio mount, ${diagnosticsMetricCallCount} diagnostic metric lookups).`,
     );
 }
 

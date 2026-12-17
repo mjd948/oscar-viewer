@@ -40,12 +40,16 @@ export default function BackupRecoveryPanel({
         <Stack spacing={2.5}>
             <Box>
                 <Typography variant="h6">{copy.recoveryHeader}</Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                }}>
                     {copy.recoverySubheader}
                 </Typography>
             </Box>
 
-            <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
+            <Stack direction="row" spacing={1.5} useFlexGap sx={{
+                flexWrap: "wrap"
+            }}>
                 <Chip
                     color={recovery.identityStorePersisted ? 'success' : 'warning'}
                     label="Persistent Sessions & Passkeys (.moduledata/oscar-identity.json)"
@@ -58,37 +62,61 @@ export default function BackupRecoveryPanel({
             </Stack>
 
             <Grid container spacing={2}>
-                <Grid item xs={12} md={4}>
+                <Grid
+                    size={{
+                        xs: 12,
+                        md: 4
+                    }}>
                     <Card variant="outlined" sx={{ height: '100%' }}>
                         <CardContent>
-                            <Typography variant="subtitle1" fontWeight={700} gutterBottom>
+                            <Typography variant="subtitle1" gutterBottom sx={{
+                                fontWeight: 700
+                            }}>
                                 1. Out-of-the-Box Install
                             </Typography>
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" sx={{
+                                color: "text.secondary"
+                            }}>
                                 Run <code>oscar init</code> once. Your initial Administrator password is PBKDF2-hashed into OSCAR state and scrubbed from plaintext disk automatically. Add operators, Passkeys, or temporary passwords right here in Users &amp; Access.
                             </Typography>
                         </CardContent>
                     </Card>
                 </Grid>
-                <Grid item xs={12} md={4}>
+                <Grid
+                    size={{
+                        xs: 12,
+                        md: 4
+                    }}>
                     <Card variant="outlined" sx={{ height: '100%' }}>
                         <CardContent>
-                            <Typography variant="subtitle1" fontWeight={700} gutterBottom>
+                            <Typography variant="subtitle1" gutterBottom sx={{
+                                fontWeight: 700
+                            }}>
                                 2. One-Command Encrypted Backup
                             </Typography>
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" sx={{
+                                color: "text.secondary"
+                            }}>
                                 Run <code>oscar backup</code>. Every user account, role, gate assignment, Passkey public key, Federation Token, TLS certificate, and encrypted Zero-Trust WireGuard tunnel state &amp; config (<code>remote-access/</code>) is encrypted and checksum-verified together.
                             </Typography>
                         </CardContent>
                     </Card>
                 </Grid>
-                <Grid item xs={12} md={4}>
+                <Grid
+                    size={{
+                        xs: 12,
+                        md: 4
+                    }}>
                     <Card variant="outlined" sx={{ height: '100%' }}>
                         <CardContent>
-                            <Typography variant="subtitle1" fontWeight={700} gutterBottom>
+                            <Typography variant="subtitle1" gutterBottom sx={{
+                                fontWeight: 700
+                            }}>
                                 3. Drop-In Hardware Replacement
                             </Typography>
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" sx={{
+                                color: "text.secondary"
+                            }}>
                                 If a server PC fails, extract <code>oscar-4.3.0.zip</code> on replacement hardware, supply <code>backup-key.txt</code>, and run <code>oscar restore</code>. All users, Passkeys, alarms, and the Zero-Trust WireGuard tunnel come back online automatically.
                             </Typography>
                         </CardContent>
@@ -96,7 +124,9 @@ export default function BackupRecoveryPanel({
                 </Grid>
             </Grid>
 
-            <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
+            <Stack direction="row" spacing={1.5} useFlexGap sx={{
+                flexWrap: "wrap"
+            }}>
                 <Button
                     variant="contained"
                     startIcon={<DownloadRoundedIcon />}

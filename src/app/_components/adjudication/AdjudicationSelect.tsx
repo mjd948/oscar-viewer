@@ -59,9 +59,11 @@ export default function AdjudicationSelect(props: {
                 onOpen={refresh}
                 onChange={handleChangeAdjCode}
                 MenuProps={{
-                    MenuListProps: {
-                        style: {
-                            maxHeight: 300
+                    slotProps: {
+                        list: {
+                            style: {
+                                maxHeight: 300
+                            }
                         }
                     }
                 }}

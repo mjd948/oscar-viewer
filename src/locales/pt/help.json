@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.5.7",
+      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.5.12",
       "dialogSubtitle": "Referência em linguagem clara para fluxos de trabalho do console, relatórios multiformato e terminologia de portais de radiação.",
       "tabs": {
         "pages": "Páginas do Console",
@@ -320,6 +320,39 @@
       "viewWhatsNewAfterUpgradeBtn": "Recarregar e Ver Novidades"
     },
     "releases": {
+      "4.5.12": {
+        "title": "OSCAR 4.5.12 (Gelato) — Alternância Vídeo/Imagens, Saúde de Manutenção de Armazenamento e Resiliência Offline",
+        "subtitle": "Adiciona um controle compacto Vídeo | Imagens nos detalhes do evento para economizar espaço na tela e adiar o download de fotos até serem abertas, exibe alertas de compactação Parquet e mídia retida em /health e pacotes de suporte, e inclui proteção de espaço em disco e failover de espelhos APT.",
+        "items": {
+          "event-media-toggle-and-storage-health": {
+            "title": "Alternância Vídeo / Imagens e Alertas de Manutenção de Armazenamento",
+            "summary": "Quando o vídeo e as 5 capturas retidas estão disponíveis nos Detalhes do Evento, o OSCAR exibe um seletor Vídeo | Imagens com Vídeo como padrão e muda automaticamente para Imagens quando o vídeo expira. Administradores também acompanham a saúde da compactação Parquet, do scanner de mídia e da limpeza por pressão em Status de Saúde (/health) e pacotes de suporte.",
+            "routeLabel": "Abrir Status de Saúde"
+          }
+        }
+      },
+      "4.5.11": {
+        "title": "OSCAR 4.5.11 (Gelato) — Sincronização Multioperador em Tempo Real, Compactação Parquet e Resiliência de Mídia",
+        "subtitle": "Sincroniza filas de alarmes e banners entre todas as estações e painéis em tempo real, elimina limites de bloqueios do PostgreSQL na compactação Parquet e isola conjuntos de mídia legados ou ilegíveis sob pressão de disco.",
+        "items": {
+          "live-multi-operator-adjudication-sync": {
+            "title": "Sincronização de Alarmes Multioperador e Resiliência de Armazenamento",
+            "summary": "Alarmes adjudicados em outra estação, outra aba ou por regras automáticas EML desaparecem automaticamente do Painel, dos painéis de parede e do banner global em segundos sem recarregar. A compactação Parquet usa um bloqueio único em lotes grandes e a limpeza de mídia normaliza retenções legadas.",
+            "routeLabel": "Abrir Painel"
+          }
+        }
+      },
+      "4.5.10": {
+        "title": "OSCAR 4.5.10 (Gelato) — Plataforma Material UI v9 / MUI X v9, Atualizações de Runtime e Guias de Autoinstalação",
+        "subtitle": "Conclui a modernização para Material UI v9 / MUI X v9 (barras DataGrid WAI-ARIA, locales em 10 idiomas e seletores de data acessíveis), incorpora FFmpeg 8 / j2mod 3.4 / Tailscale / Gradle 9.9.4 e atualiza capturas e vídeos de USB Servidor/Desktop e Banner de Alarme.",
+        "items": {
+          "mui-v9-platform-and-autoinstall-docs": {
+            "title": "Plataforma Material UI v9 / MUI X v9 e Guias USB Servidor/Desktop",
+            "summary": "Atualiza o OSCAR Viewer para Material UI v9.6 e MUI X v9.0 com barras DataGrid WAI-ARIA, locales sob demanda em 10 idiomas, confirmação obrigatória de adjudicação em lote de nêutrons e capturas/vídeos atualizados para os perfis server e desktop e Banner de Alarme.",
+            "routeLabel": "Abrir Registro de Eventos"
+          }
+        }
+      },
       "4.5.7": {
         "title": "OSCAR 4.5.7 — Banner de alarme multipílula pós-ocupação e alternador em Configurações",
         "subtitle": "Redesenha o banner superior global para aparecer apenas após a conclusão de um alarme não rebaixado, exibe pílulas clicáveis para Detalhes do Evento em alarmes simultâneos (Nêutrons primeiro) e adiciona um alternador nas Configurações.",
@@ -641,8 +674,8 @@
         "summary": "Abra Usuários e Acesso -> Atualização do Sistema (/users?tab=update) para verificar lançamentos oficiais de ORNL/oscar no GitHub anonimamente sem login ou token do GitHub, validar o resumo SHA-256, instalar em um diretório irmão limpo com reversão automática ou enviar um pacote .zip isolado."
       },
       "31-bare-metal-autoinstall-usb-creator": {
-        "title": "Criar um Pendrive USB de Autoinstalação Ubuntu 24.04/26.04 LTS Isolado (GUI, TUI e CLI)",
-        "summary": "Use o pacote independente oscar-4.5.6-autoinstall-usb-creator.zip no Windows 11 ou Ubuntu — via GUI de desktop, TUI interativa de terminal ou CLI — para combinar uma ISO Ubuntu 24.04 ou 26.04 LTS Server, oscar-4.0.0-ubuntu-x86_64-offline-full.zip, uma senha inicial de administrador web do OSCAR com hash PBKDF2, lanes.csv com configuração autônoma na primeira inicialização e um PDF local imprimível de Folha de Entrega Técnica (nunca gravado no USB)."
+        "title": "Criar USB de Autoinstalação Ubuntu 24.04/26.04 LTS Offline (Perfis Server e Desktop)",
+        "summary": "Use o oscar-4.5.10-autoinstall-usb-creator.zip no Windows 11 ou Ubuntu (GUI, TUI ou CLI) para montar um instalador Ubuntu Server sem interface (server, padrão) ou Ubuntu Desktop autônomo com Firefox local (desktop, oscarop), combinando a ISO Ubuntu 24.04/26.04 LTS, oscar-4.5.10-ubuntu-x86_64-offline-full.zip, senha admin PBKDF2, lanes.csv com auto-inicialização e PDF local de entrega técnica."
       },
       "32-custom-widget-dashboards": {
         "title": "Criar, Personalizar e Compartilhar Painéis Personalizados com Widgets",

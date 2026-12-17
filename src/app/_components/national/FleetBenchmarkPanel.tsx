@@ -25,20 +25,18 @@ import {
     Typography,
 } from "@mui/material";
 import {alpha, useTheme} from "@mui/material/styles";
-import {
-    AddTaskRounded,
-    CloudUploadRounded,
-    CompareArrowsRounded,
-    DeleteOutlineRounded,
-    HubRounded,
-    OpenInNewRounded,
-    RefreshRounded,
-    TrendingDownRounded,
-    TrendingFlatRounded,
-    TrendingUpRounded,
-    VerifiedUserRounded,
-    WarningAmberRounded,
-} from "@mui/icons-material";
+import AddTaskRounded from "@mui/icons-material/AddTaskRounded";
+import CloudUploadRounded from "@mui/icons-material/CloudUploadRounded";
+import CompareArrowsRounded from "@mui/icons-material/CompareArrowsRounded";
+import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
+import HubRounded from "@mui/icons-material/HubRounded";
+import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
+import RefreshRounded from "@mui/icons-material/RefreshRounded";
+import TrendingDownRounded from "@mui/icons-material/TrendingDownRounded";
+import TrendingFlatRounded from "@mui/icons-material/TrendingFlatRounded";
+import TrendingUpRounded from "@mui/icons-material/TrendingUpRounded";
+import VerifiedUserRounded from "@mui/icons-material/VerifiedUserRounded";
+import WarningAmberRounded from "@mui/icons-material/WarningAmberRounded";
 import {INode} from "@/lib/data/osh/Node";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
@@ -129,10 +127,16 @@ function renderTopDtcRates(
         .sort((a, b) => b[1] - a[1])
         .slice(0, 3);
     if (entries.length === 0) {
-        return <Typography variant="caption" color="text.disabled">—</Typography>;
+        return (
+            <Typography variant="caption" sx={{
+                color: "text.disabled"
+            }}>—</Typography>
+        );
     }
     return (
-        <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+        <Stack direction="row" spacing={0.5} useFlexGap sx={{
+            flexWrap: "wrap"
+        }}>
             {entries.map(([code, rate]) => (
                 <Tooltip key={code} title={`${code}: ${formatNumber(rate, locale, 2)} / 1k h`} arrow>
                     <Chip
@@ -424,24 +428,38 @@ export default function FleetBenchmarkPanel({
                     <Stack
                         direction={{xs: "column", md: "row"}}
                         spacing={1.25}
-                        alignItems={{xs: "flex-start", md: "center"}}
-                        justifyContent="space-between"
-                        flexWrap="wrap"
                         useFlexGap
-                    >
-                        <Stack direction="row" spacing={1} alignItems="center">
+                        sx={{
+                            alignItems: {xs: "flex-start", md: "center"},
+                            justifyContent: "space-between",
+                            flexWrap: "wrap"
+                        }}>
+                        <Stack direction="row" spacing={1} sx={{
+                            alignItems: "center"
+                        }}>
                             <CompareArrowsRounded color="primary" aria-hidden="true"/>
                             <Box>
-                                <Typography variant={compact ? "subtitle1" : "h6"} component="h2" fontWeight={700}>
+                                <Typography variant={compact ? "subtitle1" : "h6"} component="h2" sx={{
+                                    fontWeight: 700
+                                }}>
                                     {t("benchmarkPanelTitle")}
                                 </Typography>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t("benchmarkPanelSubtitle")}
                                 </Typography>
                             </Box>
                         </Stack>
 
-                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            useFlexGap
+                            sx={{
+                                alignItems: "center",
+                                flexWrap: "wrap"
+                            }}>
                             <Button
                                 type="button"
                                 size="small"
@@ -501,12 +519,18 @@ export default function FleetBenchmarkPanel({
                             transition: "border-color 150ms ease, background-color 150ms ease",
                         }}
                     >
-                        <Stack spacing={1} alignItems="center">
+                        <Stack spacing={1} sx={{
+                            alignItems: "center"
+                        }}>
                             <CloudUploadRounded color={dragActive ? "primary" : "action"} fontSize="large" aria-hidden="true"/>
-                            <Typography variant="body2" fontWeight={600}>
+                            <Typography variant="body2" sx={{
+                                fontWeight: 600
+                            }}>
                                 {t("benchmarkDropzoneHeadline")}
                             </Typography>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("benchmarkDropzoneHint")}
                             </Typography>
                             <input
@@ -537,12 +561,15 @@ export default function FleetBenchmarkPanel({
                         <Stack
                             direction={{xs: "column", sm: "row"}}
                             spacing={1}
-                            alignItems={{xs: "flex-start", sm: "center"}}
-                            justifyContent="space-between"
-                            flexWrap="wrap"
                             useFlexGap
-                        >
-                            <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                            sx={{
+                                alignItems: {xs: "flex-start", sm: "center"},
+                                justifyContent: "space-between",
+                                flexWrap: "wrap"
+                            }}>
+                            <Stack direction="row" spacing={0.75} useFlexGap sx={{
+                                flexWrap: "wrap"
+                            }}>
                                 {loadedExports.map((entry) => (
                                     <Chip
                                         key={entry.id}
@@ -586,9 +613,13 @@ export default function FleetBenchmarkPanel({
                     )}
 
                     {aggregating && (
-                        <Stack direction="row" spacing={1} alignItems="center">
+                        <Stack direction="row" spacing={1} sx={{
+                            alignItems: "center"
+                        }}>
                             <CircularProgress size={16}/>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("benchmarkAggregating")}
                             </Typography>
                         </Stack>
@@ -618,13 +649,22 @@ export default function FleetBenchmarkPanel({
                         }}
                     >
                         <Stack spacing={1}>
-                            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                            <Stack
+                                direction="row"
+                                spacing={1}
+                                useFlexGap
+                                sx={{
+                                    alignItems: "center",
+                                    flexWrap: "wrap"
+                                }}>
                                 {aggregation.privacyGatePassedAll ? (
                                     <VerifiedUserRounded color="success" aria-hidden="true"/>
                                 ) : (
                                     <WarningAmberRounded color="error" aria-hidden="true"/>
                                 )}
-                                <Typography variant="subtitle2" fontWeight={700}>
+                                <Typography variant="subtitle2" sx={{
+                                    fontWeight: 700
+                                }}>
                                     {aggregation.privacyGatePassedAll
                                         ? t("benchmarkPrivacyPassedTitle", {count: aggregation.exportsAccepted})
                                         : t("benchmarkPrivacyFailedTitle")}
@@ -637,11 +677,15 @@ export default function FleetBenchmarkPanel({
                                 />
                             </Stack>
 
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("benchmarkPrivacyVerificationDetail")}
                             </Typography>
 
-                            <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                            <Stack direction="row" spacing={0.75} useFlexGap sx={{
+                                flexWrap: "wrap"
+                            }}>
                                 <Chip
                                     size="small"
                                     variant="outlined"
@@ -673,11 +717,15 @@ export default function FleetBenchmarkPanel({
                     {/* 1. By Portal Equipment Model */}
                     <Paper variant="outlined" sx={{p: 2, borderRadius: 2}}>
                         <Stack spacing={1}>
-                            <Typography id={portalCaptionId} variant="subtitle1" component="h3" fontWeight={700}>
+                            <Typography id={portalCaptionId} variant="subtitle1" component="h3" sx={{
+                                fontWeight: 700
+                            }}>
                                 {t("benchmarkPortalTableTitle")}
                             </Typography>
                             {(aggregation.byPortalModel ?? []).length === 0 ? (
-                                <Typography variant="body2" color="text.secondary">{t("benchmarkNoRows")}</Typography>
+                                <Typography variant="body2" sx={{
+                                    color: "text.secondary"
+                                }}>{t("benchmarkNoRows")}</Typography>
                             ) : (
                                 <TableContainer
                                     tabIndex={0}
@@ -743,11 +791,15 @@ export default function FleetBenchmarkPanel({
                     {/* 2. By Mobile Model & Firmware */}
                     <Paper variant="outlined" sx={{p: 2, borderRadius: 2}}>
                         <Stack spacing={1}>
-                            <Typography id={mobileCaptionId} variant="subtitle1" component="h3" fontWeight={700}>
+                            <Typography id={mobileCaptionId} variant="subtitle1" component="h3" sx={{
+                                fontWeight: 700
+                            }}>
                                 {t("benchmarkMobileTableTitle")}
                             </Typography>
                             {(aggregation.byMobileModelFirmware ?? []).length === 0 ? (
-                                <Typography variant="body2" color="text.secondary">{t("benchmarkNoRows")}</Typography>
+                                <Typography variant="body2" sx={{
+                                    color: "text.secondary"
+                                }}>{t("benchmarkNoRows")}</Typography>
                             ) : (
                                 <TableContainer
                                     tabIndex={0}
@@ -808,11 +860,15 @@ export default function FleetBenchmarkPanel({
                     <Box sx={{display: "grid", gridTemplateColumns: {xs: "1fr", xl: "1fr 1.2fr"}, gap: 2}}>
                         <Paper variant="outlined" sx={{p: 2, borderRadius: 2}}>
                             <Stack spacing={1}>
-                                <Typography id={climateCaptionId} variant="subtitle1" component="h3" fontWeight={700}>
+                                <Typography id={climateCaptionId} variant="subtitle1" component="h3" sx={{
+                                    fontWeight: 700
+                                }}>
                                     {t("benchmarkClimateTableTitle")}
                                 </Typography>
                                 {(aggregation.byClimateTag ?? []).length === 0 ? (
-                                    <Typography variant="body2" color="text.secondary">{t("benchmarkNoRows")}</Typography>
+                                    <Typography variant="body2" sx={{
+                                        color: "text.secondary"
+                                    }}>{t("benchmarkNoRows")}</Typography>
                                 ) : (
                                     <TableContainer
                                         tabIndex={0}
@@ -859,11 +915,15 @@ export default function FleetBenchmarkPanel({
 
                         <Paper variant="outlined" sx={{p: 2, borderRadius: 2}}>
                             <Stack spacing={1}>
-                                <Typography id={sitesCaptionId} variant="subtitle1" component="h3" fontWeight={700}>
+                                <Typography id={sitesCaptionId} variant="subtitle1" component="h3" sx={{
+                                    fontWeight: 700
+                                }}>
                                     {t("benchmarkSitesTableTitle")}
                                 </Typography>
                                 {(aggregation.siteComparisons ?? []).length === 0 ? (
-                                    <Typography variant="body2" color="text.secondary">{t("benchmarkNoRows")}</Typography>
+                                    <Typography variant="body2" sx={{
+                                        color: "text.secondary"
+                                    }}>{t("benchmarkNoRows")}</Typography>
                                 ) : (
                                     <TableContainer
                                         tabIndex={0}
@@ -926,10 +986,22 @@ export default function FleetBenchmarkPanel({
             {(federatedEntries.length > 0 || loadingFederated) && (
                 <Paper variant="outlined" sx={{p: 2, borderRadius: 2}} data-testid="fleet-benchmark-federated-rollup">
                     <Stack spacing={1.25}>
-                        <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap>
-                            <Stack direction="row" spacing={0.75} alignItems="center">
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            useFlexGap
+                            sx={{
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                flexWrap: "wrap"
+                            }}>
+                            <Stack direction="row" spacing={0.75} sx={{
+                                alignItems: "center"
+                            }}>
                                 <HubRounded fontSize="small" color="primary" aria-hidden="true"/>
-                                <Typography id={federatedCaptionId} variant="subtitle1" component="h3" fontWeight={700}>
+                                <Typography id={federatedCaptionId} variant="subtitle1" component="h3" sx={{
+                                    fontWeight: 700
+                                }}>
                                     {t("benchmarkFederatedRollupTitle")}
                                 </Typography>
                             </Stack>
@@ -991,13 +1063,17 @@ export default function FleetBenchmarkPanel({
                                             </TableCell>
                                             <TableCell>
                                                 {Array.isArray(summary.topDtcTrends) && summary.topDtcTrends.length > 0 ? (
-                                                    <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                                                    <Stack direction="row" spacing={0.5} useFlexGap sx={{
+                                                        flexWrap: "wrap"
+                                                    }}>
                                                         {summary.topDtcTrends.slice(0, 3).map((trend) =>
                                                             renderTrendChip(trend, t, intlLocale),
                                                         )}
                                                     </Stack>
                                                 ) : (
-                                                    <Typography variant="caption" color="text.disabled">—</Typography>
+                                                    <Typography variant="caption" sx={{
+                                                        color: "text.disabled"
+                                                    }}>—</Typography>
                                                 )}
                                             </TableCell>
                                         </TableRow>

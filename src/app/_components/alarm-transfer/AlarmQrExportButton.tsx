@@ -146,12 +146,19 @@ export default function AlarmQrExportButton({event, lane, iconOnly = false}: Pro
             <Dialog open={open} onClose={() => setOpen(false)} maxWidth="sm" fullWidth>
                 <DialogTitle>{t("alarmQrExportTitle")}</DialogTitle>
                 <DialogContent>
-                    <Stack spacing={2} alignItems="center" sx={{pt: 1}}>
+                    <Stack
+                        spacing={2}
+                        sx={{
+                            alignItems: "center",
+                            pt: 1
+                        }}>
                         <Alert severity="warning" sx={{width: "100%"}}>
                             {t("alarmQrSecurityWarning")}
                         </Alert>
                         {!result && !error && (
-                            <Stack direction="row" spacing={1} alignItems="center">
+                            <Stack direction="row" spacing={1} sx={{
+                                alignItems: "center"
+                            }}>
                                 <CircularProgress size={24}/>
                                 <Typography>{t("alarmQrGenerating")}</Typography>
                             </Stack>
@@ -202,14 +209,18 @@ export default function AlarmQrExportButton({event, lane, iconOnly = false}: Pro
                                     </Alert>
                                 )}
                                 <Stack spacing={0.5} sx={{width: "100%"}}>
-                                    <Typography variant="caption" color="text.secondary">
+                                    <Typography variant="caption" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         {t("occupancyUuid")}
                                     </Typography>
                                     <Typography data-testid="alarm-qr-export-uuid" variant="body2" sx={{overflowWrap: "anywhere"}}>
                                         {result.payload.event.observationId}
                                     </Typography>
                                 </Stack>
-                                <Typography variant="body2" textAlign="center">
+                                <Typography variant="body2" sx={{
+                                    textAlign: "center"
+                                }}>
                                     {t("alarmQrIncludedPoints", {
                                         gammaExported: result.payload.series.gamma.exportedCount,
                                         gammaOriginal: result.payload.series.gamma.originalCount,
@@ -217,7 +228,9 @@ export default function AlarmQrExportButton({event, lane, iconOnly = false}: Pro
                                         neutronOriginal: result.payload.series.neutron.originalCount,
                                     })}
                                 </Typography>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t("alarmQrPayloadSize", {characters: result.qrCharacters})}
                                 </Typography>
                                 {sharingFallback && (

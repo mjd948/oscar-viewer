@@ -274,23 +274,37 @@ export default function UpSetPlot({
                 component="figcaption"
                 direction={{ xs: "column", sm: "row" }}
                 spacing={1}
-                alignItems={{ xs: "flex-start", sm: "center" }}
-                justifyContent="space-between"
-                sx={{ mb: 1.5 }}
-            >
+                sx={{
+                    alignItems: { xs: "flex-start", sm: "center" },
+                    justifyContent: "space-between",
+                    mb: 1.5
+                }}>
                 <Box>
-                    <Typography variant="subtitle1" fontWeight={700}>
+                    <Typography variant="subtitle1" sx={{
+                        fontWeight: 700
+                    }}>
                         {effectiveTitle}
                     </Typography>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" sx={{
+                        color: "text.secondary"
+                    }}>
                         {t("upSetChartSummary", {
                             combinations: data.intersections.length,
                             occupancies: intFmt.format(data.totalOccupancies),
                         })}
                     </Typography>
                 </Box>
-                <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
-                    <Stack direction="row" spacing={0.75} alignItems="center">
+                <Stack
+                    direction="row"
+                    spacing={1.5}
+                    useFlexGap
+                    sx={{
+                        alignItems: "center",
+                        flexWrap: "wrap"
+                    }}>
+                    <Stack direction="row" spacing={0.75} sx={{
+                        alignItems: "center"
+                    }}>
                         <Box
                             aria-hidden="true"
                             sx={{
@@ -300,11 +314,15 @@ export default function UpSetPlot({
                                 bgcolor: inkPrimary,
                             }}
                         />
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography variant="caption" sx={{
+                            color: "text.secondary"
+                        }}>
                             {t("upSetStandardLegend")}
                         </Typography>
                     </Stack>
-                    <Stack direction="row" spacing={0.75} alignItems="center">
+                    <Stack direction="row" spacing={0.75} sx={{
+                        alignItems: "center"
+                    }}>
                         <Box
                             aria-hidden="true"
                             sx={{
@@ -751,17 +769,20 @@ export default function UpSetPlot({
                         role="group"
                         direction="row"
                         spacing={0.75}
-                        alignItems="center"
                         useFlexGap
-                        flexWrap="wrap"
                         aria-label={t("upSetCategoryFilterButtonsLabel")}
                         data-testid="upset-category-filter-group"
-                    >
+                        sx={{
+                            alignItems: "center",
+                            flexWrap: "wrap"
+                        }}>
                         <Typography
                             variant="caption"
-                            color="text.secondary"
-                            sx={{ fontWeight: 700, mr: 0.25 }}
-                        >
+                            sx={{
+                                color: "text.secondary",
+                                fontWeight: 700,
+                                mr: 0.25
+                            }}>
                             {t("upSetCategoryFiltersHeading")}
                         </Typography>
                         {displaySets.map((setItem) => {
@@ -802,17 +823,20 @@ export default function UpSetPlot({
                         role="group"
                         direction="row"
                         spacing={0.75}
-                        alignItems="center"
                         useFlexGap
-                        flexWrap="wrap"
                         aria-label={t("upSetFilterButtonsLabel")}
                         data-testid="upset-combination-filter-group"
-                    >
+                        sx={{
+                            alignItems: "center",
+                            flexWrap: "wrap"
+                        }}>
                         <Typography
                             variant="caption"
-                            color="text.secondary"
-                            sx={{ fontWeight: 700, mr: 0.25 }}
-                        >
+                            sx={{
+                                color: "text.secondary",
+                                fontWeight: 700,
+                                mr: 0.25
+                            }}>
                             {t("upSetCombinationFiltersHeading")}
                         </Typography>
                         {shownCols.map((col) => {

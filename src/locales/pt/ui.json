@@ -1591,5 +1591,8 @@
   "globalAlarmPillLabel": "{lane} · {type}",
   "globalAlarmDismissPill": "Dispensar alarme {type} de {lane}",
   "globalAlarmDismissAll": "Dispensar tudo",
-  "globalAlarmOverflowLabel": "+{count} mais no Registro de Eventos"
+  "globalAlarmOverflowLabel": "+{count} mais no Registro de Eventos",
+  "retainedMediaViewToggleAria": "Alternar entre visualização de vídeo e imagens",
+  "retainedMediaViewVideo": "Vídeo",
+  "retainedMediaViewPictures": "Imagens"
 }

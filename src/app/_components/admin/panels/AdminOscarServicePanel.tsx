@@ -130,11 +130,21 @@ export default function AdminOscarServicePanel({
                 <Stack
                     direction={{ xs: 'column', md: 'row' }}
                     spacing={1.25}
-                    alignItems={{ xs: 'stretch', md: 'center' }}
-                    justifyContent="space-between"
-                >
-                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-                        <Typography variant="subtitle1" fontWeight={700}>
+                    sx={{
+                        alignItems: { xs: 'stretch', md: 'center' },
+                        justifyContent: "space-between"
+                    }}>
+                    <Stack
+                        direction="row"
+                        spacing={1}
+                        useFlexGap
+                        sx={{
+                            alignItems: "center",
+                            flexWrap: "wrap"
+                        }}>
+                        <Typography variant="subtitle1" sx={{
+                            fontWeight: 700
+                        }}>
                             {detail?.name || copy.oscarServiceHeading}
                         </Typography>
                         {detail && (
@@ -152,7 +162,9 @@ export default function AdminOscarServicePanel({
                             data-testid="admin-service-eml-chip"
                         />
                     </Stack>
-                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                    <Stack direction="row" spacing={1} useFlexGap sx={{
+                        flexWrap: "wrap"
+                    }}>
                         {onNavigateTab && (
                             <>
                                 <Button
@@ -246,7 +258,13 @@ export default function AdminOscarServicePanel({
             />
 
             {loading ? (
-                <Stack direction="row" spacing={1.5} alignItems="center" sx={{ py: 4 }}>
+                <Stack
+                    direction="row"
+                    spacing={1.5}
+                    sx={{
+                        alignItems: "center",
+                        py: 4
+                    }}>
                     <CircularProgress size={24} />
                     <Typography variant="body2">{copy.loading}</Typography>
                 </Stack>

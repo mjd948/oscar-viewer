@@ -26,6 +26,7 @@ declare module "@mui/material/Paper" {
 }
 
 export const getTheme = (mode: PaletteMode, direction: Direction = "ltr") => {
+  const isDark = mode === "dark";
   let theme = createTheme({
     direction,
     breakpoints: {
@@ -42,41 +43,56 @@ export const getTheme = (mode: PaletteMode, direction: Direction = "ltr") => {
       errorHighlight: "#D32F2F4D",
       secondaryHighlight: "#9C27B04D",
       infoHighlight: "#2196F34D",
-      successHighlight: mode === "dark" ? "#2E7D324D" : "#C1D8C2",
+      successHighlight: isDark ? "#2E7D324D" : "#C1D8C2",
+      DataGrid: {
+        bg: isDark ? "#121212" : "#ffffff",
+        headerBg: isDark ? "#1e1e1e" : "#f8fafc",
+        pinnedBg: isDark ? "#121212" : "#ffffff",
+      },
     },
     typography: {},
     components: {
+      MuiStack: {
+        defaultProps: {
+          useFlexGap: true,
+        },
+      },
       MuiPaper: {
         styleOverrides: {
-          root: ({ ownerState, theme }) => ({
-            ...(ownerState.variant === "outlined" && {
-              borderRadius: "10px",
-              flexGrow: 1,
-              padding: theme.spacing(2),
-              overflow: "hidden",
-            }),
+          root: ({ theme }) => ({
+            variants: [
+              {
+                props: { variant: "outlined" },
+                style: {
+                  borderRadius: "10px",
+                  flexGrow: 1,
+                  padding: theme.spacing(2),
+                  overflow: "hidden",
+                },
+              },
+              {
+                props: { variant: "dynamic" },
+                style: {
+                  flexGrow: 1,
+                  overflow: "hidden",
+                },
+              },
+            ],
           }),
         },
-        variants: [{
-          props: { variant: "dynamic" },
-          style: ({ theme }) => ({
-            flexGrow: 1,
-            overflow: "hidden",
-          })
-        }],
       },
       MuiCard: {
         styleOverrides: {
-          root: ({ ownerState }) => ({
+          root: {
             borderRadius: "10px",
-          }),
+          },
         },
       },
       MuiButton: {
         styleOverrides: {
-          root: ({ ownerState }) => ({
+          root: {
             borderRadius: "10px",
-          }),
+          },
         },
       },
       MuiDataGrid: {
@@ -86,20 +102,25 @@ export const getTheme = (mode: PaletteMode, direction: Direction = "ltr") => {
       },
       MuiTextField: {
         styleOverrides: {
-          root: ({ ownerState }) => ({
+          root: {
             "& .MuiInputBase-root": {
               borderRadius: "10px",
             },
-          }),
+          },
         },
       },
       MuiSelect: {
         styleOverrides: {
-          root: ({ ownerState }) => ({
-            ...(ownerState.variant === "outlined" && {
-              borderRadius: "10px",
-            }),
-          }),
+          root: {
+            variants: [
+              {
+                props: { variant: "outlined" },
+                style: {
+                  borderRadius: "10px",
+                },
+              },
+            ],
+          },
         },
       },
       MuiInputBase: {

@@ -807,6 +807,11 @@ describe('Cargo NII (WCO UFF 2.0 & 3.0) Client Helpers, 16-Bit Viewer & SMB Pick
         // Even with 0 matches initially, indexing notice renders!
         cy.get('[data-testid="adjudication-uff-indexing-notice"]').should('be.visible');
 
+        // Wait for React passive effects from uffEnabled=true to flush (initial correlation query + 2500ms poll timer)
+        cy.wrap(null).should(() => {
+            expect(adjSearchCalls).to.be.greaterThan(0);
+        });
+
         // After 2500ms tick, indexing settles -> correlation re-runs automatically!
         cy.tick(2500);
         cy.get('[data-testid="adjudication-uff-indexing-notice"]').should('not.exist');

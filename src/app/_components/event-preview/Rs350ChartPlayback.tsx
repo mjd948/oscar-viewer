@@ -241,10 +241,14 @@ export default function Rs350ChartPlayback({
                         p: 2,
                     }}
                 >
-                    <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
+                    <Typography variant="subtitle2" gutterBottom sx={{
+                        fontWeight: "bold"
+                    }}>
                         {title}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{
+                        color: "text.secondary"
+                    }}>
                         {t("noDataAvailable")}
                     </Typography>
                 </Box>

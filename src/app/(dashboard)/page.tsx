@@ -1,14 +1,12 @@
 "use client";
 
 import {Alert, Button, Grid, Paper, Stack, Typography} from "@mui/material";
-import {
-    MarkEmailReadOutlined,
-    MarkEmailUnreadOutlined,
-    RestartAltOutlined,
-    TuneOutlined,
-    VisibilityOffOutlined,
-    VisibilityOutlined,
-} from "@mui/icons-material";
+import MarkEmailReadOutlined from "@mui/icons-material/MarkEmailReadOutlined";
+import MarkEmailUnreadOutlined from "@mui/icons-material/MarkEmailUnreadOutlined";
+import RestartAltOutlined from "@mui/icons-material/RestartAltOutlined";
+import TuneOutlined from "@mui/icons-material/TuneOutlined";
+import VisibilityOffOutlined from "@mui/icons-material/VisibilityOffOutlined";
+import VisibilityOutlined from "@mui/icons-material/VisibilityOutlined";
 import LaneStatus from "../_components/dashboard/LaneStatus";
 import CollapsedLaneExceptionStrip from "../_components/dashboard/CollapsedLaneExceptionStrip";
 import {setCurrentLane} from "@/lib/state/LaneViewSlice";
@@ -207,13 +205,20 @@ export default function DashboardPage() {
     return (
         <Grid container spacing={2} sx={{ minInlineSize: 0, height: "auto" }}>
             {showUnreadBanner && (
-                <Grid item xs={12} sx={{ minInlineSize: 0 }}>
+                <Grid sx={{ minInlineSize: 0 }} size={12}>
                     <Alert
                         severity="warning"
                         data-testid="dashboard-unread-alert-banner"
                         sx={{ alignItems: "center", py: 0.5 }}
                         action={
-                            <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap">
+                            <Stack
+                                direction="row"
+                                spacing={1}
+                                useFlexGap
+                                sx={{
+                                    alignItems: "center",
+                                    flexWrap: "wrap"
+                                }}>
                                 <Button
                                     type="button"
                                     color="inherit"
@@ -270,7 +275,7 @@ export default function DashboardPage() {
                     </Alert>
                 </Grid>
             )}
-            <Grid item xs={12} sx={{ minInlineSize: 0 }}>
+            <Grid sx={{ minInlineSize: 0 }} size={12}>
                 <Paper
                     variant="outlined"
                     sx={{ px: 1.5, py: 0.75 }}
@@ -279,18 +284,33 @@ export default function DashboardPage() {
                     <Stack
                         direction={{ xs: "column", sm: "row" }}
                         spacing={1}
-                        alignItems={{ xs: "flex-start", sm: "center" }}
-                        justifyContent="space-between"
                         useFlexGap
-                        flexWrap="wrap"
-                    >
-                        <Stack direction="row" spacing={1} alignItems="center">
+                        sx={{
+                            alignItems: { xs: "flex-start", sm: "center" },
+                            justifyContent: "space-between",
+                            flexWrap: "wrap"
+                        }}>
+                        <Stack direction="row" spacing={1} sx={{
+                            alignItems: "center"
+                        }}>
                             <TuneOutlined fontSize="small" color="action" />
-                            <Typography variant="body2" fontWeight={600} color="text.secondary">
+                            <Typography
+                                variant="body2"
+                                sx={{
+                                    fontWeight: 600,
+                                    color: "text.secondary"
+                                }}>
                                 {t("customizeDashboard")}
                             </Typography>
                         </Stack>
-                        <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap">
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            useFlexGap
+                            sx={{
+                                alignItems: "center",
+                                flexWrap: "wrap"
+                            }}>
                             {widgetOptions
                                 .filter((option) => option.visibleOnViewport)
                                 .map((option) => {
@@ -334,15 +354,18 @@ export default function DashboardPage() {
 
             {showLeftColumn && (
                 <Grid
-                    item
                     container
-                    xs={12}
-                    lg={showRightColumn ? 8 : 12}
                     data-testid="dashboard-left-column"
                     sx={{ gap: 2, minInlineSize: 0, height: "100%" }}
-                >
+                    size={{
+                        xs: 12,
+                        lg: showRightColumn ? 8 : 12
+                    }}>
                     {widgetVisibility.laneStatus ? (
-                        <Grid item xs={12} sx={{ minInlineSize: 0 }} data-testid="dashboard-widget-laneStatus">
+                        <Grid
+                            sx={{ minInlineSize: 0 }}
+                            data-testid="dashboard-widget-laneStatus"
+                            size={12}>
                             <Paper variant="outlined" sx={{ height: "auto", minHeight: 275 }}>
                                 <LaneStatus
                                     dataSourcesByLane={dataSourcesByLane}
@@ -353,7 +376,7 @@ export default function DashboardPage() {
                             </Paper>
                         </Grid>
                     ) : (
-                        <Grid item xs={12} sx={{ minInlineSize: 0 }}>
+                        <Grid sx={{ minInlineSize: 0 }} size={12}>
                             <CollapsedLaneExceptionStrip
                                 laneCount={activeLaneCount}
                                 activeLiveAlarms={activeLiveAlarms}
@@ -363,7 +386,10 @@ export default function DashboardPage() {
                         </Grid>
                     )}
                     {widgetVisibility.eventTable && (
-                        <Grid item xs={12} sx={{ minInlineSize: 0 }} data-testid="dashboard-widget-eventTable">
+                        <Grid
+                            sx={{ minInlineSize: 0 }}
+                            data-testid="dashboard-widget-eventTable"
+                            size={12}>
                             <Paper variant="outlined" sx={{ padding: 0 }}>
                                 <EventTable tableMode={"alarmtable"} laneMap={laneMap} />
                             </Paper>
@@ -374,12 +400,12 @@ export default function DashboardPage() {
 
             {showRightColumn && (
                 <Grid
-                    item
-                    xs={12}
-                    lg={showLeftColumn ? 4 : 12}
                     data-testid="dashboard-widget-quickView"
                     sx={{ minInlineSize: 0 }}
-                >
+                    size={{
+                        xs: 12,
+                        lg: showLeftColumn ? 4 : 12
+                    }}>
                     <Paper variant="outlined" sx={{ padding: 1, height: "100%" }}>
                         <QuickView />
                     </Paper>
@@ -387,10 +413,14 @@ export default function DashboardPage() {
             )}
 
             {!showLeftColumn && !showRightColumn && (
-                <Grid item xs={12} data-testid="dashboard-widgets-empty">
+                <Grid data-testid="dashboard-widgets-empty" size={12}>
                     <Paper variant="outlined" sx={{ p: 3, textAlign: "center" }}>
-                        <Stack spacing={1.5} alignItems="center">
-                            <Typography variant="body1" color="text.secondary">
+                        <Stack spacing={1.5} sx={{
+                            alignItems: "center"
+                        }}>
+                            <Typography variant="body1" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t("allDashboardWidgetsHidden")}
                             </Typography>
                             <Button

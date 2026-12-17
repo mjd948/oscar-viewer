@@ -681,7 +681,7 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
         if (!hasNsigma) return null;
 
         return (
-            <Grid item style={{display: "flex", justifyContent: "center", width: "100%"}}>
+            <Box sx={{display: "flex", justifyContent: "center", width: "100%"}}>
                 <ToggleButtonGroup
                     size="small"
                     orientation="horizontal"
@@ -691,28 +691,32 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                 >
                     {gammaToggleButtons}
                 </ToggleButtonGroup>
-            </Grid>
+            </Box>
         );
     }
 
     const renderGammaChart = () => {
         return (
-            <Grid item xs sx={{width: "100%", display: toggleView === 'cps' ? 'block' : 'none'}} ref={gammaChartViewRef}/>
-        )
+            <Box
+                sx={{width: "100%", display: toggleView === 'cps' ? 'block' : 'none'}}
+                ref={gammaChartViewRef}
+            />
+        );
     }
 
     const renderNSigmaChart = () => {
         if(!hasNsigma) return null;
 
-        return(
-            <Grid item xs sx={{width: "100%", display: toggleView === 'sigma' ? 'block' : 'none'}} ref={nSigmaChartViewRef}/>
-        )
+        return (
+            <Box
+                sx={{width: "100%", display: toggleView === 'sigma' ? 'block' : 'none'}}
+                ref={nSigmaChartViewRef}
+            />
+        );
     }
 
     const renderNeutronChart = () => {
-        return (
-            <Grid item xs sx={{width: "100%"}} ref={neutronChartViewRef}/>
-        )
+        return (<Box sx={{width: "100%"}} ref={neutronChartViewRef} />);
 
     }
 
@@ -758,7 +762,12 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
             >
                 <Grid container spacing={2}>
                     {chartIds.map(chartId => (
-                        <Grid item xs={12} md={6} key={chartId}>
+                        <Grid
+                            key={chartId}
+                            size={{
+                                xs: 12,
+                                md: 6
+                            }}>
                             <div id={chartId} style={{height: 360}}/>
                         </Grid>
                     ))}
@@ -788,11 +797,16 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
     ) : null;
 
     const aggregateCharts = (
-        <Box display='flex' flexDirection="column" alignItems="stretch">
+        <Box
+            sx={{
+                display: 'flex',
+                flexDirection: "column",
+                alignItems: "stretch"
+            }}>
             {!props.showDetectorModes && sampleCapBanner}
-            <Grid container direction="column" spacing={2}>
+            <Stack spacing={2}>
                 {renderChartsByStatus()}
-            </Grid>
+            </Stack>
         </Box>
     );
 
@@ -801,19 +815,20 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
     return (
         <Grid container spacing={2}>
             {sampleCapBanner && (
-                <Grid item xs={12}>
+                <Grid size={12}>
                     {sampleCapBanner}
                 </Grid>
             )}
-            <Grid item xs={12}>
+            <Grid size={12}>
                 <Stack
                     direction={{xs: "column", sm: "row"}}
                     spacing={1.5}
-                    alignItems={{xs: "flex-start", sm: "center"}}
-                    justifyContent="space-between"
                     useFlexGap
-                    flexWrap="wrap"
-                >
+                    sx={{
+                        alignItems: {xs: "flex-start", sm: "center"},
+                        justifyContent: "space-between",
+                        flexWrap: "wrap"
+                    }}>
                     <ToggleButtonGroup
                         exclusive
                         value={mode}
@@ -848,7 +863,7 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                     )}
                 </Stack>
             </Grid>
-            <Grid item xs={12} sx={{position: "relative"}}>
+            <Grid sx={{position: "relative"}} size={12}>
                 <Box sx={{display: mode === "total" ? "block" : "none"}}>{aggregateCharts}</Box>
                 {availableModes.includes("gamma") && (
                     <Box sx={{display: mode === "gamma" ? "block" : "none"}}>

@@ -42,7 +42,9 @@ export default class WidgetErrorBoundary extends React.Component<Props, State> {
                     justifyContent: 'center', height: '100%', gap: 1, p: 2,
                 }}>
                     <ErrorOutlineRoundedIcon color="error"/>
-                    <Typography variant="body2" color="text.secondary" align="center">
+                    <Typography variant="body2" align="center" sx={{
+                        color: "text.secondary"
+                    }}>
                         {this.props.widgetName ?? 'Widget'} failed to render
                     </Typography>
                 </Box>

@@ -36,7 +36,8 @@ import AdjudicationData, {
 } from "@/lib/data/oscar/adjudication/Adjudication";
 import {AdjudicationCode, AdjudicationCodes} from "@/lib/data/oscar/adjudication/models/AdjudicationConstants";
 import {randomUUID} from "osh-js/source/core/utils/Utils";
-import {setSelectedEvent, setAdjudicatedEventId} from "@/lib/state/EventDataSlice";
+import {dismissAlarmBannerEvent, setSelectedEvent, setAdjudicatedEventId} from "@/lib/state/EventDataSlice";
+import {broadcastLocalAdjudication} from "@/app/_components/event-table/useAdjudicationSync";
 import AdjudicationSelect from "@/app/_components/adjudication/AdjudicationSelect";
 import { setEventData } from "@/lib/state/EventDetailsSlice";
 import EventMedia from "@/app/_components/event-preview/EventMedia";
@@ -267,7 +268,7 @@ export function EventPreview() {
             if (streams.length === 0) {
                 const laneSystemIds = new Set(currLaneEntry.systems.map(
                     (system: any) => system.properties.id));
-                const nodeControlStreams = await currLaneEntry.parentNode.fetchNodeControlStreams() ?? [];
+                const nodeControlStreams = (await currLaneEntry.parentNode.fetchNodeControlStreams()) ?? [];
                 streams = nodeControlStreams.filter((stream: typeof ControlStream) =>
                     laneSystemIds.has(stream.properties["system@id"]));
             }
@@ -360,6 +361,8 @@ export function EventPreview() {
             // Dispatch actions
             dispatch(setSelectedEvent(updatedEvent));
             dispatch(setAdjudicatedEventId(updatedEvent.id));
+            dispatch(dismissAlarmBannerEvent(comboData.occupancyObsId || String(updatedEvent.id)));
+            broadcastLocalAdjudication(comboData.occupancyObsId);
             // dispatch(triggerEventTableRefresh());
 
             setAdjSnackMsg(t('adjudicationSuccessful', {occupancyId: eventPreview.eventData.occupancyCount}));
@@ -502,17 +505,33 @@ export function EventPreview() {
     }
 
     return (
-        <Grid container spacing={isDesktop ? 0 : 2} gap={isDesktop ? 2 : 0} width={"100%"}>
+        <Grid
+            container
+            spacing={isDesktop ? 0 : 2}
+            sx={{
+                gap: isDesktop ? 2 : 0,
+                width: "100%"
+            }}>
 
             {/* HEADER */}
-            <Grid item container xs={12} spacing={2} paddingLeft={1} justifyContent={"space-between"} width={"100%"}>
-                <Grid item container spacing={2} xs alignItems={"center"}>
+            <Grid
+                container
+                spacing={2}
+                size={12}
+                sx={{
+                    paddingLeft: 1,
+                    justifyContent: "space-between",
+                    width: "100%"
+                }}>
+                <Grid container spacing={2} size="grow" sx={{
+                    alignItems: "center"
+                }}>
                     {!isDesktop && (
-                        <Grid item>
+                        <Grid>
                             <BackButton/>
                         </Grid>
                     )}
-                    <Grid item data-testid="event-preview-header">
+                    <Grid data-testid="event-preview-header">
                         <Typography
                             variant="h6"
                             component="h2"
@@ -522,13 +541,15 @@ export function EventPreview() {
                         </Typography>
                         <Typography
                             variant="caption"
-                            color="text.secondary"
                             component="div"
+                            sx={{
+                                color: "text.secondary"
+                            }}
                         >
                             {t('occupancyIdValue', {occupancyId: eventPreview.eventData.occupancyCount})}
                         </Typography>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <IconButton
                             onClick={handleExpand}
                             aria-label={t('expand')}
@@ -538,19 +559,19 @@ export function EventPreview() {
                             />
                         </IconButton>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <ShareOccupancyButton
                             key={`${eventPreview.eventData.id}:share`}
                             event={eventPreview.eventData}
                             lane={laneEntry}
                         />
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <AlarmQrExportButton event={eventPreview.eventData} lane={laneEntry} iconOnly/>
                     </Grid>
                 </Grid>
                 {isDesktop && (
-                  <Grid item>
+                  <Grid>
                         <IconButton
                             onClick={handleCloseRounded}
                             aria-label={t('close')}
@@ -562,7 +583,7 @@ export function EventPreview() {
             </Grid>
 
             {/* MEDIA */}
-            <Grid item xs={12}>
+            <Grid size={12}>
                 { datasourcesReady && loadedPreviewKey === previewEventIdentityKey ? (
                         <Box>
                             <EventMedia
@@ -585,19 +606,21 @@ export function EventPreview() {
             </Grid>
 
             {/* VEHICLE ID */}
-            <Grid item xs={12}>
+            <Grid size={12}>
                 <TextField
                     label={t('vehicleId')}
                     name="vehicleId"
                     value={vehicleId}
                     onChange={handleVehicleId}
                     helperText={vehicleIdAutoFilled ? t('ocrAutoFilledHelper') : undefined}
-                    inputProps={{
-                        autoCorrect: 'off',
-                        autoCapitalize: 'none',
-                        spellCheck: false,
-                    }}
                     fullWidth
+                    slotProps={{
+                        htmlInput: {
+                            autoCorrect: 'off',
+                            autoCapitalize: 'none',
+                            spellCheck: false,
+                        }
+                    }}
                 />
                 <VehicleIdOcr
                     event={eventPreview.eventData}
@@ -608,7 +631,7 @@ export function EventPreview() {
             </Grid>
 
             {/* ADJUDICATION SELECT */}
-            <Grid item xs={12}>
+            <Grid size={12}>
                 <AdjudicationSelect
                     nodes={laneEntry ? [laneEntry.parentNode] : []}
                     adjCode={adjudicationCode}
@@ -617,7 +640,7 @@ export function EventPreview() {
             </Grid>
 
             {/* SECONDARY INSPECT SELECT */}
-            <Grid item xs={12}>
+            <Grid size={12}>
                 <SecondaryInspectionSelect
                     secondarySelectVal={secondaryInspection}
                     onSelect={handleInspectionSelect}
@@ -625,7 +648,7 @@ export function EventPreview() {
             </Grid>
 
             {/* NOTES */}
-            <Grid item xs={12}>
+            <Grid size={12}>
                 <TextField
                     onChange={handleNotes}
                     id="outlined-multiline-static"
@@ -637,8 +660,8 @@ export function EventPreview() {
             </Grid>
 
             {/* BUTTONS */}
-            <Grid item container xs={12} spacing={2}>
-                <Grid item xs={6}>
+            <Grid container spacing={2} size={12}>
+                <Grid size={6}>
                     <Button
                         onClick={sendAdjudicationData}
                         variant={"contained"}
@@ -649,7 +672,7 @@ export function EventPreview() {
                         {t('submit')}
                     </Button>
                 </Grid>
-                <Grid item xs={6}>
+                <Grid size={6}>
                     <Button
                         onClick={resetAdjudicationData}
                         variant={"contained"}
@@ -659,7 +682,7 @@ export function EventPreview() {
                         {t('reset')}
                     </Button>
                 </Grid>
-            </Grid>            
+            </Grid>
 
             <Snackbar
                 anchorOrigin={{ vertical:'top', horizontal:'center' }}
@@ -676,5 +699,5 @@ export function EventPreview() {
             />
 
         </Grid>
-    )
+    );
 }

@@ -56,13 +56,19 @@ export default function SignInSsoPolicyPanel({
             <Stack spacing={3}>
                 <Box>
                     <Typography variant="h6">{copy.policyHeader}</Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{
+                        color: "text.secondary"
+                    }}>
                         {copy.policySubheader}
                     </Typography>
                 </Box>
 
                 <Grid container spacing={2}>
-                    <Grid item xs={12} md={6}>
+                    <Grid
+                        size={{
+                            xs: 12,
+                            md: 6
+                        }}>
                         <Card
                             variant="outlined"
                             sx={{
@@ -76,10 +82,14 @@ export default function SignInSsoPolicyPanel({
                         >
                             <CardContent>
                                 <Stack spacing={1}>
-                                    <Typography variant="subtitle1" fontWeight={700}>
+                                    <Typography variant="subtitle1" sx={{
+                                        fontWeight: 700
+                                    }}>
                                         {copy.presetStaySignedInTitle}
                                     </Typography>
-                                    <Typography variant="body2" color="text.secondary">
+                                    <Typography variant="body2" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         {copy.presetStaySignedInDesc}
                                     </Typography>
                                     <Box>
@@ -102,7 +112,11 @@ export default function SignInSsoPolicyPanel({
                             </CardContent>
                         </Card>
                     </Grid>
-                    <Grid item xs={12} md={6}>
+                    <Grid
+                        size={{
+                            xs: 12,
+                            md: 6
+                        }}>
                         <Card
                             variant="outlined"
                             sx={{
@@ -116,10 +130,14 @@ export default function SignInSsoPolicyPanel({
                         >
                             <CardContent>
                                 <Stack spacing={1}>
-                                    <Typography variant="subtitle1" fontWeight={700}>
+                                    <Typography variant="subtitle1" sx={{
+                                        fontWeight: 700
+                                    }}>
                                         {copy.presetShiftKioskTitle}
                                     </Typography>
-                                    <Typography variant="body2" color="text.secondary">
+                                    <Typography variant="body2" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         {copy.presetShiftKioskDesc}
                                     </Typography>
                                     <Box>
@@ -144,7 +162,11 @@ export default function SignInSsoPolicyPanel({
                 </Grid>
 
                 <Grid container spacing={2}>
-                    <Grid item xs={12} sm={6}>
+                    <Grid
+                        size={{
+                            xs: 12,
+                            sm: 6
+                        }}>
                         <TextField
                             fullWidth
                             type="number"
@@ -156,7 +178,11 @@ export default function SignInSsoPolicyPanel({
                             }
                         />
                     </Grid>
-                    <Grid item xs={12} sm={6}>
+                    <Grid
+                        size={{
+                            xs: 12,
+                            sm: 6
+                        }}>
                         <TextField
                             fullWidth
                             type="number"
@@ -168,7 +194,7 @@ export default function SignInSsoPolicyPanel({
                             }
                         />
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <FormControlLabel
                             control={
                                 <Switch
@@ -187,7 +213,9 @@ export default function SignInSsoPolicyPanel({
                 <Stack spacing={2}>
                     <Box>
                         <Typography variant="h6">{copy.oidcSectionTitle}</Typography>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{
+                            color: "text.secondary"
+                        }}>
                             {copy.oidcSectionDesc}
                         </Typography>
                     </Box>
@@ -202,7 +230,11 @@ export default function SignInSsoPolicyPanel({
                     />
                     {policyDraft.oidcEnabled && (
                         <Grid container spacing={2}>
-                            <Grid item xs={12} sm={6}>
+                            <Grid
+                                size={{
+                                    xs: 12,
+                                    sm: 6
+                                }}>
                                 <TextField
                                     fullWidth
                                     size="small"
@@ -211,7 +243,11 @@ export default function SignInSsoPolicyPanel({
                                     onChange={(e) => setPolicyDraft({ ...policyDraft, oidcProviderName: e.target.value })}
                                 />
                             </Grid>
-                            <Grid item xs={12} sm={6}>
+                            <Grid
+                                size={{
+                                    xs: 12,
+                                    sm: 6
+                                }}>
                                 <TextField
                                     fullWidth
                                     size="small"
@@ -221,7 +257,11 @@ export default function SignInSsoPolicyPanel({
                                     onChange={(e) => setPolicyDraft({ ...policyDraft, oidcIssuerUrl: e.target.value })}
                                 />
                             </Grid>
-                            <Grid item xs={12} sm={6}>
+                            <Grid
+                                size={{
+                                    xs: 12,
+                                    sm: 6
+                                }}>
                                 <TextField
                                     fullWidth
                                     size="small"
@@ -230,7 +270,11 @@ export default function SignInSsoPolicyPanel({
                                     onChange={(e) => setPolicyDraft({ ...policyDraft, oidcClientId: e.target.value })}
                                 />
                             </Grid>
-                            <Grid item xs={12} sm={6}>
+                            <Grid
+                                size={{
+                                    xs: 12,
+                                    sm: 6
+                                }}>
                                 <TextField
                                     fullWidth
                                     size="small"
@@ -240,7 +284,11 @@ export default function SignInSsoPolicyPanel({
                                     onChange={(e) => setOidcSecretDraft(e.target.value)}
                                 />
                             </Grid>
-                            <Grid item xs={12} sm={6}>
+                            <Grid
+                                size={{
+                                    xs: 12,
+                                    sm: 6
+                                }}>
                                 <TextField
                                     fullWidth
                                     size="small"
@@ -249,17 +297,23 @@ export default function SignInSsoPolicyPanel({
                                     onChange={(e) => setPolicyDraft({ ...policyDraft, oidcAdminGroup: e.target.value })}
                                 />
                             </Grid>
-                            <Grid item xs={12} sm={6}>
+                            <Grid
+                                size={{
+                                    xs: 12,
+                                    sm: 6
+                                }}>
                                 <TextField
                                     fullWidth
                                     size="small"
                                     label={copy.oidcOperatorGroupLabel}
                                     value={policyDraft.oidcOperatorGroup}
                                     onChange={(e) => setPolicyDraft({ ...policyDraft, oidcOperatorGroup: e.target.value })}
-                                    inputProps={{ spellCheck: false, autoCorrect: 'off', autoCapitalize: 'none' }}
+                                    slotProps={{
+                                        htmlInput: { spellCheck: false, autoCorrect: 'off', autoCapitalize: 'none' }
+                                    }}
                                 />
                             </Grid>
-                            <Grid item xs={12}>
+                            <Grid size={12}>
                                 <TextField
                                     fullWidth
                                     size="small"
@@ -269,11 +323,13 @@ export default function SignInSsoPolicyPanel({
                                     onChange={(e) =>
                                         setPolicyDraft({ ...policyDraft, oidcTrustedCaCertificatePath: e.target.value })
                                     }
-                                    inputProps={{
-                                        spellCheck: false,
-                                        autoCorrect: 'off',
-                                        autoCapitalize: 'none',
-                                        'data-testid': 'oidc-trusted-ca-path-input',
+                                    slotProps={{
+                                        htmlInput: {
+                                            spellCheck: false,
+                                            autoCorrect: 'off',
+                                            autoCapitalize: 'none',
+                                            'data-testid': 'oidc-trusted-ca-path-input',
+                                        }
                                     }}
                                 />
                             </Grid>
@@ -299,11 +355,13 @@ export default function SignInSsoPolicyPanel({
                                 setExternalConsoleUrlError(copy.externalConsoleUrlError);
                             }
                         }}
-                        inputProps={{
-                            spellCheck: false,
-                            autoCorrect: 'off',
-                            autoCapitalize: 'none',
-                            'data-testid': 'external-sso-console-url-input',
+                        slotProps={{
+                            htmlInput: {
+                                spellCheck: false,
+                                autoCorrect: 'off',
+                                autoCapitalize: 'none',
+                                'data-testid': 'external-sso-console-url-input',
+                            }
                         }}
                     />
                 </Stack>
@@ -314,7 +372,9 @@ export default function SignInSsoPolicyPanel({
                 <Stack spacing={2}>
                     <Box>
                         <Typography variant="h6">{copy.tunnelSsoTitle}</Typography>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{
+                            color: "text.secondary"
+                        }}>
                             {copy.tunnelSsoDesc}
                         </Typography>
                     </Box>
@@ -332,14 +392,20 @@ export default function SignInSsoPolicyPanel({
                                             policyDraft.trustedTunnelGroupsHeader || 'X-Authentik-Groups',
                                     })
                                 }
-                                inputProps={{ 'data-testid': 'enable-tunnel-sso-switch' } as React.InputHTMLAttributes<HTMLInputElement>}
+                                slotProps={{
+                                    input: { 'data-testid': 'enable-tunnel-sso-switch' } as React.InputHTMLAttributes<HTMLInputElement>
+                                }}
                             />
                         }
                         label={copy.enableTunnelSsoLabel}
                     />
                     {policyDraft.trustedTunnelSsoEnabled && (
                         <Grid container spacing={2}>
-                            <Grid item xs={12} sm={4}>
+                            <Grid
+                                size={{
+                                    xs: 12,
+                                    sm: 4
+                                }}>
                                 <TextField
                                     fullWidth
                                     size="small"
@@ -347,15 +413,21 @@ export default function SignInSsoPolicyPanel({
                                     placeholder="X-Authentik-Username"
                                     value={policyDraft.trustedTunnelUserHeader ?? 'X-Authentik-Username'}
                                     onChange={(e) => setPolicyDraft({ ...policyDraft, trustedTunnelUserHeader: e.target.value })}
-                                    inputProps={{
-                                        spellCheck: false,
-                                        autoCorrect: 'off',
-                                        autoCapitalize: 'none',
-                                        'data-testid': 'tunnel-user-header-input',
+                                    slotProps={{
+                                        htmlInput: {
+                                            spellCheck: false,
+                                            autoCorrect: 'off',
+                                            autoCapitalize: 'none',
+                                            'data-testid': 'tunnel-user-header-input',
+                                        }
                                     }}
                                 />
                             </Grid>
-                            <Grid item xs={12} sm={4}>
+                            <Grid
+                                size={{
+                                    xs: 12,
+                                    sm: 4
+                                }}>
                                 <TextField
                                     fullWidth
                                     size="small"
@@ -363,15 +435,21 @@ export default function SignInSsoPolicyPanel({
                                     placeholder="X-Authentik-Groups"
                                     value={policyDraft.trustedTunnelGroupsHeader ?? 'X-Authentik-Groups'}
                                     onChange={(e) => setPolicyDraft({ ...policyDraft, trustedTunnelGroupsHeader: e.target.value })}
-                                    inputProps={{
-                                        spellCheck: false,
-                                        autoCorrect: 'off',
-                                        autoCapitalize: 'none',
-                                        'data-testid': 'tunnel-groups-header-input',
+                                    slotProps={{
+                                        htmlInput: {
+                                            spellCheck: false,
+                                            autoCorrect: 'off',
+                                            autoCapitalize: 'none',
+                                            'data-testid': 'tunnel-groups-header-input',
+                                        }
                                     }}
                                 />
                             </Grid>
-                            <Grid item xs={12} sm={4}>
+                            <Grid
+                                size={{
+                                    xs: 12,
+                                    sm: 4
+                                }}>
                                 <TextField
                                     fullWidth
                                     size="small"
@@ -381,7 +459,7 @@ export default function SignInSsoPolicyPanel({
                                     onChange={(e) => setTunnelSecretDraft(e.target.value)}
                                 />
                             </Grid>
-                            <Grid item xs={12}>
+                            <Grid size={12}>
                                 <FormControlLabel
                                     control={
                                         <Checkbox

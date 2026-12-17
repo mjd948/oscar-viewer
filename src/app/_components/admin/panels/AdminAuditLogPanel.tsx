@@ -144,12 +144,22 @@ export default function AdminAuditLogPanel({ copy }: AdminAuditLogPanelProps) {
                     <Stack
                         direction={{ xs: 'column', md: 'row' }}
                         spacing={1.25}
-                        alignItems={{ xs: 'stretch', md: 'center' }}
-                        justifyContent="space-between"
-                    >
+                        sx={{
+                            alignItems: { xs: 'stretch', md: 'center' },
+                            justifyContent: "space-between"
+                        }}>
                         <Box>
-                            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-                                <Typography variant="subtitle1" fontWeight={700}>
+                            <Stack
+                                direction="row"
+                                spacing={1}
+                                useFlexGap
+                                sx={{
+                                    alignItems: "center",
+                                    flexWrap: "wrap"
+                                }}>
+                                <Typography variant="subtitle1" sx={{
+                                    fontWeight: 700
+                                }}>
                                     {copy.auditHeading || 'Settings Audit Log'}
                                 </Typography>
                                 <Chip
@@ -169,12 +179,19 @@ export default function AdminAuditLogPanel({ copy }: AdminAuditLogPanelProps) {
                                     />
                                 )}
                             </Stack>
-                            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+                            <Typography
+                                variant="body2"
+                                sx={{
+                                    color: "text.secondary",
+                                    mt: 0.25
+                                }}>
                                 {copy.auditSubtitle ||
                                     'Bounded local history of configuration, lane, user, and host-administration changes. Secrets and passwords are never recorded.'}
                             </Typography>
                         </Box>
-                        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                        <Stack direction="row" spacing={1} useFlexGap sx={{
+                            flexWrap: "wrap"
+                        }}>
                             <Button
                                 type="button"
                                 size="small"
@@ -214,7 +231,9 @@ export default function AdminAuditLogPanel({ copy }: AdminAuditLogPanelProps) {
                     <Stack
                         direction={{ xs: 'column', sm: 'row' }}
                         spacing={1.25}
-                        alignItems={{ xs: 'stretch', sm: 'center' }}
+                        sx={{
+                            alignItems: { xs: 'stretch', sm: 'center' }
+                        }}
                     >
                         <TextField
                             select
@@ -223,7 +242,9 @@ export default function AdminAuditLogPanel({ copy }: AdminAuditLogPanelProps) {
                             value={category}
                             onChange={(e) => setCategory(e.target.value)}
                             sx={{ minInlineSize: 190 }}
-                            inputProps={{ 'data-testid': 'admin-audit-category-filter' }}
+                            slotProps={{
+                                htmlInput: { 'data-testid': 'admin-audit-category-filter' }
+                            }}
                         >
                             {AUDIT_CATEGORIES.map((cat) => (
                                 <MenuItem key={cat || 'all'} value={cat}>
@@ -242,7 +263,9 @@ export default function AdminAuditLogPanel({ copy }: AdminAuditLogPanelProps) {
                                     setAppliedSearch(search);
                                 }
                             }}
-                            inputProps={{ 'data-testid': 'admin-audit-search-input' }}
+                            slotProps={{
+                                htmlInput: { 'data-testid': 'admin-audit-search-input' }
+                            }}
                         />
                         <Button
                             type="button"
@@ -270,7 +293,13 @@ export default function AdminAuditLogPanel({ copy }: AdminAuditLogPanelProps) {
             )}
 
             {loading ? (
-                <Stack direction="row" spacing={1.5} alignItems="center" sx={{ py: 4 }}>
+                <Stack
+                    direction="row"
+                    spacing={1.5}
+                    sx={{
+                        alignItems: "center",
+                        py: 4
+                    }}>
                     <CircularProgress size={24} />
                     <Typography variant="body2">{copy.loading}</Typography>
                 </Stack>
@@ -306,26 +335,42 @@ export default function AdminAuditLogPanel({ copy }: AdminAuditLogPanelProps) {
                                             <code>{entry.ts}</code>
                                         </td>
                                         <td>
-                                            <Typography variant="body2" fontWeight={600}>
+                                            <Typography variant="body2" sx={{
+                                                fontWeight: 600
+                                            }}>
                                                 {entry.actor}
                                             </Typography>
-                                            <Typography variant="caption" color="text.secondary" display="block">
+                                            <Typography
+                                                variant="caption"
+                                                sx={{
+                                                    color: "text.secondary",
+                                                    display: "block"
+                                                }}>
                                                 {entry.authMode}
                                                 {entry.clientIp ? ` · ${entry.clientIp}` : ''}
                                             </Typography>
                                         </td>
                                         <td>
-                                            <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                                            <Stack direction="row" spacing={0.5} useFlexGap sx={{
+                                                flexWrap: "wrap"
+                                            }}>
                                                 <Chip size="small" label={entry.category} variant="outlined" />
                                                 <Chip size="small" label={entry.action} />
                                             </Stack>
                                         </td>
                                         <td>
-                                            <Typography variant="body2" fontWeight={600}>
+                                            <Typography variant="body2" sx={{
+                                                fontWeight: 600
+                                            }}>
                                                 {entry.targetName || entry.targetId || '-'}
                                             </Typography>
                                             {entry.targetType && (
-                                                <Typography variant="caption" color="text.secondary" display="block">
+                                                <Typography
+                                                    variant="caption"
+                                                    sx={{
+                                                        color: "text.secondary",
+                                                        display: "block"
+                                                    }}>
                                                     {entry.targetType}
                                                 </Typography>
                                             )}

@@ -7,7 +7,7 @@
 
 import React, {useMemo} from "react";
 import {Box, Chip, Paper, Stack, Typography, useTheme} from "@mui/material";
-import {GraphicEqRounded} from "@mui/icons-material";
+import GraphicEqRounded from "@mui/icons-material/GraphicEqRounded";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import type {FaultBarcodeTick} from "@/lib/data/oscar/SubsystemDiagnosticsApi";
 
@@ -96,20 +96,27 @@ export default function EventBurstBarcode({
                 <Stack
                     direction={{xs: "column", sm: "row"}}
                     spacing={1}
-                    alignItems={{xs: "flex-start", sm: "center"}}
-                    justifyContent="space-between"
                     useFlexGap
-                    flexWrap="wrap"
-                >
-                    <Stack direction="row" spacing={1} alignItems="center">
+                    sx={{
+                        alignItems: {xs: "flex-start", sm: "center"},
+                        justifyContent: "space-between",
+                        flexWrap: "wrap"
+                    }}>
+                    <Stack direction="row" spacing={1} sx={{
+                        alignItems: "center"
+                    }}>
                         <GraphicEqRounded fontSize="small" color="primary" aria-hidden="true"/>
-                        <Typography variant="subtitle2" component="h3" fontWeight={700}>
+                        <Typography variant="subtitle2" component="h3" sx={{
+                            fontWeight: 700
+                        }}>
                             {t("diagEventBurstBarcodeTitle")}
                         </Typography>
                         <Chip size="small" variant="outlined" label={parsed.valid.length}/>
                     </Stack>
 
-                    <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                    <Stack direction="row" spacing={0.75} useFlexGap sx={{
+                        flexWrap: "wrap"
+                    }}>
                         {Array.from(parsed.countsByCategory.entries()).map(([cat, count]) => (
                             <Chip
                                 key={cat}
@@ -122,7 +129,9 @@ export default function EventBurstBarcode({
                 </Stack>
 
                 {parsed.valid.length === 0 ? (
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" sx={{
+                        color: "text.secondary"
+                    }}>
                         {t("diagEventBurstEmpty")}
                     </Typography>
                 ) : (

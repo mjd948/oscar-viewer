@@ -21,17 +21,15 @@ import {
     Tooltip,
     Typography,
 } from "@mui/material";
-import {
-    BuildRounded,
-    CheckCircleOutlineRounded,
-    ExpandMoreRounded,
-    GppMaybeRounded,
-    MonitorHeartRounded,
-    NotificationsActiveRounded,
-    OpenInNewRounded,
-    SensorsOffRounded,
-    VideocamOffRounded,
-} from "@mui/icons-material";
+import BuildRounded from "@mui/icons-material/BuildRounded";
+import CheckCircleOutlineRounded from "@mui/icons-material/CheckCircleOutlineRounded";
+import ExpandMoreRounded from "@mui/icons-material/ExpandMoreRounded";
+import GppMaybeRounded from "@mui/icons-material/GppMaybeRounded";
+import MonitorHeartRounded from "@mui/icons-material/MonitorHeartRounded";
+import NotificationsActiveRounded from "@mui/icons-material/NotificationsActiveRounded";
+import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
+import SensorsOffRounded from "@mui/icons-material/SensorsOffRounded";
+import VideocamOffRounded from "@mui/icons-material/VideocamOffRounded";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
@@ -296,18 +294,30 @@ export default function CollapsedLaneExceptionStrip({
             <Stack
                 direction={{xs: "column", sm: "row"}}
                 spacing={1}
-                alignItems={{xs: "flex-start", sm: "center"}}
-                justifyContent="space-between"
                 useFlexGap
-                flexWrap="wrap"
-            >
-                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                sx={{
+                    alignItems: {xs: "flex-start", sm: "center"},
+                    justifyContent: "space-between",
+                    flexWrap: "wrap"
+                }}>
+                <Stack
+                    direction="row"
+                    spacing={1}
+                    useFlexGap
+                    sx={{
+                        alignItems: "center",
+                        flexWrap: "wrap"
+                    }}>
                     <MonitorHeartRounded fontSize="small" color="action" aria-hidden="true"/>
-                    <Typography variant="subtitle2" fontWeight={700} component="span">
+                    <Typography variant="subtitle2" component="span" sx={{
+                        fontWeight: 700
+                    }}>
                         {t("laneStatus")}
                     </Typography>
                     {typeof laneCount === "number" && laneCount > 0 && (
-                        <Typography variant="caption" color="text.secondary" component="span">
+                        <Typography variant="caption" component="span" sx={{
+                            color: "text.secondary"
+                        }}>
                             {t("diagLaneCountCompact", {count: laneCount})}
                         </Typography>
                     )}
@@ -421,7 +431,9 @@ export default function CollapsedLaneExceptionStrip({
                     )}
                 </Stack>
 
-                <Stack direction="row" spacing={1} alignItems="center">
+                <Stack direction="row" spacing={1} sx={{
+                    alignItems: "center"
+                }}>
                     <Button
                         type="button"
                         size="small"
@@ -469,7 +481,9 @@ export default function CollapsedLaneExceptionStrip({
                 data-testid="collapsed-lane-exception-popover"
             >
                 <Stack spacing={1}>
-                    <Typography variant="subtitle2" fontWeight={700}>
+                    <Typography variant="subtitle2" sx={{
+                        fontWeight: 700
+                    }}>
                         {popoverTitle}
                     </Typography>
                     <Divider/>
@@ -523,8 +537,17 @@ export default function CollapsedLaneExceptionStrip({
                                         <ListItemText
                                             sx={{minInlineSize: 0}}
                                             primary={
-                                                <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
-                                                    <Typography variant="body2" fontWeight={600} component="span">
+                                                <Stack
+                                                    direction="row"
+                                                    spacing={0.75}
+                                                    useFlexGap
+                                                    sx={{
+                                                        alignItems: "center",
+                                                        flexWrap: "wrap"
+                                                    }}>
+                                                    <Typography variant="body2" component="span" sx={{
+                                                        fontWeight: 600
+                                                    }}>
                                                         {displayLabel}
                                                     </Typography>
                                                     {item.dtcCode && issueTitle && (
@@ -547,7 +570,6 @@ export default function CollapsedLaneExceptionStrip({
                                             href={linkHref}
                                             underline="hover"
                                             variant="caption"
-                                            fontWeight={600}
                                             onClick={() => {
                                                 if (dest === "lane") {
                                                     onSelectLane?.(item.label);
@@ -555,8 +577,12 @@ export default function CollapsedLaneExceptionStrip({
                                                 closePopover();
                                             }}
                                             data-testid={linkTestId}
-                                            sx={{whiteSpace: "nowrap", flexShrink: 0, pt: 0.5}}
-                                        >
+                                            sx={{
+                                                fontWeight: 600,
+                                                whiteSpace: "nowrap",
+                                                flexShrink: 0,
+                                                pt: 0.5
+                                            }}>
                                             {linkText}
                                         </MuiLink>
                                     </ListItem>
@@ -564,7 +590,9 @@ export default function CollapsedLaneExceptionStrip({
                             })}
                         </List>
                     ) : (
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{
+                            color: "text.secondary"
+                        }}>
                             {t("diagExceptionSeeHealthConsole")}
                         </Typography>
                     )}

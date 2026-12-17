@@ -117,16 +117,18 @@ export default function EventTableVehicleSearchBar({
                                     event.preventDefault();
                                 }
                             }}
-                            inputProps={{
-                                autoCorrect: "off",
-                                autoCapitalize: "none",
-                                spellCheck: false,
-                                maxLength: 260,
-                                "data-testid": "vehicle-id-search-input",
-                            }}
                             sx={{
                                 minWidth: {xs: "100%", sm: 240},
                                 flex: {sm: "1 1 240px", md: "0 1 320px"},
+                            }}
+                            slotProps={{
+                                htmlInput: {
+                                    autoCorrect: "off",
+                                    autoCapitalize: "none",
+                                    spellCheck: false,
+                                    maxLength: 260,
+                                    "data-testid": "vehicle-id-search-input",
+                                }
                             }}
                         />
                         <FormControl size="small" sx={{minWidth: 144}}>
@@ -194,20 +196,22 @@ export default function EventTableVehicleSearchBar({
                             <Stack
                                 direction="row"
                                 spacing={1}
-                                alignItems="center"
                                 useFlexGap
-                                flexWrap="wrap"
-                                sx={{ml: {md: "auto"}}}
-                            >
+                                sx={{
+                                    alignItems: "center",
+                                    flexWrap: "wrap",
+                                    ml: {md: "auto"}
+                                }}>
                                 {uffOmniboxMatches.length > 0 && (
                                     <Stack
                                         direction="row"
                                         spacing={0.75}
-                                        alignItems="center"
                                         useFlexGap
-                                        flexWrap="wrap"
                                         data-testid="event-log-uff-match-strip"
-                                    >
+                                        sx={{
+                                            alignItems: "center",
+                                            flexWrap: "wrap"
+                                        }}>
                                         <Chip
                                             size="small"
                                             color="secondary"
@@ -371,10 +375,11 @@ export default function EventTableVehicleSearchBar({
                         {vehicleSearchResult.truncated && (
                             <Typography
                                 variant="caption"
-                                color="text.secondary"
                                 data-testid="vehicle-search-truncated-notice"
-                                sx={{textWrap: "pretty"}}
-                            >
+                                sx={{
+                                    color: "text.secondary",
+                                    textWrap: "pretty"
+                                }}>
                                 {t("vehicleSearchTruncatedNotice", {
                                     limit: (vehicleSearchResult.limitPerNode ?? DEFAULT_VEHICLE_SEARCH_LIMIT_PER_NODE).toLocaleString(locale),
                                     shown: vehicleFilteredCount.toLocaleString(locale),

@@ -261,36 +261,39 @@ export default function VideoMedia({currentLane, fillHeight = false}: {
             ...(fillHeight && {height: "100%"}),
         }}>
             <IconButton
+                aria-label={t('previousVideo')}
+                data-testid="prev-camera-btn"
                 onClick={handlePreviousPage}
                 sx={{ mx: { xs: 0.5, sm: 2 }, flexShrink: 0, cursor: 'pointer' }}
                 disabled={currentPage === 0}
             >
-                <NavigateBeforeIcon />
+                <NavigateBeforeIcon data-testid="NavigateBeforeIcon" aria-hidden="true" />
             </IconButton>
 
             <Stack
                 spacing={2}
                 direction="row"
-                alignContent="center"
-                justifyContent="center"
                 sx={{
+                    alignContent: "center",
+                    justifyContent: "center",
                     alignItems: "center",
                     border: "1px solid rgba(0,0,0,0.12)",
                     padding: 1,
                     minWidth: 0,
                     flex: 1,
                     overflow: "hidden",
-                    ...(fillHeight && {height: "100%", boxSizing: "border-box"}),
-                }}
-            >
+                    ...(fillHeight && {height: "100%", boxSizing: "border-box"})
+                }}>
                 {!videoSource && streamStartState === "preparing" && (
                     <Stack
                         data-testid="live-video-command-preparing"
                         role="status"
-                        alignItems="center"
                         spacing={1.5}
-                        sx={{minHeight: fillHeight ? 0 : "500px", justifyContent: "center"}}
-                    >
+                        sx={{
+                            alignItems: "center",
+                            minHeight: fillHeight ? 0 : "500px",
+                            justifyContent: "center"
+                        }}>
                         <CircularProgress size={28}/>
                         <Typography align="center">{t("liveVideoPreparing")}</Typography>
                     </Stack>
@@ -299,10 +302,13 @@ export default function VideoMedia({currentLane, fillHeight = false}: {
                     <Stack
                         data-testid="live-video-command-error"
                         role="alert"
-                        alignItems="center"
                         spacing={2}
-                        sx={{minHeight: fillHeight ? 0 : "500px", justifyContent: "center", px: 2}}
-                    >
+                        sx={{
+                            alignItems: "center",
+                            minHeight: fillHeight ? 0 : "500px",
+                            justifyContent: "center",
+                            px: 2
+                        }}>
                         <Typography align="center" sx={{maxWidth: 460}}>
                             {streamErrorCode
                                 ? t("liveVideoBlockedError", {code: streamErrorCode})
@@ -328,11 +334,13 @@ export default function VideoMedia({currentLane, fillHeight = false}: {
             </Stack>
 
             <IconButton
+                aria-label={t('nextVideo')}
+                data-testid="next-camera-btn"
                 onClick={handleNextPage}
                 sx={{ mx: { xs: 0.5, sm: 2 }, flexShrink: 0, cursor: 'pointer' }}
                 disabled={currentPage === videoStreams.length - 1}
             >
-                <NavigateNextIcon />
+                <NavigateNextIcon data-testid="NavigateNextIcon" aria-hidden="true" />
             </IconButton>
         </Box>
     );

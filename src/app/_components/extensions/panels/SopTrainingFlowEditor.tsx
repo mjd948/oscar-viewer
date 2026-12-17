@@ -352,13 +352,24 @@ export default function SopTrainingFlowEditor({
                 <Stack spacing={2}>
                     {/* Header */}
                     <Box>
-                        <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            sx={{
+                                alignItems: "center",
+                                mb: 0.5
+                            }}>
                             <SchoolRoundedIcon color="primary" fontSize="small" aria-hidden="true" />
                             <Typography variant="h6" component="h2" sx={{ fontWeight: 700 }}>
                                 {flowCopy.cardTitle}
                             </Typography>
                         </Stack>
-                        <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.45 }}>
+                        <Typography
+                            variant="body2"
+                            sx={{
+                                color: "text.secondary",
+                                lineHeight: 1.45
+                            }}>
                             {flowCopy.cardSubtitle}
                         </Typography>
                     </Box>
@@ -391,10 +402,13 @@ export default function SopTrainingFlowEditor({
                         />
                         <Typography
                             variant="caption"
-                            color="text.secondary"
-                            sx={{ display: 'block', mt: 0.5, paddingInlineStart: 1 }}
                             data-testid="sop-flow-server-feature-status"
-                        >
+                            sx={{
+                                color: "text.secondary",
+                                display: 'block',
+                                mt: 0.5,
+                                paddingInlineStart: 1
+                            }}>
                             {serverFeatureStatusText}
                         </Typography>
                     </Box>
@@ -403,9 +417,11 @@ export default function SopTrainingFlowEditor({
                     <Stack
                         direction="row"
                         spacing={1}
-                        flexWrap="wrap"
                         useFlexGap
                         data-testid="sop-flow-summary"
+                        sx={{
+                            flexWrap: "wrap"
+                        }}
                     >
                         <Chip
                             size="small"
@@ -498,11 +514,13 @@ export default function SopTrainingFlowEditor({
                                         <Stack
                                             direction="row"
                                             spacing={1}
-                                            alignItems="center"
-                                            flexWrap="wrap"
                                             useFlexGap
-                                            sx={{ flex: '1 1 260px', minInlineSize: 0 }}
-                                        >
+                                            sx={{
+                                                alignItems: "center",
+                                                flexWrap: "wrap",
+                                                flex: '1 1 260px',
+                                                minInlineSize: 0
+                                            }}>
                                             <Chip
                                                 size="small"
                                                 variant="outlined"
@@ -621,13 +639,25 @@ export default function SopTrainingFlowEditor({
 
                     {/* Per-Lab Site Procedure Notes Section */}
                     <Box data-testid="sop-flow-notes-section">
-                        <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mb: 0.5 }}>
+                        <Stack
+                            direction="row"
+                            spacing={0.75}
+                            sx={{
+                                alignItems: "center",
+                                mb: 0.5
+                            }}>
                             <EditNoteRoundedIcon color="primary" fontSize="small" aria-hidden="true" />
                             <Typography variant="subtitle2" component="h3" sx={{ fontWeight: 700 }}>
                                 {flowCopy.notesHeading}
                             </Typography>
                         </Stack>
-                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
+                        <Typography
+                            variant="caption"
+                            sx={{
+                                color: "text.secondary",
+                                display: 'block',
+                                mb: 1.5
+                            }}>
                             {flowCopy.notesSubtitle}
                         </Typography>
 
@@ -640,9 +670,10 @@ export default function SopTrainingFlowEditor({
                                 value={selectedNoteLabId}
                                 disabled={isSaving}
                                 onChange={(e) => handleSelectNoteLab(e.target.value)}
-                                SelectProps={{ native: true }}
-                                inputProps={{ 'data-testid': 'sop-flow-note-lab-select' }}
-                            >
+                                slotProps={{
+                                    htmlInput: { 'data-testid': 'sop-flow-note-lab-select' },
+                                    select: { native: true }
+                                }}>
                                 {previewCurriculum.labs.map((lab) => (
                                     <option key={lab.id} value={lab.id}>
                                         {`${lab.badge} ${stripMarkdownAndIconTokens(lab.title)}`}
@@ -668,13 +699,17 @@ export default function SopTrainingFlowEditor({
                                     })
                                 }
                                 onChange={(e) => setNoteInput(e.target.value)}
-                                inputProps={{
-                                    maxLength: SOP_MAX_SITE_NOTE_LENGTH,
-                                    'data-testid': 'sop-flow-note-input',
+                                slotProps={{
+                                    htmlInput: {
+                                        maxLength: SOP_MAX_SITE_NOTE_LENGTH,
+                                        'data-testid': 'sop-flow-note-input',
+                                    }
                                 }}
                             />
 
-                            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                            <Stack direction="row" spacing={1} useFlexGap sx={{
+                                flexWrap: "wrap"
+                            }}>
                                 <Button
                                     type="button"
                                     size="small"
@@ -706,7 +741,12 @@ export default function SopTrainingFlowEditor({
                             </Stack>
 
                             {savedNoteEntries.length === 0 ? (
-                                <Typography variant="caption" color="text.secondary" sx={{ fontStyle: 'italic' }}>
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        color: "text.secondary",
+                                        fontStyle: 'italic'
+                                    }}>
                                     {flowCopy.savedNotesEmpty}
                                 </Typography>
                             ) : (
@@ -771,7 +811,13 @@ export default function SopTrainingFlowEditor({
                                                             {noteText}
                                                         </Typography>
                                                     </Box>
-                                                    <Stack direction="row" spacing={0.25} alignItems="center" flexShrink={0}>
+                                                    <Stack
+                                                        direction="row"
+                                                        spacing={0.25}
+                                                        sx={{
+                                                            alignItems: "center",
+                                                            flexShrink: 0
+                                                        }}>
                                                         <Button
                                                             type="button"
                                                             size="small"
@@ -823,7 +869,9 @@ export default function SopTrainingFlowEditor({
                     )}
 
                     {/* Save & Reset Action Footer */}
-                    <Stack direction="row" spacing={1.25} flexWrap="wrap" useFlexGap>
+                    <Stack direction="row" spacing={1.25} useFlexGap sx={{
+                        flexWrap: "wrap"
+                    }}>
                         <Button
                             type="button"
                             variant="contained"

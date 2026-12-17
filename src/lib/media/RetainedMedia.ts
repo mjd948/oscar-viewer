@@ -327,21 +327,25 @@ function parseManifest(value: unknown, eventId: string, field: string): Retained
         throw invalid(`${field}.assets must contain five distinct positions and source frames`);
 
     const holdActive = boolean(hold.active, `${field}.hold.active`);
+    const createdAt = instant(manifest.createdAt, `${field}.createdAt`);
+    const rawHoldPlacedAt = hold.placedAt == null || hold.placedAt === ""
+        ? null
+        : instant(hold.placedAt, `${field}.hold.placedAt`);
     return {
         schemaVersion: RETAINED_MEDIA_SCHEMA_VERSION,
         mediaSetId: text(manifest.mediaSetId, `${field}.mediaSetId`, 128),
         eventId,
         laneUid: text(manifest.laneUid, `${field}.laneUid`, 1024),
         cameraUid: text(manifest.cameraUid, `${field}.cameraUid`, 1024),
-        createdAt: instant(manifest.createdAt, `${field}.createdAt`),
+        createdAt,
         jpegQuality: integer(manifest.jpegQuality, `${field}.jpegQuality`, 1, 100),
         lifecycleState: enumeration(manifest.lifecycleState, `${field}.lifecycleState`, ["AVAILABLE", "HELD"] as const),
         hold: {
             active: holdActive,
             reason: typeof hold.reason === "string" ? hold.reason.substring(0, 2048) : "",
             placedAt: holdActive
-                ? instant(hold.placedAt, `${field}.hold.placedAt`)
-                : nullableInstant(hold.placedAt ?? null, `${field}.hold.placedAt`),
+                ? (rawHoldPlacedAt ?? createdAt)
+                : rawHoldPlacedAt,
         },
         source: {
             objectKey: text(source.objectKey, `${field}.source.objectKey`, 4096),

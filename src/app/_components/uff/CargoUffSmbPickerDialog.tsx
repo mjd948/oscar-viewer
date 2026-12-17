@@ -296,13 +296,23 @@ export default function CargoUffSmbPickerDialog({
             data-testid="cargo-uff-smb-picker-dialog"
         >
             <DialogTitle id={titleId} sx={{ pr: 6 }}>
-                <Stack direction="row" spacing={1} alignItems="center">
+                <Stack direction="row" spacing={1} sx={{
+                    alignItems: "center"
+                }}>
                     <FolderSharedRoundedIcon color="secondary" />
-                    <Typography variant="h6" component="span" fontWeight={700}>
+                    <Typography variant="h6" component="span" sx={{
+                        fontWeight: 700
+                    }}>
                         {copy.title}
                     </Typography>
                 </Stack>
-                <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
+                <Typography
+                    variant="caption"
+                    sx={{
+                        color: "text.secondary",
+                        display: "block",
+                        mt: 0.5
+                    }}>
                     {copy.subtitle}
                 </Typography>
                 <IconButton
@@ -325,10 +335,14 @@ export default function CargoUffSmbPickerDialog({
                         }}
                     >
                         <Stack spacing={1.25}>
-                            <Typography id={hintId} variant="caption" color="text.secondary">
+                            <Typography id={hintId} variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {copy.omniboxHint}
                             </Typography>
-                            <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.25} alignItems={{ md: 'center' }}>
+                            <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.25} sx={{
+                                alignItems: { md: 'center' }
+                            }}>
                                 <TextField
                                     id={inputId}
                                     size="small"
@@ -345,13 +359,15 @@ export default function CargoUffSmbPickerDialog({
                                             e.preventDefault();
                                         }
                                     }}
-                                    inputProps={{
-                                        autoCorrect: 'off',
-                                        autoCapitalize: 'none',
-                                        spellCheck: false,
-                                        maxLength: 260,
-                                        'aria-describedby': hintId,
-                                        'data-testid': 'uff-smb-picker-search-input',
+                                    slotProps={{
+                                        htmlInput: {
+                                            autoCorrect: 'off',
+                                            autoCapitalize: 'none',
+                                            spellCheck: false,
+                                            maxLength: 260,
+                                            'aria-describedby': hintId,
+                                            'data-testid': 'uff-smb-picker-search-input',
+                                        }
                                     }}
                                 />
 
@@ -504,7 +520,14 @@ export default function CargoUffSmbPickerDialog({
                 )}
 
                 {loading ? (
-                    <Stack direction="row" spacing={1.5} alignItems="center" justifyContent="center" sx={{ py: 5 }}>
+                    <Stack
+                        direction="row"
+                        spacing={1.5}
+                        sx={{
+                            alignItems: "center",
+                            justifyContent: "center",
+                            py: 5
+                        }}>
                         <CircularProgress size={22} />
                         <Typography variant="body2">Querying Cargo UFF share...</Typography>
                     </Stack>
@@ -524,10 +547,17 @@ export default function CargoUffSmbPickerDialog({
                                 <Stack
                                     direction={{ xs: 'column', md: 'row' }}
                                     spacing={1.5}
-                                    alignItems={{ md: 'center' }}
-                                    justifyContent="space-between"
-                                >
-                                    <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0 }}>
+                                    sx={{
+                                        alignItems: { md: 'center' },
+                                        justifyContent: "space-between"
+                                    }}>
+                                    <Stack
+                                        direction="row"
+                                        spacing={1.5}
+                                        sx={{
+                                            alignItems: "center",
+                                            minWidth: 0
+                                        }}>
                                         {thumbs[m.uffUuid] ? (
                                             <img
                                                 src={thumbs[m.uffUuid]}
@@ -554,7 +584,14 @@ export default function CargoUffSmbPickerDialog({
                                         )}
 
                                         <Box sx={{ minWidth: 0 }}>
-                                            <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                                            <Stack
+                                                direction="row"
+                                                spacing={0.75}
+                                                useFlexGap
+                                                sx={{
+                                                    alignItems: "center",
+                                                    flexWrap: "wrap"
+                                                }}>
                                                 <Chip size="small" color="primary" label={`UFF ${m.uffVersion}`} />
                                                 {m.scannerId && (
                                                     <Chip size="small" variant="outlined" label={m.scannerId} />
@@ -585,11 +622,13 @@ export default function CargoUffSmbPickerDialog({
                                             </Stack>
                                             <Typography
                                                 variant="caption"
-                                                color="text.secondary"
-                                                display="block"
                                                 noWrap
-                                                sx={{ fontFamily: 'monospace', mt: 0.4 }}
-                                            >
+                                                sx={{
+                                                    color: "text.secondary",
+                                                    display: "block",
+                                                    fontFamily: 'monospace',
+                                                    mt: 0.4
+                                                }}>
                                                 {m.uffUuid} · {m.scanTimestamp}
                                                 {m.goodsDescription ? ` · HS ${m.hsCode}: ${m.goodsDescription}` : ''}
                                             </Typography>

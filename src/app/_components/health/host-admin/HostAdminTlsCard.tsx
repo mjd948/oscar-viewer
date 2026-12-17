@@ -131,10 +131,18 @@ export default function HostAdminTlsCard({
                         }}
                     >
                         <Box>
-                            <Typography component="dt" variant="caption" color="text.secondary">
+                            <Typography component="dt" variant="caption" sx={{
+                                color: "text.secondary"
+                            }}>
                                 {t('hostAdminTlsStatusLabel')}
                             </Typography>
-                            <Typography component="dd" variant="body2" fontWeight={700} sx={{ m: 0 }}>
+                            <Typography
+                                component="dd"
+                                variant="body2"
+                                sx={{
+                                    fontWeight: 700,
+                                    m: 0
+                                }}>
                                 {effectiveTlsStatus.status}
                                 {typeof effectiveTlsStatus.daysRemaining === 'number'
                                     ? ` · ${t('hostAdminTlsDaysRemaining', {
@@ -145,7 +153,9 @@ export default function HostAdminTlsCard({
                         </Box>
                         {effectiveTlsStatus.notAfter && (
                             <Box>
-                                <Typography component="dt" variant="caption" color="text.secondary">
+                                <Typography component="dt" variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t('hostAdminTlsExpiryLabel')}
                                 </Typography>
                                 <Typography component="dd" variant="body2" sx={{ m: 0 }}>
@@ -155,7 +165,9 @@ export default function HostAdminTlsCard({
                         )}
                         {effectiveTlsStatus.subject && (
                             <Box>
-                                <Typography component="dt" variant="caption" color="text.secondary">
+                                <Typography component="dt" variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t('hostAdminTlsSubjectLabel')}
                                 </Typography>
                                 <Typography component="dd" variant="body2" sx={{ m: 0, overflowWrap: 'anywhere' }}>
@@ -165,7 +177,9 @@ export default function HostAdminTlsCard({
                         )}
                         {effectiveTlsStatus.issuer && (
                             <Box>
-                                <Typography component="dt" variant="caption" color="text.secondary">
+                                <Typography component="dt" variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t('hostAdminTlsIssuerLabel')}
                                 </Typography>
                                 <Typography component="dd" variant="body2" sx={{ m: 0, overflowWrap: 'anywhere' }}>
@@ -175,10 +189,19 @@ export default function HostAdminTlsCard({
                         )}
                         {effectiveTlsStatus.trustCertificateSha256 && (
                             <Box sx={{ gridColumn: '1 / -1' }}>
-                                <Typography component="dt" variant="caption" color="text.secondary">
+                                <Typography component="dt" variant="caption" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {t('hostAdminTlsFingerprintLabel')}
                                 </Typography>
-                                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                                <Stack
+                                    direction="row"
+                                    spacing={1}
+                                    useFlexGap
+                                    sx={{
+                                        alignItems: "center",
+                                        flexWrap: "wrap"
+                                    }}>
                                     <Typography
                                         component="dd"
                                         variant="caption"
@@ -201,10 +224,19 @@ export default function HostAdminTlsCard({
                         )}
                         {activeTlsSans.length > 0 && (
                             <Box sx={{ gridColumn: '1 / -1' }}>
-                                <Typography component="dt" variant="caption" color="text.secondary" display="block" sx={{ mb: 0.5 }}>
+                                <Typography
+                                    component="dt"
+                                    variant="caption"
+                                    sx={{
+                                        color: "text.secondary",
+                                        display: "block",
+                                        mb: 0.5
+                                    }}>
                                     {t('hostAdminTlsActiveSansLabel')}
                                 </Typography>
-                                <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap data-testid="host-admin-tls-active-sans">
+                                <Stack direction="row" spacing={0.75} useFlexGap data-testid="host-admin-tls-active-sans" sx={{
+                                    flexWrap: "wrap"
+                                }}>
                                     {activeTlsSans.map((san) => (
                                         <Chip key={san} size="small" variant="outlined" label={san} sx={{ fontFamily: 'monospace' }} />
                                     ))}
@@ -219,7 +251,9 @@ export default function HostAdminTlsCard({
                 )}
 
                 {/* 1-click Root CA download (works even if host agent bridge is offline) */}
-                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                <Stack direction="row" spacing={1} useFlexGap sx={{
+                    flexWrap: "wrap"
+                }}>
                     <Button
                         component="a"
                         href={getGatewayTlsCertificateDownloadUrl('trust')}
@@ -275,10 +309,12 @@ export default function HostAdminTlsCard({
                                 setTlsFormError(null);
                             }}
                             data-testid="host-admin-tls-sans-input"
-                            inputProps={{
-                                autoCorrect: 'off',
-                                autoCapitalize: 'none',
-                                spellCheck: false,
+                            slotProps={{
+                                htmlInput: {
+                                    autoCorrect: 'off',
+                                    autoCapitalize: 'none',
+                                    spellCheck: false,
+                                }
                             }}
                         />
                         {tlsFormError && (

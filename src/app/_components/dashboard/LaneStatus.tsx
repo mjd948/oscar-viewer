@@ -14,7 +14,7 @@ import {
     Tooltip,
     Typography,
 } from "@mui/material";
-import {VisibilityOffOutlined} from "@mui/icons-material";
+import VisibilityOffOutlined from "@mui/icons-material/VisibilityOffOutlined";
 import React, {useContext, useEffect, useMemo, useState} from "react";
 import {useRouter} from "next/navigation";
 import {useSelector} from "react-redux";
@@ -155,7 +155,7 @@ export default function LaneStatus({
             if (!tamperControl) {
                 const laneSystemIds = new Set(laneEntry.systems.map(
                     (system: any) => system.properties.id));
-                const nodeControlStreams = await laneEntry.parentNode.fetchNodeControlStreams() ?? [];
+                const nodeControlStreams = (await laneEntry.parentNode.fetchNodeControlStreams()) ?? [];
                 tamperControl = nodeControlStreams.find((stream: typeof ControlStream) =>
                     laneSystemIds.has(stream.properties["system@id"]) && isTamperControlStream(stream));
             }
@@ -183,8 +183,18 @@ export default function LaneStatus({
     };
 
     return (
-        <Stack justifyContent="start" spacing={1} sx={{p: 1}}>
-            {!hideTitle && <Stack direction="row" justifyContent="space-between" alignItems="center">
+        <Stack
+            spacing={1}
+            sx={{
+                justifyContent: "start",
+                p: 1
+            }}>
+            {!hideTitle && <Stack
+                direction="row"
+                sx={{
+                    justifyContent: "space-between",
+                    alignItems: "center"
+                }}>
                 <Typography variant="h6">{t("laneStatus")}</Typography>
                 {onHide && (
                     <Tooltip title={t("hideWidget")}>
@@ -210,7 +220,9 @@ export default function LaneStatus({
                 }}
             >
                 {isLoading && laneRows.length === 0 ? (
-                    <Typography color="text.secondary">{t("loading")}</Typography>
+                    <Typography sx={{
+                        color: "text.secondary"
+                    }}>{t("loading")}</Typography>
                 ) : laneRows.map((lane) => (
                     <LaneStatusItem
                         key={lane.laneName}

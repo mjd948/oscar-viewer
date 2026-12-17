@@ -264,17 +264,22 @@ export default function AdminModulesCatalogPanel({
                 <Stack
                     direction={{ xs: 'column', md: 'row' }}
                     spacing={1.25}
-                    justifyContent="space-between"
-                    alignItems={{ xs: 'stretch', md: 'center' }}
-                >
-                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} flex={1}>
+                    sx={{
+                        justifyContent: "space-between",
+                        alignItems: { xs: 'stretch', md: 'center' }
+                    }}>
+                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{
+                        flex: 1
+                    }}>
                         <TextField
                             size="small"
                             placeholder={copy.searchModulesPlaceholder}
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             sx={{ minInlineSize: 220 }}
-                            inputProps={{ 'data-testid': 'admin-modules-search' }}
+                            slotProps={{
+                                htmlInput: { 'data-testid': 'admin-modules-search' }
+                            }}
                         />
                         <TextField
                             select
@@ -283,7 +288,9 @@ export default function AdminModulesCatalogPanel({
                             value={categoryFilter}
                             onChange={(e) => setCategoryFilter(e.target.value)}
                             sx={{ minInlineSize: 170 }}
-                            inputProps={{ 'data-testid': 'admin-modules-category-filter' }}
+                            slotProps={{
+                                htmlInput: { 'data-testid': 'admin-modules-category-filter' }
+                            }}
                         >
                             <MenuItem value="">{copy.allCategories}</MenuItem>
                             {categories.map((c) => (
@@ -323,7 +330,13 @@ export default function AdminModulesCatalogPanel({
             {notice && <Alert severity="success" onClose={() => setNotice(null)}>{notice}</Alert>}
 
             {loading ? (
-                <Stack direction="row" spacing={1.5} alignItems="center" sx={{ py: 4 }}>
+                <Stack
+                    direction="row"
+                    spacing={1.5}
+                    sx={{
+                        alignItems: "center",
+                        py: 4
+                    }}>
                     <CircularProgress size={24} />
                     <Typography variant="body2">{copy.loading}</Typography>
                 </Stack>
@@ -350,8 +363,17 @@ export default function AdminModulesCatalogPanel({
                                     <React.Fragment key={mod.id}>
                                         <tr data-testid={`admin-module-row-${mod.id}`}>
                                             <td>
-                                                <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
-                                                    <Typography variant="body2" fontWeight={700}>
+                                                <Stack
+                                                    direction="row"
+                                                    spacing={0.75}
+                                                    useFlexGap
+                                                    sx={{
+                                                        alignItems: "center",
+                                                        flexWrap: "wrap"
+                                                    }}>
+                                                    <Typography variant="body2" sx={{
+                                                        fontWeight: 700
+                                                    }}>
                                                         {mod.name}
                                                     </Typography>
                                                     {childList.length > 0 && (
@@ -378,7 +400,9 @@ export default function AdminModulesCatalogPanel({
                                                     )}
                                                 </Stack>
                                                 {mod.lastError && (
-                                                    <Typography variant="caption" color="error" display="block">
+                                                    <Typography variant="caption" color="error" sx={{
+                                                        display: "block"
+                                                    }}>
                                                         {mod.lastError}
                                                     </Typography>
                                                 )}
@@ -404,7 +428,9 @@ export default function AdminModulesCatalogPanel({
                                                 />
                                             </td>
                                             <td>
-                                                <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                                                <Stack direction="row" spacing={0.5} useFlexGap sx={{
+                                                    flexWrap: "wrap"
+                                                }}>
                                                     <Button
                                                         type="button"
                                                         size="small"
@@ -498,11 +524,15 @@ export default function AdminModulesCatalogPanel({
                                                     data-testid={`admin-subsystem-row-${sub.id}`}
                                                 >
                                                     <td style={{ paddingInlineStart: '2rem' }}>
-                                                        <Typography variant="body2" fontWeight={600}>
+                                                        <Typography variant="body2" sx={{
+                                                            fontWeight: 600
+                                                        }}>
                                                             ↳ {sub.name || sub.memberKey}
                                                         </Typography>
                                                         {sub.lastError && (
-                                                            <Typography variant="caption" color="error" display="block">
+                                                            <Typography variant="caption" color="error" sx={{
+                                                                display: "block"
+                                                            }}>
                                                                 {sub.lastError}
                                                             </Typography>
                                                         )}
@@ -527,7 +557,9 @@ export default function AdminModulesCatalogPanel({
                                                         />
                                                     </td>
                                                     <td>
-                                                        <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                                                        <Stack direction="row" spacing={0.5} useFlexGap sx={{
+                                                            flexWrap: "wrap"
+                                                        }}>
                                                             <Button
                                                                 type="button"
                                                                 size="small"
@@ -756,7 +788,7 @@ export default function AdminModulesCatalogPanel({
                         label={copy.colType}
                         value={selectedTypeClass}
                         onChange={(e) => setSelectedTypeClass(e.target.value)}
-                        inputProps={{ 'data-testid': 'admin-module-type-select' }}
+                        slotProps={{ htmlInput: { 'data-testid': 'admin-module-type-select' } }}
                     >
                         {moduleTypes.map((t) => (
                             <MenuItem key={t.moduleClass} value={t.moduleClass}>
@@ -770,7 +802,9 @@ export default function AdminModulesCatalogPanel({
                         label={copy.colName}
                         value={newModuleName}
                         onChange={(e) => setNewModuleName(e.target.value)}
-                        inputProps={{ 'data-testid': 'admin-module-create-name' }}
+                        slotProps={{
+                            htmlInput: { 'data-testid': 'admin-module-create-name' }
+                        }}
                     />
                 </Stack>
             </AdminDialog>
@@ -836,7 +870,9 @@ export default function AdminModulesCatalogPanel({
                             )}
                             value={deleteConfirmText}
                             onChange={(e) => setDeleteConfirmText(e.target.value)}
-                            inputProps={{ 'data-testid': 'admin-module-delete-confirm-input' }}
+                            slotProps={{
+                                htmlInput: { 'data-testid': 'admin-module-delete-confirm-input' }
+                            }}
                         />
                     )}
                 </Stack>

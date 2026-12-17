@@ -190,11 +190,22 @@ export default function AdminSiteDiagramPanel({
     return (
         <Stack spacing={2} data-testid="admin-site-diagram-panel">
             <Paper variant="outlined" sx={{ p: 1.5 }}>
-                <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1}>
-                    <Typography variant="subtitle1" fontWeight={700}>
+                <Stack
+                    direction="row"
+                    sx={{
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        flexWrap: "wrap",
+                        gap: 1
+                    }}>
+                    <Typography variant="subtitle1" sx={{
+                        fontWeight: 700
+                    }}>
                         {copy.siteDiagramHeading}
                     </Typography>
-                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                    <Stack direction="row" spacing={1} useFlexGap sx={{
+                        flexWrap: "wrap"
+                    }}>
                         <Button
                             type="button"
                             size="small"
@@ -243,24 +254,39 @@ export default function AdminSiteDiagramPanel({
             {notice && <Alert severity="success" onClose={() => setNotice(null)}>{notice}</Alert>}
 
             {loading ? (
-                <Stack direction="row" spacing={1.5} alignItems="center" sx={{ py: 4 }}>
+                <Stack
+                    direction="row"
+                    spacing={1.5}
+                    sx={{
+                        alignItems: "center",
+                        py: 4
+                    }}>
                     <CircularProgress size={24} />
                     <Typography variant="body2">{copy.loading}</Typography>
                 </Stack>
             ) : (
                 <>
                     <Paper variant="outlined" sx={{ p: 2 }}>
-                        <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1.25 }}>
+                        <Typography
+                            variant="subtitle2"
+                            sx={{
+                                fontWeight: 700,
+                                mb: 1.25
+                            }}>
                             {copy.siteDiagramBoundsHeading}
                         </Typography>
-                        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25} flexWrap="wrap" useFlexGap>
+                        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25} useFlexGap sx={{
+                            flexWrap: "wrap"
+                        }}>
                             <TextField
                                 size="small"
                                 type="number"
                                 label={copy.lowerLeftLat}
                                 value={lowerLat}
                                 onChange={(e) => setLowerLat(e.target.value)}
-                                inputProps={{ step: 'any', 'data-testid': 'site-diagram-ll-lat' }}
+                                slotProps={{
+                                    htmlInput: { step: 'any', 'data-testid': 'site-diagram-ll-lat' }
+                                }}
                             />
                             <TextField
                                 size="small"
@@ -268,7 +294,9 @@ export default function AdminSiteDiagramPanel({
                                 label={copy.lowerLeftLon}
                                 value={lowerLon}
                                 onChange={(e) => setLowerLon(e.target.value)}
-                                inputProps={{ step: 'any', 'data-testid': 'site-diagram-ll-lon' }}
+                                slotProps={{
+                                    htmlInput: { step: 'any', 'data-testid': 'site-diagram-ll-lon' }
+                                }}
                             />
                             <TextField
                                 size="small"
@@ -276,7 +304,9 @@ export default function AdminSiteDiagramPanel({
                                 label={copy.upperRightLat}
                                 value={upperLat}
                                 onChange={(e) => setUpperLat(e.target.value)}
-                                inputProps={{ step: 'any', 'data-testid': 'site-diagram-ur-lat' }}
+                                slotProps={{
+                                    htmlInput: { step: 'any', 'data-testid': 'site-diagram-ur-lat' }
+                                }}
                             />
                             <TextField
                                 size="small"
@@ -284,7 +314,9 @@ export default function AdminSiteDiagramPanel({
                                 label={copy.upperRightLon}
                                 value={upperLon}
                                 onChange={(e) => setUpperLon(e.target.value)}
-                                inputProps={{ step: 'any', 'data-testid': 'site-diagram-ur-lon' }}
+                                slotProps={{
+                                    htmlInput: { step: 'any', 'data-testid': 'site-diagram-ur-lon' }
+                                }}
                             />
                         </Stack>
                     </Paper>
@@ -294,11 +326,21 @@ export default function AdminSiteDiagramPanel({
                             <Stack
                                 direction={{ xs: 'column', sm: 'row' }}
                                 spacing={1.25}
-                                alignItems={{ xs: 'stretch', sm: 'center' }}
-                                justifyContent="space-between"
-                            >
-                                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-                                    <Typography variant="subtitle2" fontWeight={700}>
+                                sx={{
+                                    alignItems: { xs: 'stretch', sm: 'center' },
+                                    justifyContent: "space-between"
+                                }}>
+                                <Stack
+                                    direction="row"
+                                    spacing={1}
+                                    useFlexGap
+                                    sx={{
+                                        alignItems: "center",
+                                        flexWrap: "wrap"
+                                    }}>
+                                    <Typography variant="subtitle2" sx={{
+                                        fontWeight: 700
+                                    }}>
                                         {copy.placeLanePinHint}
                                     </Typography>
                                     <Chip
@@ -318,7 +360,9 @@ export default function AdminSiteDiagramPanel({
                                         value={selectedLaneId}
                                         onChange={(e) => setSelectedLaneId(e.target.value)}
                                         sx={{ minInlineSize: 220 }}
-                                        inputProps={{ 'data-testid': 'site-diagram-lane-select' }}
+                                        slotProps={{
+                                            htmlInput: { 'data-testid': 'site-diagram-lane-select' }
+                                        }}
                                     >
                                         {pins.map((p) => (
                                             <MenuItem key={p.laneId} value={p.laneId}>
@@ -330,14 +374,18 @@ export default function AdminSiteDiagramPanel({
                             </Stack>
 
                             {selectedPin && (
-                                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25} alignItems={{ xs: 'stretch', sm: 'center' }}>
+                                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25} sx={{
+                                    alignItems: { xs: 'stretch', sm: 'center' }
+                                }}>
                                     <TextField
                                         size="small"
                                         type="number"
                                         label={copy.selectedPinLat || `${selectedPin.name} Lat`}
                                         value={selectedPin.lat != null ? String(selectedPin.lat) : ''}
                                         onChange={(e) => updateSelectedPinCoord('lat', e.target.value)}
-                                        inputProps={{ step: 'any', 'data-testid': 'site-diagram-pin-lat' }}
+                                        slotProps={{
+                                            htmlInput: { step: 'any', 'data-testid': 'site-diagram-pin-lat' }
+                                        }}
                                     />
                                     <TextField
                                         size="small"
@@ -345,7 +393,9 @@ export default function AdminSiteDiagramPanel({
                                         label={copy.selectedPinLon || `${selectedPin.name} Lon`}
                                         value={selectedPin.lon != null ? String(selectedPin.lon) : ''}
                                         onChange={(e) => updateSelectedPinCoord('lon', e.target.value)}
-                                        inputProps={{ step: 'any', 'data-testid': 'site-diagram-pin-lon' }}
+                                        slotProps={{
+                                            htmlInput: { step: 'any', 'data-testid': 'site-diagram-pin-lon' }
+                                        }}
                                     />
                                 </Stack>
                             )}

@@ -14,7 +14,7 @@ const AdminDialogContainerContext = createContext<HTMLElement | null>(null);
 /**
  * Returns the active native top-layer {@code <dialog>} element when rendered
  * inside an {@link AdminDialog}, or {@code null} outside a dialog. Pass this to
- * MUI {@code SelectProps={{ MenuProps: { container: dialogContainer ?? undefined } }}}
+ * MUI {@code slotProps={{ select: { MenuProps: { container: dialogContainer ?? undefined } } }}}
  * so dropdown popovers mount inside the browser top layer above the dialog
  * backdrop without being clipped by scrollable modal bodies.
  */
@@ -23,22 +23,56 @@ export function useAdminDialogContainer(): HTMLElement | null {
 }
 
 /**
+ * Merges the active top-layer {@code <dialog>} container into MUI v9
+ * {@code TextField} {@code slotProps.select.MenuProps} while preserving all
+ * sibling slot props (such as {@code htmlInput} test IDs or custom menu props).
+ */
+export function mergeAdminDialogSelectSlotProps(
+    slotProps: TextFieldProps['slotProps'],
+    dialogContainer: HTMLElement | null,
+): TextFieldProps['slotProps'] {
+    if (!dialogContainer) {
+        return slotProps;
+    }
+    const existingSelect = slotProps?.select;
+    if (typeof existingSelect === 'function') {
+        return {
+            ...slotProps,
+            select: (ownerState) => {
+                const resolved = existingSelect(ownerState);
+                return {
+                    ...resolved,
+                    MenuProps: {
+                        ...resolved?.MenuProps,
+                        container: resolved?.MenuProps?.container ?? dialogContainer,
+                    },
+                };
+            },
+        };
+    }
+    return {
+        ...slotProps,
+        select: {
+            ...existingSelect,
+            MenuProps: {
+                ...existingSelect?.MenuProps,
+                container: existingSelect?.MenuProps?.container ?? dialogContainer,
+            },
+        },
+    };
+}
+
+/**
  * Drop-in replacement for MUI {@code <TextField select>} inside an {@link AdminDialog}
  * that mounts the Popover menu into the active top-layer {@code <dialog>} container.
  */
-export function AdminDialogSelect({ SelectProps, ...rest }: TextFieldProps) {
+export function AdminDialogSelect({ slotProps, ...rest }: TextFieldProps) {
     const dialogContainer = useAdminDialogContainer();
     return (
         <TextField
             select
             {...rest}
-            SelectProps={{
-                ...SelectProps,
-                MenuProps: {
-                    ...SelectProps?.MenuProps,
-                    ...(dialogContainer ? { container: dialogContainer } : {}),
-                },
-            }}
+            slotProps={mergeAdminDialogSelectSlotProps(slotProps, dialogContainer)}
         />
     );
 }
@@ -164,7 +198,9 @@ export default function AdminDialog({
             <AdminDialogContainerContext.Provider value={dialogEl}>
                 <div className="oscar-admin-dialog-inner">
                     <div className="oscar-admin-dialog-header">
-                        <Typography id={titleId} variant="h6" component="h2" fontWeight={700}>
+                        <Typography id={titleId} variant="h6" component="h2" sx={{
+                            fontWeight: 700
+                        }}>
                             {title}
                         </Typography>
                         <IconButton

@@ -206,7 +206,7 @@ export default function AdminWorkspace({
                 <Alert
                     severity="warning"
                     action={
-                        <Button component={Link} href="/" size="small" variant="outlined">
+                        <Button component={Link} nativeButton={false} href="/" size="small" variant="outlined">
                             {copy.returnToDashboard}
                         </Button>
                     }
@@ -224,7 +224,9 @@ export default function AdminWorkspace({
             data-testid={embeddedInSandbox ? 'admin-workspace-sandbox' : 'admin-workspace'}
         >
             {!embeddedInSandbox && (
-                <Stack direction="row" spacing={1.5} alignItems="center">
+                <Stack direction="row" spacing={1.5} sx={{
+                    alignItems: "center"
+                }}>
                     <AdminPanelSettingsRoundedIcon
                         color="primary"
                         sx={{ fontSize: 34 }}
@@ -234,7 +236,9 @@ export default function AdminWorkspace({
                         <Typography variant="h4" component="h1">
                             {copy.pageTitle}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{
+                            color: "text.secondary"
+                        }}>
                             {copy.pageSubtitle}
                         </Typography>
                     </Box>
