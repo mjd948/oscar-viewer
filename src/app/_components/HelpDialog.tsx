@@ -79,6 +79,7 @@ import {
 interface HelpSectionItem {
     title: string;
     summary: string;
+    troubleshooting?: string[];
 }
 
 interface GlossaryEntry {
@@ -97,6 +98,7 @@ interface LocalizedHelpContent {
         sop: string;
     };
     pagesIntro: string;
+    troubleshootingHeading?: string;
     pages: HelpSectionItem[];
     reportsIntro: string;
     reports: HelpSectionItem[];
@@ -700,6 +702,36 @@ export default function HelpDialog({
                                         }}>
                                         {renderTextWithIconsAndCode(item.summary)}
                                     </Typography>
+                                    {item.troubleshooting && item.troubleshooting.length > 0 && (
+                                        <Box
+                                            component="details"
+                                            data-testid={`help-page-${pageIndex}-troubleshooting`}
+                                            sx={{ ...detailsTrackSx, mt: 1 }}
+                                        >
+                                            <Box
+                                                component="summary"
+                                                sx={{ ...summaryTrackSx, py: 0.75, px: 1.25, fontSize: '0.8rem' }}
+                                            >
+                                                {content.troubleshootingHeading || 'Common Troubleshooting'}
+                                            </Box>
+                                            <Stack
+                                                component="ul"
+                                                spacing={0.5}
+                                                sx={{ m: 0, py: 1, pe: 1.5, ps: 3 }}
+                                            >
+                                                {item.troubleshooting.map((tip, tipIdx) => (
+                                                    <Typography
+                                                        key={tipIdx}
+                                                        component="li"
+                                                        variant="body2"
+                                                        sx={{ color: 'text.secondary', fontSize: '0.82rem' }}
+                                                    >
+                                                        {renderTextWithIconsAndCode(tip)}
+                                                    </Typography>
+                                                ))}
+                                            </Stack>
+                                        </Box>
+                                    )}
                                     {renderWatchButtons(pageGuides, item.title, `help-page-${pageIndex}-guide`)}
                                 </Paper>
                             );

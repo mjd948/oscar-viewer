@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.5.12",
+      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.5.17",
       "dialogSubtitle": "Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.",
       "tabs": {
         "pages": "Pages de la console",
@@ -14,15 +14,28 @@
       "pages": [
         {
           "title": "Tableau de bord (`/`)",
-          "summary": "Carte du site en temps réel, tableau Alarmes non adjudiquées avec Aperçu de l’événement (courbes `Gamma (CPS)` / `Neutrons (CPS)` et sélecteur d’isotopes groupé avec `NORM` en tête), bannière globale d’alarme multi-pastilles post-occupation sur toutes les vues pour les alarmes non déclassées (triées Neutrons en premier, ouvrant directement les Détails de l’événement et activable via Bannière d’alarme dans Paramètres) avec mise en évidence pulsante des voies en direct, personnalisation des cartes et adjudication rapide. L’État des voies démarre réduit sous forme de bandeau d’exceptions afin d’afficher le tableau d’alarmes d’emblée sur 50 voies, avec uniquement les alertes actives ou un badge nominal et un dépliage en 1 clic. Les alarmes non lues s’affichent en gras et se synchronisent entre postes ; filtrez par Non lues uniquement ou fenêtres rapides (`15m`, `1h`, `24h`, `15j`) et acquittez ligne par ligne, par sélection ou sur toute la Vue opérationnelle. Ouvrez une vignette de voie pour afficher la Vue de voie en direct (`/lane-view`) : lorsqu’une caméra fournit un sous-flux optionnel à faible bande passante, le sélecteur `Qualité vidéo` dans le coin (`Auto` / `Élevée` / `Basse`) permet de laisser `Auto` (bascule automatique sur liaisons cellulaires ou WAN faibles sans blocage) ou de fixer manuellement `Élevée` / `Basse` ; les brèves coupures réseau affichent un badge non bloquant `Mise en mémoire tampon de la vidéo en direct…` sur la dernière image sans réinitialiser le flux."
+          "summary": "Carte du site en temps réel, tableau Alarmes non adjudiquées avec Aperçu de l’événement (courbes `Gamma (CPS)` / `Neutrons (CPS)` et sélecteur d’isotopes groupé avec `NORM` en tête), bannière globale d’alarme multi-pastilles post-occupation sur toutes les vues pour les alarmes non déclassées (triées Neutrons en premier, ouvrant directement les Détails de l’événement et activable via Bannière d’alarme dans Paramètres) avec mise en évidence pulsante des voies en direct, personnalisation des cartes et adjudication rapide. L’État des voies démarre réduit sous forme de bandeau d’exceptions afin d’afficher le tableau d’alarmes d’emblée sur 50 voies, avec uniquement les alertes actives ou un badge nominal et un dépliage en 1 clic. Les alarmes non lues s’affichent en gras et se synchronisent entre postes ; filtrez par Non lues uniquement ou fenêtres rapides (`15m`, `1h`, `24h`, `15j`) et acquittez ligne par ligne, par sélection ou sur toute la Vue opérationnelle. Ouvrez une vignette de voie pour afficher la Vue de voie en direct (`/lane-view`) : lorsqu’une caméra fournit un sous-flux optionnel à faible bande passante, le sélecteur `Qualité vidéo` dans le coin (`Auto` / `Élevée` / `Basse`) permet de laisser `Auto` (bascule automatique sur liaisons cellulaires ou WAN faibles sans blocage) ou de fixer manuellement `Élevée` / `Basse` ; les brèves coupures réseau affichent un badge non bloquant `Mise en mémoire tampon de la vidéo en direct…` sur la dernière image sans réinitialiser le flux.",
+          "troubleshooting": [
+            "La caméra en direct reste noire ou bloquée sur `Preparing live video` : OSCAR exige H.264 (`codec_name=h264`). Si la caméra utilise H.265/HEVC par défaut, basculez le flux principal (et le sous-flux optionnel) vers H.264, 15 ips, intervalle d’image clé de 1–2 s dans son interface web.",
+            "Avertissement de certificat sur `:443` ou `:8444` : Sur Ubuntu Desktop, ouvrez OSCAR Console dans Firefox (approuve automatiquement `tls/local-ca.crt`). Sur Chrome, Edge ou un autre poste LAN, téléchargez `tls/local-ca.crt` une seule fois via État de santé (`Host, Power & Rules`) -> `Download Local Root CA`."
+          ]
         },
         {
           "title": "Événements (`/event-log`)",
-          "summary": "Journal historique des occupations, alarmes et défauts sur les nœuds locaux et fédérés. Recherchez par ID de véhicule ou conteneur ISO 6346 (ou collez un UUID / fichier `.uff` lorsque Fret NII est activé) pour ouvrir la comparaison multipassage ou la radiographie 16 bits, filtrez par UUID, voie, période, Code d’adjudication (`Code 9998`, `Code 9999`, `1–11` ou personnalisés) et règles ET/OU, ou adjugez en lot."
+          "summary": "Journal historique des occupations, alarmes et défauts sur les nœuds locaux et fédérés. Recherchez par ID de véhicule ou conteneur ISO 6346 (ou collez un UUID / fichier `.uff` lorsque Fret NII est activé) pour ouvrir la comparaison multipassage ou la radiographie 16 bits, filtrez par UUID, voie, période, Code d’adjudication (`Code 9998`, `Code 9999`, `1–11` ou personnalisés) et règles ET/OU, ou adjugez en lot.",
+          "troubleshooting": [
+            "Détails de l’événement affiche `Pictures` sans le sélecteur `Video | Pictures` : Comportement normal dès que le clip `.mp4` expire ; les 5 images JPEG conservées restent affichées automatiquement.",
+            "La recherche de véhicule omet des passages anciens : La recherche couvre par défaut les 30 derniers jours tant que les dates ne sont pas élargies."
+          ]
         },
         {
           "title": "État de santé (`/health`)",
-          "summary": "Console structurée en 4 onglets (`Voies en direct`, `Avis de maintenance`, `Matrice flotte et mobiles` et `Hôte, énergie et règles`) avec bandeau supérieur de synthèse compact. Filtrez les voies en direct à l’aide de pastilles cliquables et de la recherche, et accédez depuis le badge Maintenance d’une voie aux diagnostics groupés (`Liste`, `Par type d’avis`, `Par voie`). Chaque fiche affiche intitulés en langage clair, télémétrie observée, causes possibles, vérifications recommandées et textes conseillers dans les 11 langues prises en charge avec une puce discrète de code technique en pied de carte ; cochez des lignes ou l’en-tête d’un groupe pour ouvrir la barre fixe de Tri groupé (`Différer en maintenance`, `Reporter`, `Ignorer au niveau actuel`, `Résoudre`, `Rouvrir` ou `Exporter le transfert sélectionné`) avec note partagée et marqueurs d’intervention groupés par cible, plus les pastilles automatiques de Vérification post-maintenance sur 7 jours (`Amélioré`, `Inchangé — Escalader`, `Dégradé — Escalader`, `Fenêtre 7 j en attente`). Utilisez `Transfert maintenance (NMT)` pour exporter hors ligne des paquets QR/JSON/CSV signés Ed25519 et la clé publique `.pem`, et importer les reçus d’intervention NMT (`OSCAR-SR:1:` par caméra, fichier ou texte) avec aperçu de simulation. Consultez la Matrice de santé de la flotte 14/30 jours, les unités mobiles et le raccourci Comparatif de flotte, ou ouvrez `/health?tab=infrastructure` pour le matériel hôte, l’état onduleur (UPS), le certificat TLS, l’indexation historique, les Règles d’évaluation et conseillers, l’Export fiabilité de flotte et la Console d’administration hôte sans SSH."
+          "summary": "Console structurée en 4 onglets (`Voies en direct`, `Avis de maintenance`, `Matrice flotte et mobiles` et `Hôte, énergie et règles`) avec bandeau supérieur de synthèse compact. Filtrez les voies en direct à l’aide de pastilles cliquables et de la recherche, et accédez depuis le badge Maintenance d’une voie aux diagnostics groupés (`Liste`, `Par type d’avis`, `Par voie`). Chaque fiche affiche intitulés en langage clair, télémétrie observée, causes possibles, vérifications recommandées et textes conseillers dans les 11 langues prises en charge avec une puce discrète de code technique en pied de carte ; cochez des lignes ou l’en-tête d’un groupe pour ouvrir la barre fixe de Tri groupé (`Différer en maintenance`, `Reporter`, `Ignorer au niveau actuel`, `Résoudre`, `Rouvrir` ou `Exporter le transfert sélectionné`) avec note partagée et marqueurs d’intervention groupés par cible, plus les pastilles automatiques de Vérification post-maintenance sur 7 jours (`Amélioré`, `Inchangé — Escalader`, `Dégradé — Escalader`, `Fenêtre 7 j en attente`). Utilisez `Transfert maintenance (NMT)` pour exporter hors ligne des paquets QR/JSON/CSV signés Ed25519 et la clé publique `.pem`, et importer les reçus d’intervention NMT (`OSCAR-SR:1:` par caméra, fichier ou texte) avec aperçu de simulation. Consultez la Matrice de santé de la flotte 14/30 jours, les unités mobiles et le raccourci Comparatif de flotte, ou ouvrez `/health?tab=infrastructure` pour le matériel hôte, l’état onduleur (UPS), le certificat TLS, l’indexation historique, les Règles d’évaluation et conseillers, l’Export fiabilité de flotte et la Console d’administration hôte sans SSH.",
+          "troubleshooting": [
+            "L’adresse IP LAN du serveur a changé : Ouvrez `/health?tab=infrastructure` -> `TLS Certificate`, saisissez les nouveaux SAN IP/DNS et cliquez sur `Refresh TLS` (~3 s). La bascule de la carte réseau physique (`apply-site-network`) reste volontairement en CLI locale pour éviter toute coupure distante.",
+            "Récupérer l’espace disque WSL 2 sur Windows 11 : Ouvrez `/health?tab=infrastructure` -> `System & Logs` -> `Compact WSL 2 VHDX` et saisissez `COMPACT` (aucune application externe requise). Sur macOS, `fstrim` hebdomadaire en ligne s’exécute automatiquement sans interruption.",
+            "Une alerte de maintenance du stockage s’affiche : Consultez la carte `Storage Maintenance Health`, vérifiez l’espace disque libre et exportez un Support Bundle si les échecs persistent."
+          ]
         },
         {
           "title": "Carte (`/map`)",
@@ -50,7 +63,11 @@
         },
         {
           "title": "Sauvegardes USB (`/usb-backups`)",
-          "summary": "Gestion administrateur des sauvegardes incrémentielles sans interruption (`0,0 s`) sur SSD externe USB 3.x NVMe (`NTFS` par défaut), avec synchronisation continue ou occasionnelle, éjection sécurisée en 1 clic, vérification SHA-256 et téléchargement de `oscar-backup-key.txt`."
+          "summary": "Gestion administrateur des sauvegardes incrémentielles sans interruption (`0,0 s`) sur SSD externe USB 3.x NVMe (`NTFS` par défaut), avec synchronisation continue ou occasionnelle, éjection sécurisée en 1 clic, vérification SHA-256 et téléchargement de `oscar-backup-key.txt`.",
+          "troubleshooting": [
+            "Le SSD externe USB M.2 NVMe (1–4 To) se déconnecte : Branchez-le via un hub USB 3.2 Gen 2 alimenté sur secteur ou un port USB-C 15 W.",
+            "La restauration ne peut pas déchiffrer les secrets : Conservez toujours une copie imprimée ou hors site de `oscar-backup-key.txt`."
+          ]
         },
         {
           "title": "Extensions d’exécution (`/extensions`)",
@@ -58,7 +75,11 @@
         },
         {
           "title": "Console d'Administration (`/admin`)",
-          "summary": "Espace administrateur unifié (remplaçant `/sensorhub/admin`) regroupant Voies et CSV, OSCAR Service, Détecteurs Mobiles, Plan de Site géoréférencé, Tous les Modules + Manuels traduits et l'exportateur de Référence de Site sans secrets en 4 niveaux."
+          "summary": "Espace administrateur unifié (remplaçant `/sensorhub/admin`) regroupant Voies et CSV, OSCAR Service, Détecteurs Mobiles, Plan de Site géoréférencé, Tous les Modules + Manuels traduits et l'exportateur de Référence de Site sans secrets en 4 niveaux.",
+          "troubleshooting": [
+            "Un portique RPM ou détecteur mobile (`Rapiscan`, `Aspect`, `RS-350`, `Kromek D5`, `OSCAR-MIKE`) reste hors ligne : Vérifiez l’IP statique et les ports (`Rapiscan :1600`, `Aspect Modbus :502`, `RS-350`, rôle `mobile-ingest`) ainsi que `/health?tab=diagnostics`.",
+            "La clé USB Autoinstall Ubuntu indique `No disk found` : Laissez UEFI Secure Boot ACTIVÉ et passez le contrôleur de stockage de `Intel VMD` / `RAID On` vers `AHCI / NVMe` uniquement si le SSD est masqué. Ne passez jamais en Legacy/CSM et n’effacez jamais les clés `PK`."
+          ]
         }
       ],
       "reportsIntro": "Chaque demande génère un nouveau fichier et remplace tout rapport antérieur portant les mêmes paramètres. CSV, JSON et Excel diffusent des résultats pluriannuels complets sans troncature ; les tableaux détaillés PDF sont plafonnés à 10 000 lignes avec un avertissement, et les rapports d’événements PDF pluriannuels sont regroupés automatiquement par mois :",
@@ -288,7 +309,8 @@
       "supportBundleCombinedSuccess": "{fileName} téléchargé (diagnostics client + serveur, secrets masqués).",
       "supportBundleClientFallback": "Serveur injoignable ; diagnostics navigateur téléchargés ({fileName}). Exécutez ./oscar.sh support-bundle ou oscar.bat support-bundle sur le serveur.",
       "supportBundleUnexpectedError": "Impossible d’exporter l’archive d’assistance du navigateur. Exécutez ./oscar.sh support-bundle ou oscar.bat support-bundle sur le serveur.",
-      "closeLabel": "Fermer"
+      "closeLabel": "Fermer",
+      "troubleshootingHeading": "Dépannage courant"
     },
     "systemUpdateShortcut": {
       "title": "Mise à jour système sans compte, canaux de version et .zip (Administrateurs)",
@@ -320,6 +342,28 @@
       "viewWhatsNewAfterUpgradeBtn": "Recharger et voir les nouveautés"
     },
     "releases": {
+      "4.5.17": {
+        "title": "OSCAR 4.5.17 (Gelato) — Correctifs SCADA de l'OS Ubuntu et de Docker",
+        "subtitle": "Correctifs Ubuntu 24.04/26.04 LTS vérifiés GPG (connectés et hors ligne), protection /boot, garde-fous TPM2/LUKS2 et suivi /health.",
+        "items": {
+          "scada-ubuntu-os-and-docker-patching": {
+            "title": "Correctifs de sécurité OS Ubuntu et Docker sans SSH et archives GPG hors ligne",
+            "summary": "Ajout d'oscar.sh os-patch et des contrôles Linux dans /health?tab=infrastructure (vérifier les mises à jour, exporter le manifeste hors ligne, appliquer avec confirmation PATCH), avec télémétrie /boot, redémarrage requis, âge du cache APT et fin LTS. Refuse l'exécution sur batterie UPS, protège /boot, rétablit le gel Docker, sécurise les redémarrages LUKS2+TPM2 et vérifie la chaîne GPG officielle hors ligne.",
+            "routeLabel": "Ouvrir Infrastructure et Correctifs OS"
+          }
+        }
+      },
+      "4.5.16": {
+        "title": "OSCAR 4.5.16 (Gelato) — Installateur Guidé Unique en 11 Langues, Console d’Appliance et Diagnostic Automatique",
+        "subtitle": "Remplace la préparation multi-fichiers par un seul installateur guidé de ~250 KiB en 11 langues pour Windows 11, macOS et Ubuntu qui télécharge et vérifie automatiquement Ubuntu LTS et OSCAR, ajoute une Console d’Appliance tty1 avec QR code et touche [L] de langue, et enregistre des diagnostics sans secret sur USB en cas d’échec.",
+        "items": {
+          "multilingual-guided-installer-and-appliance-console": {
+            "title": "Installateur Guidé en 11 Langues et Console d’Appliance en Direct",
+            "summary": "Téléchargez oscar-4.5.16-autoinstall-usb-creator.zip (~250 KiB) et lancez Install-OSCAR.bat, Install-OSCAR.command ou Install-OSCAR.sh pour basculer entre 11 langues, télécharger et vérifier (Ed25519+SHA-256) Ubuntu 26.04/24.04 LTS et OSCAR automatiquement (ou choisir des fichiers locaux), créer une clé USB Serveur, Poste de Travail ou une installation locale, et générer le Guide Interactif HTML 11 langues + PDF 2 pages.",
+            "routeLabel": "Ouvrir l’État de Santé"
+          }
+        }
+      },
       "4.5.12": {
         "title": "OSCAR 4.5.12 (Gelato) — Bascule Vidéo/Images, Santé de Maintenance du Stockage et Résilience Hors Ligne",
         "subtitle": "Ajoute une bascule compacte Vidéo | Images dans les détails d'événement pour économiser l'espace écran et différer le chargement des images, expose la santé de compaction Parquet et des médias conservés dans /health et les dossiers de support, et renforce les gardes d'espace disque et la bascule de miroirs APT.",

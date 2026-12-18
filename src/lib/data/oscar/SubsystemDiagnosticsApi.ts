@@ -145,6 +145,17 @@ export interface HostHealthSnapshot {
     wslGuestRebootRequired?: boolean | null;
     wslGuestPendingSecurityUpdates?: number | null;
     wslGuestLastPatchedAt?: string | null;
+    hostBootFreeBytes?: number | null;
+    hostBootUsedPct?: number | null;
+    hostOsRebootRequired?: boolean | null;
+    hostOsPendingSecurityUpdates?: number | null;
+    hostOsPendingTotalUpdates?: number | null;
+    hostOsPendingDockerUpdates?: number | null;
+    hostOsLastPatchedAt?: string | null;
+    hostOsAptCacheAgeDays?: number | null;
+    hostOsLtsEolDate?: string | null;
+    hostOsDockerHeld?: boolean | null;
+    hostOsTpm2LuksActive?: boolean | null;
 }
 
 export interface IndicatorAckState {

@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.12 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.5.17 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -14,15 +14,28 @@
       "pages": [
         {
           "title": "Dashboard (`/`)",
-          "summary": "Real-time site map, Unadjudicated Alarms feed with Event Preview (`Gamma (CPS)` / `Neutron (CPS)` charts and grouped NORM-first isotope selector), post-occupancy multi-pill Global Alarm Banner across every route for non-downgraded alarms (sorted Neutron-first, opening Event Details directly, toggleable via Alarm banner in Settings) alongside pulsing live lane highlights, layout customization, and quick adjudication drawer. Lane Status starts collapsed as the Dashboard Exception Strip so the Unadjudicated Alarms table sits above the fold on 50-lane portals, showing only active alarms/issues or an All Subsystems Nominal badge with 1-click expand. Unread alarms appear in bold with a dot and sync per lane across workstations; filter with Unread only or quick time windows (`15m`, `1h`, `24h`, `15d`) and acknowledge rows individually, in bulk, or across your active Operational View. Open any lane tile for live Lane View (`/lane-view`): when a camera includes an optional low-bandwidth substream, use the corner `Video quality` selector (`Auto` / `High` / `Low`) to let playback step down automatically on weak cellular or WAN links without stalling or pin a tier manually; brief network dips show a non-blocking `Buffering live video…` badge over the last frame instead of resetting playback."
+          "summary": "Real-time site map, Unadjudicated Alarms feed with Event Preview (`Gamma (CPS)` / `Neutron (CPS)` charts and grouped NORM-first isotope selector), post-occupancy multi-pill Global Alarm Banner across every route for non-downgraded alarms (sorted Neutron-first, opening Event Details directly, toggleable via Alarm banner in Settings) alongside pulsing live lane highlights, layout customization, and quick adjudication drawer. Lane Status starts collapsed as the Dashboard Exception Strip so the Unadjudicated Alarms table sits above the fold on 50-lane portals, showing only active alarms/issues or an All Subsystems Nominal badge with 1-click expand. Unread alarms appear in bold with a dot and sync per lane across workstations; filter with Unread only or quick time windows (`15m`, `1h`, `24h`, `15d`) and acknowledge rows individually, in bulk, or across your active Operational View. Open any lane tile for live Lane View (`/lane-view`): when a camera includes an optional low-bandwidth substream, use the corner `Video quality` selector (`Auto` / `High` / `Low`) to let playback step down automatically on weak cellular or WAN links without stalling or pin a tier manually; brief network dips show a non-blocking `Buffering live video…` badge over the last frame instead of resetting playback.",
+          "troubleshooting": [
+            "Live camera stays blank or stuck on `Preparing live video`: OSCAR requires H.264 (`codec_name=h264`). If a camera defaults to H.265/HEVC, open the camera web UI and switch Primary Stream (and optional low-bandwidth Substream) to H.264, 15 fps, 1–2 s keyframe interval.",
+            "Browser shows a certificate warning on `:443` or `:8444`: On Ubuntu Desktop, open OSCAR Console in Firefox (auto-trusts `tls/local-ca.crt`). On Chrome, Edge, or separate LAN PCs, open Status of Health (`Host, Power & Rules`) -> `Download Local Root CA` and import `tls/local-ca.crt` once."
+          ]
         },
         {
           "title": "Events (`/event-log`)",
-          "summary": "Searchable historical log of all occupancies, alarms, and faults across local and federated nodes. Search by Vehicle or ISO 6346 Container ID (or paste a WCO UFF UUID / `.uff` filename when Cargo NII is enabled) to launch Multi-Pass Comparison or 16-bit Cargo X-Ray inspection, filter by Event UUID, lane, time window, Adjudication Code (`Code 9998`, `Code 9999`, `1–11`, or custom), or nested AND/OR rules, and bulk-adjudicate selected alarms."
+          "summary": "Searchable historical log of all occupancies, alarms, and faults across local and federated nodes. Search by Vehicle or ISO 6346 Container ID (or paste a WCO UFF UUID / `.uff` filename when Cargo NII is enabled) to launch Multi-Pass Comparison or 16-bit Cargo X-Ray inspection, filter by Event UUID, lane, time window, Adjudication Code (`Code 9998`, `Code 9999`, `1–11`, or custom), or nested AND/OR rules, and bulk-adjudicate selected alarms.",
+          "troubleshooting": [
+            "Event Details shows `Pictures` without the `Video | Pictures` toggle: Normal once the rollback `.mp4` clip ages out; the 5 retained JPEG frames remain available automatically.",
+            "Vehicle Search misses older passes: Event Log search defaults to the recent 30-day window until you widen the Start/End Date filters."
+          ]
         },
         {
           "title": "Status of Health (`/health`)",
-          "summary": "Summary-first 4-tab console (`Live Lanes`, `Maintenance Issues`, `Fleet Matrix & Mobile`, and `Host, Power & Rules`) backed by a compact top posture strip. Filter live lanes with clickable status ovals, search by lane/node, and jump straight from a lane’s Maintenance badge to compact grouped diagnostics (`Flat`, `By Issue Type`, `By Lane`). Every card renders plain-language localized titles, observed telemetry, possible causes, recommended checks, and advisor text across all 11 supported languages with a subtle technical code footer chip; use row or group-header checkboxes to open the sticky Bulk Triage toolbar (`Defer to Maintenance`, `Snooze`, `Dismiss at Baseline`, `Resolve`, `Reopen`, or `Export Selected Handoff`) with a shared note and optional grouped per-target service annotations, plus automated 7-day Post-Maintenance Before/After Verification outcome chips (`Improved`, `Unchanged — Escalate`, `Worsened — Escalate`, `Pending 7d Window`). Use `Maintenance Handoff (NMT)` to export offline Ed25519-signed QR/JSON/CSV maintenance packages and site public key (`.pem`), and import closed-loop NMT Service Receipts (`OSCAR-SR:1:` webcam QR, file, or text) with dry-run preview. Inspect the 14/30-day 50-Lane Fleet Health Matrix, mobile units, and Cross-Site Fleet Benchmark launcher, or open `/health?tab=infrastructure` for Host Hardware, UPS battery status, TLS certificate health, Historical Rollup Backfill, Assessment Rules & Advisors, Fleet Reliability Export, and the detached Zero-SSH Host Administration Console."
+          "summary": "Summary-first 4-tab console (`Live Lanes`, `Maintenance Issues`, `Fleet Matrix & Mobile`, and `Host, Power & Rules`) backed by a compact top posture strip. Filter live lanes with clickable status ovals, search by lane/node, and jump straight from a lane’s Maintenance badge to compact grouped diagnostics (`Flat`, `By Issue Type`, `By Lane`). Every card renders plain-language localized titles, observed telemetry, possible causes, recommended checks, and advisor text across all 11 supported languages with a subtle technical code footer chip; use row or group-header checkboxes to open the sticky Bulk Triage toolbar (`Defer to Maintenance`, `Snooze`, `Dismiss at Baseline`, `Resolve`, `Reopen`, or `Export Selected Handoff`) with a shared note and optional grouped per-target service annotations, plus automated 7-day Post-Maintenance Before/After Verification outcome chips (`Improved`, `Unchanged — Escalate`, `Worsened — Escalate`, `Pending 7d Window`). Use `Maintenance Handoff (NMT)` to export offline Ed25519-signed QR/JSON/CSV maintenance packages and site public key (`.pem`), and import closed-loop NMT Service Receipts (`OSCAR-SR:1:` webcam QR, file, or text) with dry-run preview. Inspect the 14/30-day 50-Lane Fleet Health Matrix, mobile units, and Cross-Site Fleet Benchmark launcher, or open `/health?tab=infrastructure` for Host Hardware, UPS battery status, TLS certificate health, Historical Rollup Backfill, Assessment Rules & Advisors, Fleet Reliability Export, and the detached Zero-SSH Host Administration Console.",
+          "troubleshooting": [
+            "Server LAN IP changed (DHCP lease or site move): Open `/health?tab=infrastructure` -> `TLS Certificate`, enter the new IP/DNS SANs, and click `Refresh TLS` (~3 s reload). Changing the physical OS network card IP itself (`apply-site-network`) intentionally stays on local host CLI to prevent remote lockout.",
+            "Reclaim Windows 11 WSL 2 virtual disk space: Open `/health?tab=infrastructure` -> `System & Logs` -> `Compact WSL 2 VHDX` and type `COMPACT` (runs via the Windows S4U task with Wait-for-Idle and Cancel; no external app needed). On macOS, weekly online `fstrim` runs automatically with zero downtime.",
+            "Storage Maintenance Health alert banner appears: Check the `Storage Maintenance Health` card for Parquet compaction, retained-media, or disk-headroom deferrals, confirm free disk space, and export a Support Bundle if failures persist."
+          ]
         },
         {
           "title": "Map (`/map`)",
@@ -50,7 +63,11 @@
         },
         {
           "title": "USB Backups (`/usb-backups`)",
-          "summary": "Administrator manager for zero-downtime (`0.0 s` outage) incremental backups to an external USB 3.x NVMe SSD (`NTFS` default), supporting Continual Background Sync (with automatic reconnect catch-up), Occasional Visit Sync, 1-click Safely Eject, SHA-256 verification, and off-site `oscar-backup-key.txt` download."
+          "summary": "Administrator manager for zero-downtime (`0.0 s` outage) incremental backups to an external USB 3.x NVMe SSD (`NTFS` default), supporting Continual Background Sync (with automatic reconnect catch-up), Occasional Visit Sync, 1-click Safely Eject, SHA-256 verification, and off-site `oscar-backup-key.txt` download.",
+          "troubleshooting": [
+            "External 1–4 TB M.2 NVMe USB drive disconnects or slows down: Connect the enclosure through a mains-powered USB 3.2 Gen 2 hub or 15 W USB-C port rather than an unpowered front-panel USB port.",
+            "Restore cannot decrypt secrets: Keep a printed or off-site copy of `oscar-backup-key.txt`; without it, encrypted backup secrets cannot be restored."
+          ]
         },
         {
           "title": "Runtime Extensions (`/extensions`)",
@@ -58,7 +75,11 @@
         },
         {
           "title": "Admin Console (`/admin`)",
-          "summary": "Unified administrator workspace with tabbed Lanes & CSV Sync, OSCAR Service retention/custom codes, Mobile Detectors (RS-350 / Kromek D5 / OSCAR-MIKE Phone), Georeferenced Site Diagram, All Modules lifecycle + localized Manuals, 4-Level Zero-Secret Site Reference exporter, GitHub-style Caution Notices & Danger Zones, server-locked infrastructure fields, and an append-only Settings Audit Log."
+          "summary": "Unified administrator workspace with tabbed Lanes & CSV Sync, OSCAR Service retention/custom codes, Mobile Detectors (RS-350 / Kromek D5 / OSCAR-MIKE Phone), Georeferenced Site Diagram, All Modules lifecycle + localized Manuals, 4-Level Zero-Secret Site Reference exporter, GitHub-style Caution Notices & Danger Zones, server-locked infrastructure fields, and an append-only Settings Audit Log.",
+          "troubleshooting": [
+            "RPM or mobile detector (`Rapiscan`, `Aspect`, `RS-350`, `Kromek D5`, `OSCAR-MIKE`) stays offline: Verify static IP and port reachability from the server (`Rapiscan :1600`, `Aspect Modbus :502`, `RS-350` TCP/HTTP, or scoped `mobile-ingest` role for phones) and check `/health?tab=diagnostics`.",
+            "Bare-metal Ubuntu Autoinstall USB reports `No disk found`: Keep UEFI Secure Boot ON and switch Storage Controller from `Intel VMD` / `RAID On` to `AHCI / NVMe` only if the SSD is hidden. Never switch UEFI to Legacy/CSM or clear Secure Boot Platform Keys (`PK`)."
+          ]
         }
       ],
       "reportsIntro": "Every request generates a fresh report and overwrites earlier files with the same parameters. CSV, JSON, and Excel stream complete multi-year results without truncation; PDF detail tables cap at 10,000 rows with a warning notice, and multi-year Event PDFs roll up automatically to monthly summaries:",
@@ -288,7 +309,8 @@
       "supportBundleCombinedSuccess": "Downloaded {fileName} (client + server diagnostics, secrets redacted).",
       "supportBundleClientFallback": "Server bundle unreachable; downloaded client diagnostics ({fileName}). Run ./oscar.sh support-bundle or oscar.bat support-bundle on the server for host/container logs.",
       "supportBundleUnexpectedError": "Unable to export the browser support bundle. Run ./oscar.sh support-bundle or oscar.bat support-bundle on the server.",
-      "closeLabel": "Close"
+      "closeLabel": "Close",
+      "troubleshootingHeading": "Common Troubleshooting"
     },
     "systemUpdateShortcut": {
       "title": "Zero-Login GitHub, Release Channels & Offline System Update (Administrators)",
@@ -320,6 +342,28 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.5.17": {
+        "title": "OSCAR 4.5.17 (Gelato) — SCADA Ubuntu Host OS & Docker Security Patching",
+        "subtitle": "Connected and air-gapped GPG-verified Ubuntu 24.04/26.04 LTS patching, /boot protection, TPM2/LUKS2 reboot guards, and /health visibility.",
+        "items": {
+          "scada-ubuntu-os-and-docker-patching": {
+            "title": "Zero-SSH Ubuntu OS & Docker Security Patching + Air-Gapped GPG Patch Bundles",
+            "summary": "Added oscar.sh os-patch and Linux-only /health?tab=infrastructure controls (Check OS Updates, Export Air-Gapped Manifest, Apply OS Updates with typed PATCH confirmation) alongside /boot capacity, reboot-required, APT cache age, and Ubuntu LTS EOL health telemetry. Refuses to run on UPS battery power, safely prunes obsolete kernels beyond running + fallback, preserves Docker apt-mark holds, blocks LUKS2+TPM2 bootloader reboots until recovery key acknowledgement, and verifies offline patch bundles end to end via official Ubuntu/Docker GPG InRelease -> Packages -> .deb SHA-256.",
+            "routeLabel": "Open Infrastructure & OS Patching"
+          }
+        }
+      },
+      "4.5.16": {
+        "title": "OSCAR 4.5.16 (Gelato) — 11-Language One-Download Guided Installer, Appliance Console & Self-Healing Diagnostics",
+        "subtitle": "Replaces multi-file USB staging with a single ~250 KiB 11-language guided installer across Windows 11, macOS, and Ubuntu Linux that automatically downloads and verifies Ubuntu LTS and OSCAR, adds a live tty1 Headless Appliance Console with QR code and [L] language switching, and captures zero-secret USB failure diagnostics.",
+        "items": {
+          "multilingual-guided-installer-and-appliance-console": {
+            "title": "11-Language One-Download Guided Installer & Live Headless Appliance Console",
+            "summary": "Download oscar-4.5.16-autoinstall-usb-creator.zip (~250 KiB) and run Install-OSCAR.bat, Install-OSCAR.command, or Install-OSCAR.sh to switch between all 11 languages, auto-download and Ed25519+SHA-256 verify Ubuntu 26.04/24.04 LTS and OSCAR (or pick local offline files), build Dedicated Server USB, Desktop Workstation USB, or Local installs, generate an offline 11-language Interactive Handover Guide HTML + 2-page PDF, and run hardened pure-PowerShell/pure-Python verification across enterprise security environments.",
+            "routeLabel": "Open Status of Health"
+          }
+        }
+      },
       "4.5.12": {
         "title": "OSCAR 4.5.12 (Gelato) — Event Media Video/Pictures Toggle, Storage Maintenance Health & Offline Resilience",
         "subtitle": "Adds a compact Video | Pictures toggle on event details to save screen space and defer picture downloads until opened, surfaces Parquet compaction and retained-media health alerts in /health and Support Bundles, and adds bounded compaction headroom guards plus APT mirror failover for offline bundle builds.",

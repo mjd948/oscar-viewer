@@ -661,6 +661,40 @@ describe("OSCAR v4.4.0 (Gelato): 503 Teardown baseUrl Guard, Retired-Lane N42 Di
                 </LanguageProvider>,
             );
             cy.get('[data-testid="windows-host-maintenance-guidance-card"]').should("not.exist");
+            cy.get('[data-testid="linux-host-maintenance-guidance-card"]').should("not.exist");
+
+            // Bare-metal Linux host with low /boot, pending security updates, reboot required, and stale air-gapped cache
+            const linuxMaintSnapshot: HostHealthSnapshot = {
+                configured: true,
+                available: true,
+                stale: false,
+                updatedAt: "2026-12-11T05:00:00Z",
+                diskUsedPct: 48.0,
+                containerRuntime: "linux-dockerd",
+                hostWatchdogActive: true,
+                hostBootFreeBytes: 240 * 1024 * 1024,
+                hostBootUsedPct: 88.2,
+                hostOsRebootRequired: true,
+                hostOsPendingSecurityUpdates: 6,
+                hostOsLastPatchedAt: "2026-08-01T00:00:00Z",
+                hostOsAptCacheAgeDays: 110,
+                hostOsLtsEolDate: "2031-04-30",
+            };
+            cy.mount(
+                <LanguageProvider>
+                    <HostHardwareHealthCard snapshot={linuxMaintSnapshot} />
+                </LanguageProvider>,
+            );
+            cy.get('[data-testid="host-health-metric-boot-space"]')
+                .should("be.visible")
+                .and("contain.text", "240 MiB");
+            cy.get('[data-testid="host-health-metric-linux-os-maintenance"]')
+                .should("be.visible")
+                .and("contain.text", "Planned reboot required");
+            cy.get('[data-testid="linux-host-maintenance-guidance-card"]')
+                .should("be.visible")
+                .and("contain.text", "os-patch")
+                .and("contain.text", "6 Ubuntu security update(s) pending");
         });
     });
 });

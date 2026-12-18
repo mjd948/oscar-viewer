@@ -10,7 +10,7 @@ import {
     getLoadedUiPack,
 } from '@/lib/i18n/localeLoader';
 
-export const CURRENT_WHATS_NEW_RELEASE_ID = '4.5.12';
+export const CURRENT_WHATS_NEW_RELEASE_ID = '4.5.17';
 export const OSCAR_LAST_SEEN_RELEASE_KEY = 'oscar.ui.lastSeenReleaseVersion.v1';
 export const OSCAR_OPEN_WHATS_NEW_EVENT = 'oscar:open-help-whats-new';
 
@@ -141,6 +141,33 @@ function makePackItem(
 }
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
+    {
+        version: '4.5.17',
+        codename: 'Gelato',
+        titles: localizedFromReleaseField('4.5.17', 'title'),
+        subtitles: localizedFromReleaseField('4.5.17', 'subtitle'),
+        items: [
+            makePackItem('4.5.17', 'scada-ubuntu-os-and-docker-patching', 'admin', {
+                helpTab: 2,
+                route: '/health?tab=infrastructure',
+                hasRouteLabel: true,
+            }),
+        ],
+    },
+    {
+        version: '4.5.16',
+        codename: 'Gelato',
+        titles: localizedFromReleaseField('4.5.16', 'title'),
+        subtitles: localizedFromReleaseField('4.5.16', 'subtitle'),
+        items: [
+            makePackItem('4.5.16', 'multilingual-guided-installer-and-appliance-console', 'all', {
+                helpTab: 2,
+                route: '/health',
+                hasRouteLabel: true,
+                videoGuideSlug: '31-bare-metal-autoinstall-usb-creator',
+            }),
+        ],
+    },
     {
         version: '4.5.12',
         codename: 'Gelato',

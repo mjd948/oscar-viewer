@@ -426,6 +426,110 @@ export default function HostHardwareHealthCard({snapshot}: HostHardwareHealthCar
     }
     const showWindowsMaintenanceGuidance = isWslNativeHost && wslMaintenanceReasons.length > 0;
 
+    // Bare-metal Ubuntu / Linux host OS & /boot health telemetry (v4.5.17+)
+    const isLinuxHost = typeof snapshot.containerRuntime === "string"
+        && (snapshot.containerRuntime.toLowerCase() === "linux-dockerd"
+            || snapshot.containerRuntime.toLowerCase() === "linux");
+    const HOST_BOOT_WARN_BYTES = 350 * 1024 * 1024;
+    const LINUX_PATCH_STALE_DAYS = 90;
+    const LINUX_LTS_EOL_WARN_DAYS = 180;
+    const hostBootLow =
+        (typeof snapshot.hostBootFreeBytes === "number" && snapshot.hostBootFreeBytes < HOST_BOOT_WARN_BYTES)
+        || (typeof snapshot.hostBootUsedPct === "number" && snapshot.hostBootUsedPct >= 85);
+    if (typeof snapshot.hostBootFreeBytes === "number" || typeof snapshot.hostBootUsedPct === "number") {
+        const freeLabel = typeof snapshot.hostBootFreeBytes === "number"
+            ? formatHostBytesCompact(snapshot.hostBootFreeBytes, intlLocale)
+            : null;
+        const pctLabel = typeof snapshot.hostBootUsedPct === "number"
+            ? `${snapshot.hostBootUsedPct.toFixed(1)}%`
+            : null;
+        metrics.push({
+            key: "hostBootSpace",
+            testId: "host-health-metric-boot-space",
+            label: t("diagHostBootSpace"),
+            value: freeLabel ?? pctLabel ?? "—",
+            detail: freeLabel && pctLabel
+                ? t("diagHostBootUsedDetail", { pct: pctLabel })
+                : undefined,
+            alert: hostBootLow,
+            tone: hostBootLow ? "warning" : "success",
+        });
+    }
+
+    const hostOsRebootDue = snapshot.hostOsRebootRequired === true;
+    const hostOsPendingSecCount =
+        typeof snapshot.hostOsPendingSecurityUpdates === "number" && snapshot.hostOsPendingSecurityUpdates > 0
+            ? Math.round(snapshot.hostOsPendingSecurityUpdates)
+            : 0;
+    const hostOsPatchAgeDays = computePatchAgeDays(snapshot.hostOsLastPatchedAt);
+    const hostOsCacheAgeDays =
+        typeof snapshot.hostOsAptCacheAgeDays === "number" && snapshot.hostOsAptCacheAgeDays >= 0
+            ? Math.round(snapshot.hostOsAptCacheAgeDays)
+            : null;
+    const hostOsPatchStale = isLinuxHost && (
+        (hostOsPatchAgeDays !== null && hostOsPatchAgeDays >= LINUX_PATCH_STALE_DAYS)
+        || (hostOsCacheAgeDays !== null && hostOsCacheAgeDays >= LINUX_PATCH_STALE_DAYS)
+    );
+    const hostOsLtsEolDays = React.useMemo(() => {
+        if (typeof snapshot.hostOsLtsEolDate !== "string" || !snapshot.hostOsLtsEolDate.trim()) return null;
+        const parsed = Date.parse(`${snapshot.hostOsLtsEolDate.trim()}T00:00:00Z`);
+        if (!Number.isFinite(parsed)) return null;
+        return Math.floor((parsed - Date.now()) / 86_400_000);
+    }, [snapshot.hostOsLtsEolDate]);
+    const hostOsLtsEolSoon = hostOsLtsEolDays !== null && hostOsLtsEolDays <= LINUX_LTS_EOL_WARN_DAYS;
+    const hasLinuxOsStatusSignal =
+        typeof snapshot.hostOsRebootRequired === "boolean"
+        || typeof snapshot.hostOsPendingSecurityUpdates === "number"
+        || (typeof snapshot.hostOsLastPatchedAt === "string" && snapshot.hostOsLastPatchedAt.trim().length > 0);
+    if (hasLinuxOsStatusSignal) {
+        const osStatusValue = hostOsRebootDue
+            ? t("diagHostLinuxOsStatusReboot")
+            : hostOsPendingSecCount > 0
+                ? t("diagHostLinuxOsStatusUpdates", { count: hostOsPendingSecCount })
+                : hostOsLtsEolSoon
+                    ? t("diagHostLinuxOsStatusEol", { date: snapshot.hostOsLtsEolDate ?? "" })
+                    : hostOsPatchStale
+                        ? t("diagHostLinuxOsStatusStale", {
+                            days: Math.max(hostOsPatchAgeDays ?? 0, hostOsCacheAgeDays ?? 0),
+                        })
+                        : t("diagHostLinuxOsStatusOk");
+        const lastPatchedLabel = formatHostTimestamp(snapshot.hostOsLastPatchedAt, intlLocale);
+        const osAlert = hostOsRebootDue || hostOsPendingSecCount > 0 || hostOsPatchStale || hostOsLtsEolSoon;
+        metrics.push({
+            key: "linuxHostOsMaintenance",
+            testId: "host-health-metric-linux-os-maintenance",
+            label: t("diagHostLinuxOsStatus"),
+            value: osStatusValue,
+            detail: lastPatchedLabel
+                ? t("diagHostLinuxOsLastPatched", { time: lastPatchedLabel })
+                : undefined,
+            alert: osAlert,
+            tone: osAlert ? "warning" : "success",
+        });
+    }
+
+    const linuxMaintenanceReasons: string[] = [];
+    if (isLinuxHost) {
+        if (hostBootLow) {
+            linuxMaintenanceReasons.push(t("diagLinuxMaintReasonBoot"));
+        }
+        if (hostOsRebootDue) {
+            linuxMaintenanceReasons.push(t("diagLinuxMaintReasonReboot"));
+        }
+        if (hostOsPendingSecCount > 0) {
+            linuxMaintenanceReasons.push(t("diagLinuxMaintReasonUpdates", { count: hostOsPendingSecCount }));
+        }
+        if (hostOsPatchStale) {
+            linuxMaintenanceReasons.push(t("diagLinuxMaintReasonStale", {
+                days: Math.max(hostOsPatchAgeDays ?? 0, hostOsCacheAgeDays ?? 0),
+            }));
+        }
+        if (hostOsLtsEolSoon && snapshot.hostOsLtsEolDate) {
+            linuxMaintenanceReasons.push(t("diagLinuxMaintReasonEol", { date: snapshot.hostOsLtsEolDate }));
+        }
+    }
+    const showLinuxMaintenanceGuidance = isLinuxHost && linuxMaintenanceReasons.length > 0;
+
     if (metrics.length === 0 && !snapshot.stale) {
         return null;
     }
@@ -623,6 +727,53 @@ export default function HostHardwareHealthCard({snapshot}: HostHardwareHealthCar
                                 <li>{t("diagWinMaintStep2")}</li>
                                 <li>{t("diagWinMaintStep3")}</li>
                                 <li>{t("diagWinMaintStep4")}</li>
+                            </Box>
+                        </Stack>
+                    </Alert>
+                )}
+
+                {showLinuxMaintenanceGuidance && (
+                    <Alert
+                        severity="warning"
+                        icon={<BuildRounded fontSize="small" aria-hidden="true"/>}
+                        data-testid="linux-host-maintenance-guidance-card"
+                        sx={{mt: 0.5}}
+                    >
+                        <Stack spacing={1}>
+                            <Typography variant="subtitle2" sx={{
+                                fontWeight: 700
+                            }}>
+                                {t("diagLinuxMaintTitle")}
+                            </Typography>
+                            <Typography variant="body2">
+                                {t("diagLinuxMaintIntro")}
+                            </Typography>
+                            <Stack direction="row" spacing={0.75} useFlexGap sx={{
+                                flexWrap: "wrap"
+                            }}>
+                                {linuxMaintenanceReasons.map((reason, idx) => (
+                                    <Chip
+                                        key={idx}
+                                        size="small"
+                                        color="warning"
+                                        variant="outlined"
+                                        label={reason}
+                                        data-testid={`linux-host-maintenance-reason-${idx}`}
+                                    />
+                                ))}
+                            </Stack>
+                            <Box
+                                component="ol"
+                                sx={{
+                                    m: 0,
+                                    ps: 2.5,
+                                    fontSize: "0.84rem",
+                                    "& li": {mb: 0.4},
+                                }}
+                            >
+                                <li>{t("diagLinuxMaintStep1")}</li>
+                                <li>{t("diagLinuxMaintStep2")}</li>
+                                <li>{t("diagLinuxMaintStep3")}</li>
                             </Box>
                         </Stack>
                     </Alert>

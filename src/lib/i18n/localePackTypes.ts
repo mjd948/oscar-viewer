@@ -20,6 +20,7 @@ export interface RulesPack {
 export interface HelpSectionItemPack {
     title: string;
     summary: string;
+    troubleshooting?: string[];
 }
 
 export interface GlossaryEntryPack {
@@ -38,6 +39,7 @@ export interface HelpContentPack {
         sop: string;
     };
     pagesIntro: string;
+    troubleshootingHeading?: string;
     pages: HelpSectionItemPack[];
     reportsIntro: string;
     reports: HelpSectionItemPack[];

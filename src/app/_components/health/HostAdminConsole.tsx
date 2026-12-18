@@ -324,10 +324,17 @@ export default function HostAdminConsole({
     const hostCheckResult = resultsByAction['host-check'];
     const hostHealthResult = resultsByAction['host-health-refresh'];
     const wslVhdxCompactResult = resultsByAction['wsl-vhdx-compact'];
+    const osPatchCheckResult = resultsByAction['os-patch-check'];
+    const osPatchApplyResult = resultsByAction['os-patch-apply'];
+    const osPatchManifestResult = resultsByAction['os-patch-export-manifest'];
     const logsResult = resultsByAction['container-logs'];
     const showWslVhdxCompact = Boolean(
         status?.hostOs?.toLowerCase() === 'windows'
         && status.supportedActions.includes('wsl-vhdx-compact')
+    );
+    const showLinuxOsPatch = Boolean(
+        status?.hostOs?.toLowerCase() === 'linux'
+        && status.supportedActions.includes('os-patch-check')
     );
     const confirmSubmitDisabled = Boolean(
         pendingConfirm?.requiredConfirmText
@@ -436,8 +443,12 @@ export default function HostAdminConsole({
                     hostHealthResult={hostHealthResult}
                     logsResult={logsResult}
                     showWslVhdxCompact={showWslVhdxCompact}
+                    showLinuxOsPatch={showLinuxOsPatch}
                     hostSnapshot={hostSnapshot}
                     wslVhdxCompactResult={wslVhdxCompactResult}
+                    osPatchCheckResult={osPatchCheckResult}
+                    osPatchApplyResult={osPatchApplyResult}
+                    osPatchManifestResult={osPatchManifestResult}
                     copyText={copyText}
                     runAction={runAction}
                     openConfirm={openConfirm}

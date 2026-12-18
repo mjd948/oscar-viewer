@@ -1213,4 +1213,141 @@ describe('HostAdminConsole (ORNL/oscar#177 Zero-SSH Admin GUI)', () => {
             expect(cancelRequests).to.have.length(1);
         });
     });
+
+    it('renders Linux-only Ubuntu OS & Docker Security Patching controls with TPM2 reboot gate and PATCH confirmation', () => {
+        const submitted: Array<{ action: string; params: Record<string, unknown> }> = [];
+        let reqSeq = 0;
+
+        cy.intercept('GET', '/sensorhub/oscar/host-admin/status', {
+            statusCode: 200,
+            body: {
+                schemaVersion: 1,
+                agentActive: true,
+                hostOs: 'linux',
+                hostArch: 'x86_64',
+                oscarVersion: '4.5.17',
+                lastHeartbeatUtc: '2026-12-18T02:00:00Z',
+                staleHeartbeat: false,
+                sandboxMode: false,
+                hostAdminEnabled: true,
+                busy: false,
+                activeRequestId: null,
+                activeAction: null,
+                supportedActions: [
+                    'ups-status',
+                    'host-check',
+                    'host-health-refresh',
+                    'container-logs',
+                    'os-patch-check',
+                    'os-patch-apply',
+                    'os-patch-export-manifest',
+                ],
+                recentTasks: [],
+                latestByAction: {},
+            },
+        }).as('linuxOsPatchStatus');
+
+        cy.intercept('POST', '/sensorhub/oscar/host-admin/action', (req) => {
+            reqSeq += 1;
+            const body = req.body as { action: string; params: Record<string, unknown> };
+            submitted.push(body);
+            req.reply({
+                statusCode: 202,
+                body: {
+                    requestId: `55555555-5555-4555-8555-55555555550${reqSeq}`,
+                    action: body.action,
+                    state: 'QUEUED',
+                },
+            });
+        }).as('linuxOsPatchAction');
+
+        cy.intercept('GET', '/sensorhub/oscar/host-admin/results/*', (req) => {
+            const reqId = req.url.split('/').pop() || '';
+            const last = submitted[submitted.length - 1];
+            req.reply({
+                statusCode: 200,
+                body: {
+                    schemaVersion: 1,
+                    requestId: reqId,
+                    action: last?.action || 'os-patch-check',
+                    state: 'SUCCEEDED',
+                    exitCode: 0,
+                    summary: `Completed ${last?.action || 'os-patch-check'} cleanly.`,
+                    redactedOutput: '{"pendingSecurityCount":4,"rebootRequired":true}',
+                },
+            });
+        }).as('linuxOsPatchResult');
+
+        cy.mount(
+            <ThemeProvider theme={getTheme('light', 'ltr')}>
+                <LanguageProvider>
+                    <HostAdminConsole
+                        gatewayTlsStatus={SAMPLE_TLS_STATUS}
+                        defaultExpandedSections={['host']}
+                        hostSnapshot={{
+                            configured: true,
+                            available: true,
+                            stale: false,
+                            containerRuntime: 'linux-dockerd',
+                            hostBootFreeBytes: 280 * 1024 * 1024,
+                            hostBootUsedPct: 86.2,
+                            hostOsRebootRequired: true,
+                            hostOsPendingSecurityUpdates: 4,
+                            hostOsDockerHeld: true,
+                            hostOsTpm2LuksActive: true,
+                            hostOsLtsEolDate: '2031-04-30',
+                        }}
+                    />
+                </LanguageProvider>
+            </ThemeProvider>
+        );
+
+        cy.wait('@linuxOsPatchStatus');
+        cy.get('[data-testid="host-admin-wsl-vhdx-section"]').should('not.exist');
+        cy.get('[data-testid="host-admin-linux-os-patch-section"]').should('be.visible');
+        cy.get('[data-testid="host-admin-os-patch-chip-boot"]').should('contain.text', '280 MiB');
+        cy.get('[data-testid="host-admin-os-patch-chip-security"]').should('contain.text', '4');
+        cy.get('[data-testid="host-admin-os-patch-chip-reboot"]').should('be.visible');
+        cy.get('[data-testid="host-admin-os-patch-chip-docker-hold"]').should('be.visible');
+
+        // 1. Check OS Updates & Export Air-Gapped Manifest
+        cy.get('[data-testid="host-admin-os-patch-check-btn"]').click();
+        cy.wait('@linuxOsPatchAction');
+        cy.get('[data-testid="host-admin-os-patch-check-result"]').should('be.visible');
+
+        cy.get('[data-testid="host-admin-os-patch-export-btn"]').click();
+        cy.wait('@linuxOsPatchAction');
+        cy.get('[data-testid="host-admin-os-patch-manifest-result"]').should('be.visible');
+
+        // 2. Enabling reboot on TPM2+LUKS2 host must display warning & lock Apply until recovery key is acknowledged
+        cy.get('[data-testid="host-admin-os-patch-reboot-cb"] input').check();
+        cy.get('[data-testid="host-admin-os-patch-tpm2-alert"]').should('be.visible');
+        cy.get('[data-testid="host-admin-os-patch-apply-btn"]').should('be.disabled');
+        cy.get('[data-testid="host-admin-os-patch-ack-tpm2-cb"] input').check();
+        cy.get('[data-testid="host-admin-os-patch-apply-btn"]').should('not.be.disabled').click();
+
+        // 3. Confirmation dialog requires typing PATCH
+        cy.get('[data-testid="host-admin-confirm-dialog"]').should('have.attr', 'open');
+        cy.get('[data-testid="host-admin-confirm-ok-btn"]').should('be.disabled');
+        cy.get('[data-testid="host-admin-confirm-text-input"]').type('PATCH');
+        cy.get('[data-testid="host-admin-confirm-ok-btn"]').should('not.be.disabled').click();
+        cy.wait('@linuxOsPatchAction');
+        cy.get('[data-testid="host-admin-os-patch-apply-result"]').should('be.visible');
+
+        cy.then(() => {
+            expect(submitted[0]).to.deep.equal({ action: 'os-patch-check', params: { refreshApt: true } });
+            expect(submitted[1]).to.deep.equal({ action: 'os-patch-export-manifest', params: {} });
+            expect(submitted[2]).to.deep.equal({
+                action: 'os-patch-apply',
+                params: {
+                    confirm: 'PATCH',
+                    includeDocker: true,
+                    includeDockerMajor: false,
+                    rebootIfRequired: true,
+                    ackTpm2RecoveryKey: true,
+                    waitForIdleSeconds: 600,
+                },
+            });
+        });
+    });
 });

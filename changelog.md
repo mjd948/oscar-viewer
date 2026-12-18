@@ -1,3 +1,21 @@
+## 4.5.17 (2026-12-18)
+- Added Ubuntu Linux `/boot` free-space telemetry, Ubuntu OS & Docker security update status (`hostOsPendingSecurityUpdates`, `hostOsPendingDockerUpdates`, `hostOsRebootRequired`, `hostOsAptCacheAgeDays`, `hostOsLtsEolDate`, `hostOsTpm2LuksActive`), and a dedicated Linux Maintenance Guidance card on `/health?tab=infrastructure` (`HostHardwareHealthCard.tsx`).
+- Added Linux-only **Ubuntu OS & Docker Security Patching** controls inside the Zero-SSH Host Administration Console (`HostAdminSystemLogsCard.tsx` / `HostAdminConsole.tsx`) supporting `os-patch-check`, `os-patch-apply` (with wait-for-idle lock queueing, controlled reboot, typed `PATCH` confirmation, and TPM2/LUKS2 recovery-key acknowledgment guard), and `os-patch-export-manifest` for air-gapped sites across all 11 supported languages (`+39` keys x 11 locales = `4,833` validated strings).
+- Updated `WhatsNewCatalog` (`CURRENT_WHATS_NEW_RELEASE_ID = '4.5.17'`), all 11 localized in-app Operator Quick Guide dialog titles (`dialogTitle`), and Cypress component tests (`HostAdminConsole.cy.tsx`, `ScadaHealthAndN42Guards.cy.tsx`, `TrainingSandboxCoach.cy.tsx`) to OSCAR `4.5.17`.
+
+## 4.5.16 (2026-12-18)
+- Updated `WhatsNewCatalog` (`CURRENT_WHATS_NEW_RELEASE_ID = '4.5.16'`), all 11 localized in-app Operator Quick Guide dialog titles (`dialogTitle`), and Video Guide `#31` summaries to OSCAR `4.5.16` highlighting the 11-Language One-Download Guided Installer (`~250 KiB` `oscar-4.5.16-autoinstall-usb-creator.zip` across Windows 11, macOS, and Ubuntu), live `tty1` Headless Appliance Console (QR code + `[L]` language/keyboard switching), offline 11-language Interactive Handover Guide HTML, self-healing USB failure diagnostics, and enterprise security-software hardening.
+
+## 4.5.15 (2026-12-17)
+- Synchronized OSCAR Viewer package metadata and all 11 localized in-app Operator Quick Guide dialog titles to OSCAR `4.5.15` alongside the backend `ArchiveCatalog` epoch-cached mutated-IDs optimization, `DAILY_EVENTS` + 24-hour `MONTHLY_EVENTS` overlay defragmentation, automatic post-crash `ANALYZE`, cross-release single-backup post-commit cleanup, Windows WSL 2 VHDX telemetry resilience, and zero-downtime post-upgrade housekeeping.
+
+## 4.5.14 (2026-12-17)
+- Added accessible contextual **Common Troubleshooting** `<details>` panels inside the 11-language in-app Operator Quick Guide (`HelpDialog.tsx` / `src/locales/*/help.json`) across Dashboard/Live Video (H.265/HEVC → H.264 camera codec fix & Local Root CA trust), Events, Status of Health (GUI `tls-refresh`, Windows 11 WSL 2 VHDX GUI Compaction, macOS online `fstrim`, and Storage Maintenance Health triage), USB Backups (mains-powered USB 3.2 hub & `oscar-backup-key.txt`), and Admin Console (detector reachability & safe bare-metal BIOS/UEFI VMD→AHCI guardrails).
+- Synchronized OSCAR Viewer package metadata, 11-language Help dialog titles, and Cypress Help/Troubleshooting tests to OSCAR `4.5.14`.
+
+## 4.5.13 (2026-12-17)
+- Synchronized OSCAR Viewer release metadata and all 11 localized in-app Operator Quick Guide titles to OSCAR `4.5.13` alongside host/appliance post-upgrade pruning (`<= 1` prior image + bounded BuildKit cache), automated zero-downtime macOS VM online `fstrim` maintenance, native macOS `diskutil image attach`, and cross-OS Autoinstall USB KVM certification.
+
 ## 4.5.12 (2026-12-16)
 - Added accessible exclusive `Video | Pictures` event media toggle in `RetainedEventMedia` defaulting to Video when both clip and retained snapshots exist (deferring JPEG fetches until Pictures is opened) and hiding the toggle / auto-showing Pictures once the clip ages out.
 - Added `StorageMaintenanceHealthCard` and top-level degraded alert banner on `/health` surfacing backend Parquet compaction, retained-media scanner, and storage-pressure cleanup consecutive failures across all 11 supported languages.

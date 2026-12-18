@@ -66,8 +66,12 @@ export interface HostAdminSystemLogsCardProps {
     hostHealthResult: HostAdminTaskResult | undefined;
     logsResult: HostAdminTaskResult | undefined;
     showWslVhdxCompact?: boolean;
+    showLinuxOsPatch?: boolean;
     hostSnapshot?: HostHealthSnapshot | null;
     wslVhdxCompactResult?: HostAdminTaskResult | undefined;
+    osPatchCheckResult?: HostAdminTaskResult | undefined;
+    osPatchApplyResult?: HostAdminTaskResult | undefined;
+    osPatchManifestResult?: HostAdminTaskResult | undefined;
     copyText: (text: string) => Promise<void>;
     runAction: HostAdminRunActionFn;
     openConfirm?: (req: PendingConfirmRequest) => void;
@@ -85,8 +89,12 @@ export default function HostAdminSystemLogsCard({
     hostHealthResult,
     logsResult,
     showWslVhdxCompact = false,
+    showLinuxOsPatch = false,
     hostSnapshot,
     wslVhdxCompactResult,
+    osPatchCheckResult,
+    osPatchApplyResult,
+    osPatchManifestResult,
     copyText,
     runAction,
     openConfirm,
@@ -97,6 +105,42 @@ export default function HostAdminSystemLogsCard({
     const [logTail, setLogTail] = React.useState<string>('200');
     const [logsFormError, setLogsFormError] = React.useState<string | null>(null);
     const [waitForIdleSeconds, setWaitForIdleSeconds] = React.useState<number>(600);
+    const [osPatchIncludeDocker, setOsPatchIncludeDocker] = React.useState<boolean>(true);
+    const [osPatchRebootIfRequired, setOsPatchRebootIfRequired] = React.useState<boolean>(false);
+    const [osPatchAckTpm2, setOsPatchAckTpm2] = React.useState<boolean>(false);
+    const [osPatchWaitSeconds, setOsPatchWaitSeconds] = React.useState<number>(600);
+
+    const hostBootFreeLabel = formatCompactBytes(hostSnapshot?.hostBootFreeBytes, intlLocale);
+    const tpm2LuksActive = hostSnapshot?.hostOsTpm2LuksActive === true
+        || Boolean((osPatchCheckResult?.data as Record<string, unknown> | undefined)?.tpm2BootloaderWarning);
+
+    const handleRequestOsPatchApply = () => {
+        const trigger = async () => {
+            await runAction('os-patch-apply', {
+                confirm: 'PATCH',
+                includeDocker: osPatchIncludeDocker,
+                includeDockerMajor: false,
+                rebootIfRequired: osPatchRebootIfRequired,
+                ackTpm2RecoveryKey: osPatchAckTpm2,
+                waitForIdleSeconds: osPatchWaitSeconds,
+            });
+        };
+        if (!openConfirm) {
+            void trigger();
+            return;
+        }
+        const rebootNote = osPatchRebootIfRequired
+            ? t('hostAdminOsPatchConfirmRebootNote')
+            : t('hostAdminOsPatchConfirmNoRebootNote');
+        openConfirm({
+            title: t('hostAdminOsPatchConfirmTitle'),
+            body: `${t('hostAdminOsPatchConfirmBody')} ${rebootNote}`,
+            confirmLabel: t('hostAdminOsPatchConfirmBtn'),
+            confirmColor: 'warning',
+            requiredConfirmText: 'PATCH',
+            onConfirm: trigger,
+        });
+    };
 
     const vhdxPhysicalLabel = formatCompactBytes(hostSnapshot?.wslVhdxBytes, intlLocale);
     const vhdxExt4Label = formatCompactBytes(hostSnapshot?.wslVhdxExt4UsedBytes, intlLocale);
@@ -466,6 +510,219 @@ export default function HostAdminSystemLogsCard({
                             <HostAdminResultOutputBox
                                 result={wslVhdxCompactResult}
                                 testId="host-admin-wsl-vhdx-compact-result"
+                                t={t}
+                                collapsible
+                            />
+                        </Box>
+                    </>
+                )}
+
+                {showLinuxOsPatch && (
+                    <>
+                        <Divider />
+                        <Box data-testid="host-admin-linux-os-patch-section">
+                            <Typography
+                                variant="subtitle2"
+                                component="h4"
+                                sx={{
+                                    fontWeight: 700,
+                                    mb: 0.75
+                                }}>
+                                {t('hostAdminOsPatchTitle')}
+                            </Typography>
+                            <Typography
+                                variant="body2"
+                                sx={{
+                                    color: 'text.secondary',
+                                    mb: 1.25
+                                }}>
+                                {t('hostAdminOsPatchDesc')}
+                            </Typography>
+                            <Stack
+                                direction="row"
+                                spacing={0.75}
+                                useFlexGap
+                                sx={{ flexWrap: 'wrap', mb: 1.25 }}
+                            >
+                                {hostBootFreeLabel && (
+                                    <Chip
+                                        size="small"
+                                        variant="outlined"
+                                        color={(hostSnapshot?.hostBootFreeBytes ?? 0) < 350 * 1024 * 1024 ? 'warning' : 'default'}
+                                        label={t('hostAdminOsPatchChipBoot', { size: hostBootFreeLabel })}
+                                        data-testid="host-admin-os-patch-chip-boot"
+                                    />
+                                )}
+                                {typeof hostSnapshot?.hostOsPendingSecurityUpdates === 'number' && (
+                                    <Chip
+                                        size="small"
+                                        variant="outlined"
+                                        color={hostSnapshot.hostOsPendingSecurityUpdates > 0 ? 'warning' : 'success'}
+                                        label={t('hostAdminOsPatchChipSecurity', {
+                                            count: Math.round(hostSnapshot.hostOsPendingSecurityUpdates),
+                                        })}
+                                        data-testid="host-admin-os-patch-chip-security"
+                                    />
+                                )}
+                                {hostSnapshot?.hostOsRebootRequired && (
+                                    <Chip
+                                        size="small"
+                                        color="warning"
+                                        label={t('hostAdminOsPatchChipReboot')}
+                                        data-testid="host-admin-os-patch-chip-reboot"
+                                    />
+                                )}
+                                {typeof hostSnapshot?.hostOsDockerHeld === 'boolean' && (
+                                    <Chip
+                                        size="small"
+                                        variant="outlined"
+                                        color={hostSnapshot.hostOsDockerHeld ? 'success' : 'warning'}
+                                        label={hostSnapshot.hostOsDockerHeld
+                                            ? t('hostAdminOsPatchChipDockerHeld')
+                                            : t('hostAdminOsPatchChipDockerUnheld')}
+                                        data-testid="host-admin-os-patch-chip-docker-hold"
+                                    />
+                                )}
+                                {hostSnapshot?.hostOsLtsEolDate && (
+                                    <Chip
+                                        size="small"
+                                        variant="outlined"
+                                        label={t('hostAdminOsPatchChipEol', { date: hostSnapshot.hostOsLtsEolDate })}
+                                        data-testid="host-admin-os-patch-chip-eol"
+                                    />
+                                )}
+                            </Stack>
+                            {tpm2LuksActive && osPatchRebootIfRequired && (
+                                <Alert
+                                    severity="warning"
+                                    sx={{ mb: 1.25 }}
+                                    data-testid="host-admin-os-patch-tpm2-alert"
+                                >
+                                    {t('hostAdminOsPatchTpm2Warning')}
+                                </Alert>
+                            )}
+                            <Stack
+                                direction={{ xs: 'column', sm: 'row' }}
+                                spacing={1}
+                                useFlexGap
+                                sx={{ alignItems: { xs: 'stretch', sm: 'center' }, flexWrap: 'wrap', mb: 1 }}
+                            >
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            size="small"
+                                            checked={osPatchIncludeDocker}
+                                            disabled={actionsDisabled}
+                                            onChange={(e) => setOsPatchIncludeDocker(e.target.checked)}
+                                            data-testid="host-admin-os-patch-docker-cb"
+                                        />
+                                    }
+                                    label={t('hostAdminOsPatchIncludeDocker')}
+                                />
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            size="small"
+                                            checked={osPatchRebootIfRequired}
+                                            disabled={actionsDisabled}
+                                            onChange={(e) => setOsPatchRebootIfRequired(e.target.checked)}
+                                            data-testid="host-admin-os-patch-reboot-cb"
+                                        />
+                                    }
+                                    label={t('hostAdminOsPatchRebootIfRequired')}
+                                />
+                                {tpm2LuksActive && osPatchRebootIfRequired && (
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                size="small"
+                                                checked={osPatchAckTpm2}
+                                                disabled={actionsDisabled}
+                                                onChange={(e) => setOsPatchAckTpm2(e.target.checked)}
+                                                data-testid="host-admin-os-patch-ack-tpm2-cb"
+                                            />
+                                        }
+                                        label={t('hostAdminOsPatchAckTpm2')}
+                                    />
+                                )}
+                            </Stack>
+                            <Stack
+                                direction={{ xs: 'column', sm: 'row' }}
+                                spacing={1.25}
+                                useFlexGap
+                                sx={{ alignItems: { xs: 'stretch', sm: 'center' }, flexWrap: 'wrap' }}
+                            >
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    variant="outlined"
+                                    disabled={actionsDisabled}
+                                    onClick={() => void runAction('os-patch-check', { refreshApt: true })}
+                                    data-testid="host-admin-os-patch-check-btn"
+                                    sx={{ minBlockSize: 40 }}
+                                >
+                                    {t('hostAdminOsPatchCheckBtn')}
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    variant="outlined"
+                                    disabled={actionsDisabled}
+                                    onClick={() => void runAction('os-patch-export-manifest', {})}
+                                    data-testid="host-admin-os-patch-export-btn"
+                                    sx={{ minBlockSize: 40 }}
+                                >
+                                    {t('hostAdminOsPatchExportBtn')}
+                                </Button>
+                                <FormControl size="small" sx={{ minInlineSize: 210 }}>
+                                    <InputLabel id={`${idPrefix}-ospatch-wait-label`}>
+                                        {t('hostAdminVhdxWaitLabel')}
+                                    </InputLabel>
+                                    <Select
+                                        labelId={`${idPrefix}-ospatch-wait-label`}
+                                        label={t('hostAdminVhdxWaitLabel')}
+                                        value={osPatchWaitSeconds}
+                                        disabled={actionsDisabled}
+                                        onChange={(e) => setOsPatchWaitSeconds(Number(e.target.value))}
+                                        data-testid="host-admin-os-patch-wait-select"
+                                    >
+                                        {WAIT_FOR_IDLE_PRESETS.map((secs) => (
+                                            <MenuItem key={secs} value={secs}>
+                                                {secs === 0
+                                                    ? t('hostAdminVhdxWaitImmediate')
+                                                    : t('hostAdminVhdxWaitMinutes', { minutes: Math.round(secs / 60) })}
+                                            </MenuItem>
+                                        ))}
+                                    </Select>
+                                </FormControl>
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    variant="outlined"
+                                    color="warning"
+                                    disabled={actionsDisabled || (tpm2LuksActive && osPatchRebootIfRequired && !osPatchAckTpm2)}
+                                    onClick={handleRequestOsPatchApply}
+                                    data-testid="host-admin-os-patch-apply-btn"
+                                    sx={{ minBlockSize: 40 }}
+                                >
+                                    {t('hostAdminOsPatchApplyBtn')}
+                                </Button>
+                            </Stack>
+                            <HostAdminResultOutputBox
+                                result={osPatchCheckResult}
+                                testId="host-admin-os-patch-check-result"
+                                t={t}
+                                collapsible
+                            />
+                            <HostAdminResultOutputBox
+                                result={osPatchManifestResult}
+                                testId="host-admin-os-patch-manifest-result"
+                                t={t}
+                                collapsible
+                            />
+                            <HostAdminResultOutputBox
+                                result={osPatchApplyResult}
+                                testId="host-admin-os-patch-apply-result"
                                 t={t}
                                 collapsible
                             />
