@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.17 操作员快速指南与术语表",
+      "dialogTitle": "OSCAR 4.5.18 操作员快速指南与术语表",
       "dialogSubtitle": "以通俗易懂的方式说明控制台工作流、多格式报告以及通道式辐射监测术语。",
       "tabs": {
         "pages": "控制台页面",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "重新加载并查看新增功能"
     },
     "releases": {
+      "4.5.18": {
+        "title": "OSCAR 4.5.18 (Gelato) — 持续备份定时器自愈、Windows WSL 2 防护与仪表板网格 v2",
+        "subtitle": "Linux 持续备份维护自愈守护、PowerShell 5.1 WSL 2 stderr 隔离、受限月度 Parquet 碎片整理与原生 react-grid-layout v2 仪表板。",
+        "items": {
+          "backup-timer-wsl-defrag-and-rgl-v2": {
+            "title": "持续备份自愈、Windows WSL 2 压缩加固、受限月度整理与自定义仪表板 v2",
+            "summary": "将自定义仪表板（/dashboards）升级至原生 react-grid-layout v2 并同步更新 Redux Toolkit 与 fflate；为 Linux 维护中断的持续备份定时器新增 15 秒自动自愈与主机健康告警；在 Windows 11 PowerShell 5.1 中隔离冷启动 WSL 2 的良性 stderr 警告以防止压缩或重启中断；并收紧月度 Parquet 覆盖层碎片整理阈值与静默期，消除不必要的写放大。",
+            "routeLabel": "打开自定义仪表板"
+          }
+        }
+      },
       "4.5.17": {
         "title": "OSCAR 4.5.17 (Gelato) — SCADA 级 Ubuntu 宿主机系统与 Docker 安全补丁",
         "subtitle": "支持联网与离线 GPG 验证的 Ubuntu 24.04/26.04 LTS 补丁管理、/boot 防护、TPM2/LUKS2 重启保护及 /health 可视化。",

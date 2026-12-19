@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.5.17",
+      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.5.18",
       "dialogSubtitle": "Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.",
       "tabs": {
         "pages": "Páginas de consola",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recargar y ver novedades"
     },
     "releases": {
+      "4.5.18": {
+        "title": "OSCAR 4.5.18 (Gelato) — Autorrecuperación de copias, protección WSL 2 y cuadrícula v2",
+        "subtitle": "Protección autorrecuperable del temporizador de copias continuas en Linux, aislamiento de stderr en PowerShell 5.1 / WSL 2, desfragmentación mensual acotada de Parquet y react-grid-layout v2.",
+        "items": {
+          "backup-timer-wsl-defrag-and-rgl-v2": {
+            "title": "Copias continuas autorrecuperables, compactación WSL 2 reforzada y Paneles Personalizados v2",
+            "summary": "Actualiza los Paneles Personalizados (/dashboards) a react-grid-layout v2 nativo junto con Redux Toolkit y fflate actualizados, añade autorrecuperación automática en 15 segundos y alertas de estado del host para temporizadores de copia continua interrumpidos en Linux, protege la compactación y reinicio de WSL 2 en Windows 11 frente a avisos benignos en stderr durante el arranque en frío y acota la desfragmentación mensual de Parquet para evitar reescrituras innecesarias.",
+            "routeLabel": "Abrir Paneles Personalizados"
+          }
+        }
+      },
       "4.5.17": {
         "title": "OSCAR 4.5.17 (Gelato) — Parches SCADA de SO Ubuntu y Docker",
         "subtitle": "Parches verificados GPG para Ubuntu 24.04/26.04 LTS conectados y aislados, protección /boot, guardas TPM2/LUKS2 y visibilidad en /health.",

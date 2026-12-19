@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.17 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.5.18 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.5.18": {
+        "title": "OSCAR 4.5.18 (Gelato) — Backup Timer Self-Healing, Windows WSL 2 Guard & Dashboard Grid v2",
+        "subtitle": "Self-healing Linux continual-backup maintenance guards, PowerShell 5.1 WSL 2 stderr isolation, bounded monthly Parquet defragmentation, and native react-grid-layout v2 dashboards.",
+        "items": {
+          "backup-timer-wsl-defrag-and-rgl-v2": {
+            "title": "Self-Healing Backups, Hardened Windows WSL 2 Compaction, Bounded Defrag & Custom Dashboards v2",
+            "summary": "Upgrades Custom Dashboards (/dashboards) to native react-grid-layout v2 with built-in TypeScript types alongside updated Redux Toolkit and compression libraries, adds automatic 15-second self-healing and host-health alerts for Linux continual-backup timers interrupted during maintenance, shields Windows 11 PowerShell 5.1 WSL 2 compaction and restart workflows from benign cold-boot stderr warnings, and bounds monthly Parquet overlay defragmentation to eliminate unnecessary rewrite amplification.",
+            "routeLabel": "Open Custom Dashboards"
+          }
+        }
+      },
       "4.5.17": {
         "title": "OSCAR 4.5.17 (Gelato) — SCADA Ubuntu Host OS & Docker Security Patching",
         "subtitle": "Connected and air-gapped GPG-verified Ubuntu 24.04/26.04 LTS patching, /boot protection, TPM2/LUKS2 reboot guards, and /health visibility.",

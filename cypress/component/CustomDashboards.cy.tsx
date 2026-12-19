@@ -15,6 +15,7 @@ import {DataSourceContext} from "../../src/app/contexts/DataSourceContext";
 import {getTheme} from "../../src/app/style/theme";
 import HelpDialog from "../../src/app/_components/HelpDialog";
 import AddWidgetDialog from "../../src/app/_components/layout/AddWidgetDialog";
+import PageHost from "../../src/app/_components/layout/PageHost";
 import {useResolvedLane} from "../../src/app/_components/layout/useResolvedLane";
 import LaneSelectionField from "../../src/app/_components/widgets/config/LaneSelectionField";
 import LaneSourceField from "../../src/app/_components/widgets/config/LaneSourceField";
@@ -49,6 +50,7 @@ import PageLayoutReducer, {
     addWidget,
     buildLayoutScopeKey,
     setActiveLayoutScope,
+    setEditMode,
 } from "../../src/lib/state/PageLayoutSlice";
 import AppReducer from "../../src/lib/state/Slice";
 import EventDataReducer from "../../src/lib/state/EventDataSlice";
@@ -725,5 +727,81 @@ describe("opt-in custom dashboards: validation, caps, layout scoping, and scale-
 
         cy.get('[data-testid="historical-selection"] [role="combobox"]').click();
         cy.get('[role="listbox"]').should("contain.text", "Lane01").and("contain.text", "Lane02");
+    });
+
+    it("renders PageHost on react-grid-layout v2 with edit-mode drag/resize handles", () => {
+        const store = makeDashboardStore();
+        const page: PageConfig = {
+            id: "rgl-v2-page",
+            title: "RGL v2 Verification Page",
+            icon: "grid",
+            showInNav: true,
+            widgets: [
+                {
+                    id: "w-unknown-a",
+                    type: "unknown-preview-widget" as any,
+                    title: "Widget Alpha",
+                    config: {},
+                },
+                {
+                    id: "w-unknown-b",
+                    type: "unknown-preview-widget" as any,
+                    title: "Widget Beta",
+                    config: {},
+                },
+            ],
+            layouts: {
+                lg: [
+                    {i: "w-unknown-a", x: 0, y: 0, w: 6, h: 4},
+                    {i: "w-unknown-b", x: 6, y: 0, w: 6, h: 4},
+                ],
+                md: [
+                    {i: "w-unknown-a", x: 0, y: 0, w: 4, h: 4},
+                    {i: "w-unknown-b", x: 4, y: 0, w: 4, h: 4},
+                ],
+                sm: [
+                    {i: "w-unknown-a", x: 0, y: 0, w: 4, h: 4},
+                    {i: "w-unknown-b", x: 0, y: 4, w: 4, h: 4},
+                ],
+            },
+        };
+        store.dispatch(addPage(page));
+
+        cy.viewport(1280, 800);
+        cy.mount(
+            <Provider store={store}>
+                <DataSourceContext.Provider value={{scopedHref: (p: string) => p, laneMapRef: {current: new Map()}} as any}>
+                    <ThemeProvider theme={getTheme("light")}>
+                        <LanguageProvider>
+                            <PageHost pageId="rgl-v2-page"/>
+                        </LanguageProvider>
+                    </ThemeProvider>
+                </DataSourceContext.Provider>
+            </Provider>,
+        );
+
+        cy.get('[data-testid="custom-dashboard-host"]').should("be.visible");
+        cy.get('[data-testid="custom-dashboard-host"] .react-grid-layout').should("exist");
+        cy.get('[data-testid="custom-dashboard-host"] .react-grid-item').should("have.length", 2);
+        cy.contains("Widget Alpha").should("be.visible");
+        cy.contains("Widget Beta").should("be.visible");
+        // Not in edit mode yet: drag handles absent and resize handles hidden via react-resizable-hide (display: none)
+        cy.get('[data-testid="custom-dashboard-host"] .widget-drag-handle').should("not.exist");
+        cy.get('[data-testid="custom-dashboard-host"] .react-grid-item.react-resizable-hide').should("have.length", 2);
+        cy.get('[data-testid="custom-dashboard-host"] .react-resizable-handle').each(($el) => {
+            expect(getComputedStyle($el[0]).display).to.equal("none");
+        });
+
+        // Enter edit mode: drag handles appear and resize handles become interactive (display: block)
+        cy.then(() => {
+            store.dispatch(setEditMode("rgl-v2-page"));
+        });
+        cy.get('[data-testid="custom-dashboard-host"] .react-grid-item.react-resizable-hide').should("not.exist");
+        cy.get('[data-testid="custom-dashboard-host"] .widget-drag-handle').should("have.length", 2).and("be.visible");
+        cy.get('[data-testid="custom-dashboard-host"] .react-resizable-handle')
+            .should("have.length", 2)
+            .each(($el) => {
+                expect(getComputedStyle($el[0]).display).to.equal("block");
+            });
     });
 });

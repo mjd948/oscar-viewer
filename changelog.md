@@ -1,3 +1,8 @@
+## 4.5.18 (2026-12-18)
+- Migrated Custom Dashboards (`PageHost.tsx`) from `react-grid-layout` v1 `WidthProvider` HOC to native `react-grid-layout` v2 (`~2.4.0`: `ResponsiveGridLayout`, `useContainerWidth`, `dragConfig`, `resizeConfig`, `verticalCompactor`), removed deprecated `@types/react-grid-layout` (superseding Dependabot `#182`), and integrated `@reduxjs/toolkit` `2.16.0` (`#181`), `@types/react-redux` `7.1.35` (`#183`), and `fflate` `0.8.4` (`#184`).
+- Added Cypress component coverage for `PageHost` rendering and edit-mode drag/resize handle behavior under `react-grid-layout` v2 (`CustomDashboards.cy.tsx`).
+- Updated `package.json`, `WhatsNewCatalog` (`CURRENT_WHATS_NEW_RELEASE_ID = '4.5.18'`), all 11 localized in-app Operator Quick Guide dialog titles (`dialogTitle`) and What's New entries, and Cypress tests to OSCAR `4.5.18`.
+
 ## 4.5.17 (2026-12-18)
 - Added Ubuntu Linux `/boot` free-space telemetry, Ubuntu OS & Docker security update status (`hostOsPendingSecurityUpdates`, `hostOsPendingDockerUpdates`, `hostOsRebootRequired`, `hostOsAptCacheAgeDays`, `hostOsLtsEolDate`, `hostOsTpm2LuksActive`), and a dedicated Linux Maintenance Guidance card on `/health?tab=infrastructure` (`HostHardwareHealthCard.tsx`).
 - Added Linux-only **Ubuntu OS & Docker Security Patching** controls inside the Zero-SSH Host Administration Console (`HostAdminSystemLogsCard.tsx` / `HostAdminConsole.tsx`) supporting `os-patch-check`, `os-patch-apply` (with wait-for-idle lock queueing, controlled reboot, typed `PATCH` confirmation, and TPM2/LUKS2 recovery-key acknowledgment guard), and `os-patch-export-manifest` for air-gapped sites across all 11 supported languages (`+39` keys x 11 locales = `4,833` validated strings).

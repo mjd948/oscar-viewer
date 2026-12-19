@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.17 آپریٹر فوری رہنما اور فرہنگ",
+      "dialogTitle": "OSCAR 4.5.18 آپریٹر فوری رہنما اور فرہنگ",
       "dialogSubtitle": "کنسول کے طریقہ کار، کثیر فارمیٹ رپورٹس اور ریڈی ایشن پورٹل کی اصطلاحات کے لیے سادہ زبان میں حوالہ۔",
       "tabs": {
         "pages": "کنسول کے صفحات",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "دوبارہ لوڈ کریں اور نیا کیا ہے دیکھیں"
     },
     "releases": {
+      "4.5.18": {
+        "title": "OSCAR 4.5.18 (Gelato) — بیک اپ ٹائمر کی خودکار بحالی، Windows WSL 2 تحفظ اور ڈیش بورڈ گرڈ v2",
+        "subtitle": "Linux مسلسل بیک اپ دیکھ بھال کی خودکار بحالی، PowerShell 5.1 WSL 2 stderr تنہائی، محدود ماہانہ Parquet ڈیفریگ اور مقامی react-grid-layout v2 ڈیش بورڈز۔",
+        "items": {
+          "backup-timer-wsl-defrag-and-rgl-v2": {
+            "title": "خودکار بحالی بیک اپ، مضبوط Windows WSL 2 کمپیکشن اور کسٹم ڈیش بورڈز v2",
+            "summary": "اپ ڈیٹ شدہ Redux Toolkit اور fflate کے ساتھ کسٹم ڈیش بورڈز (/dashboards) کو مقامی react-grid-layout v2 پر اپ گریڈ کرتا ہے، دیکھ بھال کے دوران رکے ہوئے Linux مسلسل بیک اپ ٹائمرز کے لیے 15 سیکنڈ میں خودکار بحالی اور ہوسٹ ہیلتھ انتباہات شامل کرتا ہے، Windows 11 PowerShell 5.1 میں کولڈ بوٹ WSL 2 stderr انتباہات کو محفوظ طریقے سے الگ کرتا ہے اور غیر ضروری ری رائٹ سے بچنے کے لیے ماہانہ Parquet ڈیفریگ کو محدود کرتا ہے۔",
+            "routeLabel": "کسٹم ڈیش بورڈز کھولیں"
+          }
+        }
+      },
       "4.5.17": {
         "title": "OSCAR 4.5.17 (Gelato) — SCADA Ubuntu ہوسٹ OS اور Docker سیکیورٹی پیچنگ",
         "subtitle": "منسلک اور آف لائن GPG تصدیق شدہ Ubuntu 24.04/26.04 LTS پیچنگ، /boot تحفظ، TPM2/LUKS2 ری بوٹ گارڈز اور /health نگرانی۔",

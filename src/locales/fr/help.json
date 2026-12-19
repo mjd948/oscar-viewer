@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.5.17",
+      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.5.18",
       "dialogSubtitle": "Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.",
       "tabs": {
         "pages": "Pages de la console",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recharger et voir les nouveautés"
     },
     "releases": {
+      "4.5.18": {
+        "title": "OSCAR 4.5.18 (Gelato) — Auto-réparation des sauvegardes, garde WSL 2 et grille v2",
+        "subtitle": "Garde de maintenance auto-réparatrice pour les sauvegardes continues Linux, isolation stderr PowerShell 5.1 / WSL 2, défragmentation mensuelle Parquet bornée et react-grid-layout v2.",
+        "items": {
+          "backup-timer-wsl-defrag-and-rgl-v2": {
+            "title": "Sauvegardes auto-réparatrices, compactage WSL 2 durci et Tableaux de bord personnalisés v2",
+            "summary": "Migre les Tableaux de bord personnalisés (/dashboards) vers react-grid-layout v2 natif avec mise à jour de Redux Toolkit et fflate, ajoute l'auto-réparation en 15 secondes et les alertes d'état hôte pour les minuteries de sauvegarde continue interrompues sous Linux, protège le compactage et le redémarrage WSL 2 sous Windows 11 contre les avertissements stderr bénins au démarrage à froid et borne la défragmentation mensuelle Parquet pour éviter les réécritures inutiles.",
+            "routeLabel": "Ouvrir les tableaux de bord personnalisés"
+          }
+        }
+      },
       "4.5.17": {
         "title": "OSCAR 4.5.17 (Gelato) — Correctifs SCADA de l'OS Ubuntu et de Docker",
         "subtitle": "Correctifs Ubuntu 24.04/26.04 LTS vérifiés GPG (connectés et hors ligne), protection /boot, garde-fous TPM2/LUKS2 et suivi /health.",
