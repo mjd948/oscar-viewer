@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.5.18",
+      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.5.20",
       "dialogSubtitle": "Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.",
       "tabs": {
         "pages": "Páginas de consola",
@@ -342,6 +342,28 @@
       "viewWhatsNewAfterUpgradeBtn": "Recargar y ver novedades"
     },
     "releases": {
+      "4.5.20": {
+        "title": "OSCAR 4.5.20 (Gelato) — Endurecimiento de ingesta, emparejamiento QR móvil y verificación EML",
+        "subtitle": "Tokens oscar_mob_* vinculados al carril con código QR/SPKI, límites de tasa y cuota, validación XXE previa y verificación SHA-256/Ed25519 de EML.",
+        "items": {
+          "ingest-boundary-and-mobile-qr-pairing": {
+            "title": "Emparejamiento QR móvil por carril, cuotas de almacenamiento y verificación EML",
+            "summary": "Refuerza todas las rutas externas de ingesta: los carriles OSCAR-MIKE bloquean cargas por defecto hasta emparejarse con un token Bearer oscar_mob_* vinculado al carril (mediante QR con fijación TLS SPKI en LAN desde /admin/ o /users) o un usuario autorizado explícito; añade limitación de tasa 429, cuotas de 1 GiB/carril y 8 GiB totales con protección 507 y limpieza automática a 90 días, validación XXE N42 y bytes mágicos antes de persistir, e insignias de verificación SHA-256/Ed25519 para extensiones EML.",
+            "routeLabel": "Abrir detectores móviles"
+          }
+        }
+      },
+      "4.5.19": {
+        "title": "OSCAR 4.5.19 (Gelato) — Wi-Fi opcional de puesta en marcha y dimensionamiento a 10 años",
+        "subtitle": "Campos Wi-Fi plegados en el creador USB con hash PBKDF2 PSK, menú [W] en consola, paquetes wpasupplicant sin conexión y proyecciones empíricas en 4 plataformas.",
+        "items": {
+          "optional-wifi-and-4platform-sizing": {
+            "title": "Configuración opcional de Wi-Fi en USB y primer arranque + proyecciones en 4 plataformas",
+            "summary": "Agrega configuración opcional de Wi-Fi WPA2/WPA3-Personal en el Paso 3 del instalador guiado en 11 idiomas (escribiendo solo una clave PSK con hash PBKDF2 en modo WPA2 predeterminado, nunca texto plano), conecta el asistente compartido oscar.sh configure-wifi (métrica 600 para que Ethernet cableado con métrica 100 siempre tenga prioridad) en la consola [W] y el asistente de primer arranque con wpasupplicant/iw/wireless-regdb sin conexión, y actualiza las proyecciones de hardware a 10 años en Ubuntu, macOS Apple Silicon, staging OpenZFS y Windows 11 WSL 2.",
+            "routeLabel": "Abrir Estado de salud"
+          }
+        }
+      },
       "4.5.18": {
         "title": "OSCAR 4.5.18 (Gelato) — Autorrecuperación de copias, protección WSL 2 y cuadrícula v2",
         "subtitle": "Protección autorrecuperable del temporizador de copias continuas en Linux, aislamiento de stderr en PowerShell 5.1 / WSL 2, desfragmentación mensual acotada de Parquet y react-grid-layout v2.",

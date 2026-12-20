@@ -21,11 +21,13 @@ import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
+import QrCode2RoundedIcon from '@mui/icons-material/QrCode2Rounded';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import RestartAltRoundedIcon from '@mui/icons-material/RestartAltRounded';
 import StopRoundedIcon from '@mui/icons-material/StopRounded';
 import AdminDialog, { AdminDialogSelect } from '../AdminDialog';
 import { AdminCautionBanner, AdminDangerZone } from '../AdminDangerZone';
+import MobilePhonePairingDialog from '../MobilePhonePairingDialog';
 import SchemaDrivenConfigForm, { SchemaFormLabels } from '../SchemaDrivenConfigForm';
 import {
     AdminMobileDetectorSummary,
@@ -77,6 +79,7 @@ export default function AdminMobileDetectorsPanel({
     const [editDraft, setEditDraft] = useState<AdminSanitizedConfig | null>(null);
     const [editDirty, setEditDirty] = useState(false);
     const [deleteTarget, setDeleteTarget] = useState<AdminMobileDetectorSummary | null>(null);
+    const [pairingTarget, setPairingTarget] = useState<{ laneKey: string; laneName: string } | null>(null);
 
     const loadDetectors = useCallback(
         async (signal?: AbortSignal) => {
@@ -139,6 +142,9 @@ export default function AdminMobileDetectorsPanel({
             );
             await loadDetectors();
             onDataChanged?.();
+            if (isPhone && laneKey) {
+                setPairingTarget({ laneKey, laneName: created?.name || laneKey });
+            }
         } catch (err) {
             setError((err as Error)?.message || copy.saveError);
         } finally {
@@ -310,16 +316,59 @@ export default function AdminMobileDetectorsPanel({
                                         </code>
                                     </td>
                                     <td>
-                                        <Chip
-                                            size="small"
-                                            color={det.lastError ? 'error' : det.started ? 'success' : 'default'}
-                                            label={det.state}
-                                        />
+                                        <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
+                                            <Chip
+                                                size="small"
+                                                color={det.lastError ? 'error' : det.started ? 'success' : 'default'}
+                                                label={det.state}
+                                            />
+                                            {det.detector.type === 'OSCAR_MIKE_PHONE' && (
+                                                det.detector.paired ? (
+                                                    <Chip
+                                                        size="small"
+                                                        variant="outlined"
+                                                        color="success"
+                                                        data-testid={`admin-mobile-paired-${det.id}`}
+                                                        label={
+                                                            (det.detector.activeTokenCount ?? 0) > 0
+                                                                ? `Paired (${det.detector.activeTokenCount} token${det.detector.activeTokenCount === 1 ? '' : 's'})`
+                                                                : 'Allowed user configured'
+                                                        }
+                                                    />
+                                                ) : (
+                                                    <Chip
+                                                        size="small"
+                                                        color="warning"
+                                                        data-testid={`admin-mobile-unpaired-${det.id}`}
+                                                        label="Unpaired — uploads blocked"
+                                                    />
+                                                )
+                                            )}
+                                        </Stack>
                                     </td>
                                     <td>
                                         <Stack direction="row" spacing={0.5} useFlexGap sx={{
                                             flexWrap: "wrap"
                                         }}>
+                                            {det.detector.type === 'OSCAR_MIKE_PHONE' && det.detector.laneKey && (
+                                                <Button
+                                                    type="button"
+                                                    size="small"
+                                                    variant={det.detector.paired ? 'outlined' : 'contained'}
+                                                    color={det.detector.paired ? 'primary' : 'warning'}
+                                                    startIcon={<QrCode2RoundedIcon fontSize="small" aria-hidden="true" />}
+                                                    onClick={() =>
+                                                        setPairingTarget({
+                                                            laneKey: det.detector.laneKey!,
+                                                            laneName: det.name,
+                                                        })
+                                                    }
+                                                    disabled={busy}
+                                                    data-testid={`admin-mobile-pair-${det.id}`}
+                                                >
+                                                    Pair Phone
+                                                </Button>
+                                            )}
                                             <Button
                                                 type="button"
                                                 size="small"
@@ -600,6 +649,18 @@ export default function AdminMobileDetectorsPanel({
                     </Typography>
                 </Stack>
             </AdminDialog>
+
+            <MobilePhonePairingDialog
+                open={Boolean(pairingTarget)}
+                laneKey={pairingTarget?.laneKey ?? ''}
+                laneName={pairingTarget?.laneName ?? ''}
+                locale={locale}
+                onClose={() => setPairingTarget(null)}
+                onTokensChanged={() => {
+                    void loadDetectors();
+                    onDataChanged?.();
+                }}
+            />
         </Stack>
     );
 }

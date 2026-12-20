@@ -79,6 +79,28 @@ export interface FederationTokenSummary {
     lastUsedAt: number;
 }
 
+export interface MobileTokenSummary {
+    id: string;
+    serviceUserId: string;
+    label: string;
+    laneKey: string;
+    tokenPrefix: string;
+    enabled: boolean;
+    createdAt: number;
+    createdBy: string;
+    expiresAt: number;
+    lastUsedAt: number;
+}
+
+export interface MobilePairingPayload {
+    v: number;
+    type: 'oscar-mobile-pair';
+    url: string;
+    lane: string;
+    token: string;
+    spkiSha256?: string;
+}
+
 export interface SecurityPolicySummary {
     idleTimeoutSeconds: number;
     absoluteTimeoutSeconds: number;
@@ -111,6 +133,8 @@ export interface SecurityPolicySummary {
 export interface AdminOverviewResponse {
     users: AdminUserSummary[];
     federationTokens: FederationTokenSummary[];
+    mobileTokens?: MobileTokenSummary[];
+    tlsSpkiSha256?: string;
     policy: SecurityPolicySummary;
     recovery: {
         bootstrapPasswordScrubbed: boolean;
@@ -614,6 +638,45 @@ export async function adminRevokeFederationToken(tokenId: string): Promise<void>
     });
 }
 
+export async function adminListMobileTokens(): Promise<{
+    mobileTokens: MobileTokenSummary[];
+    tlsSpkiSha256?: string;
+}> {
+    return apiJson('/admin/mobile-tokens');
+}
+
+export async function adminCreateMobileToken(input: {
+    label: string;
+    laneKey: string;
+    expiresInDays: number;
+}): Promise<{
+    token: string;
+    record: MobileTokenSummary;
+    pairingPayload: MobilePairingPayload;
+}> {
+    return apiJson('/admin/mobile-tokens', {
+        method: 'POST',
+        body: JSON.stringify(input),
+    });
+}
+
+export async function adminSetMobileTokenEnabled(
+    tokenId: string,
+    enabled: boolean,
+): Promise<{ record: MobileTokenSummary }> {
+    return apiJson(`/admin/mobile-tokens/${encodeURIComponent(tokenId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ enabled }),
+    });
+}
+
+export async function adminRevokeMobileToken(tokenId: string): Promise<void> {
+    await apiJson(`/admin/mobile-tokens/${encodeURIComponent(tokenId)}`, {
+        method: 'DELETE',
+        body: '{}',
+    });
+}
+
 export async function adminUpdateSecurityPolicy(
     patch: Partial<SecurityPolicySummary> & {
         oidcClientSecret?: string;
@@ -792,8 +855,8 @@ export function parseBulkUserRoster(rawText: string): ParsedRosterRow[] {
             error = 'Missing username';
         } else if (!/^[A-Za-z0-9._@-]{2,64}$/.test(username)) {
             error = 'Invalid username characters (use letters, numbers, ., _, @, -)';
-        } else if (username.toLowerCase().startsWith('svc-fed-')) {
-            error = 'Prefix svc-fed- is reserved';
+        } else if (username.toLowerCase().startsWith('svc-fed-') || username.toLowerCase().startsWith('svc-mob-')) {
+            error = 'Prefix svc-fed- / svc-mob- is reserved';
         } else if (seen.has(username.toLowerCase())) {
             error = 'Duplicate username in list';
         } else {

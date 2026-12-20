@@ -327,6 +327,7 @@ export default function UsersAccessManager() {
                             locale={locale}
                             copy={copy}
                             federationTokens={overview.federationTokens}
+                            mobileTokens={overview.mobileTokens ?? []}
                             scopedHref={scopedHref}
                             oneTimeFedToken={oneTimeFedToken}
                             setOneTimeFedToken={setOneTimeFedToken}

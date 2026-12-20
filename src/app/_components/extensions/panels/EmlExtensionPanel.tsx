@@ -11,12 +11,16 @@ import {
     Button,
     Card,
     CardContent,
+    Chip,
     Divider,
     Grid,
     Stack,
     Typography,
 } from '@mui/material';
+import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded';
 import RestartAltRoundedIcon from '@mui/icons-material/RestartAltRounded';
+import VerifiedUserRoundedIcon from '@mui/icons-material/VerifiedUserRounded';
+import GppMaybeRoundedIcon from '@mui/icons-material/GppMaybeRounded';
 import { EmlExtensionStatus } from '@/lib/data/oscar/RuntimeExtensionsApi';
 import {
     ExtensionUploadHandler,
@@ -38,6 +42,23 @@ export interface EmlExtensionPanelProps {
     onOpenConfirmDialog: (action: PendingConfirmAction) => void;
 }
 
+export function resolveEmlVerificationBadge(mode?: string): {
+    label: string;
+    color: 'success' | 'info' | 'warning';
+    verified: boolean;
+} {
+    switch ((mode || '').trim().toLowerCase()) {
+        case 'ed25519-signed':
+            return { label: 'Verified (Ed25519)', color: 'success', verified: true };
+        case 'sha256-allowlist':
+            return { label: 'Verified (Allowlist)', color: 'success', verified: true };
+        case 'jar-signed':
+            return { label: 'Verified (Signed JAR)', color: 'info', verified: true };
+        default:
+            return { label: 'Unpinned (Admin Trust)', color: 'warning', verified: false };
+    }
+}
+
 export default function EmlExtensionPanel({
     baseId,
     copy,
@@ -46,6 +67,21 @@ export default function EmlExtensionPanel({
     onUploadFile,
     onOpenConfirmDialog,
 }: EmlExtensionPanelProps) {
+    const [copiedSha, setCopiedSha] = React.useState(false);
+    const sha256 = (eml.archiveSha256 || eml.sha256 || '').trim();
+    const badge = resolveEmlVerificationBadge(eml.verificationMode);
+
+    const handleCopySha = async () => {
+        if (!sha256) return;
+        try {
+            await navigator.clipboard.writeText(sha256);
+            setCopiedSha(true);
+            window.setTimeout(() => setCopiedSha(false), 2000);
+        } catch {
+            // ignore clipboard unavailable
+        }
+    };
+
     return (
         <Grid container spacing={3}>
             <Grid
@@ -80,6 +116,49 @@ export default function EmlExtensionPanel({
                                     <strong>Collimated / Uncollimated Models:</strong>{' '}
                                     {eml.collimatedModelId} / {eml.uncollimatedModelId}
                                 </Typography>
+                                <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+                                    <Typography variant="body2" component="span">
+                                        <strong>Verification:</strong>
+                                    </Typography>
+                                    <Chip
+                                        size="small"
+                                        color={badge.color}
+                                        icon={badge.verified ? <VerifiedUserRoundedIcon fontSize="small" /> : <GppMaybeRoundedIcon fontSize="small" />}
+                                        label={badge.label}
+                                        data-testid="eml-verification-badge"
+                                    />
+                                </Stack>
+                                {sha256 && (
+                                    <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+                                        <Typography variant="body2" component="span">
+                                            <strong>SHA-256:</strong>
+                                        </Typography>
+                                        <Box
+                                            component="code"
+                                            title={sha256}
+                                            data-testid="eml-sha256-value"
+                                            sx={{
+                                                fontSize: '0.75rem',
+                                                px: 0.75,
+                                                py: 0.25,
+                                                borderRadius: 0.75,
+                                                bgcolor: 'action.hover',
+                                                wordBreak: 'break-all',
+                                            }}
+                                        >
+                                            {sha256.length > 24 ? `${sha256.slice(0, 16)}…${sha256.slice(-8)}` : sha256}
+                                        </Box>
+                                        <Button
+                                            type="button"
+                                            size="small"
+                                            variant="text"
+                                            startIcon={<ContentCopyRoundedIcon fontSize="small" />}
+                                            onClick={handleCopySha}
+                                        >
+                                            {copiedSha ? 'Copied' : 'Copy'}
+                                        </Button>
+                                    </Stack>
+                                )}
                                 <Box sx={{ mt: 1.5 }}>
                                     <Button
                                         variant="outlined"
@@ -102,11 +181,26 @@ export default function EmlExtensionPanel({
                                 </Box>
                             </Stack>
                         ) : (
-                            <Typography variant="body2" sx={{
-                                color: "text.secondary"
-                            }}>
-                                No external EML alarm assessment archive is currently loaded. Unlike OCR and Maps (which ship unrestricted defaults), EML models are export-controlled and optional—when unloaded, all Rapiscan occupancy alarms remain active on the Dashboard for operator review.
-                            </Typography>
+                            <Stack spacing={1}>
+                                <Typography variant="body2" sx={{
+                                    color: "text.secondary"
+                                }}>
+                                    No external EML alarm assessment archive is currently loaded. Unlike OCR and Maps (which ship unrestricted defaults), EML models are export-controlled and optional—when unloaded, all Rapiscan occupancy alarms remain active on the Dashboard for operator review.
+                                </Typography>
+                                {(eml.ed25519Enforced || eml.allowlistEnforced || eml.unsignedJarsDisabled) && (
+                                    <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: 'wrap' }}>
+                                        {eml.ed25519Enforced && (
+                                            <Chip size="small" color="success" variant="outlined" label="Ed25519 Signature Required" />
+                                        )}
+                                        {eml.allowlistEnforced && (
+                                            <Chip size="small" color="success" variant="outlined" label="SHA-256 Allowlist Enforced" />
+                                        )}
+                                        {eml.unsignedJarsDisabled && (
+                                            <Chip size="small" color="info" variant="outlined" label="Unsigned JARs Blocked" />
+                                        )}
+                                    </Stack>
+                                )}
+                            </Stack>
                         )}
                     </CardContent>
                 </Card>

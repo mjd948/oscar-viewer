@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.18 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.5.20 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -342,6 +342,28 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.5.20": {
+        "title": "OSCAR 4.5.20 (Gelato) — Ingest-Boundary Hardening, Phone QR Pairing & EML Verification",
+        "subtitle": "Fail-closed lane-bound oscar_mob_* tokens with QR/SPKI pairing, multi-layer rate & quota guards, pre-persist XXE/magic-byte validation, and EML SHA-256/Ed25519 verification.",
+        "items": {
+          "ingest-boundary-and-mobile-qr-pairing": {
+            "title": "Scoped Mobile QR Pairing Tokens, Storage Quotas & EML Supply-Chain Verification",
+            "summary": "Hardens every external ingest path across OSCAR: OSCAR-MIKE phone lanes now fail closed until paired with a stateless lane-bound oscar_mob_* Bearer token (minted via one-click QR code with automatic LAN SPKI TLS pinning in /admin/ and /users) or an explicit allowed user; adds multi-layer 429 rate limiting, 1 GiB/lane and 8 GiB mobile bucket quotas with 507 host free-space protection and 90-day linked spool pruning, strict pre-persist XXE N42 and PNG/JPEG magic-byte validation, and optional SHA-256 allowlist or Ed25519 signature verification badges for EML extensions.",
+            "routeLabel": "Open Admin Mobile Detectors"
+          }
+        }
+      },
+      "4.5.19": {
+        "title": "OSCAR 4.5.19 (Gelato) — Optional Staging Wi-Fi & Refreshed 10-Year Sizing",
+        "subtitle": "Collapsed USB Creator Wi-Fi fields with PBKDF2 PSK hashing, Appliance Console [W] TUI, offline wpasupplicant bundling, and 4-platform empirical resource projections.",
+        "items": {
+          "optional-wifi-and-4platform-sizing": {
+            "title": "Optional USB & First-Boot Wi-Fi Setup + Empirical 4-Platform Resource Projections",
+            "summary": "Adds optional WPA2/WPA3-Personal Wi-Fi staging to Step 3 of the 11-Language Guided USB Creator (writing only a PBKDF2-hashed PSK in default WPA2 mode, never a cleartext password), wires a shared oscar.sh configure-wifi helper (metric 600 so wired Ethernet metric 100 always wins) into the Appliance Console [W] and First-Boot Wizard with bundled offline wpasupplicant/iw/wireless-regdb packages, and updates 10-year hardware sizing projections across Ubuntu, macOS Apple Silicon, OpenZFS staging, and Windows 11 WSL 2.",
+            "routeLabel": "Open Status of Health"
+          }
+        }
+      },
       "4.5.18": {
         "title": "OSCAR 4.5.18 (Gelato) — Backup Timer Self-Healing, Windows WSL 2 Guard & Dashboard Grid v2",
         "subtitle": "Self-healing Linux continual-backup maintenance guards, PowerShell 5.1 WSL 2 stderr isolation, bounded monthly Parquet defragmentation, and native react-grid-layout v2 dashboards.",

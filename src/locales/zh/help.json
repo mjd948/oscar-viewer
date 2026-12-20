@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.18 操作员快速指南与术语表",
+      "dialogTitle": "OSCAR 4.5.20 操作员快速指南与术语表",
       "dialogSubtitle": "以通俗易懂的方式说明控制台工作流、多格式报告以及通道式辐射监测术语。",
       "tabs": {
         "pages": "控制台页面",
@@ -342,6 +342,28 @@
       "viewWhatsNewAfterUpgradeBtn": "重新加载并查看新增功能"
     },
     "releases": {
+      "4.5.20": {
+        "title": "OSCAR 4.5.20 (Gelato) — 摄入边界加固、手机二维码配对与 EML 校验",
+        "subtitle": "按通道绑定的 oscar_mob_* 二维码/SPKI 配对令牌、多层限流与存储配额、落盘前 XXE/魔数校验及 EML SHA-256/Ed25519 校验。",
+        "items": {
+          "ingest-boundary-and-mobile-qr-pairing": {
+            "title": "通道绑定移动二维码配对、存储配额保护与 EML 供应链校验",
+            "summary": "全面加固外部数据摄入边界：OSCAR-MIKE 手机通道默认拒绝未配对上传，需在 /admin/ 或 /users 生成单通道 oscar_mob_* Bearer 令牌（支持二维码一键配对与局域网 SPKI TLS 固定）或显式授权用户；新增多层 429 限流、单通道 1 GiB / 总计 8 GiB 配额与 507 磁盘余量保护及 90 天已关联缓存清理、落盘前 N42 XXE 与图像魔数校验，以及 EML 扩展的 SHA-256 白名单和 Ed25519 签名验证徽章。",
+            "routeLabel": "打开移动探测器管理"
+          }
+        }
+      },
+      "4.5.19": {
+        "title": "OSCAR 4.5.19 (Gelato) — 可选预配置 Wi-Fi 与更新的 10 年资源评估",
+        "subtitle": "USB 创建器折叠式 Wi-Fi（PBKDF2 PSK 哈希）、控制台 [W] 菜单、离线 wpasupplicant 打包及 4 平台实测资源预测。",
+        "items": {
+          "optional-wifi-and-4platform-sizing": {
+            "title": "可选 USB/首次启动 Wi-Fi 配置与 4 平台实测资源预测",
+            "summary": "在 11 语言引导式 USB 创建器第 3 步新增可选 WPA2/WPA3-Personal Wi-Fi 预配置（默认 WPA2 仅写入 PBKDF2 哈希 PSK，绝不写入明文密码），将共享工具 oscar.sh configure-wifi（跃点数 600，确保有线以太网 100 始终优先）接入设备控制台 [W] 和首次启动向导并内置离线 wpasupplicant/iw/wireless-regdb 软件包，同时基于 Ubuntu、macOS Apple Silicon、OpenZFS 和 Windows 11 WSL 2 实测更新 10 年硬件资源预测。",
+            "routeLabel": "打开运行状态"
+          }
+        }
+      },
       "4.5.18": {
         "title": "OSCAR 4.5.18 (Gelato) — 持续备份定时器自愈、Windows WSL 2 防护与仪表板网格 v2",
         "subtitle": "Linux 持续备份维护自愈守护、PowerShell 5.1 WSL 2 stderr 隔离、受限月度 Parquet 碎片整理与原生 react-grid-layout v2 仪表板。",

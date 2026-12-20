@@ -257,6 +257,12 @@ export interface AdminMobileDetectorSummary extends AdminModuleSummary {
         laneKey?: string;
         /** OSCAR-MIKE phones only: where the phone uploads, under the node root. */
         uploadPath?: string;
+        /** OSCAR-MIKE phones only: true when explicit local allowedUsers are configured. */
+        hasAllowedUsers?: boolean;
+        /** OSCAR-MIKE phones only: number of active enabled lane-bound oscar_mob_* tokens. */
+        activeTokenCount?: number;
+        /** OSCAR-MIKE phones only: true when uploads are authorized via token or allowedUsers. */
+        paired?: boolean;
     };
     config: AdminSanitizedConfig;
 }

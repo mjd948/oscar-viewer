@@ -34,11 +34,18 @@ import {
 } from '@mui/material';
 import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded';
 import CloudRoundedIcon from '@mui/icons-material/CloudRounded';
+import QrCode2RoundedIcon from '@mui/icons-material/QrCode2Rounded';
+import QRCode from 'qrcode';
 import { Locale } from '@/app/contexts/LanguageContext';
 import {
     adminCreateFederationToken,
+    adminCreateMobileToken,
     adminRevokeFederationToken,
+    adminRevokeMobileToken,
+    adminSetMobileTokenEnabled,
     FederationTokenSummary,
+    MobilePairingPayload,
+    MobileTokenSummary,
 } from '@/lib/data/oscar/AuthSessionApi';
 import {
     formatDateTime,
@@ -51,6 +58,7 @@ export interface FederationTokensPanelProps {
     locale: Locale;
     copy: UsersUiCopy;
     federationTokens: FederationTokenSummary[];
+    mobileTokens?: MobileTokenSummary[];
     scopedHref: (path: string) => string;
     oneTimeFedToken: OneTimeFedToken | null;
     setOneTimeFedToken: React.Dispatch<React.SetStateAction<OneTimeFedToken | null>>;
@@ -63,6 +71,7 @@ export default function FederationTokensPanel({
     locale,
     copy,
     federationTokens,
+    mobileTokens = [],
     scopedHref,
     oneTimeFedToken,
     setOneTimeFedToken,
@@ -74,6 +83,70 @@ export default function FederationTokensPanel({
     const [fedRole, setFedRole] = React.useState<'viewer' | 'operator'>('viewer');
     const [fedExpiresDays, setFedExpiresDays] = React.useState<number>(0);
     const [revokeTokenTarget, setRevokeTokenTarget] = React.useState<FederationTokenSummary | null>(null);
+
+    const [mobLabel, setMobLabel] = React.useState('');
+    const [mobLaneKey, setMobLaneKey] = React.useState('');
+    const [mobExpiresDays, setMobExpiresDays] = React.useState<number>(90);
+    const [oneTimeMobToken, setOneTimeMobToken] = React.useState<{
+        label: string;
+        token: string;
+        pairingPayload: MobilePairingPayload;
+        qrDataUrl: string | null;
+    } | null>(null);
+    const [revokeMobTarget, setRevokeMobTarget] = React.useState<MobileTokenSummary | null>(null);
+
+    const handleCreateMobToken = async (e: React.FormEvent) => {
+        e.preventDefault();
+        onSetBanner(null);
+        try {
+            const created = await adminCreateMobileToken({
+                label: mobLabel.trim(),
+                laneKey: mobLaneKey.trim(),
+                expiresInDays: mobExpiresDays,
+            });
+            let qrDataUrl: string | null = null;
+            try {
+                qrDataUrl = await QRCode.toDataURL(JSON.stringify(created.pairingPayload), {
+                    errorCorrectionLevel: 'M',
+                    width: 196,
+                    margin: 2,
+                });
+            } catch {
+                qrDataUrl = null;
+            }
+            setOneTimeMobToken({
+                label: created.record.label,
+                token: created.token,
+                pairingPayload: created.pairingPayload,
+                qrDataUrl,
+            });
+            setMobLabel('');
+            setMobLaneKey('');
+            await onReloadAll();
+        } catch (err: any) {
+            onSetBanner({ severity: 'error', text: err?.message || 'Could not create mobile upload token.' });
+        }
+    };
+
+    const handleToggleMobToken = async (tok: MobileTokenSummary) => {
+        try {
+            await adminSetMobileTokenEnabled(tok.id, !tok.enabled);
+            await onReloadAll();
+        } catch (err: any) {
+            onSetBanner({ severity: 'error', text: err?.message || 'Could not update mobile upload token.' });
+        }
+    };
+
+    const handleConfirmRevokeMobToken = async () => {
+        if (!revokeMobTarget) return;
+        try {
+            await adminRevokeMobileToken(revokeMobTarget.id);
+            setRevokeMobTarget(null);
+            await onReloadAll();
+        } catch (err: any) {
+            onSetBanner({ severity: 'error', text: err?.message || 'Could not revoke mobile upload token.' });
+        }
+    };
 
     const handleCreateFedToken = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -310,6 +383,173 @@ export default function FederationTokensPanel({
                         </Table>
                     </Box>
                 )}
+
+                <Box sx={{ pt: 2, borderTop: 1, borderColor: 'divider' }} data-testid="mobile-device-tokens-section">
+                    <Typography id="mob-tokens-heading" variant="h6">
+                        OSCAR-MIKE Mobile Upload Tokens (<code>oscar_mob_*</code>)
+                    </Typography>
+                    <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
+                        Stateless, lane-bound device tokens for OSCAR-MIKE phones. Each token authorizes uploads only to its exact <code>/sensorhub/buckets/mobile/&lt;laneKey&gt;</code> path and can be disabled or revoked immediately.
+                    </Typography>
+
+                    <Card variant="outlined" sx={{ mb: 2 }}>
+                        <CardContent>
+                            <Box component="form" onSubmit={handleCreateMobToken}>
+                                <Grid container spacing={2} sx={{ alignItems: 'center' }}>
+                                    <Grid size={{ xs: 12, md: 4 }}>
+                                        <TextField
+                                            required
+                                            fullWidth
+                                            size="small"
+                                            label="Device Label"
+                                            value={mobLabel}
+                                            onChange={(e) => setMobLabel(e.target.value)}
+                                            slotProps={{ htmlInput: { maxLength: 80, 'data-testid': 'users-mob-label-input' } }}
+                                        />
+                                    </Grid>
+                                    <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                                        <TextField
+                                            required
+                                            fullWidth
+                                            size="small"
+                                            label="Phone Lane Key"
+                                            placeholder="MIKE-01"
+                                            value={mobLaneKey}
+                                            onChange={(e) => setMobLaneKey(e.target.value)}
+                                            slotProps={{ htmlInput: { maxLength: 64, 'data-testid': 'users-mob-lane-input' } }}
+                                        />
+                                    </Grid>
+                                    <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+                                        <FormControl fullWidth size="small">
+                                            <InputLabel id="mob-exp-label">{copy.fedExpiryInput}</InputLabel>
+                                            <Select
+                                                labelId="mob-exp-label"
+                                                label={copy.fedExpiryInput}
+                                                value={mobExpiresDays}
+                                                onChange={(e) => setMobExpiresDays(Number(e.target.value))}
+                                            >
+                                                <MenuItem value={30}>30 days</MenuItem>
+                                                <MenuItem value={90}>{copy.fed90Days}</MenuItem>
+                                                <MenuItem value={365}>{copy.fed365Days}</MenuItem>
+                                                <MenuItem value={0}>{copy.fedNeverExpires}</MenuItem>
+                                            </Select>
+                                        </FormControl>
+                                    </Grid>
+                                    <Grid size={{ xs: 12, md: 3 }}>
+                                        <Button
+                                            type="submit"
+                                            variant="contained"
+                                            fullWidth
+                                            startIcon={<QrCode2RoundedIcon fontSize="small" />}
+                                            data-testid="users-mob-mint-btn"
+                                        >
+                                            Generate Device Token
+                                        </Button>
+                                    </Grid>
+                                </Grid>
+                            </Box>
+                        </CardContent>
+                    </Card>
+
+                    {oneTimeMobToken && (
+                        <Alert
+                            severity="success"
+                            onClose={() => setOneTimeMobToken(null)}
+                            sx={{ mb: 2 }}
+                            data-testid="users-mob-created-alert"
+                        >
+                            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ alignItems: 'center' }}>
+                                {oneTimeMobToken.qrDataUrl && (
+                                    <Box
+                                        component="img"
+                                        src={oneTimeMobToken.qrDataUrl}
+                                        alt={`Pairing QR for ${oneTimeMobToken.pairingPayload.lane}`}
+                                        sx={{ width: 160, height: 160, bgcolor: '#fff', p: 0.5, borderRadius: 1 }}
+                                    />
+                                )}
+                                <Stack spacing={0.75} sx={{ minWidth: 0 }}>
+                                    <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                                        Phone Token Created ({oneTimeMobToken.label}) — Lane <code>{oneTimeMobToken.pairingPayload.lane}</code>
+                                    </Typography>
+                                    <Box component="code" sx={{ display: 'block', p: 1, bgcolor: 'action.hover', borderRadius: 1, wordBreak: 'break-all' }}>
+                                        {oneTimeMobToken.token}
+                                    </Box>
+                                    <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
+                                        <Button
+                                            size="small"
+                                            variant="outlined"
+                                            color="inherit"
+                                            startIcon={<ContentCopyRoundedIcon fontSize="small" />}
+                                            onClick={() => onCopyText(oneTimeMobToken.token)}
+                                        >
+                                            {copy.copyBtn} Token
+                                        </Button>
+                                        <Button
+                                            size="small"
+                                            variant="outlined"
+                                            color="inherit"
+                                            startIcon={<ContentCopyRoundedIcon fontSize="small" />}
+                                            onClick={() => onCopyText(JSON.stringify(oneTimeMobToken.pairingPayload))}
+                                        >
+                                            {copy.copyBtn} Pairing JSON
+                                        </Button>
+                                    </Stack>
+                                </Stack>
+                            </Stack>
+                        </Alert>
+                    )}
+
+                    {mobileTokens.length === 0 ? (
+                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                            No mobile device upload tokens have been issued yet.
+                        </Typography>
+                    ) : (
+                        <Box
+                            tabIndex={0}
+                            role="region"
+                            aria-labelledby="mob-tokens-heading"
+                            sx={{ overflowX: 'auto', border: 1, borderColor: 'divider', borderRadius: 1 }}
+                        >
+                            <Table size="small">
+                                <TableHead>
+                                    <TableRow>
+                                        <TableCell>{copy.colName}</TableCell>
+                                        <TableCell>Lane Key</TableCell>
+                                        <TableCell>Token ID</TableCell>
+                                        <TableCell>Status</TableCell>
+                                        <TableCell>{copy.colLastUsed}</TableCell>
+                                        <TableCell align="right">{copy.colActions}</TableCell>
+                                    </TableRow>
+                                </TableHead>
+                                <TableBody>
+                                    {mobileTokens.map((tok) => (
+                                        <TableRow key={tok.id}>
+                                            <TableCell sx={{ fontWeight: 600 }}>{tok.label}</TableCell>
+                                            <TableCell><code>{tok.laneKey}</code></TableCell>
+                                            <TableCell><code>{tok.tokenPrefix}</code></TableCell>
+                                            <TableCell>
+                                                <Chip
+                                                    size="small"
+                                                    color={tok.enabled ? 'success' : 'default'}
+                                                    label={tok.enabled ? 'Enabled' : 'Disabled'}
+                                                />
+                                            </TableCell>
+                                            <TableCell>{formatDateTime(tok.lastUsedAt, locale)}</TableCell>
+                                            <TableCell align="right">
+                                                <Button size="small" onClick={() => handleToggleMobToken(tok)}>
+                                                    {tok.enabled ? 'Disable' : 'Enable'}
+                                                </Button>
+                                                <Button size="small" color="error" onClick={() => setRevokeMobTarget(tok)}>
+                                                    {copy.revokeBtn}
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </Box>
+                    )}
+                </Box>
             </Stack>
 
             {/* Revoke Federation Token Confirmation (Safe Cancel Focused) */}
@@ -325,6 +565,26 @@ export default function FederationTokensPanel({
                         {copy.cancelBtn}
                     </Button>
                     <Button color="error" variant="contained" onClick={handleConfirmRevokeToken}>
+                        {copy.revokeBtn}
+                    </Button>
+                </DialogActions>
+            </Dialog>
+
+            {/* Revoke Mobile Token Confirmation */}
+            <Dialog open={Boolean(revokeMobTarget)} onClose={() => setRevokeMobTarget(null)} maxWidth="xs" fullWidth>
+                <DialogTitle>Revoke Mobile Upload Token?</DialogTitle>
+                <DialogContent>
+                    <Typography variant="body2">
+                        {revokeMobTarget
+                            ? `Revoking "${revokeMobTarget.label}" will immediately block uploads to lane ${revokeMobTarget.laneKey} using this token.`
+                            : ''}
+                    </Typography>
+                </DialogContent>
+                <DialogActions>
+                    <Button autoFocus variant="outlined" onClick={() => setRevokeMobTarget(null)}>
+                        {copy.cancelBtn}
+                    </Button>
+                    <Button color="error" variant="contained" onClick={handleConfirmRevokeMobToken}>
                         {copy.revokeBtn}
                     </Button>
                 </DialogActions>

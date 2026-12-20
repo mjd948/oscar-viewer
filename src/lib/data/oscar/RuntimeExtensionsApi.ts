@@ -186,6 +186,11 @@ export interface EmlExtensionStatus {
     activeSource: string;
     fileName: string;
     sha256: string;
+    archiveSha256?: string;
+    verificationMode?: 'ed25519-signed' | 'sha256-allowlist' | 'jar-signed' | 'audit-only' | string;
+    allowlistEnforced?: boolean;
+    ed25519Enforced?: boolean;
+    unsignedJarsDisabled?: boolean;
     versionId: string;
     collimatedModelId: string;
     uncollimatedModelId: string;
