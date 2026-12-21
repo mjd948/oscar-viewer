@@ -1,3 +1,8 @@
+## 4.5.21 (2026-12-20)
+
+- Fixed `MobilePhonePairingDialog` row flex overflow (`flex: '1 1 180px'` + `flexShrink: 0`) so `"Generate QR & Token"` never clips inside `AdminDialog` across all 11 languages.
+- Updated `package.json`, `WhatsNewCatalog` (`CURRENT_WHATS_NEW_RELEASE_ID = '4.5.21'`), all 11 localized Operator Quick Guide `dialogTitle` strings, What's New release notes for EML runtime trust-boundary hardening & refreshed visual media, and Cypress tests to OSCAR `4.5.21`.
+
 ## 4.5.20 (2026-12-19)
 - Added one-click **Pair Phone** QR & token minting (`oscar_mob_*`) in `/admin/` -> Mobile Detectors (auto-prompted upon adding an `OSCAR_MIKE_PHONE` lane with an **"Unpaired — uploads blocked"** status chip for unpaired lanes) and a unified **OSCAR-MIKE Mobile Upload Tokens (`oscar_mob_*`)** lifecycle section in `/users`.
 - Updated `/extensions` -> **EML** to display the active archive's SHA-256 fingerprint (with copy button) and live supply-chain verification badge (`Verified (Ed25519)`, `Verified (Allowlist)`, `Verified (Signed JAR)`, or `Unpinned (Admin Trust)`).

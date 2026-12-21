@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.5.20",
+      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.5.21",
       "dialogSubtitle": "Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.",
       "tabs": {
         "pages": "Páginas de consola",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recargar y ver novedades"
     },
     "releases": {
+      "4.5.21": {
+        "title": "OSCAR 4.5.21 (Gelato) — Endurecimiento del entorno EML, diálogo QR y actualización multimedia en 11 idiomas",
+        "subtitle": "Anclas de confianza EML fijadas, preanálisis XML UTF-8/UTF-16 fail-closed, tiempos límite EML acotados, ajuste del diálogo QR y manuales/videos actualizados.",
+        "items": {
+          "eml-trust-boundary-and-media-refresh": {
+            "title": "Límite de confianza EML endurecido y guías visuales actualizadas en 11 idiomas",
+            "summary": "Exige anclas de confianza fijadas para extensiones EML cuando se deshabilitan JAR sin firmar, bloquea declaraciones DOCTYPE/ENTITY en XML UTF-8/UTF-16 antes de leerlos, acota tiempos de espera de evaluación EML en modo fail-closed, corrige el botón del diálogo de emparejamiento QR e incluye capturas (#46, #55, #72, #76) y videoguías (#25, #31, #43) actualizadas.",
+            "routeLabel": "Abrir Extensiones en Tiempo de Ejecución"
+          }
+        }
+      },
       "4.5.20": {
         "title": "OSCAR 4.5.20 (Gelato) — Endurecimiento de ingesta, emparejamiento QR móvil y verificación EML",
         "subtitle": "Tokens oscar_mob_* vinculados al carril con código QR/SPKI, límites de tasa y cuota, validación XXE previa y verificación SHA-256/Ed25519 de EML.",

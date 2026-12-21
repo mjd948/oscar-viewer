@@ -9,6 +9,10 @@ updates:
       - "area: dependencies"
     commit-message:
       prefix: "MAINT - "
+    ignore:
+      # TypeScript 7.x removes tsconfig baseUrl and requires coordinated Next.js/ESLint migration (tracked on roadmap).
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

@@ -205,18 +205,23 @@ export default function MobilePhonePairingDialog({
                 {copiedNotice && <Alert severity="success" onClose={() => setCopiedNotice(null)}>{copiedNotice}</Alert>}
 
                 <Box component="form" onSubmit={handleMint}>
-                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25} sx={{ alignItems: 'center' }}>
+                    <Stack
+                        direction={{ xs: 'column', sm: 'row' }}
+                        spacing={1.25}
+                        useFlexGap
+                        sx={{ alignItems: { xs: 'stretch', sm: 'center' }, flexWrap: { sm: 'wrap' } }}
+                    >
                         <TextField
                             required
-                            fullWidth
                             size="small"
                             label="Device Label"
                             value={label}
                             onChange={(e) => setLabel(e.target.value)}
                             disabled={busy}
+                            sx={{ flex: '1 1 180px', minWidth: 0 }}
                             slotProps={{ htmlInput: { maxLength: 80, 'data-testid': 'mobile-pair-label-input' } }}
                         />
-                        <FormControl size="small" sx={{ minWidth: 140 }}>
+                        <FormControl size="small" sx={{ minWidth: 124, flexShrink: 0 }}>
                             <InputLabel id="mobile-pair-expiry-label">Expiry</InputLabel>
                             <Select
                                 labelId="mobile-pair-expiry-label"
@@ -236,7 +241,7 @@ export default function MobilePhonePairingDialog({
                             variant="contained"
                             disabled={busy || !label.trim()}
                             startIcon={<QrCode2RoundedIcon fontSize="small" />}
-                            sx={{ whiteSpace: 'nowrap' }}
+                            sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}
                             data-testid="mobile-pair-mint-btn"
                         >
                             Generate QR &amp; Token

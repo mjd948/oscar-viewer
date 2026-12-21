@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.5.20",
+      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.5.21",
       "dialogSubtitle": "Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.",
       "tabs": {
         "pages": "Pages de la console",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recharger et voir les nouveautés"
     },
     "releases": {
+      "4.5.21": {
+        "title": "OSCAR 4.5.21 (Gelato) — Durcissement du runtime EML, dialogue QR et médias mis à jour en 11 langues",
+        "subtitle": "Ancres de confiance EML épinglées, pré-analyse XML UTF-8/UTF-16 fail-closed, délais d'évaluation EML bornés, correction du dialogue QR et guides mis à jour.",
+        "items": {
+          "eml-trust-boundary-and-media-refresh": {
+            "title": "Frontière de confiance EML durcie et guides visuels mis à jour en 11 langues",
+            "summary": "Impose une ancre de confiance épinglée lorsque les extensions JAR non signées sont désactivées, rejette les déclarations DOCTYPE/ENTITY en XML UTF-8/UTF-16 avant analyse, borne les délais d'évaluation EML (repli sûr vers INVESTIGATE), corrige la mise en page du bouton QR et intègre les captures (#46, #55, #72, #76) et vidéos (#25, #31, #43) actualisées.",
+            "routeLabel": "Ouvrir les Extensions Runtime"
+          }
+        }
+      },
       "4.5.20": {
         "title": "OSCAR 4.5.20 (Gelato) — Durcissement de l'ingestion, appairage QR mobile et vérification EML",
         "subtitle": "Jetons oscar_mob_* liés à la voie avec QR/SPKI, limitation de débit et quotas, validation XXE avant écriture et vérification EML SHA-256/Ed25519.",

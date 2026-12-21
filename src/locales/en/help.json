@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.20 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.5.21 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.5.21": {
+        "title": "OSCAR 4.5.21 (Gelato) — EML Runtime Trust-Boundary Hardening, QR Dialog Polish & 11-Language Media Refresh",
+        "subtitle": "Pinned EML trust anchors, UTF-8/UTF-16 fail-closed XML pre-scan, bounded EML evaluation timeouts, QR pairing dialog fix, and refreshed 76-screenshot manuals & 11-language video guides.",
+        "items": {
+          "eml-trust-boundary-and-media-refresh": {
+            "title": "Hardened EML Runtime Trust Boundary & Refreshed 11-Language Visual Guides",
+            "summary": "Enforces pinned trust anchors (OSCAR_EML_TRUSTED_CERT_SHA256, Ed25519 pubkey, or SHA-256 allowlist) when unsigned JAR extensions are disabled, pre-scans extracted EML config XML across UTF-8/UTF-16 to reject DOCTYPE/ENTITY declarations fail-closed, bounds EML pool acquisition and evaluation timeouts on a capped daemon executor (failing closed to INVESTIGATE), clamps source counts and isolates non-fatal Errors, fixes QR pairing dialog button layout across all 11 languages, and bundles refreshed operator screenshots (#46, #55, #72, new #76) and NVENC video guides (#25, #31, #43).",
+            "routeLabel": "Open Runtime Extensions"
+          }
+        }
+      },
       "4.5.20": {
         "title": "OSCAR 4.5.20 (Gelato) — Ingest-Boundary Hardening, Phone QR Pairing & EML Verification",
         "subtitle": "Fail-closed lane-bound oscar_mob_* tokens with QR/SPKI pairing, multi-layer rate & quota guards, pre-persist XXE/magic-byte validation, and EML SHA-256/Ed25519 verification.",
