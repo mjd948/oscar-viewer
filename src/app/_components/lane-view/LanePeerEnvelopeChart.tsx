@@ -329,7 +329,7 @@ export default function LanePeerEnvelopeChart({
                     </Stack>
                 </Stack>
 
-                <Box sx={{width: "100%", overflowX: "auto"}}>
+                <Box sx={{width: "100%", minHeight: 220, overflowX: "auto"}}>
                     <svg
                         viewBox={`0 0 ${chartModel.width} ${chartModel.height}`}
                         width="100%"
@@ -454,7 +454,8 @@ export default function LanePeerEnvelopeChart({
                     useFlexGap
                     sx={{
                         alignItems: "center",
-                        flexWrap: "wrap"
+                        flexWrap: "wrap",
+                        minHeight: 24,
                     }}>
                     {!showPerChannel ? (
                         <Stack direction="row" spacing={0.5} sx={{

@@ -99,6 +99,7 @@ export interface UseEventTableBulkActionsArgs {
     setAckStatusMessage: Dispatch<SetStateAction<string>>;
     setBulkSelectionError: Dispatch<SetStateAction<boolean>>;
     onRefreshVehicleSearchAfterBulk: () => void;
+    onBulkAdjudicated?: (events: EventTableData[]) => void;
     applyBulkAdjudicationToUpSet: (successfulKeys: ReadonlySet<string>, adjudicationCode: number) => void;
     t: (key: string, values?: Record<string, unknown>) => string;
 }
@@ -154,6 +155,7 @@ export function useEventTableBulkActions({
     setAckStatusMessage,
     setBulkSelectionError,
     onRefreshVehicleSearchAfterBulk,
+    onBulkAdjudicated,
     applyBulkAdjudicationToUpSet,
     t,
 }: UseEventTableBulkActionsArgs) {
@@ -487,9 +489,14 @@ export function useEventTableBulkActions({
         failedBulkRef.current = failed.map(outcome => outcome.event);
         const successfulKeys = new Set(successful.map(outcome => eventSelectionKey(outcome.event)));
         if (successful.length > 0) {
+            onBulkAdjudicated?.(successful.map(outcome => outcome.event));
             if (successful.length <= 25) {
                 for (const outcome of successful) {
-                    broadcastLocalAdjudication(outcome.event.occupancyObsId);
+                    const laneEntry = stableLaneMap.get(outcome.event.laneId);
+                    broadcastLocalAdjudication(outcome.event.occupancyObsId, {
+                        laneName: outcome.event.laneId,
+                        laneUid: laneEntry?.laneSystem?.properties?.properties?.uid ?? null,
+                    });
                 }
             } else {
                 broadcastLocalAdjudication(null);

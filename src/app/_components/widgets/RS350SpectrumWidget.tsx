@@ -10,10 +10,8 @@ import React, {useContext, useMemo} from "react";
 import {useSelector} from "react-redux";
 import {Box, CircularProgress, Typography} from "@mui/material";
 import RS350BackpackView from "@/app/_components/lane-view/RS350BackpackView";
-import KromekD5LaneView from "@/app/_components/lane-view/MobileDetectorView";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import {convertToMap} from "@/app/utils/Utils";
-import {isKromekD5Lane} from "@/lib/data/oscar/Utilities";
 import {RS350SpectrumWidgetConfig} from "@/lib/layout/PageConfigTypes";
 import {WidgetProps} from "@/app/_components/layout/WidgetTypes";
 import {useResolvedLane} from "@/app/_components/layout/useResolvedLane";
@@ -30,8 +28,7 @@ function Centered({children}: {children: React.ReactNode}) {
 }
 
 /**
- * Spectroscopic lane view widget supporting both RS-350 (fixed or backpack)
- * and Kromek D5 RIID detector lanes.
+ * Spectroscopic lane view widget supporting RS-350 (fixed or backpack) detector lanes.
  */
 export default function RS350SpectrumWidget({page, widget}: WidgetProps) {
     const config = widget.config as RS350SpectrumWidgetConfig;
@@ -53,8 +50,7 @@ export default function RS350SpectrumWidget({page, widget}: WidgetProps) {
     const entry = readyLaneNames.has(lane) ? (laneMapRef.current?.get(lane) ?? effectiveLaneMap.get(lane)) : undefined;
     if (!entry) return <Centered><CircularProgress size={24}/></Centered>;
 
-    const isD5 = isKromekD5Lane(entry);
-    if (!entry.isRS350Backpack && !isD5) {
+    if (!entry.isRS350Backpack) {
         return (
             <Centered>
                 <Typography data-testid="rs350-spectrum-not-rs350" sx={{
@@ -67,23 +63,13 @@ export default function RS350SpectrumWidget({page, widget}: WidgetProps) {
     }
     return (
         <Box data-testid="rs350-spectrum-widget" sx={{height: '100%', overflowY: 'auto', minInlineSize: 0, px: 1}}>
-            {isD5 ? (
-                <KromekD5LaneView
-                    key={`${widget.id}:${lane}`}
-                    instanceId={widget.id}
-                    entry={entry}
-                    currentLane={lane}
-                    laneMap={effectiveLaneMap}
-                />
-            ) : (
-                <RS350BackpackView
-                    key={`${widget.id}:${lane}`}
-                    instanceId={widget.id}
-                    entry={entry}
-                    currentLane={lane}
-                    laneMap={effectiveLaneMap}
-                />
-            )}
+            <RS350BackpackView
+                key={`${widget.id}:${lane}`}
+                instanceId={widget.id}
+                entry={entry}
+                currentLane={lane}
+                laneMap={effectiveLaneMap}
+            />
         </Box>
     );
 }

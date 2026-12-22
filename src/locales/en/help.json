@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.21 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.5.24 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -75,9 +75,9 @@
         },
         {
           "title": "Admin Console (`/admin`)",
-          "summary": "Unified administrator workspace with tabbed Lanes & CSV Sync, OSCAR Service retention/custom codes, Mobile Detectors (RS-350 / Kromek D5 / OSCAR-MIKE Phone), Georeferenced Site Diagram, All Modules lifecycle + localized Manuals, 4-Level Zero-Secret Site Reference exporter, GitHub-style Caution Notices & Danger Zones, server-locked infrastructure fields, and an append-only Settings Audit Log.",
+          "summary": "Unified administrator workspace with tabbed Lanes & CSV Sync, OSCAR Service retention/custom codes, Mobile Detectors (RS-350 / OSCAR-MIKE Phone), Georeferenced Site Diagram, All Modules lifecycle + localized Manuals, 4-Level Zero-Secret Site Reference exporter, GitHub-style Caution Notices & Danger Zones, server-locked infrastructure fields, and an append-only Settings Audit Log.",
           "troubleshooting": [
-            "RPM or mobile detector (`Rapiscan`, `Aspect`, `RS-350`, `Kromek D5`, `OSCAR-MIKE`) stays offline: Verify static IP and port reachability from the server (`Rapiscan :1600`, `Aspect Modbus :502`, `RS-350` TCP/HTTP, or scoped `mobile-ingest` role for phones) and check `/health?tab=diagnostics`.",
+            "RPM or mobile detector (`Rapiscan`, `Aspect`, `RS-350`, `OSCAR-MIKE`) stays offline: Verify static IP and port reachability from the server (`Rapiscan :1600`, `Aspect Modbus :502`, `RS-350` TCP/HTTP, or scoped `mobile-ingest` role for phones) and check `/health?tab=diagnostics`.",
             "Bare-metal Ubuntu Autoinstall USB reports `No disk found`: Keep UEFI Secure Boot ON and switch Storage Controller from `Intel VMD` / `RAID On` to `AHCI / NVMe` only if the SSD is hidden. Never switch UEFI to Legacy/CSM or clear Secure Boot Platform Keys (`PK`)."
           ]
         }
@@ -234,7 +234,7 @@
         },
         {
           "term": "Mobile Detector System",
-          "meaning": "Dedicated system module for roving radiation walkers (`RS-350 Backpack` ANSI N42.42 and `Kromek D5, OSCAR-MIKE Phone`). Displays live GPS patrol breadcrumb trails and georeferenced alarm pins on `/map`, renders 1,024-channel gamma energy spectra and dose-rate telemetry (plus `Indoor / GPS unavailable` fallback) in `/lane-view`, and hides fixed-portal camera, OCR, WebRelay, and Extended Occupancy options."
+          "meaning": "Dedicated system module for roving radiation walkers (`RS-350 Backpack` ANSI N42.42 and `OSCAR-MIKE Phone`). Displays live GPS patrol breadcrumb trails and georeferenced alarm pins on `/map`, renders 1,024-channel gamma energy spectra and dose-rate telemetry (plus `Indoor / GPS unavailable` fallback) in `/lane-view`, and hides fixed-portal camera, OCR, WebRelay, and Extended Occupancy options."
         },
         {
           "term": "UPS (Uninterruptible Power Supply) & Controlled Graceful Shutdown",
@@ -301,7 +301,7 @@
       "adminLinkLabel": "Open Unified Admin Console & In-UI Operator Manual (/admin/)",
       "adminLinkDesc": "Requires administrator sign-in. Open OSCAR Service or any sensor module in /admin/ and select Operator Manual or Docs for the localized manual.",
       "videoGuidesLinkLabel": "Open OSCAR How-To Video Guides (`ORNL/oscar-video-guides`)",
-      "videoGuidesLinkDesc": "44 bite-sized (< 2 min) narrated/captioned screen recordings covering Ubuntu Server Bare-Metal Autoinstall USB (recommended production deployment) plus manual Ubuntu Server and Windows 11 + WSL 2 field setup, Zero-Trust Federation Hub, native UPS monitoring & graceful controlled shutdown, Predictive Subsystem Health, Post-Maintenance Verification & Bulk Maintenance Triage (/health), Operator Assessment & Bulk Adjudication Oversight (/national-view, /users), Multi-Year Operational Analytics & Cross-Site Fleet Benchmarking (/national-view), Visual 20-Rule Predictive Maintenance Editor & Zero-SSH Host Administration (/extensions, /health), launching & using the Hands-On Training Sandbox, Custom Dashboards (/dashboards), Mobile Radiation Detectors (RS-350 & Kromek D5), per-lane WebRelay RPM Lights & Sound control, USB NVMe backups, pluggable extensions, offline .pmtiles maps, WCO Cargo UFF 16-bit X-ray inspection, lane setup, adjudication, EML, Vehicle OCR, Users & Passkeys, federation, support bundles, and multi-format reports.",
+      "videoGuidesLinkDesc": "44 bite-sized (< 2 min) narrated/captioned screen recordings covering Ubuntu Server Bare-Metal Autoinstall USB (recommended production deployment) plus manual Ubuntu Server and Windows 11 + WSL 2 field setup, Zero-Trust Federation Hub, native UPS monitoring & graceful controlled shutdown, Predictive Subsystem Health, Post-Maintenance Verification & Bulk Maintenance Triage (/health), Operator Assessment & Bulk Adjudication Oversight (/national-view, /users), Multi-Year Operational Analytics & Cross-Site Fleet Benchmarking (/national-view), Visual 20-Rule Predictive Maintenance Editor & Zero-SSH Host Administration (/extensions, /health), launching & using the Hands-On Training Sandbox, Custom Dashboards (/dashboards), Mobile Radiation Detectors (RS-350 & OSCAR-MIKE Phone), per-lane WebRelay RPM Lights & Sound control, USB NVMe backups, pluggable extensions, offline .pmtiles maps, WCO Cargo UFF 16-bit X-ray inspection, lane setup, adjudication, EML, Vehicle OCR, Users & Passkeys, federation, support bundles, and multi-format reports.",
       "supportBundleTitle": "Troubleshooting & Support Bundle (`.zip`)",
       "supportBundleDesc": "Downloads a single diagnostic `.zip` combining recent browser console/network diagnostics with OSCAR server logs, module states, and JVM/storage health. If the server cannot be reached or fails to start, run `./oscar.sh support-bundle` (Linux) or `oscar.bat support-bundle` (Windows) on the host.",
       "supportBundlePrivacyNote": "Privacy & security: collected only to diagnose technical issues; passwords, tokens, session cookies, RTSP credentials, and private keys are automatically scrubbed.",
@@ -342,6 +342,39 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.5.24": {
+        "title": "OSCAR 4.5.24 (Gelato) — Native OSCAR Installer & Imager, Embedded oscar-ctl & Signed Manifest Tracking",
+        "subtitle": "Ships the native cross-platform Wails v3 OSCAR Installer & Imager desktop app (11 languages + RTL, Least-Privilege Mode, Local Install & UEFI Secure Boot USB), embeds the static Go oscar-ctl binary with default-on native dispatch, and tracks releases via Ed25519-signed imager-manifest.json.",
+        "items": {
+          "native-installer-imager-and-oscar-ctl": {
+            "title": "Native OSCAR Installer & Imager App, Embedded oscar-ctl Binary & Ed25519 Manifest Tracking",
+            "summary": "Replaces 10,466 lines of legacy browser, shell, and WinForms USB scripts with the native cross-platform OSCAR Installer & Imager desktop app (.exe, .dmg, .deb, .AppImage) built with Wails v3 in Least-Privilege Mode across all 11 languages (including Arabic/Urdu RTL). Supports 1-click Local Host Install/Upgrade, Dedicated Server and Standalone Desktop UEFI Secure Boot Autoinstall USB imaging, and a local 2-page duplex Technician Handover PDF. Embeds the static Go oscar-ctl binary with default-on native dispatch for create-autoinstall-usb/image, refresh-tls (with SPKI pin continuity), verify-bundle, verify-signature, tls-ensure, tls-inspect, and locales, backed by Ed25519-signed imager-manifest.json live release and Ubuntu LTS tracking.",
+            "routeLabel": "Open Host & Infrastructure"
+          }
+        }
+      },
+      "4.5.23": {
+        "title": "OSCAR 4.5.23 (Gelato) — Modular Core Architecture, Wallboard & Chart Polish, Parser Hardening & SPKI Continuity",
+        "subtitle": "Eliminates scoped wallboard arrival races and /lane-view layout shifts, enforces initial-route JS bundle budgets, preserves mobile TLS SPKI pins across planned renewals, hardens external parsers, and adds optional SIEM syslog-over-TLS forwarding.",
+        "items": {
+          "modular-polish-and-hardening": {
+            "title": "Rock-Solid Scoped Wallboards, Zero-Jump Lane Charts, Hardened Parsers & Seamless TLS Renewals",
+            "summary": "Decomposes nine large storage, service, authentication, and Viewer modules into focused components with characterization tests and zero behavior change. Fixes scoped Dashboard Page-0 live alarm arrival races under heavy multi-station adjudication load, eliminates /lane-view Long-Term Health vertical jumps, and enforces an automated initial-route JS bundle budget in CI. Preserves leaf TLS SPKI pins across planned oscar.sh / oscar.bat refresh-tls renewals (with --rotate-key / -RotateKey for compromise rotation), fixes 2-tier Local Root CA SPKI mobile QR pairing, hardens Cargo UFF, .spe/.chn, CSV lane, and fleet JSON parsers against adversarial payloads, and adds opt-in RFC 5424/5425 SIEM syslog-over-TLS forwarding (disabled by default).",
+            "routeLabel": "Open Status of Health"
+          }
+        }
+      },
+      "4.5.22": {
+        "title": "OSCAR 4.5.22 (Gelato) — Streamlined Driver Architecture, Modernized Dependencies, Security CI & Sizing Guidance",
+        "subtitle": "Retires unused sensor drivers, locks an explicit Gradle module allowlist, completes JAXB 4 / OpenCSV 5 / TypeScript 7 / redux-persist 6 migrations, adds Java CodeQL, CycloneDX SBOM & Trivy release gates, and refreshes mobile-detector docs & Video #33.",
+        "items": {
+          "build-graph-deps-and-security-ci": {
+            "title": "Clean RS-350 + OSCAR-MIKE Mobile Detectors, Modernized Stack & Automated Supply-Chain Security",
+            "summary": "Retires unused Proximity, Z-Wave, T-Star, and live Kromek D3S/D5 serial subprojects so /admin/ Mobile Detectors cleanly offers RS-350 Backpack and OSCAR-MIKE Phone (standalone D5 handheld RIIDs continue uploading .n42 files via Secondary Inspection, and historical cold Parquet archives remain 100% readable). Replaces wildcard Gradle auto-discovery with an explicit module allowlist, upgrades JAXB 4, OpenCSV 5, TypeScript 7, redux-persist 6, hls.js, and Cypress 16.6 with zero open Dependabot PRs, adds Java CodeQL, Dependency Review, CycloneDX SBOMs, Trivy CVE scans, and Latest+N-1 release asset retention, and updates sizing docs (16 GiB standard vs. 32 GiB recommended for 50-lane + OCR/UFF) plus Video #33.",
+            "routeLabel": "Open Admin Mobile Detectors"
+          }
+        }
+      },
       "4.5.21": {
         "title": "OSCAR 4.5.21 (Gelato) — EML Runtime Trust-Boundary Hardening, QR Dialog Polish & 11-Language Media Refresh",
         "subtitle": "Pinned EML trust anchors, UTF-8/UTF-16 fail-closed XML pre-scan, bounded EML evaluation timeouts, QR pairing dialog fix, and refreshed 76-screenshot manuals & 11-language video guides.",
@@ -762,16 +795,16 @@
         "summary": "Open Users & Access -> System Update (/users?tab=update) to check official ORNL/oscar GitHub Releases anonymously without any GitHub login or token, verify the SHA-256 digest, install into a clean sibling directory with automatic rollback, or upload an air-gapped .zip bundle."
       },
       "31-bare-metal-autoinstall-usb-creator": {
-        "title": "Build an Air-Gapped Ubuntu 24.04/26.04 LTS Autoinstall USB Drive (Server & Desktop Profiles)",
-        "summary": "Use the standalone oscar-4.5.10-autoinstall-usb-creator.zip on Windows 11 or Ubuntu—via Desktop GUI, interactive terminal TUI, or CLI—to build either a headless Ubuntu Server (server, default) or standalone Ubuntu Desktop + local Firefox (desktop, oscarop) installer pairing Ubuntu 24.04/26.04 LTS ISO, oscar-4.5.10-ubuntu-x86_64-offline-full.zip, a PBKDF2-hashed OSCAR admin password, lanes.csv auto-init, and a printable local Technician Handover One-Sheet PDF."
+        "title": "Deploy OSCAR Locally or Build a Bare-Metal Autoinstall USB (Native 11-Language OSCAR Installer & Imager)",
+        "summary": "Run the native cross-platform OSCAR Installer & Imager desktop app (.exe, .dmg, .deb, .AppImage) in Least-Privilege Mode across all 11 languages (including RTL)—or embedded oscar-ctl image (oscar.sh create-autoinstall-usb)—to install OSCAR directly on this host or image a UEFI Secure Boot Ubuntu 26.04/24.04 LTS Dedicated Server or Standalone Desktop USB with Ed25519-signed imager-manifest.json verification, lanes.csv auto-init, and a printable 2-page duplex Handover PDF."
       },
       "32-custom-widget-dashboards": {
         "title": "Build, Customize & Share Custom Widget Dashboards",
         "summary": "Open Custom Dashboards (/dashboards) to launch starter templates (Multi-Lane Wallboard or Alarm & Map Overview), arrange widgets within the <= 4 live-video and <= 6 live-chart guardrails, and export or import validated JSON layouts."
       },
       "33-mobile-radiation-detectors": {
-        "title": "Configure & Monitor Mobile Radiation Detectors (RS-350 & Kromek D5)",
-        "summary": "Provision a Mobile Detector System (RS-350 Backpack or Kromek D5, or OSCAR-MIKE Phone walker) on the Mobile Detectors tab in /admin/, track live GPS breadcrumb trails and hotspot alarms on Map (/map), and inspect 1,024-channel gamma spectra in Lane View (/lane-view)."
+        "title": "Configure & Monitor Mobile Radiation Detectors (RS-350 & OSCAR-MIKE Phone)",
+        "summary": "Provision a Mobile Detector System (RS-350 Backpack or OSCAR-MIKE Phone walker) on the Mobile Detectors tab in /admin/, track live GPS breadcrumb trails and hotspot alarms on Map (/map), and inspect 1,024-channel gamma spectra in Lane View (/lane-view)."
       },
       "34-start-training-sandbox-and-academy": {
         "title": "Launch the Training Sandbox & Start Your First Guided Academy Lab",

@@ -41,11 +41,10 @@ import {
     updateMobileDetector,
 } from '@/lib/data/oscar/AdminApi';
 
-type MobileDetectorType = 'RS350' | 'KROMEK_D5' | 'OSCAR_MIKE_PHONE';
+type MobileDetectorType = 'RS350' | 'OSCAR_MIKE_PHONE';
 
 const DETECTOR_CONFIG_CLASSES: Record<MobileDetectorType, string> = {
     RS350: 'com.botts.impl.system.lane.config.RS350RPMConfig',
-    KROMEK_D5: 'com.botts.impl.system.lane.config.D5RPMConfig',
     // An OSCAR-MIKE phone dials in to this node, so it has no host or port.
     OSCAR_MIKE_PHONE: 'com.botts.impl.system.lane.config.PhoneRPMConfig',
 };
@@ -487,7 +486,6 @@ export default function AdminMobileDetectorsPanel({
                         slotProps={{ htmlInput: { 'data-testid': 'admin-mobile-create-type' } }}
                     >
                         <MenuItem value="RS350">RS-350 Backpack</MenuItem>
-                        <MenuItem value="KROMEK_D5">Kromek D5 Handheld</MenuItem>
                         <MenuItem value="OSCAR_MIKE_PHONE">{copy.detectorTypePhone}</MenuItem>
                     </AdminDialogSelect>
                     {newType === 'OSCAR_MIKE_PHONE' ? (

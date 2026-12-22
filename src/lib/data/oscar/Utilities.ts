@@ -9,7 +9,7 @@ import ConnectedSystemsApi from "osh-js/source/core/consysapi/ConnectedSystemsAp
 import {
     ADJ_DEF,
     ALARM_DEF, ASPECT_DAILY_FILE_DEF, CONFIG_DEF,
-    CONNECTION_DEF, D5_RAD_STATUS_DEF, D5_RADIOMETRICS_REPORT_DEF, D5_SPECTRUM_BINS_DEF, DAILY_FILE_DEF, DOSE_DEF, DURATION_DEF, END_DEF, GAMMA_COUNT_DEF, HLS_VIDEO_DEF,
+    CONNECTION_DEF, DAILY_FILE_DEF, DOSE_DEF, DURATION_DEF, END_DEF, GAMMA_COUNT_DEF, HLS_VIDEO_DEF,
     LINEARSPEC_DEF, LOCATION_VECTOR_DEF, MOBILE_DETECTOR_SYSTEM_DEF, NATIONAL_DEF,
     NEUTRON_COUNT_DEF,
     OCCUPANCY_PILLAR_DEF, OCCUPANCY_STATUS_DEF, OCR_DEF, OGC_CONNECTION_DEF, RAPISCAN_DAILY_FILE_DEF, RASTER_IMAGE_DEF, N42_DEF, REPORT_DEF, SENSOR_LOCATION_DEF,
@@ -63,29 +63,13 @@ export function isLocationDataStream(datastream: typeof DataStream): boolean {
 }
 
 /**
- * GPS fix stream of a mobile detector (RS-350 backpack, Kromek D5): output name "location",
+ * GPS fix stream of a mobile detector (RS-350 backpack or OSCAR-MIKE phone): output name "location",
  * published at ~1 Hz. Deliberately excludes the fixed-position "sensorLocation" output, which
  * every module publishes once at startup and is therefore useless as a liveness signal.
  */
 export function isMobileGpsDataStream(datastream: typeof DataStream): boolean {
     const outputName = datastream?.properties?.outputName;
     return typeof outputName === "string" && outputName.toLowerCase() === "location";
-}
-
-/** Kromek D5 1 Hz radiometric status report (live alarm-active booleans). */
-export function isD5RadiometricStatusDataStream(datastream: typeof DataStream): boolean {
-    const outputName = String(datastream?.properties?.outputName ?? "").toLowerCase();
-    return outputName === "kromekserialradiometricstatusreport"
-        || includesDefinition(getObservedDefinitions(datastream), D5_RAD_STATUS_DEF);
-}
-
-/** Kromek D5 1 Hz 4,096-channel spectrum report (KromekDetectorRadiometricsV1Report). */
-export function isD5SpectrumDataStream(datastream: typeof DataStream): boolean {
-    const definitions = getObservedDefinitions(datastream);
-    const outputName = String(datastream?.properties?.outputName ?? "").toLowerCase();
-    return outputName === "kromekdetectorradiometricsv1report"
-        || includesDefinition(definitions, D5_RADIOMETRICS_REPORT_DEF)
-        || includesDefinition(definitions, D5_SPECTRUM_BINS_DEF);
 }
 
 function getSystemDefinition(system: any): string {
@@ -122,13 +106,13 @@ export interface LaneSystemInspectionTarget {
 }
 
 /**
- * Identifies whether a lane entry represents a mobile detector (RS-350 backpack, Kromek D5 walker)
+ * Identifies whether a lane entry represents a mobile detector (RS-350 backpack or OSCAR-MIKE phone)
  * rather than a fixed portal lane:
  * 1. Explicit MobileDetectorSystem definition ("http://sensorml.com/ont/swe/system/MobileDetectorLane")
  *    or mobile keyword always identifies a mobile detector lane.
  * 2. Otherwise, a lane with a "location" GPS datastream is treated as mobile ONLY when it has zero
  *    camera subsystems/video streams, zero portal WebRelay/threshold keywords, and zero portal
- *    gross-count/tamper streams — ensuring fixed RS-350 or D5 portals are never misclassified as walkers.
+ *    gross-count/tamper streams — ensuring fixed RS-350 portals are never misclassified as walkers.
  */
 export function isMobileDetectorLane(lane: LaneSystemInspectionTarget | null | undefined): boolean {
     if (!lane) return false;
@@ -180,22 +164,10 @@ export function isMobileDetectorLane(lane: LaneSystemInspectionTarget | null | u
     return !hasPortalStreams;
 }
 
-/** True when a lane is backed by a Kromek D5 spectroscopic detector. */
-export function isKromekD5Lane(lane: LaneSystemInspectionTarget | null | undefined): boolean {
-    if (!lane) return false;
-    const allSystems = [lane.laneSystem, ...(lane.systems ?? [])].filter(Boolean);
-    if (allSystems.some((sys) => getSystemUidValue(sys).toLowerCase().includes("kromek:d5"))) {
-        return true;
-    }
-    return (lane.datastreams ?? []).some(
-        (ds) => isD5RadiometricStatusDataStream(ds) || isD5SpectrumDataStream(ds),
-    );
-}
-
 /**
  * True for a mobile detector lane that also publishes live gamma alarm state: the OSCAR-MIKE
  * phone's gammaCounts output (Alarm plus GammaGrossCount). Such a lane alarms live, before its
- * occupancy exists, and its counts prove it is alive without a GPS fix. RS-350 and D5 walkers
+ * occupancy exists, and its counts prove it is alive without a GPS fix. RS-350 backpacks
  * publish no gamma alarm-state stream and alarm only through occupancies.
  *
  * Relies on isMobileDetectorLane recognising the lane from its MobileDetectorSystem definition
@@ -213,12 +185,12 @@ export function isPhoneDetectorLane(lane: LaneSystemInspectionTarget | null | un
     if (allSystems.some((sys) => getSystemUidValue(sys).toLowerCase().startsWith("urn:osh:sensor:phone:"))) {
         return true;
     }
-    return isLiveAlarmMobileLane(lane) && !isKromekD5Lane(lane) && !lane.isRS350Backpack;
+    return isLiveAlarmMobileLane(lane) && !lane.isRS350Backpack;
 }
 
 /**
  * True when a lane's alarms reach the operator only as occupancies, so its occupancy has to
- * sound the alarm: a mobile lane with no live gamma alarm state (RS-350, D5). A phone lane
+ * sound the alarm: a mobile lane with no live gamma alarm state (RS-350 backpack). A phone lane
  * sounds when its live alarm starts; its occupancy, which arrives when the alarm ends, must
  * not sound it a second time.
  */
@@ -235,10 +207,10 @@ export function isDeviceStatusDataStream(datastream: typeof DataStream): boolean
     return typeof outputName === "string" && outputName.toLowerCase() === "status";
 }
 
-/** True when a lane is backed by a spectroscopic detector (RS-350 or Kromek D5) without Rapiscan/Aspect gross-count streams. */
+/** True when a lane is backed by a spectroscopic detector (RS-350) without Rapiscan/Aspect gross-count streams. */
 export function isSpectroscopicDetectorLane(lane: LaneSystemInspectionTarget | null | undefined): boolean {
     if (!lane) return false;
-    if (lane.isRS350Backpack || isKromekD5Lane(lane)) {
+    if (lane.isRS350Backpack) {
         return true;
     }
     const allSystems = [lane.laneSystem, ...(lane.systems ?? [])].filter(Boolean);

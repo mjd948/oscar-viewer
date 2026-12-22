@@ -241,6 +241,11 @@ export interface AdminPack {
         confirmResetTitle: string;
         confirmResetBody: string;
         confirmResetAction: string;
+        emlVerificationEd25519: string;
+        emlVerificationAllowlist: string;
+        emlVerificationSignedJar: string;
+        emlVerificationSignedJarUnpinned: string;
+        emlVerificationAdminTrust: string;
         tabs: Record<string, string>;
     };
     diagnosticsExtension: Record<string, any>;

@@ -222,11 +222,11 @@
       "chipLabel": "Faixa e Mapa",
       "title": "Formas de Onda da Faixa ao Vivo, Gráficos de Acessibilidade, Mapa do Site e Patrulhas Móveis",
       "screenshotCaption": "Formas de onda e vídeo da câmera da Visão da Faixa ao vivo combinados com faixas fixas georreferenciadas e trilhas GPS de Detectores Móveis no Mapa (/map).",
-      "whyItMatters": "Ao investigar uma passagem ativa ou acompanhar operadores móveis de detecção de radiação (`RS-350` / `Kromek D5`), a Visão da Faixa (`/lane-view`) permite inspecionar curvas sincronizadas de gama/nêutrons a 1 Hz, fluxos de câmera HLS ao vivo e linhas brutas do Arquivo Diário, enquanto o Mapa {{icon:map}} (`/map`) mostra cada portal fixo e trilha GPS móvel em um relance.",
+      "whyItMatters": "Ao investigar uma passagem ativa ou acompanhar operadores móveis de detecção de radiação (`RS-350` / `OSCAR-MIKE`), a Visão da Faixa (`/lane-view`) permite inspecionar curvas sincronizadas de gama/nêutrons a 1 Hz, fluxos de câmera HLS ao vivo e linhas brutas do Arquivo Diário, enquanto o Mapa {{icon:map}} (`/map`) mostra cada portal fixo e trilha GPS móvel em um relance.",
       "steps": [
         "Abra a Visão da Faixa (`/lane-view`, ou clique em qualquer cartão de faixa no Painel {{icon:dashboard}}) e injete um Alarme de Gama ao vivo abaixo para acompanhar as curvas de taxa de contagem Gama/Nêutrons a 1 Hz ultrapassando o limiar NSIGMA lado a lado com o fluxo de câmera HLS ao vivo.",
         "Ative `Mostrar Detectores Individuais` para ver qual painel do pilar (`G1–G4` / `N1–N2`) registrou a maior contagem (útil para localizar a posição da fonte no caminhão), e teste `Gráficos Separados (Acessibilidade)` quando preferir gráficos empilhados de eixo único em vez de curvas sobrepostas. Role para baixo para ler as linhas brutas do Arquivo Diário em tempo real (`GB`, `GS`, `GA`, `GX`).",
-        "Abra o Mapa {{icon:map}} (`/map`, ícone de marcador de mapa na barra de navegação esquerda) para inspecionar pinos georreferenciados dos portais (codificados por cores verde/vermelho/laranja conforme o estado ao vivo), alternar camadas offline `.pmtiles` ou Diagramas do Site enviados, e clicar em qualquer patrulha de Detector Móvel (`RS-350` / `Kromek D5`) para acompanhar sua trilha de pontos GPS, marcadores de foco de radiação e espectro gama de 1.024 canais em `/lane-view`."
+        "Abra o Mapa {{icon:map}} (`/map`, ícone de marcador de mapa na barra de navegação esquerda) para inspecionar pinos georreferenciados dos portais (codificados por cores verde/vermelho/laranja conforme o estado ao vivo), alternar camadas offline `.pmtiles` ou Diagramas do Site enviados, e clicar em qualquer patrulha de Detector Móvel (`RS-350` / `OSCAR-MIKE`) para acompanhar sua trilha de pontos GPS, marcadores de foco de radiação e espectro gama de 1.024 canais em `/lane-view`."
       ],
       "keyTerms": [
         {
@@ -242,7 +242,7 @@
           "meaning": "Divide traços combinados de múltiplos detectores em gráficos empilhados de alto contraste para que operadores com diferenças na percepção de cores leiam cada pico facilmente."
         },
         {
-          "term": "Patrulha com Detector Móvel (`RS-350` / `Kromek D5`)",
+          "term": "Patrulha com Detector Móvel (`RS-350` / `OSCAR-MIKE`)",
           "meaning": "Unidade portátil ou de mochila em ronda que publica trilhas GPS ao vivo em `/map` e espectros de 1.024 canais + taxa de dose em `/lane-view` (com modo alternativo `Ambiente Interno / GPS indisponível`)."
         }
       ],
@@ -614,7 +614,7 @@
       "steps": [
         "Abra Backups USB {{icon:usb-backups}} (`/usb-backups`) e compare os dois modos: **Sincronização Contínua em Segundo Plano** (sincroniza PostgreSQL + Parquet + `config.json` + mídia + extensões criptografados a cada 15 minutos com `0,0 s` de indisponibilidade do portal e retomada automática ao reconectar) vs. **Sincronização Ocasional / Sob Demanda em Visita** (conecte um SSD NVMe USB 3.x NTFS durante visitas ao site e clique em `Sincronizar Agora`).",
         "Siga sempre as 2 regras de ouro de segurança: (1) Clique em `Baixar oscar-backup-key.txt` e armazene essa chave de custódia **fora do local / separadamente da unidade USB** (sem ela, backups criptografados não podem ser restaurados), e (2) SEMPRE clique em `Ejetar Unidade USB com Segurança` e aguarde `SAFE_TO_UNPLUG` antes de desconectar o cabo (ou execute `COPY-TO-ANOTHER-DRIVE.bat` / `./copy-to-another-drive.sh` em um laptop de campo para espelhar deltas em uma segunda unidade).",
-        "Conheça a **Substituição de Hardware a Frio (Cold-Iron)**: abra Usuários e Acesso {{icon:users}} -> lista de verificação Backup e Substituição de Hardware, crie uma unidade de instalação isolada do Ubuntu 24.04/26.04 LTS com `oscar-<version>-autoinstall-usb-creator.zip` (Vídeo `#31`, que também imprime um **PDF de Folha Única de Entrega ao Técnico** local nunca salvo no USB) e execute a recuperação em 1 comando: `sudo bash oscar.sh usb-backup restore --source <usb-path> --key-file oscar-backup-key.txt`."
+        "Conheça a **Substituição de Hardware a Frio (Cold-Iron)**: abra Usuários e Acesso {{icon:users}} -> lista de verificação Backup e Substituição de Hardware, crie uma unidade de instalação isolada do Ubuntu 26.04/24.04 LTS com o aplicativo nativo **OSCAR Installer & Imager** (`oscar-ctl image`, Vídeo `#31`, que também imprime um **PDF frente e verso de 2 páginas de Entrega ao Técnico** local nunca salvo no USB) e execute a recuperação em 1 comando: `sudo bash oscar.sh usb-backup restore --source <usb-path> --key-file oscar-backup-key.txt`."
       ],
       "keyTerms": [
         {
@@ -776,18 +776,18 @@
     },
     "adm-mobile-detectors": {
       "chipLabel": "Patrulhas Móveis",
-      "title": "Configurar e Monitorar Detectores Móveis de Radiação (RS-350 e Kromek D5)",
+      "title": "Configurar e Monitorar Detectores Móveis de Radiação (RS-350 e Telefone OSCAR-MIKE)",
       "screenshotCaption": "Trilha de pontos GPS ao vivo do Mobile Detector System e marcador de foco Cs-137 no Mapa (/map) combinados com espectro gama de 1.024 canais na Visão da Faixa (/lane-view).",
-      "whyItMatters": "Patrulhas móveis de mochila e portáteis (`RS-350 Backpack` e `Kromek D5 / OSCAR-MIKE`) operam como faixas dedicadas `Mobile Detector System` sem câmeras de portal ou falhas de Ocupação Estendida, transmitindo trilhas GPS ao vivo para o Mapa {{icon:map}} e espectros de 1.024 canais para `/lane-view`.",
+      "whyItMatters": "Patrulhas móveis de mochila e portáteis (`RS-350 Backpack` e `Telefone OSCAR-MIKE`) operam como faixas dedicadas `Mobile Detector System` sem câmeras de portal ou falhas de Ocupação Estendida, transmitindo trilhas GPS ao vivo para o Mapa {{icon:map}} e espectros de 1.024 canais para `/lane-view`.",
       "steps": [
-        "Abra o Console Admin em painel dividido {{icon:split-admin}} -> aba Detectores Móveis, clique em Adicionar Detector Móvel e crie `PatrolRS350` (`RS-350 Backpack`, `127.0.0.1:10110`); `Kromek D5` e `Telefone OSCAR-MIKE` também ficam aqui.",
+        "Abra o Console Admin em painel dividido {{icon:split-admin}} -> aba Detectores Móveis, clique em Adicionar Detector Móvel e crie `PatrolRS350` (`RS-350 Backpack`, `127.0.0.1:10110`); `Telefone OSCAR-MIKE` também fica aqui.",
         "Clique em Criar (início automático ativado) para que `PatrolRS350` transmita quadros ANSI N42.42 a 1 Hz sem câmeras de pórtico.",
         "Clique em `Voltar à Página do Viewer`, abra o Mapa {{icon:map}} (`/map`) para acompanhar a trilha GPS ao vivo e alarmes periódicos de foco `Cs-137`, depois inspecione o espectro gama de 1.024 canais (fotopico de `662 keV`) e a taxa de dose em `/lane-view`."
       ],
       "keyTerms": [
         {
           "term": "Módulo `MobileDetectorSystem`",
-          "meaning": "Tipo de faixa nativo do OSCAR para patrulhas móveis (`RS-350` / `Kromek D5`) que suprime câmeras de portal fixo, OCR, WebRelay e Ocupação Estendida."
+          "meaning": "Tipo de faixa nativo do OSCAR para patrulhas móveis (`RS-350` / `OSCAR-MIKE`) que suprime câmeras de portal fixo, OCR, WebRelay e Ocupação Estendida."
         },
         {
           "term": "Espectro ANSI N42.42 de 1.024 Canais",

@@ -362,7 +362,10 @@ export function EventPreview() {
             dispatch(setSelectedEvent(updatedEvent));
             dispatch(setAdjudicatedEventId(updatedEvent.id));
             dispatch(dismissAlarmBannerEvent(comboData.occupancyObsId || String(updatedEvent.id)));
-            broadcastLocalAdjudication(comboData.occupancyObsId);
+            broadcastLocalAdjudication(comboData.occupancyObsId, {
+                laneName: eventPreview.eventData.laneId,
+                laneUid: currLaneEntry?.laneSystem?.properties?.properties?.uid ?? null,
+            });
             // dispatch(triggerEventTableRefresh());
 
             setAdjSnackMsg(t('adjudicationSuccessful', {occupancyId: eventPreview.eventData.occupancyCount}));

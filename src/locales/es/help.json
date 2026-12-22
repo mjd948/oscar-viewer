@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.5.21",
+      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.5.24",
       "dialogSubtitle": "Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.",
       "tabs": {
         "pages": "Páginas de consola",
@@ -77,7 +77,7 @@
           "title": "Consola de Administración (`/admin`)",
           "summary": "Espacio unificado para administradores (que reemplaza al antiguo `/sensorhub/admin`) con pestañas de Carriles y CSV, OSCAR Service, Detectores Móviles, Diagrama del Sitio, Todos los Módulos + Manuales localizados y exportador de Referencia del Sitio sin secretos en 4 niveles.",
           "troubleshooting": [
-            "Un portal RPM o detector móvil (`Rapiscan`, `Aspect`, `RS-350`, `Kromek D5`, `OSCAR-MIKE`) permanece desconectado: Verifique IP estática y puertos desde el servidor (`Rapiscan :1600`, `Aspect Modbus :502`, `RS-350`, rol `mobile-ingest`) y revise `/health?tab=diagnostics`.",
+            "Un portal RPM o detector móvil (`Rapiscan`, `Aspect`, `RS-350`, `OSCAR-MIKE`) permanece desconectado: Verifique IP estática y puertos desde el servidor (`Rapiscan :1600`, `Aspect Modbus :502`, `RS-350`, rol `mobile-ingest`) y revise `/health?tab=diagnostics`.",
             "El USB Autoinstall de Ubuntu indica `No disk found`: Mantenga UEFI Secure Boot ACTIVADO y cambie el controlador de almacenamiento de `Intel VMD` / `RAID On` a `AHCI / NVMe` solo si no aparece el SSD. Nunca cambie UEFI a Legacy/CSM ni borre las claves `PK`."
           ]
         }
@@ -234,7 +234,7 @@
         },
         {
           "term": "Sistema de detector móvil (Mobile Detector System)",
-          "meaning": "Módulo dedicado para patrullas móviles de radiación (`RS-350 Backpack` ANSI N42.42 y `Kromek D5, OSCAR-MIKE Phone`). Muestra trazas GPS en vivo y marcadores de alarma georreferenciados en `/map`, espectros gamma de 1.024 canales y tasa de dosis (con estado `Interior / GPS no disponible`) en `/lane-view`, y oculta las opciones exclusivas de pórtico fijo."
+          "meaning": "Módulo dedicado para patrullas móviles de radiación (`RS-350 Backpack` ANSI N42.42 y `OSCAR-MIKE Phone`). Muestra trazas GPS en vivo y marcadores de alarma georreferenciados en `/map`, espectros gamma de 1.024 canales y tasa de dosis (con estado `Interior / GPS no disponible`) en `/lane-view`, y oculta las opciones exclusivas de pórtico fijo."
         },
         {
           "term": "UPS (Sistema de Alimentación Ininterrumpida / SAI) y apagado controlado",
@@ -301,7 +301,7 @@
       "adminLinkLabel": "Abrir administración de SensorHub y manual integrado (/admin/)",
       "adminLinkDesc": "Requiere cuenta de administrador. Seleccione el Servicio OSCAR o cualquier módulo y abra la pestaña README.",
       "videoGuidesLinkLabel": "Abrir videoguías prácticas de OSCAR (`ORNL/oscar-video-guides`)",
-      "videoGuidesLinkDesc": "44 vídeos cortos (< 2 min) con subtítulos sobre instalación mediante USB de autoinstalación en servidor físico Ubuntu Server (despliegue recomendado para producción), así como instalación manual en Ubuntu Server y Windows 11 + WSL 2, Hub Zero-Trust de Federación, monitoreo UPS nativo y apagado controlado, salud predictiva de subsistemas, verificación posmantenimiento y triaje masivo (/health), evaluación y supervisión de operadores (/national-view, /users), analítica operativa multianual y comparativa de flota entre sitios (/national-view), editor visual de 20 reglas y administración del host sin SSH (/extensions, /health), entorno práctico de formación, paneles personalizados (/dashboards), detectores móviles (RS-350 y Kromek D5), luces y sonido RPM por carril (WebRelay-Quad), copias USB NVMe, extensiones, mapas .pmtiles sin conexión, radiografías WCO UFF de carga de 16 bits, carriles, adjudicación, EML, OCR de vehículos, usuarios y Passkeys, federación, soporte e informes.",
+      "videoGuidesLinkDesc": "44 vídeos cortos (< 2 min) con subtítulos sobre instalación mediante USB de autoinstalación en servidor físico Ubuntu Server (despliegue recomendado para producción), así como instalación manual en Ubuntu Server y Windows 11 + WSL 2, Hub Zero-Trust de Federación, monitoreo UPS nativo y apagado controlado, salud predictiva de subsistemas, verificación posmantenimiento y triaje masivo (/health), evaluación y supervisión de operadores (/national-view, /users), analítica operativa multianual y comparativa de flota entre sitios (/national-view), editor visual de 20 reglas y administración del host sin SSH (/extensions, /health), entorno práctico de formación, paneles personalizados (/dashboards), detectores móviles (RS-350 y Teléfono OSCAR-MIKE), luces y sonido RPM por carril (WebRelay-Quad), copias USB NVMe, extensiones, mapas .pmtiles sin conexión, radiografías WCO UFF de carga de 16 bits, carriles, adjudicación, EML, OCR de vehículos, usuarios y Passkeys, federación, soporte e informes.",
       "supportBundleTitle": "Diagnóstico y paquete de soporte (`.zip`)",
       "supportBundleDesc": "Descarga un archivo `.zip` de diagnóstico que combina eventos recientes del navegador con registros del servidor OSCAR, estado de módulos y salud de JVM/almacenamiento. Si el servidor no responde o no arranca, ejecute `./oscar.sh support-bundle` (Linux) u `oscar.bat support-bundle` (Windows) en el servidor.",
       "supportBundlePrivacyNote": "Privacidad y seguridad: se recopila únicamente para diagnosticar incidencias técnicas; contraseñas, tokens, cookies de sesión, credenciales RTSP y claves privadas se redactan automáticamente.",
@@ -342,6 +342,39 @@
       "viewWhatsNewAfterUpgradeBtn": "Recargar y ver novedades"
     },
     "releases": {
+      "4.5.24": {
+        "title": "OSCAR 4.5.24 (Gelato) — OSCAR Installer & Imager nativo, oscar-ctl integrado y manifiesto firmado",
+        "subtitle": "Lanza la aplicación de escritorio nativa multiplataforma OSCAR Installer & Imager (Wails v3, 11 idiomas + RTL, modo de privilegios mínimos, instalación local y USB UEFI Secure Boot), integra el binario Go estático oscar-ctl con envío nativo activado por defecto y rastrea versiones mediante imager-manifest.json firmado con Ed25519.",
+        "items": {
+          "native-installer-imager-and-oscar-ctl": {
+            "title": "Aplicación nativa OSCAR Installer & Imager, binario oscar-ctl integrado y manifiesto Ed25519",
+            "summary": "Reemplaza 10.466 líneas de scripts heredados de navegador, shell y WinForms por la aplicación nativa multiplataforma OSCAR Installer & Imager (.exe, .dmg, .deb, .AppImage) creada con Wails v3 en modo de privilegios mínimos en los 11 idiomas (incluido RTL para árabe y urdu). Admite instalación/actualización local del host, creación de USB de autoinstalación UEFI Secure Boot (Dedicated Server y Standalone Desktop) y PDF local dúplex de 2 páginas de entrega técnica. Integra el binario Go estático oscar-ctl con envío nativo predeterminado para create-autoinstall-usb/image, refresh-tls (con continuidad de pin SPKI), verify-bundle, verify-signature, tls-ensure, tls-inspect y locales, respaldado por imager-manifest.json firmado con Ed25519 para seguimiento en vivo de versiones y Ubuntu LTS.",
+            "routeLabel": "Abrir host e infraestructura"
+          }
+        }
+      },
+      "4.5.23": {
+        "title": "OSCAR 4.5.23 (Gelato) — Arquitectura modular, estabilidad del panel y gráficas, endurecimiento de analizadores y continuidad SPKI",
+        "subtitle": "Elimina carreras de llegada en paneles filtrados y saltos visuales en /lane-view, aplica presupuestos de paquete JS por ruta, preserva pines TLS SPKI en renovaciones planificadas, refuerza los analizadores externos y agrega reenvío SIEM syslog sobre TLS opcional.",
+        "items": {
+          "modular-polish-and-hardening": {
+            "title": "Paneles filtrados estables, gráficas sin saltos, analizadores endurecidos y renovaciones TLS sin reemparejamiento",
+            "summary": "Descompone nueve módulos grandes de almacenamiento, servicios, autenticación y Viewer en componentes enfocados con pruebas de caracterización sin cambios de comportamiento. Corrige la pérdida transitoria de alarmas en vivo en la página 0 de paneles filtrados bajo carga multiestación, elimina el desplazamiento vertical en Salud a largo plazo de /lane-view y agrega un control de presupuesto de paquete JS en CI. Preserva los pines TLS SPKI durante renovaciones planificadas con refresh-tls (con --rotate-key / -RotateKey para rotación por compromiso), corrige el emparejamiento QR móvil SPKI con CA raíz local de 2 niveles, refuerza los analizadores de Cargo UFF, .spe/.chn, importación CSV de carriles y JSON de flota, y añade reenvío opcional SIEM syslog sobre TLS (desactivado por defecto).",
+            "routeLabel": "Abrir Estado de salud"
+          }
+        }
+      },
+      "4.5.22": {
+        "title": "OSCAR 4.5.22 (Gelato) — Arquitectura de controladores simplificada, dependencias modernizadas, CI de seguridad y guías actualizadas",
+        "subtitle": "Retira controladores obsoletos, fija una lista explícita de módulos Gradle, completa migraciones a JAXB 4 / OpenCSV 5 / TypeScript 7 / redux-persist 6, añade CodeQL Java, CycloneDX SBOM y Trivy en publicación y actualiza el Vídeo #33.",
+        "items": {
+          "build-graph-deps-and-security-ci": {
+            "title": "Detectores móviles RS-350 + OSCAR-MIKE simplificados, pila modernizada y seguridad automatizada de cadena de suministro",
+            "summary": "Retira los submódulos en desuso Proximity, Z-Wave, T-Star y los controladores serie en vivo Kromek D3S/D5 para que Detectores Móviles en /admin/ muestre únicamente Mochila RS-350 y Teléfono OSCAR-MIKE (los RIID portátiles D5 siguen cargando archivos .n42 en Inspección Secundaria y los archivos Parquet históricos siguen siendo 100 % legibles). Fija una lista explícita de módulos en Gradle, actualiza JAXB 4, OpenCSV 5, TypeScript 7, redux-persist 6, hls.js y Cypress 16.6 sin PRs pendientes de Dependabot, incorpora CodeQL Java, Dependency Review, SBOM CycloneDX, escaneo Trivy CVE y retención de binarios Latest+N-1, y actualiza las guías de dimensionamiento (16 GiB estándar frente a 32 GiB recomendados para 50 carriles + OCR/UFF) junto con el Vídeo #33.",
+            "routeLabel": "Abrir Detectores Móviles"
+          }
+        }
+      },
       "4.5.21": {
         "title": "OSCAR 4.5.21 (Gelato) — Endurecimiento del entorno EML, diálogo QR y actualización multimedia en 11 idiomas",
         "subtitle": "Anclas de confianza EML fijadas, preanálisis XML UTF-8/UTF-16 fail-closed, tiempos límite EML acotados, ajuste del diálogo QR y manuales/videos actualizados.",
@@ -762,16 +795,16 @@
         "summary": "Abra Usuarios y acceso -> Actualización del sistema (/users?tab=update) para consultar versiones oficiales de ORNL/oscar sin cuenta ni token de GitHub, verificar el resumen SHA-256, actualizar con respaldo automático o cargar un paquete .zip sin conexión."
       },
       "31-bare-metal-autoinstall-usb-creator": {
-        "title": "Crear un USB de Autoinstalación Ubuntu 24.04/26.04 LTS sin Red (Perfiles Server y Desktop)",
-        "summary": "Use el paquete independiente oscar-4.5.10-autoinstall-usb-creator.zip en Windows 11 o Ubuntu (GUI, TUI o CLI) para crear un instalador Ubuntu Server sin interfaz (server, predeterminado) o Ubuntu Desktop independiente con Firefox local (desktop, oscarop), combinando la ISO de Ubuntu 24.04/26.04 LTS, oscar-4.5.10-ubuntu-x86_64-offline-full.zip, contraseña admin PBKDF2, lanes.csv con autoinicio y una hoja PDF de entrega técnica."
+        "title": "Instalar OSCAR localmente o crear un USB de autoinstalación (OSCAR Installer & Imager nativo en 11 idiomas)",
+        "summary": "Ejecute la aplicación nativa multiplataforma OSCAR Installer & Imager (.exe, .dmg, .deb, .AppImage) en modo de privilegios mínimos en los 11 idiomas (incluido RTL) —o oscar-ctl image integrado (oscar.sh create-autoinstall-usb)— para instalar OSCAR localmente o crear un USB UEFI Secure Boot de Ubuntu 26.04/24.04 LTS (Dedicated Server o Standalone Desktop) con verificación Ed25519 de imager-manifest.json, lanes.csv automático y PDF dúplex de 2 páginas de entrega técnica."
       },
       "32-custom-widget-dashboards": {
         "title": "Crear, personalizar y compartir paneles de widgets a medida",
         "summary": "Abra Paneles personalizados (/dashboards) para iniciar plantillas rápidas (Muro multicarril o Resumen de alarmas y mapa), organizar widgets respetando los límites de <= 4 vídeos y <= 6 gráficos en vivo y exportar o importar diseños JSON validados."
       },
       "33-mobile-radiation-detectors": {
-        "title": "Configurar y supervisar detectores móviles de radiación (RS-350 y Kromek D5)",
-        "summary": "Configure un Sistema de detector móvil (mochila RS-350 o unidad portátil Kromek D5 / OSCAR-MIKE) en Consola de Administración, siga trazas GPS en vivo y alarmas puntuales en Mapa (/map) e inspeccione espectros gamma de 1.024 canales y el modo interior sin GPS en Vista de carril (/lane-view)."
+        "title": "Configurar y supervisar detectores móviles de radiación (RS-350 y Teléfono OSCAR-MIKE)",
+        "summary": "Configure un Sistema de detector móvil (mochila RS-350 o unidad portátil Teléfono OSCAR-MIKE) en Consola de Administración, siga trazas GPS en vivo y alarmas puntuales en Mapa (/map) e inspeccione espectros gamma de 1.024 canales y el modo interior sin GPS en Vista de carril (/lane-view)."
       },
       "34-start-training-sandbox-and-academy": {
         "title": "Iniciar el Entorno de Práctica y comenzar el primer laboratorio guiado",

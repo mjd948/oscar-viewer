@@ -2694,4 +2694,82 @@ describe("OSCAR v4.1.0 Predictive Subsystem Health frontend", () => {
                 .and("not.contain.text", "PoE");
         });
     });
+
+    it("keeps LaneLongTermHealthSection diurnal chart geometry stable across Local/UTC toggle and reserves fixed-height skeletons during 7d/30d/90d reloads", () => {
+        let resolveTrends90d: (() => void) | null = null;
+        cy.intercept("GET", "/sensorhub/oscar/diagnostics/lanes/*/trends?days=90", (req) => {
+            return new Promise<void>(resolve => {
+                resolveTrends90d = () => {
+                    req.reply({
+                        statusCode: 200,
+                        body: {...SAMPLE_LANE_TRENDS, days: 90},
+                    });
+                    resolve();
+                };
+            });
+        }).as("deferredTrends90d");
+
+        cy.viewport(1280, 900);
+        cy.mount(wrapProviders(
+            <LaneLongTermHealthSection
+                laneUid="urn:osh:system:lane:lane-07"
+                laneLabel="Lane07"
+                initialTrends={SAMPLE_LANE_TRENDS}
+            />,
+        ));
+
+        let initialRelativeTop = 0;
+        let initialChartHeight = 0;
+        cy.get('[data-testid="diurnal-profile-chart"]').should("be.visible").then(($svg) => {
+            const sectionEl = $svg.closest('[data-testid="lane-long-term-health-section"]')[0];
+            const rect = $svg[0].getBoundingClientRect();
+            const sectionRect = sectionEl.getBoundingClientRect();
+            initialRelativeTop = rect.top - sectionRect.top;
+            initialChartHeight = rect.height;
+            expect(rect.height).to.be.closeTo(216, 2);
+        });
+
+        // Toggling UTC <-> Local must not wrap legend controls or shift the diurnal SVG vertically
+        cy.get('[data-testid="diurnal-tz-utc"]').click();
+        cy.get('[data-testid="diurnal-profile-chart"]').should(($svg) => {
+            const sectionEl = $svg.closest('[data-testid="lane-long-term-health-section"]')[0];
+            const rect = $svg[0].getBoundingClientRect();
+            const sectionRect = sectionEl.getBoundingClientRect();
+            expect(rect.height).to.be.closeTo(initialChartHeight, 1);
+            expect(rect.top - sectionRect.top).to.be.closeTo(initialRelativeTop, 1);
+        });
+
+        cy.get('[data-testid="diurnal-tz-local"]').click();
+        cy.get('[data-testid="diurnal-profile-chart"]').should(($svg) => {
+            const sectionEl = $svg.closest('[data-testid="lane-long-term-health-section"]')[0];
+            const rect = $svg[0].getBoundingClientRect();
+            const sectionRect = sectionEl.getBoundingClientRect();
+            expect(rect.height).to.be.closeTo(initialChartHeight, 1);
+            expect(rect.top - sectionRect.top).to.be.closeTo(initialRelativeTop, 1);
+        });
+
+        // Switching to 90d renders fixed-height skeletons in reserved slots without collapsing vertical space
+        cy.get('[data-testid="lane-trends-range-90d"]').click();
+        cy.get('[data-testid="lane-peer-envelope-skeleton"]').should("be.visible").then(($el) => {
+            expect($el[0].getBoundingClientRect().height).to.be.closeTo(316, 2);
+        });
+        cy.get('[data-testid="lane-diurnal-skeleton"]').should("be.visible").then(($el) => {
+            expect($el[0].getBoundingClientRect().height).to.be.closeTo(348, 2);
+        });
+        cy.get('[data-testid="lane-burst-skeleton"]').should("be.visible").then(($el) => {
+            expect($el[0].getBoundingClientRect().height).to.be.closeTo(96, 2);
+        });
+
+        // Resolve deferred 90d fetch and confirm charts restore cleanly with identical SVG height
+        cy.wrap(null).should(() => {
+            expect(resolveTrends90d).to.be.a("function");
+        }).then(() => {
+            resolveTrends90d!();
+        });
+        cy.wait("@deferredTrends90d");
+        cy.get('[data-testid="lane-peer-envelope-chart"]').should("be.visible");
+        cy.get('[data-testid="diurnal-profile-chart"]').should("be.visible").then(($svg) => {
+            expect($svg[0].getBoundingClientRect().height).to.be.closeTo(216, 2);
+        });
+    });
 });

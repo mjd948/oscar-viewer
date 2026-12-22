@@ -20,9 +20,7 @@ import {selectLaneMap} from "@/lib/state/OSCARLaneSlice";
 import {
     isBackgroundDataStream,
     isConnectionDataStream,
-    isD5RadiometricStatusDataStream,
     isDeviceStatusDataStream,
-    isD5SpectrumDataStream,
     isForegroundDataStream,
     isGammaDataStream,
     isLiveAlarmMobileLane,
@@ -357,8 +355,6 @@ export default function MapComponent({
                     && (
                         isForegroundDataStream(dataStream)
                         || isBackgroundDataStream(dataStream)
-                        || isD5RadiometricStatusDataStream(dataStream)
-                        || isD5SpectrumDataStream(dataStream)
                     )
                 ) {
                     laneDSColl.addDS('foregroundRT', realtimeSource);

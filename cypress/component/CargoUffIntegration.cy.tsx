@@ -11,7 +11,7 @@ import {
     isCargoUffAttachmentPath,
 } from '@/lib/data/oscar/CargoUffApi';
 import { decodeHemdPalettizedPng, decodeTiff16Bytes } from '@/lib/data/oscar/Tiff16Decoder';
-import { parseLocalUffFile } from '@/lib/data/oscar/UffClientArchive';
+import { extractXmlnsFromAttributes, parseLocalUffFile } from '@/lib/data/oscar/UffClientArchive';
 import CargoUffViewerDialog from '@/app/_components/uff/CargoUffViewerDialog';
 import CargoUffSmbPickerDialog from '@/app/_components/uff/CargoUffSmbPickerDialog';
 import AdjudicationDetail from '@/app/_components/adjudication/AdjudicationDetail';
@@ -976,5 +976,66 @@ describe('Cargo NII (WCO UFF 2.0 & 3.0) Client Helpers, 16-Bit Viewer & SMB Pick
             .then(() => {
                 expect(vehicleSearchCalledForUuid).to.equal(false);
             });
+    });
+
+    it('resolves root XML namespace accurately when xmlns:xsi precedes default or prefixed xmlns and detects UFF 3.0 without version file or <Id>', () => {
+        expect(
+            extractXmlnsFromAttributes(
+                'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://tempuri.org/UFF3.0.xsd"',
+                'UFF',
+            ),
+        ).to.equal('http://tempuri.org/UFF3.0.xsd');
+
+        expect(
+            extractXmlnsFromAttributes(
+                'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:uff="http://tempuri.org/UFF3.0.xsd"',
+                'uff:UFF',
+            ),
+        ).to.equal('http://tempuri.org/UFF3.0.xsd');
+
+        expect(
+            extractXmlnsFromAttributes(
+                'xmlns="http://tempuri.org/UFF2.0.xsd" xmlns:uff="http://tempuri.org/UFF3.0.xsd"',
+                'uff:UFF',
+            ),
+        ).to.equal('http://tempuri.org/UFF3.0.xsd');
+
+        expect(
+            extractXmlnsFromAttributes(
+                'xmlns:uff="http://tempuri.org/UFF3.0.xsd" xmlns="http://tempuri.org/UFF2.0.xsd"',
+                'UFF',
+            ),
+        ).to.equal('http://tempuri.org/UFF2.0.xsd');
+
+        const uffUuid = '12345678-9abc-def0-1234-56789abcdef0';
+        const unprefixedXml = `<?xml version="1.0" encoding="utf-8"?>
+<UFF xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://tempuri.org/UFF3.0.xsd">
+  <Scan>
+    <TimeStamp>2026-12-22T00:00:00Z</TimeStamp>
+  </Scan>
+</UFF>`;
+        const prefixedXml = `<?xml version="1.0" encoding="utf-8"?>
+<uff:UFF xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:uff="http://tempuri.org/UFF3.0.xsd">
+  <uff:Scan>
+    <uff:TimeStamp>2026-12-22T00:00:00Z</uff:TimeStamp>
+  </uff:Scan>
+</uff:UFF>`;
+
+        const makeZipFile = (xml: string, name: string) => {
+            const bytes = zipSync({ [`${uffUuid}.xml`]: strToU8(xml) });
+            const copy = new Uint8Array(bytes.byteLength);
+            copy.set(bytes);
+            return new File([copy], name, { type: 'application/zip' });
+        };
+
+        cy.wrap(null).then(async () => {
+            const parsedDefault = await parseLocalUffFile(makeZipFile(unprefixedXml, `${uffUuid}.uff`));
+            expect(parsedDefault.metadata.uffVersion).to.equal('3.0');
+            expect(parsedDefault.metadata.uffUuid).to.equal(uffUuid);
+
+            const parsedPrefixed = await parseLocalUffFile(makeZipFile(prefixedXml, `${uffUuid}-prefixed.uff`));
+            expect(parsedPrefixed.metadata.uffVersion).to.equal('3.0');
+            expect(parsedPrefixed.metadata.uffUuid).to.equal(uffUuid);
+        });
     });
 });

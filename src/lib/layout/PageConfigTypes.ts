@@ -126,7 +126,7 @@ export type MapAlarmWindow = 'today' | '1h' | '8h' | '24h';
 
 export interface MapWidgetConfig {
     lanes: LaneSelection;
-    /** Live-track mobile detectors (RS-350 backpack / Kromek D5). Default true. */
+    /** Live-track mobile detectors (RS-350 backpack / OSCAR-MIKE phone). Default true. */
     showMobileUnits?: boolean;
     /** Breadcrumb trail behind each mobile detector. Default true. */
     showTrail?: boolean;
@@ -184,7 +184,7 @@ export interface QuickViewWidgetConfig {
 export interface PageViewWidgetConfig {
 }
 
-/** Spectroscopic lane view (RS-350 / Kromek D5) for a single selected lane. */
+/** Spectroscopic lane view (RS-350) for a single selected lane. */
 export interface RS350SpectrumWidgetConfig {
     laneSource: LaneSource;
 }

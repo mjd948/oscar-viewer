@@ -190,6 +190,7 @@ export interface EmlExtensionStatus {
     verificationMode?: 'ed25519-signed' | 'sha256-allowlist' | 'jar-signed' | 'audit-only' | string;
     allowlistEnforced?: boolean;
     ed25519Enforced?: boolean;
+    trustedCertPinned?: boolean;
     unsignedJarsDisabled?: boolean;
     versionId: string;
     collimatedModelId: string;

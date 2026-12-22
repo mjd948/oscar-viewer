@@ -905,13 +905,15 @@ export default function SeasonalYoyAnalysisCard({
                                         </Stack>
 
                                         {/* Baseline & Thermal SVG Chart */}
-                                        <Box sx={{width: "100%", overflowX: "auto"}}>
+                                        <Box sx={{width: "100%", minHeight: baselineChart.svgH, overflowX: "auto"}}>
                                             <svg
                                                 viewBox={`0 0 ${baselineChart.svgW} ${baselineChart.svgH}`}
+                                                width="100%"
+                                                height={baselineChart.svgH}
                                                 role="img"
                                                 aria-label={t("diagSeasonalBaselineChartAria", {lane: laneLabel})}
                                                 data-testid="seasonal-baseline-chart"
-                                                style={{width: "100%", height: "auto", minWidth: 440, display: "block"}}
+                                                style={{width: "100%", height: baselineChart.svgH, minWidth: 440, display: "block"}}
                                             >
                                                 <title>{t("diagSeasonalBaselineChartAria", {lane: laneLabel})}</title>
 
@@ -1211,13 +1213,15 @@ export default function SeasonalYoyAnalysisCard({
                                             </Stack>
 
                                             {/* Fano SVG Chart */}
-                                            <Box sx={{width: "100%", overflowX: "auto"}}>
+                                            <Box sx={{width: "100%", minHeight: fanoChart.svgH, overflowX: "auto"}}>
                                                 <svg
                                                     viewBox={`0 0 ${fanoChart.svgW} ${fanoChart.svgH}`}
+                                                    width="100%"
+                                                    height={fanoChart.svgH}
                                                     role="img"
                                                     aria-label={t("diagSeasonalFanoChartAria", {lane: laneLabel})}
                                                     data-testid="seasonal-fano-chart"
-                                                    style={{width: "100%", height: "auto", minWidth: 440, display: "block"}}
+                                                    style={{width: "100%", height: fanoChart.svgH, minWidth: 440, display: "block"}}
                                                 >
                                                     <title>{t("diagSeasonalFanoChartAria", {lane: laneLabel})}</title>
 

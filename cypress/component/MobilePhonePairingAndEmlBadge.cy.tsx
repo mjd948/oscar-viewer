@@ -3,7 +3,7 @@ import { ThemeProvider, createTheme } from '@mui/material';
 import EmlExtensionPanel, { resolveEmlVerificationBadge } from '@/app/_components/extensions/panels/EmlExtensionPanel';
 import { getExtUiCopy } from '@/app/_components/extensions/extensionTypes';
 import AdminMobileDetectorsPanel from '@/app/_components/admin/panels/AdminMobileDetectorsPanel';
-import { getEnglishLocaleBundle } from '@/lib/i18n/localeLoader';
+import { getEnglishLocaleBundle, loadLocaleBundle } from '@/lib/i18n/localeLoader';
 
 const theme = createTheme();
 
@@ -18,6 +18,21 @@ describe('v4.5.20 Mobile Phone Pairing & EML Verification UI', () => {
             label: 'Verified (Allowlist)',
             color: 'success',
             verified: true,
+        });
+        expect(resolveEmlVerificationBadge('jar-signed', true)).to.deep.equal({
+            label: 'Verified (Signed JAR)',
+            color: 'info',
+            verified: true,
+        });
+        expect(resolveEmlVerificationBadge('jar-signed', false)).to.deep.equal({
+            label: 'Signed JAR (Unpinned)',
+            color: 'warning',
+            verified: false,
+        });
+        expect(resolveEmlVerificationBadge('jar-signed')).to.deep.equal({
+            label: 'Signed JAR (Unpinned)',
+            color: 'warning',
+            verified: false,
         });
         expect(resolveEmlVerificationBadge('audit-only')).to.deep.equal({
             label: 'Unpinned (Admin Trust)',
@@ -57,6 +72,75 @@ describe('v4.5.20 Mobile Phone Pairing & EML Verification UI', () => {
 
         cy.get('[data-testid="eml-verification-badge"]').should('contain.text', 'Verified (Ed25519)');
         cy.get('[data-testid="eml-sha256-value"]').should('have.attr', 'title', sha);
+    });
+
+    it('renders unpinned warning badge for self-signed JARs when trustedCertPinned is false and verified info badge when pinned', () => {
+        const sha = 'b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1';
+        const baseEml = {
+            loaded: true,
+            customActive: true,
+            activeSource: 'custom',
+            fileName: 'custom-eml.jar',
+            sha256: sha,
+            archiveSha256: sha,
+            verificationMode: 'jar-signed',
+            allowlistEnforced: false,
+            ed25519Enforced: false,
+            unsignedJarsDisabled: false,
+            versionId: '2.5.0',
+            collimatedModelId: 'multi_site_collimated',
+            uncollimatedModelId: 'multi_site_uncollimated',
+            loadedAt: '2026-12-22T00:00:00Z',
+            lastError: '',
+        };
+
+        cy.mount(
+            <ThemeProvider theme={theme}>
+                <EmlExtensionPanel
+                    baseId="test-eml-unpinned"
+                    copy={getExtUiCopy('en')}
+                    eml={{ ...baseEml, trustedCertPinned: false }}
+                    uploading={false}
+                    onUploadFile={async () => {}}
+                    onOpenConfirmDialog={() => {}}
+                />
+            </ThemeProvider>,
+        );
+
+        cy.get('[data-testid="eml-verification-badge"]')
+            .should('contain.text', 'Signed JAR (Unpinned)')
+            .and('not.contain.text', 'Verified (Signed JAR)')
+            .and('have.class', 'MuiChip-colorWarning');
+        cy.get('[data-testid="eml-verification-badge"] [data-testid="GppMaybeRoundedIcon"]').should('exist');
+        cy.get('[data-testid="eml-verification-badge"] [data-testid="VerifiedUserRoundedIcon"]').should('not.exist');
+
+        cy.mount(
+            <ThemeProvider theme={theme}>
+                <EmlExtensionPanel
+                    baseId="test-eml-pinned"
+                    copy={getExtUiCopy('en')}
+                    eml={{ ...baseEml, trustedCertPinned: true }}
+                    uploading={false}
+                    onUploadFile={async () => {}}
+                    onOpenConfirmDialog={() => {}}
+                />
+            </ThemeProvider>,
+        );
+
+        cy.get('[data-testid="eml-verification-badge"]')
+            .should('contain.text', 'Verified (Signed JAR)')
+            .and('have.class', 'MuiChip-colorInfo');
+        cy.get('[data-testid="eml-verification-badge"] [data-testid="VerifiedUserRoundedIcon"]').should('exist');
+
+        cy.wrap(null).then(async () => {
+            await loadLocaleBundle('es');
+            const esBadge = resolveEmlVerificationBadge('jar-signed', false, getExtUiCopy('es'));
+            expect(esBadge).to.deep.equal({
+                label: 'JAR firmado (Sin fijar)',
+                color: 'warning',
+                verified: false,
+            });
+        });
     });
 
     it('flags unpaired phone lanes and renders QR pairing token dialog on mint', () => {

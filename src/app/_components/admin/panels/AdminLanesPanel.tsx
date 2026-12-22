@@ -183,7 +183,6 @@ export default function AdminLanesPanel({
                 RAPISCAN: 'com.botts.impl.system.lane.config.RapiscanRPMConfig',
                 ASPECT: 'com.botts.impl.system.lane.config.AspectRPMConfig',
                 RS350: 'com.botts.impl.system.lane.config.RS350RPMConfig',
-                KROMEK_D5: 'com.botts.impl.system.lane.config.D5RPMConfig',
             };
             const parsedPort = parseInt(newRpmPort, 10);
             const operationalViewKeys = newViewsCsv
@@ -778,7 +777,6 @@ export default function AdminLanesPanel({
                         <MenuItem value="RAPISCAN">Rapiscan RPM</MenuItem>
                         <MenuItem value="ASPECT">Aspect RPM (Modbus TCP)</MenuItem>
                         <MenuItem value="RS350">RS-350</MenuItem>
-                        <MenuItem value="KROMEK_D5">Kromek D5</MenuItem>
                     </AdminDialogSelect>
                     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25}>
                         <TextField

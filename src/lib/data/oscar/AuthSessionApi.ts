@@ -663,7 +663,7 @@ export async function adminCreateMobileToken(input: {
 export async function adminSetMobileTokenEnabled(
     tokenId: string,
     enabled: boolean,
-): Promise<{ record: MobileTokenSummary }> {
+): Promise<{ id: string; enabled: boolean }> {
     return apiJson(`/admin/mobile-tokens/${encodeURIComponent(tokenId)}`, {
         method: 'PATCH',
         body: JSON.stringify({ enabled }),

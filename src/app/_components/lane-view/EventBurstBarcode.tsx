@@ -128,56 +128,58 @@ export default function EventBurstBarcode({
                     </Stack>
                 </Stack>
 
-                {parsed.valid.length === 0 ? (
-                    <Typography variant="caption" sx={{
-                        color: "text.secondary"
-                    }}>
-                        {t("diagEventBurstEmpty")}
-                    </Typography>
-                ) : (
-                    <Box sx={{width: "100%", overflowX: "auto"}}>
-                        <svg
-                            viewBox={`0 0 ${width} ${height}`}
-                            width="100%"
-                            height="42"
-                            role="img"
-                            aria-label={t("diagEventBurstAria", {lane: laneLabel, count: parsed.valid.length})}
-                            style={{display: "block", minWidth: 420}}
-                        >
-                            <title>{t("diagEventBurstAria", {lane: laneLabel, count: parsed.valid.length})}</title>
-                            <rect
-                                x={padX}
-                                y={8}
-                                width={innerW}
-                                height={26}
-                                rx={4}
-                                fill={theme.palette.action.hover}
-                                stroke={theme.palette.divider}
-                                strokeWidth="1"
-                            />
-                            {parsed.valid.map(({tick, ts}, idx) => {
-                                const frac = Math.min(1, Math.max(0, (ts - parsed.minTs) / parsed.span));
-                                const x = padX + frac * innerW;
-                                const stroke = colorForTick(tick);
-                                return (
-                                    <line
-                                        key={`${tick.timestampUtc}-${tick.category}-${idx}`}
-                                        x1={x}
-                                        x2={x}
-                                        y1={10}
-                                        y2={32}
-                                        stroke={stroke}
-                                        strokeWidth="2.5"
-                                        strokeLinecap="round"
-                                        data-testid="event-burst-tick"
-                                    >
-                                        <title>{`${categoryLabel(tick.category)} · ${tick.timestampUtc}`}</title>
-                                    </line>
-                                );
-                            })}
-                        </svg>
-                    </Box>
-                )}
+                <Box sx={{minHeight: 42, display: "flex", alignItems: "center"}}>
+                    {parsed.valid.length === 0 ? (
+                        <Typography variant="caption" sx={{
+                            color: "text.secondary"
+                        }}>
+                            {t("diagEventBurstEmpty")}
+                        </Typography>
+                    ) : (
+                        <Box sx={{width: "100%", overflowX: "auto"}}>
+                            <svg
+                                viewBox={`0 0 ${width} ${height}`}
+                                width="100%"
+                                height="42"
+                                role="img"
+                                aria-label={t("diagEventBurstAria", {lane: laneLabel, count: parsed.valid.length})}
+                                style={{display: "block", minWidth: 420}}
+                            >
+                                <title>{t("diagEventBurstAria", {lane: laneLabel, count: parsed.valid.length})}</title>
+                                <rect
+                                    x={padX}
+                                    y={8}
+                                    width={innerW}
+                                    height={26}
+                                    rx={4}
+                                    fill={theme.palette.action.hover}
+                                    stroke={theme.palette.divider}
+                                    strokeWidth="1"
+                                />
+                                {parsed.valid.map(({tick, ts}, idx) => {
+                                    const frac = Math.min(1, Math.max(0, (ts - parsed.minTs) / parsed.span));
+                                    const x = padX + frac * innerW;
+                                    const stroke = colorForTick(tick);
+                                    return (
+                                        <line
+                                            key={`${tick.timestampUtc}-${tick.category}-${idx}`}
+                                            x1={x}
+                                            x2={x}
+                                            y1={10}
+                                            y2={32}
+                                            stroke={stroke}
+                                            strokeWidth="2.5"
+                                            strokeLinecap="round"
+                                            data-testid="event-burst-tick"
+                                        >
+                                            <title>{`${categoryLabel(tick.category)} · ${tick.timestampUtc}`}</title>
+                                        </line>
+                                    );
+                                })}
+                            </svg>
+                        </Box>
+                    )}
+                </Box>
             </Stack>
         </Paper>
     );

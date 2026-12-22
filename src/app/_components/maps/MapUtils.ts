@@ -103,7 +103,7 @@ export function toLeafletSiteDiagramBounds(siteBoundingBox: SiteBoundingBox): Si
 }
 
 export function toLaneMapLocation(result: unknown): LaneMapLocation | null {
-    // Fixed lanes publish {location}; RS-350 and Kromek D5 GPS outputs publish {sensorLocation}.
+    // Fixed lanes publish {location}; mobile RS-350 and OSCAR-MIKE GPS outputs publish {sensorLocation}.
     const record = result as {
         location?: {lat?: unknown; lon?: unknown; alt?: unknown};
         sensorLocation?: {lat?: unknown; lon?: unknown; alt?: unknown};
@@ -237,7 +237,7 @@ export function buildLaneExtentSignature(
 }
 
 /* ------------------------------------------------------------------------------------------
- * Mobile detectors (RS-350 backpack, Kromek D5 walker)
+ * Mobile detectors (RS-350 backpack, OSCAR-MIKE phone)
  * ---------------------------------------------------------------------------------------- */
 
 /** Duration a walker marker remains red after a live alarm occupancy. */

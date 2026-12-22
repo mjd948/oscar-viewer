@@ -22,29 +22,75 @@ export interface AdjudicationEventsResponse {
     events?: RemoteAdjudicationEvent[];
 }
 
+export interface BroadcastAdjudicationScope {
+    laneName?: string | null;
+    laneUid?: string | null;
+}
+
 export interface UseAdjudicationSyncArgs {
     enabled: boolean;
     nodes: INode[];
     onAdjudicationsReceived: (occupancyObsIds: Set<string>) => void;
     onFullReconcileNeeded: () => void;
+    scopedLaneNames?: ReadonlySet<string>;
+    scopedLaneUids?: ReadonlySet<string>;
+    isVisibleOccupancyObsId?: (occupancyObsId: string) => boolean;
     pollIntervalMs?: number;
     fetchImpl?: typeof fetch;
 }
 
-export function broadcastLocalAdjudication(occupancyObsId?: string | null): void {
+export function broadcastLocalAdjudication(
+    occupancyObsId?: string | null,
+    scope?: BroadcastAdjudicationScope,
+): void {
     if (typeof window === "undefined" || typeof BroadcastChannel === "undefined") {
         return;
     }
     try {
         const channel = new BroadcastChannel(ADJUDICATION_SYNC_CHANNEL);
+        const laneName = scope?.laneName?.trim() || undefined;
+        const laneUid = scope?.laneUid?.trim() || undefined;
         channel.postMessage({
             type: "adjudicated",
             occupancyObsId: occupancyObsId?.trim() || null,
+            ...(laneName ? {laneName} : {}),
+            ...(laneUid ? {laneUid} : {}),
         });
         channel.close();
     } catch {
         // Ignore BroadcastChannel errors in restricted contexts.
     }
+}
+
+function eventMatchesActiveScope(
+    ev: {occupancyObsId?: string | null; laneName?: string | null; laneUid?: string | null},
+    scopedLaneNames?: ReadonlySet<string>,
+    scopedLaneUids?: ReadonlySet<string>,
+    isVisibleOccupancyObsId?: (occupancyObsId: string) => boolean,
+): boolean {
+    const obsId = typeof ev.occupancyObsId === "string" ? ev.occupancyObsId.trim() : "";
+    if (obsId && isVisibleOccupancyObsId?.(obsId)) {
+        return true;
+    }
+    const hasScopeFilter =
+        Boolean(scopedLaneNames && scopedLaneNames.size > 0)
+        || Boolean(scopedLaneUids && scopedLaneUids.size > 0);
+    if (!hasScopeFilter) {
+        return true;
+    }
+    const laneName = typeof ev.laneName === "string" ? ev.laneName.trim() : "";
+    const laneUid = typeof ev.laneUid === "string" ? ev.laneUid.trim() : "";
+    // Fail-safe: include events lacking both scope fields so older servers/tabs still sync.
+    if (!laneName && !laneUid) {
+        return true;
+    }
+    if (laneName && scopedLaneNames?.has(laneName)) {
+        return true;
+    }
+    if (laneUid && scopedLaneUids?.has(laneUid)) {
+        return true;
+    }
+    return false;
 }
 
 export function buildAdjudicationEventsUrl(node: INode, sinceRevision: number): string {
@@ -87,13 +133,22 @@ export function useAdjudicationSync({
     nodes,
     onAdjudicationsReceived,
     onFullReconcileNeeded,
+    scopedLaneNames,
+    scopedLaneUids,
+    isVisibleOccupancyObsId,
     pollIntervalMs = DEFAULT_ADJUDICATION_SYNC_INTERVAL_MS,
     fetchImpl,
 }: UseAdjudicationSyncArgs): void {
     const onAdjudicationsRef = useRef(onAdjudicationsReceived);
     const onReconcileRef = useRef(onFullReconcileNeeded);
+    const scopedLaneNamesRef = useRef(scopedLaneNames);
+    const scopedLaneUidsRef = useRef(scopedLaneUids);
+    const isVisibleOccupancyObsIdRef = useRef(isVisibleOccupancyObsId);
     onAdjudicationsRef.current = onAdjudicationsReceived;
     onReconcileRef.current = onFullReconcileNeeded;
+    scopedLaneNamesRef.current = scopedLaneNames;
+    scopedLaneUidsRef.current = scopedLaneUids;
+    isVisibleOccupancyObsIdRef.current = isVisibleOccupancyObsId;
 
     const revisionByNodeRef = useRef<Map<string, number>>(new Map());
     const unsupportedNodesRef = useRef<Set<string>>(new Set());
@@ -121,21 +176,59 @@ export function useAdjudicationSync({
                 if (!payload) return;
                 if (payload.type === "adjudicated") {
                     const obsId = typeof payload.occupancyObsId === "string" ? payload.occupancyObsId.trim() : "";
+                    if (!eventMatchesActiveScope(
+                        {
+                            occupancyObsId: obsId,
+                            laneName: typeof payload.laneName === "string" ? payload.laneName : null,
+                            laneUid: typeof payload.laneUid === "string" ? payload.laneUid : null,
+                        },
+                        scopedLaneNamesRef.current,
+                        scopedLaneUidsRef.current,
+                        isVisibleOccupancyObsIdRef.current,
+                    )) {
+                        return;
+                    }
                     if (obsId) {
                         onAdjudicationsRef.current(new Set([obsId]));
                     }
                     onReconcileRef.current();
-                } else if (payload.type === "remote-adjudicated" && Array.isArray(payload.occupancyObsIds)) {
-                    const ids = new Set<string>();
-                    for (const raw of payload.occupancyObsIds) {
-                        if (typeof raw === "string" && raw.trim()) {
-                            ids.add(raw.trim());
+                } else if (payload.type === "remote-adjudicated") {
+                    if (Array.isArray(payload.events)) {
+                        const ids = new Set<string>();
+                        let matchedAny = false;
+                        for (const rawEv of payload.events) {
+                            if (!rawEv || typeof rawEv !== "object") continue;
+                            if (!eventMatchesActiveScope(
+                                rawEv as {occupancyObsId?: string | null; laneName?: string | null; laneUid?: string | null},
+                                scopedLaneNamesRef.current,
+                                scopedLaneUidsRef.current,
+                                isVisibleOccupancyObsIdRef.current,
+                            )) {
+                                continue;
+                            }
+                            matchedAny = true;
+                            const obsId = typeof rawEv.occupancyObsId === "string" ? rawEv.occupancyObsId.trim() : "";
+                            if (obsId) {
+                                ids.add(obsId);
+                            }
                         }
+                        if (!matchedAny) return;
+                        if (ids.size > 0) {
+                            onAdjudicationsRef.current(ids);
+                        }
+                        onReconcileRef.current();
+                    } else if (Array.isArray(payload.occupancyObsIds)) {
+                        const ids = new Set<string>();
+                        for (const raw of payload.occupancyObsIds) {
+                            if (typeof raw === "string" && raw.trim()) {
+                                ids.add(raw.trim());
+                            }
+                        }
+                        if (ids.size > 0) {
+                            onAdjudicationsRef.current(ids);
+                        }
+                        onReconcileRef.current();
                     }
-                    if (ids.size > 0) {
-                        onAdjudicationsRef.current(ids);
-                    }
-                    onReconcileRef.current();
                 }
             };
         } catch {
@@ -175,6 +268,7 @@ export function useAdjudicationSync({
             const controller = new AbortController();
             activeController = controller;
             const collectedObsIds = new Set<string>();
+            const relayEvents: Array<{occupancyObsId: string; laneName: string; laneUid: string}> = [];
             let needsFullReconcile = false;
 
             try {
@@ -218,14 +312,27 @@ export function useAdjudicationSync({
                                 }
                                 if (Array.isArray(body.events) && body.events.length > 0) {
                                     for (const ev of body.events) {
+                                        if (!eventMatchesActiveScope(
+                                            ev,
+                                            scopedLaneNamesRef.current,
+                                            scopedLaneUidsRef.current,
+                                            isVisibleOccupancyObsIdRef.current,
+                                        )) {
+                                            continue;
+                                        }
+                                        needsFullReconcile = true;
                                         const obsId = typeof ev?.occupancyObsId === "string"
                                             ? ev.occupancyObsId.trim()
                                             : "";
                                         if (obsId) {
                                             collectedObsIds.add(obsId);
+                                            relayEvents.push({
+                                                occupancyObsId: obsId,
+                                                laneName: typeof ev?.laneName === "string" ? ev.laneName.trim() : "",
+                                                laneUid: typeof ev?.laneUid === "string" ? ev.laneUid.trim() : "",
+                                            });
                                         }
                                     }
-                                    needsFullReconcile = true;
                                 }
                             }
                         } catch {
@@ -243,6 +350,7 @@ export function useAdjudicationSync({
                             relay.postMessage({
                                 type: "remote-adjudicated",
                                 occupancyObsIds: Array.from(collectedObsIds),
+                                events: relayEvents,
                             });
                             relay.close();
                         } catch {

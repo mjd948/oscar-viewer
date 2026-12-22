@@ -8,7 +8,7 @@ import {enableMapSet} from "immer";
 import {RootState} from "./Store";
 import {START_TIME} from "@/lib/data/Constants";
 import {persistReducer} from "redux-persist";
-import storage from "redux-persist/es/storage";
+import storage from "redux-persist/lib/storage";
 
 enableMapSet();
 

@@ -42,20 +42,58 @@ export interface EmlExtensionPanelProps {
     onOpenConfirmDialog: (action: PendingConfirmAction) => void;
 }
 
-export function resolveEmlVerificationBadge(mode?: string): {
+export type EmlVerificationCopy = Partial<
+    Pick<
+        ExtUiCopy,
+        | 'emlVerificationEd25519'
+        | 'emlVerificationAllowlist'
+        | 'emlVerificationSignedJar'
+        | 'emlVerificationSignedJarUnpinned'
+        | 'emlVerificationAdminTrust'
+    >
+>;
+
+export function resolveEmlVerificationBadge(
+    mode?: string,
+    trustedCertPinned?: boolean,
+    copy?: EmlVerificationCopy,
+): {
     label: string;
     color: 'success' | 'info' | 'warning';
     verified: boolean;
 } {
     switch ((mode || '').trim().toLowerCase()) {
         case 'ed25519-signed':
-            return { label: 'Verified (Ed25519)', color: 'success', verified: true };
+            return {
+                label: copy?.emlVerificationEd25519 || 'Verified (Ed25519)',
+                color: 'success',
+                verified: true,
+            };
         case 'sha256-allowlist':
-            return { label: 'Verified (Allowlist)', color: 'success', verified: true };
+            return {
+                label: copy?.emlVerificationAllowlist || 'Verified (Allowlist)',
+                color: 'success',
+                verified: true,
+            };
         case 'jar-signed':
-            return { label: 'Verified (Signed JAR)', color: 'info', verified: true };
+            if (trustedCertPinned === true) {
+                return {
+                    label: copy?.emlVerificationSignedJar || 'Verified (Signed JAR)',
+                    color: 'info',
+                    verified: true,
+                };
+            }
+            return {
+                label: copy?.emlVerificationSignedJarUnpinned || 'Signed JAR (Unpinned)',
+                color: 'warning',
+                verified: false,
+            };
         default:
-            return { label: 'Unpinned (Admin Trust)', color: 'warning', verified: false };
+            return {
+                label: copy?.emlVerificationAdminTrust || 'Unpinned (Admin Trust)',
+                color: 'warning',
+                verified: false,
+            };
     }
 }
 
@@ -69,7 +107,7 @@ export default function EmlExtensionPanel({
 }: EmlExtensionPanelProps) {
     const [copiedSha, setCopiedSha] = React.useState(false);
     const sha256 = (eml.archiveSha256 || eml.sha256 || '').trim();
-    const badge = resolveEmlVerificationBadge(eml.verificationMode);
+    const badge = resolveEmlVerificationBadge(eml.verificationMode, eml.trustedCertPinned, copy);
 
     const handleCopySha = async () => {
         if (!sha256) return;

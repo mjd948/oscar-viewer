@@ -10,7 +10,7 @@ import {
     getLoadedUiPack,
 } from '@/lib/i18n/localeLoader';
 
-export const CURRENT_WHATS_NEW_RELEASE_ID = '4.5.21';
+export const CURRENT_WHATS_NEW_RELEASE_ID = '4.5.24';
 export const OSCAR_LAST_SEEN_RELEASE_KEY = 'oscar.ui.lastSeenReleaseVersion.v1';
 export const OSCAR_OPEN_WHATS_NEW_EVENT = 'oscar:open-help-whats-new';
 
@@ -141,6 +141,47 @@ function makePackItem(
 }
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
+    {
+        version: '4.5.24',
+        codename: 'Gelato',
+        titles: localizedFromReleaseField('4.5.24', 'title'),
+        subtitles: localizedFromReleaseField('4.5.24', 'subtitle'),
+        items: [
+            makePackItem('4.5.24', 'native-installer-imager-and-oscar-ctl', 'all', {
+                helpTab: 3,
+                route: '/health?tab=infrastructure',
+                hasRouteLabel: true,
+                videoGuideSlug: '31-bare-metal-autoinstall-usb-creator',
+            }),
+        ],
+    },
+    {
+        version: '4.5.23',
+        codename: 'Gelato',
+        titles: localizedFromReleaseField('4.5.23', 'title'),
+        subtitles: localizedFromReleaseField('4.5.23', 'subtitle'),
+        items: [
+            makePackItem('4.5.23', 'modular-polish-and-hardening', 'all', {
+                helpTab: 2,
+                route: '/health',
+                hasRouteLabel: true,
+            }),
+        ],
+    },
+    {
+        version: '4.5.22',
+        codename: 'Gelato',
+        titles: localizedFromReleaseField('4.5.22', 'title'),
+        subtitles: localizedFromReleaseField('4.5.22', 'subtitle'),
+        items: [
+            makePackItem('4.5.22', 'build-graph-deps-and-security-ci', 'admin', {
+                helpTab: 2,
+                route: '/admin?tab=mobile',
+                hasRouteLabel: true,
+                videoGuideSlug: '33-mobile-radiation-detectors',
+            }),
+        ],
+    },
     {
         version: '4.5.21',
         codename: 'Gelato',

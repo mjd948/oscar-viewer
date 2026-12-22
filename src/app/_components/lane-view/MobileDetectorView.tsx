@@ -22,22 +22,15 @@ import {
 import {removeRealtimeEventSubscription} from "@/lib/data/oscar/RealtimeEventNotification";
 import {getGammaGrossCount, getNeutronGrossCount} from "@/app/utils/ChartUtils";
 import {
-    isD5RadiometricStatusDataStream,
-    isD5SpectrumDataStream,
     isDeviceStatusDataStream,
     isForegroundDataStream,
     isGammaDataStream,
-    isKromekD5Lane,
-    isMobileDetectorLane,
     isMobileGpsDataStream,
     isNeutronDataStream,
     isPhoneDetectorLane,
 } from "@/lib/data/oscar/Utilities";
 import {toLaneMapLocation, toLaneMapLocationFromSystem} from "@/app/_components/maps/MapUtils";
 import ChartLane from "@/app/_components/lane-view/ChartLane";
-import N42Chart from "@/app/_components/n42/N42Chart";
-import VideoMedia from "@/app/_components/lane-view/VideoMedia";
-import {getUniqueVideoControlStreams} from "@/app/_components/lane-view/VideoStreamUtils";
 import EventTable from "@/app/_components/event-table/EventTable";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 
@@ -115,31 +108,9 @@ export function MobileDetectorSummaryCard({
                         lastDataAt: Date.now(),
                     }));
                 });
-            } else if (isD5SpectrumDataStream(ds)) {
-                attach(ds, (data) => {
-                    setTelemetry((prev) => ({
-                        ...prev,
-                        doseRateUsvH: typeof data.doseRate === "number" ? data.doseRate : prev.doseRateUsvH,
-                        gammaCounts: typeof data.gammaCounts === "number" ? data.gammaCounts : prev.gammaCounts,
-                        neutronCounts: typeof data.neutronCounts === "number" ? data.neutronCounts : prev.neutronCounts,
-                        lastDataAt: Date.now(),
-                    }));
-                });
-            } else if (isD5RadiometricStatusDataStream(ds)) {
-                attach(ds, (data) => {
-                    const alarm = Boolean(
-                        data.doseAlarmActive || data.gammaCpsAlarmActive || data.neutronCpsAlarmActive,
-                    );
-                    setTelemetry((prev) => ({
-                        ...prev,
-                        alarmActive: alarm,
-                        lastDataAt: Date.now(),
-                    }));
-                });
             } else if (isForegroundDataStream(ds)) {
                 // RS-350 foregroundReport records carry gammaGrossCount / neutronGrossCount
-                // (RADHelper.createGammaGrossCount / createNeutronGrossCount), not the D5
-                // spectrum's gammaCounts / neutronCounts.
+                // (RADHelper.createGammaGrossCount / createNeutronGrossCount).
                 attach(ds, (data) => {
                     const gamma = getGammaGrossCount(data);
                     const neutron = getNeutronGrossCount(data)
@@ -201,9 +172,7 @@ export function MobileDetectorSummaryCard({
         && !(Math.abs(telemetry.lat) < 1e-6 && Math.abs(telemetry.lon) < 1e-6);
     const detectorModel = isPhoneDetectorLane(entry)
         ? (telemetry.detectorLabel ? `OSCAR-MIKE · ${telemetry.detectorLabel}` : "OSCAR-MIKE")
-        : isKromekD5Lane(entry)
-            ? "Kromek D5"
-            : "RS-350";
+        : "RS-350";
 
     return (
         <Paper
@@ -352,104 +321,6 @@ export function MobileDetectorSummaryCard({
                 {t("mobileFaultsNotMonitored")}
             </Typography>
         </Paper>
-    );
-}
-
-/**
- * Dedicated lane view for Kromek D5 detectors (mobile walkers and camera-equipped portals):
- * renders the live 4,096-channel spectrumBins chart alongside either live camera video (when
- * cameras are attached) or the mobile detector status/GPS summary card, plus occupancy history.
- */
-export default function KromekD5LaneView({
-    entry,
-    currentLane,
-    laneMap,
-    instanceId,
-}: {
-    entry: LaneMapEntry;
-    currentLane: string;
-    laneMap: Map<string, LaneMapEntry>;
-    instanceId?: string;
-}) {
-    const {t} = useLanguage();
-    const [spectrumSource, setSpectrumSource] = useState<any>(undefined);
-
-    useEffect(() => {
-        const ds = (entry.datastreams ?? []).find((candidate: any) => isD5SpectrumDataStream(candidate));
-        const rt = ds ? findRealtimeDataSourceForStream(entry, ds) : undefined;
-        if (rt?.properties?.mqttOpts) {
-            rt.properties.mqttOpts.shared = true;
-        }
-        setSpectrumSource(rt);
-    }, [entry]);
-
-    useEffect(() => {
-        if (!spectrumSource) return;
-        const lease = acquireSharedConnection(spectrumSource);
-        void lease.ready.catch((error) => {
-            console.warn("Unable to connect Kromek D5 spectrum stream", error);
-        });
-        return () => {
-            void lease.release().catch((error) => {
-                console.warn("Unable to disconnect Kromek D5 spectrum stream", error);
-            });
-        };
-    }, [spectrumSource, currentLane]);
-
-    const hasCameras = !isMobileDetectorLane(entry) && getUniqueVideoControlStreams(entry).length > 0;
-
-    return (
-        <>
-            <Grid container spacing={2} sx={{width: "100%", mt: 1}} data-testid="kromek-d5-lane-view">
-                <Grid size={12}>
-                    <Paper variant="outlined" sx={{width: "100%", p: 2, overflow: "hidden"}}>
-                        <Grid container spacing={2}>
-                            <Grid
-                                size={{
-                                    xs: 12,
-                                    md: 7
-                                }}>
-                                <N42Chart
-                                    laneName={currentLane}
-                                    datasource={spectrumSource}
-                                    title={t("d5RealtimeSpectrum")}
-                                    yCurve={t("counts")}
-                                    yValue="spectrumBins"
-                                    chartId={`chart-d5-spectrum-${instanceId ?? currentLane}`}
-                                />
-                            </Grid>
-                            <Grid
-                                size={{
-                                    xs: 12,
-                                    md: 5
-                                }}>
-                                {hasCameras ? (
-                                    <VideoMedia currentLane={currentLane}/>
-                                ) : (
-                                    <MobileDetectorSummaryCard entry={entry} currentLane={currentLane}/>
-                                )}
-                            </Grid>
-                        </Grid>
-                    </Paper>
-                </Grid>
-            </Grid>
-
-            <Grid container spacing={2} sx={{width: "100%", mt: 1}}>
-                <Grid size={12}>
-                    <Paper variant="outlined" sx={{width: "100%", p: 2}}>
-                        <Box sx={{width: "100%", height: {xs: 400, sm: 500, md: 600, lg: 800}}}>
-                            <EventTable
-                                tableMode="lanelog"
-                                laneMap={laneMap}
-                                viewLane
-                                viewAdjudicated
-                                currentLane={currentLane}
-                            />
-                        </Box>
-                    </Paper>
-                </Grid>
-            </Grid>
-        </>
     );
 }
 

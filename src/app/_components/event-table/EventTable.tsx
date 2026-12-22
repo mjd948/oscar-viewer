@@ -151,6 +151,20 @@ export {fetchCollectionDataWithSignal, isAbortRequestError};
 const EMPTY_SORT_MODEL: GridSortModel = [];
 const EVENT_TABLE_PAGE_SIZE_OPTIONS = [PAGE_SIZE];
 const EVENT_TABLE_SLOTS = {toolbar: CustomToolbar};
+const LIVE_PAGE_ZERO_GRACE_MS = 3_000;
+const LIVE_PAGE_ZERO_MAX_ENTRIES = PAGE_SIZE * 2;
+const RECENTLY_ADJUDICATED_TTL_MS = 60_000;
+const RECENTLY_ADJUDICATED_MAX_ENTRIES = 200;
+
+interface LivePageZeroArrivalEntry {
+    event: EventTableData;
+    lane: LaneMapEntry;
+    arrivedAtMs: number;
+}
+
+function buildFallbackEventTupleKey(event: EventTableData): string {
+    return `${event.parentNode ?? ""}|${event.laneId ?? ""}|${event.startTime ?? ""}|${event.endTime ?? ""}`;
+}
 
 export default function EventTable({
     tableMode,
@@ -699,6 +713,108 @@ export default function EventTable({
         [isEventLog, isVehicleSearchMode, pageQueryPlans],
     );
 
+    const recentLivePageZeroArrivalsRef = useRef<LivePageZeroArrivalEntry[]>([]);
+    const recentlyAdjudicatedObsIdsRef = useRef<Map<string, number>>(new Map());
+    const rowPassesLocalFiltersRef = useRef<(event: EventTableData, lane: LaneMapEntry) => boolean>(() => true);
+
+    const pruneExpiredAdjudicatedObsIds = useCallback((nowMs: number) => {
+        const map = recentlyAdjudicatedObsIdsRef.current;
+        for (const [id, recordedAt] of map.entries()) {
+            if (nowMs - recordedAt > RECENTLY_ADJUDICATED_TTL_MS) {
+                map.delete(id);
+            }
+        }
+        while (map.size > RECENTLY_ADJUDICATED_MAX_ENTRIES) {
+            const oldestKey = map.keys().next().value;
+            if (oldestKey === undefined) break;
+            map.delete(oldestKey);
+        }
+    }, []);
+
+    const recordRecentlyAdjudicatedObsIds = useCallback((obsIds: Iterable<string>) => {
+        const nowMs = Date.now();
+        pruneExpiredAdjudicatedObsIds(nowMs);
+        const map = recentlyAdjudicatedObsIdsRef.current;
+        for (const rawId of obsIds) {
+            const id = rawId?.trim();
+            if (!id) continue;
+            map.delete(id);
+            map.set(id, nowMs);
+        }
+        pruneExpiredAdjudicatedObsIds(nowMs);
+    }, [pruneExpiredAdjudicatedObsIds]);
+
+    const isRecentlyAdjudicatedObsId = useCallback((obsId: string | undefined, nowMs: number): boolean => {
+        if (!obsId) return false;
+        const recordedAt = recentlyAdjudicatedObsIdsRef.current.get(obsId);
+        if (recordedAt === undefined) return false;
+        if (nowMs - recordedAt > RECENTLY_ADJUDICATED_TTL_MS) {
+            recentlyAdjudicatedObsIdsRef.current.delete(obsId);
+            return false;
+        }
+        return true;
+    }, []);
+
+    const getPreservableLivePageZeroArrivals = useCallback((referenceStartedAtMs: number): EventTableData[] => {
+        const nowMs = Date.now();
+        pruneExpiredAdjudicatedObsIds(nowMs);
+        const minArrivedAtMs = referenceStartedAtMs - LIVE_PAGE_ZERO_GRACE_MS;
+        const preserved: EventTableData[] = [];
+        for (const entry of recentLivePageZeroArrivalsRef.current) {
+            if (entry.arrivedAtMs < minArrivedAtMs) continue;
+            if (isRecentlyAdjudicatedObsId(entry.event.occupancyObsId, nowMs)) continue;
+            if (!rowPassesLocalFiltersRef.current(entry.event, entry.lane)) continue;
+            preserved.push(entry.event);
+        }
+        return preserved;
+    }, [isRecentlyAdjudicatedObsId, pruneExpiredAdjudicatedObsIds]);
+
+    const mergePageZeroRows = useCallback((
+        fetchedRows: EventTableData[],
+        fetchStartedAtMs: number,
+    ): EventTableData[] => {
+        const preservedLive = getPreservableLivePageZeroArrivals(fetchStartedAtMs);
+        if (preservedLive.length === 0) {
+            return fetchedRows;
+        }
+        const byObsId = new Set<string>();
+        const byTuple = new Set<string>();
+        for (const row of fetchedRows) {
+            if (row.occupancyObsId) byObsId.add(row.occupancyObsId);
+            byTuple.add(buildFallbackEventTupleKey(row));
+        }
+        const additions: EventTableData[] = [];
+        for (const liveRow of preservedLive) {
+            if (liveRow.occupancyObsId && byObsId.has(liveRow.occupancyObsId)) {
+                continue;
+            }
+            const tupleKey = buildFallbackEventTupleKey(liveRow);
+            if (byTuple.has(tupleKey)) {
+                continue;
+            }
+            if (liveRow.occupancyObsId) byObsId.add(liveRow.occupancyObsId);
+            byTuple.add(tupleKey);
+            additions.push(liveRow);
+        }
+        if (additions.length === 0) {
+            return fetchedRows;
+        }
+        const comparator = effectiveSortByTimeOnlyRef.current
+            ? sortEventsByTimeDesc
+            : sortEventsByAlarmPriority;
+        return deduplicateEvents([...fetchedRows, ...additions])
+            .sort(comparator)
+            .slice(0, PAGE_SIZE);
+    }, [getPreservableLivePageZeroArrivals]);
+
+    const minLiveRowCountForFetch = useCallback((countStartedAtMs: number): number => {
+        return getPreservableLivePageZeroArrivals(countStartedAtMs).length;
+    }, [getPreservableLivePageZeroArrivals]);
+
+    useEffect(() => {
+        recentLivePageZeroArrivalsRef.current = [];
+    }, [stableLaneMap, filter, timeWindowPreset, tableMode, currentLane]);
+
     const {
         rows,
         setRows,
@@ -729,6 +845,8 @@ export default function EventTable({
         prewarmBucketCounts: !hasRS350Lane && effectiveQueryPlans.length === 1 && effectivePageQueryPlans.length > 1,
         prefetchNextPage: true,
         cachedSnapshot: isEventLog ? restoredSnapshot : null,
+        mergePageZeroRows,
+        minLiveRowCountForFetch,
         fetchPlanRows,
     });
 
@@ -740,6 +858,12 @@ export default function EventTable({
 
         const originalKey = eventSelectionKey(original);
         const resolvedKey = eventSelectionKey(resolved);
+        const originalTuple = buildFallbackEventTupleKey(original);
+        recentLivePageZeroArrivalsRef.current = recentLivePageZeroArrivalsRef.current.map(entry =>
+            entry.event === original || buildFallbackEventTupleKey(entry.event) === originalTuple
+                ? {...entry, event: resolved}
+                : entry,
+        );
         if (eventCacheRef.current.get(originalKey) === original)
             eventCacheRef.current.delete(originalKey);
         cacheEventBounded(resolvedKey, resolved);
@@ -800,8 +924,32 @@ export default function EventTable({
         }, 350);
     }, [advanceSnapshotCutoff, currentPageRef, fetchPage, invalidatePrefetch, isAlarmTable, refreshCounts]);
 
+    const {scopedLaneNames, scopedLaneUids} = useMemo(() => {
+        const names = new Set<string>();
+        const uids = new Set<string>();
+        for (const lane of stableLaneMap.values()) {
+            if (lane.laneName) {
+                names.add(lane.laneName.trim());
+            }
+            const uid = lane.laneSystem?.properties?.properties?.uid;
+            if (typeof uid === "string" && uid.trim()) {
+                uids.add(uid.trim());
+            }
+        }
+        return {scopedLaneNames: names, scopedLaneUids: uids};
+    }, [stableLaneMap]);
+
+    const isVisibleOccupancyObsId = useCallback(
+        (obsId: string): boolean => rowsRef.current.some(row => row.occupancyObsId === obsId),
+        [],
+    );
+
     const handleRemoteAdjudicationsReceived = useCallback((occupancyObsIds: Set<string>) => {
         if (!isAlarmTable || occupancyObsIds.size === 0) return;
+        recordRecentlyAdjudicatedObsIds(occupancyObsIds);
+        recentLivePageZeroArrivalsRef.current = recentLivePageZeroArrivalsRef.current.filter(
+            entry => !(entry.event.occupancyObsId && occupancyObsIds.has(entry.event.occupancyObsId)),
+        );
         for (const obsId of occupancyObsIds) {
             dispatch(dismissAlarmBannerEvent(obsId));
         }
@@ -838,11 +986,14 @@ export default function EventTable({
         for (const key of removedSelectionKeys) {
             eventCacheRef.current.delete(key);
         }
-    }, [dispatch, isAlarmTable, setRowCount, setRows]);
+    }, [dispatch, isAlarmTable, recordRecentlyAdjudicatedObsIds, setRowCount, setRows]);
 
     useAdjudicationSync({
         enabled: isAlarmTable && stableLaneMap.size > 0,
         nodes: adjudicationSyncNodes,
+        scopedLaneNames,
+        scopedLaneUids,
+        isVisibleOccupancyObsId,
         onAdjudicationsReceived: handleRemoteAdjudicationsReceived,
         onFullReconcileNeeded: scheduleRemoteAdjudicationReconcile,
     });
@@ -870,6 +1021,16 @@ export default function EventTable({
                 if (isAlarmTable && (resolved.adjudicatedIds?.length ?? 0) > 0) {
                     const originalKey = eventSelectionKey(event);
                     const resolvedKey = eventSelectionKey(resolved);
+                    const originalTuple = buildFallbackEventTupleKey(event);
+                    if (resolved.occupancyObsId) {
+                        recordRecentlyAdjudicatedObsIds([resolved.occupancyObsId]);
+                    }
+                    recentLivePageZeroArrivalsRef.current = recentLivePageZeroArrivalsRef.current.filter(
+                        entry => entry.event !== event
+                            && entry.event.id !== event.id
+                            && entry.event.occupancyObsId !== resolved.occupancyObsId
+                            && buildFallbackEventTupleKey(entry.event) !== originalTuple,
+                    );
                     eventCacheRef.current.delete(originalKey);
                     eventCacheRef.current.delete(resolvedKey);
                     const presentInRows = rowsRef.current.some(
@@ -917,7 +1078,7 @@ export default function EventTable({
                 window.clearTimeout(job.timeout);
                 realtimeResolutionJobsRef.current.delete(job);
             });
-    }, [dispatch, isAlarmTable, replaceRealtimeEventIdentity, scheduleRemoteAdjudicationReconcile, sendNotification, setRowCount, setRows]);
+    }, [dispatch, isAlarmTable, recordRecentlyAdjudicatedObsIds, replaceRealtimeEventIdentity, scheduleRemoteAdjudicationReconcile, sendNotification, setRowCount, setRows]);
 
     const rowPassesLocalFilters = useCallback((event: EventTableData, lane: LaneMapEntry): boolean => {
         if (tableMode === "alarmtable") {
@@ -942,6 +1103,7 @@ export default function EventTable({
             laneId: lane.laneName,
         });
     }, [tableMode, currentLane, filter]);
+    rowPassesLocalFiltersRef.current = rowPassesLocalFilters;
 
     useEffect(() => {
         if (stableLaneMap.size === 0) return;
@@ -987,6 +1149,18 @@ export default function EventTable({
                         }
                     }
                     if (!rowPassesLocalFilters(event, lane)) return;
+                    const arrivedAtMs = Date.now();
+                    const tupleKey = buildFallbackEventTupleKey(event);
+                    const nextArrivals = recentLivePageZeroArrivalsRef.current.filter(
+                        entry =>
+                            !(event.occupancyObsId && entry.event.occupancyObsId === event.occupancyObsId)
+                            && buildFallbackEventTupleKey(entry.event) !== tupleKey,
+                    );
+                    nextArrivals.unshift({event, lane, arrivedAtMs});
+                    if (nextArrivals.length > LIVE_PAGE_ZERO_MAX_ENTRIES) {
+                        nextArrivals.length = LIVE_PAGE_ZERO_MAX_ENTRIES;
+                    }
+                    recentLivePageZeroArrivalsRef.current = nextArrivals;
                     // Historical pages (page >= 1) use the immutable pageLoadedTime snapshot cutoff;
                     // do not abort in-flight historical prefetches on live MQTT arrivals.
                     if (allFilteredCutoffRef.current && event.status !== "None" && !event.adjudicatedIds?.length) {
@@ -1036,18 +1210,37 @@ export default function EventTable({
 
     useEffect(() => {
         if (!adjudicatedEventId || tableMode !== "alarmtable") return;
+        const adjudicatedKey = String(adjudicatedEventId);
+        const obsIdsToRecord: string[] = [adjudicatedKey];
+        for (const row of rowsRef.current) {
+            if (row.id === adjudicatedEventId && row.occupancyObsId) {
+                obsIdsToRecord.push(row.occupancyObsId);
+            }
+        }
+        for (const entry of recentLivePageZeroArrivalsRef.current) {
+            if (entry.event.id === adjudicatedEventId && entry.event.occupancyObsId) {
+                obsIdsToRecord.push(entry.event.occupancyObsId);
+            }
+        }
+        recordRecentlyAdjudicatedObsIds(obsIdsToRecord);
+        const obsIdSet = new Set(obsIdsToRecord);
+        recentLivePageZeroArrivalsRef.current = recentLivePageZeroArrivalsRef.current.filter(
+            entry =>
+                entry.event.id !== adjudicatedEventId
+                && !(entry.event.occupancyObsId && obsIdSet.has(entry.event.occupancyObsId)),
+        );
         invalidatePrefetch();
         setRows(previous => previous.filter(
-            row => row.id !== adjudicatedEventId && row.occupancyObsId !== String(adjudicatedEventId),
+            row => row.id !== adjudicatedEventId && row.occupancyObsId !== adjudicatedKey,
         ));
         setRowCount(previous => Math.max(0, previous - 1));
         setUnreadReconcileEpoch(previous => previous + 1);
-        dispatch(dismissAlarmBannerEvent(String(adjudicatedEventId)));
+        dispatch(dismissAlarmBannerEvent(adjudicatedKey));
         dispatch(setAdjudicatedEventId(null));
         const cutoff = advanceSnapshotCutoff();
         void refreshCounts(cutoff);
         void fetchPage(currentPageRef.current, cutoff);
-    }, [adjudicatedEventId, tableMode, dispatch, advanceSnapshotCutoff, invalidatePrefetch, refreshCounts, fetchPage, currentPageRef, setRowCount, setRows]);
+    }, [adjudicatedEventId, tableMode, dispatch, advanceSnapshotCutoff, invalidatePrefetch, recordRecentlyAdjudicatedObsIds, refreshCounts, fetchPage, currentPageRef, setRowCount, setRows]);
 
     useEffect(() => {
         if (stableLaneMap.size === 0) return;
@@ -1056,6 +1249,7 @@ export default function EventTable({
                 evt instanceof CustomEvent && Boolean(evt.detail?.resetForSandboxInjection);
             invalidatePrefetch();
             if (resetForSandbox) {
+                recentLivePageZeroArrivalsRef.current = [];
                 restoredSnapshotRef.current = null;
                 setRestoredSnapshot(null);
                 if (currentPageRef.current !== 0) {
@@ -1394,6 +1588,26 @@ export default function EventTable({
         }
     }, [bumpSubmittedVehicleNonce, submittedVehicleQuery]);
 
+    const handleBulkAdjudicatedEvents = useCallback((adjudicatedEvents: EventTableData[]) => {
+        const obsIds: string[] = [];
+        const adjudicatedKeys = new Set<string>();
+        const adjudicatedTuples = new Set<string>();
+        for (const ev of adjudicatedEvents) {
+            if (ev.occupancyObsId) obsIds.push(ev.occupancyObsId);
+            adjudicatedKeys.add(eventSelectionKey(ev));
+            adjudicatedTuples.add(buildFallbackEventTupleKey(ev));
+        }
+        if (obsIds.length > 0) {
+            recordRecentlyAdjudicatedObsIds(obsIds);
+        }
+        recentLivePageZeroArrivalsRef.current = recentLivePageZeroArrivalsRef.current.filter(
+            entry =>
+                !adjudicatedKeys.has(eventSelectionKey(entry.event))
+                && !adjudicatedTuples.has(buildFallbackEventTupleKey(entry.event))
+                && !(entry.event.occupancyObsId && obsIds.includes(entry.event.occupancyObsId)),
+        );
+    }, [recordRecentlyAdjudicatedObsIds]);
+
     const {
         acknowledgeAllScopedAlarms,
         acknowledgeSelectedAlarms,
@@ -1450,6 +1664,7 @@ export default function EventTable({
         setAckStatusMessage,
         setBulkSelectionError,
         onRefreshVehicleSearchAfterBulk: refreshVehicleSearchAfterBulk,
+        onBulkAdjudicated: handleBulkAdjudicatedEvents,
         applyBulkAdjudicationToUpSet,
         t,
     });

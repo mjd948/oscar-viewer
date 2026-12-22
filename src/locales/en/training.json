@@ -128,7 +128,7 @@
       "shortLabel": "4 · Specialty Add-Ons",
       "title": "Track 4 — Optional Specialty Add-Ons (9 Labs)",
       "subtitle": "Take only what your site uses: 16-bit Cargo X-Ray, .n42 RIID/QR & OCR, Mobile Patrols, Lights & Sound, EML/OCR/CAS Proxy, Multi-Site Federation, Runtime Extensions & Org SOP, Custom Wallboards & Tablet ABR, and UPS Power-Loss & Offline Drill.",
-      "roleScope": "Specialty modules: Pick any lab your site operates (Cargo NII, mobile RS-350/D5, WebRelay, federation, custom SOP/extensions, or UPS offline drills) — all run safely on isolated practice data."
+      "roleScope": "Specialty modules: Pick any lab your site operates (Cargo NII, mobile RS-350/OSCAR-MIKE, WebRelay, federation, custom SOP/extensions, or UPS offline drills) — all run safely on isolated practice data."
     }
   },
   "labs": {
@@ -222,7 +222,7 @@
       "chipLabel": "Live Lane & Map",
       "title": "Live Lane Waveforms, Accessibility Plots, Site Map & Mobile Patrols",
       "screenshotCaption": "Live Lane View waveforms and camera feed paired with georeferenced fixed lanes and roving Mobile Detector GPS trails on Map (/map).",
-      "whyItMatters": "When investigating an active pass or tracking roving radiation walkers (`RS-350` / `Kromek D5`), Lane View (`/lane-view`) lets you inspect synchronized 1 Hz gamma/neutron curves, live HLS camera feeds, and raw Daily File lines, while Map {{icon:map}} (`/map`) shows every fixed portal and mobile GPS trail at a glance.",
+      "whyItMatters": "When investigating an active pass or tracking roving radiation walkers (`RS-350` / `OSCAR-MIKE`), Lane View (`/lane-view`) lets you inspect synchronized 1 Hz gamma/neutron curves, live HLS camera feeds, and raw Daily File lines, while Map {{icon:map}} (`/map`) shows every fixed portal and mobile GPS trail at a glance.",
       "steps": [
         "Open Lane View (/lane-view) and click 'Inject Live Gamma Spike' below to watch 1 Hz Gamma/Neutron curves cross NSIGMA alongside the live HLS camera stream.",
         "Toggle Show Individual Detectors to spot which pillar saw the peak, try Separate Plots (Accessibility) for stacked charts, and check the raw Daily File lines below.",
@@ -242,7 +242,7 @@
           "meaning": "Splits combined multi-detector traces into stacked, high-contrast charts so operators with color-vision differences read every spike effortlessly."
         },
         {
-          "term": "Mobile Detector Patrol (`RS-350` / `Kromek D5`)",
+          "term": "Mobile Detector Patrol (`RS-350` / `OSCAR-MIKE`)",
           "meaning": "Roving backpack or handheld unit publishing live GPS trails on `/map` and 1,024-channel spectra + dose rate in `/lane-view` (with `Indoor / GPS unavailable` fallback)."
         }
       ],
@@ -614,7 +614,7 @@
       "steps": [
         "Open USB Backups {{icon:usb-backups}} (/usb-backups) and compare Continual Background Sync (0.0 s portal downtime every 15 min) vs. Occasional Visit Sync on NTFS USB 3.x NVMe SSDs.",
         "Follow the 2 golden rules: store oscar-backup-key.txt off-site (separate from the USB drive) and always click Safely Eject and wait for SAFE_TO_UNPLUG before unplugging.",
-        "Review Cold-Iron Hardware Replacement in Users & Access {{icon:users}} plus the Autoinstall USB Creator (Video #31) and 1-command restore (`oscar.sh usb-backup restore`)."
+        "Review Cold-Iron Hardware Replacement in Users & Access {{icon:users}} using the native OSCAR Installer & Imager (`oscar-ctl image`, Video `#31`, which also prints a local 2-page duplex Handover PDF) and 1-command restore (`sudo bash oscar.sh usb-backup restore --source <usb-path> --key-file oscar-backup-key.txt`)."
       ],
       "keyTerms": [
         {
@@ -776,18 +776,18 @@
     },
     "adm-mobile-detectors": {
       "chipLabel": "Mobile Patrols",
-      "title": "Configure & Monitor Mobile Radiation Detectors (RS-350 & Kromek D5)",
+      "title": "Configure & Monitor Mobile Radiation Detectors (RS-350 & OSCAR-MIKE Phone)",
       "screenshotCaption": "Mobile Detector System live GPS breadcrumb trail and Cs-137 hotspot marker on Map (/map) paired with 1,024-channel gamma spectrum in Lane View (/lane-view).",
-      "whyItMatters": "Roving backpack and handheld patrols (`RS-350 Backpack` and `Kromek D5, and OSCAR-MIKE Phone`) operate as dedicated `Mobile Detector System` lanes without portal cameras or Extended Occupancy faults, streaming live GPS trails onto Map {{icon:map}} and 1,024-channel spectra into `/lane-view`.",
+      "whyItMatters": "Roving backpack and handheld patrols (`RS-350 Backpack` and `OSCAR-MIKE Phone`) operate as dedicated `Mobile Detector System` lanes without portal cameras or Extended Occupancy faults, streaming live GPS trails onto Map {{icon:map}} and 1,024-channel spectra into `/lane-view`.",
       "steps": [
-        "Click 'Open Split-Pane Admin Console' {{icon:split-admin}}, open the Mobile Detectors tab, click Add Mobile Detector, and create PatrolRS350 (RS-350 Backpack, 127.0.0.1:10110) — note that Kromek D5 and OSCAR-MIKE Phone are also available here.",
+        "Click 'Open Split-Pane Admin Console' {{icon:split-admin}}, open the Mobile Detectors tab, click Add Mobile Detector, and create PatrolRS350 (RS-350 Backpack, 127.0.0.1:10110) — note that OSCAR-MIKE Phone is also available here.",
         "Click Create (auto-start enabled) so PatrolRS350 streams 1 Hz STX/ETX ANSI N42.42 frames without fixed-portal cameras or Extended Occupancy faults.",
         "Return to Viewer Page, open Map {{icon:map}} (/map, including Site Diagrams) to follow the live GPS trail and Cs-137 hotspots, then inspect the 1,024-channel spectrum in /lane-view."
       ],
       "keyTerms": [
         {
           "term": "`MobileDetectorSystem` Module",
-          "meaning": "First-class OSCAR lane type for roving walkers (`RS-350` / `Kromek D5`) suppressing fixed-portal cameras, OCR, WebRelay, and Extended Occupancy."
+          "meaning": "First-class OSCAR lane type for roving walkers (`RS-350` / `OSCAR-MIKE`) suppressing fixed-portal cameras, OCR, WebRelay, and Extended Occupancy."
         },
         {
           "term": "1,024-Channel ANSI N42.42 Spectrum",

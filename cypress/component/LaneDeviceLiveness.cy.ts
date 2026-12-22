@@ -21,7 +21,7 @@ describe("lane device liveness", () => {
         expect(deriveDeviceLiveness(NOW - 500, "offline", NOW)).to.deep.equal({silent: false, state: "offline"});
     });
 
-    it("proves a lane online from fresh data when it has no connection stream (Kromek D5)", () => {
+    it("proves a lane online from fresh data when it has no connection stream (mobile radiometric heartbeat)", () => {
         expect(deriveDeviceLiveness(NOW - 2_000, undefined, NOW)).to.deep.equal({silent: false, state: "online"});
         expect(deriveDeviceLiveness(NOW - DEVICE_SILENCE_THRESHOLD_MS - 1, undefined, NOW))
             .to.deep.equal({silent: true, state: "offline"});

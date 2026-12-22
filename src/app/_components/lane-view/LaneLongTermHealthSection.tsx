@@ -21,6 +21,7 @@ import {
     MenuItem,
     Paper,
     Select,
+    Skeleton,
     Stack,
     TextField,
     ToggleButton,
@@ -117,6 +118,7 @@ export default function LaneLongTermHealthSection({
 
     const [days, setDays] = useState<number>(initialTrends?.days ?? 30);
     const [trends, setTrends] = useState<LaneHealthTrendsResponse | null>(initialTrends ?? null);
+    const [loadingTrends, setLoadingTrends] = useState<boolean>(false);
     const [expanded, setExpanded] = useState<boolean>(() => {
         if (defaultExpanded !== undefined) {
             return defaultExpanded;
@@ -200,9 +202,11 @@ export default function LaneLongTermHealthSection({
         if (!target) {
             loadedTrendsKeyRef.current = null;
             setTrends(null);
+            setLoadingTrends(false);
             return;
         }
         if (hasControlledInitial && days === (initialTrends?.days ?? 30)) {
+            setLoadingTrends(false);
             return;
         }
         const loaded = loadedTrendsKeyRef.current;
@@ -220,25 +224,34 @@ export default function LaneLongTermHealthSection({
                 )
             )
         ) {
+            setLoadingTrends(false);
             return;
         }
         const controller = new AbortController();
-        void fetchLaneHealthTrendsSafe(target, {days, signal: controller.signal}).then((payload) => {
-            if (!controller.signal.aborted) {
-                if (payload) {
-                    loadedTrendsKeyRef.current = {
-                        days,
-                        target,
-                        resolvedUid: payload.laneUid ?? null,
-                        resolvedLabel: payload.laneLabel ?? null,
-                    };
-                    setTrends(payload);
-                } else if (!hasControlledInitial) {
-                    loadedTrendsKeyRef.current = null;
-                    setTrends(null);
+        setLoadingTrends(true);
+        void fetchLaneHealthTrendsSafe(target, {days, signal: controller.signal})
+            .then((payload) => {
+                if (!controller.signal.aborted) {
+                    if (payload) {
+                        loadedTrendsKeyRef.current = {
+                            days,
+                            target,
+                            resolvedUid: payload.laneUid ?? null,
+                            resolvedLabel: payload.laneLabel ?? null,
+                        };
+                        setTrends(payload);
+                    } else if (!hasControlledInitial) {
+                        loadedTrendsKeyRef.current = null;
+                        setTrends(null);
+                    }
+                    setLoadingTrends(false);
                 }
-            }
-        });
+            })
+            .catch(() => {
+                if (!controller.signal.aborted) {
+                    setLoadingTrends(false);
+                }
+            });
         return () => controller.abort();
     }, [days, hasControlledInitial, initialTrends?.days, laneLabel, laneUid]);
 
@@ -308,7 +321,7 @@ export default function LaneLongTermHealthSection({
             ref={sectionRef}
             variant="outlined"
             data-testid="lane-long-term-health-section"
-            sx={{p: isNominalCollapsed ? 1.25 : 1.75}}
+            sx={{p: 1.5}}
         >
             <Stack spacing={expanded ? 1.5 : 0}>
                 <Stack
@@ -318,7 +331,8 @@ export default function LaneLongTermHealthSection({
                     sx={{
                         alignItems: {xs: "flex-start", md: "center"},
                         justifyContent: "space-between",
-                        flexWrap: "wrap"
+                        flexWrap: "wrap",
+                        minHeight: 36,
                     }}>
                     <Stack
                         direction="row"
@@ -438,32 +452,62 @@ export default function LaneLongTermHealthSection({
                     </Stack>
                 </Stack>
 
-                <Collapse in={expanded} unmountOnExit>
+                <Collapse in={expanded} timeout={userToggledRef.current ? 200 : 0} unmountOnExit>
                     <Stack spacing={1.5}>
-                        <LanePeerEnvelopeChart
-                            laneLabel={displayLabel}
-                            peerMode={trends.peerMode}
-                            laneSeries={trends.laneSeries ?? []}
-                            sitePeerRibbon={trends.sitePeerRibbon ?? []}
-                            serviceAnnotations={trends.serviceAnnotations ?? []}
-                        />
+                        {(loadingTrends || (trends.laneSeries?.length ?? 0) > 0) && (
+                            <Box sx={{minHeight: 316}}>
+                                {loadingTrends ? (
+                                    <Skeleton variant="rounded" width="100%" height={316} data-testid="lane-peer-envelope-skeleton"/>
+                                ) : (
+                                    <LanePeerEnvelopeChart
+                                        laneLabel={displayLabel}
+                                        peerMode={trends.peerMode}
+                                        laneSeries={trends.laneSeries ?? []}
+                                        sitePeerRibbon={trends.sitePeerRibbon ?? []}
+                                        serviceAnnotations={trends.serviceAnnotations ?? []}
+                                    />
+                                )}
+                            </Box>
+                        )}
 
-                        <DiurnalClockHeatmap
-                            matrix={trends.diurnalMatrix}
-                            laneLabel={displayLabel}
-                        />
+                        {(loadingTrends || Boolean(trends.diurnalMatrix?.dates?.length)) && (
+                            <Box sx={{minHeight: 348}}>
+                                {loadingTrends ? (
+                                    <Skeleton variant="rounded" width="100%" height={348} data-testid="lane-diurnal-skeleton"/>
+                                ) : (
+                                    <DiurnalClockHeatmap
+                                        matrix={trends.diurnalMatrix}
+                                        laneLabel={displayLabel}
+                                    />
+                                )}
+                            </Box>
+                        )}
 
-                        <SeasonalYoyAnalysisCard
-                            analysis={trends.seasonalAnalysis}
-                            laneLabel={displayLabel}
-                        />
+                        {(loadingTrends || Boolean(trends.seasonalAnalysis)) && (
+                            <Box sx={{minHeight: 420}}>
+                                {loadingTrends ? (
+                                    <Skeleton variant="rounded" width="100%" height={420} data-testid="lane-seasonal-skeleton"/>
+                                ) : (
+                                    <SeasonalYoyAnalysisCard
+                                        analysis={trends.seasonalAnalysis}
+                                        laneLabel={displayLabel}
+                                    />
+                                )}
+                            </Box>
+                        )}
 
-                        <EventBurstBarcode
-                            ticks={trends.faultBarcodeTicks ?? []}
-                            windowStartUtc={windowStartUtc}
-                            windowEndUtc={windowEndUtc}
-                            laneLabel={displayLabel}
-                        />
+                        <Box sx={{minHeight: 96}}>
+                            {loadingTrends ? (
+                                <Skeleton variant="rounded" width="100%" height={96} data-testid="lane-burst-skeleton"/>
+                            ) : (
+                                <EventBurstBarcode
+                                    ticks={trends.faultBarcodeTicks ?? []}
+                                    windowStartUtc={windowStartUtc}
+                                    windowEndUtc={windowEndUtc}
+                                    laneLabel={displayLabel}
+                                />
+                            )}
+                        </Box>
 
                         {(trends.serviceAnnotations ?? []).length > 0 && (
                             <Paper

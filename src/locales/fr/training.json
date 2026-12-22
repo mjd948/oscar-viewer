@@ -128,7 +128,7 @@
       "shortLabel": "4 · Spécialités",
       "title": "Parcours 4 — Spécialités optionnelles (9 labos)",
       "subtitle": "Choisissez selon votre site : Rayons X fret, .n42/OCR/QR, Patrouilles mobiles, Feux et sirènes, EML/OCR/Proxy CAS, Fédération multi-sites, Extensions et SOP org., Tableaux personnalisés/ABR et Exercice Onduleur/Hors ligne.",
-      "roleScope": "Modules optionnels : Sélectionnez uniquement les fonctionnalités déployées sur votre site (Cargo NII, RS-350/D5, WebRelay, fédération, SOP/extensions ou onduleur UPS)."
+      "roleScope": "Modules optionnels : Sélectionnez uniquement les fonctionnalités déployées sur votre site (Cargo NII, RS-350/OSCAR-MIKE, WebRelay, fédération, SOP/extensions ou onduleur UPS)."
     }
   },
   "labs": {
@@ -222,11 +222,11 @@
       "chipLabel": "Voie & carte",
       "title": "Courbes en direct, graphiques accessibles, Carte et patrouilles mobiles",
       "screenshotCaption": "Vue de voie en direct avec courbes et vidéo associée aux portiques fixes et traces GPS mobiles sur Carte (/map).",
-      "whyItMatters": "Pour analyser un passage en cours ou suivre des patrouilles mobiles (`RS-350` / `Kromek D5`), Vue de voie (`/lane-view`) affiche les courbes gamma/neutrons à 1 Hz, le flux HLS et le fichier quotidien brut, tandis que Carte {{icon:map}} (`/map`) présente tous les portiques et traces GPS.",
+      "whyItMatters": "Pour analyser un passage en cours ou suivre des patrouilles mobiles (`RS-350` / `OSCAR-MIKE`), Vue de voie (`/lane-view`) affiche les courbes gamma/neutrons à 1 Hz, le flux HLS et le fichier quotidien brut, tandis que Carte {{icon:map}} (`/map`) présente tous les portiques et traces GPS.",
       "steps": [
         "Ouvrez Vue de voie (`/lane-view` ou cliquez sur une tuile du Tableau de bord {{icon:dashboard}}) puis injectez une Alarme Gamma ci-dessous pour observer le pic au-dessus du seuil NSIGMA avec la vidéo HLS en direct.",
         "Activez `Afficher les détecteurs individuels` pour repérer le panneau (`G1–G4` / `N1–N2`) le plus sollicité et testez `Graphiques séparés (Accessibilité)` pour des courbes empilées à fort contraste. Parcourez les lignes brutes (`GB`, `GS`, `GA`, `GX`).",
-        "Ouvrez Carte {{icon:map}} (`/map`) pour consulter les marqueurs géoréférencés, basculer entre fond hors ligne `.pmtiles` et plan de site, et cliquer sur une patrouille mobile (`RS-350` / `Kromek D5`) pour voir sa trace GPS et son spectre 1 024 canaux."
+        "Ouvrez Carte {{icon:map}} (`/map`) pour consulter les marqueurs géoréférencés, basculer entre fond hors ligne `.pmtiles` et plan de site, et cliquer sur une patrouille mobile (`RS-350` / `OSCAR-MIKE`) pour voir sa trace GPS et son spectre 1 024 canaux."
       ],
       "keyTerms": [
         {
@@ -242,7 +242,7 @@
           "meaning": "Sépare les courbes superposées en graphiques empilés lisibles pour les déficiences visuelles des couleurs."
         },
         {
-          "term": "Patrouille mobile (`RS-350` / `Kromek D5`)",
+          "term": "Patrouille mobile (`RS-350` / `OSCAR-MIKE`)",
           "meaning": "Détecteur portable diffusant sa trace GPS sur `/map` et un spectre 1 024 canaux dans `/lane-view` (avec mode intérieur sans GPS)."
         }
       ],
@@ -614,7 +614,7 @@
       "steps": [
         "Ouvrez Sauvegardes USB {{icon:usb-backups}} (`/usb-backups`) : comparez **Synchronisation continue** (toutes les 15 min avec `0,0 s` d’interruption et rattrapage automatique) et **Synchronisation occasionnelle** lors des visites.",
         "Respectez les 2 règles d’or : (1) conservez `oscar-backup-key.txt` **séparément du disque USB**, et (2) cliquez TOUJOURS sur `Éjecter en toute sécurité` jusqu’à `SAFE_TO_UNPLUG` avant de débrancher.",
-        "Pour un remplacement matériel complet, consultez la liste dans Utilisateurs et accès {{icon:users}}, préparez la clé hors ligne avec `oscar-<version>-autoinstall-usb-creator.zip` (Vidéo `#31` + fiche technique PDF locale) puis lancez `sudo bash oscar.sh usb-backup restore --source <chemin-usb> --key-file oscar-backup-key.txt`."
+        "Pour un remplacement matériel complet, consultez la liste dans Utilisateurs et accès {{icon:users}}, préparez la clé hors ligne avec l'application native **OSCAR Installer & Imager** (`oscar-ctl image`, Vidéo `#31` + fiche technique PDF recto-verso de 2 pages) puis lancez `sudo bash oscar.sh usb-backup restore --source <chemin-usb> --key-file oscar-backup-key.txt`."
       ],
       "keyTerms": [
         {
@@ -776,11 +776,11 @@
     },
     "adm-mobile-detectors": {
       "chipLabel": "Détecteurs mobiles",
-      "title": "Configurer et superviser les détecteurs mobiles de rayonnement (RS-350 et Kromek D5)",
+      "title": "Configurer et superviser les détecteurs mobiles de rayonnement (RS-350 et Téléphone OSCAR-MIKE)",
       "screenshotCaption": "Trace GPS en direct et marqueur de point chaud Cs-137 sur Carte (/map) associés au spectre gamma à 1 024 canaux dans Vue de voie (/lane-view).",
-      "whyItMatters": "Les patrouilles mobiles (`RS-350 Backpack` et `Kromek D5 / OSCAR-MIKE`) fonctionnent via `Mobile Detector System` sans caméras de portique ni défauts d’occupation prolongée, en diffusant leurs traces GPS sur Carte {{icon:map}} et leurs spectres à 1 024 canaux dans `/lane-view`.",
+      "whyItMatters": "Les patrouilles mobiles (`RS-350 Backpack` et `Téléphone OSCAR-MIKE`) fonctionnent via `Mobile Detector System` sans caméras de portique ni défauts d’occupation prolongée, en diffusant leurs traces GPS sur Carte {{icon:map}} et leurs spectres à 1 024 canaux dans `/lane-view`.",
       "steps": [
-        "Ouvrez Console d'Administration en vue partagée {{icon:split-admin}}, ouvrez l’onglet Détecteurs Mobiles, cliquez sur Ajouter un détecteur mobile et créez `PatrolRS350` (`RS-350 Backpack`, `127.0.0.1:10110`) ; `Kromek D5` et `Téléphone OSCAR-MIKE` se configurent au même endroit.",
+        "Ouvrez Console d'Administration en vue partagée {{icon:split-admin}}, ouvrez l’onglet Détecteurs Mobiles, cliquez sur Ajouter un détecteur mobile et créez `PatrolRS350` (`RS-350 Backpack`, `127.0.0.1:10110`) ; `Téléphone OSCAR-MIKE` se configure au même endroit.",
         "Cliquez sur Créer (démarrage automatique activé) afin que `PatrolRS350` diffuse des trames ANSI N42.42 à 1 Hz sans caméras de portique ni faux défauts d’occupation prolongée.",
         "Revenez dans OSCAR Viewer, ouvrez Carte {{icon:map}} (`/map`) pour observer la trace GPS et les alarmes `Cs-137`, puis inspectez le spectre à 1 024 canaux dans `/lane-view`."
       ],

@@ -14,7 +14,6 @@ import {
 import {removeRealtimeEventSubscription} from "@/lib/data/oscar/RealtimeEventNotification";
 import {
     isConnectionDataStream,
-    isD5RadiometricStatusDataStream,
     isGammaDataStream,
     isMobileGpsDataStream,
     isNeutronDataStream,
@@ -33,7 +32,6 @@ export type LaneStreamName =
     | 'gammaTrshldRT'
     | 'occRT'
     | 'locRT'
-    | 'radStatusRT'
     | 'vehicleOcrRT';
 
 export type LaneStreamHandler = (laneId: string, stream: LaneStreamName, message: any) => void;
@@ -53,7 +51,6 @@ const STREAM_MATCHERS: Record<LaneStreamName, (datastream: any) => boolean> = {
     gammaTrshldRT: isThresholdDataStream,
     occRT: isOccupancyDataStream,
     locRT: isMobileGpsDataStream,
-    radStatusRT: isD5RadiometricStatusDataStream,
     vehicleOcrRT: isVehicleOcrDataStream,
 };
 

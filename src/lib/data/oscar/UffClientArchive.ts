@@ -274,11 +274,225 @@ function resolveClientUri(
     return null;
 }
 
-function localTagName(el: Element): string {
-    return el.localName || el.tagName.replace(/^.*:/, '');
+interface XmlNode {
+    localName: string;
+    namespaceURI: string;
+    children: XmlNode[];
+    textContent: string;
 }
 
-function firstChildEl(parent: Element | null | undefined, localName: string): Element | null {
+const UFF_MAX_XML_DEPTH = 32;
+const UFF_MAX_XML_NODES = 50_000;
+
+function decodeXmlEntities(raw: string): string {
+    if (!raw.includes('&')) return raw;
+    return raw.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g, (_m, ent: string) => {
+        if (ent === 'amp') return '&';
+        if (ent === 'lt') return '<';
+        if (ent === 'gt') return '>';
+        if (ent === 'quot') return '"';
+        if (ent === 'apos') return "'";
+        const code = ent.startsWith('#x')
+            ? Number.parseInt(ent.slice(2), 16)
+            : Number.parseInt(ent.slice(1), 10);
+        if (!Number.isFinite(code) || code <= 0 || code > 0x10ffff) return '';
+        try {
+            return String.fromCodePoint(code);
+        } catch {
+            return '';
+        }
+    });
+}
+
+export function extractXmlnsFromAttributes(attrSource: string, rawTagName = ''): string {
+    if (!attrSource) return '';
+    const colonIdx = rawTagName.indexOf(':');
+    const tagPrefix = colonIdx > 0 ? rawTagName.slice(0, colonIdx) : '';
+
+    let defaultXmlns: string | null = null;
+    const prefixedXmlns = new Map<string, string>();
+    let firstNonXsiFallback: string | null = null;
+    let firstAnyFallback: string | null = null;
+
+    const attrRe = /([A-Za-z_][\w.:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+    let match: RegExpExecArray | null;
+    while ((match = attrRe.exec(attrSource)) !== null) {
+        const attrName = match[1]!;
+        const value = decodeXmlEntities(match[2] ?? match[3] ?? '');
+        if (attrName === 'xmlns') {
+            if (defaultXmlns === null) {
+                defaultXmlns = value;
+            }
+        } else if (attrName.startsWith('xmlns:')) {
+            const prefix = attrName.slice(6);
+            if (prefix && !prefixedXmlns.has(prefix)) {
+                prefixedXmlns.set(prefix, value);
+            }
+            if (firstAnyFallback === null) {
+                firstAnyFallback = value;
+            }
+            if (
+                firstNonXsiFallback === null &&
+                prefix.toLowerCase() !== 'xsi' &&
+                value !== 'http://www.w3.org/2001/XMLSchema-instance'
+            ) {
+                firstNonXsiFallback = value;
+            }
+        }
+    }
+
+    if (tagPrefix) {
+        const bound = prefixedXmlns.get(tagPrefix);
+        if (bound !== undefined) {
+            return bound;
+        }
+        if (defaultXmlns !== null) {
+            return defaultXmlns;
+        }
+    } else if (defaultXmlns !== null) {
+        return defaultXmlns;
+    }
+
+    return firstNonXsiFallback ?? firstAnyFallback ?? '';
+}
+
+function stripXmlNamespacePrefix(tagName: string): string {
+    const colonIdx = tagName.indexOf(':');
+    return colonIdx >= 0 ? tagName.slice(colonIdx + 1) : tagName;
+}
+
+/**
+ * Pure TypeScript, depth-bounded, zero-DOM XML tree parser for WCO UFF manifests.
+ * Rejects DOCTYPE/ENTITY declarations and avoids browser DOMParser sinks completely.
+ */
+function parseUffXmlSafely(xml: string, fileName: string): XmlNode {
+    const src = xml.charCodeAt(0) === 0xfeff ? xml.slice(1) : xml;
+    if (/<!\s*(?:DOCTYPE|ENTITY)\b/i.test(src)) {
+        throw new Error(`Rejected unsafe XML declaration in '${fileName}'`);
+    }
+
+    const len = src.length;
+    let pos = 0;
+    let nodeCount = 0;
+    let root: XmlNode | null = null;
+    const stack: { node: XmlNode; textParts: string[] }[] = [];
+
+    const appendText = (text: string) => {
+        if (stack.length > 0 && text.length > 0) {
+            stack[stack.length - 1]!.textParts.push(text);
+        }
+    };
+
+    while (pos < len) {
+        const lt = src.indexOf('<', pos);
+        if (lt < 0) {
+            appendText(decodeXmlEntities(src.slice(pos)));
+            break;
+        }
+        if (lt > pos) {
+            appendText(decodeXmlEntities(src.slice(pos, lt)));
+        }
+
+        if (src.startsWith('<!--', lt)) {
+            const end = src.indexOf('-->', lt + 4);
+            if (end < 0) throw new Error(`Unterminated XML comment in '${fileName}'`);
+            pos = end + 3;
+            continue;
+        }
+        if (src.startsWith('<![CDATA[', lt)) {
+            const end = src.indexOf(']]>', lt + 9);
+            if (end < 0) throw new Error(`Unterminated CDATA section in '${fileName}'`);
+            appendText(src.slice(lt + 9, end));
+            pos = end + 3;
+            continue;
+        }
+        if (src.startsWith('<?', lt)) {
+            const end = src.indexOf('?>', lt + 2);
+            if (end < 0) throw new Error(`Unterminated processing instruction in '${fileName}'`);
+            pos = end + 2;
+            continue;
+        }
+        if (src.startsWith('<!', lt)) {
+            throw new Error(`Rejected unsupported XML markup declaration in '${fileName}'`);
+        }
+
+        // Locate tag close `>` while respecting quoted attribute values
+        let i = lt + 1;
+        let quote = 0;
+        while (i < len) {
+            const ch = src.charCodeAt(i);
+            if (quote !== 0) {
+                if (ch === quote) quote = 0;
+            } else if (ch === 34 || ch === 39) {
+                quote = ch;
+            } else if (ch === 62) {
+                break;
+            }
+            i++;
+        }
+        if (i >= len) {
+            throw new Error(`Unterminated XML tag in '${fileName}'`);
+        }
+
+        const inner = src.slice(lt + 1, i).trim();
+        pos = i + 1;
+        if (!inner) continue;
+
+        if (inner.startsWith('/')) {
+            const closingLocal = stripXmlNamespacePrefix(inner.slice(1).trim());
+            const top = stack.pop();
+            if (!top || top.node.localName !== closingLocal) {
+                throw new Error(`Mismatched XML closing tag </${closingLocal}> in '${fileName}'`);
+            }
+            top.node.textContent = top.textParts.join('');
+            continue;
+        }
+
+        const selfClosing = inner.endsWith('/');
+        const tagBody = selfClosing ? inner.slice(0, -1).trim() : inner;
+        const spaceIdx = tagBody.search(/\s/);
+        const rawTagName = spaceIdx >= 0 ? tagBody.slice(0, spaceIdx) : tagBody;
+        const attrPart = spaceIdx >= 0 ? tagBody.slice(spaceIdx + 1) : '';
+        if (!rawTagName) continue;
+
+        nodeCount++;
+        if (nodeCount > UFF_MAX_XML_NODES) {
+            throw new Error(`XML element count limit exceeded in '${fileName}'`);
+        }
+        if (stack.length >= UFF_MAX_XML_DEPTH) {
+            throw new Error(`XML nesting depth limit (${UFF_MAX_XML_DEPTH}) exceeded in '${fileName}'`);
+        }
+
+        const node: XmlNode = {
+            localName: stripXmlNamespacePrefix(rawTagName),
+            namespaceURI: extractXmlnsFromAttributes(attrPart, rawTagName),
+            children: [],
+            textContent: '',
+        };
+        if (stack.length === 0) {
+            if (root !== null) {
+                throw new Error(`Multiple root XML elements in '${fileName}'`);
+            }
+            root = node;
+        } else {
+            stack[stack.length - 1]!.node.children.push(node);
+        }
+        if (!selfClosing) {
+            stack.push({ node, textParts: [] });
+        }
+    }
+
+    if (stack.length !== 0 || !root) {
+        throw new Error(`Malformed or empty XML document in '${fileName}'`);
+    }
+    return root;
+}
+
+function localTagName(el: XmlNode): string {
+    return el.localName;
+}
+
+function firstChildEl(parent: XmlNode | null | undefined, localName: string): XmlNode | null {
     if (!parent) return null;
     const target = localName.toLowerCase();
     for (let i = 0; i < parent.children.length; i++) {
@@ -288,10 +502,10 @@ function firstChildEl(parent: Element | null | undefined, localName: string): El
     return null;
 }
 
-function childEls(parent: Element | null | undefined, localName: string): Element[] {
+function childEls(parent: XmlNode | null | undefined, localName: string): XmlNode[] {
     if (!parent) return [];
     const target = localName.toLowerCase();
-    const out: Element[] = [];
+    const out: XmlNode[] = [];
     for (let i = 0; i < parent.children.length; i++) {
         const c = parent.children[i]!;
         if (localTagName(c).toLowerCase() === target) out.push(c);
@@ -299,7 +513,7 @@ function childEls(parent: Element | null | undefined, localName: string): Elemen
     return out;
 }
 
-function childText(parent: Element | null | undefined, localName: string): string {
+function childText(parent: XmlNode | null | undefined, localName: string): string {
     const el = firstChildEl(parent, localName);
     return el?.textContent?.trim() ?? '';
 }
@@ -338,8 +552,7 @@ export async function parseLocalUffFile(file: File): Promise<{
     const xmlString = decoder.decode(
         await readLocalUffEntryBytes(file, rootXmlEntry.name, { maxBytes: UFF_MAX_METADATA_ENTRY_BYTES }),
     );
-    const doc = new DOMParser().parseFromString(xmlString, 'application/xml');
-    const root = doc.documentElement;
+    const root = parseUffXmlSafely(xmlString, file.name);
     if (!root || localTagName(root).toLowerCase() !== 'uff') {
         throw new Error(`Invalid WCO UFF XML root element in '${file.name}'`);
     }
@@ -391,7 +604,7 @@ export async function parseLocalUffFile(file: File): Promise<{
         const consignorCo = firstChildEl(firstChildEl(declEl, 'Consignor'), 'Company');
         const consigneeCo = firstChildEl(firstChildEl(declEl, 'Consignee'), 'Company');
         const goodsEl = firstChildEl(declEl, 'GoodsDescription');
-        const addrSummary = (addr: Element | null) =>
+        const addrSummary = (addr: XmlNode | null) =>
             [childText(addr, 'City'), childText(addr, 'State'), childText(addr, 'Country')].filter(Boolean).join(', ');
         declaration = {
             customsId: childText(declEl, 'CustomsId'),

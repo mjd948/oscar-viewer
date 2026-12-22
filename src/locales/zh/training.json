@@ -128,7 +128,7 @@
       "shortLabel": "4 · 选修专项",
       "title": "路线 4 — 选修专项扩展课程（9 个实验）",
       "subtitle": "按站点实际需求选学：16 位货物 X 光、.n42 核素/OCR/QR、移动巡检仪、通道声光联动、EML/OCR/CAS 代理、多站联邦、运行时扩展与机构 SOP、自定义大屏/平板 ABR、UPS 断电与离线演练。",
-      "roleScope": "专项模块：按需选修本站点启用的扩展能力（Cargo NII、移动 RS-350/D5、WebRelay、联邦互联、机构 SOP 或 UPS 断电演练），全程在隔离沙箱运行。"
+      "roleScope": "专项模块：按需选修本站点启用的扩展能力（Cargo NII、移动 RS-350/OSCAR-MIKE、WebRelay、联邦互联、机构 SOP 或 UPS 断电演练），全程在隔离沙箱运行。"
     }
   },
   "labs": {
@@ -222,11 +222,11 @@
       "chipLabel": "实时通道与地图",
       "title": "实时通道波形、无障碍分图、站点地图与移动巡检",
       "screenshotCaption": "实时通道视图波形与摄像头画面，配合地图（/map）上的地理配准固定通道与移动探测器 GPS 轨迹。",
-      "whyItMatters": "在核查正在进行的通行事件或追踪移动辐射巡检人员（`RS-350` / `Kromek D5`）时，通道视图（`/lane-view`）可让您同步查看 1 Hz 伽马/中子计数曲线、实时 HLS 摄像头视频流及原始每日数据文件记录，而地图 {{icon:map}}（`/map`）则将所有固定通道与移动 GPS 轨迹一目了然地呈现出来。",
+      "whyItMatters": "在核查正在进行的通行事件或追踪移动辐射巡检人员（`RS-350` / `OSCAR-MIKE`）时，通道视图（`/lane-view`）可让您同步查看 1 Hz 伽马/中子计数曲线、实时 HLS 摄像头视频流及原始每日数据文件记录，而地图 {{icon:map}}（`/map`）则将所有固定通道与移动 GPS 轨迹一目了然地呈现出来。",
       "steps": [
         "打开通道视图（`/lane-view`，或点击仪表板 {{icon:dashboard}} 上的任意通道磁贴）并在下方注入一次实时伽马报警，实时观察 1 Hz 伽马/中子计数率曲线跃升至 NSIGMA 阈值之上，同时对照实时 HLS 摄像头视频流。",
         "切换启用“显示单个探测器”以查看哪个立柱探测面板（`G1–G4` / `N1–N2`）记录到最高计数（有助于精确定位放射源在卡车上的位置）；如需将叠加曲线拆分为独立纵轴的堆叠图表，可试用“分图显示（无障碍模式）”。向下滚动还可阅读实时原始每日数据文件行（`GB`、`GS`、`GA`、`GX`）。",
-        "打开地图 {{icon:map}}（`/map`，左侧导航栏中的地图图钉图标），查看按实时状态以绿/红/橙三色编码的地理配准通道标点，切换离线 `.pmtiles` 底图或上传的站点平面图图层，并点击任意移动探测器巡检单元（`RS-350` / `Kromek D5`）追踪其 GPS 轨迹点、热点标记以及 `/lane-view` 中的 1,024 道伽马能谱。"
+        "打开地图 {{icon:map}}（`/map`，左侧导航栏中的地图图钉图标），查看按实时状态以绿/红/橙三色编码的地理配准通道标点，切换离线 `.pmtiles` 底图或上传的站点平面图图层，并点击任意移动探测器巡检单元（`RS-350` / `OSCAR-MIKE`）追踪其 GPS 轨迹点、热点标记以及 `/lane-view` 中的 1,024 道伽马能谱。"
       ],
       "keyTerms": [
         {
@@ -242,7 +242,7 @@
           "meaning": "将合并的多探测器曲线拆分为高对比度的堆叠单轴图表，帮助存在色觉差异的操作员轻松辨识每一个计数峰值。"
         },
         {
-          "term": "移动探测器巡检（`RS-350` / `Kromek D5`）",
+          "term": "移动探测器巡检（`RS-350` / `OSCAR-MIKE`）",
           "meaning": "移动式背负或手持探测设备，可在 `/map` 上实时发布 GPS 轨迹并在 `/lane-view` 中呈现 1,024 道能谱与剂量率（无卫星信号时自动回退显示 `室内 / GPS 不可用`）。"
         }
       ],
@@ -614,7 +614,7 @@
       "steps": [
         "打开 USB 备份 {{icon:usb-backups}}（`/usb-backups`），对比两种同步模式：**持续后台同步**（每 15 分钟以 `0.0 s` 通道零停机同步加密的 PostgreSQL + Parquet + `config.json` + 媒体 + 扩展，并支持重连自动追赶）与**按需巡检同步**（现场巡检时插入 NTFS USB 3.x NVMe SSD 并点击 `立即同步`）。",
         "务必遵守 2 条黄金安全准则：(1) 点击 `下载 oscar-backup-key.txt` 并将该托管密钥保存在**异地 / 与 USB 硬盘物理分离的位置**（缺少此密钥将无法解密恢复备份）；(2) 拔线前务必先点击 `安全弹出 USB 硬盘` 并等待显示 `SAFE_TO_UNPLUG`（或者在现场笔记本上运行 `COPY-TO-ANOTHER-DRIVE.bat` / `./copy-to-another-drive.sh` 将增量数据镜像复制到第二块硬盘）。",
-        "掌握**冷机整机硬件更换（Cold-Iron Hardware Replacement）**：打开用户与访问权限 {{icon:users}} -> 备份与硬件更换检查清单，使用 `oscar-<version>-autoinstall-usb-creator.zip` 制作物理隔离的 Ubuntu 24.04/26.04 LTS 自动安装 U 盘（视频 `#31`，该工具还会生成一份本地打印版**技术员交接单页 PDF**，绝不存入 U 盘），随后执行单条恢复命令：`sudo bash oscar.sh usb-backup restore --source <usb-path> --key-file oscar-backup-key.txt`。"
+        "掌握**冷机整机硬件更换（Cold-Iron Hardware Replacement）**：打开用户与访问权限 {{icon:users}} -> 备份与硬件更换检查清单，使用原生 **OSCAR Installer & Imager**（`oscar-ctl image`，视频 `#31`，同时生成本地双面 2 页**技术员交接单 PDF**，绝不存入 U 盘）制作物理隔离的 Ubuntu 26.04/24.04 LTS 自动安装 U 盘，随后执行单条恢复命令：`sudo bash oscar.sh usb-backup restore --source <usb-path> --key-file oscar-backup-key.txt`。"
       ],
       "keyTerms": [
         {
@@ -776,18 +776,18 @@
     },
     "adm-mobile-detectors": {
       "chipLabel": "移动巡检",
-      "title": "配置与监控移动辐射探测器（RS-350 与 Kromek D5）",
+      "title": "配置与监控移动辐射探测器（RS-350 与 OSCAR-MIKE 手机）",
       "screenshotCaption": "移动探测器系统在地图（/map）上的实时 GPS 轨迹点与 Cs-137 热点标记，配合通道视图（/lane-view）中的 1,024 道伽马能谱。",
-      "whyItMatters": "背负式与手持式移动巡检设备（`RS-350 Backpack` 与 `Kromek D5 / OSCAR-MIKE`）作为专用的 `Mobile Detector System` 通道运行，不启用固定通道摄像头或超时占用故障检测，可将实时 GPS 轨迹推送至地图 {{icon:map}} 并将 1,024 道能谱推送至 `/lane-view`。",
+      "whyItMatters": "背负式与手持式移动巡检设备（`RS-350 Backpack` 与 `OSCAR-MIKE 手机`）作为专用的 `Mobile Detector System` 通道运行，不启用固定通道摄像头或超时占用故障检测，可将实时 GPS 轨迹推送至地图 {{icon:map}} 并将 1,024 道能谱推送至 `/lane-view`。",
       "steps": [
-        "打开分屏管理控制台 {{icon:split-admin}} -> 移动探测器选项卡，点击添加移动探测器并创建 `PatrolRS350`（`RS-350 Backpack`，`127.0.0.1:10110`）；此处同样支持 `Kromek D5` 与 `OSCAR-MIKE 手机`。",
+        "打开分屏管理控制台 {{icon:split-admin}} -> 移动探测器选项卡，点击添加移动探测器并创建 `PatrolRS350`（`RS-350 Backpack`，`127.0.0.1:10110`）；此处同样支持 `OSCAR-MIKE 手机`。",
         "点击创建（启用自动启动），让 `PatrolRS350` 以 1 Hz 流式发送 ANSI N42.42 帧，无需固定龙门摄像头。",
         "点击 `返回查看器页面`，打开地图 {{icon:map}}（`/map`）观看实时 GPS 轨迹与周期性 `Cs-137` 热点报警，随后进入 `/lane-view` 查看 1,024 道伽马能谱（`662 keV` 光电峰）与实时剂量率。"
       ],
       "keyTerms": [
         {
           "term": "`MobileDetectorSystem` 模块",
-          "meaning": "OSCAR 专为移动巡检设备（`RS-350` / `Kromek D5`）设计的一等公民通道类型，自动隐藏固定通道摄像头、OCR、WebRelay 与超时占用配置。"
+          "meaning": "OSCAR 专为移动巡检设备（`RS-350` / `OSCAR-MIKE`）设计的一等公民通道类型，自动隐藏固定通道摄像头、OCR、WebRelay 与超时占用配置。"
         },
         {
           "term": "1,024 道 ANSI N42.42 能谱",

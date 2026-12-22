@@ -198,26 +198,4 @@ export const WIDGET_REGISTRY: Record<WidgetType, WidgetRegistryEntry> = {
     },
 };
 
-/** Curated icon set for custom dashboards (navigation drawer + Add Page dialog). */
-export const PAGE_ICONS: Record<string, React.ReactNode> = {
-    dashboard: <DashboardRoundedIcon/>,
-    warning: <WarningRoundedIcon/>,
-    map: <LocationOnRoundedIcon/>,
-    mediation: <MediationIcon/>,
-    chart: <InsertChartIcon/>,
-    grid: <GridViewRoundedIcon/>,
-    video: <VideocamRoundedIcon/>,
-    table: <TableRowsRoundedIcon/>,
-    globe: <PublicRoundedIcon/>,
-    star: <StarRoundedIcon/>,
-    bolt: <BoltRoundedIcon/>,
-    shield: <ShieldRoundedIcon/>,
-    lane: <DirectionsCarRoundedIcon/>,
-    health: <HealthAndSafetyRoundedIcon/>,
-    report: <SummarizeRoundedIcon/>,
-    transfer: <QrCodeScannerRoundedIcon/>,
-};
-
-export function getPageIcon(iconKey: string | undefined): React.ReactNode {
-    return PAGE_ICONS[iconKey ?? ''] ?? <GridViewRoundedIcon/>;
-}
+export {PAGE_ICONS, getPageIcon} from "./PageIcons";

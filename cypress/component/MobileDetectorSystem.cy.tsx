@@ -37,9 +37,6 @@ import {
 } from "../../src/app/_components/maps/MapUtils";
 import {
     ALARM_DEF,
-    D5_RAD_STATUS_DEF,
-    D5_RADIOMETRICS_REPORT_DEF,
-    D5_SPECTRUM_BINS_DEF,
     DOSE_DEF,
     DURATION_DEF,
     GAMMA_COUNT_DEF,
@@ -51,9 +48,7 @@ import {
 } from "../../src/lib/data/Constants";
 import {
     alarmsOnlyThroughOccupancy,
-    isD5SpectrumDataStream,
     isDeviceStatusDataStream,
-    isKromekD5Lane,
     isLiveAlarmMobileLane,
     isMobileDetectorLane,
     isPhoneDetectorLane,
@@ -181,12 +176,12 @@ describe("mobile detector identification, indoor liveness, and RS-350 status cla
         };
 
         const gpsWalkerFallbackEntry: any = {
-            laneName: "Walker D5",
-            isRS350Backpack: false,
+            laneName: "Walker RS350",
+            isRS350Backpack: true,
             laneSystem: {
                 properties: {
                     properties: {
-                        uid: "urn:osh:system:lane:walker-d5",
+                        uid: "urn:osh:system:lane:walker-rs350",
                     },
                 },
             },
@@ -201,9 +196,13 @@ describe("mobile detector identification, indoor liveness, and RS-350 status cla
                 },
                 {
                     properties: {
-                        id: "ds-d5-spec",
-                        outputName: "spectrum",
-                        observedProperties: [{definition: D5_SPECTRUM_BINS_DEF}],
+                        id: "ds-rs350-fg",
+                        outputName: "foregroundReport",
+                        observedProperties: [
+                            {definition: DURATION_DEF},
+                            {definition: LINEARSPEC_DEF},
+                            {definition: DOSE_DEF},
+                        ],
                     },
                 },
             ],
@@ -278,8 +277,7 @@ describe("mobile detector identification, indoor liveness, and RS-350 status cla
 
         expect(isMobileDetectorLane(explicitMobileEntry)).to.equal(true);
         expect(isMobileDetectorLane(gpsWalkerFallbackEntry)).to.equal(true);
-        expect(isKromekD5Lane(gpsWalkerFallbackEntry)).to.equal(true);
-        expect(isD5SpectrumDataStream(gpsWalkerFallbackEntry.datastreams[1])).to.equal(true);
+        expect(isSpectroscopicDetectorLane(gpsWalkerFallbackEntry)).to.equal(true);
 
         // Fixed RS-350 with camera is NEVER misclassified as mobile, yet remains spectroscopic
         expect(isMobileDetectorLane(fixedRs350PortalWithCamera)).to.equal(false);
@@ -492,53 +490,49 @@ describe("mobile detector identification, indoor liveness, and RS-350 status cla
         expect(iconMarkup).to.include(escapeHtml(xssLane));
     });
 
-    it("renders MobileDetectorSummaryCard indoor GPS fallback and updates live D5 telemetry", () => {
-        const radSource = makeFakeRealtimeSource();
-        const specSource = makeFakeRealtimeSource();
-        const d5Entry: any = {
-            laneName: "D5 Walker 2",
+    it("renders MobileDetectorSummaryCard indoor GPS fallback and updates live RS-350 / phone telemetry", () => {
+        const gammaSource = makeFakeRealtimeSource();
+        const phoneEntry: any = {
+            laneName: "Phone Walker 2",
             isRS350Backpack: false,
             laneSystem: {
                 properties: {
                     properties: {
-                        uid: "urn:osh:system:lane:d5-02",
+                        uid: "urn:osh:system:lane:phone-02",
                         definition: MOBILE_DETECTOR_SYSTEM_DEF,
                     },
                 },
             },
-            systems: [],
+            systems: [
+                {
+                    properties: {
+                        properties: {
+                            uid: "urn:osh:sensor:phone:phone-02",
+                        },
+                    },
+                },
+            ],
             datastreams: [
                 {
                     properties: {
-                        id: "ds-d5-rad",
-                        outputName: "kromekSerialRadiometricStatusReport",
-                        observedProperties: [{definition: D5_RAD_STATUS_DEF}],
-                    },
-                },
-                {
-                    properties: {
-                        id: "ds-d5-spec",
-                        outputName: "spectrum",
-                        observedProperties: [{definition: D5_SPECTRUM_BINS_DEF}],
+                        id: "ds-phone-gamma",
+                        outputName: "gammaCounts",
+                        observedProperties: [
+                            {definition: ALARM_DEF},
+                            {definition: GAMMA_COUNT_DEF},
+                            {definition: DOSE_DEF},
+                        ],
                     },
                 },
             ],
             datasourcesRealtime: [
                 {
-                    properties: {resource: "/datastreams/ds-d5-rad/observations", mqttOpts: {}},
-                    subscribe: radSource.subscribe.bind(radSource),
-                    unsubscribe: radSource.unsubscribe.bind(radSource),
-                    connect: radSource.connect,
-                    disconnect: radSource.disconnect,
-                    isConnected: radSource.isConnected,
-                },
-                {
-                    properties: {resource: "/datastreams/ds-d5-spec/observations", mqttOpts: {}},
-                    subscribe: specSource.subscribe.bind(specSource),
-                    unsubscribe: specSource.unsubscribe.bind(specSource),
-                    connect: specSource.connect,
-                    disconnect: specSource.disconnect,
-                    isConnected: specSource.isConnected,
+                    properties: {resource: "/datastreams/ds-phone-gamma/observations", mqttOpts: {}},
+                    subscribe: gammaSource.subscribe.bind(gammaSource),
+                    unsubscribe: gammaSource.unsubscribe.bind(gammaSource),
+                    connect: gammaSource.connect,
+                    disconnect: gammaSource.disconnect,
+                    isConnected: gammaSource.isConnected,
                 },
             ],
             controlStreams: [],
@@ -549,7 +543,7 @@ describe("mobile detector identification, indoor liveness, and RS-350 status cla
             <Provider store={store}>
                 <ThemeProvider theme={getTheme("light")}>
                     <LanguageProvider>
-                        <MobileDetectorSummaryCard entry={d5Entry} currentLane="D5 Walker 2"/>
+                        <MobileDetectorSummaryCard entry={phoneEntry} currentLane="Phone Walker 2"/>
                     </LanguageProvider>
                 </ThemeProvider>
             </Provider>,
@@ -559,8 +553,7 @@ describe("mobile detector identification, indoor liveness, and RS-350 status cla
         cy.get('[data-testid="mobile-detector-live-status-chip"]').should("contain.text", "Waiting");
 
         cy.then(() => {
-            specSource.emit({doseRate: 0.42, gammaCounts: 320, neutronCounts: 2});
-            radSource.emit({gammaCpsAlarmActive: true});
+            gammaSource.emit({alarmState: "Alarm", gammaGrossCount: 320, dose: 0.42});
         });
 
         cy.get('[data-testid="mobile-detector-live-status-chip"]').should("contain.text", "Alarm");
@@ -712,20 +705,17 @@ describe("OSCAR-MIKE phone lanes", () => {
     it("recognises a phone lane as a mobile lane that publishes live gamma alarm state", () => {
         const phone = mobileLane("Phone 1", [gammaCountsStream(), neutronCountsStream(), locationStream(), statusStream(), occupancyStream()]);
         const rs350 = mobileLane("Backpack 1", [rs350ForegroundStream(), locationStream(), statusStream(), occupancyStream()]);
-        const d5 = mobileLane("D5 1", [phoneStream("ds-d5", "kromekSerialRadiometricStatusReport", D5_RAD_STATUS_DEF), occupancyStream()]);
         const portal = {...mobileLane("Portal 1", [gammaCountsStream(), occupancyStream()]), laneSystem: {properties: {properties: {uid: "urn:osh:system:lane:portal-1"}}}};
 
         expect(isMobileDetectorLane(phone)).to.equal(true);
         expect(isLiveAlarmMobileLane(phone)).to.equal(true);
         expect(isLiveAlarmMobileLane(rs350)).to.equal(false);
-        expect(isLiveAlarmMobileLane(d5)).to.equal(false);
         expect(isLiveAlarmMobileLane(portal)).to.equal(false);
         expect(isDeviceStatusDataStream(statusStream())).to.equal(true);
         expect(isDeviceStatusDataStream(gammaCountsStream())).to.equal(false);
 
         // the occupancy sounds the alarm only where nothing alarms live
         expect(alarmsOnlyThroughOccupancy(rs350)).to.equal(true);
-        expect(alarmsOnlyThroughOccupancy(d5)).to.equal(true);
         expect(alarmsOnlyThroughOccupancy(phone)).to.equal(false);
         expect(alarmsOnlyThroughOccupancy(portal)).to.equal(false);
     });

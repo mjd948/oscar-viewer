@@ -25,6 +25,11 @@ export interface ExtUiCopy {
     confirmResetTitle: string;
     confirmResetBody: string;
     confirmResetAction: string;
+    emlVerificationEd25519: string;
+    emlVerificationAllowlist: string;
+    emlVerificationSignedJar: string;
+    emlVerificationSignedJarUnpinned: string;
+    emlVerificationAdminTrust: string;
     tabs: Record<ExtensionDomain, string>;
 }
 

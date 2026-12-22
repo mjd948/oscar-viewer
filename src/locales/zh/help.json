@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.21 操作员快速指南与术语表",
+      "dialogTitle": "OSCAR 4.5.24 操作员快速指南与术语表",
       "dialogSubtitle": "以通俗易懂的方式说明控制台工作流、多格式报告以及通道式辐射监测术语。",
       "tabs": {
         "pages": "控制台页面",
@@ -77,7 +77,7 @@
           "title": "管理控制台 (`/admin`)",
           "summary": "统一管理员工作区（取代旧版 `/sensorhub/admin`），提供通道与 CSV 同步、OSCAR Service、移动探测器、地理配准站点图、全部模块生命周期与多语言手册，以及 4 级零密钥站点架构与网络参考导出。",
           "troubleshooting": [
-            "通道门或移动探测器（`Rapiscan`、`Aspect`、`RS-350`、`Kromek D5`、`OSCAR-MIKE`）离线：检查服务器到设备的静态 IP 与端口连通性（`Rapiscan :1600`、`Aspect Modbus :502`、`RS-350`、手机端 `mobile-ingest` 角色）及 `/health?tab=diagnostics`。",
+            "通道门或移动探测器（`Rapiscan`、`Aspect`、`RS-350`、`OSCAR-MIKE`）离线：检查服务器到设备的静态 IP 与端口连通性（`Rapiscan :1600`、`Aspect Modbus :502`、`RS-350`、手机端 `mobile-ingest` 角色）及 `/health?tab=diagnostics`。",
             "Ubuntu 自动安装 U 盘提示 `No disk found`：保持 UEFI Secure Boot 开启，仅在看不到内置 SSD 时将存储控制器由 `Intel VMD` / `RAID On` 改为 `AHCI / NVMe`。切勿切换为 Legacy/CSM 或清除 `PK` 密钥。"
           ]
         }
@@ -234,7 +234,7 @@
         },
         {
           "term": "移动探测器系统",
-          "meaning": "面向巡检便携式辐射监测仪（`RS-350 Backpack` ANSI N42.42 与 `Kromek D5, OSCAR-MIKE Phone`）的专用系统模块。在 `/map` 上显示实时 GPS 巡检轨迹与地理配准报警图钉，在 `/lane-view` 中呈现 1,024 道伽马能谱和剂量率遥测数据（含 `室内 / GPS 不可用` 回退状态），并自动隐藏固定通道专用的摄像头、OCR、WebRelay 和超时通行选项。"
+          "meaning": "面向巡检便携式辐射监测仪（`RS-350 Backpack` ANSI N42.42 与 `OSCAR-MIKE Phone`）的专用系统模块。在 `/map` 上显示实时 GPS 巡检轨迹与地理配准报警图钉，在 `/lane-view` 中呈现 1,024 道伽马能谱和剂量率遥测数据（含 `室内 / GPS 不可用` 回退状态），并自动隐藏固定通道专用的摄像头、OCR、WebRelay 和超时通行选项。"
         },
         {
           "term": "UPS（不间断电源）与受控优雅关机",
@@ -301,7 +301,7 @@
       "adminLinkLabel": "打开 SensorHub 管理界面与内置操作员手册 (/admin/)",
       "adminLinkDesc": "需要管理员登录。选择 OSCAR Service 或任意传感器模块，打开其 README 标签页即可阅读本地化手册。",
       "videoGuidesLinkLabel": "打开 OSCAR 操作视频指南 (`ORNL/oscar-video-guides`)",
-      "videoGuidesLinkDesc": "包含 44 个精简（< 2 分钟）配音/字幕录屏教程，涵盖 Ubuntu Server 裸机自动安装 U 盘（推荐生产部署）、手动 Ubuntu Server 及 Windows 11 + WSL 2 现场部署、零信任联邦中心、原生 UPS 监控与优雅受控关机、预测性子系统健康、维护前后验证与批量维护处置 (/health)、操作员评估与批量研判监督 (/national-view、/users)、多年期运营分析与跨站设备群基准对比 (/national-view)、可视化 20 条预测性维护规则编辑器与零 SSH 主机管理 (/extensions、/health)、启动与使用实操培训沙箱、自定义仪表板 (/dashboards)、移动辐射探测器（RS-350 与 Kromek D5）、按通道 WebRelay RPM 声光报警控制、USB NVMe 备份、可插拔扩展、离线 .pmtiles 地图、WCO Cargo UFF 16 位 X 射线查验、通道配置、研判流程、EML、车辆 OCR、用户与通行密钥、多站点联邦、支持诊断包以及多格式报告。",
+      "videoGuidesLinkDesc": "包含 44 个精简（< 2 分钟）配音/字幕录屏教程，涵盖 Ubuntu Server 裸机自动安装 U 盘（推荐生产部署）、手动 Ubuntu Server 及 Windows 11 + WSL 2 现场部署、零信任联邦中心、原生 UPS 监控与优雅受控关机、预测性子系统健康、维护前后验证与批量维护处置 (/health)、操作员评估与批量研判监督 (/national-view、/users)、多年期运营分析与跨站设备群基准对比 (/national-view)、可视化 20 条预测性维护规则编辑器与零 SSH 主机管理 (/extensions、/health)、启动与使用实操培训沙箱、自定义仪表板 (/dashboards)、移动辐射探测器（RS-350 与 OSCAR-MIKE 手机）、按通道 WebRelay RPM 声光报警控制、USB NVMe 备份、可插拔扩展、离线 .pmtiles 地图、WCO Cargo UFF 16 位 X 射线查验、通道配置、研判流程、EML、车辆 OCR、用户与通行密钥、多站点联邦、支持诊断包以及多格式报告。",
       "supportBundleTitle": "故障排查与支持诊断包 (`.zip`)",
       "supportBundleDesc": "一键下载单个诊断 `.zip` 压缩包，整合近期浏览器控制台/网络诊断信息、OSCAR 服务器日志、模块运行状态及 JVM/存储健康数据。如果服务器无法访问或未能启动，请在主机上运行 `./oscar.sh support-bundle`（Linux）或 `oscar.bat support-bundle`（Windows）。",
       "supportBundlePrivacyNote": "隐私与安全：仅用于排查技术故障；密码、令牌、会话 Cookie、RTSP 凭据和私钥均会自动脱敏清除。",
@@ -342,6 +342,39 @@
       "viewWhatsNewAfterUpgradeBtn": "重新加载并查看新增功能"
     },
     "releases": {
+      "4.5.24": {
+        "title": "OSCAR 4.5.24 (Gelato) — 原生 OSCAR Installer & Imager、内置 oscar-ctl 与 Ed25519 签名清单跟踪",
+        "subtitle": "推出基于 Wails v3 的原生跨平台 OSCAR Installer & Imager 桌面应用（11 种语言 + RTL、最小权限模式、本机安装与 UEFI Secure Boot 自动安装 U 盘），默认启用内置静态 Go 工具 oscar-ctl，并通过 Ed25519 签名的 imager-manifest.json 实时跟踪版本与 Ubuntu LTS。",
+        "items": {
+          "native-installer-imager-and-oscar-ctl": {
+            "title": "原生 OSCAR Installer & Imager 应用、内置 oscar-ctl 二进制与 Ed25519 清单跟踪",
+            "summary": "以基于 Wails v3、运行于最小权限模式且支持全部 11 种语言（含阿拉伯语/乌尔都语 RTL）的原生跨平台 OSCAR Installer & Imager 桌面应用（.exe、.dmg、.deb、.AppImage）取代 10,466 行旧版浏览器/脚本/WinForms 安装程序。支持本机一键安装与升级、Dedicated Server 与 Standalone Desktop UEFI Secure Boot 自动安装 U 盘制作，以及本地双面 2 页技术员交接 PDF。内置静态 Go 二进制 oscar-ctl 并默认启用原生调度，涵盖 create-autoinstall-usb/image、refresh-tls（保持 SPKI 指纹连续性）、verify-bundle、verify-signature、tls-ensure、tls-inspect 与 locales，并由 Ed25519 签名的 imager-manifest.json 实时跟踪 OSCAR 版本与 Ubuntu LTS。",
+            "routeLabel": "打开主机与基础设施"
+          }
+        }
+      },
+      "4.5.23": {
+        "title": "OSCAR 4.5.23 (Gelato) — 模块化核心架构、看板与图表优化、解析器加固与 TLS SPKI 连续性",
+        "subtitle": "修复分组看板首页实时告警竞态与 /lane-view 布局抖动，新增前端初始包体积 CI 门禁，在计划证书续期中保持移动 TLS SPKI 指纹连续性，加固外部解析器并支持可选 SIEM syslog-over-TLS 转发。",
+        "items": {
+          "modular-polish-and-hardening": {
+            "title": "稳健的分组实时看板、零跳动图表、抗攻击解析器与平滑 TLS 证书续期",
+            "summary": "在保持零行为变更的前提下，将存储、后端服务、会话认证与 Viewer 中的九个大型单文件模块拆分为职责清晰的子模块并补齐特征测试。修复多工位并发裁决下分组看板第 0 页实时告警短暂丢失竞态，消除 /lane-view 长期健康折叠区的垂直跳动，并在 CI 中强制执行首屏 JS 包体积预算。在计划执行 refresh-tls 时默认复用叶证书密钥以保持移动端 SPKI 固定有效（支持 --rotate-key / -RotateKey 强制轮换），修复二级本地根 CA 的移动 QR SPKI 配对，全面加固 Cargo UFF、.spe/.chn、CSV 通道导入及车队 JSON 解析器，并新增默认关闭的可选 RFC 5424/5425 SIEM syslog-over-TLS 审计转发。",
+            "routeLabel": "打开系统健康状态"
+          }
+        }
+      },
+      "4.5.22": {
+        "title": "OSCAR 4.5.22 (Gelato) — 精简驱动架构、全面依赖升级、安全 CI 与硬件容量指南更新",
+        "subtitle": "退役闲置传感器驱动、启用显式 Gradle 模块白名单、完成 JAXB 4 / OpenCSV 5 / TypeScript 7 / redux-persist 6 迁移、新增 Java CodeQL / CycloneDX SBOM / Trivy 发布门禁并更新视频 #33。",
+        "items": {
+          "build-graph-deps-and-security-ci": {
+            "title": "精简 RS-350 + OSCAR-MIKE 移动探测器、现代依赖栈与自动化供应链安全",
+            "summary": "退役闲置的 Proximity、Z-Wave、T-Star 及直连串口 Kromek D3S/D5 子项目，使 /admin/ 移动探测器界面清晰提供 RS-350 背负式与 OSCAR-MIKE 手机（独立 D5 手持 RIID 仍通过二次查验上传 .n42 文件，且历史冷归档 Parquet 保持 100% 可读）。以显式白名单替代 Gradle 通配符发现，升级 JAXB 4、OpenCSV 5、TypeScript 7、redux-persist 6、hls.js 与 Cypress 16.6（所有仓库 0 个未关闭 Dependabot PR），新增 Java CodeQL、Dependency Review、CycloneDX SBOM、Trivy CVE 扫描及 Latest+N-1 发布资产保留策略，并更新硬件规格说明（16 GiB 标准版对比 50 通道 + OCR/UFF 推荐 32 GiB）及视频 #33。",
+            "routeLabel": "打开移动探测器管理"
+          }
+        }
+      },
       "4.5.21": {
         "title": "OSCAR 4.5.21 (Gelato) — EML 运行时信任边界加固、二维码对话框优化与 11 语言媒体更新",
         "subtitle": "强制固定 EML 信任锚、UTF-8/UTF-16 故障关闭 XML 预扫描、有界 EML 评估超时、修复二维码配对按钮布局，并同步 76 张手册截图与 11 语言视频指南。",
@@ -762,16 +795,16 @@
         "summary": "打开用户与访问 -> 系统更新 (/users?tab=update)，无需 GitHub 登录或令牌即可匿名检查官方 ORNL/oscar GitHub Releases，校验 SHA-256 摘要，安装至全新同级目录（带自动回滚），或上传离线气隙 .zip 安装包。"
       },
       "31-bare-metal-autoinstall-usb-creator": {
-        "title": "制作离线 Ubuntu 24.04/26.04 LTS 自动安装 U 盘（Server 与 Desktop 模式）",
-        "summary": "在 Windows 11 或 Ubuntu 上通过桌面 GUI、终端 TUI 或 CLI 运行独立的 oscar-4.5.10-autoinstall-usb-creator.zip，构建无界面 Ubuntu Server（server，默认）或带本地 Firefox 的独立 Ubuntu Desktop（desktop，oscarop）安装盘，组合 Ubuntu 24.04/26.04 LTS ISO、oscar-4.5.10-ubuntu-x86_64-offline-full.zip、PBKDF2 管理员密码、lanes.csv 自动初始化及本地技术人员交接单 PDF。"
+        "title": "本机部署 OSCAR 或制作裸机自动安装 U 盘（11 语言原生 OSCAR Installer & Imager）",
+        "summary": "在最小权限模式下运行原生跨平台 OSCAR Installer & Imager 桌面应用（.exe、.dmg、.deb、.AppImage，支持全部 11 种语言及 RTL）或内置 oscar-ctl image（oscar.sh create-autoinstall-usb），可在本机直接安装/升级 OSCAR，或制作通过 Ed25519 签名 imager-manifest.json 校验的 Ubuntu 26.04/24.04 LTS UEFI Secure Boot 专用服务器或独立桌面自动安装 U 盘，含 lanes.csv 自动初始化与可打印双面 2 页交接单 PDF。"
       },
       "32-custom-widget-dashboards": {
         "title": "构建、定制与共享自定义组件仪表板",
         "summary": "打开自定义仪表板 (/dashboards) 启动预设模板（多通道大屏监控或报警与地图总览），在 <= 4 路实时视频与 <= 6 个实时图表的安全上限内编排组件，并导出或导入经校验的 JSON 布局。"
       },
       "33-mobile-radiation-detectors": {
-        "title": "配置并监控移动辐射探测器（RS-350 与 Kromek D5）",
-        "summary": "在 SensorHub 管理界面配置移动探测器系统（RS-350 背负式或 Kromek D5 / OSCAR-MIKE 手持巡检仪），在地图 (/map) 上追踪实时 GPS 巡检轨迹与热点报警，并在通道视图 (/lane-view) 中查验 1,024 道伽马能谱和室内回退状态。"
+        "title": "配置并监控移动辐射探测器（RS-350 与 OSCAR-MIKE 手机）",
+        "summary": "在 SensorHub 管理界面配置移动探测器系统（RS-350 背负式或 OSCAR-MIKE 手机 手持巡检仪），在地图 (/map) 上追踪实时 GPS 巡检轨迹与热点报警，并在通道视图 (/lane-view) 中查验 1,024 道伽马能谱和室内回退状态。"
       },
       "34-start-training-sandbox-and-academy": {
         "title": "启动培训沙箱并开启首个引导式实训学院实验",

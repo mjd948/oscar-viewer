@@ -161,7 +161,7 @@ export const VIDEO_GUIDES_CATALOG: readonly VideoGuideEntry[] = [
     makeGuide('28', '28-hands-on-training-sandbox', 'C', '100.6s', '4151.4 KiB'),
     makeGuide('29', '29-lane-webrelay-lights-and-sound', 'C', '44.5s', '2787.6 KiB'),
     makeGuide('30', '30-zero-login-github-system-update', 'C', '42s', '2080.7 KiB'),
-    makeGuide('31', '31-bare-metal-autoinstall-usb-creator', 'A', '67s', '1764.6 KiB'),
+    makeGuide('31', '31-bare-metal-autoinstall-usb-creator', 'A', '58.5s', '2020.6 KiB'),
     makeGuide('32', '32-custom-widget-dashboards', 'C', '38.5s', '4743.3 KiB'),
     makeGuide('33', '33-mobile-radiation-detectors', 'C', '37.5s', '2929.7 KiB'),
     makeGuide('34', '34-start-training-sandbox-and-academy', 'C', '47.5s', '3743.8 KiB'),

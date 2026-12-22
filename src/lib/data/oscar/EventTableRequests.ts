@@ -255,6 +255,18 @@ export interface UseAbortableEventQueriesArgs {
     prefetchNextPage?: boolean;
     pageChangeDebounceMs?: number;
     cachedSnapshot?: HydratedEventQuerySnapshot | null;
+    /**
+     * Optional Page-0 merge callback invoked when a `fetchPage(0)` request resolves,
+     * allowing the caller to preserve live MQTT arrivals received during the in-flight
+     * fetch or within a short commit-lag grace window without wiping them from the DOM.
+     */
+    mergePageZeroRows?: (fetchedRows: EventTableData[], fetchStartedAtMs: number) => EventTableData[];
+    /**
+     * Optional floor for `refreshCounts` when live MQTT arrivals arrived during an
+     * in-flight count fetch (or within the commit-lag grace window), preventing `rowCount`
+     * from dropping below visible preserved Page-0 arrivals.
+     */
+    minLiveRowCountForFetch?: (countStartedAtMs: number) => number;
     fetchPlanRows: (
         plan: EventQueryPlan,
         limit: number,
@@ -405,6 +417,8 @@ export function useAbortableEventQueries({
     prefetchNextPage = false,
     pageChangeDebounceMs = DEFAULT_PAGE_CHANGE_DEBOUNCE_MS,
     cachedSnapshot = null,
+    mergePageZeroRows,
+    minLiveRowCountForFetch,
     fetchPlanRows,
 }: UseAbortableEventQueriesArgs): UseAbortableEventQueriesResult {
     const [rows, setRows] = useState<EventTableData[]>(() => cachedSnapshot?.rows ?? []);
@@ -458,9 +472,13 @@ export function useAbortableEventQueries({
     const rowFilterRef = useRef(rowFilter);
     const sortComparatorRef = useRef(sortComparator);
     const extraFetchRowsRef = useRef(extraFetchRows);
+    const mergePageZeroRowsRef = useRef(mergePageZeroRows);
+    const minLiveRowCountForFetchRef = useRef(minLiveRowCountForFetch);
     rowFilterRef.current = rowFilter;
     sortComparatorRef.current = sortComparator;
     extraFetchRowsRef.current = extraFetchRows;
+    mergePageZeroRowsRef.current = mergePageZeroRows;
+    minLiveRowCountForFetchRef.current = minLiveRowCountForFetch;
 
     const updateRowCount = useCallback<Dispatch<SetStateAction<number>>>((action) => {
         setRowCount(previous => {
@@ -603,6 +621,7 @@ export function useAbortableEventQueries({
         }
 
         const requestId = ++countRequestRef.current;
+        const countStartedAtMs = Date.now();
         const controller = new AbortController();
         countAbortRef.current = controller;
         const countPromise = runWithConcurrency(
@@ -622,7 +641,12 @@ export function useAbortableEventQueries({
         try {
             const counts = await countPromise;
             if (controller.signal.aborted || requestId !== countRequestRef.current) return;
-            const total = counts.reduce((sum, count) => sum + count, 0);
+            let total = counts.reduce((sum, count) => sum + count, 0);
+            const minLiveCount = minLiveRowCountForFetchRef.current?.(countStartedAtMs) ?? 0;
+            if (minLiveCount > 0) {
+                const visiblePageZeroFloor = renderedPageRef.current === 0 ? rowsLengthRef.current : 0;
+                total = Math.max(total, minLiveCount, visiblePageZeroFloor);
+            }
             settledTotalCountRef.current = {snapshotKey, filterKey, total};
             lastKnownCountByFilterRef.current.set(filterKey, total);
             countSettledRef.current = true;
@@ -771,6 +795,7 @@ export function useAbortableEventQueries({
             return;
         }
 
+        const fetchStartedAtMs = Date.now();
         const controller = new AbortController();
         pageAbortRef.current = controller;
         loadingRef.current = true;
@@ -816,11 +841,17 @@ export function useAbortableEventQueries({
                 );
                 if (controller.signal.aborted || requestId !== pageRequestRef.current) return;
                 const deduped = deduplicateEvents(pageRows);
+                const finalRows = targetPage === 0 && mergePageZeroRowsRef.current
+                    ? mergePageZeroRowsRef.current(deduped, fetchStartedAtMs)
+                    : deduped;
                 renderedPageRef.current = targetPage;
                 currentPageRef.current = targetPage;
-                rowsLengthRef.current = deduped.length;
+                rowsLengthRef.current = finalRows.length;
                 pageQueryErrorRef.current = false;
-                setRows(deduped);
+                setRows(finalRows);
+                if (targetPage === 0 && finalRows !== deduped && finalRows.length > rowCountRef.current) {
+                    updateRowCount(previous => Math.max(previous, finalRows.length));
+                }
                 setPageQueryError(false);
                 return;
             }
@@ -940,12 +971,18 @@ export function useAbortableEventQueries({
             const activeRowFilter = filterModeActive ? rowFilterRef.current : undefined;
             const filtered = activeRowFilter ? deduped.filter(activeRowFilter) : deduped;
             const merged = filtered.sort(sortComparatorRef.current);
-            const pageSlice = merged.slice(targetPage * pageSize, required);
+            const baseSlice = merged.slice(targetPage * pageSize, required);
+            const pageSlice = targetPage === 0 && mergePageZeroRowsRef.current
+                ? mergePageZeroRowsRef.current(baseSlice, fetchStartedAtMs)
+                : baseSlice;
             renderedPageRef.current = targetPage;
             currentPageRef.current = targetPage;
             rowsLengthRef.current = pageSlice.length;
             pageQueryErrorRef.current = false;
             setRows(pageSlice);
+            if (targetPage === 0 && pageSlice !== baseSlice && pageSlice.length > rowCountRef.current) {
+                updateRowCount(previous => Math.max(previous, pageSlice.length));
+            }
             setPageQueryError(false);
         } catch (error) {
             if (

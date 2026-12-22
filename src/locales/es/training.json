@@ -128,7 +128,7 @@
       "shortLabel": "4 · Especialidades",
       "title": "Ruta 4 — Especialidades opcionales (9 talleres)",
       "subtitle": "Elija solo lo que usa su sitio: Rayos X de carga, .n42/OCR/QR, Patrullas móviles, Luces y sonido, EML/OCR/Proxy CAS, Federación multisede, Extensiones y POE org., Paneles personalizados/ABR móvil y Simulacro SAI/Sin conexión.",
-      "roleScope": "Módulos opcionales: Seleccione los talleres relevantes para su instalación (Cargo NII, RS-350/D5 móvil, WebRelay, federación, POE/extensiones o simulacro SAI) con datos aislados."
+      "roleScope": "Módulos opcionales: Seleccione los talleres relevantes para su instalación (Cargo NII, RS-350/OSCAR-MIKE móvil, WebRelay, federación, POE/extensiones o simulacro SAI) con datos aislados."
     }
   },
   "labs": {
@@ -222,11 +222,11 @@
       "chipLabel": "Carril y mapa",
       "title": "Curvas en vivo, gráficos accesibles, Mapa del sitio y patrullas móviles",
       "screenshotCaption": "Vista de carril con curvas en vivo y vídeo junto a carriles fijos y rutas GPS de detectores móviles en Mapa (/map).",
-      "whyItMatters": "Para examinar un paso activo o seguir patrullas móviles (`RS-350` / `Kromek D5`), Vista de carril (`/lane-view`) muestra trazas gamma/neutrones a 1 Hz, vídeo HLS en vivo y líneas del archivo diario, mientras Mapa {{icon:map}} (`/map`) muestra todos los pórticos y trazas GPS.",
+      "whyItMatters": "Para examinar un paso activo o seguir patrullas móviles (`RS-350` / `OSCAR-MIKE`), Vista de carril (`/lane-view`) muestra trazas gamma/neutrones a 1 Hz, vídeo HLS en vivo y líneas del archivo diario, mientras Mapa {{icon:map}} (`/map`) muestra todos los pórticos y trazas GPS.",
       "steps": [
         "Abra Vista de carril (`/lane-view` o pulse cualquier carril en Panel {{icon:dashboard}}) e inyecte abajo una Alarma Gamma para ver en vivo el pico gamma/neutrones sobre el umbral NSIGMA junto al vídeo HLS.",
         "Active `Mostrar detectores individuales` para identificar qué panel (`G1–G4` / `N1–N2`) registró el pico más alto y pruebe `Gráficos separados (Accesibilidad)` para trazas apiladas de alto contraste. Revise abajo las líneas del archivo diario (`GB`, `GS`, `GA`, `GX`).",
-        "Abra Mapa {{icon:map}} (`/map`) para ver marcadores georreferenciados en vivo, cambiar entre capas `.pmtiles` sin conexión o plano del sitio, y seguir patrullas móviles (`RS-350` / `Kromek D5`) con su rastro GPS y espectro de 1.024 canales en `/lane-view`."
+        "Abra Mapa {{icon:map}} (`/map`) para ver marcadores georreferenciados en vivo, cambiar entre capas `.pmtiles` sin conexión o plano del sitio, y seguir patrullas móviles (`RS-350` / `OSCAR-MIKE`) con su rastro GPS y espectro de 1.024 canales en `/lane-view`."
       ],
       "keyTerms": [
         {
@@ -242,7 +242,7 @@
           "meaning": "Separa las trazas de cada detector en gráficos individuales apilados de alto contraste."
         },
         {
-          "term": "Patrulla móvil (`RS-350` / `Kromek D5`)",
+          "term": "Patrulla móvil (`RS-350` / `OSCAR-MIKE`)",
           "meaning": "Unidad portátil con ruta GPS en vivo en `/map` y espectro de 1.024 canales en `/lane-view` (aun en interiores sin GPS)."
         }
       ],
@@ -614,7 +614,7 @@
       "steps": [
         "Abra Copias USB {{icon:usb-backups}} (`/usb-backups`) y compare **Sincronización continua** (cada 15 min con `0.0 s` de corte y puesta al día automática al reconectar) frente a **Sincronización ocasional** en visitas técnicas.",
         "Siga las 2 reglas de oro: (1) descargue y guarde `oscar-backup-key.txt` **fuera de la unidad USB**, y (2) pulse SIEMPRE `Expulsar unidad USB de forma segura` y espere `SAFE_TO_UNPLUG` antes de desconectar el cable.",
-        "Para reemplazo total de servidor, revise la lista en Usuarios y acceso {{icon:users}}, cree el USB sin conexión con `oscar-<version>-autoinstall-usb-creator.zip` (Vídeo `#31`, con hoja PDF de entrega técnica) y ejecute `sudo bash oscar.sh usb-backup restore --source <ruta-usb> --key-file oscar-backup-key.txt`."
+        "Para reemplazo total de servidor, revise la lista en Usuarios y acceso {{icon:users}}, cree el USB sin conexión con la aplicación nativa **OSCAR Installer & Imager** (`oscar-ctl image`, Vídeo `#31`, con PDF dúplex de entrega técnica de 2 páginas) y ejecute `sudo bash oscar.sh usb-backup restore --source <ruta-usb> --key-file oscar-backup-key.txt`."
       ],
       "keyTerms": [
         {
@@ -776,11 +776,11 @@
     },
     "adm-mobile-detectors": {
       "chipLabel": "Patrullas móviles",
-      "title": "Configurar y supervisar detectores móviles de radiación (RS-350 y Kromek D5)",
+      "title": "Configurar y supervisar detectores móviles de radiación (RS-350 y Teléfono OSCAR-MIKE)",
       "screenshotCaption": "Traza GPS en vivo y marcador puntual de Cs-137 en Mapa (/map) junto al espectro gamma de 1.024 canales en Vista de carril (/lane-view).",
-      "whyItMatters": "Las unidades móviles (`RS-350 Backpack` y `Kromek D5 / OSCAR-MIKE`) operan como módulos `Mobile Detector System` sin cámaras de pórtico ni fallos de ocupación prolongada, transmitiendo rutas GPS en vivo en Mapa {{icon:map}} y espectros de 1.024 canales en `/lane-view`.",
+      "whyItMatters": "Las unidades móviles (`RS-350 Backpack` y `Teléfono OSCAR-MIKE`) operan como módulos `Mobile Detector System` sin cámaras de pórtico ni fallos de ocupación prolongada, transmitiendo rutas GPS en vivo en Mapa {{icon:map}} y espectros de 1.024 canales en `/lane-view`.",
       "steps": [
-        "Abra Consola de Administración en vista dividida {{icon:split-admin}}, abra la pestaña Detectores Móviles, pulse Añadir detector móvil y cree `PatrolRS350` (`RS-350 Backpack`, `127.0.0.1:10110`); aquí también se configuran `Kromek D5` y `Teléfono OSCAR-MIKE`.",
+        "Abra Consola de Administración en vista dividida {{icon:split-admin}}, abra la pestaña Detectores Móviles, pulse Añadir detector móvil y cree `PatrolRS350` (`RS-350 Backpack`, `127.0.0.1:10110`); aquí también se configura `Teléfono OSCAR-MIKE`.",
         "Pulse Crear (inicio automático habilitado) para que `PatrolRS350` transmita tramas ANSI N42.42 a 1 Hz sin cámaras de pórtico ni falsos fallos de ocupación prolongada.",
         "Vuelva al visor, abra Mapa {{icon:map}} (`/map`) para seguir el recorrido GPS y las alarmas de `Cs-137`, e inspeccione el espectro de 1.024 canales en `/lane-view`."
       ],

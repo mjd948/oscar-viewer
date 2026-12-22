@@ -309,7 +309,8 @@ export default function DiurnalClockHeatmap({matrix, laneLabel}: DiurnalClockHea
                     sx={{
                         alignItems: {xs: "flex-start", sm: "center"},
                         justifyContent: "space-between",
-                        flexWrap: "wrap"
+                        flexWrap: "wrap",
+                        minHeight: 32,
                     }}>
                     <Stack direction="row" spacing={1} sx={{
                         alignItems: "center"
@@ -344,14 +345,14 @@ export default function DiurnalClockHeatmap({matrix, laneLabel}: DiurnalClockHea
                         <ToggleButton
                             value="local"
                             data-testid="diurnal-tz-local"
-                            sx={{py: 0.25, px: 1, textTransform: "none", fontSize: "0.75rem"}}
+                            sx={{py: 0.25, px: 1, textTransform: "none", fontSize: "0.75rem", whiteSpace: "nowrap"}}
                         >
                             {localToggleLabel}
                         </ToggleButton>
                         <ToggleButton
                             value="utc"
                             data-testid="diurnal-tz-utc"
-                            sx={{py: 0.25, px: 1, textTransform: "none", fontSize: "0.75rem"}}
+                            sx={{py: 0.25, px: 1, textTransform: "none", fontSize: "0.75rem", whiteSpace: "nowrap"}}
                         >
                             UTC
                         </ToggleButton>
@@ -366,7 +367,8 @@ export default function DiurnalClockHeatmap({matrix, laneLabel}: DiurnalClockHea
                     sx={{
                         alignItems: {xs: "flex-start", sm: "center"},
                         justifyContent: "space-between",
-                        flexWrap: "wrap"
+                        flexWrap: "wrap",
+                        minHeight: 32,
                     }}>
                     <Chip
                         size="small"
@@ -416,13 +418,15 @@ export default function DiurnalClockHeatmap({matrix, laneLabel}: DiurnalClockHea
                 </Stack>
 
                 {/* 24-Hour Average Day Profile SVG Chart */}
-                <Box sx={{width: "100%", overflowX: "auto"}}>
+                <Box sx={{width: "100%", minHeight: svgH, overflowX: "auto"}}>
                     <svg
                         viewBox={`0 0 ${svgW} ${svgH}`}
+                        width="100%"
+                        height={svgH}
                         role="img"
                         aria-label={`${t("diagDiurnalHeatmapTitle")} — ${laneLabel} (${activeTzTag}): ${summaryText}`}
                         data-testid="diurnal-profile-chart"
-                        style={{width: "100%", height: "auto", minWidth: 420, display: "block"}}
+                        style={{width: "100%", height: svgH, minWidth: 420, display: "block"}}
                     >
                         {/* Normal Band (-10% to +10%) */}
                         <rect

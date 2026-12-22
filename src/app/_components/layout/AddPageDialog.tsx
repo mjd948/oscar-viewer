@@ -33,7 +33,7 @@ import {selectLaneMap} from "@/lib/state/OSCARLaneSlice";
 import {addPage, selectPages} from "@/lib/state/PageLayoutSlice";
 import {RootState} from "@/lib/state/Store";
 import {buildPageFromTemplate, PAGE_TEMPLATE_IDS, templateTitleKey} from "@/lib/layout/DefaultPages";
-import {PAGE_ICONS} from "./WidgetRegistry";
+import {PAGE_ICONS} from "./PageIcons";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 
 interface AddPageDialogProps {

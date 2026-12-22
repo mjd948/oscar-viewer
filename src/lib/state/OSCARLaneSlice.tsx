@@ -2,9 +2,6 @@ import {LaneMapEntry, LaneMeta} from "@/lib/data/oscar/LaneCollection";
 import {createSlice, PayloadAction} from "@reduxjs/toolkit";
 import {RootState} from "@/lib/state/Store";
 import {enableMapSet} from "immer";
-import storage from "redux-persist/es/storage";
-import {persistReducer} from "redux-persist";
-import{createTransform} from "redux-persist";
 
 enableMapSet();
 

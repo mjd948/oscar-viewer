@@ -1,3 +1,25 @@
+## 4.5.24 (2026-12-21)
+
+### Native OSCAR Installer & Imager, Embedded `oscar-ctl` & Ed25519 Manifest Tracking
+- Synchronized OSCAR Viewer metadata (`package.json`, `WhatsNewCatalog` with `CURRENT_WHATS_NEW_RELEASE_ID = '4.5.24'`), all 11 localized Operator Quick Guide `dialogTitle` strings, What's New release notes, Video Guide `#31` metadata (`58.5s`, `2020.6 KiB`) & 11-language summaries, Training Coach cold-iron recovery guidance, and Cypress specs to **OSCAR 4.5.24 (Gelato)**.
+- Highlights the native cross-platform **OSCAR Installer & Imager** desktop app (Wails v3, Least-Privilege Mode, 11 languages + RTL, Local Host Install/Upgrade + UEFI Secure Boot Autoinstall USB Imager + 2-page duplex Handover PDF, retiring 10,466 LOC of legacy USB/browser/WinForms installer scripts), the embedded static Go **`oscar-ctl`** binary with default-on native dispatch (`create-autoinstall-usb`/`image`, `refresh-tls` with SPKI continuity, `verify-bundle`, `verify-signature`, `tls-ensure`, `tls-inspect`, `locales`), and Ed25519-signed `imager-manifest.json` live release and Ubuntu LTS tracking.
+
+## 4.5.23 (2026-12-21)
+
+### Modular Viewer Architecture, Scoped Page-0 Live Arrival & `/lane-view` CLS Polish, and Bundle-Size CI Budget
+- Decomposed four large Viewer components into focused, cleanly organized modules (`SubsystemDiagnosticsConsole`, `AdjudicationDetail`, `TrainingCoachDock`, and `Navbar`, reducing the four shell files by 81.6%) and converted conditional modal/QR/Admin/Coach dialogs to lazy `next/dynamic` chunks while preserving direct `<AlarmAudio/>` mounting and all 11-language layouts.
+- Fixed the transient scoped Dashboard Page-0 live arrival race under heavy multi-station concurrent adjudication load by scope-filtering `useAdjudicationSync` to the active view's lanes and preserving in-flight / commit-lag live MQTT alarms across Page-0 fetches and count refreshes with dual-key (`occupancyObsId` + tuple) deduplication.
+- Eliminated `/lane-view` Long-Term Health `<Collapse>` layout shift (CLS) by replacing `height: "auto"` SVGs with fixed heights and reserving fixed-height skeleton slots across `LanePeerEnvelopeChart`, `DiurnalClockHeatmap` (including `whiteSpace: "nowrap"` Local/UTC toggles), `SeasonalYoyAnalysisCard`, and `EventBurstBarcode`.
+- Added a zero-dependency initial-route JS bundle-size CI gate (`scripts/check-bundle-budget.mjs`) wired into `npm run postbuild` covering all 19 exported routes and single-chunk gzip ceilings.
+- Updated `package.json`, `WhatsNewCatalog` (`CURRENT_WHATS_NEW_RELEASE_ID = '4.5.23'`), all 11 localized Operator Quick Guide `dialogTitle` strings, What's New release notes, and Cypress specs to OSCAR `4.5.23`.
+
+## 4.5.22 (2026-12-21)
+
+### Streamlined Mobile Detectors, Dependency Modernization & TypeScript 7 Migration
+- Retired live Kromek D5 mobile detector UI branches, stream matchers (`isD5RadiometricStatusDataStream`, `isD5SpectrumDataStream`, `radStatusRT`), and `d5RealtimeSpectrum` labels so `/admin/` Mobile Detectors cleanly presents **RS-350 Backpack** and **OSCAR-MIKE Phone** (while preserving historical diagnostics labels `diagEquipMobileKromekD5`, WebID DRF `Kromek-GR1-CZT`, OSCAR-MIKE Bluetooth D3S support, and Secondary Inspection `.n42` uploads for standalone handheld RIIDs).
+- Upgraded `TypeScript` `5.9.3 -> 7.1.2` (removing deprecated `tsconfig.json` `baseUrl` and `.github/dependabot.yml` ignore rule), `redux-persist` `5.10.0 -> 6.0.0` (verified with RTK `2.16.0` via new `ReduxPersistHydration.cy.ts`), `cypress` `16.6.0`, `hls.js` `1.7.5`, `stylis` `4.4.0`, and `@fontsource/roboto` `5.3.1` with zero open Dependabot PRs.
+- Updated `package.json`, `WhatsNewCatalog` (`CURRENT_WHATS_NEW_RELEASE_ID = '4.5.22'`), all 11 localized Operator Quick Guide `dialogTitle` strings, What's New release notes, Video #33 & Training Coach mobile detector strings, and Cypress specs to OSCAR `4.5.22`.
+
 ## 4.5.21 (2026-12-20)
 
 - Fixed `MobilePhonePairingDialog` row flex overflow (`flex: '1 1 180px'` + `flexShrink: 0`) so `"Generate QR & Token"` never clips inside `AdminDialog` across all 11 languages.

@@ -12,8 +12,6 @@ import type {LaneMapEntry} from "@/lib/data/oscar/LaneCollection";
 import {
     isBackgroundDataStream,
     isConnectionDataStream,
-    isD5RadiometricStatusDataStream,
-    isD5SpectrumDataStream,
     isForegroundDataStream,
     isGammaDataStream,
     isMobileDetectorLane,
@@ -29,8 +27,8 @@ import {OSCAR_SANDBOX_TELEMETRY_EVENT} from "@/lib/data/oscar/TrainingSandboxApi
 export type ConnectionState = "online" | "offline" | "unknown";
 export type TelemetryState = "active" | "clear" | "unknown";
 export type OccupancyState = "occupied" | "clear" | "unknown";
-// "heartbeat": a ~1 Hz device stream carrying no status of its own (mobile GPS, D5 radiometric
-// status). Its only job is to prove the detector is still talking; see DEVICE_SILENCE_THRESHOLD_MS.
+// "heartbeat": a ~1 Hz device stream carrying no status of its own (mobile GPS, RS-350
+// foreground/background). Its only job is to prove the detector is still talking; see DEVICE_SILENCE_THRESHOLD_MS.
 type StreamKind = "connection" | "gamma" | "neutron" | "tamper" | "occupancy" | "heartbeat";
 
 export interface ComponentHealth {
@@ -66,13 +64,13 @@ export interface LaneHealth {
     /** Newest observation time (node clock, ms) across the lane's device heartbeat streams. */
     lastDeviceDataAt?: number | null;
     /**
-     * Mobile detector lane (RS-350 backpack or Kromek D5 walker). Portal hardware fault streams
+     * Mobile detector lane (RS-350 backpack or OSCAR-MIKE phone). Portal hardware fault streams
      * and extended occupancy thresholds are not monitored on mobile detectors.
      */
     mobile?: boolean;
     /**
      * Subset of portal fault keys published by this lane when backed by a fixed spectroscopic
-     * detector (e.g. fixed RS-350 or Kromek D5 without Rapiscan/Aspect gross-count fault streams).
+     * detector (e.g. fixed RS-350 without Rapiscan/Aspect gross-count fault streams).
      * Undefined on standard portal lanes, where all four fault keys are monitored.
      */
     monitoredFaults?: FaultKey[];
@@ -123,7 +121,7 @@ const HEARTBEAT_KINDS = new Set<StreamKind>(["gamma", "neutron", "heartbeat"]);
 /**
  * RPM connection state of a lane that has device heartbeat streams. Silence wins over a
  * module's claim of "online"; an explicit "offline" from the module is always believed; fresh
- * device data proves the lane online even when no connection stream exists (Kromek D5); and a
+ * device data proves the lane online even when no connection stream exists; and a
  * lane where neither connection status nor device heartbeats have ever reported stays "unknown"
  * so unstarted/empty streams never masquerade as silent offline hardware.
  */
@@ -301,8 +299,6 @@ function streamKind(stream: any): StreamKind | null {
     if (isNeutronDataStream(stream)) return "neutron";
     if (
         isMobileGpsDataStream(stream)
-        || isD5RadiometricStatusDataStream(stream)
-        || isD5SpectrumDataStream(stream)
         || isForegroundDataStream(stream)
         || isBackgroundDataStream(stream)
     ) {
@@ -378,8 +374,6 @@ function buildLaneHealth(laneName: string, lane: LaneMapEntry): LaneHealth {
             || isTamperDataStream(stream)
             || isForegroundDataStream(stream)
             || isBackgroundDataStream(stream)
-            || isD5RadiometricStatusDataStream(stream)
-            || isD5SpectrumDataStream(stream)
             || isMobileGpsDataStream(stream)
         )
     );

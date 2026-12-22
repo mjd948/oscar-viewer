@@ -28,7 +28,6 @@ import React, {useCallback, useContext, useEffect, useRef, useState} from "react
 import {
     isDailyFileDataStream,
     isGammaDataStream,
-    isKromekD5Lane,
     isMobileDetectorLane,
     isNeutronDataStream,
     isPhoneDetectorLane,
@@ -42,7 +41,7 @@ import ConSysApi from "osh-js/source/core/datasource/consysapi/ConSysApi.datasou
 import StatusTable from "../_components/lane-view/StatusTable";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import RS350BackpackView from "../_components/lane-view/RS350BackpackView";
-import KromekD5LaneView, {PhoneDetectorLaneView} from "../_components/lane-view/MobileDetectorView";
+import {PhoneDetectorLaneView} from "../_components/lane-view/MobileDetectorView";
 import DailyFileMessage from "@/app/_components/lane-view/DailyFileMessage";
 import LaneLongTermHealthSection from "@/app/_components/lane-view/LaneLongTermHealthSection";
 
@@ -234,7 +233,6 @@ export default function LaneViewPage() {
     }, [collectDataSources]);
 
     const isMobileLane = Boolean(entry && isMobileDetectorLane(entry));
-    const isD5Lane = Boolean(entry && isKromekD5Lane(entry));
     const isPhoneLane = Boolean(entry && isPhoneDetectorLane(entry));
 
     return (
@@ -293,15 +291,6 @@ export default function LaneViewPage() {
                 </Grid>
             ) : entry?.isRS350Backpack ? (
                 <RS350BackpackView entry={entry} currentLane={currentLane} laneMap={laneMap}/>
-            ) : isD5Lane && entry ? (
-                <>
-                    {dataSourcesByLane && dataSourcesByLane.dailyFileRT.length > 0 && (
-                        <Grid size={12}>
-                            <DailyFileMessage dataSourcesByLane={dataSourcesByLane}/>
-                        </Grid>
-                    )}
-                    <KromekD5LaneView entry={entry} currentLane={currentLane} laneMap={laneMap}/>
-                </>
             ) : isPhoneLane && entry ? (
                 <>
                     {dataSourcesByLane && dataSourcesByLane.dailyFileRT.length > 0 && (
