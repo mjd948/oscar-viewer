@@ -675,4 +675,620 @@ describe('Unified OSCAR /admin Console', () => {
         cy.get('[role="listbox"]').should('contain.text', 'update');
         cy.get('[role="listbox"]').should('not.contain.text', 'system_update');
     });
+
+    it('renders RPM & camera connection errors instead of green STARTED and shows warning notice after lane create', () => {
+        const degradedCamLane = {
+            id: 'lane-cam-err',
+            name: 'Lane Cam Err',
+            uniqueID: 'urn:osh:system:lane:cam-err',
+            moduleClass: 'com.botts.impl.system.lane.LaneSystem',
+            configClass: 'com.botts.impl.system.lane.config.LaneConfig',
+            category: 'lanes',
+            state: 'STARTED',
+            started: true,
+            initialized: true,
+            autoStart: true,
+            lastError: null,
+            hasReadme: false,
+            isProtectedSecurityModule: false,
+            isProtectedCoreModule: false,
+            canStop: true,
+            canDelete: true,
+            localizedTypeName: 'Lane System',
+            localizedDescription: '',
+            operationalViewKeys: ['east-gate'],
+            extendedOccupancyThresholdMinutes: 1,
+            autoDelete: true,
+            location: null,
+            rpm: {
+                type: 'RAPISCAN',
+                configClass: 'com.botts.impl.system.lane.config.RapiscanRPMConfig',
+                remoteHost: '198.51.100.42',
+                remotePort: 1601,
+                state: 'STARTED',
+                started: true,
+                connected: true,
+                lastError: null,
+            },
+            cameras: [
+                {
+                    index: 0,
+                    type: 'CUSTOM',
+                    configClass: 'com.botts.impl.system.lane.config.CustomCameraConfig',
+                    remoteHost: '192.0.2.205',
+                    streamPath: '/cam_01',
+                    lowBitrateStreamPath: '',
+                    bufferSize: 5,
+                    username: 'camadmin',
+                    hasPassword: true,
+                    connected: false,
+                    lastError: 'RTSP 401 Unauthorized',
+                },
+            ],
+            ocrConfig: { enabled: false },
+            webRelay: {
+                enabled: false,
+                mode: 'AUTO',
+                primaryHost: '',
+                primaryPort: 80,
+                ancillaryEnabled: false,
+                ancillaryHost: '',
+                ancillaryPort: 80,
+                hasPassword: false,
+                alarmPulseSeconds: 5,
+                suppressExtendedOccupancyGamma: true,
+                soundOnNeutronAlarm: false,
+            },
+            config: {},
+        };
+
+        const badRpmLane = {
+            ...degradedCamLane,
+            id: 'lane-bad',
+            name: 'Lane Bad Host',
+            uniqueID: 'urn:osh:system:lane:bad',
+            rpm: {
+                type: 'RAPISCAN',
+                configClass: 'com.botts.impl.system.lane.config.RapiscanRPMConfig',
+                remoteHost: '198.51.100.99',
+                remotePort: 1601,
+                state: 'STARTED',
+                started: true,
+                connected: false,
+                lastError: 'Connection refused: 198.51.100.99:1601',
+                recovering: false,
+            },
+            cameras: [],
+        };
+
+        let createdBadLane = false;
+        cy.intercept('GET', '/sensorhub/oscar/admin/lanes*', (req) => {
+            req.reply({
+                statusCode: 200,
+                body: {
+                    lang: 'en',
+                    dir: 'ltr',
+                    count: createdBadLane ? 2 : 1,
+                    operationalViews: ['east-gate'],
+                    lanes: createdBadLane ? [degradedCamLane, badRpmLane] : [degradedCamLane],
+                },
+            });
+        }).as('getErrLanes');
+
+        cy.intercept('POST', '/sensorhub/oscar/admin/lanes*', (req) => {
+            createdBadLane = true;
+            req.reply({ statusCode: 201, body: badRpmLane });
+        }).as('createBadLane');
+
+        mountWorkspace({ initialTab: 'lanes' });
+        cy.wait('@getErrLanes');
+
+        // Camera error lane shows Connected RPM, Error camera chip + LTR caption, and Degraded warning state
+        cy.get('[data-testid="admin-lane-rpm-status-lane-cam-err"]')
+            .should('contain.text', 'Connected')
+            .and('have.class', 'MuiChip-colorSuccess');
+        cy.get('[data-testid="admin-lane-cam-status-lane-cam-err-0"]')
+            .should('contain.text', 'Error')
+            .and('have.class', 'MuiChip-colorError');
+        cy.get('[data-testid="admin-lane-cam-error-lane-cam-err-0"]')
+            .should('contain.text', 'RTSP 401 Unauthorized')
+            .and('have.attr', 'dir', 'ltr');
+        cy.get('[data-testid="admin-lane-state-lane-cam-err"]')
+            .should('contain.text', 'Degraded')
+            .and('have.class', 'MuiChip-colorWarning')
+            .and('not.have.class', 'MuiChip-colorSuccess');
+
+        // Create lane with bad RPM host -> warning notice + error state badge (never misleading green STARTED)
+        cy.get('[data-testid="admin-add-lane-btn"]').click();
+        cy.get('[data-testid="admin-lane-create-name"]').type('Lane Bad Host');
+        cy.get('[data-testid="admin-lane-create-rpm-host"]').type('198.51.100.99');
+        cy.get('[data-testid="admin-lane-create-submit"]').click();
+        cy.wait('@createBadLane');
+        cy.wait('@getErrLanes');
+
+        cy.get('[data-testid="admin-lanes-notice"]')
+            .should('be.visible')
+            .and('have.class', 'MuiAlert-colorWarning')
+            .and('contain.text', 'Connection refused: 198.51.100.99:1601');
+        cy.get('[data-testid="admin-lane-rpm-status-lane-bad"]')
+            .should('contain.text', 'Connection failed')
+            .and('have.class', 'MuiChip-colorError');
+        cy.get('[data-testid="admin-lane-rpm-error-lane-bad"]')
+            .should('contain.text', 'Connection refused: 198.51.100.99:1601')
+            .and('have.attr', 'dir', 'ltr');
+        cy.get('[data-testid="admin-lane-state-lane-bad"]')
+            .should('contain.text', 'Connection Failed')
+            .and('have.class', 'MuiChip-colorError')
+            .and('not.have.class', 'MuiChip-colorSuccess')
+            .and('not.contain.text', 'STARTED');
+        cy.get('[data-testid="admin-lane-state-error-lane-bad"]')
+            .should('contain.text', 'Connection refused: 198.51.100.99:1601')
+            .and('have.attr', 'dir', 'ltr');
+    });
+
+    it('auto-refreshes transitional INITIALIZING lane and settles cleanly once RPM error arrives', () => {
+        let pollCount = 0;
+        const baseLane = {
+            id: 'lane-init',
+            name: 'Lane Initializing',
+            uniqueID: 'urn:osh:system:lane:init',
+            moduleClass: 'com.botts.impl.system.lane.LaneSystem',
+            configClass: 'com.botts.impl.system.lane.config.LaneConfig',
+            category: 'lanes',
+            initialized: false,
+            autoStart: true,
+            lastError: null,
+            hasReadme: false,
+            isProtectedSecurityModule: false,
+            isProtectedCoreModule: false,
+            canStop: true,
+            canDelete: true,
+            localizedTypeName: 'Lane System',
+            localizedDescription: '',
+            operationalViewKeys: [],
+            extendedOccupancyThresholdMinutes: 1,
+            autoDelete: true,
+            location: null,
+            cameras: [],
+            ocrConfig: { enabled: false },
+            webRelay: {
+                enabled: false,
+                mode: 'AUTO',
+                primaryHost: '',
+                primaryPort: 80,
+                ancillaryEnabled: false,
+                ancillaryHost: '',
+                ancillaryPort: 80,
+                hasPassword: false,
+                alarmPulseSeconds: 5,
+                suppressExtendedOccupancyGamma: true,
+                soundOnNeutronAlarm: false,
+            },
+            config: {},
+        };
+
+        cy.intercept('GET', '/sensorhub/oscar/admin/lanes*', (req) => {
+            pollCount += 1;
+            const settled = pollCount >= 2;
+            req.reply({
+                statusCode: 200,
+                body: {
+                    lang: 'en',
+                    dir: 'ltr',
+                    count: 1,
+                    operationalViews: [],
+                    lanes: [
+                        settled
+                            ? {
+                                  ...baseLane,
+                                  state: 'STARTED',
+                                  started: true,
+                                  initialized: true,
+                                  rpm: {
+                                      type: 'RAPISCAN',
+                                      configClass: 'com.botts.impl.system.lane.config.RapiscanRPMConfig',
+                                      remoteHost: '198.51.100.77',
+                                      remotePort: 1601,
+                                      state: 'STARTED',
+                                      started: true,
+                                      connected: false,
+                                      lastError: 'Connect timed out: 198.51.100.77:1601',
+                                  },
+                              }
+                            : {
+                                  ...baseLane,
+                                  state: 'INITIALIZING',
+                                  started: false,
+                                  rpm: {
+                                      type: 'RAPISCAN',
+                                      configClass: 'com.botts.impl.system.lane.config.RapiscanRPMConfig',
+                                      remoteHost: '198.51.100.77',
+                                      remotePort: 1601,
+                                      state: 'INITIALIZING',
+                                      started: false,
+                                      connected: false,
+                                      lastError: null,
+                                  },
+                              },
+                    ],
+                },
+            });
+        }).as('pollLanes');
+
+        mountWorkspace({ initialTab: 'lanes' });
+        cy.wait('@pollLanes');
+
+        // Initial transitional state shows info badges
+        cy.get('[data-testid="admin-lane-state-lane-init"]')
+            .should('contain.text', 'INITIALIZING')
+            .and('have.class', 'MuiChip-colorInfo');
+        cy.get('[data-testid="admin-lane-rpm-status-lane-init"]')
+            .should('contain.text', 'Connecting...')
+            .and('have.class', 'MuiChip-colorInfo');
+
+        // Bounded 2 s transitional refresh settles into error state without manual click
+        cy.wait('@pollLanes');
+        cy.get('[data-testid="admin-lane-state-lane-init"]')
+            .should('contain.text', 'Connection Failed')
+            .and('have.class', 'MuiChip-colorError');
+        cy.get('[data-testid="admin-lane-rpm-status-lane-init"]')
+            .should('contain.text', 'Connection failed')
+            .and('have.class', 'MuiChip-colorError');
+        cy.get('[data-testid="admin-lane-rpm-error-lane-init"]')
+            .should('contain.text', 'Connect timed out: 198.51.100.77:1601');
+
+        // Verify zero steady-state polling after settlement
+        cy.wait(2600).then(() => {
+            expect(pollCount).to.equal(2);
+        });
+    });
+
+    it('surfaces RS-350 mobile detector connection error and warning notice on create', () => {
+        const failedRs350 = {
+            id: 'mob-rs350',
+            name: 'RS-350 Bad Host',
+            uniqueID: 'urn:osh:system:lane:rs350-bad',
+            moduleClass: 'com.botts.impl.system.lane.mobile.MobileDetectorSystem',
+            configClass: 'com.botts.impl.system.lane.mobile.config.MobileDetectorConfig',
+            category: 'mobile',
+            state: 'STARTED',
+            started: true,
+            initialized: true,
+            autoStart: true,
+            lastError: null,
+            operationalViewKeys: [],
+            detector: {
+                type: 'RS350',
+                configClass: 'com.botts.impl.system.lane.config.RS350RPMConfig',
+                remoteHost: '198.51.100.88',
+                remotePort: 8000,
+                state: 'STARTED',
+                started: true,
+                connected: false,
+                lastError: 'No route to host: 198.51.100.88:8000',
+            },
+            config: {},
+        };
+
+        let created = false;
+        let stoppedMob = false;
+        const stoppedRs350 = {
+            ...failedRs350,
+            state: 'STOPPED',
+            started: false,
+            detector: {
+                ...failedRs350.detector,
+                state: 'LOADED',
+                started: false,
+                connected: false,
+                lastError: 'No route to host: 198.51.100.88:8000',
+                statusMessage: 'Attempting to connect to RS-350',
+            },
+        };
+        cy.intercept('GET', '/sensorhub/oscar/admin/mobile-detectors*', (req) => {
+            req.reply({
+                statusCode: 200,
+                body: {
+                    lang: 'en',
+                    dir: 'ltr',
+                    count: created ? 1 : 0,
+                    mobileDetectors: created ? [stoppedMob ? stoppedRs350 : failedRs350] : [],
+                },
+            });
+        }).as('getMobileErr');
+
+        cy.intercept('POST', '/sensorhub/oscar/admin/mobile-detectors*', (req) => {
+            created = true;
+            req.reply({ statusCode: 201, body: failedRs350 });
+        }).as('createMobileErr');
+
+        cy.intercept('POST', '/sensorhub/oscar/admin/modules/mob-rs350/stop*', (req) => {
+            stoppedMob = true;
+            req.reply({ statusCode: 200, body: stoppedRs350 });
+        }).as('stopMobileErr');
+
+        mountWorkspace({ initialTab: 'mobile' });
+        cy.wait('@getMobileErr');
+        cy.get('[data-testid="admin-add-mobile-btn"]').click();
+        cy.get('[data-testid="admin-mobile-create-name"]').type('RS-350 Bad Host');
+        cy.get('[data-testid="admin-mobile-create-host"]').type('198.51.100.88');
+        cy.get('[data-testid="admin-mobile-create-submit"]').click();
+        cy.wait('@createMobileErr');
+        cy.wait('@getMobileErr');
+
+        cy.get('[data-testid="admin-mobile-notice"]')
+            .should('be.visible')
+            .and('have.class', 'MuiAlert-colorWarning')
+            .and('contain.text', 'No route to host: 198.51.100.88:8000');
+        cy.get('[data-testid="admin-mobile-endpoint-mob-rs350"]')
+            .should('have.text', '198.51.100.88:8000');
+        cy.get('[data-testid="admin-mobile-endpoint-error-mob-rs350"]')
+            .should('contain.text', 'No route to host: 198.51.100.88:8000')
+            .and('have.attr', 'dir', 'ltr');
+        cy.get('[data-testid="admin-mobile-conn-status-mob-rs350"]')
+            .should('contain.text', 'Connection failed')
+            .and('have.class', 'MuiChip-colorError');
+        cy.get('[data-testid="admin-mobile-state-mob-rs350"]')
+            .should('contain.text', 'Connection Failed')
+            .and('have.class', 'MuiChip-colorError');
+
+        // Stopping the failing RS-350 emits a success notice and suppresses stale LOADED error/status
+        cy.get('[data-testid="admin-mobile-stop-mob-rs350"]').click();
+        cy.wait('@stopMobileErr');
+        cy.wait('@getMobileErr');
+        cy.get('[data-testid="admin-mobile-notice"]')
+            .should('be.visible')
+            .and('have.class', 'MuiAlert-colorSuccess');
+        cy.get('[data-testid="admin-mobile-state-mob-rs350"]')
+            .should('contain.text', 'STOPPED')
+            .and('not.have.class', 'MuiChip-colorError');
+        cy.get('[data-testid="admin-mobile-conn-status-mob-rs350"]')
+            .should('contain.text', 'Offline')
+            .and('not.have.class', 'MuiChip-colorError');
+        cy.get('[data-testid="admin-mobile-endpoint-error-mob-rs350"]').should('not.exist');
+        cy.get('[data-testid="admin-mobile-row-mob-rs350"]')
+            .should('not.contain.text', 'Attempting to connect to RS-350');
+    });
+
+    it('renders audit log warning (201) with warning color and async startup_failed (httpStatus 0) without (0)', () => {
+        cy.intercept('GET', '/sensorhub/oscar/admin/audit-log*', {
+            statusCode: 200,
+            body: {
+                entries: [
+                    {
+                        id: 'evt-warn-201',
+                        ts: '2026-12-22T12:00:00Z',
+                        actor: 'admin',
+                        authMode: 'session',
+                        clientIp: '192.0.2.15',
+                        category: 'lane',
+                        action: 'create',
+                        targetType: 'LaneConfig',
+                        targetId: 'lane-bad',
+                        targetName: 'Lane Bad Host',
+                        outcome: 'warning',
+                        httpStatus: 201,
+                        changedFields: ['rpmConfig.remoteHost'],
+                        changes: [],
+                        summary: 'Created Lane Bad Host (RPM connection failed)',
+                    },
+                    {
+                        id: 'evt-startup-failed',
+                        ts: '2026-12-22T12:00:04Z',
+                        actor: 'system',
+                        authMode: 'internal',
+                        clientIp: '',
+                        category: 'lane',
+                        action: 'startup_failed',
+                        targetType: 'LaneConfig',
+                        targetId: 'lane-bad',
+                        targetName: 'Lane Bad Host',
+                        outcome: 'error',
+                        httpStatus: 0,
+                        changedFields: [],
+                        changes: [],
+                        summary: 'RPM connection refused at 198.51.100.99:1601',
+                    },
+                ],
+                returned: 2,
+                totalMatched: 2,
+                totalScanned: 2,
+                activeFileBytes: 1024,
+                totalDiskBytes: 1024,
+                maxTotalBytes: 10485760,
+                rotatedFiles: 0,
+                maxRotatedFiles: 4,
+                appendOnly: true,
+                truncated: false,
+            },
+        }).as('getAuditOutcomes');
+
+        mountWorkspace({ initialTab: 'auditLog' });
+        cy.wait('@getAuditOutcomes');
+
+        cy.get('[data-testid="admin-audit-outcome-evt-warn-201"]')
+            .should('have.text', 'warning (201)')
+            .and('have.class', 'MuiChip-colorWarning');
+        cy.get('[data-testid="admin-audit-outcome-evt-startup-failed"]')
+            .should('have.text', 'error')
+            .and('not.contain.text', '(0)')
+            .and('have.class', 'MuiChip-colorError');
+    });
+
+    it('polls transitional camera state, shows success notice on Stop, and renders stopped lane without Degraded/Error', () => {
+        let pollCount = 0;
+        let stopped = false;
+
+        const baseLane = {
+            id: 'lane-cam-trans',
+            name: 'Lane Cam Trans',
+            uniqueID: 'urn:osh:system:lane:cam-trans',
+            moduleClass: 'com.botts.impl.system.lane.LaneSystem',
+            configClass: 'com.botts.impl.system.lane.config.LaneConfig',
+            category: 'lanes',
+            initialized: true,
+            autoStart: true,
+            lastError: null,
+            hasReadme: false,
+            isProtectedSecurityModule: false,
+            isProtectedCoreModule: false,
+            canStop: true,
+            canDelete: true,
+            localizedTypeName: 'Lane System',
+            localizedDescription: '',
+            operationalViewKeys: [],
+            extendedOccupancyThresholdMinutes: 1,
+            autoDelete: true,
+            location: null,
+            ocrConfig: { enabled: false },
+            webRelay: {
+                enabled: false,
+                mode: 'AUTO',
+                primaryHost: '',
+                primaryPort: 80,
+                ancillaryEnabled: false,
+                ancillaryHost: '',
+                ancillaryPort: 80,
+                hasPassword: false,
+                alarmPulseSeconds: 5,
+                suppressExtendedOccupancyGamma: true,
+                soundOnNeutronAlarm: false,
+            },
+            config: {},
+        };
+
+        const stoppedLane = {
+            ...baseLane,
+            state: 'STOPPED',
+            started: false,
+            rpm: {
+                type: 'RAPISCAN',
+                configClass: 'com.botts.impl.system.lane.config.RapiscanRPMConfig',
+                remoteHost: '198.51.100.42',
+                remotePort: 1601,
+                state: 'LOADED',
+                started: false,
+                connected: false,
+                lastError: 'Connection refused: 198.51.100.42:1601',
+                statusMessage: 'Attempting to connect to RPM (1/1)',
+            },
+            cameras: [
+                {
+                    index: 0,
+                    type: 'CUSTOM',
+                    configClass: 'com.botts.impl.system.lane.config.CustomCameraConfig',
+                    remoteHost: '192.0.2.205',
+                    streamPath: '/cam_01',
+                    lowBitrateStreamPath: '',
+                    bufferSize: 5,
+                    username: 'camadmin',
+                    hasPassword: false,
+                    state: 'STOPPED',
+                    connected: false,
+                    lastError: 'Stale RTSP error',
+                    statusMessage: 'Reconnect attempt 3/unlimited in 8000 ms',
+                },
+            ],
+        };
+
+        cy.intercept('GET', '/sensorhub/oscar/admin/lanes*', (req) => {
+            pollCount += 1;
+            const settled = pollCount >= 2;
+            const lanePayload = stopped
+                ? stoppedLane
+                : {
+                      ...baseLane,
+                      state: 'STARTED',
+                      started: true,
+                      rpm: {
+                          type: 'RAPISCAN',
+                          configClass: 'com.botts.impl.system.lane.config.RapiscanRPMConfig',
+                          remoteHost: '198.51.100.42',
+                          remotePort: 1601,
+                          state: 'STARTED',
+                          started: true,
+                          connected: true,
+                          lastError: null,
+                      },
+                      cameras: [
+                          settled
+                              ? {
+                                    index: 0,
+                                    type: 'CUSTOM',
+                                    configClass: 'com.botts.impl.system.lane.config.CustomCameraConfig',
+                                    remoteHost: '192.0.2.205',
+                                    streamPath: '/cam_01',
+                                    lowBitrateStreamPath: '',
+                                    bufferSize: 5,
+                                    username: 'camadmin',
+                                    hasPassword: false,
+                                    state: 'STARTED',
+                                    connected: false,
+                                    lastError: 'RTSP 401 Unauthorized',
+                                }
+                              : {
+                                    index: 0,
+                                    type: 'CUSTOM',
+                                    configClass: 'com.botts.impl.system.lane.config.CustomCameraConfig',
+                                    remoteHost: '192.0.2.205',
+                                    streamPath: '/cam_01',
+                                    lowBitrateStreamPath: '',
+                                    bufferSize: 5,
+                                    username: 'camadmin',
+                                    hasPassword: false,
+                                    state: 'INITIALIZING',
+                                    connected: false,
+                                    lastError: 'Previous RTSP error',
+                                },
+                      ],
+                  };
+            req.reply({
+                statusCode: 200,
+                body: { lang: 'en', dir: 'ltr', count: 1, operationalViews: [], lanes: [lanePayload] },
+            });
+        }).as('pollCamLanes');
+
+        cy.intercept('POST', '/sensorhub/oscar/admin/modules/lane-cam-trans/stop*', (req) => {
+            stopped = true;
+            req.reply({ statusCode: 200, body: stoppedLane });
+        }).as('stopFailingLane');
+
+        mountWorkspace({ initialTab: 'lanes' });
+        cy.wait('@pollCamLanes');
+
+        // Transitional camera overrides stale error with Connecting... info chip
+        cy.get('[data-testid="admin-lane-cam-status-lane-cam-trans-0"]')
+            .should('contain.text', 'Connecting...')
+            .and('have.class', 'MuiChip-colorInfo');
+
+        // Auto-poll fires because isLaneTransitional includes lane.cameras and settles into Error
+        cy.wait('@pollCamLanes');
+        cy.get('[data-testid="admin-lane-cam-status-lane-cam-trans-0"]')
+            .should('contain.text', 'Error')
+            .and('have.class', 'MuiChip-colorError');
+
+        // Stopping the failing lane emits a success notice and renders STOPPED + default Offline chip
+        cy.get('[data-testid="admin-lane-stop-lane-cam-trans"]').click();
+        cy.wait('@stopFailingLane');
+        cy.wait('@pollCamLanes');
+
+        cy.get('[data-testid="admin-lanes-notice"]')
+            .should('be.visible')
+            .and('have.class', 'MuiAlert-colorSuccess');
+        cy.get('[data-testid="admin-lane-state-lane-cam-trans"]')
+            .should('contain.text', 'STOPPED')
+            .and('not.have.class', 'MuiChip-colorWarning')
+            .and('not.have.class', 'MuiChip-colorError');
+        cy.get('[data-testid="admin-lane-rpm-status-lane-cam-trans"]')
+            .should('contain.text', 'Offline')
+            .and('not.have.class', 'MuiChip-colorError');
+        cy.get('[data-testid="admin-lane-rpm-error-lane-cam-trans"]').should('not.exist');
+        cy.get('[data-testid="admin-lane-row-lane-cam-trans"]')
+            .should('not.contain.text', 'Attempting to connect to RPM')
+            .and('not.contain.text', 'Reconnect attempt 3/unlimited');
+        cy.get('[data-testid="admin-lane-cam-status-lane-cam-trans-0"]')
+            .should('contain.text', 'Offline')
+            .and('not.have.class', 'MuiChip-colorError');
+        cy.get('[data-testid="admin-lane-cam-error-lane-cam-trans-0"]').should('not.exist');
+    });
 });

@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.5.24",
+      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.6.0",
       "dialogSubtitle": "Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.",
       "tabs": {
         "pages": "Pages de la console",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recharger et voir les nouveautés"
     },
     "releases": {
+      "4.6.0": {
+        "title": "OSCAR 4.6.0 (Empanada) — Diagnostics de connexion des équipements en direct, opérations hôte oscar-ctl unifiées et installeur NSIS Windows",
+        "subtitle": "Affiche en direct les erreurs de connexion RPM, caméra et RS-350 avec alertes d'audit dans /admin/, unifie les agents hôte et les mises à jour dans le binaire Go natif oscar-ctl et ajoute un installeur NSIS standard pour Windows.",
+        "items": {
+          "empanada-tier2-ctl-and-device-diagnostics": {
+            "title": "Diagnostics de connexion RPM/caméra en direct, clarté du journal d'audit et opérations natives oscar-ctl de niveau 2",
+            "summary": "Affiche en temps réel les états d'échec de connexion, dégradé et reconnexion des RPM, caméras et RS-350 dans /admin/ Voies et Détecteurs Mobiles au lieu d'un badge STARTED vert trompeur lorsqu'une cible est injoignable, avec rafraîchissement transitoire borné à 15 secondes, entrées warning et startup_failed dans le journal d'audit et transfert Syslog. Regroupe la santé de l'hôte, la surveillance UPS, les tunnels d'accès distant, l'IPC d'administration hôte et les mises à jour signées Ed25519 dans le binaire statique Go oscar-ctl pour Linux, Windows et macOS, ajoute un installeur NSIS natif pour OSCAR Installer & Imager sur Windows et prépare les lambdas SQL pour DuckDB 2.0.",
+            "routeLabel": "Ouvrir les voies d'administration"
+          }
+        }
+      },
       "4.5.24": {
         "title": "OSCAR 4.5.24 (Gelato) — OSCAR Installer & Imager natif, oscar-ctl intégré et manifeste signé",
         "subtitle": "Déploie l'application de bureau native multiplateforme OSCAR Installer & Imager (Wails v3, 11 langues + RTL, mode moindre privilège, installation locale et clé USB UEFI Secure Boot), intègre le binaire Go statique oscar-ctl par défaut et suit les versions via imager-manifest.json signé par Ed25519.",

@@ -1033,6 +1033,17 @@
     "auditViewDiff": "{count} परिवर्तित फ़ील्ड",
     "auditDiffField": "फ़ील्ड",
     "auditDiffBefore": "पहले",
-    "auditDiffAfter": "बाद में"
+    "auditDiffAfter": "बाद में",
+    "deviceStatusConnected": "कनेक्टेड",
+    "deviceStatusConnectionFailed": "कनेक्शन विफल",
+    "deviceStatusConnecting": "कनेक्ट हो रहा है...",
+    "deviceStatusReconnecting": "पुनः कनेक्ट हो रहा है",
+    "deviceStatusOffline": "ऑफ़लाइन",
+    "deviceStatusError": "त्रुटि",
+    "stateConnectionFailed": "कनेक्शन विफल",
+    "stateDegraded": "अवनत",
+    "configSavedConnectionFailedNotice": "कॉन्फ़िगरेशन सहेजा गया, लेकिन डिवाइस कनेक्शन विफल रहा: {error}",
+    "configSavedInitializingNotice": "कॉन्फ़िगरेशन सहेजा गया। डिवाइस कनेक्शन अभी प्रारंभ हो रहा है — स्थिति अपने आप रीफ़्रेश होगी।",
+    "configSavedDeviceOfflineNotice": "कॉन्फ़िगरेशन सहेजा गया, लेकिन एक या अधिक डिवाइस वर्तमान में ऑफ़लाइन हैं।"
   }
 }

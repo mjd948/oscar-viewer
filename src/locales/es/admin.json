@@ -1033,6 +1033,17 @@
     "auditViewDiff": "{count} campo(s) modificado(s)",
     "auditDiffField": "Campo",
     "auditDiffBefore": "Antes",
-    "auditDiffAfter": "Después"
+    "auditDiffAfter": "Después",
+    "deviceStatusConnected": "Conectado",
+    "deviceStatusConnectionFailed": "Error de conexión",
+    "deviceStatusConnecting": "Conectando...",
+    "deviceStatusReconnecting": "Reconectando",
+    "deviceStatusOffline": "Sin conexión",
+    "deviceStatusError": "Error",
+    "stateConnectionFailed": "Error de conexión",
+    "stateDegraded": "Degradado",
+    "configSavedConnectionFailedNotice": "Configuración guardada, pero falló la conexión con el dispositivo: {error}",
+    "configSavedInitializingNotice": "Configuración guardada. La conexión del dispositivo aún se está inicializando; el estado se actualizará automáticamente.",
+    "configSavedDeviceOfflineNotice": "Configuración guardada, pero uno o más dispositivos están sin conexión."
   }
 }

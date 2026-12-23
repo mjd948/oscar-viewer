@@ -1033,6 +1033,17 @@
     "auditViewDiff": "{count} champ(s) modifié(s)",
     "auditDiffField": "Champ",
     "auditDiffBefore": "Avant",
-    "auditDiffAfter": "Après"
+    "auditDiffAfter": "Après",
+    "deviceStatusConnected": "Connecté",
+    "deviceStatusConnectionFailed": "Échec de connexion",
+    "deviceStatusConnecting": "Connexion...",
+    "deviceStatusReconnecting": "Reconnexion",
+    "deviceStatusOffline": "Hors ligne",
+    "deviceStatusError": "Erreur",
+    "stateConnectionFailed": "Échec de connexion",
+    "stateDegraded": "Dégradé",
+    "configSavedConnectionFailedNotice": "Configuration enregistrée, mais la connexion à l'appareil a échoué : {error}",
+    "configSavedInitializingNotice": "Configuration enregistrée. La connexion de l'appareil est encore en cours d'initialisation — l'état s'actualisera automatiquement.",
+    "configSavedDeviceOfflineNotice": "Configuration enregistrée, mais un ou plusieurs appareils sont actuellement hors ligne."
   }
 }

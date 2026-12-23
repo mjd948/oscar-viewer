@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.24 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.6.0 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.6.0": {
+        "title": "OSCAR 4.6.0 (Empanada) — Live Device Connection Diagnostics, Unified oscar-ctl Host Operations & Windows NSIS Installer",
+        "subtitle": "Surfaces live RPM, camera, and RS-350 connection errors with audit warnings in /admin/, unifies cross-OS host agents and updates into native Go oscar-ctl, and ships a standard Windows NSIS setup installer.",
+        "items": {
+          "empanada-tier2-ctl-and-device-diagnostics": {
+            "title": "Live RPM/Camera Connection Diagnostics, Settings Audit Clarity & Native oscar-ctl Tier 2 Operations",
+            "summary": "Shows real-time RPM, camera, and RS-350 connection failure, degraded, and reconnecting badges in /admin/ Lanes and Mobile Detectors instead of false green STARTED states when an endpoint is unreachable, backed by bounded 15-second transitional polling, honest warning and startup_failed audit log entries, and Syslog forwarding. Consolidates host health, UPS monitoring, remote-access tunnels, host-admin IPC, and Ed25519-verified system updates into the zero-dependency static Go oscar-ctl binary across Linux, Windows, and macOS, adds a native Windows NSIS setup installer for OSCAR Installer & Imager, and updates DuckDB SQL lambdas for DuckDB 2.0 readiness.",
+            "routeLabel": "Open Admin Lanes"
+          }
+        }
+      },
       "4.5.24": {
         "title": "OSCAR 4.5.24 (Gelato) — Native OSCAR Installer & Imager, Embedded oscar-ctl & Signed Manifest Tracking",
         "subtitle": "Ships the native cross-platform Wails v3 OSCAR Installer & Imager desktop app (11 languages + RTL, Least-Privilege Mode, Local Install & UEFI Secure Boot USB), embeds the static Go oscar-ctl binary with default-on native dispatch, and tracks releases via Ed25519-signed imager-manifest.json.",

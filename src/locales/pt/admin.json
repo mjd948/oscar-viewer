@@ -1033,6 +1033,17 @@
     "auditViewDiff": "{count} campo(s) alterado(s)",
     "auditDiffField": "Campo",
     "auditDiffBefore": "Antes",
-    "auditDiffAfter": "Depois"
+    "auditDiffAfter": "Depois",
+    "deviceStatusConnected": "Conectado",
+    "deviceStatusConnectionFailed": "Falha na conexão",
+    "deviceStatusConnecting": "Conectando...",
+    "deviceStatusReconnecting": "Reconectando",
+    "deviceStatusOffline": "Offline",
+    "deviceStatusError": "Erro",
+    "stateConnectionFailed": "Falha na Conexão",
+    "stateDegraded": "Degradado",
+    "configSavedConnectionFailedNotice": "Configuração salva, mas a conexão com o dispositivo falhou: {error}",
+    "configSavedInitializingNotice": "Configuração salva. A conexão do dispositivo ainda está sendo inicializada — o status será atualizado automaticamente.",
+    "configSavedDeviceOfflineNotice": "Configuração salva, mas um ou mais dispositivos estão offline no momento."
   }
 }

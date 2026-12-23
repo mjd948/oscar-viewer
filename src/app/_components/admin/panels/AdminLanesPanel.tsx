@@ -33,6 +33,20 @@ import { AdminCautionBanner, AdminDangerZone } from '../AdminDangerZone';
 import SchemaDrivenConfigForm, { SchemaFormLabels } from '../SchemaDrivenConfigForm';
 import LaneWebRelayDialog from '@/app/_components/webrelay/LaneWebRelayDialog';
 import {
+    AdminNoticeState,
+    buildLaneActionNotice,
+    isCameraStopped,
+    isLaneTransitional,
+    isParentModuleStopped,
+    isTransitionalState,
+    normalizeErrorText,
+    resolveCameraConnectionChip,
+    resolveDeviceConnectionChip,
+    resolveLaneEffectiveState,
+    truncateText,
+    useBoundedTransitionalRefresh,
+} from './adminDeviceStatusHelpers';
+import {
     AdminLaneSummary,
     AdminModuleDetail,
     AdminSanitizedConfig,
@@ -65,11 +79,12 @@ export default function AdminLanesPanel({
     const [loading, setLoading] = useState(true);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [notice, setNotice] = useState<string | null>(null);
+    const [notice, setNotice] = useState<AdminNoticeState | null>(null);
     const [lanes, setLanes] = useState<AdminLaneSummary[]>([]);
     const [views, setViews] = useState<string[]>([]);
     const [search, setSearch] = useState('');
     const [viewFilter, setViewFilter] = useState('');
+    const [refreshGeneration, setRefreshGeneration] = useState(0);
 
     // Edit modal state (schema-driven with secret masking/preservation)
     const [editingDetail, setEditingDetail] = useState<AdminModuleDetail | null>(null);
@@ -97,19 +112,30 @@ export default function AdminLanesPanel({
     const [csvPreview, setCsvPreview] = useState<SpreadsheetPreviewResponse | null>(null);
 
     const loadLanes = useCallback(
-        async (signal?: AbortSignal) => {
-            setLoading(true);
-            setError(null);
+        async (signal?: AbortSignal, options?: { silent?: boolean }): Promise<AdminLaneSummary[] | null> => {
+            const silent = Boolean(options?.silent);
+            if (!silent) {
+                setLoading(true);
+                setError(null);
+            }
             try {
                 const res = await fetchAdminLanes(locale, signal);
-                setLanes(res.lanes ?? []);
+                const nextLanes = res.lanes ?? [];
+                setLanes(nextLanes);
                 setViews(res.operationalViews ?? []);
+                if (!silent) {
+                    setRefreshGeneration((g) => g + 1);
+                }
+                return nextLanes;
             } catch (err) {
-                if ((err as Error)?.name !== 'AbortError') {
+                if ((err as Error)?.name !== 'AbortError' && !silent) {
                     setError((err as Error)?.message || copy.loadError);
                 }
+                return null;
             } finally {
-                setLoading(false);
+                if (!silent) {
+                    setLoading(false);
+                }
             }
         },
         [locale, copy.loadError]
@@ -117,9 +143,25 @@ export default function AdminLanesPanel({
 
     useEffect(() => {
         const controller = new AbortController();
-        loadLanes(controller.signal);
+        void loadLanes(controller.signal);
         return () => controller.abort();
     }, [loadLanes]);
+
+    const hasTransitionalLane = useMemo(
+        () => lanes.some((lane) => isLaneTransitional(lane)),
+        [lanes]
+    );
+
+    const refreshTransitionalLanes = useCallback(
+        (signal: AbortSignal) => loadLanes(signal, { silent: true }),
+        [loadLanes]
+    );
+
+    useBoundedTransitionalRefresh(
+        hasTransitionalLane,
+        refreshTransitionalLanes,
+        refreshGeneration
+    );
 
     const filteredLanes = useMemo(() => {
         const q = search.trim().toLowerCase();
@@ -157,12 +199,14 @@ export default function AdminLanesPanel({
         setBusy(true);
         setError(null);
         try {
-            await updateAdminLane(editingDetail.id, editDraft, true, locale);
+            const saved = await updateAdminLane(editingDetail.id, editDraft, true, locale);
+            const savedId = editingDetail.id;
             setEditingDetail(null);
             setEditDraft(null);
             setEditDirty(false);
-            setNotice(copy.savedNotice);
-            await loadLanes();
+            const refreshed = await loadLanes();
+            const latestLane = refreshed?.find((l) => l.id === savedId);
+            setNotice(buildLaneActionNotice(latestLane, saved, copy.savedNotice, copy));
             onDataChanged?.();
         } catch (err) {
             setError((err as Error)?.message || copy.saveError);
@@ -202,7 +246,7 @@ export default function AdminLanesPanel({
                       }
                     : undefined,
             };
-            await createAdminLane(
+            const created = await createAdminLane(
                 { name: newLaneName.trim(), autoStart: true, config: configPayload },
                 locale
             );
@@ -210,8 +254,9 @@ export default function AdminLanesPanel({
             setNewLaneName('');
             setNewRpmHost('');
             setNewViewsCsv('');
-            setNotice(copy.laneCreatedNotice);
-            await loadLanes();
+            const refreshed = await loadLanes();
+            const latestLane = refreshed?.find((l) => l.id === created?.id);
+            setNotice(buildLaneActionNotice(latestLane, created, copy.laneCreatedNotice, copy));
             onDataChanged?.();
         } catch (err) {
             setError((err as Error)?.message || copy.saveError);
@@ -227,7 +272,7 @@ export default function AdminLanesPanel({
         try {
             await deleteAdminLane(deleteTarget.id);
             setDeleteTarget(null);
-            setNotice(copy.deletedNotice);
+            setNotice({ severity: 'success', message: copy.deletedNotice });
             await loadLanes();
             onDataChanged?.();
         } catch (err) {
@@ -241,9 +286,20 @@ export default function AdminLanesPanel({
         setBusy(true);
         setError(null);
         try {
-            await runAdminModuleLifecycle(lane.id, action, locale);
-            setNotice(action === 'restart' ? copy.restartedNotice : copy.lifecycleUpdatedNotice);
-            await loadLanes();
+            const updated = await runAdminModuleLifecycle(lane.id, action, locale);
+            const defaultMsg =
+                action === 'restart' ? copy.restartedNotice : copy.lifecycleUpdatedNotice;
+            const refreshed = await loadLanes();
+            const latestLane = refreshed?.find((l) => l.id === lane.id);
+            setNotice(
+                buildLaneActionNotice(
+                    latestLane,
+                    updated as Partial<AdminLaneSummary>,
+                    defaultMsg,
+                    copy,
+                    action === 'stop'
+                )
+            );
             onDataChanged?.();
         } catch (err) {
             setError((err as Error)?.message || copy.lifecycleError);
@@ -258,7 +314,7 @@ export default function AdminLanesPanel({
         try {
             const { blob, filename } = await exportLanesSpreadsheetCsv();
             triggerBlobDownload(blob, filename);
-            setNotice(copy.csvExportedNotice);
+            setNotice({ severity: 'success', message: copy.csvExportedNotice });
         } catch (err) {
             setError((err as Error)?.message || copy.csvError);
         } finally {
@@ -293,7 +349,7 @@ export default function AdminLanesPanel({
             await importLanesSpreadsheetCsv(csvFilename || 'config.csv', csvRawText);
             setCsvPreview(null);
             setCsvRawText('');
-            setNotice(copy.csvImportedNotice);
+            setNotice({ severity: 'success', message: copy.csvImportedNotice });
             await loadLanes();
             onDataChanged?.();
         } catch (err) {
@@ -414,8 +470,12 @@ export default function AdminLanesPanel({
                 </Alert>
             )}
             {notice && (
-                <Alert severity="success" onClose={() => setNotice(null)} data-testid="admin-lanes-notice">
-                    {notice}
+                <Alert
+                    severity={notice.severity}
+                    onClose={() => setNotice(null)}
+                    data-testid="admin-lanes-notice"
+                >
+                    {notice.message}
                 </Alert>
             )}
 
@@ -453,7 +513,33 @@ export default function AdminLanesPanel({
                             </tr>
                         </thead>
                         <tbody>
-                            {filteredLanes.map((lane) => (
+                            {filteredLanes.map((lane) => {
+                                const laneStopped = isParentModuleStopped(
+                                    lane.started,
+                                    lane.state
+                                );
+                                const rpmChip = resolveDeviceConnectionChip(
+                                    lane.rpm,
+                                    lane.started,
+                                    copy,
+                                    lane.state
+                                );
+                                const rpmError =
+                                    laneStopped || isTransitionalState(lane.rpm?.state)
+                                        ? ''
+                                        : normalizeErrorText(lane.rpm?.lastError);
+                                const rpmStatusMessage = laneStopped
+                                    ? ''
+                                    : normalizeErrorText(lane.rpm?.statusMessage);
+                                const effectiveState = resolveLaneEffectiveState(lane, copy);
+                                const displayedCameras = (lane.cameras ?? []).filter(
+                                    (cam, idx) =>
+                                        idx < 2 ||
+                                        cam.connected === false ||
+                                        isTransitionalState(cam.state) ||
+                                        Boolean(normalizeErrorText(cam.lastError))
+                                );
+                                return (
                                 <tr key={lane.id} data-testid={`admin-lane-row-${lane.id}`}>
                                     <td>
                                         <Typography variant="body2" sx={{
@@ -461,7 +547,7 @@ export default function AdminLanesPanel({
                                         }}>
                                             {lane.name}
                                         </Typography>
-                                        <code>{lane.uniqueID}</code>
+                                        <code dir="ltr" style={{ unicodeBidi: 'isolate' }}>{lane.uniqueID}</code>
                                     </td>
                                     <td>
                                         <Stack direction="row" spacing={0.5} useFlexGap sx={{
@@ -481,16 +567,64 @@ export default function AdminLanesPanel({
                                         </Stack>
                                     </td>
                                     <td>
-                                        <Typography variant="body2" sx={{
-                                            fontWeight: 600
-                                        }}>
-                                            {lane.rpm.type}
-                                        </Typography>
-                                        <code>
+                                        <Stack
+                                            direction="row"
+                                            spacing={0.5}
+                                            useFlexGap
+                                            sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+                                        >
+                                            <Typography variant="body2" sx={{
+                                                fontWeight: 600
+                                            }}>
+                                                {lane.rpm.type}
+                                            </Typography>
+                                            {rpmChip && (
+                                                <Chip
+                                                    size="small"
+                                                    color={rpmChip.color}
+                                                    variant={rpmChip.color === 'success' ? 'outlined' : 'filled'}
+                                                    label={rpmChip.label}
+                                                    data-testid={`admin-lane-rpm-status-${lane.id}`}
+                                                />
+                                            )}
+                                        </Stack>
+                                        <code dir="ltr" style={{ unicodeBidi: 'isolate' }}>
                                             {lane.rpm.remoteHost
                                                 ? `${lane.rpm.remoteHost}${lane.rpm.remotePort ? `:${lane.rpm.remotePort}` : ''}`
                                                 : '-'}
                                         </code>
+                                        {rpmError ? (
+                                            <Typography
+                                                variant="caption"
+                                                color="error"
+                                                dir="ltr"
+                                                title={rpmError}
+                                                sx={{
+                                                    display: 'block',
+                                                    unicodeBidi: 'isolate',
+                                                    wordBreak: 'break-word',
+                                                    mt: 0.25,
+                                                }}
+                                                data-testid={`admin-lane-rpm-error-${lane.id}`}
+                                            >
+                                                {truncateText(rpmError)}
+                                            </Typography>
+                                        ) : rpmStatusMessage && lane.rpm?.connected !== true ? (
+                                            <Typography
+                                                variant="caption"
+                                                dir="ltr"
+                                                title={rpmStatusMessage}
+                                                sx={{
+                                                    display: 'block',
+                                                    color: 'text.secondary',
+                                                    unicodeBidi: 'isolate',
+                                                    wordBreak: 'break-word',
+                                                    mt: 0.25,
+                                                }}
+                                            >
+                                                {truncateText(rpmStatusMessage)}
+                                            </Typography>
+                                        ) : null}
                                     </td>
                                     <td>
                                         <Typography variant="body2" sx={{
@@ -498,14 +632,74 @@ export default function AdminLanesPanel({
                                         }}>
                                             {lane.cameras.length}
                                         </Typography>
-                                        {lane.cameras.slice(0, 2).map((cam) => (
-                                            <Box key={cam.index}>
-                                                <code>
-                                                    {cam.type}
-                                                    {cam.liveCodec ? ` (${cam.liveCodec})` : ''}
-                                                </code>
-                                            </Box>
-                                        ))}
+                                        {displayedCameras.map((cam) => {
+                                            const camChip = resolveCameraConnectionChip(
+                                                cam,
+                                                lane.started,
+                                                copy
+                                            );
+                                            const camStopped = isCameraStopped(cam, lane.started);
+                                            const camError =
+                                                camStopped || isTransitionalState(cam.state)
+                                                    ? ''
+                                                    : normalizeErrorText(cam.lastError);
+                                            const camStatusMsg = camStopped
+                                                ? ''
+                                                : normalizeErrorText(cam.statusMessage);
+                                            return (
+                                                <Box key={cam.index} sx={{ mt: 0.25 }}>
+                                                    <Stack
+                                                        direction="row"
+                                                        spacing={0.5}
+                                                        useFlexGap
+                                                        sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+                                                    >
+                                                        <code dir="ltr" style={{ unicodeBidi: 'isolate' }}>
+                                                            {cam.type}
+                                                            {cam.liveCodec ? ` (${cam.liveCodec})` : ''}
+                                                        </code>
+                                                        {camChip && (
+                                                            <Chip
+                                                                size="small"
+                                                                color={camChip.color}
+                                                                label={camChip.label}
+                                                                data-testid={`admin-lane-cam-status-${lane.id}-${cam.index}`}
+                                                            />
+                                                        )}
+                                                    </Stack>
+                                                    {camError ? (
+                                                        <Typography
+                                                            variant="caption"
+                                                            color="error"
+                                                            dir="ltr"
+                                                            title={camError}
+                                                            sx={{
+                                                                display: 'block',
+                                                                unicodeBidi: 'isolate',
+                                                                wordBreak: 'break-word',
+                                                            }}
+                                                            data-testid={`admin-lane-cam-error-${lane.id}-${cam.index}`}
+                                                        >
+                                                            {truncateText(camError)}
+                                                        </Typography>
+                                                    ) : cam.connected === false && camStatusMsg ? (
+                                                        <Typography
+                                                            variant="caption"
+                                                            dir="ltr"
+                                                            title={camStatusMsg}
+                                                            sx={{
+                                                                display: 'block',
+                                                                color: 'text.secondary',
+                                                                unicodeBidi: 'isolate',
+                                                                wordBreak: 'break-word',
+                                                            }}
+                                                        >
+                                                            {truncateText(camStatusMsg)}
+                                                        </Typography>
+                                                    ) : null}
+                                                </Box>
+                                            );
+                                        })}
                                     </td>
                                     <td>
                                         <Chip
@@ -542,15 +736,42 @@ export default function AdminLanesPanel({
                                     <td>
                                         <Chip
                                             size="small"
-                                            color={
-                                                lane.lastError
-                                                    ? 'error'
-                                                    : lane.started
-                                                      ? 'success'
-                                                      : 'default'
-                                            }
-                                            label={lane.state}
+                                            color={effectiveState.color}
+                                            label={effectiveState.label}
+                                            data-testid={`admin-lane-state-${lane.id}`}
                                         />
+                                        {effectiveState.errorCaption ? (
+                                            <Typography
+                                                variant="caption"
+                                                color="error"
+                                                dir="ltr"
+                                                title={effectiveState.errorCaption}
+                                                sx={{
+                                                    display: 'block',
+                                                    unicodeBidi: 'isolate',
+                                                    wordBreak: 'break-word',
+                                                    mt: 0.25,
+                                                }}
+                                                data-testid={`admin-lane-state-error-${lane.id}`}
+                                            >
+                                                {truncateText(effectiveState.errorCaption)}
+                                            </Typography>
+                                        ) : effectiveState.statusCaption ? (
+                                            <Typography
+                                                variant="caption"
+                                                dir="ltr"
+                                                title={effectiveState.statusCaption}
+                                                sx={{
+                                                    display: 'block',
+                                                    color: 'text.secondary',
+                                                    unicodeBidi: 'isolate',
+                                                    wordBreak: 'break-word',
+                                                    mt: 0.25,
+                                                }}
+                                            >
+                                                {truncateText(effectiveState.statusCaption)}
+                                            </Typography>
+                                        ) : null}
                                     </td>
                                     <td>
                                         <Stack direction="row" spacing={0.5} useFlexGap sx={{
@@ -633,7 +854,8 @@ export default function AdminLanesPanel({
                                         </Stack>
                                     </td>
                                 </tr>
-                            ))}
+                                );
+                            })}
                         </tbody>
                     </table>
                 </div>

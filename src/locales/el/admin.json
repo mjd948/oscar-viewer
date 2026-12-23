@@ -1033,6 +1033,17 @@
     "auditViewDiff": "{count} πεδίο/α άλλαξαν",
     "auditDiffField": "Πεδίο",
     "auditDiffBefore": "Πριν",
-    "auditDiffAfter": "Μετά"
+    "auditDiffAfter": "Μετά",
+    "deviceStatusConnected": "Συνδεδεμένο",
+    "deviceStatusConnectionFailed": "Αποτυχία σύνδεσης",
+    "deviceStatusConnecting": "Σύνδεση...",
+    "deviceStatusReconnecting": "Επανασύνδεση",
+    "deviceStatusOffline": "Εκτός σύνδεσης",
+    "deviceStatusError": "Σφάλμα",
+    "stateConnectionFailed": "Αποτυχία σύνδεσης",
+    "stateDegraded": "Υποβαθμισμένο",
+    "configSavedConnectionFailedNotice": "Οι ρυθμίσεις αποθηκεύτηκαν, αλλά απέτυχε η σύνδεση με τη συσκευή: {error}",
+    "configSavedInitializingNotice": "Οι ρυθμίσεις αποθηκεύτηκαν. Η σύνδεση της συσκευής αρχικοποιείται ακόμη — η κατάσταση θα ανανεωθεί αυτόματα.",
+    "configSavedDeviceOfflineNotice": "Οι ρυθμίσεις αποθηκεύτηκαν, αλλά μία ή περισσότερες συσκευές είναι εκτός σύνδεσης."
   }
 }

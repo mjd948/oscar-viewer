@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.24 操作员快速指南与术语表",
+      "dialogTitle": "OSCAR 4.6.0 操作员快速指南与术语表",
       "dialogSubtitle": "以通俗易懂的方式说明控制台工作流、多格式报告以及通道式辐射监测术语。",
       "tabs": {
         "pages": "控制台页面",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "重新加载并查看新增功能"
     },
     "releases": {
+      "4.6.0": {
+        "title": "OSCAR 4.6.0 (Empanada) — 实时设备连接诊断、统一 oscar-ctl 主机运维与 Windows NSIS 安装程序",
+        "subtitle": "在 /admin/ 中实时展示 RPM、摄像头和 RS-350 连接错误及审计警告，将跨平台主机代理与更新统一至原生 Go oscar-ctl，并提供标准 Windows NSIS 安装程序。",
+        "items": {
+          "empanada-tier2-ctl-and-device-diagnostics": {
+            "title": "实时 RPM/摄像头连接诊断、设置审计日志优化与原生 oscar-ctl 二级运维",
+            "summary": "当设备地址不可达时，在 /admin/ 通道与移动探测器页面实时显示连接失败、降级和重连状态，不再误报绿色 STARTED，并配合 15 秒有界过渡刷新、清晰的 warning 和 startup_failed 审计日志条目以及 Syslog 转发。将主机健康检查、UPS 监控、远程访问隧道、主机管理 IPC 与 Ed25519 签名系统更新统一至零依赖静态 Go 二进制文件 oscar-ctl（覆盖 Linux、Windows 和 macOS），为 Windows 上的 OSCAR Installer & Imager 增加原生 NSIS 安装程序，并更新 DuckDB SQL lambda 语法以适配 DuckDB 2.0。",
+            "routeLabel": "打开管理通道"
+          }
+        }
+      },
       "4.5.24": {
         "title": "OSCAR 4.5.24 (Gelato) — 原生 OSCAR Installer & Imager、内置 oscar-ctl 与 Ed25519 签名清单跟踪",
         "subtitle": "推出基于 Wails v3 的原生跨平台 OSCAR Installer & Imager 桌面应用（11 种语言 + RTL、最小权限模式、本机安装与 UEFI Secure Boot 自动安装 U 盘），默认启用内置静态 Go 工具 oscar-ctl，并通过 Ed25519 签名的 imager-manifest.json 实时跟踪版本与 Ubuntu LTS。",

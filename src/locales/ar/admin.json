@@ -1033,6 +1033,17 @@
     "auditViewDiff": "{count} حقل/حقول متغيّرة",
     "auditDiffField": "الحقل",
     "auditDiffBefore": "قبل",
-    "auditDiffAfter": "بعد"
+    "auditDiffAfter": "بعد",
+    "deviceStatusConnected": "متصل",
+    "deviceStatusConnectionFailed": "فشل الاتصال",
+    "deviceStatusConnecting": "جارٍ الاتصال...",
+    "deviceStatusReconnecting": "جارٍ إعادة الاتصال",
+    "deviceStatusOffline": "غير متصل",
+    "deviceStatusError": "خطأ",
+    "stateConnectionFailed": "فشل الاتصال",
+    "stateDegraded": "متدهور",
+    "configSavedConnectionFailedNotice": "تم حفظ الإعدادات، لكن فشل الاتصال بالجهاز: {error}",
+    "configSavedInitializingNotice": "تم حفظ الإعدادات. لا يزال اتصال الجهاز قيد التهيئة — سيتم تحديث الحالة تلقائياً.",
+    "configSavedDeviceOfflineNotice": "تم حفظ الإعدادات، لكن جهازاً واحداً أو أكثر غير متصل حالياً."
   }
 }

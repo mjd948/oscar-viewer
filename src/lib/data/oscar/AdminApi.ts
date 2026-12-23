@@ -33,6 +33,8 @@ export interface AdminSubsystemSummary {
     state: string;
     started: boolean;
     lastError: string | null;
+    connected?: boolean | null;
+    statusMessage?: string | null;
 }
 
 export type AdminCautionTier = 'infrastructure' | 'service' | 'none';
@@ -48,6 +50,7 @@ export interface AdminModuleSummary {
     initialized: boolean;
     autoStart: boolean;
     lastError: string | null;
+    statusMessage?: string | null;
     hasReadme: boolean;
     isProtectedSecurityModule: boolean;
     isProtectedCoreModule: boolean;
@@ -194,6 +197,9 @@ export interface AdminLaneCameraSummary {
     liveFps?: number | null;
     sanitizedStreamUrl?: string;
     authConfigured?: boolean;
+    connected?: boolean;
+    lastError?: string | null;
+    statusMessage?: string | null;
 }
 
 export interface AdminLaneWebRelaySummary {
@@ -230,6 +236,13 @@ export interface AdminLaneSummary extends AdminModuleSummary {
         laneWidth?: number;
         addressFrom?: number;
         addressTo?: number;
+        moduleId?: string;
+        state?: string;
+        started?: boolean;
+        connected?: boolean;
+        lastError?: string | null;
+        statusMessage?: string | null;
+        recovering?: boolean;
     };
     cameras: AdminLaneCameraSummary[];
     ocrConfig: Record<string, unknown> | null;
@@ -263,6 +276,13 @@ export interface AdminMobileDetectorSummary extends AdminModuleSummary {
         activeTokenCount?: number;
         /** OSCAR-MIKE phones only: true when uploads are authorized via token or allowedUsers. */
         paired?: boolean;
+        moduleId?: string;
+        state?: string;
+        started?: boolean;
+        connected?: boolean;
+        lastError?: string | null;
+        statusMessage?: string | null;
+        recovering?: boolean;
     };
     config: AdminSanitizedConfig;
 }
@@ -970,7 +990,7 @@ export interface AdminAuditLogEntry {
     targetType: string;
     targetId: string;
     targetName: string;
-    outcome: 'success' | 'denied' | 'error' | string;
+    outcome: 'success' | 'warning' | 'denied' | 'error' | string;
     httpStatus: number;
     changedFields: string[];
     changes: AdminAuditFieldChange[];

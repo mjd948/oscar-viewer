@@ -1033,6 +1033,17 @@
     "auditViewDiff": "{count} تبدیل شدہ فیلڈ(ز)",
     "auditDiffField": "فیلڈ",
     "auditDiffBefore": "پہلے",
-    "auditDiffAfter": "بعد میں"
+    "auditDiffAfter": "بعد میں",
+    "deviceStatusConnected": "متصل",
+    "deviceStatusConnectionFailed": "کنکشن ناکام",
+    "deviceStatusConnecting": "کنیکٹ ہو رہا ہے...",
+    "deviceStatusReconnecting": "دوبارہ کنیکٹ ہو رہا ہے",
+    "deviceStatusOffline": "آف لائن",
+    "deviceStatusError": "خرابی",
+    "stateConnectionFailed": "کنکشن ناکام",
+    "stateDegraded": "متاثرہ",
+    "configSavedConnectionFailedNotice": "ترتیبات محفوظ ہو گئیں، لیکن ڈیوائس کنکشن ناکام رہا: {error}",
+    "configSavedInitializingNotice": "ترتیبات محفوظ ہو گئیں۔ ڈیوائس کنکشن ابھی شروع ہو رہا ہے — کیفیت خودکار طور پر تازہ ہو جائے گی۔",
+    "configSavedDeviceOfflineNotice": "ترتیبات محفوظ ہو گئیں، لیکن ایک یا زیادہ ڈیوائسز فی الحال آف لائن ہیں۔"
   }
 }

@@ -61,7 +61,7 @@ function formatBytesCompact(bytes: number): string {
 
 function outcomeColor(outcome: string): 'success' | 'warning' | 'error' | 'default' {
     if (outcome === 'success') return 'success';
-    if (outcome === 'denied') return 'warning';
+    if (outcome === 'warning' || outcome === 'denied') return 'warning';
     if (outcome === 'error') return 'error';
     return 'default';
 }
@@ -379,7 +379,12 @@ export default function AdminAuditLogPanel({ copy }: AdminAuditLogPanelProps) {
                                             <Chip
                                                 size="small"
                                                 color={outcomeColor(entry.outcome)}
-                                                label={`${entry.outcome} (${entry.httpStatus})`}
+                                                label={
+                                                    entry.httpStatus > 0
+                                                        ? `${entry.outcome} (${entry.httpStatus})`
+                                                        : entry.outcome
+                                                }
+                                                data-testid={`admin-audit-outcome-${entry.id}`}
                                             />
                                         </td>
                                         <td>

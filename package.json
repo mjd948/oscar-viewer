@@ -1,6 +1,6 @@
 {
   "name": "OSCAR-Viewer",
-  "version": "4.5.24",
+  "version": "4.6.0",
   "description": "Web operator and administration interface for ORNL OSCAR (Open Source Central Alarm and Response)",
   "main": "index.js",
   "scripts": {
@@ -94,6 +94,7 @@
   },
   "homepage": "https://github.com/ORNL/oscar-viewer#readme",
   "overrides": {
-    "css-what": ">=8.1.0"
+    "css-what": ">=8.1.0",
+    "domutils": ">=4.1.2"
   }
 }

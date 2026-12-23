@@ -1033,6 +1033,17 @@
     "auditViewDiff": "Изменено полей: {count}",
     "auditDiffField": "Поле",
     "auditDiffBefore": "Было",
-    "auditDiffAfter": "Стало"
+    "auditDiffAfter": "Стало",
+    "deviceStatusConnected": "Подключено",
+    "deviceStatusConnectionFailed": "Ошибка подключения",
+    "deviceStatusConnecting": "Подключение...",
+    "deviceStatusReconnecting": "Переподключение",
+    "deviceStatusOffline": "Не в сети",
+    "deviceStatusError": "Ошибка",
+    "stateConnectionFailed": "Ошибка подключения",
+    "stateDegraded": "Деградировано",
+    "configSavedConnectionFailedNotice": "Конфигурация сохранена, но подключение к устройству не удалось: {error}",
+    "configSavedInitializingNotice": "Конфигурация сохранена. Подключение к устройству ещё инициализируется — статус обновится автоматически.",
+    "configSavedDeviceOfflineNotice": "Конфигурация сохранена, но одно или несколько устройств сейчас не в сети."
   }
 }

@@ -5,7 +5,7 @@
  * All Rights Reserved
  */
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
     Alert,
     Button,
@@ -29,6 +29,18 @@ import AdminDialog, { AdminDialogSelect } from '../AdminDialog';
 import { AdminCautionBanner, AdminDangerZone } from '../AdminDangerZone';
 import MobilePhonePairingDialog from '../MobilePhonePairingDialog';
 import SchemaDrivenConfigForm, { SchemaFormLabels } from '../SchemaDrivenConfigForm';
+import {
+    AdminNoticeState,
+    buildMobileActionNotice,
+    isMobileDetectorTransitional,
+    isParentModuleStopped,
+    isTransitionalState,
+    normalizeErrorText,
+    resolveDeviceConnectionChip,
+    resolveMobileEffectiveState,
+    truncateText,
+    useBoundedTransitionalRefresh,
+} from './adminDeviceStatusHelpers';
 import {
     AdminMobileDetectorSummary,
     AdminModuleDetail,
@@ -65,8 +77,9 @@ export default function AdminMobileDetectorsPanel({
     const [loading, setLoading] = useState(true);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [notice, setNotice] = useState<string | null>(null);
+    const [notice, setNotice] = useState<AdminNoticeState | null>(null);
     const [detectors, setDetectors] = useState<AdminMobileDetectorSummary[]>([]);
+    const [refreshGeneration, setRefreshGeneration] = useState(0);
 
     const [createOpen, setCreateOpen] = useState(false);
     const [newName, setNewName] = useState('');
@@ -81,18 +94,32 @@ export default function AdminMobileDetectorsPanel({
     const [pairingTarget, setPairingTarget] = useState<{ laneKey: string; laneName: string } | null>(null);
 
     const loadDetectors = useCallback(
-        async (signal?: AbortSignal) => {
-            setLoading(true);
-            setError(null);
+        async (
+            signal?: AbortSignal,
+            options?: { silent?: boolean }
+        ): Promise<AdminMobileDetectorSummary[] | null> => {
+            const silent = Boolean(options?.silent);
+            if (!silent) {
+                setLoading(true);
+                setError(null);
+            }
             try {
                 const res = await fetchMobileDetectors(locale, signal);
-                setDetectors(res.mobileDetectors ?? []);
+                const next = res.mobileDetectors ?? [];
+                setDetectors(next);
+                if (!silent) {
+                    setRefreshGeneration((g) => g + 1);
+                }
+                return next;
             } catch (err) {
-                if ((err as Error)?.name !== 'AbortError') {
+                if ((err as Error)?.name !== 'AbortError' && !silent) {
                     setError((err as Error)?.message || copy.loadError);
                 }
+                return null;
             } finally {
-                setLoading(false);
+                if (!silent) {
+                    setLoading(false);
+                }
             }
         },
         [locale, copy.loadError]
@@ -100,9 +127,25 @@ export default function AdminMobileDetectorsPanel({
 
     useEffect(() => {
         const controller = new AbortController();
-        loadDetectors(controller.signal);
+        void loadDetectors(controller.signal);
         return () => controller.abort();
     }, [loadDetectors]);
+
+    const hasTransitionalDetector = useMemo(
+        () => detectors.some((det) => isMobileDetectorTransitional(det)),
+        [detectors]
+    );
+
+    const refreshTransitionalDetectors = useCallback(
+        (signal: AbortSignal) => loadDetectors(signal, { silent: true }),
+        [loadDetectors]
+    );
+
+    useBoundedTransitionalRefresh(
+        hasTransitionalDetector,
+        refreshTransitionalDetectors,
+        refreshGeneration
+    );
 
     const handleCreate = async () => {
         if (!newName.trim()) {
@@ -134,12 +177,18 @@ export default function AdminMobileDetectorsPanel({
             setNewName('');
             setNewHost('');
             const laneKey = created?.detector?.laneKey;
-            setNotice(
-                isPhone && laneKey
-                    ? copy.mobilePhoneCreatedNotice.replace('{laneKey}', laneKey)
-                    : copy.mobileCreatedNotice
-            );
-            await loadDetectors();
+            const refreshed = await loadDetectors();
+            const latestDet = refreshed?.find((d) => d.id === created?.id);
+            if (isPhone && laneKey) {
+                setNotice({
+                    severity: 'success',
+                    message: copy.mobilePhoneCreatedNotice.replace('{laneKey}', laneKey),
+                });
+            } else {
+                setNotice(
+                    buildMobileActionNotice(latestDet, created, copy.mobileCreatedNotice, copy)
+                );
+            }
             onDataChanged?.();
             if (isPhone && laneKey) {
                 setPairingTarget({ laneKey, laneName: created?.name || laneKey });
@@ -171,12 +220,14 @@ export default function AdminMobileDetectorsPanel({
         setBusy(true);
         setError(null);
         try {
-            await updateMobileDetector(editingDetail.id, editDraft, true, locale);
+            const saved = await updateMobileDetector(editingDetail.id, editDraft, true, locale);
+            const savedId = editingDetail.id;
             setEditingDetail(null);
             setEditDraft(null);
             setEditDirty(false);
-            setNotice(copy.savedNotice);
-            await loadDetectors();
+            const refreshed = await loadDetectors();
+            const latestDet = refreshed?.find((d) => d.id === savedId);
+            setNotice(buildMobileActionNotice(latestDet, saved, copy.savedNotice, copy));
             onDataChanged?.();
         } catch (err) {
             setError((err as Error)?.message || copy.saveError);
@@ -192,9 +243,20 @@ export default function AdminMobileDetectorsPanel({
         setBusy(true);
         setError(null);
         try {
-            await runAdminModuleLifecycle(det.id, action, locale);
-            setNotice(action === 'restart' ? copy.restartedNotice : copy.lifecycleUpdatedNotice);
-            await loadDetectors();
+            const updated = await runAdminModuleLifecycle(det.id, action, locale);
+            const defaultMsg =
+                action === 'restart' ? copy.restartedNotice : copy.lifecycleUpdatedNotice;
+            const refreshed = await loadDetectors();
+            const latestDet = refreshed?.find((d) => d.id === det.id);
+            setNotice(
+                buildMobileActionNotice(
+                    latestDet,
+                    updated as Partial<AdminMobileDetectorSummary>,
+                    defaultMsg,
+                    copy,
+                    action === 'stop'
+                )
+            );
             onDataChanged?.();
         } catch (err) {
             setError((err as Error)?.message || copy.lifecycleError);
@@ -210,7 +272,7 @@ export default function AdminMobileDetectorsPanel({
         try {
             await deleteMobileDetector(deleteTarget.id);
             setDeleteTarget(null);
-            setNotice(copy.deletedNotice);
+            setNotice({ severity: 'success', message: copy.deletedNotice });
             await loadDetectors();
             onDataChanged?.();
         } catch (err) {
@@ -263,7 +325,15 @@ export default function AdminMobileDetectorsPanel({
             </Paper>
 
             {error && <Alert severity="error" onClose={() => setError(null)}>{error}</Alert>}
-            {notice && <Alert severity="success" onClose={() => setNotice(null)}>{notice}</Alert>}
+            {notice && (
+                <Alert
+                    severity={notice.severity}
+                    onClose={() => setNotice(null)}
+                    data-testid="admin-mobile-notice"
+                >
+                    {notice.message}
+                </Alert>
+            )}
 
             {loading ? (
                 <Stack
@@ -294,7 +364,29 @@ export default function AdminMobileDetectorsPanel({
                             </tr>
                         </thead>
                         <tbody>
-                            {detectors.map((det) => (
+                            {detectors.map((det) => {
+                                const isPhone = det.detector.type === 'OSCAR_MIKE_PHONE';
+                                const detStopped = isParentModuleStopped(det.started, det.state);
+                                const detConnChip = isPhone
+                                    ? null
+                                    : resolveDeviceConnectionChip(
+                                          det.detector,
+                                          det.started,
+                                          copy,
+                                          det.state
+                                      );
+                                const detSubError =
+                                    isPhone ||
+                                    detStopped ||
+                                    isTransitionalState(det.detector?.state)
+                                        ? ''
+                                        : normalizeErrorText(det.detector?.lastError);
+                                const detSubStatus =
+                                    isPhone || detStopped
+                                        ? ''
+                                        : normalizeErrorText(det.detector?.statusMessage);
+                                const effectiveState = resolveMobileEffectiveState(det, copy);
+                                return (
                                 <tr key={det.id} data-testid={`admin-mobile-row-${det.id}`}>
                                     <td>
                                         <Typography variant="body2" sx={{
@@ -302,9 +394,27 @@ export default function AdminMobileDetectorsPanel({
                                         }}>
                                             {det.name}
                                         </Typography>
-                                        <code>{det.uniqueID}</code>
+                                        <code dir="ltr" style={{ unicodeBidi: 'isolate' }}>{det.uniqueID}</code>
                                     </td>
-                                    <td>{det.detector.type}</td>
+                                    <td>
+                                        <Stack
+                                            direction="row"
+                                            spacing={0.5}
+                                            useFlexGap
+                                            sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+                                        >
+                                            <span>{det.detector.type}</span>
+                                            {detConnChip && (
+                                                <Chip
+                                                    size="small"
+                                                    color={detConnChip.color}
+                                                    variant={detConnChip.color === 'success' ? 'outlined' : 'filled'}
+                                                    label={detConnChip.label}
+                                                    data-testid={`admin-mobile-conn-status-${det.id}`}
+                                                />
+                                            )}
+                                        </Stack>
+                                    </td>
                                     <td>
                                         <code dir="ltr" style={{ unicodeBidi: 'isolate' }} data-testid={`admin-mobile-endpoint-${det.id}`}>
                                             {det.detector.uploadPath
@@ -313,15 +423,48 @@ export default function AdminMobileDetectorsPanel({
                                                 ? `${det.detector.remoteHost}${det.detector.remotePort ? `:${det.detector.remotePort}` : ''}`
                                                 : '-'}
                                         </code>
+                                        {detSubError ? (
+                                            <Typography
+                                                variant="caption"
+                                                color="error"
+                                                dir="ltr"
+                                                title={detSubError}
+                                                sx={{
+                                                    display: 'block',
+                                                    unicodeBidi: 'isolate',
+                                                    wordBreak: 'break-word',
+                                                    mt: 0.25,
+                                                }}
+                                                data-testid={`admin-mobile-endpoint-error-${det.id}`}
+                                            >
+                                                {truncateText(detSubError)}
+                                            </Typography>
+                                        ) : detSubStatus && det.detector?.connected !== true ? (
+                                            <Typography
+                                                variant="caption"
+                                                dir="ltr"
+                                                title={detSubStatus}
+                                                sx={{
+                                                    display: 'block',
+                                                    color: 'text.secondary',
+                                                    unicodeBidi: 'isolate',
+                                                    wordBreak: 'break-word',
+                                                    mt: 0.25,
+                                                }}
+                                            >
+                                                {truncateText(detSubStatus)}
+                                            </Typography>
+                                        ) : null}
                                     </td>
                                     <td>
                                         <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
                                             <Chip
                                                 size="small"
-                                                color={det.lastError ? 'error' : det.started ? 'success' : 'default'}
-                                                label={det.state}
+                                                color={effectiveState.color}
+                                                label={effectiveState.label}
+                                                data-testid={`admin-mobile-state-${det.id}`}
                                             />
-                                            {det.detector.type === 'OSCAR_MIKE_PHONE' && (
+                                            {isPhone && (
                                                 det.detector.paired ? (
                                                     <Chip
                                                         size="small"
@@ -344,6 +487,38 @@ export default function AdminMobileDetectorsPanel({
                                                 )
                                             )}
                                         </Stack>
+                                        {effectiveState.errorCaption ? (
+                                            <Typography
+                                                variant="caption"
+                                                color="error"
+                                                dir="ltr"
+                                                title={effectiveState.errorCaption}
+                                                sx={{
+                                                    display: 'block',
+                                                    unicodeBidi: 'isolate',
+                                                    wordBreak: 'break-word',
+                                                    mt: 0.25,
+                                                }}
+                                                data-testid={`admin-mobile-state-error-${det.id}`}
+                                            >
+                                                {truncateText(effectiveState.errorCaption)}
+                                            </Typography>
+                                        ) : effectiveState.statusCaption ? (
+                                            <Typography
+                                                variant="caption"
+                                                dir="ltr"
+                                                title={effectiveState.statusCaption}
+                                                sx={{
+                                                    display: 'block',
+                                                    color: 'text.secondary',
+                                                    unicodeBidi: 'isolate',
+                                                    wordBreak: 'break-word',
+                                                    mt: 0.25,
+                                                }}
+                                            >
+                                                {truncateText(effectiveState.statusCaption)}
+                                            </Typography>
+                                        ) : null}
                                     </td>
                                     <td>
                                         <Stack direction="row" spacing={0.5} useFlexGap sx={{
@@ -434,7 +609,8 @@ export default function AdminMobileDetectorsPanel({
                                         </Stack>
                                     </td>
                                 </tr>
-                            ))}
+                                );
+                            })}
                         </tbody>
                     </table>
                 </div>

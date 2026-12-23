@@ -1033,6 +1033,17 @@
     "auditViewDiff": "{count}টি পরিবর্তিত ফিল্ড",
     "auditDiffField": "ফিল্ড",
     "auditDiffBefore": "আগে",
-    "auditDiffAfter": "পরে"
+    "auditDiffAfter": "পরে",
+    "deviceStatusConnected": "সংযুক্ত",
+    "deviceStatusConnectionFailed": "সংযোগ ব্যর্থ",
+    "deviceStatusConnecting": "সংযোগ হচ্ছে...",
+    "deviceStatusReconnecting": "পুনঃসংযোগ হচ্ছে",
+    "deviceStatusOffline": "অফলাইন",
+    "deviceStatusError": "ত্রুটি",
+    "stateConnectionFailed": "সংযোগ ব্যর্থ",
+    "stateDegraded": "অবনমিত",
+    "configSavedConnectionFailedNotice": "কনফিগারেশন সংরক্ষণ করা হয়েছে, তবে ডিভাইসের সংযোগ ব্যর্থ হয়েছে: {error}",
+    "configSavedInitializingNotice": "কনফিগারেশন সংরক্ষণ করা হয়েছে। ডিভাইসের সংযোগ এখনো চালু হচ্ছে — অবস্থা স্বয়ংক্রিয়ভাবে রিফ্রেশ হবে।",
+    "configSavedDeviceOfflineNotice": "কনফিগারেশন সংরক্ষণ করা হয়েছে, তবে এক বা একাধিক ডিভাইস বর্তমানে অফলাইনে রয়েছে।"
   }
 }

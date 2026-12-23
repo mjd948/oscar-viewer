@@ -1033,6 +1033,17 @@
     "auditViewDiff": "{count} changed field(s)",
     "auditDiffField": "Field",
     "auditDiffBefore": "Before",
-    "auditDiffAfter": "After"
+    "auditDiffAfter": "After",
+    "deviceStatusConnected": "Connected",
+    "deviceStatusConnectionFailed": "Connection failed",
+    "deviceStatusConnecting": "Connecting...",
+    "deviceStatusReconnecting": "Reconnecting",
+    "deviceStatusOffline": "Offline",
+    "deviceStatusError": "Error",
+    "stateConnectionFailed": "Connection Failed",
+    "stateDegraded": "Degraded",
+    "configSavedConnectionFailedNotice": "Configuration saved, but device connection failed: {error}",
+    "configSavedInitializingNotice": "Configuration saved. Device connection is still initializing — status will refresh automatically.",
+    "configSavedDeviceOfflineNotice": "Configuration saved, but one or more devices are currently offline."
   }
 }

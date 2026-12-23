@@ -1,3 +1,10 @@
+## 4.6.0 (2026-12-22)
+
+### Live Lane & Mobile Detector Connection Diagnostics, Settings Audit Clarity & `oscar-ctl` Tier 2 Release Sync
+- Surfaced live RPM, camera, and RS-350 connection failure, degraded, and reconnecting states directly in `/admin/` Lanes and Mobile Detectors instead of showing a misleading green `STARTED` chip when a remote device endpoint is unreachable (`ORNL/oscar#319`, `#205`).
+- Added bounded 15-second transitional auto-refresh for starting/reconnecting lanes and cameras, prioritized `Stop` action confirmation toasts over transient disconnect warnings, suppressed stale error/degraded chips on intentionally stopped lanes and child modules, and added `warning` and `startup_failed` outcome chips in the Settings Audit Log.
+- Synchronized OSCAR Viewer metadata (`package.json`, `WhatsNewCatalog` with `CURRENT_WHATS_NEW_RELEASE_ID = '4.6.0'`), all 11 localized Operator Quick Guide `dialogTitle` strings, What's New release notes, and Cypress component specs to **OSCAR 4.6.0 (Empanada)**.
+
 ## 4.5.24 (2026-12-21)
 
 ### Native OSCAR Installer & Imager, Embedded `oscar-ctl` & Ed25519 Manifest Tracking
