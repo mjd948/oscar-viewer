@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.6.0 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.6.1 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.6.1": {
+        "title": "OSCAR 4.6.1 (Empanada) — Safe-Default Autoinstall USB, 3-OS Imager Hardening & lanes.csv Auto-Import Fix",
+        "subtitle": "Hardens the native OSCAR Installer & Imager and bare-metal autoinstall USB workflow after live Linux, Windows 11, and macOS hardware testing.",
+        "items": {
+          "imager-safety-and-usb-hardening": {
+            "title": "2-Step Safe-Default GRUB Boot, Protected Backup Drives, Physical USB Verification & lanes.csv Import",
+            "summary": "Adds a 2-step UEFI Secure Boot Safe-Default GRUB confirmation menu (so leaving an installer USB plugged in never wipes an existing drive), protects OSCAR_BACKUP/OSCAR_VAULT disks across all three OSes, supports retail 8 GB / 16 GB USB drives, streams live MB/s copy progress with genuine Linux physical-flash SHA-256 read-back verification, fixes standalone lanes.csv first-boot auto-import and default GUI zero-touch password generation, detects macOS Lima VMs from Finder, tightens elevation job permissions to 0600/0700, and refines local upgrade state carry-over.",
+            "routeLabel": "Open Infrastructure Health"
+          }
+        }
+      },
       "4.6.0": {
         "title": "OSCAR 4.6.0 (Empanada) — Live Device Connection Diagnostics, Unified oscar-ctl Host Operations & Windows NSIS Installer",
         "subtitle": "Surfaces live RPM, camera, and RS-350 connection errors with audit warnings in /admin/, unifies cross-OS host agents and updates into native Go oscar-ctl, and ships a standard Windows NSIS setup installer.",

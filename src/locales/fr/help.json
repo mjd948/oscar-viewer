@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.6.0",
+      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.6.1",
       "dialogSubtitle": "Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.",
       "tabs": {
         "pages": "Pages de la console",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recharger et voir les nouveautés"
     },
     "releases": {
+      "4.6.1": {
+        "title": "OSCAR 4.6.1 (Empanada) — Clé USB à démarrage sécurisé par défaut, durcissement 3 OS et correctif lanes.csv",
+        "subtitle": "Durcit l'application native OSCAR Installer & Imager et le déploiement USB bare-metal après des tests matériels réels sous Linux, Windows 11 et macOS.",
+        "items": {
+          "imager-safety-and-usb-hardening": {
+            "title": "Confirmation GRUB en 2 étapes, protection des disques de sauvegarde, vérification USB physique et import lanes.csv",
+            "summary": "Ajoute un menu GRUB UEFI Secure Boot à choix sûr par défaut en 2 étapes afin qu'une clé USB laissée branchée n'efface jamais un disque existant, protège les disques OSCAR_BACKUP et OSCAR_VAULT sur les trois systèmes, prend en charge les clés USB commerciales de 8 Go et 16 Go, affiche la progression en Mo/s avec vérification SHA-256 réelle sur la mémoire flash Linux, corrige l'importation automatique de lanes.csv au premier démarrage ainsi que la génération de mot de passe web par défaut, détecte les VM Lima depuis le Finder macOS et restreint les fichiers d'élévation en 0600/0700.",
+            "routeLabel": "Ouvrir l'état de l'infrastructure"
+          }
+        }
+      },
       "4.6.0": {
         "title": "OSCAR 4.6.0 (Empanada) — Diagnostics de connexion des équipements en direct, opérations hôte oscar-ctl unifiées et installeur NSIS Windows",
         "subtitle": "Affiche en direct les erreurs de connexion RPM, caméra et RS-350 avec alertes d'audit dans /admin/, unifie les agents hôte et les mises à jour dans le binaire Go natif oscar-ctl et ajoute un installeur NSIS standard pour Windows.",

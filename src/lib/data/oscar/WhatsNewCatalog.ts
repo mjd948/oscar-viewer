@@ -10,7 +10,7 @@ import {
     getLoadedUiPack,
 } from '@/lib/i18n/localeLoader';
 
-export const CURRENT_WHATS_NEW_RELEASE_ID = '4.6.0';
+export const CURRENT_WHATS_NEW_RELEASE_ID = '4.6.1';
 export const OSCAR_LAST_SEEN_RELEASE_KEY = 'oscar.ui.lastSeenReleaseVersion.v1';
 export const OSCAR_OPEN_WHATS_NEW_EVENT = 'oscar:open-help-whats-new';
 
@@ -141,6 +141,19 @@ function makePackItem(
 }
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
+    {
+        version: '4.6.1',
+        codename: 'Empanada',
+        titles: localizedFromReleaseField('4.6.1', 'title'),
+        subtitles: localizedFromReleaseField('4.6.1', 'subtitle'),
+        items: [
+            makePackItem('4.6.1', 'imager-safety-and-usb-hardening', 'all', {
+                helpTab: 0,
+                route: '/health?tab=infrastructure',
+                hasRouteLabel: true,
+            }),
+        ],
+    },
     {
         version: '4.6.0',
         codename: 'Empanada',

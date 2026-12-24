@@ -1,3 +1,9 @@
+## 4.6.1 (2026-12-23)
+
+### Native Installer & Imager 3-OS Hardware Hardening, 2-Step Safe-Default GRUB & `lanes.csv` First-Boot Fix
+- Synchronized OSCAR Viewer metadata (`package.json`, `WhatsNewCatalog` with `CURRENT_WHATS_NEW_RELEASE_ID = '4.6.1'`), all 11 localized Operator Quick Guide `dialogTitle` strings, What's New release notes, and Cypress component specs to **OSCAR 4.6.1 (Empanada)**.
+- Highlights the 3-OS real-hardware hardening in `ORNL/oscar` for **OSCAR Installer & Imager** and **`oscar-ctl`**: 2-step UEFI Secure Boot Safe-Default GRUB boot confirmation (preventing accidental disk wipes if an autoinstall USB remains plugged in), cross-OS `OSCAR_*` backup/vault drive protection, retail 8 GB / 16 GB USB support, incremental MB/s progress with Linux physical-flash SHA-256 read-back verification, standalone `lanes.csv` first-boot auto-import fix, default GUI auto-generated OSCAR web admin password for Zero-Touch USB builds, macOS Finder `$PATH` Lima VM detection, `0o077` elevation confidentiality, and local-host upgrade state carry-over.
+
 ## 4.6.0 (2026-12-22)
 
 ### Live Lane & Mobile Detector Connection Diagnostics, Settings Audit Clarity & `oscar-ctl` Tier 2 Release Sync

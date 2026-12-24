@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.6.0 操作员快速指南与术语表",
+      "dialogTitle": "OSCAR 4.6.1 操作员快速指南与术语表",
       "dialogSubtitle": "以通俗易懂的方式说明控制台工作流、多格式报告以及通道式辐射监测术语。",
       "tabs": {
         "pages": "控制台页面",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "重新加载并查看新增功能"
     },
     "releases": {
+      "4.6.1": {
+        "title": "OSCAR 4.6.1 (Empanada) — 安全默认启动 USB、三平台安装器加固与 lanes.csv 自动导入修复",
+        "subtitle": "基于 Linux、Windows 11 和 macOS 真机实测，全面加固原生 OSCAR Installer & Imager 与裸机自动安装 USB 流程。",
+        "items": {
+          "imager-safety-and-usb-hardening": {
+            "title": "两步安全默认 GRUB 确认、备份盘保护、物理 USB 校验与 lanes.csv 自动导入",
+            "summary": "新增兼容 UEFI 安全启动的两步 GRUB 安全默认菜单，防止误插安装 U 盘重启时擦除现有硬盘；在三大平台自动排除 OSCAR_BACKUP 与 OSCAR_VAULT 磁盘；兼容市售 8 GB / 16 GB U 盘；提供实时 MB/s 复制进度并在 Linux 下清除页缓存后进行物理闪存 SHA-256 回读校验；修复独立 lanes.csv 首次启动自动导入及默认零接触模式密码生成问题；修复 macOS Finder 启动时的 Lima 虚拟机检测并将提权任务文件权限收紧至 0600/0700。",
+            "routeLabel": "打开基础设施健康"
+          }
+        }
+      },
       "4.6.0": {
         "title": "OSCAR 4.6.0 (Empanada) — 实时设备连接诊断、统一 oscar-ctl 主机运维与 Windows NSIS 安装程序",
         "subtitle": "在 /admin/ 中实时展示 RPM、摄像头和 RS-350 连接错误及审计警告，将跨平台主机代理与更新统一至原生 Go oscar-ctl，并提供标准 Windows NSIS 安装程序。",

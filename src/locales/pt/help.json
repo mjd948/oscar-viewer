@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.6.0",
+      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.6.1",
       "dialogSubtitle": "Referência em linguagem clara para fluxos de trabalho do console, relatórios multiformato e terminologia de portais de radiação.",
       "tabs": {
         "pages": "Páginas do Console",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recarregar e Ver Novidades"
     },
     "releases": {
+      "4.6.1": {
+        "title": "OSCAR 4.6.1 (Empanada) — USB de inicialização segura padrão, reforço em 3 SOs e correção do lanes.csv",
+        "subtitle": "Reforça o aplicativo nativo OSCAR Installer & Imager e o fluxo USB bare-metal após testes reais em hardware Linux, Windows 11 e macOS.",
+        "items": {
+          "imager-safety-and-usb-hardening": {
+            "title": "Confirmação GRUB segura em 2 etapas, proteção de discos de backup, verificação física USB e importação de lanes.csv",
+            "summary": "Adiciona um menu GRUB UEFI Secure Boot em 2 etapas com opção segura padrão para que um pen drive conectado nunca apague um disco existente, protege discos OSCAR_BACKUP e OSCAR_VAULT nos três sistemas operacionais, oferece suporte a pen drives comerciais de 8 GB e 16 GB, exibe progresso em MB/s com verificação SHA-256 real na memória flash do Linux, corrige a importação automática de lanes.csv na primeira inicialização e a geração automática de senha web no modo zero-touch, detecta VMs Lima a partir do Finder no macOS e restringe arquivos de elevação para 0600/0700.",
+            "routeLabel": "Abrir integridade da infraestrutura"
+          }
+        }
+      },
       "4.6.0": {
         "title": "OSCAR 4.6.0 (Empanada) — Diagnóstico de conexão de dispositivos ao vivo, operações de host unificadas no oscar-ctl e instalador NSIS para Windows",
         "subtitle": "Exibe erros de conexão de RPM, câmeras e RS-350 em tempo real com avisos de auditoria em /admin/, unifica agentes de host e atualizações no binário nativo Go oscar-ctl e fornece um instalador NSIS padrão para Windows.",
