@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.6.1 操作员快速指南与术语表",
+      "dialogTitle": "OSCAR 4.6.3 操作员快速指南与术语表",
       "dialogSubtitle": "以通俗易懂的方式说明控制台工作流、多格式报告以及通道式辐射监测术语。",
       "tabs": {
         "pages": "控制台页面",
@@ -342,6 +342,28 @@
       "viewWhatsNewAfterUpgradeBtn": "重新加载并查看新增功能"
     },
     "releases": {
+      "4.6.3": {
+        "title": "OSCAR 4.6.3 (Empanada) — 供应链加固、隔离发布签名与解析器安全",
+        "subtitle": "全面加固发布签名、CI/CD 流水线、容器镜像摘要固定与后端解析器，实现零未关闭 CodeQL 告警。",
+        "items": {
+          "cyber-hardening-and-supply-chain": {
+            "title": "隔离发布签名、工作流 SHA 固定与解析器加固",
+            "summary": "将构建产物与 Ed25519 发布签名和 GitHub 发布任务分离，将所有 GitHub Actions 固定到提交 SHA 并启用按月分组与 7 天冷却期更新，固定隧道与联邦中心容器摘要，修复后端多项式 ReDoS、ZipSlip 和 XML 解析边界问题，并使所有 OSCAR 仓库的 CodeQL 告警清零。",
+            "routeLabel": "打开健康状态"
+          }
+        }
+      },
+      "4.6.2": {
+        "title": "OSCAR 4.6.2 (Empanada) — 切换视图报警可靠性、Typst PDF 手册与联邦中心维护",
+        "subtitle": "消除切换运行视图时短暂的报警可见性竞态，并升级可打印操作手册 PDF 构建流程。",
+        "items": {
+          "view-switch-alarm-catchup-and-typst-pdfs": {
+            "title": "跨视图切换报警必现保障与高速 Typst 操作手册",
+            "summary": "将报警通行的 25 ms 合并紧急 PostGIS 提交与视图切换后的一次性静默第 0 页补采相结合（零额外计数请求、零常驻轮询），将 4 种语言可打印 PDF 手册迁移至经 SHA-256 校验的 Pandoc + Typst 工具链，并使联邦中心适配 Authentik 季度发布周期。",
+            "routeLabel": "打开仪表板"
+          }
+        }
+      },
       "4.6.1": {
         "title": "OSCAR 4.6.1 (Empanada) — 安全默认启动 USB、三平台安装器加固与 lanes.csv 自动导入修复",
         "subtitle": "基于 Linux、Windows 11 和 macOS 真机实测，全面加固原生 OSCAR Installer & Imager 与裸机自动安装 USB 流程。",

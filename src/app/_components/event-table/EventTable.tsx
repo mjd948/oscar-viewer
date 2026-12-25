@@ -153,6 +153,8 @@ const EVENT_TABLE_PAGE_SIZE_OPTIONS = [PAGE_SIZE];
 const EVENT_TABLE_SLOTS = {toolbar: CustomToolbar};
 const LIVE_PAGE_ZERO_GRACE_MS = 3_000;
 const LIVE_PAGE_ZERO_MAX_ENTRIES = PAGE_SIZE * 2;
+const POST_HYDRATION_CATCHUP_DELAY_MS = 1_500;
+const POST_HYDRATION_CATCHUP_LOOKBACK_MS = 30_000;
 const RECENTLY_ADJUDICATED_TTL_MS = 60_000;
 const RECENTLY_ADJUDICATED_MAX_ENTRIES = 200;
 
@@ -852,6 +854,9 @@ export default function EventTable({
 
     const rowsRef = useRef<EventTableData[]>(rows);
     rowsRef.current = rows;
+    const loadingRef = useRef<boolean>(loading);
+    loadingRef.current = loading;
+    const postHydrationCatchUpRanKeyRef = useRef<string | null>(null);
 
     const replaceRealtimeEventIdentity = useCallback((original: EventTableData, resolved: EventTableData) => {
         if (!resolved.occupancyObsId || resolved === original) return;
@@ -1270,6 +1275,239 @@ export default function EventTable({
             window.removeEventListener("oscar:sandbox-events-mutated", reconcileAfterReconnect);
         };
     }, [stableLaneMap.size, advanceSnapshotCutoff, invalidatePrefetch, refreshCounts, fetchPage, currentPageRef]);
+
+    // ORNL/oscar#338: One-shot, zero-count silent Page-0 hot-PG delta probe after
+    // initial hydration or scoped view switch settles. Recovers any unadjudicated
+    // alarm whose MQTT ObsEvent fired during navigation before PostGIS committed
+    // its batch, without issuing /observations/count calls, mutating cutoffs on
+    // no-op loads, or disturbing Next-page prefetches.
+    useEffect(() => {
+        if (
+            !isAlarmTable
+            || stableLaneMap.size === 0
+            || effectiveQueryPlans.length === 0
+            || paginationModel.page !== 0
+            || loading
+            || pageQueryError
+        ) {
+            return;
+        }
+        const catchUpKey = `${pageLoadedTime}|${filterEpoch}|${activeViewKey ?? ""}|${effectiveUnreadOnly ? "u" : "a"}`;
+        if (postHydrationCatchUpRanKeyRef.current === catchUpKey) {
+            return;
+        }
+        const loadedAtMs = Date.parse(pageLoadedTime);
+        if (
+            Number.isFinite(loadedAtMs)
+            && filterPhenomenonTimeBounds?.maxMs !== undefined
+            && filterPhenomenonTimeBounds.maxMs < loadedAtMs - POST_HYDRATION_CATCHUP_LOOKBACK_MS
+        ) {
+            postHydrationCatchUpRanKeyRef.current = catchUpKey;
+            return;
+        }
+
+        let cancelled = false;
+        const controller = new AbortController();
+        const timer = window.setTimeout(() => {
+            if (cancelled) return;
+            postHydrationCatchUpRanKeyRef.current = catchUpKey;
+            if (
+                currentPageRef.current !== 0
+                || loadingRef.current
+                || bulkDialogOpenRef.current
+                || allFilteredSelectedRef.current
+                || selectedKeysRef.current.size > 0
+            ) {
+                return;
+            }
+
+            const nowIso = new Date().toISOString();
+            const probeCutoff = latestCutoffRef.current > nowIso ? latestCutoffRef.current : nowIso;
+            const probeCutoffMs = Date.parse(probeCutoff);
+            const baseLowerMs = Number.isFinite(loadedAtMs)
+                ? loadedAtMs - POST_HYDRATION_CATCHUP_LOOKBACK_MS
+                : probeCutoffMs - POST_HYDRATION_CATCHUP_LOOKBACK_MS;
+            const windowLowerMs = Number.isFinite(probeCutoffMs)
+                ? probeCutoffMs - activeAlarmWindowMsRef.current
+                : baseLowerMs;
+            const lowerMs = Math.max(
+                baseLowerMs,
+                windowLowerMs,
+                filterPhenomenonTimeBounds?.minMs ?? Number.NEGATIVE_INFINITY,
+            );
+            const upperMs = filterPhenomenonTimeBounds?.maxMs !== undefined
+                ? Math.min(probeCutoffMs, filterPhenomenonTimeBounds.maxMs)
+                : probeCutoffMs;
+            if (!Number.isFinite(lowerMs) || !Number.isFinite(upperMs) || lowerMs > upperMs) {
+                return;
+            }
+            const probePhenomenonTime = `${new Date(lowerMs).toISOString()}/${new Date(upperMs).toISOString()}`;
+
+            void (async () => {
+                try {
+                    const perPlanResults = await Promise.all(
+                        effectiveQueryPlans.map(async plan => {
+                            let effectiveLowerMs = lowerMs;
+                            if (plan.minTimestampMs !== undefined && Number.isFinite(plan.minTimestampMs) && plan.minTimestampMs > effectiveLowerMs) {
+                                effectiveLowerMs = plan.minTimestampMs;
+                            }
+                            if (effectiveLowerMs > upperMs) {
+                                return [] as EventTableData[];
+                            }
+                            const planPhenomenonTime = effectiveLowerMs === lowerMs
+                                ? probePhenomenonTime
+                                : `${new Date(effectiveLowerMs).toISOString()}/${new Date(upperMs).toISOString()}`;
+                            const obsFilter = new ObservationFilter({
+                                dataStream: plan.datastreamIds,
+                                phenomenonTime: planPhenomenonTime,
+                                resultTime: `../${probeCutoff}`,
+                                filter: plan.filter ? encodeURIComponent(plan.filter) : undefined,
+                                order: "desc",
+                            });
+                            const api: typeof Observations = await plan.node.getObservationsApi();
+                            const collection = await api.searchObservations(obsFilter, PAGE_SIZE, 0);
+                            if (cancelled || controller.signal.aborted) {
+                                return [] as EventTableData[];
+                            }
+                            const observations = await fetchCollectionDataWithSignal(collection, controller.signal);
+                            return observations.flatMap((observation: any) => {
+                                const lane = findLaneByDataStreamId(observation.properties["datastream@id"]);
+                                return lane ? [eventFromObservation(observation, lane, false, true)] : [];
+                            });
+                        }),
+                    );
+                    if (
+                        cancelled
+                        || controller.signal.aborted
+                        || currentPageRef.current !== 0
+                        || loadingRef.current
+                        || bulkDialogOpenRef.current
+                        || allFilteredSelectedRef.current
+                        || selectedKeysRef.current.size > 0
+                    ) {
+                        return;
+                    }
+                    const nowMs = Date.now();
+                    pruneExpiredAdjudicatedObsIds(nowMs);
+                    const existingRows = rowsRef.current;
+                    const existingObsIds = new Set<string>();
+                    const existingTuples = new Set<string>();
+                    for (const row of existingRows) {
+                        if (row.occupancyObsId) existingObsIds.add(row.occupancyObsId);
+                        existingTuples.add(buildFallbackEventTupleKey(row));
+                    }
+                    const comparator = effectiveSortByTimeOnlyRef.current
+                        ? sortEventsByTimeDesc
+                        : sortEventsByAlarmPriority;
+                    const tailRow = existingRows.length >= PAGE_SIZE
+                        ? existingRows[PAGE_SIZE - 1]
+                        : null;
+
+                    const missed: Array<{event: EventTableData; lane: LaneMapEntry}> = [];
+                    const seenObsIds = new Set(existingObsIds);
+                    const seenTuples = new Set(existingTuples);
+                    for (const candidate of perPlanResults.flat()) {
+                        if (candidate.occupancyObsId && seenObsIds.has(candidate.occupancyObsId)) continue;
+                        const tupleKey = buildFallbackEventTupleKey(candidate);
+                        if (seenTuples.has(tupleKey)) continue;
+                        if (isRecentlyAdjudicatedObsId(candidate.occupancyObsId, nowMs)) continue;
+                        const lane = findLaneByDataStreamId(candidate.dataStreamId)
+                            ?? stableLaneMap.get(candidate.laneId);
+                        if (!lane || !rowPassesLocalFiltersRef.current(candidate, lane)) continue;
+                        if (effectiveUnreadOnlyRef.current && !isRowUnreadRef.current(candidate)) continue;
+                        if (tailRow && comparator(candidate, tailRow) >= 0) continue;
+                        if (candidate.occupancyObsId) seenObsIds.add(candidate.occupancyObsId);
+                        seenTuples.add(tupleKey);
+                        missed.push({event: candidate, lane});
+                    }
+
+                    if (missed.length === 0) {
+                        return;
+                    }
+
+                    advanceSnapshotCutoff(probeCutoff);
+                    const arrivedAtMs = Date.now();
+                    const nextArrivals = [...recentLivePageZeroArrivalsRef.current];
+                    let unreadAdditions = 0;
+                    for (const {event: ev, lane} of missed) {
+                        const tupleKey = buildFallbackEventTupleKey(ev);
+                        const filteredArrivals = nextArrivals.filter(
+                            entry =>
+                                !(ev.occupancyObsId && entry.event.occupancyObsId === ev.occupancyObsId)
+                                && buildFallbackEventTupleKey(entry.event) !== tupleKey,
+                        );
+                        nextArrivals.length = 0;
+                        nextArrivals.push({event: ev, lane, arrivedAtMs}, ...filteredArrivals);
+                        if (
+                            ev.status !== "None"
+                            && !ev.adjudicatedIds?.length
+                            && !isEventReadRef.current(ev, lane.parentNode.id)
+                        ) {
+                            const eventMs = parseAlarmTimestampMs(ev);
+                            const cutoffMs = Date.parse(latestCutoffRef.current);
+                            const inActiveWindow = eventMs === null
+                                || !Number.isFinite(cutoffMs)
+                                || eventMs >= cutoffMs - activeAlarmWindowMsRef.current;
+                            const matchesFilter = eventMatchesFilter(filter, ev, {
+                                nodeId: lane.parentNode.id,
+                                nodeName: lane.parentNode.name,
+                                laneId: lane.laneName,
+                            });
+                            if (inActiveWindow && matchesFilter) {
+                                unreadAdditions += 1;
+                            }
+                        }
+                    }
+                    if (nextArrivals.length > LIVE_PAGE_ZERO_MAX_ENTRIES) {
+                        nextArrivals.length = LIVE_PAGE_ZERO_MAX_ENTRIES;
+                    }
+                    recentLivePageZeroArrivalsRef.current = nextArrivals;
+
+                    const missedEvents = missed.map(item => item.event);
+                    setRows(previous => deduplicateEvents([...missedEvents, ...previous])
+                        .sort(comparator)
+                        .slice(0, PAGE_SIZE));
+                    setRowCount(previous => previous + missedEvents.length);
+                    if (unreadAdditions > 0) {
+                        setScopedUnreadSummary(previous => (
+                            previous.capped ? previous : {count: previous.count + unreadAdditions, capped: false}
+                        ));
+                    }
+                } catch (error) {
+                    if (!cancelled && !controller.signal.aborted && !isAbortRequestError(error)) {
+                        console.warn("Post-hydration Page-0 catch-up probe failed", error);
+                    }
+                }
+            })();
+        }, POST_HYDRATION_CATCHUP_DELAY_MS);
+
+        return () => {
+            cancelled = true;
+            window.clearTimeout(timer);
+            controller.abort();
+        };
+    }, [
+        isAlarmTable,
+        stableLaneMap,
+        effectiveQueryPlans,
+        paginationModel.page,
+        loading,
+        pageQueryError,
+        pageLoadedTime,
+        filterEpoch,
+        activeViewKey,
+        effectiveUnreadOnly,
+        filterPhenomenonTimeBounds,
+        filter,
+        currentPageRef,
+        advanceSnapshotCutoff,
+        findLaneByDataStreamId,
+        eventFromObservation,
+        pruneExpiredAdjudicatedObsIds,
+        isRecentlyAdjudicatedObsId,
+        setRows,
+        setRowCount,
+    ]);
 
     const applyFilter = (next: EventFilterGroup) => {
         restoredSnapshotRef.current = null;

@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.6.1 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.6.3 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -342,6 +342,28 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.6.3": {
+        "title": "OSCAR 4.6.3 (Empanada) — Supply-Chain Hardening, Isolated Release Signing & Parser Security",
+        "subtitle": "Hardens release signing, CI/CD pipelines, container image pinning, and backend input parsers with zero open CodeQL alerts.",
+        "items": {
+          "cyber-hardening-and-supply-chain": {
+            "title": "Isolated Release Signing, Action SHA Pinning & Parser Hardening",
+            "summary": "Separates release artifact builds from Ed25519 signing and GitHub publishing, pins GitHub Actions to commit SHAs with monthly cooldown-gated updates, pins tunnel and Federation Hub container digests, fixes polynomial ReDoS, ZipSlip, and XML parser edge cases across backend modules, and ships with zero open CodeQL alerts across all OSCAR repositories.",
+            "routeLabel": "Open Status of Health"
+          }
+        }
+      },
+      "4.6.2": {
+        "title": "OSCAR 4.6.2 (Empanada) — Scoped View-Switch Alarm Reliability, Typst PDF Manuals & Hub Maintenance",
+        "subtitle": "Eliminates the brief alarm visibility race during scoped view switches and refreshes operator manual PDF generation.",
+        "items": {
+          "view-switch-alarm-catchup-and-typst-pdfs": {
+            "title": "Guaranteed Alarm Visibility Across Scoped View Switches & Fast Typst Operator Manuals",
+            "summary": "Combines a coalesced 25 ms urgent PostGIS commit wakeup for alarming occupancies with a one-shot silent Page-0 catch-up probe after view switches (zero extra count queries, zero steady-state polling), migrates the 4-language printable Administrator & Operator Manual PDF pipeline to SHA-256-pinned Pandoc + Typst, and aligns Federation Hub updates with Authentik's quarterly release cadence.",
+            "routeLabel": "Open Dashboard"
+          }
+        }
+      },
       "4.6.1": {
         "title": "OSCAR 4.6.1 (Empanada) — Safe-Default Autoinstall USB, 3-OS Imager Hardening & lanes.csv Auto-Import Fix",
         "subtitle": "Hardens the native OSCAR Installer & Imager and bare-metal autoinstall USB workflow after live Linux, Windows 11, and macOS hardware testing.",

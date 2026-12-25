@@ -656,4 +656,676 @@ describe("OSCAR 4.5.11 Live Multi-Operator Adjudication Sync & Media Hold Resili
             expect(selected?.occupancyObsId).to.equal("obs-live-durable-9001");
         });
     });
+
+    it("ORNL/oscar#338: recovers a missed alarm committed after initial Page-0 fetch via one-shot silent probe with zero extra /observations/count calls", () => {
+        const now = Date.now();
+        const startIso = new Date(now - 3_000).toISOString();
+        const endIso = new Date(now - 1_500).toISOString();
+        let restCommitted = false;
+        let totalCountCalls = 0;
+        let combinedProbeCalls = 0;
+
+        const committedNeutronObs = {
+            id: "obs-missed-neutron-1046",
+            properties: {
+                id: "obs-missed-neutron-1046",
+                "datastream@id": "ds-occ-338",
+                "foi@id": "foi-ds-occ-338",
+            },
+            phenomenonTime: endIso,
+            resultTime: endIso,
+            result: {
+                occupancyCount: "1046",
+                startTime: startIso,
+                endTime: endIso,
+                maxGammaBackground: 95,
+                maxGamma: 110,
+                maxNeutron: 14,
+                gammaAlarm: false,
+                neutronAlarm: true,
+                adjudicatedIds: [],
+                videoPaths: [],
+            },
+        };
+
+        cy.window().then(win => {
+            const origFetch = win.fetch.bind(win);
+            cy.stub(win, "fetch").callsFake((input: RequestInfo | URL, init?: RequestInit) => {
+                const url = String(input);
+                if (url.includes("/observations/count?")) {
+                    totalCountCalls += 1;
+                    return Promise.resolve(
+                        new Response(JSON.stringify({count: 0}), {
+                            status: 200,
+                            headers: {"Content-Type": "application/json"},
+                        }),
+                    );
+                }
+                if (url.includes("/diagnostics/adjudication-events")) {
+                    return Promise.resolve(
+                        new Response(JSON.stringify({revision: 1, reset: false, events: []}), {
+                            status: 200,
+                            headers: {"Content-Type": "application/json"},
+                        }),
+                    );
+                }
+                return origFetch(input, init);
+            });
+        });
+
+        const mockReadStateFetch: DashboardReadStateFetch = async () =>
+            new Response(
+                JSON.stringify({
+                    schemaVersion: 1,
+                    revision: 1,
+                    updatedAt: new Date().toISOString(),
+                    lanes: {},
+                }),
+                {status: 200, headers: {ETag: '"rev-338-1"', "Content-Type": "application/json"}},
+            );
+
+        const fakeNode: any = {
+            id: "node-338-1",
+            name: "Port 338",
+            address: "127.0.0.1",
+            port: 8282,
+            isDefaultNode: true,
+            oshPathRoot: "/sensorhub",
+            bucketsEndpoint: "/buckets",
+            getConnectedSystemsEndpoint: () => "https://node.example/sensorhub/api",
+            getDiagnosticsEndpoint: () => "https://node.example/sensorhub/oscar/diagnostics",
+            getBasicAuthHeader: () => ({}),
+            fetchNodeControlStreams: async () => [],
+            fetchDataStreamWithObservedProperty: async () => undefined,
+            getObservationsApi: async () => ({
+                searchObservations: async (obsFilter: any) => {
+                    const filterStr = decodeURIComponent(obsFilter?.props?.filter ?? "");
+                    const isPriorityBucket =
+                        filterStr.includes("gammaAlarm=true AND neutronAlarm=true")
+                        || filterStr.includes("gammaAlarm=false AND neutronAlarm=true")
+                        || filterStr.includes("gammaAlarm=true AND neutronAlarm=false");
+                    const isCombinedAlarmPlan =
+                        !isPriorityBucket
+                        && filterStr.includes("gammaAlarm=true")
+                        && filterStr.includes("neutronAlarm=true")
+                        && filterStr.includes("OR");
+                    if (isCombinedAlarmPlan) {
+                        combinedProbeCalls += 1;
+                    }
+                    return {
+                        fetchData: async () => (restCommitted && isCombinedAlarmPlan ? [committedNeutronObs] : []),
+                    };
+                },
+            }),
+        };
+
+        const mockRealtimeSource: any = {
+            properties: {resource: "/datastreams/ds-occ-338/observations"},
+            eventSubscriptionMap: {} as Record<string, Array<(msg: any) => void>>,
+            subscribe: (handler: (msg: any) => void, types: string[] = [EventType.DATA]) => {
+                for (const type of types) {
+                    if (!mockRealtimeSource.eventSubscriptionMap[type]) {
+                        mockRealtimeSource.eventSubscriptionMap[type] = [];
+                    }
+                    mockRealtimeSource.eventSubscriptionMap[type].push(handler);
+                }
+            },
+            connect: async () => {},
+            disconnect: async () => {},
+        };
+
+        const occupancyStream = {
+            properties: {
+                id: "ds-occ-338",
+                "system@id": "sys-Lane46",
+                observedProperties: [{definition: OCCUPANCY_PILLAR_DEF}],
+            },
+        };
+
+        const laneMap = new Map<string, any>([
+            [
+                "Lane46",
+                {
+                    laneName: "Lane46",
+                    laneSystem: {properties: {properties: {uid: "urn:osh:sensor:rpm:lane46"}}},
+                    parentNode: fakeNode,
+                    isRS350Backpack: false,
+                    datastreams: [occupancyStream],
+                    datasourcesRealtime: [mockRealtimeSource],
+                    controlStreams: [],
+                    datastreamSourceMap: new Map(),
+                    findDataStreamByObsProperty: (def: string) => (def === OCCUPANCY_PILLAR_DEF ? occupancyStream : null),
+                    lookupSystemIdFromDataStreamId: () => "sys-Lane46",
+                },
+            ],
+        ]);
+
+        const store = configureStore({
+            reducer: {
+                eventLogSlice: eventDataReducer,
+                oscarClientSlice: oscarClientReducer,
+                eventPreview: eventPreviewReducer,
+            },
+            middleware: getDefault => getDefault({serializableCheck: false}),
+        });
+
+        const mockRouter: any = {
+            push: cy.stub(),
+            replace: cy.stub(),
+            prefetch: cy.stub(),
+            back: cy.stub(),
+            forward: cy.stub(),
+            refresh: cy.stub(),
+        };
+
+        cy.mount(
+            <AppRouterContext.Provider value={mockRouter}>
+                <Provider store={store}>
+                    <LanguageProvider>
+                        <DataSourceContext.Provider
+                            value={{
+                                laneMapRef: {current: laneMap},
+                                laneMapReady: true,
+                                readyLaneNames: new Set(["Lane46"]),
+                                activeViewKey: "exit",
+                                viewError: null,
+                                scopedHref: (href: string) => href,
+                            } as any}
+                        >
+                            <EventTable
+                                tableMode="alarmtable"
+                                laneMap={laneMap}
+                                readStateFetch={mockReadStateFetch}
+                            />
+                        </DataSourceContext.Provider>
+                    </LanguageProvider>
+                </Provider>
+            </AppRouterContext.Provider>,
+        );
+
+        // Wait for initial Page-0 load + initial bucket-count prewarm to settle while alarm is buffered in PostGIS
+        cy.get(".MuiDataGrid-overlay").should("exist");
+        cy.wrap(null).should(() => {
+            expect(totalCountCalls).to.be.greaterThan(0);
+        });
+        cy.wait(300);
+        let countCallsAfterInitialLoad = 0;
+        cy.then(() => {
+            countCallsAfterInitialLoad = totalCountCalls;
+            // PostGIS commits the Neutron alarm before the 1500ms catch-up probe; NO MQTT arrives on this view-switched tab
+            restCommitted = true;
+        });
+
+        // One-shot post-hydration catch-up surfaces the alarm cleanly with 0 extra /observations/count calls
+        cy.get(".MuiDataGrid-row", {timeout: 5000}).should("have.length", 1);
+        cy.contains(".MuiDataGrid-row", "1046").should("exist");
+        cy.get(".MuiTablePagination-displayedRows").should("contain.text", "1–1 of 1");
+        cy.then(() => {
+            expect(combinedProbeCalls).to.equal(1);
+            expect(totalCountCalls).to.equal(countCallsAfterInitialLoad);
+        });
+
+        // Verify strictly one-shot: no repeat polling fires afterward
+        cy.wait(1800);
+        cy.then(() => {
+            expect(combinedProbeCalls).to.equal(1);
+            expect(totalCountCalls).to.equal(countCallsAfterInitialLoad);
+        });
+    });
+
+    it("ORNL/oscar#338: does not double-count lower-priority Page-1+ alarms during one-shot catch-up", () => {
+        const now = Date.now();
+        let combinedProbeCalls = 0;
+        let totalCountCalls = 0;
+
+        // 15 Neutron alarms already fill Page 0; 1 recent Gamma alarm belongs on Page 1+
+        const pageZeroNeutronRows = Array.from({length: 15}, (_, idx) => {
+            const t = new Date(now - (idx + 2) * 1000).toISOString();
+            return {
+                id: `obs-neutron-${idx + 1}`,
+                properties: {
+                    id: `obs-neutron-${idx + 1}`,
+                    "datastream@id": "ds-occ-338-p1",
+                    "foi@id": "foi-ds-occ-338-p1",
+                },
+                phenomenonTime: t,
+                resultTime: t,
+                result: {
+                    occupancyCount: String(2000 + idx),
+                    startTime: t,
+                    endTime: t,
+                    maxGammaBackground: 90,
+                    maxGamma: 100,
+                    maxNeutron: 12,
+                    gammaAlarm: false,
+                    neutronAlarm: true,
+                    adjudicatedIds: [],
+                    videoPaths: [],
+                },
+            };
+        });
+        const recentLowerPriorityGamma = {
+            id: "obs-gamma-page1",
+            properties: {
+                id: "obs-gamma-page1",
+                "datastream@id": "ds-occ-338-p1",
+                "foi@id": "foi-ds-occ-338-p1",
+            },
+            phenomenonTime: new Date(now - 500).toISOString(),
+            resultTime: new Date(now - 500).toISOString(),
+            result: {
+                occupancyCount: "2999",
+                startTime: new Date(now - 500).toISOString(),
+                endTime: new Date(now - 500).toISOString(),
+                maxGammaBackground: 90,
+                maxGamma: 1600,
+                maxNeutron: 1,
+                gammaAlarm: true,
+                neutronAlarm: false,
+                adjudicatedIds: [],
+                videoPaths: [],
+            },
+        };
+
+        cy.window().then(win => {
+            const origFetch = win.fetch.bind(win);
+            cy.stub(win, "fetch").callsFake((input: RequestInfo | URL, init?: RequestInit) => {
+                const url = String(input);
+                if (url.includes("/observations/count?")) {
+                    totalCountCalls += 1;
+                    const filterStr = new URL(url).searchParams.get("filter") ?? "";
+                    const count = filterStr.includes("gammaAlarm=false AND neutronAlarm=true")
+                        ? 15
+                        : filterStr.includes("gammaAlarm=true AND neutronAlarm=false")
+                            ? 1
+                            : filterStr.includes("gammaAlarm=true AND neutronAlarm=true")
+                                ? 0
+                                : 16;
+                    return Promise.resolve(
+                        new Response(JSON.stringify({count}), {
+                            status: 200,
+                            headers: {"Content-Type": "application/json"},
+                        }),
+                    );
+                }
+                if (url.includes("/diagnostics/adjudication-events")) {
+                    return Promise.resolve(
+                        new Response(JSON.stringify({revision: 1, reset: false, events: []}), {
+                            status: 200,
+                            headers: {"Content-Type": "application/json"},
+                        }),
+                    );
+                }
+                return origFetch(input, init);
+            });
+        });
+
+        const mockReadStateFetch: DashboardReadStateFetch = async () =>
+            new Response(
+                JSON.stringify({
+                    schemaVersion: 1,
+                    revision: 1,
+                    updatedAt: new Date().toISOString(),
+                    lanes: {},
+                }),
+                {status: 200, headers: {ETag: '"rev-338-2"', "Content-Type": "application/json"}},
+            );
+
+        const fakeNode: any = {
+            id: "node-338-p1",
+            name: "Port 338 P1",
+            address: "127.0.0.1",
+            port: 8282,
+            isDefaultNode: true,
+            oshPathRoot: "/sensorhub",
+            bucketsEndpoint: "/buckets",
+            getConnectedSystemsEndpoint: () => "https://node.example/sensorhub/api",
+            getDiagnosticsEndpoint: () => "https://node.example/sensorhub/oscar/diagnostics",
+            getBasicAuthHeader: () => ({}),
+            fetchNodeControlStreams: async () => [],
+            fetchDataStreamWithObservedProperty: async () => undefined,
+            getObservationsApi: async () => ({
+                searchObservations: async (obsFilter: any) => {
+                    const filterStr = decodeURIComponent(obsFilter?.props?.filter ?? "");
+                    if (filterStr.includes("gammaAlarm=false AND neutronAlarm=true")) {
+                        return {fetchData: async () => pageZeroNeutronRows};
+                    }
+                    if (filterStr.includes("gammaAlarm=true AND neutronAlarm=false")) {
+                        return {fetchData: async () => [recentLowerPriorityGamma]};
+                    }
+                    if (filterStr.includes("gammaAlarm=true AND neutronAlarm=true")) {
+                        return {fetchData: async () => []};
+                    }
+                    const isCombinedAlarmPlan =
+                        filterStr.includes("gammaAlarm=true") && filterStr.includes("neutronAlarm=true") && filterStr.includes("OR");
+                    if (isCombinedAlarmPlan) {
+                        combinedProbeCalls += 1;
+                        return {fetchData: async () => [recentLowerPriorityGamma, ...pageZeroNeutronRows.slice(0, 14)]};
+                    }
+                    return {fetchData: async () => []};
+                },
+            }),
+        };
+
+        const mockRealtimeSource: any = {
+            properties: {resource: "/datastreams/ds-occ-338-p1/observations"},
+            eventSubscriptionMap: {} as Record<string, Array<(msg: any) => void>>,
+            subscribe: () => {},
+            connect: async () => {},
+            disconnect: async () => {},
+        };
+
+        const occupancyStream = {
+            properties: {
+                id: "ds-occ-338-p1",
+                "system@id": "sys-Lane47",
+                observedProperties: [{definition: OCCUPANCY_PILLAR_DEF}],
+            },
+        };
+
+        const laneMap = new Map<string, any>([
+            [
+                "Lane47",
+                {
+                    laneName: "Lane47",
+                    laneSystem: {properties: {properties: {uid: "urn:osh:sensor:rpm:lane47"}}},
+                    parentNode: fakeNode,
+                    isRS350Backpack: false,
+                    datastreams: [occupancyStream],
+                    datasourcesRealtime: [mockRealtimeSource],
+                    controlStreams: [],
+                    datastreamSourceMap: new Map(),
+                    findDataStreamByObsProperty: (def: string) => (def === OCCUPANCY_PILLAR_DEF ? occupancyStream : null),
+                    lookupSystemIdFromDataStreamId: () => "sys-Lane47",
+                },
+            ],
+        ]);
+
+        const store = configureStore({
+            reducer: {
+                eventLogSlice: eventDataReducer,
+                oscarClientSlice: oscarClientReducer,
+                eventPreview: eventPreviewReducer,
+            },
+            middleware: getDefault => getDefault({serializableCheck: false}),
+        });
+
+        const mockRouter: any = {
+            push: cy.stub(),
+            replace: cy.stub(),
+            prefetch: cy.stub(),
+            back: cy.stub(),
+            forward: cy.stub(),
+            refresh: cy.stub(),
+        };
+
+        cy.mount(
+            <AppRouterContext.Provider value={mockRouter}>
+                <Provider store={store}>
+                    <LanguageProvider>
+                        <DataSourceContext.Provider
+                            value={{
+                                laneMapRef: {current: laneMap},
+                                laneMapReady: true,
+                                readyLaneNames: new Set(["Lane47"]),
+                                activeViewKey: "exit",
+                                viewError: null,
+                                scopedHref: (href: string) => href,
+                            } as any}
+                        >
+                            <EventTable
+                                tableMode="alarmtable"
+                                laneMap={laneMap}
+                                readStateFetch={mockReadStateFetch}
+                            />
+                        </DataSourceContext.Provider>
+                    </LanguageProvider>
+                </Provider>
+            </AppRouterContext.Provider>,
+        );
+
+        cy.get(".MuiTablePagination-displayedRows").should("contain.text", "1–15 of 16");
+        cy.wait(300);
+        let countCallsBeforeProbe = 0;
+        cy.then(() => {
+            countCallsBeforeProbe = totalCountCalls;
+        });
+
+        // After the one-shot probe runs, Page-1 lower-priority Gamma alarm must NOT double-count rowCount (still 16)
+        cy.wait(1900);
+        cy.get(".MuiTablePagination-displayedRows").should("contain.text", "1–15 of 16");
+        cy.then(() => {
+            expect(combinedProbeCalls).to.equal(1);
+            expect(totalCountCalls).to.equal(countCallsBeforeProbe);
+        });
+    });
+
+    it("ORNL/oscar#338: cancels post-hydration catch-up timer immediately when operator navigates to Page 1", () => {
+        const now = Date.now();
+        let combinedProbeCalls = 0;
+        let totalCountCalls = 0;
+
+        const pageZeroRows = Array.from({length: 15}, (_, idx) => {
+            const t = new Date(now - (idx + 2) * 1000).toISOString();
+            return {
+                id: `obs-cancel-n-${idx + 1}`,
+                properties: {
+                    id: `obs-cancel-n-${idx + 1}`,
+                    "datastream@id": "ds-occ-338-cancel",
+                    "foi@id": "foi-ds-occ-338-cancel",
+                },
+                phenomenonTime: t,
+                resultTime: t,
+                result: {
+                    occupancyCount: String(3000 + idx),
+                    startTime: t,
+                    endTime: t,
+                    maxGammaBackground: 90,
+                    maxGamma: 100,
+                    maxNeutron: 12,
+                    gammaAlarm: false,
+                    neutronAlarm: true,
+                    adjudicatedIds: [],
+                    videoPaths: [],
+                },
+            };
+        });
+        const pageOneRow = {
+            id: "obs-cancel-g-1",
+            properties: {
+                id: "obs-cancel-g-1",
+                "datastream@id": "ds-occ-338-cancel",
+                "foi@id": "foi-ds-occ-338-cancel",
+            },
+            phenomenonTime: new Date(now - 20_000).toISOString(),
+            resultTime: new Date(now - 20_000).toISOString(),
+            result: {
+                occupancyCount: "3999",
+                startTime: new Date(now - 20_000).toISOString(),
+                endTime: new Date(now - 20_000).toISOString(),
+                maxGammaBackground: 90,
+                maxGamma: 1400,
+                maxNeutron: 1,
+                gammaAlarm: true,
+                neutronAlarm: false,
+                adjudicatedIds: [],
+                videoPaths: [],
+            },
+        };
+
+        cy.window().then(win => {
+            const origFetch = win.fetch.bind(win);
+            cy.stub(win, "fetch").callsFake((input: RequestInfo | URL, init?: RequestInit) => {
+                const url = String(input);
+                if (url.includes("/observations/count?")) {
+                    totalCountCalls += 1;
+                    const filterStr = new URL(url).searchParams.get("filter") ?? "";
+                    const count = filterStr.includes("gammaAlarm=false AND neutronAlarm=true")
+                        ? 15
+                        : filterStr.includes("gammaAlarm=true AND neutronAlarm=false")
+                            ? 1
+                            : filterStr.includes("gammaAlarm=true AND neutronAlarm=true")
+                                ? 0
+                                : 16;
+                    return Promise.resolve(
+                        new Response(JSON.stringify({count}), {
+                            status: 200,
+                            headers: {"Content-Type": "application/json"},
+                        }),
+                    );
+                }
+                if (url.includes("/diagnostics/adjudication-events")) {
+                    return Promise.resolve(
+                        new Response(JSON.stringify({revision: 1, reset: false, events: []}), {
+                            status: 200,
+                            headers: {"Content-Type": "application/json"},
+                        }),
+                    );
+                }
+                return origFetch(input, init);
+            });
+        });
+
+        const mockReadStateFetch: DashboardReadStateFetch = async () =>
+            new Response(
+                JSON.stringify({
+                    schemaVersion: 1,
+                    revision: 1,
+                    updatedAt: new Date().toISOString(),
+                    lanes: {},
+                }),
+                {status: 200, headers: {ETag: '"rev-338-3"', "Content-Type": "application/json"}},
+            );
+
+        const fakeNode: any = {
+            id: "node-338-cancel",
+            name: "Port 338 Cancel",
+            address: "127.0.0.1",
+            port: 8282,
+            isDefaultNode: true,
+            oshPathRoot: "/sensorhub",
+            bucketsEndpoint: "/buckets",
+            getConnectedSystemsEndpoint: () => "https://node.example/sensorhub/api",
+            getDiagnosticsEndpoint: () => "https://node.example/sensorhub/oscar/diagnostics",
+            getBasicAuthHeader: () => ({}),
+            fetchNodeControlStreams: async () => [],
+            fetchDataStreamWithObservedProperty: async () => undefined,
+            getObservationsApi: async () => ({
+                searchObservations: async (obsFilter: any) => {
+                    const filterStr = decodeURIComponent(obsFilter?.props?.filter ?? "");
+                    if (filterStr.includes("gammaAlarm=false AND neutronAlarm=true")) {
+                        return {fetchData: async () => pageZeroRows};
+                    }
+                    if (filterStr.includes("gammaAlarm=true AND neutronAlarm=false")) {
+                        return {fetchData: async () => [pageOneRow]};
+                    }
+                    if (filterStr.includes("gammaAlarm=true AND neutronAlarm=true")) {
+                        return {fetchData: async () => []};
+                    }
+                    const isCombinedAlarmPlan =
+                        filterStr.includes("gammaAlarm=true") && filterStr.includes("neutronAlarm=true") && filterStr.includes("OR");
+                    if (isCombinedAlarmPlan) {
+                        combinedProbeCalls += 1;
+                        return {fetchData: async () => []};
+                    }
+                    return {fetchData: async () => []};
+                },
+            }),
+        };
+
+        const mockRealtimeSource: any = {
+            properties: {resource: "/datastreams/ds-occ-338-cancel/observations"},
+            eventSubscriptionMap: {} as Record<string, Array<(msg: any) => void>>,
+            subscribe: () => {},
+            connect: async () => {},
+            disconnect: async () => {},
+        };
+
+        const occupancyStream = {
+            properties: {
+                id: "ds-occ-338-cancel",
+                "system@id": "sys-Lane48",
+                observedProperties: [{definition: OCCUPANCY_PILLAR_DEF}],
+            },
+        };
+
+        const laneMap = new Map<string, any>([
+            [
+                "Lane48",
+                {
+                    laneName: "Lane48",
+                    laneSystem: {properties: {properties: {uid: "urn:osh:sensor:rpm:lane48"}}},
+                    parentNode: fakeNode,
+                    isRS350Backpack: false,
+                    datastreams: [occupancyStream],
+                    datasourcesRealtime: [mockRealtimeSource],
+                    controlStreams: [],
+                    datastreamSourceMap: new Map(),
+                    findDataStreamByObsProperty: (def: string) => (def === OCCUPANCY_PILLAR_DEF ? occupancyStream : null),
+                    lookupSystemIdFromDataStreamId: () => "sys-Lane48",
+                },
+            ],
+        ]);
+
+        const store = configureStore({
+            reducer: {
+                eventLogSlice: eventDataReducer,
+                oscarClientSlice: oscarClientReducer,
+                eventPreview: eventPreviewReducer,
+            },
+            middleware: getDefault => getDefault({serializableCheck: false}),
+        });
+
+        const mockRouter: any = {
+            push: cy.stub(),
+            replace: cy.stub(),
+            prefetch: cy.stub(),
+            back: cy.stub(),
+            forward: cy.stub(),
+            refresh: cy.stub(),
+        };
+
+        cy.mount(
+            <AppRouterContext.Provider value={mockRouter}>
+                <Provider store={store}>
+                    <LanguageProvider>
+                        <DataSourceContext.Provider
+                            value={{
+                                laneMapRef: {current: laneMap},
+                                laneMapReady: true,
+                                readyLaneNames: new Set(["Lane48"]),
+                                activeViewKey: "exit",
+                                viewError: null,
+                                scopedHref: (href: string) => href,
+                            } as any}
+                        >
+                            <EventTable
+                                tableMode="alarmtable"
+                                laneMap={laneMap}
+                                readStateFetch={mockReadStateFetch}
+                            />
+                        </DataSourceContext.Provider>
+                    </LanguageProvider>
+                </Provider>
+            </AppRouterContext.Provider>,
+        );
+
+        cy.get(".MuiTablePagination-displayedRows").should("contain.text", "1–15 of 16");
+        cy.wait(300);
+        let countCallsBeforeNext = 0;
+        cy.then(() => {
+            countCallsBeforeNext = totalCountCalls;
+        });
+
+        // Navigate to Page 1 BEFORE the 1500ms timer fires
+        cy.get('button[aria-label="Go to next page"]').click();
+        cy.get(".MuiTablePagination-displayedRows").should("contain.text", "16–16 of 16");
+
+        // Wait past the 1500ms catch-up delay and assert 0 catch-up probes and 0 extra count calls
+        cy.wait(1900);
+        cy.then(() => {
+            expect(combinedProbeCalls).to.equal(0);
+            expect(totalCountCalls).to.equal(countCallsBeforeNext);
+        });
+    });
 });

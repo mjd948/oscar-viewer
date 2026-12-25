@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.6.1",
+      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.6.3",
       "dialogSubtitle": "Referência em linguagem clara para fluxos de trabalho do console, relatórios multiformato e terminologia de portais de radiação.",
       "tabs": {
         "pages": "Páginas do Console",
@@ -342,6 +342,28 @@
       "viewWhatsNewAfterUpgradeBtn": "Recarregar e Ver Novidades"
     },
     "releases": {
+      "4.6.3": {
+        "title": "OSCAR 4.6.3 (Empanada) — Proteção da cadeia de suprimentos, assinatura isolada e segurança de analisadores",
+        "subtitle": "Reforça a assinatura de versões, pipelines CI/CD, fixação de digests de contêineres e analisadores do servidor com zero alertas CodeQL abertos.",
+        "items": {
+          "cyber-hardening-and-supply-chain": {
+            "title": "Assinatura de versão isolada, fixação SHA de ações e proteção de analisadores",
+            "summary": "Separa a compilação de artefatos da assinatura Ed25519 e publicação no GitHub, fixa ações CI em hashes SHA com atualizações mensais com período de carência, fixa digests multiarquitetura dos contêineres de túnel e Federation Hub, corrige casos limite de ReDoS, ZipSlip e XML no servidor e zera os alertas CodeQL abertos.",
+            "routeLabel": "Abrir Estado de Saúde"
+          }
+        }
+      },
+      "4.6.2": {
+        "title": "OSCAR 4.6.2 (Empanada) — Confiabilidade de alarmes na troca de visão, manuais PDF em Typst e manutenção do Hub",
+        "subtitle": "Elimina a breve janela de visibilidade de alarmes ao alternar visões operacionais e moderniza a geração de manuais PDF.",
+        "items": {
+          "view-switch-alarm-catchup-and-typst-pdfs": {
+            "title": "Visibilidade garantida de alarmes ao trocar de visão e manuais rápidos em Typst",
+            "summary": "Combina um commit urgente agrupado de 25 ms no PostGIS para ocupações com alarme com uma sondagem silenciosa única da página 0 após trocar de visão (zero consultas extras de contagem, zero polling contínuo), migra os manuais PDF imprimíveis em 4 idiomas para Pandoc + Typst verificados por SHA-256 e alinha o Hub de Federação ao ciclo trimestral do Authentik.",
+            "routeLabel": "Abrir Painel"
+          }
+        }
+      },
       "4.6.1": {
         "title": "OSCAR 4.6.1 (Empanada) — USB de inicialização segura padrão, reforço em 3 SOs e correção do lanes.csv",
         "subtitle": "Reforça o aplicativo nativo OSCAR Installer & Imager e o fluxo USB bare-metal após testes reais em hardware Linux, Windows 11 e macOS.",
