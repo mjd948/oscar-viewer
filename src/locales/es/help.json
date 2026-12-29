@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.6.3",
+      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.6.4",
       "dialogSubtitle": "Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.",
       "tabs": {
         "pages": "Páginas de consola",
@@ -342,6 +342,22 @@
       "viewWhatsNewAfterUpgradeBtn": "Recargar y ver novedades"
     },
     "releases": {
+      "4.6.4": {
+        "title": "OSCAR 4.6.4 (Empanada) — Arranque rápido y densidad de Academy, ejercicios interactivos y manuales PDF en 11 idiomas",
+        "subtitle": "Reduce el arranque en frío y la RAM por alumno en Academy, añade telemetría de plazas/drenaje, simulacros de SAI, salud y alarma sorpresa, y manuales PDF Typst en 11 idiomas.",
+        "items": {
+          "academy-excellence-and-interactive-drills": {
+            "title": "Academy multiinquilino más rápida, plazas en vivo y simulacros interactivos",
+            "summary": "Acelera el arranque en frío de OSCAR Academy y reduce la memoria por alumno con cachés compartidas, control dinámico de RAM/CPU/disco y sala de espera FIFO. El entrenador añade avisos de plazas, caducidad y drenaje, triaje de alarma sorpresa en la Pista 1, simulacros de batería SAI y diagnósticos de salud de 24 h, selector de vídeos #38–#44, exportación/importación JSON, certificados imprimibles y resumen SHA-256 en PDF.",
+            "routeLabel": "Abrir Estado de salud"
+          },
+          "eleven-language-typst-manuals": {
+            "title": "Paridad de manuales PDF Typst en 11 idiomas y carga diferida",
+            "summary": "Eleva los 11 idiomas compatibles al nivel completo con manuales PDF nativos en Typst y carga el paquete de formación bajo demanda para mantener ligeras todas las rutas iniciales.",
+            "routeLabel": "Abrir Módulos de administración"
+          }
+        }
+      },
       "4.6.3": {
         "title": "OSCAR 4.6.3 (Empanada) — Refuerzo de cadena de suministro, firma aislada y seguridad de analizadores",
         "subtitle": "Refuerza la firma de versiones, flujos CI/CD, fijación de imágenes de contenedor y analizadores internos con cero alertas CodeQL abiertas.",

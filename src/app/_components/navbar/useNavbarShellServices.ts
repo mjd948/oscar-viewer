@@ -36,6 +36,11 @@ import {
 } from '@/lib/data/oscar/WhatsNewCatalog';
 import {TRAINING_COACH_UI} from '@/lib/data/oscar/training/coachUi';
 import {
+    isTrainingPackLoaded,
+    loadTrainingPack,
+    subscribeLocaleLoader,
+} from '@/lib/i18n/localeLoader';
+import {
     dispatchSandboxRefreshEvents,
     fetchSandboxActiveStatus,
     formatSandboxParticipantList,
@@ -57,9 +62,10 @@ import type {TrainingCoachDockProps} from '@/app/_components/sandbox/TrainingCoa
 let cachedTrainingCoachDock: React.ComponentType<TrainingCoachDockProps> | null = null;
 let trainingCoachDockLoadPromise: Promise<React.ComponentType<TrainingCoachDockProps>> | null = null;
 
-function loadTrainingCoachDock(): Promise<React.ComponentType<TrainingCoachDockProps>> {
+function loadTrainingCoachDock(locale: string): Promise<React.ComponentType<TrainingCoachDockProps>> {
+    const packPromise = loadTrainingPack(locale).catch((): undefined => undefined);
     if (cachedTrainingCoachDock) {
-        return Promise.resolve(cachedTrainingCoachDock);
+        return packPromise.then(() => cachedTrainingCoachDock!);
     }
     if (!trainingCoachDockLoadPromise) {
         trainingCoachDockLoadPromise = import('@/app/_components/sandbox/TrainingCoachDock')
@@ -72,12 +78,14 @@ function loadTrainingCoachDock(): Promise<React.ComponentType<TrainingCoachDockP
                 throw err;
             });
     }
-    return trainingCoachDockLoadPromise;
+    return Promise.all([trainingCoachDockLoadPromise, packPromise]).then(([comp]) => comp);
 }
 
 export function useNavbarShellServices() {
     const {isDesktop} = useBreakpoint();
     const {t, language} = useLanguage();
+    const [, setTrainingPackTick] = useState(0);
+    useEffect(() => subscribeLocaleLoader(() => setTrainingPackTick((n) => n + 1)), []);
     const coachUi = TRAINING_COACH_UI[language] ?? TRAINING_COACH_UI.en;
     const dispatch = useDispatch();
     const router = useRouter();
@@ -244,9 +252,9 @@ export function useNavbarShellServices() {
             .then(async (initial) => {
                 if (cancelled) return;
                 let loadedCoachDock: React.ComponentType<TrainingCoachDockProps> | null = cachedTrainingCoachDock;
-                if (initial.sandboxMode && !loadedCoachDock) {
+                if (initial.sandboxMode && (!loadedCoachDock || !isTrainingPackLoaded(language))) {
                     try {
-                        loadedCoachDock = await loadTrainingCoachDock();
+                        loadedCoachDock = await loadTrainingCoachDock(language);
                     } catch {
                         loadedCoachDock = null;
                     }
@@ -281,19 +289,24 @@ export function useNavbarShellServices() {
     }, [applyNextSandboxStatus]);
 
     useEffect(() => {
-        if (!coachOpen || trainingCoachDockComponent) return;
+        if (!coachOpen && !sandboxStatus.sandboxMode) return;
         let cancelled = false;
-        loadTrainingCoachDock()
-            .then((loaded) => {
-                if (!cancelled) {
-                    setTrainingCoachDockComponent(() => loaded);
-                }
-            })
-            .catch(() => {});
+        if (!isTrainingPackLoaded(language)) {
+            void loadTrainingPack(language);
+        }
+        if (coachOpen && !trainingCoachDockComponent) {
+            loadTrainingCoachDock(language)
+                .then((loaded) => {
+                    if (!cancelled) {
+                        setTrainingCoachDockComponent(() => loaded);
+                    }
+                })
+                .catch(() => {});
+        }
         return () => {
             cancelled = true;
         };
-    }, [coachOpen, trainingCoachDockComponent]);
+    }, [coachOpen, sandboxStatus.sandboxMode, trainingCoachDockComponent, language]);
 
     const sandboxActiveTrackRef = React.useRef<SandboxTrackId | undefined>(sandboxStatus.activeTrack);
     sandboxActiveTrackRef.current = sandboxStatus.activeTrack;

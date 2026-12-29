@@ -19,7 +19,7 @@ import SchoolRoundedIcon from "@mui/icons-material/SchoolRounded";
 import StopCircleOutlinedIcon from "@mui/icons-material/StopCircleOutlined";
 import MoreTimeRoundedIcon from "@mui/icons-material/MoreTimeRounded";
 import { Locale } from "@/app/contexts/LanguageContext";
-import { getEnglishLocaleBundle, useLocaleBundle } from "@/lib/i18n/localeLoader";
+import { getEnglishLocaleBundle, useLocaleBundle, useTrainingPack } from "@/lib/i18n/localeLoader";
 import { interpolateTemplate } from "@/lib/i18n/localeRegistry";
 import {
     computeSandboxShutdownSummary,
@@ -94,7 +94,8 @@ export default function TrainingSandboxLauncherCard({
     onOpenGuidedWalkthrough?: () => void;
 }) {
     const bundle = useLocaleBundle(locale);
-    const copy = buildLauncherCopy(bundle.training.launcher);
+    const { pack: trainingPack } = useTrainingPack(locale);
+    const copy = buildLauncherCopy(trainingPack.launcher ?? bundle.training.launcher);
     const [insideSandbox, setInsideSandbox] = React.useState(false);
     const [hostStatus, setHostStatus] = React.useState<SandboxHostStatus | null>(null);
     const [busy, setBusy] = React.useState(false);

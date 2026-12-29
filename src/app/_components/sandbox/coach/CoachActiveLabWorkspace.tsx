@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Box, Button, Chip, Stack, Typography } from "@mui/material";
+import { Box, Button, Chip, MenuItem, Select, Stack, Typography } from "@mui/material";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
@@ -23,6 +23,7 @@ import {
 } from "@/lib/data/oscar/VideoGuidesCatalog";
 import {
     buildSandboxSampleDownloadUrl,
+    MysteryTriageGradeResult,
     SandboxHostStatus,
     SandboxScenarioId,
 } from "@/lib/data/oscar/TrainingSandboxApi";
@@ -61,6 +62,9 @@ export interface CoachActiveLabWorkspaceProps {
     onCopy: (value: string) => void;
     onToggleManualDone: (labId: string) => void;
     recordInteraction: (detail: TrainingInteractionEventDetail) => void;
+    activeMysteryDrillId?: string | null;
+    mysteryGradeResult?: MysteryTriageGradeResult | null;
+    onGradeMysteryDrill?: (code: number, secondaryStatus: string) => void;
 }
 
 export function CoachActiveLabWorkspace({
@@ -86,10 +90,36 @@ export function CoachActiveLabWorkspace({
     onCopy,
     onToggleManualDone,
     recordInteraction,
+    activeMysteryDrillId,
+    mysteryGradeResult,
+    onGradeMysteryDrill,
 }: CoachActiveLabWorkspaceProps) {
     const videoDetailsRef = React.useRef<HTMLDetailsElement | null>(null);
     const coachVideoRef = React.useRef<HTMLVideoElement | null>(null);
-    const videoGuide = getVideoGuideBySlug(activeLab.videoGuideSlug);
+    const [selectedVideoSlug, setSelectedVideoSlug] = React.useState<string>(activeLab.videoGuideSlug);
+    const [mysteryCode, setMysteryCode] = React.useState<number>(3);
+    const [mysterySecondary, setMysterySecondary] = React.useState<string>("COMPLETED");
+
+    React.useEffect(() => {
+        setSelectedVideoSlug(activeLab.videoGuideSlug);
+    }, [activeLab.id, activeLab.videoGuideSlug]);
+
+    const allLabVideos = React.useMemo(() => {
+        const slugs = [activeLab.videoGuideSlug, ...(activeLab.relatedVideoGuideSlugs ?? [])];
+        const seen = new Set<string>();
+        const entries = [];
+        for (const slug of slugs) {
+            if (!slug || seen.has(slug)) continue;
+            seen.add(slug);
+            const g = getVideoGuideBySlug(slug);
+            if (g) entries.push(g);
+        }
+        return entries;
+    }, [activeLab.videoGuideSlug, activeLab.relatedVideoGuideSlugs]);
+
+    const videoGuide =
+        allLabVideos.find((v) => v.slug === selectedVideoSlug) ??
+        getVideoGuideBySlug(activeLab.videoGuideSlug);
 
     React.useEffect(() => {
         const videoEl = coachVideoRef.current;
@@ -384,6 +414,99 @@ export function CoachActiveLabWorkspace({
                         </Stack>
                     )}
 
+                    {!refresherMode && activeLab.id === "op-2" && onGradeMysteryDrill && (
+                        <Box
+                            data-testid="training-mystery-drill-card"
+                            sx={{
+                                mb: 1.25,
+                                p: 1,
+                                borderRadius: 1.5,
+                                bgcolor: isDark ? "#172554" : "#eff6ff",
+                                border: "1px solid",
+                                borderColor: isDark ? "#3b82f6" : "#93c5fd",
+                            }}
+                        >
+                            <Typography variant="caption" sx={{ display: "block", fontWeight: 700, mb: 0.4 }}>
+                                {ui.mysteryDrillTitle}
+                            </Typography>
+                            <Typography variant="caption" sx={{ display: "block", color: "text.secondary", mb: 0.75, lineHeight: 1.35 }}>
+                                {ui.mysteryDrillDesc}
+                            </Typography>
+                            <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
+                                <Button
+                                    size="small"
+                                    variant="contained"
+                                    color="primary"
+                                    disabled={busyAction}
+                                    startIcon={<PlayArrowRoundedIcon fontSize="small" />}
+                                    onClick={() => onInject("mystery_triage", 1)}
+                                    data-testid="training-inject-mystery_triage"
+                                    sx={{ textTransform: "none", fontSize: "0.74rem" }}
+                                >
+                                    {ui.mysteryDrillLaunchBtn}
+                                </Button>
+                                {activeMysteryDrillId && (
+                                    <>
+                                        <Select
+                                            size="small"
+                                            value={mysteryCode}
+                                            onChange={(e) => setMysteryCode(Number(e.target.value))}
+                                            aria-label={ui.mysteryDrillCodeLabel}
+                                            data-testid="training-mystery-code-select"
+                                            sx={{ fontSize: "0.74rem", minWidth: 96, bgcolor: "background.paper" }}
+                                        >
+                                            <MenuItem value={1}>Code 1 (SNM)</MenuItem>
+                                            <MenuItem value={2}>Code 2 (Other)</MenuItem>
+                                            <MenuItem value={3}>Code 3 (Medical)</MenuItem>
+                                            <MenuItem value={4}>Code 4 (Industrial)</MenuItem>
+                                            <MenuItem value={5}>Code 5 (NORM)</MenuItem>
+                                            <MenuItem value={9999}>Code 9999 (EML)</MenuItem>
+                                        </Select>
+                                        <Select
+                                            size="small"
+                                            value={mysterySecondary}
+                                            onChange={(e) => setMysterySecondary(String(e.target.value))}
+                                            aria-label={ui.mysteryDrillSecondaryLabel}
+                                            data-testid="training-mystery-secondary-select"
+                                            sx={{ fontSize: "0.74rem", minWidth: 108, bgcolor: "background.paper" }}
+                                        >
+                                            <MenuItem value="NONE">NONE</MenuItem>
+                                            <MenuItem value="REQUESTED">REQUESTED</MenuItem>
+                                            <MenuItem value="COMPLETED">COMPLETED</MenuItem>
+                                        </Select>
+                                        <Button
+                                            size="small"
+                                            variant="outlined"
+                                            color="success"
+                                            disabled={busyAction}
+                                            onClick={() => onGradeMysteryDrill(mysteryCode, mysterySecondary)}
+                                            data-testid="training-mystery-grade-btn"
+                                            sx={{ textTransform: "none", fontSize: "0.74rem", fontWeight: 700 }}
+                                        >
+                                            {ui.mysteryDrillCheckBtn}
+                                        </Button>
+                                    </>
+                                )}
+                            </Stack>
+                            {mysteryGradeResult && (
+                                <Typography
+                                    variant="caption"
+                                    data-testid="training-mystery-grade-result"
+                                    sx={{
+                                        display: "block",
+                                        mt: 0.75,
+                                        fontWeight: 600,
+                                        color: mysteryGradeResult.passed ? "success.main" : "warning.main",
+                                        lineHeight: 1.35,
+                                    }}
+                                >
+                                    {mysteryGradeResult.passed ? ui.mysteryDrillPassPrefix : ui.mysteryDrillReviewPrefix}{" "}
+                                    ({mysteryGradeResult.revealedScenario}) — {mysteryGradeResult.rationale}
+                                </Typography>
+                            )}
+                        </Box>
+                    )}
+
                     {activeLab.commonPitfalls && activeLab.commonPitfalls.length > 0 && (
                         <div className="oscar-coach-pitfalls" data-testid="training-coach-pitfalls">
                             <div className="oscar-coach-pitfalls-title">{ui.commonPitfallsHeading}</div>
@@ -505,6 +628,32 @@ export function CoachActiveLabWorkspace({
                         </span>
                     </summary>
                     <div className="oscar-coach-accordion-body">
+                        {allLabVideos.length > 1 && (
+                            <Stack
+                                direction="row"
+                                spacing={0.5}
+                                useFlexGap
+                                sx={{ flexWrap: "wrap", alignItems: "center", mb: 0.75 }}
+                                data-testid="training-related-videos-strip"
+                            >
+                                <Typography variant="caption" sx={{ fontWeight: 700, color: "text.secondary" }}>
+                                    {ui.relatedVideosHeading}
+                                </Typography>
+                                {allLabVideos.map((v) => (
+                                    <Chip
+                                        key={v.slug}
+                                        size="small"
+                                        clickable
+                                        color={v.slug === videoGuide.slug ? "info" : "default"}
+                                        variant={v.slug === videoGuide.slug ? "filled" : "outlined"}
+                                        label={`#${v.badge} (${v.durationLabel})`}
+                                        onClick={() => setSelectedVideoSlug(v.slug)}
+                                        data-testid={`training-video-chip-${v.badge}`}
+                                        sx={{ height: 22, fontSize: "0.7rem", fontWeight: 600 }}
+                                    />
+                                ))}
+                            </Stack>
+                        )}
                         <Typography variant="caption" sx={{ color: "text.secondary", display: "block", mb: 0.75 }}>
                             {videoGuide.titles[locale] ?? videoGuide.titles.en}
                         </Typography>

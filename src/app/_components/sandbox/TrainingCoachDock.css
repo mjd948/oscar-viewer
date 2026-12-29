@@ -213,6 +213,32 @@
         box-shadow: -8px 0 28px rgba(15, 23, 42, 0.36);
         z-index: 1250;
     }
+
+    .oscar-training-coach-aside:dir(rtl),
+    [dir="rtl"] .oscar-training-coach-aside {
+        box-shadow: 8px 0 28px rgba(15, 23, 42, 0.36);
+    }
+}
+
+@media (max-width: 599.95px) {
+    .oscar-training-coach-aside {
+        inset-block-start: 56px;
+        block-size: calc(100svh - 56px);
+    }
+}
+
+.oscar-training-coach-backdrop {
+    display: none;
+}
+
+@media (max-width: 1080px) {
+    .oscar-training-coach-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.28);
+        z-index: 1240;
+    }
 }
 
 .oscar-training-coach-scroll {

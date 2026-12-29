@@ -103,7 +103,49 @@
     "siteFlowPromotedCount": "{count} promoted",
     "siteFlowNotesCount": "{count} note(s)",
     "siteProcedureNoteHeading": "Site Procedure Note",
-    "promotedToCoreBadge": "Site Core"
+    "promotedToCoreBadge": "Site Core",
+    "academySeatsInUseLine": "Seats in use: {active} / {max}",
+    "academyWaitingNudge": "· {waiting} waiting — end session when finished",
+    "academyExpiryWarningBanner": "Session expires in ~{minutes} min. Interact with the console or download your Completion PDF before automatic teardown.",
+    "academyDrainBanner": "Academy maintenance drain active ({reason}) — {countdownText} remaining. Download your Completion PDF before reset.",
+    "certificatePrintHtmlBtn": "Print Localized HTML",
+    "certificateExportJsonBtn": "Export JSON",
+    "certificateImportJsonBtn": "Import JSON",
+    "certificateImportSuccessNotice": "Imported {count} completed training lab(s) from JSON.",
+    "certificateImportErrorNotice": "Invalid training progress JSON file.",
+    "certificateSuccessWithDigestNotice": "Downloaded 1-page PDF Training Completion Record (SHA-256: {digest}).",
+    "relatedVideosHeading": "Videos:",
+    "mysteryDrillTitle": "Optional Practical Check: Blind Mystery Alarm Triage",
+    "mysteryDrillDesc": "Inject a randomized unseen alarm, inspect telemetry/video/cargo evidence, then check your Disposition Code & Secondary Inspection against SOP.",
+    "mysteryDrillLaunchBtn": "Launch Blind Mystery Alarm",
+    "mysteryDrillCodeLabel": "Disposition Code",
+    "mysteryDrillSecondaryLabel": "Secondary Inspection",
+    "mysteryDrillCheckBtn": "Check Triage Grade",
+    "mysteryDrillPassPrefix": "Triage Passed!",
+    "mysteryDrillReviewPrefix": "Review SOP Guidance:",
+    "toastWebRelayStagedSuffix": "Click 'Lights & Sound' on DemoLane01 to test coil modes and pulses.",
+    "toastFaultGammaHigh": "Injected Fault - Gamma High (GH) on DemoLane01 — observe the red 'Fault - Gamma High' badge on Status of Health (/health) and Dashboard (/).",
+    "toastFaultTamper": "Injected Tamper Alarm (TT) on DemoLane01 — observe the red 'Tamper: Active' badge on Status of Health (/health).",
+    "toastFaultsCleared": "Cleared faults and tamper state (TC + GB/NB) on DemoLane01 — lane restored to Online.",
+    "toastUpsOnBattery": "Simulated UPS AC power loss (ON_BATTERY) — observe the active power-loss alert banner and Status of Health (/health?tab=infrastructure).",
+    "toastUpsLowBattery": "Simulated UPS critical low battery (LOW_BATTERY) — observe the graceful PostgreSQL CHECKPOINT & controlled shutdown countdown banner.",
+    "toastUpsRestore": "Simulated UPS utility power restored (ONLINE) — battery recharging and alert banner cleared.",
+    "toastHealthDemoSeeded": "Seeded 24-hour predictive health telemetry on DemoLane01 & DemoLane02 (3 live diagnostic indicators ready on /health?tab=issues).",
+    "toastMysteryInjected": "Blind Mystery Alarm injected on DemoLane01 — inspect telemetry, video, and cargo indicators, then submit your triage grade below.",
+    "toastTransitNormEml": "Simulating ~4s balanced 4-panel NORM cargo transit on DemoLane01 — opening Events (/event-log) where EML auto-adjudicates Code 9999...",
+    "toastTransitExtended": "Simulating ~10s stalled vehicle hold on DemoLane01 — Fault - Extended Occupancy fires at 8s, then exits into Events (/event-log) as Code 9998...",
+    "toastTransitCleanPass": "Simulating ~4s non-alarm Clean Pass on DemoLane01 — opening Events (/event-log)...",
+    "toastTransitNeutron": "Simulating ~4s Neutron Alarm transit on DemoLane01 — watch EML refuse auto-release...",
+    "toastTransitMedical": "Simulating ~4s medical isotope passenger transit (Tc-99m / I-131) on DemoLane01 — watch the localized gamma spike appear on Dashboard...",
+    "toastTransitGeneric": "Simulating ~4s alarm transit on DemoLane01 — watch the lane pulse red as radiation counts spike...",
+    "toastCompleteNormEml": "Distributed NORM pass complete! Auto-adjudicated at t=0 as 'Code 9999: EML Non-Threat' — shown at row #1 of Events (/event-log) and intentionally suppressed from the Dashboard (/) active alarm queue.",
+    "toastCompleteExtended": "Extended Hold complete! Auto-adjudicated on exit as 'Code 9998: Extended Occupancy Gamma Alarm' — shown at row #1 of Events (/event-log) and suppressed from the Dashboard (/) active alarm queue.",
+    "toastCompleteCleanPass": "Clean Pass complete! Recorded at row #1 of Events (/event-log) with Status 'None' (routine non-alarm traffic never enters the Dashboard alarm queue).",
+    "toastCompleteNeutron": "Neutron Alarm recorded at row #1 (Unadjudicated)! Notice EML refused to auto-release it — Neutron triggers always demand human secondary inspection.",
+    "toastCompleteMedical": "Medical isotope pass recorded at row #1 on DemoLane01! Open the bold alarm row, check the Organization SOP Playbook, and adjudicate as Code 3: Medical Isotope Found.",
+    "toastCompleteGeneric": "New Alarm recorded at row #1 on DemoLane01! Click the bold alarm row in the table to inspect its 5 camera frames and submit an adjudication.",
+    "spotlightStageWebRelayHint": "Click 'Stage DemoLane01 + Loopback WebRelay' below first so a lane is visible on Status of Health (/health).",
+    "spotlightOpenRouteHint": "Open {route} so the highlighted control is visible on screen."
   },
   "tracks": {
     "operator": {
@@ -115,7 +157,7 @@
     "supervisor": {
       "shortLabel": "2 · Supervisor Core",
       "title": "Track 2 — Supervisor Core (4 Labs)",
-      "subtitle": "Seeds 2 Operational View lanes (north-gate, south-gate) with SNM/Medical/NORM/multi-pass history: view scoping, event auditing & Legal Holds, all 7 report types & UpSet analytics, and Predictive Health, National View & Support Bundles.",
+      "subtitle": "Seeds 2 Operational View lanes (north-gate, south-gate) with SNM/Medical/NORM/multi-pass history: view scoping, event auditing & Legal Holds, all 9 report types & UpSet analytics, and Predictive Health, National View & Support Bundles.",
       "roleScope": "Role guide: Shift Supervisors typically hold Operator or Administrator access across All Lanes to audit 9998/9999 auto-releases, run bulk triage, and export reports or Support Bundles."
     },
     "administrator": {
@@ -390,7 +432,8 @@
       "steps": [
         "In Events {{icon:events}} (/event-log), filter by Adjudication Code = 9999 or Code = 1 to audit EML auto-releases and confirmed SNM alarms across both lanes.",
         "Select multiple alarm rows to preview Bulk Adjudication for routine authorized tests (never bulk-clear uninvestigated Neutron alarms).",
-        "Open an Event Details page to inspect the raw Daily File slice, .n42 spectrum (Log/Linear), 30-day/365-day media retention, and indefinite Legal Holds (oscar.sh archive hold)."
+        "Open an Event Details page to inspect the raw Daily File slice, .n42 spectrum (Log/Linear), 30-day/365-day media retention, and indefinite Legal Holds (oscar.sh archive hold).",
+        "Review Operator Assessment & Bulk Oversight (Video #38) to spot consistent adjudication cadence, secondary inspection rates, and shift-wide QA trends."
       ],
       "keyTerms": [
         {
@@ -419,11 +462,12 @@
       "chipLabel": "9 Reports & UpSet",
       "title": "All 9 Report Types, 3 Scopes & UpSet SNM Co-Occurrence Analytics",
       "screenshotCaption": "Adjudication Report UpSet co-occurrence plot with crimson SNM highlighting and multi-format PDF/CSV/JSON/XLSX export.",
-      "whyItMatters": "Report Generator {{icon:report}} (`/report`, three-bar chart icon) turns raw radiation portal activity into executive briefings, shift audits, maintenance work-order packets, and multi-pass incident packages across 7 specialized report types, 3 lane scopes, and 4 export formats.",
+      "whyItMatters": "Report Generator {{icon:report}} (`/report`, three-bar chart icon) turns raw radiation portal activity into executive briefings, shift audits, maintenance work-order packets, and multi-pass incident packages across 9 specialized report types, 3 lane scopes, and 4 export formats.",
       "steps": [
         "Open Report Generator {{icon:report}} (/report) and compare all 9 report types: RDS_SITE, LANE, EVENT, ADJUDICATION (UpSet SNM), ADJUDICATION_DETAILS, VEHICLE_INCIDENT, SUBSYSTEM_HEALTH, OPERATIONAL_ANALYTICS, and OPERATOR_ASSESSMENT across HTML, JSON, CSV, and printable PDF.",
         "Pick a Scope (Entire Node, Operational View, or Specific Lanes) and generate an ADJUDICATION PDF to inspect the ALL_LANES UpSet SNM co-occurrence chart.",
-        "Test Excel (.xlsx), CSV, or JSON export — or generate a VEHICLE_INCIDENT package for SCFU8572724."
+        "Test Excel (.xlsx), CSV, or JSON export — or generate a VEHICLE_INCIDENT package for SCFU8572724.",
+        "Explore Multi-Year Operational Analytics & Fleet Benchmarking (Video #39) across all 9 report types to compare throughput and alarm density year-over-year."
       ],
       "keyTerms": [
         {
@@ -462,7 +506,8 @@
         "Switch grouping modes (Flat, By Issue Type, By Lane) and expand an issue card to read localized causes, checks, and the subtle technical code footer chip.",
         "Select row or group checkboxes to open the sticky Bulk Triage toolbar (Defer to Maintenance, Snooze, Dismiss at Baseline, Resolve, Reopen) with a shared note.",
         "Inspect the 14-day Fleet Health Matrix (/health?tab=fleet), then open Host, Power & Rules (/health?tab=infrastructure) for Host/UPS health, rules, and Fleet Reliability Export.",
-        "Open National {{icon:national}} (/national-view) for executive multi-site KPIs & analytics, or click Help {{icon:help}} (?) -> Manual & Video Guides -> Export Support Bundle (plus Maintenance Handoff (NMT) on /health?tab=issues) to generate secret-redacted diagnostic packets."
+        "Open National {{icon:national}} (/national-view) for executive multi-site KPIs & analytics, or click Help {{icon:help}} (?) -> Manual & Video Guides -> Export Support Bundle (plus Maintenance Handoff (NMT) on /health?tab=issues) to generate secret-redacted diagnostic packets.",
+        "Click 'Seed Predictive Health Demo (3 DTCs)' below (or stage Track 2) to populate `DIAG-GAMMA-ALIGNMENT`, `DIAG-GAMMA-HIGH-REPEAT`, and `DIAG-CAM-OPTICS-OCR` on `/health?tab=issues`, run Bulk Maintenance Triage, and export a signed Ed25519 NMT Handoff (`OSCAR-MH:1:`)."
       ],
       "keyTerms": [
         {
@@ -494,7 +539,10 @@
         "health-posture-infrastructure": "Highlight Host, Power & Rules Tab",
         "national": "Highlight National Icon",
         "help": "Highlight Help (?) Icon"
-      }
+      },
+      "injectActionLabels": [
+        "Seed Predictive Health Demo (3 DTCs)"
+      ]
     },
     "adm-1": {
       "chipLabel": "Manual Lane",
@@ -504,7 +552,8 @@
       "steps": [
         "Click 'Open Split-Pane Admin Console' {{icon:split-admin}} above to open the native unified Admin Console (/admin/) side by side with this Coach.",
         "On the Lanes & CSV tab, click Add Lane (DemoLane01, Rapiscan RPM 127.0.0.1:10099), open Edit to attach the FFmpeg camera (rtsp://127.0.0.1:8554/tutorial-cam) and set UID tutorial-lane-01, then click Save & Apply.",
-        "Start DemoLane01 and confirm it comes Online in Status of Health {{icon:health}} (/health) — then inspect the Site Diagram tab in /admin/ for aerial overlays and Site Reference for zero-secret topology exports."
+        "Start DemoLane01 and confirm it comes Online in Status of Health {{icon:health}} (/health) — then inspect the Site Diagram tab in /admin/ for aerial overlays and Site Reference for zero-secret topology exports.",
+        "Inspect the 4-Level Site Architecture Reference & Admin Caution/Danger Guardrails (Videos #41 & #42) to verify safe lane retirement without deleting historical data."
       ],
       "keyTerms": [
         {
@@ -577,7 +626,8 @@
       "steps": [
         "Open Users & Access {{icon:users}} (/users, person-and-gear icon) to create an Operator scoped to allowedViews or preview Bulk CSV/Paste QR enrollment invites.",
         "Review Federation Tokens (oscar_fed_...) for Servers {{icon:servers}} and Enterprise OIDC / Federation Hub SSO (independent from local OSCAR accounts and offline Passkeys).",
-        "Note Break-Glass Recovery (`sudo bash oscar.sh reset-admin-password` on host console), then click Mark Step Completed once you have explored /users."
+        "Note Break-Glass Recovery (`sudo bash oscar.sh reset-admin-password` on host console), then click Mark Step Completed once you have explored /users.",
+        "Create a practice user or API token in `/users` (auto-verifies this lab) and review Locked Fields & the Settings Audit Log in `/admin/` (Video #44)."
       ],
       "keyTerms": [
         {
@@ -782,7 +832,8 @@
       "steps": [
         "Click 'Open Split-Pane Admin Console' {{icon:split-admin}}, open the Mobile Detectors tab, click Add Mobile Detector, and create PatrolRS350 (RS-350 Backpack, 127.0.0.1:10110) — note that OSCAR-MIKE Phone is also available here.",
         "Click Create (auto-start enabled) so PatrolRS350 streams 1 Hz STX/ETX ANSI N42.42 frames without fixed-portal cameras or Extended Occupancy faults.",
-        "Return to Viewer Page, open Map {{icon:map}} (/map, including Site Diagrams) to follow the live GPS trail and Cs-137 hotspots, then inspect the 1,024-channel spectrum in /lane-view."
+        "Return to Viewer Page, open Map {{icon:map}} (/map, including Site Diagrams) to follow the live GPS trail and Cs-137 hotspots, then inspect the 1,024-channel spectrum in /lane-view.",
+        "Pair an OSCAR-MIKE Android phone detector using QR + SPKI pinning and verify live mobile ingest on `/map` and `/lane-view` (Video #43)."
       ],
       "keyTerms": [
         {
@@ -924,7 +975,8 @@
         "Download sample-regional-map.pmtiles and sample-policy-pack.json below to test upgrade-safe Runtime Extensions {{icon:extensions}} (/extensions, puzzle-piece icon).",
         "Upload sample-regional-map.pmtiles under Offline Maps (verify on Map {{icon:map}}) or sample-policy-pack.json under Adjudication Policy Packs (Code 101+).",
         "Inspect Cargo NII (WCO UFF) {{icon:uff}} using /var/lib/oscar/sandbox-tutorial/uff-share, and open the Organization SOP tab to publish or preview your site's custom Triage Playbook (.json).",
-        "Open the Predictive Maintenance tab (/extensions?tab=diagnostics) to review active rules/advisors, download starter templates, and see 1-click Reset to Shipped Default."
+        "Open the Predictive Maintenance tab (/extensions?tab=diagnostics) to review active rules/advisors, download starter templates, and see 1-click Reset to Shipped Default.",
+        "Download `sample-organization-sop.json` below, upload it on `/extensions` (Organization SOP tab), and inspect the Visual 20-Rule Diagnostic Editor (Video #40)."
       ],
       "keyTerms": [
         {
@@ -951,7 +1003,8 @@
       "objectiveSummary": "Open /extensions and test an offline .pmtiles basemap, Policy Pack, Organization SOP, or Predictive Maintenance pack.",
       "sampleFileLabels": [
         "Download Practice Map (.pmtiles)",
-        "Download Policy Pack (.json)"
+        "Download Policy Pack (.json)",
+        "Download Organization SOP (.json)"
       ],
       "copySnippetLabels": [
         "Copy Sandbox UFF Path"
@@ -1004,7 +1057,8 @@
       "steps": [
         "Open Host, Power & Rules {{icon:health}} (/health?tab=infrastructure) to inspect host UPS battery charge, estimated runtime, and graceful-shutdown status.",
         "Expand the Organization SOP & Triage Playbook Reference below and review the Utility Power Loss / Hub WAN Offline checklist and red Do NOT rules.",
-        "Open Alarm Transfer {{icon:alarm-transfer}} (/alarm-transfer) to confirm air-gapped QR / .oscar-alarm.json handoff works even when remote Hub SSO or WAN is unreachable, and note the host CLI check `sudo bash oscar.sh ups status`."
+        "Open Alarm Transfer {{icon:alarm-transfer}} (/alarm-transfer) to confirm air-gapped QR / .oscar-alarm.json handoff works even when remote Hub SSO or WAN is unreachable, and note the host CLI check `sudo bash oscar.sh ups status`.",
+        "Run the live sandbox UPS drill buttons below (`ON_BATTERY` -> `LOW_BATTERY` -> `ONLINE`) to trigger the real global active-power-loss banner and observe the `/health?tab=infrastructure` controlled-shutdown countdown safely in memory."
       ],
       "keyTerms": [
         {
@@ -1031,7 +1085,12 @@
       "spotlightLabels": {
         "health": "Highlight Status of Health Icon",
         "alarm-transfer": "Highlight Alarm Transfer QR Icon"
-      }
+      },
+      "injectActionLabels": [
+        "Simulate AC Power Loss (On Battery)",
+        "Simulate Critical Low Battery (Shutdown Countdown)",
+        "Restore Utility Power (Online)"
+      ]
     }
   },
   "launcher": {

@@ -2,14 +2,18 @@
 
 import * as React from "react";
 import {
+    AcademyPoolStatus,
     computeSandboxShutdownSummary,
     dispatchSandboxRefreshEvents,
     endAcademySession,
+    fetchAcademyPoolStatus,
     fetchSandboxActiveStatus,
     fetchSandboxHostStatus,
     formatSandboxParticipantList,
+    gradeMysteryTriageDrill,
     injectSandboxScenario,
     isDedicatedAcademySession,
+    MysteryTriageGradeResult,
     normalizeSameOriginRelativePath,
     resetAcademySession,
     resolveSandboxLaunchTarget,
@@ -95,6 +99,9 @@ export function useSandboxLifecycleControls({
     const [hostBusy, setHostBusy] = React.useState<boolean>(false);
     const [academyConfirmAction, setAcademyConfirmAction] = React.useState<"reset" | "end" | null>(null);
     const [academyBusy, setAcademyBusy] = React.useState<"reset" | "end" | null>(null);
+    const [academyPoolStatus, setAcademyPoolStatus] = React.useState<AcademyPoolStatus | null>(null);
+    const [activeMysteryDrillId, setActiveMysteryDrillId] = React.useState<string | null>(null);
+    const [mysteryGradeResult, setMysteryGradeResult] = React.useState<MysteryTriageGradeResult | null>(null);
     const [pendingHostAction, setPendingHostAction] = React.useState<PendingHostActionState | null>(null);
 
     React.useEffect(() => {
@@ -220,6 +227,74 @@ export function useSandboxLifecycleControls({
         () => formatSandboxParticipantList(presence, ui.presenceMoreParticipants),
         [presence, ui],
     );
+
+    // Strictly gated read-only Academy pool status polling (every 30s while visible, NEVER ?ensure=1,
+    // zero idle-TTL touch, zero ghost respawn) for live seat counter, 5-min expiry, and drain countdown.
+    React.useEffect(() => {
+        if (refresherMode || !isAcademyMode || !academyControlBase) {
+            setAcademyPoolStatus(null);
+            return;
+        }
+        let cancelled = false;
+        const controller = new AbortController();
+        const pollOnce = () => {
+            if (cancelled) return;
+            if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+                return;
+            }
+            fetchAcademyPoolStatus(academyControlBase, controller.signal)
+                .then((pool) => {
+                    if (!cancelled && pool) {
+                        setAcademyPoolStatus(pool);
+                    }
+                })
+                .catch(() => {});
+        };
+        pollOnce();
+        const timer = setInterval(pollOnce, 30_000);
+        const onVis = () => {
+            if (typeof document !== "undefined" && document.visibilityState === "visible") {
+                pollOnce();
+            }
+        };
+        if (typeof document !== "undefined") {
+            document.addEventListener("visibilitychange", onVis);
+        }
+        return () => {
+            cancelled = true;
+            controller.abort();
+            clearInterval(timer);
+            if (typeof document !== "undefined") {
+                document.removeEventListener("visibilitychange", onVis);
+            }
+        };
+    }, [refresherMode, isAcademyMode, academyControlBase]);
+
+    const handleGradeMysteryDrill = async (adjudicationCode: number, secondaryInspectionStatus: string) => {
+        setBusyAction(true);
+        setFeedbackBanner(null);
+        try {
+            const result = await gradeMysteryTriageDrill({
+                drillId: activeMysteryDrillId,
+                adjudicationCode,
+                secondaryInspectionStatus,
+            });
+            setMysteryGradeResult(result);
+            setActiveMysteryDrillId(null);
+            onRefreshRequested();
+            setFeedbackBanner({
+                severity: result.passed ? "success" : "info",
+                text: `${result.passed ? ui.mysteryDrillPassPrefix : ui.mysteryDrillReviewPrefix} ${result.rationale}`,
+            });
+        } catch (err: any) {
+            setFeedbackBanner({
+                severity: "error",
+                text: err?.message ?? "Mystery drill grading failed.",
+            });
+        } finally {
+            setBusyAction(false);
+        }
+    };
 
     const handleAcademySessionAction = async (action: "reset" | "end") => {
         if (!academyControlBase) return;
@@ -410,8 +485,61 @@ export function useSandboxLifecycleControls({
                 }, 700);
                 setFeedbackBanner({
                     severity: "success",
-                    text: `${res.message} Click 'Lights & Sound' on DemoLane01 to test coil modes and pulses.`,
+                    text: `${res.message} ${ui.toastWebRelayStagedSuffix}`,
                 });
+                return;
+            }
+
+            if (scenario === "ups_on_battery" || scenario === "ups_low_battery" || scenario === "ups_restore") {
+                if (splitAdminOpen) onToggleSplitAdmin(false);
+                if (activePathname !== undefined && normalizeViewerRoute(activePathname) !== "/health") {
+                    recordInteraction({ type: "route-visited", route: "/health" });
+                    onNavigateRoute("/health?tab=infrastructure");
+                }
+                const upsText =
+                    scenario === "ups_on_battery"
+                        ? ui.toastUpsOnBattery
+                        : scenario === "ups_low_battery"
+                            ? ui.toastUpsLowBattery
+                            : ui.toastUpsRestore;
+                setFeedbackBanner({
+                    severity: scenario === "ups_restore" ? "success" : "info",
+                    text: upsText,
+                });
+                dispatchSandboxRefreshEvents({ telemetry: true });
+                onRefreshRequested();
+                return;
+            }
+
+            if (scenario === "seed_health_demo") {
+                if (splitAdminOpen) onToggleSplitAdmin(false);
+                if (activePathname !== undefined && normalizeViewerRoute(activePathname) !== "/health") {
+                    recordInteraction({ type: "route-visited", route: "/health" });
+                    onNavigateRoute("/health?tab=issues");
+                }
+                setFeedbackBanner({
+                    severity: "success",
+                    text: ui.toastHealthDemoSeeded,
+                });
+                dispatchSandboxRefreshEvents({ telemetry: true });
+                onRefreshRequested();
+                return;
+            }
+
+            if (scenario === "mystery_triage") {
+                if (splitAdminOpen) onToggleSplitAdmin(false);
+                setMysteryGradeResult(null);
+                setActiveMysteryDrillId(res.drillId ?? "active");
+                setFeedbackBanner({
+                    severity: "info",
+                    text: ui.toastMysteryInjected,
+                });
+                for (const delayMs of [600, 3_500]) {
+                    setTimeout(() => {
+                        dispatchSandboxRefreshEvents({ telemetry: true, events: true, resetForSandboxInjection: true });
+                        onRefreshRequested();
+                    }, delayMs);
+                }
                 return;
             }
 
@@ -432,10 +560,10 @@ export function useSandboxLifecycleControls({
                 }
                 const faultExplain =
                     scenario === "fault_gamma_high"
-                        ? "Injected Fault - Gamma High (GH) on DemoLane01 — observe the red 'Fault - Gamma High' badge on Status of Health (/health) and Dashboard (/)."
+                        ? ui.toastFaultGammaHigh
                         : scenario === "fault_tamper"
-                            ? "Injected Tamper Alarm (TT) on DemoLane01 — observe the red 'Tamper: Active' badge on Status of Health (/health)."
-                            : "Cleared faults and tamper state (TC + GB/NB) on DemoLane01 — lane restored to Online.";
+                            ? ui.toastFaultTamper
+                            : ui.toastFaultsCleared;
                 setFeedbackBanner({
                     severity: scenario === "clear_faults" ? "success" : "info",
                     text: faultExplain,
@@ -466,29 +594,29 @@ export function useSandboxLifecycleControls({
 
             const inFlightText =
                 scenario === "norm_eml"
-                    ? "Simulating ~4s balanced 4-panel NORM cargo transit on DemoLane01 — opening Events (/event-log) where EML auto-adjudicates Code 9999..."
+                    ? ui.toastTransitNormEml
                     : scenario === "extended_occupancy"
-                        ? "Simulating ~10s stalled vehicle hold on DemoLane01 — Fault - Extended Occupancy fires at 8s, then exits into Events (/event-log) as Code 9998..."
+                        ? ui.toastTransitExtended
                         : scenario === "clean_pass"
-                            ? "Simulating ~4s non-alarm Clean Pass on DemoLane01 — opening Events (/event-log)..."
+                            ? ui.toastTransitCleanPass
                             : scenario === "neutron_alarm"
-                                ? "Simulating ~4s Neutron Alarm transit on DemoLane01 — watch EML refuse auto-release..."
+                                ? ui.toastTransitNeutron
                                 : scenario === "medical_pass"
-                                    ? "Simulating ~4s medical isotope passenger transit (Tc-99m / I-131) on DemoLane01 — watch the localized gamma spike appear on Dashboard..."
-                                    : "Simulating ~4s alarm transit on DemoLane01 — watch the lane pulse red as radiation counts spike...";
+                                    ? ui.toastTransitMedical
+                                    : ui.toastTransitGeneric;
 
             const completionText =
                 scenario === "norm_eml"
-                    ? "Distributed NORM pass complete! Auto-adjudicated at t=0 as 'Code 9999: EML Non-Threat' — shown at row #1 of Events (/event-log) and intentionally suppressed from the Dashboard (/) active alarm queue."
+                    ? ui.toastCompleteNormEml
                     : scenario === "extended_occupancy"
-                        ? "Extended Hold complete! Auto-adjudicated on exit as 'Code 9998: Extended Occupancy Gamma Alarm' — shown at row #1 of Events (/event-log) and suppressed from the Dashboard (/) active alarm queue."
+                        ? ui.toastCompleteExtended
                         : scenario === "clean_pass"
-                            ? "Clean Pass complete! Recorded at row #1 of Events (/event-log) with Status 'None' (routine non-alarm traffic never enters the Dashboard alarm queue)."
+                            ? ui.toastCompleteCleanPass
                             : scenario === "neutron_alarm"
-                                ? "Neutron Alarm recorded at row #1 (Unadjudicated)! Notice EML refused to auto-release it — Neutron triggers always demand human secondary inspection."
+                                ? ui.toastCompleteNeutron
                                 : scenario === "medical_pass"
-                                    ? "Medical isotope pass recorded at row #1 on DemoLane01! Open the bold alarm row, check the Organization SOP Playbook, and adjudicate as Code 3: Medical Isotope Found."
-                                    : "New Alarm recorded at row #1 on DemoLane01! Click the bold alarm row in the table to inspect its 5 camera frames and submit an adjudication.";
+                                    ? ui.toastCompleteMedical
+                                    : ui.toastCompleteGeneric;
 
             setTransitInProgress(true);
             setFeedbackBanner({ severity: "info", text: inFlightText });
@@ -592,6 +720,9 @@ export function useSandboxLifecycleControls({
         academyConfirmAction,
         setAcademyConfirmAction,
         academyBusy,
+        academyPoolStatus,
+        activeMysteryDrillId,
+        mysteryGradeResult,
         sandboxTtl,
         launchTarget,
         sandboxUrl,
@@ -603,6 +734,7 @@ export function useSandboxLifecycleControls({
         sharedMultiBrowser,
         participantSummary,
         handleAcademySessionAction,
+        handleGradeMysteryDrill,
         handleHostAction,
         executeTrackSwitch,
         handleSelectTrack,

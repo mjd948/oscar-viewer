@@ -103,7 +103,49 @@
     "siteFlowPromotedCount": "{count} promu(s)",
     "siteFlowNotesCount": "{count} note(s)",
     "siteProcedureNoteHeading": "Consigne locale du site",
-    "promotedToCoreBadge": "Essentiel du site"
+    "promotedToCoreBadge": "Essentiel du site",
+    "academySeatsInUseLine": "Places occupées : {active} / {max}",
+    "academyWaitingNudge": "· {waiting} en attente — fermez la session une fois terminé",
+    "academyExpiryWarningBanner": "Session expirant dans ~{minutes} min. Interagissez avec la console ou téléchargez votre PDF avant l’arrêt automatique.",
+    "academyDrainBanner": "Maintenance Academy en cours ({reason}) — {countdownText} restantes. Téléchargez votre PDF d’achèvement avant réinitialisation.",
+    "certificatePrintHtmlBtn": "Imprimer HTML localisé",
+    "certificateExportJsonBtn": "Exporter JSON",
+    "certificateImportJsonBtn": "Importer JSON",
+    "certificateImportSuccessNotice": "{count} atelier(s) terminé(s) importé(s) depuis JSON.",
+    "certificateImportErrorNotice": "Fichier JSON de progression de formation invalide.",
+    "certificateSuccessWithDigestNotice": "Attestation PDF de formation (1 page) téléchargée (SHA-256 : {digest}).",
+    "relatedVideosHeading": "Vidéos :",
+    "mysteryDrillTitle": "Contrôle pratique facultatif : Tri à l’aveugle d’alarme mystère",
+    "mysteryDrillDesc": "Injectez une alarme aléatoire masquée, examinez télémétrie/vidéo/fret puis vérifiez votre Code de disposition et l’Inspection secondaire selon la POS.",
+    "mysteryDrillLaunchBtn": "Lancer une alarme mystère",
+    "mysteryDrillCodeLabel": "Code de disposition",
+    "mysteryDrillSecondaryLabel": "Inspection secondaire",
+    "mysteryDrillCheckBtn": "Vérifier l’évaluation",
+    "mysteryDrillPassPrefix": "Tri réussi !",
+    "mysteryDrillReviewPrefix": "Consultez la POS :",
+    "toastWebRelayStagedSuffix": "Cliquez sur « Voyants et sirène » sur DemoLane01 pour tester les relais et impulsions.",
+    "toastFaultGammaHigh": "Défaut Gamma Élevé (GH) injecté sur DemoLane01 — observez le badge rouge dans État de santé (/health) et Tableau de bord (/).",
+    "toastFaultTamper": "Alarme d’effraction (TT) injectée sur DemoLane01 — observez le badge rouge dans État de santé (/health).",
+    "toastFaultsCleared": "Défauts et effraction effacés (TC + GB/NB) sur DemoLane01 — voie rétablie en ligne.",
+    "toastUpsOnBattery": "Coupure secteur ASI simulée (ON_BATTERY) — observez la bannière d’alerte et État de santé (/health?tab=infrastructure).",
+    "toastUpsLowBattery": "Batterie critique ASI simulée (LOW_BATTERY) — observez le compte à rebours d’arrêt contrôlé avec CHECKPOINT PostgreSQL.",
+    "toastUpsRestore": "Alimentation secteur ASI rétablie (ONLINE) — batterie en charge et bannière effacée.",
+    "toastHealthDemoSeeded": "Télémétrie prédictive 24 h injectée sur DemoLane01 et DemoLane02 (3 indicateurs actifs sur /health?tab=issues).",
+    "toastMysteryInjected": "Alarme mystère injectée sur DemoLane01 — inspectez télémétrie, vidéo et fret puis soumettez votre évaluation ci-dessous.",
+    "toastTransitNormEml": "Simulation passage NORM équilibré (~4 s) sur DemoLane01 — ouverture de Événements (/event-log) pour le Code 9999 EML...",
+    "toastTransitExtended": "Simulation maintien prolongé (~10 s) sur DemoLane01 — Occupation prolongée à 8 s, puis Code 9998 dans Événements (/event-log)...",
+    "toastTransitCleanPass": "Simulation passage sain sans alarme (~4 s) sur DemoLane01 — ouverture de Événements (/event-log)...",
+    "toastTransitNeutron": "Simulation alarme neutron (~4 s) sur DemoLane01 — observez le refus d’auto-libération EML...",
+    "toastTransitMedical": "Simulation passage isotope médical (~4 s, Tc-99m / I-131) sur DemoLane01 — observez le pic gamma sur le Tableau de bord...",
+    "toastTransitGeneric": "Simulation passage d’alarme (~4 s) sur DemoLane01 — observez la voie clignoter en rouge...",
+    "toastCompleteNormEml": "Passage NORM terminé ! Auto-jugé « Code 9999 : Non-menace EML » à la ligne #1 de Événements (/event-log) et exclu de la file active (/).",
+    "toastCompleteExtended": "Maintien prolongé terminé ! Auto-jugé à la sortie « Code 9998 » à la ligne #1 de Événements (/event-log).",
+    "toastCompleteCleanPass": "Passage sain terminé ! Enregistré à la ligne #1 de Événements (/event-log) avec statut « Aucun ».",
+    "toastCompleteNeutron": "Alarme neutron enregistrée à la ligne #1 (Non jugée) ! EML a refusé l’auto-libération — les neutrons exigent toujours une inspection secondaire.",
+    "toastCompleteMedical": "Passage d’isotope médical enregistré à la ligne #1 sur DemoLane01 ! Ouvrez la ligne en gras, consultez la POS et jugez Code 3.",
+    "toastCompleteGeneric": "Nouvelle alarme enregistrée à la ligne #1 sur DemoLane01 ! Cliquez sur la ligne en gras pour examiner les 5 images et statuer.",
+    "spotlightStageWebRelayHint": "Cliquez d’abord sur « Préparer DemoLane01 + WebRelay local » ci-dessous pour afficher une voie sur État de santé (/health).",
+    "spotlightOpenRouteHint": "Ouvrez {route} afin que le contrôle mis en évidence soit visible à l’écran."
   },
   "tracks": {
     "operator": {
@@ -115,7 +157,7 @@
     "supervisor": {
       "shortLabel": "2 · Superviseur (Base)",
       "title": "Parcours 2 — Superviseur essentiel (4 labos)",
-      "subtitle": "Prépare 2 voies avec Vues Opérationnelles (north-gate, south-gate) et historique multipassage : filtrage, audit et blocages juridiques, 7 rapports et UpSet, Santé prédictive, Vue nationale et packs support.",
+      "subtitle": "Prépare 2 voies avec Vues Opérationnelles (north-gate, south-gate) et historique multipassage : filtrage, audit et blocages juridiques, 9 rapports et UpSet, Santé prédictive, Vue nationale et packs support.",
       "roleScope": "Guide des rôles : Les superviseurs disposent généralement d’un accès Opérateur ou Administrateur sur Toutes les voies pour auditer 9998/9999, gérer le tri groupé et exporter les rapports."
     },
     "administrator": {
@@ -390,7 +432,8 @@
       "steps": [
         "Dans Événements {{icon:events}} (`/event-log`), filtrez par Code d’adjudication (ex. `9999` pour auditer EML ou `1` pour contrôler les alarmes SNM confirmées).",
         "Cochez plusieurs lignes d’alarme pour explorer `Adjudication en masse` (réservé aux campagnes d’essais autorisées ; ne jamais clôturer en bloc une alarme Neutrons non investiguée).",
-        "Ouvrez les Détails d’un événement pour consulter le fichier quotidien RPM, le spectre `.n42` (Log/Linéaire) et la rétention : 5 JPEG pendant 30 jours, `frame-03.jpg` + vignettes OCR jusqu’à 365 jours, et gel illimité via **Gel juridique** (`oscar.sh archive hold`)."
+        "Ouvrez les Détails d’un événement pour consulter le fichier quotidien RPM, le spectre `.n42` (Log/Linéaire) et la rétention : 5 JPEG pendant 30 jours, `frame-03.jpg` + vignettes OCR jusqu’à 365 jours, et gel illimité via **Gel juridique** (`oscar.sh archive hold`).",
+        "Consultez l’Évaluation des opérateurs et supervision groupée (Vidéo #38) pour suivre la cadence d’adjudication et la qualité par quart."
       ],
       "keyTerms": [
         {
@@ -419,11 +462,12 @@
       "chipLabel": "9 rapports & UpSet",
       "title": "Les 9 types de rapports, 3 périmètres et analytique UpSet SNM",
       "screenshotCaption": "Graphique UpSet de co-occurrence dans le rapport d’adjudication avec mise en avant SNM et exports PDF/CSV/JSON/XLSX.",
-      "whyItMatters": "Générateur de rapports {{icon:report}} (`/report`) produit bilans de direction, audits, dossiers de maintenance et dossiers multi-passages selon 7 types de rapports, 3 périmètres et 4 formats.",
+      "whyItMatters": "Générateur de rapports {{icon:report}} (`/report`) produit bilans de direction, audits, dossiers de maintenance et dossiers multi-passages selon 9 types de rapports, 3 périmètres et 4 formats.",
       "steps": [
         "Ouvrez Générateur de rapports {{icon:report}} (`/report`) et comparez les **9 types** : `RDS_SITE`, `LANE`, `EVENT`, `ADJUDICATION` (UpSet SNM), `ADJUDICATION_DETAILS`, `VEHICLE_INCIDENT`, `SUBSYSTEM_HEALTH`, `OPERATIONAL_ANALYTICS` et `OPERATOR_ASSESSMENT` en HTML, JSON, CSV et PDF.",
         "Choisissez un **Périmètre** (`Nœud complet`, `Vue opérationnelle` ou `Voies spécifiques`) et générez un PDF `ADJUDICATION` pour inspecter l’aperçu UpSet SNM et le filigrane bac à sable.",
-        "Testez également **Excel (`.xlsx`)**, **CSV**, **JSON** ou un rapport `VEHICLE_INCIDENT` pour `SCFU8572724`."
+        "Testez également **Excel (`.xlsx`)**, **CSV**, **JSON** ou un rapport `VEHICLE_INCIDENT` pour `SCFU8572724`.",
+        "Explorez l’Analytique opérationnelle pluriannuelle et l’étalonnage de flotte (Vidéo #39) sur les 9 types de rapports pour comparer les tendances annuelles."
       ],
       "keyTerms": [
         {
@@ -462,7 +506,8 @@
         "Changez de regroupement (`Liste`, `Par type d’avis`, `Par voie`) et dépliez une fiche pour lire son intitulé en langage clair, la télémétrie observée, les causes possibles, les vérifications recommandées et la puce discrète de code technique en pied de carte pour l’assistance experte.",
         "Cochez des lignes ou la case d’en-tête d’un groupe pour ouvrir la barre fixe de **Tri groupé** (`Différer en maintenance`, `Reporter`, `Ignorer au niveau actuel`, `Résoudre`, `Rouvrir`), saisissez une note partagée et enregistrez si souhaité un marqueur d’intervention par voie/cible (jusqu’à 100 avis par lot).",
         "Ouvrez `Matrice flotte et mobiles` (`/health?tab=fleet`) pour inspecter la Matrice de santé de la flotte sur 14 jours et accéder au tiroir de tendances `/lane-view`, puis ouvrez `Hôte, énergie et règles` (`/health?tab=infrastructure`) pour consulter le matériel hôte, l’onduleur (UPS), TLS, l’indexation historique, les Règles et conseillers (avec raccourci direct `Gérer les packs de règles et greffons dans Extensions` vers `/extensions?tab=diagnostics` pour les packs `diagnostics-rules.json` ou greffons SPI `.jar`/`.zip`) et l’Export fiabilité de flotte vérifié.",
-        "Ouvrez Vue nationale {{icon:national}} (/national-view) pour les KPI multi-sites et l’analytique, ou cliquez sur Aide {{icon:help}} (?) -> Manuel et guides vidéo -> Exporter le pack de support (plus Transfert NMT dans /health?tab=issues) pour exporter des diagnostics sans secrets."
+        "Ouvrez Vue nationale {{icon:national}} (/national-view) pour les KPI multi-sites et l’analytique, ou cliquez sur Aide {{icon:help}} (?) -> Manuel et guides vidéo -> Exporter le pack de support (plus Transfert NMT dans /health?tab=issues) pour exporter des diagnostics sans secrets.",
+        "Cliquez sur « Charger démo santé prédictive (3 DTC) » ci-dessous pour générer `DIAG-GAMMA-ALIGNMENT`, `DIAG-GAMMA-HIGH-REPEAT` et `DIAG-CAM-OPTICS-OCR` dans `/health?tab=issues`, effectuer un tri groupé et exporter un transfert signé Ed25519 (`OSCAR-MH:1:`)."
       ],
       "keyTerms": [
         {
@@ -494,7 +539,10 @@
         "health-posture-infrastructure": "Mettre en évidence l’onglet Hôte, énergie et règles",
         "national": "Mettre en évidence l’icône National",
         "help": "Mettre en évidence l’icône Aide (?)"
-      }
+      },
+      "injectActionLabels": [
+        "Charger démo santé prédictive (3 DTC)"
+      ]
     },
     "adm-1": {
       "chipLabel": "Voie manuelle",
@@ -504,7 +552,8 @@
       "steps": [
         "Cliquez sur « Ouvrir Console d'Administration en vue partagée » {{icon:split-admin}} ci-dessus pour afficher `/admin/` à côté du Coach.",
         "Dans l’onglet Voies et CSV (`/admin/`), cliquez sur Ajouter une voie (`DemoLane01`, Rapiscan RPM `127.0.0.1:10099`), ouvrez Modifier pour ajouter la caméra FFmpeg (`rtsp://127.0.0.1:8554/tutorial-cam`) et l’UID `tutorial-lane-01`, puis cliquez sur Enregistrer et appliquer.",
-        "Cliquez sur `Enregistrer et appliquer` puis `Start` et vérifiez dans État de santé {{icon:health}} (`/health`) que `DemoLane01` passe En ligne."
+        "Cliquez sur `Enregistrer et appliquer` puis `Start` et vérifiez dans État de santé {{icon:health}} (`/health`) que `DemoLane01` passe En ligne.",
+        "Inspectez la Référence d’architecture site à 4 niveaux et les garde-fous Admin (Vidéos #41 et #42) pour retirer une voie sans effacer l’historique."
       ],
       "keyTerms": [
         {
@@ -577,7 +626,8 @@
       "steps": [
         "Ouvrez Utilisateurs et accès {{icon:users}} (`/users`) et testez un compte `Opérateur` restreint à `north-gate` ou l’enrôlement CSV groupé avec codes QR (`/login/enroll?token=oscar_inv_...`).",
         "Inspectez **Jetons de fédération (`oscar_fed_...`)** (pour Serveurs {{icon:servers}}) et la politique **SSO OIDC / Tunnel de confiance** (Headscale + Caddy + Authentik via `ORNL/oscar-federation-hub`, `X-Authentik-Groups`, AC PEM et révocation complète).",
-        "Retenez la commande d’urgence locale : `sudo bash oscar.sh reset-admin-password` ou `.\\oscar.bat reset-admin-password`. Cliquez sur « Marquer comme terminé » après exploration."
+        "Retenez la commande d’urgence locale : `sudo bash oscar.sh reset-admin-password` ou `.\\oscar.bat reset-admin-password`. Cliquez sur « Marquer comme terminé » après exploration.",
+        "Créez un compte de test ou jeton API dans `/users` (valide cet atelier) et consultez les Champs verrouillés et le Journal d’audit dans `/admin/` (Vidéo #44)."
       ],
       "keyTerms": [
         {
@@ -782,7 +832,8 @@
       "steps": [
         "Ouvrez Console d'Administration en vue partagée {{icon:split-admin}}, ouvrez l’onglet Détecteurs Mobiles, cliquez sur Ajouter un détecteur mobile et créez `PatrolRS350` (`RS-350 Backpack`, `127.0.0.1:10110`) ; `Téléphone OSCAR-MIKE` se configure au même endroit.",
         "Cliquez sur Créer (démarrage automatique activé) afin que `PatrolRS350` diffuse des trames ANSI N42.42 à 1 Hz sans caméras de portique ni faux défauts d’occupation prolongée.",
-        "Revenez dans OSCAR Viewer, ouvrez Carte {{icon:map}} (`/map`) pour observer la trace GPS et les alarmes `Cs-137`, puis inspectez le spectre à 1 024 canaux dans `/lane-view`."
+        "Revenez dans OSCAR Viewer, ouvrez Carte {{icon:map}} (`/map`) pour observer la trace GPS et les alarmes `Cs-137`, puis inspectez le spectre à 1 024 canaux dans `/lane-view`.",
+        "Appairez un téléphone détecteur OSCAR-MIKE via QR + épinglage SPKI et vérifiez l’ingestion mobile sur `/map` et `/lane-view` (Vidéo #43)."
       ],
       "keyTerms": [
         {
@@ -924,7 +975,8 @@
         "Téléchargez `sample-regional-map.pmtiles` et `sample-policy-pack.json` ci-dessous.",
         "Dans Extensions {{icon:extensions}} (`/extensions`), chargez `sample-regional-map.pmtiles` sous Cartes régionales hors ligne (vérifiez sur Carte {{icon:map}}) ou chargez `sample-policy-pack.json` (`Code 101` & `102`).",
         "Sous Fret NII (WCO UFF) {{icon:uff}}, testez le répertoire local `/var/lib/oscar/sandbox-tutorial/uff-share`.",
-        "Ouvrez l’onglet `Maintenance prédictive` (`/extensions?tab=diagnostics`) pour examiner les `19` règles et `6` conseillers intégrés, télécharger `oscar-diagnostics-pack-template.json` ou exporter la configuration active, et découvrir la persistance de `diagnostics-rules.json` ou des greffons SPI `.jar`/`.zip` sous `/var/lib/oscar/extensions/diagnostics/` avec `Rétablir le défaut intégré` en 1 clic. Vous pouvez aussi publier ou prévisualiser une SOP d’organisation (.json) dans l’onglet SOP d’organisation."
+        "Ouvrez l’onglet `Maintenance prédictive` (`/extensions?tab=diagnostics`) pour examiner les `19` règles et `6` conseillers intégrés, télécharger `oscar-diagnostics-pack-template.json` ou exporter la configuration active, et découvrir la persistance de `diagnostics-rules.json` ou des greffons SPI `.jar`/`.zip` sous `/var/lib/oscar/extensions/diagnostics/` avec `Rétablir le défaut intégré` en 1 clic. Vous pouvez aussi publier ou prévisualiser une SOP d’organisation (.json) dans l’onglet SOP d’organisation.",
+        "Téléchargez `sample-organization-sop.json` ci-dessous, importez-le dans `/extensions` (onglet POS) et explorez l’Éditeur visuel des 20 règles de diagnostic (Vidéo #40)."
       ],
       "keyTerms": [
         {
@@ -951,7 +1003,8 @@
       "objectiveSummary": "Activer une carte.pmtiles, un pack de politique, un partage fret NII ou un pack Maintenance prédictive dans /extensions.",
       "sampleFileLabels": [
         "Télécharger carte d’exercice (.pmtiles)",
-        "Télécharger pack de politique (.json)"
+        "Télécharger pack de politique (.json)",
+        "Télécharger POS organisationnelle (.json)"
       ],
       "copySnippetLabels": [
         "Copier chemin UFF"
@@ -1004,7 +1057,8 @@
       "steps": [
         "Ouvrez Hôte, énergie et règles {{icon:health}} (/health?tab=infrastructure) pour vérifier la charge batterie UPS, l’autonomie estimée et l’état d’arrêt contrôlé.",
         "Dépliez la Référence SOP d’organisation ci-dessous et vérifiez la checklist coupure secteur / Hub hors ligne et les règles À NE PAS FAIRE.",
-        "Ouvrez Transfert d’alarmes {{icon:alarm-transfer}} (/alarm-transfer) pour confirmer le transfert QR / .oscar-alarm.json hors ligne, et notez la commande `sudo bash oscar.sh ups status`."
+        "Ouvrez Transfert d’alarmes {{icon:alarm-transfer}} (/alarm-transfer) pour confirmer le transfert QR / .oscar-alarm.json hors ligne, et notez la commande `sudo bash oscar.sh ups status`.",
+        "Utilisez les boutons d’exercice ASI ci-dessous (`ON_BATTERY` -> `LOW_BATTERY` -> `ONLINE`) pour déclencher la bannière globale de coupure secteur et observer le compte à rebours sur `/health?tab=infrastructure` en toute sécurité."
       ],
       "keyTerms": [
         {
@@ -1031,7 +1085,12 @@
       "spotlightLabels": {
         "health": "Mettre en évidence l’icône État de santé",
         "alarm-transfer": "Mettre en évidence l’icône QR de Transfert d’alarmes"
-      }
+      },
+      "injectActionLabels": [
+        "Simuler coupure secteur (Sur batterie)",
+        "Simuler batterie critique (Compte à rebours)",
+        "Rétablir l’alimentation secteur (En ligne)"
+      ]
     }
   },
   "launcher": {

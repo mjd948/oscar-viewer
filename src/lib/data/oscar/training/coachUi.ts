@@ -11,10 +11,19 @@ import {
 import { interpolateTemplate } from "@/lib/i18n/localeRegistry";
 import type { TrainingCoachUiStrings } from "./types";
 
+const NAVBAR_FALLBACK_STRINGS: Readonly<Record<string, string>> = {
+    sandboxBadge: "TRAINING SANDBOX",
+    sandboxBannerNote: "Practice Data Only · Zero Production DB / Parquet Impact · Auto-Wipes on Shutdown",
+    coachButtonLabel: "Training Coach",
+    walkthroughButtonLabel: "Guided Walkthrough",
+    walkthroughButtonHint: "Open step-by-step interactive walkthroughs, 1080p videos, and 1-click :8444 Practice Sandbox launch (100% read-only on live console)",
+    academyPersonalBadge: "PERSONAL ACADEMY",
+};
+
 export function getTrainingCoachUi(locale: Locale): TrainingCoachUiStrings {
     const raw = getLoadedTrainingPack(locale).coachUi;
     const en = getEnglishLocaleBundle().training.coachUi;
-    const str = (key: string) => raw?.[key] ?? en[key] ?? "";
+    const str = (key: string) => raw?.[key] ?? en?.[key] ?? NAVBAR_FALLBACK_STRINGS[key] ?? "";
 
     return {
         sandboxBadge: str("sandboxBadge"),
@@ -166,6 +175,55 @@ export function getTrainingCoachUi(locale: Locale): TrainingCoachUiStrings {
             interpolateTemplate(str("siteFlowNotesCount"), { count }),
         siteProcedureNoteHeading: str("siteProcedureNoteHeading"),
         promotedToCoreBadge: str("promotedToCoreBadge"),
+        academySeatsInUseLine: (active, max) =>
+            interpolateTemplate(str("academySeatsInUseLine"), { active, max }),
+        academyWaitingNudge: (waiting) =>
+            interpolateTemplate(str("academyWaitingNudge"), { waiting }),
+        academyExpiryWarningBanner: (minutes) =>
+            interpolateTemplate(str("academyExpiryWarningBanner"), { minutes }),
+        academyDrainBanner: (reason, countdownText) =>
+            interpolateTemplate(str("academyDrainBanner"), { reason, countdownText }),
+        certificatePrintHtmlBtn: str("certificatePrintHtmlBtn"),
+        certificateExportJsonBtn: str("certificateExportJsonBtn"),
+        certificateImportJsonBtn: str("certificateImportJsonBtn"),
+        certificateImportSuccessNotice: (count) =>
+            interpolateTemplate(str("certificateImportSuccessNotice"), { count }),
+        certificateImportErrorNotice: str("certificateImportErrorNotice"),
+        certificateSuccessWithDigestNotice: (digest) =>
+            interpolateTemplate(str("certificateSuccessWithDigestNotice"), { digest }),
+        relatedVideosHeading: str("relatedVideosHeading"),
+        mysteryDrillTitle: str("mysteryDrillTitle"),
+        mysteryDrillDesc: str("mysteryDrillDesc"),
+        mysteryDrillLaunchBtn: str("mysteryDrillLaunchBtn"),
+        mysteryDrillCodeLabel: str("mysteryDrillCodeLabel"),
+        mysteryDrillSecondaryLabel: str("mysteryDrillSecondaryLabel"),
+        mysteryDrillCheckBtn: str("mysteryDrillCheckBtn"),
+        mysteryDrillPassPrefix: str("mysteryDrillPassPrefix"),
+        mysteryDrillReviewPrefix: str("mysteryDrillReviewPrefix"),
+        toastWebRelayStagedSuffix: str("toastWebRelayStagedSuffix"),
+        toastFaultGammaHigh: str("toastFaultGammaHigh"),
+        toastFaultTamper: str("toastFaultTamper"),
+        toastFaultsCleared: str("toastFaultsCleared"),
+        toastUpsOnBattery: str("toastUpsOnBattery"),
+        toastUpsLowBattery: str("toastUpsLowBattery"),
+        toastUpsRestore: str("toastUpsRestore"),
+        toastHealthDemoSeeded: str("toastHealthDemoSeeded"),
+        toastMysteryInjected: str("toastMysteryInjected"),
+        toastTransitNormEml: str("toastTransitNormEml"),
+        toastTransitExtended: str("toastTransitExtended"),
+        toastTransitCleanPass: str("toastTransitCleanPass"),
+        toastTransitNeutron: str("toastTransitNeutron"),
+        toastTransitMedical: str("toastTransitMedical"),
+        toastTransitGeneric: str("toastTransitGeneric"),
+        toastCompleteNormEml: str("toastCompleteNormEml"),
+        toastCompleteExtended: str("toastCompleteExtended"),
+        toastCompleteCleanPass: str("toastCompleteCleanPass"),
+        toastCompleteNeutron: str("toastCompleteNeutron"),
+        toastCompleteMedical: str("toastCompleteMedical"),
+        toastCompleteGeneric: str("toastCompleteGeneric"),
+        spotlightStageWebRelayHint: str("spotlightStageWebRelayHint"),
+        spotlightOpenRouteHint: (route) =>
+            interpolateTemplate(str("spotlightOpenRouteHint"), { route }),
     };
 }
 

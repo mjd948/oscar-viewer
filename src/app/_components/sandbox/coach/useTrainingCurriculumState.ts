@@ -23,10 +23,12 @@ import {
 } from "@/lib/data/oscar/TrainingCurriculum";
 import {
     applyTrainingInteraction,
+    buildTrainingSessionStorageKey,
     CompletedLabsMap,
     loadCompletedLabsMap,
     loadSavedSelectedLabId,
     loadSavedSelectedTrack,
+    loadSessionKeyedProgress,
     loadTrainingInteractions,
     loadWelcomeDismissed,
     normalizeTrainingRoute,
@@ -34,6 +36,7 @@ import {
     saveCompletedLabsMap,
     saveSelectedLabId,
     saveSelectedTrack,
+    saveSessionKeyedProgress,
     saveTrainingInteractions,
     saveWelcomeDismissed,
     stripMarkdownAndIconTokens,
@@ -170,12 +173,34 @@ export function useTrainingCurriculumState({
         const saved = loadSavedSelectedLabId();
         return saved ?? "op-0";
     });
-    const [interactions, setInteractions] = React.useState<TrainingSessionInteractions>(() =>
-        loadTrainingInteractions(),
+    const sessionStorageKey = React.useMemo(
+        () => buildTrainingSessionStorageKey(status.startedEpochSeconds, status.academyOwner),
+        [status.startedEpochSeconds, status.academyOwner],
     );
-    const [completedLabsMap, setCompletedLabsMap] = React.useState<CompletedLabsMap>(() =>
-        loadCompletedLabsMap(),
-    );
+    const [interactions, setInteractions] = React.useState<TrainingSessionInteractions>(() => {
+        const fromSession = loadTrainingInteractions();
+        if (
+            fromSession.visitedRoutes.length > 0 ||
+            fromSession.injectedScenarios.length > 0 ||
+            fromSession.baselineOperatorAdjudicatedCount !== null
+        ) {
+            return fromSession;
+        }
+        const keyed = loadSessionKeyedProgress(
+            buildTrainingSessionStorageKey(status.startedEpochSeconds, status.academyOwner),
+        );
+        return keyed?.interactions ?? fromSession;
+    });
+    const [completedLabsMap, setCompletedLabsMap] = React.useState<CompletedLabsMap>(() => {
+        const fromSession = loadCompletedLabsMap();
+        if (Object.keys(fromSession).length > 0) {
+            return fromSession;
+        }
+        const keyed = loadSessionKeyedProgress(
+            buildTrainingSessionStorageKey(status.startedEpochSeconds, status.academyOwner),
+        );
+        return keyed?.completedLabs ?? fromSession;
+    });
     const [welcomeDismissed, setWelcomeDismissed] = React.useState<boolean>(() =>
         loadWelcomeDismissed(),
     );
@@ -184,6 +209,26 @@ export function useTrainingCurriculumState({
     const previouslyVerifiedRef = React.useRef<Set<string>>(new Set());
     const bootHydratedRef = React.useRef<boolean>(false);
     const initialPathnameRef = React.useRef<string | undefined>(activePathname);
+
+    // Mirror active session progress to session-keyed localStorage (keyed by startedEpochSeconds + academyOwner)
+    // so accidental tab close/reload survives within the same session without bleeding into fresh boots.
+    React.useEffect(() => {
+        if (!sessionStorageKey || refresherMode) return;
+        saveSessionKeyedProgress(sessionStorageKey, completedLabsMap, interactions);
+    }, [sessionStorageKey, refresherMode, completedLabsMap, interactions]);
+
+    const handleImportCompletedLabs = React.useCallback((imported: CompletedLabsMap) => {
+        setCompletedLabsMap((prev) => {
+            const next: CompletedLabsMap = { ...prev };
+            for (const [id, st] of Object.entries(imported)) {
+                if (next[id] !== "verified") {
+                    next[id] = st;
+                }
+            }
+            saveCompletedLabsMap(next);
+            return next;
+        });
+    }, []);
 
     const recordInteraction = React.useCallback((detail: TrainingInteractionEventDetail) => {
         setInteractions((prev) => {
@@ -436,6 +481,7 @@ export function useTrainingCurriculumState({
         setWelcomeForcedOpen,
         handleDismissWelcome,
         handleToggleManualDone,
+        handleImportCompletedLabs,
         siteFlowSummaryLabel,
         liveAnnouncement,
         setLiveAnnouncement,

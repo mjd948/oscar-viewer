@@ -16,6 +16,7 @@ import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import SchoolRoundedIcon from "@mui/icons-material/SchoolRounded";
 import TipsAndUpdatesRoundedIcon from "@mui/icons-material/TipsAndUpdatesRounded";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import { useTrainingPack } from "@/lib/i18n/localeLoader";
 import { SandboxActiveStatus } from "@/lib/data/oscar/TrainingSandboxApi";
 import { TRAINING_COACH_UI } from "@/lib/data/oscar/TrainingCurriculum";
 import "./TrainingCoachDock.css";
@@ -54,11 +55,24 @@ export default function TrainingCoachDock({
     onAcademyRedirect,
 }: TrainingCoachDockProps) {
     const { language: locale } = useLanguage();
+    useTrainingPack(locale);
     const theme = useTheme();
     const isDark = theme.palette.mode === "dark";
     const ui = TRAINING_COACH_UI[locale] ?? TRAINING_COACH_UI.en;
     const [feedbackBanner, setFeedbackBanner] = React.useState<CoachFeedbackBanner | null>(null);
     const clearFeedback = React.useCallback(() => setFeedbackBanner(null), []);
+
+    // Allow Escape key to dismiss the overlay Coach drawer on narrow/mobile viewports (<= 1080px)
+    React.useEffect(() => {
+        if (typeof window === "undefined") return;
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape" && window.innerWidth <= 1080) {
+                onMinimize();
+            }
+        };
+        window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
+    }, [onMinimize]);
 
     const curriculum = useTrainingCurriculumState({
         status,
@@ -118,8 +132,15 @@ export default function TrainingCoachDock({
         Boolean(status.busyOccupancy);
 
     return (
-        <aside
-            className="oscar-training-coach-aside"
+        <>
+            <div
+                className="oscar-training-coach-backdrop"
+                aria-hidden="true"
+                data-testid="training-coach-backdrop"
+                onClick={onMinimize}
+            />
+            <aside
+                className="oscar-training-coach-aside"
             data-color-scheme={theme.palette.mode}
             aria-label={curriculum.refresherMode ? ui.walkthroughButtonLabel : ui.coachButtonLabel}
             data-testid="training-coach-dock"
@@ -245,6 +266,7 @@ export default function TrainingCoachDock({
                     sharedMultiBrowser={lifecycle.sharedMultiBrowser}
                     presence={lifecycle.presence}
                     participantSummary={lifecycle.participantSummary}
+                    academyPoolStatus={lifecycle.academyPoolStatus}
                 />
 
                 <CoachWelcomeAndTrackPicker
@@ -298,22 +320,29 @@ export default function TrainingCoachDock({
                     onCopy={(val) => void lifecycle.handleCopy(val)}
                     onToggleManualDone={curriculum.handleToggleManualDone}
                     recordInteraction={curriculum.recordInteraction}
+                    activeMysteryDrillId={lifecycle.activeMysteryDrillId}
+                    mysteryGradeResult={lifecycle.mysteryGradeResult}
+                    onGradeMysteryDrill={(code, sec) => void lifecycle.handleGradeMysteryDrill(code, sec)}
                 />
 
                 {!curriculum.refresherMode && (
                     <CoachCompletionPdfCard
+                        locale={locale}
                         isDark={isDark}
                         ui={ui}
                         academyOwner={status.academyOwner}
                         effectiveLabs={curriculum.effectiveLabs}
+                        completedLabsMap={curriculum.completedLabsMap}
                         isLabVerified={curriculum.isLabVerified}
                         isLabDone={curriculum.isLabDone}
                         busyAction={lifecycle.busyAction}
                         setBusyAction={lifecycle.setBusyAction}
                         setFeedbackBanner={setFeedbackBanner}
+                        onImportCompletedLabs={curriculum.handleImportCompletedLabs}
                     />
                 )}
             </div>
         </aside>
+        </>
     );
 }

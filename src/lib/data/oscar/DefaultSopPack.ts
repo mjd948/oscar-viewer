@@ -41,6 +41,9 @@ export interface SopTrainingFlowConfig {
 
 export interface SopSiteFeatures {
     cargoUffEnabled?: boolean;
+    webRelayConfigured?: boolean;
+    mobileDetectorConfigured?: boolean;
+    upsConfigured?: boolean;
 }
 
 export interface OrganizationSopPack {

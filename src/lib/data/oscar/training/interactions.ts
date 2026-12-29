@@ -11,6 +11,127 @@ export const STORAGE_KEY_SELECTED_TRACK = "oscar.training.selectedTrack.v2";
 export const STORAGE_KEY_SELECTED_LAB = "oscar.training.selectedLabId.v2";
 export const STORAGE_KEY_WELCOME_DISMISSED = "oscar.training.welcomeDismissed.v1";
 export const STORAGE_KEY_LEGACY_MANUAL_LABS = "oscar.sandbox.manualCompletedLabs.v1";
+export const STORAGE_KEY_SESSION_PROGRESS_PREFIX = "oscar.training.session.v1.";
+
+export function buildTrainingSessionStorageKey(
+    startedEpochSeconds?: number | null,
+    academyOwner?: string | null,
+): string | null {
+    if (typeof startedEpochSeconds !== "number" || !Number.isFinite(startedEpochSeconds) || startedEpochSeconds <= 0) {
+        return null;
+    }
+    const ownerPart = (academyOwner ?? "shared").trim().toLowerCase().replace(/[^a-z0-9._-]/g, "_") || "shared";
+    return `${STORAGE_KEY_SESSION_PROGRESS_PREFIX}${Math.floor(startedEpochSeconds)}.${ownerPart}`;
+}
+
+export interface PersistedTrainingProgressBundle {
+    schema: "org.oscar.training-progress";
+    version: 1;
+    exportedAt: string;
+    sessionKey?: string;
+    completedLabs: CompletedLabsMap;
+    interactions: TrainingSessionInteractions;
+}
+
+export function loadSessionKeyedProgress(
+    sessionKey: string | null,
+): { completedLabs: CompletedLabsMap; interactions: TrainingSessionInteractions } | null {
+    if (!sessionKey || typeof window === "undefined") {
+        return null;
+    }
+    try {
+        const raw = window.localStorage.getItem(sessionKey);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw) as Partial<PersistedTrainingProgressBundle> | null;
+        if (!parsed || typeof parsed !== "object") return null;
+        const completedLabs: CompletedLabsMap = {};
+        if (parsed.completedLabs && typeof parsed.completedLabs === "object" && !Array.isArray(parsed.completedLabs)) {
+            for (const [id, st] of Object.entries(parsed.completedLabs)) {
+                if (id.trim() && (st === "verified" || st === "completed")) {
+                    completedLabs[id.trim()] = st;
+                }
+            }
+        }
+        const ixRaw = parsed.interactions;
+        const interactions: TrainingSessionInteractions = ixRaw && typeof ixRaw === "object"
+            ? {
+                visitedRoutes: dedupeStrings(ixRaw.visitedRoutes),
+                injectedScenarios: dedupeStrings(ixRaw.injectedScenarios),
+                downloadedSamples: dedupeStrings(ixRaw.downloadedSamples),
+                copiedSnippets: dedupeStrings(ixRaw.copiedSnippets),
+                usedSpotlightIds: dedupeStrings(ixRaw.usedSpotlightIds),
+                openedSplitAdmin: Boolean(ixRaw.openedSplitAdmin),
+                openedSopPlaybook: Boolean(ixRaw.openedSopPlaybook),
+                openedCargoXray: Boolean(ixRaw.openedCargoXray),
+                baselineOperatorAdjudicatedCount: asNullableNumber(ixRaw.baselineOperatorAdjudicatedCount),
+                baselineAdjudicatedWithEvidenceCount: asNullableNumber(ixRaw.baselineAdjudicatedWithEvidenceCount),
+                baselineAdjudicatedWithVehicleIdCount: asNullableNumber(ixRaw.baselineAdjudicatedWithVehicleIdCount),
+                baselineGeneratedReportCount: asNullableNumber(ixRaw.baselineGeneratedReportCount),
+            }
+            : createEmptyTrainingInteractions();
+        return { completedLabs, interactions };
+    } catch {
+        return null;
+    }
+}
+
+export function saveSessionKeyedProgress(
+    sessionKey: string | null,
+    completedLabs: CompletedLabsMap,
+    interactions: TrainingSessionInteractions,
+): void {
+    if (!sessionKey || typeof window === "undefined") {
+        return;
+    }
+    try {
+        // Prune older session keys so stale boots never accumulate or bleed across restarts
+        const staleKeys: string[] = [];
+        for (let i = 0; i < window.localStorage.length; i += 1) {
+            const k = window.localStorage.key(i);
+            if (k && k.startsWith(STORAGE_KEY_SESSION_PROGRESS_PREFIX) && k !== sessionKey) {
+                staleKeys.push(k);
+            }
+        }
+        for (const k of staleKeys) {
+            window.localStorage.removeItem(k);
+        }
+        const payload: PersistedTrainingProgressBundle = {
+            schema: "org.oscar.training-progress",
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            sessionKey,
+            completedLabs,
+            interactions,
+        };
+        window.localStorage.setItem(sessionKey, JSON.stringify(payload));
+    } catch {
+        // Ignore storage quota or restricted-mode errors
+    }
+}
+
+export function parseImportedTrainingProgressJson(
+    rawJson: string,
+): { completedLabs: CompletedLabsMap } | null {
+    try {
+        const parsed = JSON.parse(rawJson) as Record<string, unknown> | null;
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+            return null;
+        }
+        const source =
+            parsed.completedLabs && typeof parsed.completedLabs === "object" && !Array.isArray(parsed.completedLabs)
+                ? (parsed.completedLabs as Record<string, unknown>)
+                : parsed;
+        const out: CompletedLabsMap = {};
+        for (const [id, status] of Object.entries(source)) {
+            if (/^[a-z0-9-]{2,64}$/.test(id.trim()) && (status === "verified" || status === "completed")) {
+                out[id.trim()] = status;
+            }
+        }
+        return Object.keys(out).length > 0 ? { completedLabs: out } : null;
+    } catch {
+        return null;
+    }
+}
 
 export const OSCAR_TRAINING_INTERACTION_EVENT = "oscar:training-interaction";
 
@@ -298,6 +419,16 @@ export function clearAllTrainingSessionState(): void {
         window.sessionStorage.removeItem(STORAGE_KEY_SELECTED_LAB);
         window.sessionStorage.removeItem(STORAGE_KEY_WELCOME_DISMISSED);
         window.sessionStorage.removeItem(STORAGE_KEY_LEGACY_MANUAL_LABS);
+        const sessionKeys: string[] = [];
+        for (let i = 0; i < window.localStorage.length; i += 1) {
+            const k = window.localStorage.key(i);
+            if (k && k.startsWith(STORAGE_KEY_SESSION_PROGRESS_PREFIX)) {
+                sessionKeys.push(k);
+            }
+        }
+        for (const k of sessionKeys) {
+            window.localStorage.removeItem(k);
+        }
     } catch {
         // Ignore storage errors
     }

@@ -41,6 +41,7 @@ export const SUPERVISOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         route: "/event-log",
         pageIconKey: "events",
         videoGuideSlug: "13-event-details-adjudication-and-daily-file",
+        relatedVideoGuideSlugs: ["38-operator-assessment-and-bulk-oversight"],
         screenshotFile: "28-event-details-summary.png",
         durationEstimate: "4 min",
         spotlights: [
@@ -58,6 +59,7 @@ export const SUPERVISOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         route: "/report",
         pageIconKey: "report",
         videoGuideSlug: "16-national-statistics-and-reports",
+        relatedVideoGuideSlugs: ["39-multi-year-operational-analytics-and-fleet-benchmarking"],
         screenshotFile: "40-upset-category-filters-and-other-snm.png",
         durationEstimate: "5 min",
         copySnippets: [
@@ -85,6 +87,9 @@ export const SUPERVISOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         videoGuideSlug: "37-predictive-subsystem-health",
         screenshotFile: "62-predictive-subsystem-health-issues.png",
         durationEstimate: "6 min",
+        injectActions: [
+            { scenario: "seed_health_demo" },
+        ],
         spotlights: [
             { id: "health", selector: '[data-testid="nav-item-health"]', iconKey: "health" },
             { id: "health-posture-issues", selector: '[data-testid="health-posture-issues"], [data-testid="health-tab-issues"]', iconKey: "health" },
@@ -96,10 +101,12 @@ export const SUPERVISOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         spotlightSelector: '[data-testid="nav-item-health"]',
         spotlightLabel: "Highlight Status of Health Icon",
         isAutoVerified: (v, ix) =>
-            v.onlineLaneCount >= 1 &&
-            ix.visitedRoutes.includes("/health") &&
-            (ix.visitedRoutes.includes("/national-view") ||
-                ix.usedSpotlightIds.some((id) => id.startsWith("health-posture-")) ||
-                ix.usedSpotlightIds.includes("help")),
+            (v.healthAcknowledgedCount ?? 0) >= 1 ||
+            (v.onlineLaneCount >= 1 &&
+                ix.visitedRoutes.includes("/health") &&
+                (ix.visitedRoutes.includes("/national-view") ||
+                    ix.injectedScenarios.includes("seed_health_demo") ||
+                    ix.usedSpotlightIds.some((id) => id.startsWith("health-posture-")) ||
+                    ix.usedSpotlightIds.includes("help"))),
     }),
 ];

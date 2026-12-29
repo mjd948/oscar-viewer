@@ -48,10 +48,10 @@
     "nativeName": "中文",
     "englishName": "Chinese (Simplified)",
     "dir": "ltr",
-    "tier": "ui",
+    "tier": "full",
     "dayjsLocale": "zh-cn",
     "hasManual": true,
-    "hasPdfManual": false,
+    "hasPdfManual": true,
     "hasVideoCaptions": true
   },
   {
@@ -59,10 +59,10 @@
     "nativeName": "हिन्दी",
     "englishName": "Hindi",
     "dir": "ltr",
-    "tier": "ui",
+    "tier": "full",
     "dayjsLocale": "hi",
     "hasManual": true,
-    "hasPdfManual": false,
+    "hasPdfManual": true,
     "hasVideoCaptions": true
   },
   {
@@ -70,10 +70,10 @@
     "nativeName": "العربية",
     "englishName": "Arabic",
     "dir": "rtl",
-    "tier": "ui",
+    "tier": "full",
     "dayjsLocale": "ar",
     "hasManual": true,
-    "hasPdfManual": false,
+    "hasPdfManual": true,
     "hasVideoCaptions": true
   },
   {
@@ -81,10 +81,10 @@
     "nativeName": "বাংলা",
     "englishName": "Bengali",
     "dir": "ltr",
-    "tier": "ui",
+    "tier": "full",
     "dayjsLocale": "bn",
     "hasManual": true,
-    "hasPdfManual": false,
+    "hasPdfManual": true,
     "hasVideoCaptions": true
   },
   {
@@ -92,10 +92,10 @@
     "nativeName": "Português",
     "englishName": "Portuguese",
     "dir": "ltr",
-    "tier": "ui",
+    "tier": "full",
     "dayjsLocale": "pt",
     "hasManual": true,
-    "hasPdfManual": false,
+    "hasPdfManual": true,
     "hasVideoCaptions": true
   },
   {
@@ -103,10 +103,10 @@
     "nativeName": "Русский",
     "englishName": "Russian",
     "dir": "ltr",
-    "tier": "ui",
+    "tier": "full",
     "dayjsLocale": "ru",
     "hasManual": true,
-    "hasPdfManual": false,
+    "hasPdfManual": true,
     "hasVideoCaptions": true
   },
   {
@@ -114,10 +114,10 @@
     "nativeName": "اردو",
     "englishName": "Urdu",
     "dir": "rtl",
-    "tier": "ui",
+    "tier": "full",
     "dayjsLocale": "ur",
     "hasManual": true,
-    "hasPdfManual": false,
+    "hasPdfManual": true,
     "hasVideoCaptions": true
   }
 ]

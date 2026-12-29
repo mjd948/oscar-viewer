@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.6.3",
+      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.6.4",
       "dialogSubtitle": "Referência em linguagem clara para fluxos de trabalho do console, relatórios multiformato e terminologia de portais de radiação.",
       "tabs": {
         "pages": "Páginas do Console",
@@ -342,6 +342,22 @@
       "viewWhatsNewAfterUpgradeBtn": "Recarregar e Ver Novidades"
     },
     "releases": {
+      "4.6.4": {
+        "title": "OSCAR 4.6.4 (Empanada) — Arranque e densidade da Academy, exercícios interativos e manuais PDF em 11 idiomas",
+        "subtitle": "Reduz o arranque a frio e a RAM por formando na Academy, adiciona telemetria de lugares/drenagem, exercícios de UPS, saúde e alarme mistério, e 11 manuais PDF Typst.",
+        "items": {
+          "academy-excellence-and-interactive-drills": {
+            "title": "Academy multilocatário mais rápida, lugares ao vivo e exercícios interativos",
+            "summary": "Acelera o arranque a frio da OSCAR Academy e reduz a RAM por formando com caches partilhadas, capacidade dinâmica de RAM/CPU/disco e sala de espera FIFO. O Treinador adiciona faixas de lugares, expiração e drenagem, triagem de alarme mistério na Trilha 1, simulados de bateria UPS e diagnóstico de saúde de 24 h, seletor de vídeos #38–#44, exportação/importação JSON, certificado imprimível e resumo SHA-256 no PDF.",
+            "routeLabel": "Abrir Estado de Saúde"
+          },
+          "eleven-language-typst-manuals": {
+            "title": "Paridade de manuais PDF Typst em 11 idiomas e pacote sob demanda",
+            "summary": "Promove todos os 11 idiomas suportados ao nível completo com manuais PDF Typst nativos e carrega o pacote de treinamento sob demanda para manter as rotas iniciais leves.",
+            "routeLabel": "Abrir Módulos de Administração"
+          }
+        }
+      },
       "4.6.3": {
         "title": "OSCAR 4.6.3 (Empanada) — Proteção da cadeia de suprimentos, assinatura isolada e segurança de analisadores",
         "subtitle": "Reforça a assinatura de versões, pipelines CI/CD, fixação de digests de contêineres e analisadores do servidor com zero alertas CodeQL abertos.",

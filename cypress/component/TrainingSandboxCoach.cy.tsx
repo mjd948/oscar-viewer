@@ -405,7 +405,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        cy.contains("OSCAR 4.6.3 Operator Quick Guide & Glossary").should("be.visible");
+        cy.contains("OSCAR 4.6.4 Operator Quick Guide & Glossary").should("be.visible");
         cy.get('[data-testid="help-page-0-troubleshooting"] > summary').click();
         cy.get('[data-testid="help-page-0-troubleshooting"]').should("contain.text", "codec_name=h264");
         cy.get('[data-testid="help-page-2-troubleshooting"] > summary').click();
@@ -793,8 +793,9 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        expect(CURRENT_WHATS_NEW_RELEASE_ID).to.equal("4.6.3");
+        expect(CURRENT_WHATS_NEW_RELEASE_ID).to.equal("4.6.4");
         cy.get('[data-testid="help-whats-new-panel"]').should("be.visible");
+        cy.get('[data-testid="whats-new-release-4.6.4"]').should("be.visible");
         cy.get('[data-testid="whats-new-release-4.6.3"]').should("be.visible");
         cy.get('[data-testid="whats-new-release-4.5.24"]').should("be.visible");
         cy.get('[data-testid="whats-new-release-4.5.23"]').should("be.visible");
@@ -941,7 +942,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        cy.contains("OSCAR 4.6.3 Operator Quick Guide & Glossary").should("be.visible");
+        cy.contains("OSCAR 4.6.4 Operator Quick Guide & Glossary").should("be.visible");
         cy.contains("Bulk Triage toolbar").should("be.visible");
         cy.contains("technical code footer chip").should("be.visible");
         cy.contains("/extensions?tab=diagnostics").should("be.visible");
@@ -968,7 +969,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.get('[data-testid="help-glossary-37-guide-11"]').should("be.visible");
 
         cy.get('[data-testid="set-v411-help-locale-es"]').click({ force: true });
-        cy.contains("Guía rápida y glosario del operador de OSCAR 4.6.3").should("be.visible");
+        cy.contains("Guía rápida y glosario del operador de OSCAR 4.6.4").should("be.visible");
         cy.contains("Indicadores de mantenimiento (20 integrados) y reactivación inteligente").should("be.visible");
         cy.contains("Consola de administración del host sin SSH").should("be.visible");
         cy.contains("Calidad adaptativa de vídeo en directo").should("be.visible");
@@ -990,7 +991,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.contains("Triaje masivo").should("be.visible");
 
         cy.get('[data-testid="set-v411-help-locale-fr"]').click({ force: true });
-        cy.contains("Guide rapide opérateur et glossaire OSCAR 4.6.3").should("be.visible");
+        cy.contains("Guide rapide opérateur et glossaire OSCAR 4.6.4").should("be.visible");
         cy.contains("Tri groupé").should("be.visible");
         cy.get('[data-testid="help-tab-whats-new"]').click();
         cy.get('[data-testid="whats-new-release-4.3.3"]')
@@ -1012,7 +1013,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.contains("Qualité vidéo adaptative en direct").should("be.visible");
 
         cy.get('[data-testid="set-v411-help-locale-el"]').click({ force: true });
-        cy.contains("Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.6.3").should("be.visible");
+        cy.contains("Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.6.4").should("be.visible");
         cy.contains("Δείκτες συντήρησης (20 ενσωματωμένοι) & έξυπνη επανενεργοποίηση").should("be.visible");
         cy.contains("Κονσόλα διαχείρισης κεντρικού υπολογιστή χωρίς SSH").should("be.visible");
         cy.contains("Προσαρμοστική ποιότητα ζωντανού βίντεο").should("be.visible");
@@ -1985,9 +1986,9 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         expect(inequalityCheck.valid).to.equal(true);
 
         // 2. Full TrainingCoachDock enforcement with custom trainingFlow + PDF payload check
-        // Pre-seed op-5 as completed in localStorage to prove hidden labs are STILL excluded from PDF & progress!
-        window.localStorage.setItem(
-            "oscar.training.completedLabs.v1",
+        // Pre-seed op-5 as completed in sessionStorage (.v2) to prove hidden labs are STILL excluded from PDF & progress!
+        window.sessionStorage.setItem(
+            "oscar.training.completedLabs.v2",
             JSON.stringify({ "op-5": "completed" }),
         );
 
@@ -2190,5 +2191,200 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.get('[data-testid="training-track-btn-specialty"]').should("contain.text", "1/8");
         cy.get('[data-testid="training-lab-chip-op-5"]').should("not.exist");
         cy.get('[data-testid="training-lab-chip-op-4"]').should("be.visible").and("contain.text", "S.1");
+    });
+
+    it("renders live Academy seat/expiry/drain banners, interactive drills, related videos (#38-#44), and SHA-256 certificate + JSON progress import", () => {
+        const sandboxState: any = {
+            sandboxMode: true,
+            academyMode: true,
+            academyOwner: "Alex Rivera",
+            academyControlBase: "/_academy/api/session",
+            academyIdleTtlMinutes: 30,
+            oscarVersion: "4.6.4",
+            ttlMinutes: 240,
+            startedEpochSeconds: Math.floor(Date.now() / 1000) - 300,
+            remainingSeconds: 240,
+            activeTrack: "operator",
+            availableTracks: ["operator", "supervisor", "admin", "specialty"],
+            demoLaneIds: ["DemoLane01", "DemoLane02"],
+            verification: {
+                configuredLaneCount: 2,
+                onlineLaneCount: 2,
+                lanesWithCameraCount: 2,
+                lanesWithOcrCount: 1,
+                operationalViewCount: 1,
+                totalOccupancies: 2,
+                gammaAlarmCount: 1,
+                neutronAlarmCount: 0,
+                emlCode9999Count: 0,
+                extendedCode9998Count: 0,
+                activeFaultOrTamper: false,
+                operatorAdjudicatedCount: 1,
+                adjudicatedWithEvidenceCount: 1,
+                adjudicatedWithVehicleIdCount: 1,
+                multiPassVehicleCount: 0,
+                generatedReportCount: 0,
+                offlineMapActive: false,
+                policyPackActive: false,
+                cargoUffEnabled: true,
+                cargoUffIndexedCount: 1,
+                sopPackActive: true,
+                practiceUserOrTokenCount: 1,
+                upsConfigured: true,
+                upsDrillTriggered: false,
+                simulatedUpsState: "NONE",
+                healthActiveIndicatorCount: 3,
+                healthAcknowledgedCount: 0,
+                mysteryDrillsCompletedCount: 0,
+                mysteryDrillActive: false,
+            },
+        };
+
+        cy.intercept("GET", "**/oscar/sandbox/active", { statusCode: 200, body: sandboxState }).as("getSandboxActive");
+        cy.intercept("GET", "**/oscar/sandbox/presence", { statusCode: 200, body: { sessions: [] } });
+        cy.intercept("POST", "**/oscar/sandbox/presence", { statusCode: 200, body: { sessions: [] } });
+        cy.intercept("GET", "**/oscar/extensions/sop", { statusCode: 200, body: { activeSource: "built-in", customActive: false } });
+        cy.intercept("GET", "/_academy/api/status", {
+            statusCode: 200,
+            body: {
+                academyMode: true,
+                authMode: "hub",
+                status: "ready",
+                phase: "ready",
+                activeSessions: 2,
+                maxSessions: 6,
+                effectiveMaxSessions: 4,
+                configuredMaxSessions: 6,
+                waitingCount: 1,
+                queueLength: 1,
+                draining: true,
+                drainReason: "Scheduled v4.6.4 image refresh",
+                drainDeadlineEpoch: Math.floor(Date.now() / 1000) + 600,
+                idleExpiresAtEpoch: Math.floor(Date.now() / 1000) + 240,
+                expiresAtEpoch: Math.floor(Date.now() / 1000) + 14400,
+            },
+        }).as("getAcademyPoolStatus");
+
+        const injectedScenarios: string[] = [];
+        cy.intercept("POST", "**/oscar/sandbox/inject", (req) => {
+            injectedScenarios.push(req.body?.scenario);
+            req.reply({
+                statusCode: 200,
+                body: {
+                    ok: true,
+                    message: "Injected",
+                    drillId: req.body?.scenario === "mystery_triage" ? "drill-464-1" : undefined,
+                    hidden: req.body?.scenario === "mystery_triage",
+                },
+            });
+        }).as("injectDrill");
+
+        cy.intercept("POST", "**/oscar/sandbox/stage-track", {
+            statusCode: 200,
+            body: sandboxState,
+        }).as("stageTrack464");
+
+        cy.intercept("POST", "**/oscar/sandbox/mystery-grade", (req) => {
+            req.reply({
+                statusCode: 200,
+                body: {
+                    ok: true,
+                    passed: true,
+                    revealedScenario: "norm_eml",
+                    rationale: "Elevated broad gamma across all 4 panels matches K-40 NORM cargo.",
+                    mysteryDrillsCompletedCount: 1,
+                },
+            });
+        }).as("gradeMystery");
+
+        let capturedCertPayload: any = null;
+        cy.intercept("POST", "**/oscar/sandbox/certificate", (req) => {
+            capturedCertPayload = req.body;
+            req.reply({
+                statusCode: 200,
+                headers: {
+                    "content-type": "application/pdf",
+                    "X-OSCAR-Certificate-SHA256": "a".repeat(64),
+                },
+                body: "%PDF-1.4\n%mock\n",
+            });
+        }).as("downloadCert464");
+
+        cy.window().then((win) => {
+            win.sessionStorage.setItem("oscar.training.welcomeDismissed.v1", "1");
+        });
+
+        cy.mount(
+            <LanguageProvider>
+                <TrainingCoachDock
+                    status={sandboxState}
+                    activePathname="/"
+                    onStatusUpdated={() => {}}
+                    onRefreshRequested={() => {}}
+                    onNavigateRoute={() => {}}
+                    splitAdminOpen={false}
+                    onToggleSplitAdmin={() => {}}
+                    onMinimize={() => {}}
+                />
+            </LanguageProvider>,
+        );
+
+        cy.wait("@getAcademyPoolStatus");
+
+        // Live Academy seat counter + waiting count, 5-min expiry banner, and maintenance drain banner
+        cy.get('[data-testid="academy-seats-in-use-line"]')
+            .should("be.visible")
+            .and("contain.text", "Seats in use: 2 / 4")
+            .and("contain.text", "1 waiting");
+        cy.get('[data-testid="academy-expiry-warning-banner"]').should("be.visible");
+        cy.get('[data-testid="academy-drain-banner"]')
+            .should("be.visible")
+            .and("contain.text", "Scheduled v4.6.4 image refresh");
+
+        // Blind Mystery Alarm Triage inside op-2
+        cy.get('[data-testid="training-lab-chip-op-2"]').click();
+        cy.get('[data-testid="training-mystery-drill-card"]').should("be.visible");
+        cy.get('[data-testid="training-inject-mystery_triage"]').click();
+        cy.wait("@injectDrill").then(() => {
+            expect(injectedScenarios).to.include("mystery_triage");
+        });
+        cy.get('[data-testid="training-mystery-code-select"]').click();
+        cy.contains('[role="option"]', "Code 5 (NORM)").click();
+        cy.get('[data-testid="training-mystery-grade-btn"]').click();
+        cy.wait("@gradeMystery");
+        cy.get('[data-testid="training-mystery-grade-result"]').should("contain.text", "K-40");
+
+        // Multi-video switcher chips & live Supervisor Health diagnostic seeder
+        cy.get('[data-testid="training-track-btn-supervisor"]').click();
+        cy.get('[data-testid="training-track-switch-confirm-btn"]').click();
+        cy.get('[data-testid="training-lab-chip-sup-health"]').click();
+        cy.get('[data-testid="training-inject-seed_health_demo"]').click();
+        cy.wait("@injectDrill").then(() => {
+            expect(injectedScenarios).to.include("seed_health_demo");
+        });
+        cy.get('[data-testid="training-lab-chip-sup-2"]').click();
+        cy.get('[data-testid="training-lab-watch-video-cta"]').click();
+        cy.get('[data-testid="training-related-videos-strip"]').should("be.visible");
+        cy.get('[data-testid="training-video-chip-39"]').should("be.visible");
+
+        // Specialty track UPS power-loss drill auto-verifies spec-ups-offline!
+        cy.get('[data-testid="training-track-btn-specialty"]').click();
+        cy.get('[data-testid="training-lab-chip-spec-ups-offline"]').click();
+        cy.get('[data-testid="training-inject-ups_on_battery"]').click();
+        cy.wait("@injectDrill").then(() => {
+            expect(injectedScenarios).to.include("ups_on_battery");
+        });
+        cy.get('[data-testid="training-active-lab-status"]').should("contain.text", "Verified");
+
+        // Localized Print HTML certificate + JSON export/import + SHA-256 PDF provenance payload
+        cy.get('[data-testid="training-print-localized-certificate-btn"]').should("be.visible");
+        cy.get('[data-testid="training-export-progress-btn"]').should("be.visible");
+        cy.get('[data-testid="training-import-progress-btn"]').should("be.visible");
+        cy.get('[data-testid="training-download-certificate-btn"]').click();
+        cy.wait("@downloadCert464").then(() => {
+            const upsEntry = capturedCertPayload.completedLabs.find((l: any) => l.canonicalId === "spec-ups-offline");
+            expect(upsEntry, "spec-ups-offline entry in certificate payload").to.exist;
+            expect(upsEntry.canonicalTitle).to.be.a("string").and.not.be.empty;
+        });
     });
 });

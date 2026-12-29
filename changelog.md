@@ -1,3 +1,11 @@
+## 4.6.4 (2026-12-28)
+
+### Academy Cold-Start & Density Excellence, 11-Language Typst PDF Parity & Interactive Training Drills
+- Lazy-loaded `en/training.json` on demand when the Hands-On Training Sandbox Coach opens (recovering ~24.7 KB gzip from all 19 initial routes and keeping `maxSingleChunkGzipKb` comfortably below the 165 KB ceiling).
+- Added live Academy seat visibility (`Seats in use: X / Y`, waiting count), a 5-minute pre-expiry warning banner, and an active maintenance-drain countdown banner powered by read-only `/_academy/api/status` polling.
+- Expanded the 23-lab Hands-On Training Coach with Track 1 Blind Mystery Alarm Triage scoring (`op-2`), live sandbox UPS power-loss drills (`spec-ups-offline`), deterministic 24-hour Supervisor Health diagnostic seeding (`sup-health`), multi-video switcher chips linking Video Guides `#38`–`#44`, session-keyed progress persistence with 1-click JSON export/import, localized RTL/HarfBuzz Print HTML certificates, and tamper-evident SHA-256 verification digests on Completion Record PDFs.
+- Promoted all 11 supported languages (`en`, `es`, `fr`, `el`, `zh`, `hi`, `ar`, `bn`, `pt`, `ru`, `ur`) to `full` tier with matching Typst PDF manuals (`ORNL/oscar-viewer#212`, `ORNL/oscar#346`), expanded `autoHideDisabledFeatures` across `cargoUff`, `webRelay`, `mobileDetector`, and `ups`, and updated all 11 localized Operator Quick Guide `dialogTitle` strings, What's New entries, and Cypress component specs to **OSCAR 4.6.4 (Empanada)**.
+
 ## 4.6.3 (2026-12-24)
 
 ### Cyber Hardening, Supply-Chain Isolation & Zero Open CodeQL Alerts

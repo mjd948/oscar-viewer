@@ -190,10 +190,10 @@ describe('Pluggable Locale Registry & Built-In RTL Layout Foundation', () => {
 
         for (const code of ['zh', 'hi', 'ar', 'bn', 'pt', 'ru', 'ur']) {
             const meta = getLocaleMeta(code);
-            expect(meta.tier).to.equal('ui');
+            expect(meta.tier).to.equal('full');
             expect(meta.hasManual).to.equal(true);
             expect(meta.hasVideoCaptions).to.equal(true);
-            expect(meta.hasPdfManual).to.equal(false);
+            expect(meta.hasPdfManual).to.equal(true);
             expect(meta.dir).to.equal(code === 'ar' || code === 'ur' ? 'rtl' : 'ltr');
         }
 

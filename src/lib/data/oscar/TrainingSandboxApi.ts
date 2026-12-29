@@ -16,7 +16,12 @@ export type SandboxScenarioId =
     | "fault_gamma_high"
     | "fault_tamper"
     | "clear_faults"
-    | "stage_webrelay_demo";
+    | "stage_webrelay_demo"
+    | "ups_on_battery"
+    | "ups_low_battery"
+    | "ups_restore"
+    | "seed_health_demo"
+    | "mystery_triage";
 
 export interface SandboxLoopbackEndpoints {
     rapiscanHost: string;
@@ -65,6 +70,7 @@ export interface SandboxVerificationSnapshot {
     generatedReportCount: number;
     offlineMapActive: boolean;
     policyPackActive: boolean;
+    sopPackActive?: boolean;
     cargoUffEnabled: boolean;
     cargoUffIndexedCount: number;
     webRelayConfiguredCount?: number;
@@ -72,6 +78,48 @@ export interface SandboxVerificationSnapshot {
     mobileDetectorCount?: number;
     onlineMobileDetectorCount?: number;
     mobileDetectorConfigured?: boolean;
+    practiceUserOrTokenCount?: number;
+    upsConfigured?: boolean;
+    upsDrillTriggered?: boolean;
+    simulatedUpsState?: string;
+    healthActiveIndicatorCount?: number;
+    healthAcknowledgedCount?: number;
+    mysteryDrillsCompletedCount?: number;
+    mysteryDrillActive?: boolean;
+}
+
+export interface AcademyPoolStatus {
+    ok?: boolean;
+    status?: string;
+    activeSessions?: number;
+    maxSessions?: number;
+    effectiveMaxSessions?: number;
+    configuredMaxSessions?: number;
+    limitingFactor?: string;
+    capacityReason?: string;
+    queueLength?: number;
+    waitingCount?: number;
+    draining?: boolean;
+    drainReason?: string;
+    drainDeadlineEpoch?: number;
+    idleRemainingSeconds?: number;
+    remainingSeconds?: number;
+}
+
+export interface MysteryTriageGradeResult {
+    ok: boolean;
+    drillId: string;
+    revealedScenario: string;
+    chosenCode: number;
+    acceptedCodes: number[];
+    codeMatch: boolean;
+    secondaryInspectionRecommended: boolean;
+    secondaryInspectionStatus: string;
+    secondaryMatch: boolean;
+    passed: boolean;
+    sopOrganization: string;
+    rationale: string;
+    completedCount: number;
 }
 
 export interface SandboxPresenceParticipant {
@@ -256,6 +304,8 @@ export function computeSandboxShutdownSummary(params: {
 export interface CompletedLabSubmission {
     trackId: string;
     labId: string;
+    canonicalId?: string;
+    canonicalTitle?: string;
     title: string;
     status: "verified" | "completed";
 }
@@ -493,6 +543,75 @@ export async function endAcademySession(controlBase: string): Promise<AcademySes
     return postAcademySessionControl(controlBase, "end", "/_academy/ended");
 }
 
+/**
+ * Derives the read-only Academy pool status endpoint (`/_academy/api/status`) from
+ * `academyControlBase` (`/_academy/api/session`) — NEVER appends `?ensure=1`,
+ * NEVER touches idle TTL, and NEVER respawns an ended session.
+ */
+export function resolveAcademyPoolStatusUrl(controlBase: string | null | undefined): string | null {
+    const normalized = normalizeSameOriginRelativePath(controlBase);
+    if (!normalized) return null;
+    const trimmed = normalized.replace(/\/+$/, "");
+    if (trimmed.endsWith("/session")) {
+        return `${trimmed.slice(0, -"/session".length)}/status`;
+    }
+    return "/_academy/api/status";
+}
+
+export async function fetchAcademyPoolStatus(
+    controlBase: string,
+    signal?: AbortSignal,
+): Promise<AcademyPoolStatus | null> {
+    const url = resolveAcademyPoolStatusUrl(controlBase);
+    if (!url) return null;
+    try {
+        const response = await fetch(url, {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: { Accept: "application/json" },
+            signal,
+        });
+        if (!response.ok && response.status !== 503) {
+            return null;
+        }
+        const payload = (await response.json()) as AcademyPoolStatus | null;
+        return payload && typeof payload === "object" ? payload : null;
+    } catch {
+        return null;
+    }
+}
+
+export async function gradeMysteryTriageDrill(params: {
+    drillId?: string | null;
+    adjudicationCode: number;
+    secondaryInspectionStatus: string;
+}): Promise<MysteryTriageGradeResult> {
+    const response = await fetch(`${SANDBOX_BASE}/mystery-grade`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "X-Requested-With": "XMLHttpRequest",
+        },
+        body: JSON.stringify({
+            drillId: params.drillId ?? undefined,
+            adjudicationCode: params.adjudicationCode,
+            secondaryInspectionStatus: params.secondaryInspectionStatus,
+        }),
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        throw new Error(
+            typeof payload?.error === "string"
+                ? payload.error
+                : `Mystery triage grading failed (${response.status})`,
+        );
+    }
+    return payload as MysteryTriageGradeResult;
+}
+
 export async function fetchSandboxActiveStatus(signal?: AbortSignal): Promise<SandboxActiveStatus> {
     const response = await fetch(`${SANDBOX_BASE}/active`, {
         method: "GET",
@@ -512,7 +631,7 @@ export async function fetchSandboxActiveStatus(signal?: AbortSignal): Promise<Sa
 export async function injectSandboxScenario(
     scenario: SandboxScenarioId,
     laneSlot: 1 | 2 = 1,
-): Promise<{ ok: boolean; message: string }> {
+): Promise<{ ok: boolean; message: string; drillId?: string; hidden?: boolean }> {
     const wireScenario = scenario === "medical_pass" ? "medical_alarm" : scenario;
     const response = await fetch(`${SANDBOX_BASE}/inject`, {
         method: "POST",
@@ -593,7 +712,7 @@ export function buildSandboxSampleDownloadUrl(fileName: string): string {
 export async function downloadTrainingCertificatePdf(
     traineeName: string,
     completedLabs: CompletedLabSubmission[],
-): Promise<void> {
+): Promise<{ sha256?: string }> {
     const response = await fetch(`${SANDBOX_BASE}/certificate`, {
         method: "POST",
         credentials: "include",
@@ -607,6 +726,7 @@ export async function downloadTrainingCertificatePdf(
         const err = await response.json().catch(() => ({}));
         throw new Error(typeof err?.error === "string" ? err.error : `Certificate download failed (${response.status})`);
     }
+    const sha256 = response.headers.get("X-OSCAR-Certificate-SHA256") ?? undefined;
     const blob = await response.blob();
     const url = URL.createObjectURL(blob);
     try {
@@ -619,6 +739,7 @@ export async function downloadTrainingCertificatePdf(
     } finally {
         setTimeout(() => URL.revokeObjectURL(url), 2_000);
     }
+    return { sha256 };
 }
 
 export async function fetchSandboxHostStatus(signal?: AbortSignal): Promise<SandboxHostStatus | null> {

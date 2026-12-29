@@ -103,7 +103,49 @@
     "siteFlowPromotedCount": "{count} 项提升",
     "siteFlowNotesCount": "{count} 条说明",
     "siteProcedureNoteHeading": "站点操作说明",
-    "promotedToCoreBadge": "站点核心"
+    "promotedToCoreBadge": "站点核心",
+    "academySeatsInUseLine": "已用席位：{active} / {max}",
+    "academyWaitingNudge": "· {waiting} 人排队等待 — 完成后请结束会话",
+    "academyExpiryWarningBanner": "会话将在约 {minutes} 分钟后过期。请继续操作或在自动清理前下载完成记录 PDF。",
+    "academyDrainBanner": "Academy 维护排空进行中（{reason}）— 剩余 {countdownText}。请在重置前下载完成记录 PDF。",
+    "certificatePrintHtmlBtn": "打印本地化证书",
+    "certificateExportJsonBtn": "导出 JSON",
+    "certificateImportJsonBtn": "导入 JSON",
+    "certificateImportSuccessNotice": "已从 JSON 导入 {count} 个已完成实验。",
+    "certificateImportErrorNotice": "培训进度 JSON 文件无效。",
+    "certificateSuccessWithDigestNotice": "已下载 1 页 PDF 培训完成记录（SHA-256：{digest}）。",
+    "relatedVideosHeading": "视频：",
+    "mysteryDrillTitle": "可选实操考核：盲测未知报警分流演练",
+    "mysteryDrillDesc": "注入随机隐藏报警，综合判读辐射曲线、视频与货物信息，再按组织 SOP 核验处置代码与二次检查结果。",
+    "mysteryDrillLaunchBtn": "启动盲测报警",
+    "mysteryDrillCodeLabel": "处置代码",
+    "mysteryDrillSecondaryLabel": "二次检查",
+    "mysteryDrillCheckBtn": "核验评分",
+    "mysteryDrillPassPrefix": "分流考核通过！",
+    "mysteryDrillReviewPrefix": "请对照 SOP 复核：",
+    "toastWebRelayStagedSuffix": "点击 DemoLane01 上的“声光报警器”以测试继电器模式与脉冲。",
+    "toastFaultGammaHigh": "已在 DemoLane01 注入伽马过高故障（GH）— 请在健康状态（/health）与仪表盘（/）查看红色告警标识。",
+    "toastFaultTamper": "已在 DemoLane01 注入防拆报警（TT）— 请在健康状态（/health）查看红色防拆告警标识。",
+    "toastFaultsCleared": "已清除 DemoLane01 的故障与防拆状态（TC + GB/NB）— 通道已恢复在线。",
+    "toastUpsOnBattery": "已模拟 UPS 市电中断（ON_BATTERY）— 请查看全局断电横幅及 /health?tab=infrastructure。",
+    "toastUpsLowBattery": "已模拟 UPS 严重低电量（LOW_BATTERY）— 请查看 PostgreSQL CHECKPOINT 受控关机倒计时横幅。",
+    "toastUpsRestore": "已模拟 UPS 市电恢复（ONLINE）— 电池充电中且断电告警横幅已清除。",
+    "toastHealthDemoSeeded": "已在 DemoLane01 与 DemoLane02 预置 24 小时预测性健康遥测（/health?tab=issues 中已触发 3 项诊断指标）。",
+    "toastMysteryInjected": "已在 DemoLane01 注入盲测未知报警 — 请分析遥测、视频与货物线索并在下方核验评分。",
+    "toastTransitNormEml": "正在 DemoLane01 模拟约 4 秒均衡 NORM 货物通行 — 打开事件日志（/event-log）观察 EML 自动判定代码 9999...",
+    "toastTransitExtended": "正在 DemoLane01 模拟约 10 秒车辆滞留 — 第 8 秒触发超时占用，离开后以代码 9998 记入事件日志（/event-log）...",
+    "toastTransitCleanPass": "正在 DemoLane01 模拟约 4 秒无报警正常通行 — 打开事件日志（/event-log）...",
+    "toastTransitNeutron": "正在 DemoLane01 模拟约 4 秒中子报警通行 — 观察 EML 拒绝自动放行...",
+    "toastTransitMedical": "正在 DemoLane01 模拟约 4 秒医用同位素乘用车通行（Tc-99m / I-131）— 请在仪表盘观察局域伽马峰值...",
+    "toastTransitGeneric": "正在 DemoLane01 模拟约 4 秒报警通行 — 观察通道变红并出现计数峰值...",
+    "toastCompleteNormEml": "分布式 NORM 通行完成！已在 t=0 自动判定为“代码 9999：EML 非威胁”，显示于事件日志（/event-log）第 1 行且不进入仪表盘（/）待处置队列。",
+    "toastCompleteExtended": "滞留通行完成！车辆离开时自动判定为“代码 9998：超时占用伽马报警”，显示于事件日志（/event-log）第 1 行。",
+    "toastCompleteCleanPass": "正常通行完成！已记录于事件日志（/event-log）第 1 行，状态为“无”。",
+    "toastCompleteNeutron": "中子报警已记录于第 1 行（未处置）！EML 拒绝自动放行 — 中子触发必须由人工执行二次检查。",
+    "toastCompleteMedical": "医用同位素通行已记录于 DemoLane01 第 1 行！打开加粗报警行，对照组织 SOP 并按代码 3 处置。",
+    "toastCompleteGeneric": "新报警已记录于 DemoLane01 第 1 行！点击表中加粗报警行以查看 5 张抓拍并提交处置。",
+    "spotlightStageWebRelayHint": "请先点击下方“准备 DemoLane01 + 本地 WebRelay”，以便在健康状态（/health）中显示通道。",
+    "spotlightOpenRouteHint": "请先打开 {route}，使高亮控件在屏幕上可见。"
   },
   "tracks": {
     "operator": {
@@ -115,7 +157,7 @@
     "supervisor": {
       "shortLabel": "2 · 主管核心",
       "title": "路线 2 — 班组主管核心课程（4 个实验）",
-      "subtitle": "预置 2 条业务视图通道（north-gate、south-gate）及多通行历史：视图隔离、深度审计与法定保留、7 类报表与 UpSet 图表，以及预测性健康、全国视图与脱敏支持包。",
+      "subtitle": "预置 2 条业务视图通道（north-gate、south-gate）及多通行历史：视图隔离、深度审计与法定保留、9 类报表与 UpSet 图表，以及预测性健康、全国视图与脱敏支持包。",
       "roleScope": "角色说明：值班主管通常拥有全通道操作员或管理员权限，用于审计 9998/9999 自动放行、批量分诊及导出报表或支持包。"
     },
     "administrator": {
@@ -390,7 +432,8 @@
       "steps": [
         "在事件 {{icon:events}}（`/event-log`）中打开筛选栏并组合多条件查询（例如筛选 `研判代码 = 9999` 以审计无害 EML 放行记录，或筛选 `研判代码 = 1` 以复核预置 `DemoLane01` / `DemoLane02` 数据集中已确认的 SNM 报警）。",
         "勾选多条报警行的复选框以预览“批量研判”（适用于常规授权测试批次或重复无害车队 — 绝不可对未经核查的中子报警执行批量清除）。",
-        "打开任意事件详情页，查看原始 RPM 每日数据文件片段与 `.n42` 能谱视图（支持对数与线性坐标切换），并掌握 OSCAR 的取证留存策略：5 张 JPEG 帧保留 30 天，中点帧 `frame-03.jpg` 与 OCR 裁剪图最多保留 365 天，且任何关键事件均可通过**合规保留**（`oscar.sh archive hold`）无限期冻结，免受自动清理影响（即使触发磁盘压力清理仍完整保留）。"
+        "打开任意事件详情页，查看原始 RPM 每日数据文件片段与 `.n42` 能谱视图（支持对数与线性坐标切换），并掌握 OSCAR 的取证留存策略：5 张 JPEG 帧保留 30 天，中点帧 `frame-03.jpg` 与 OCR 裁剪图最多保留 365 天，且任何关键事件均可通过**合规保留**（`oscar.sh archive hold`）无限期冻结，免受自动清理影响（即使触发磁盘压力清理仍完整保留）。",
+        "查看“操作员评估与批量监督”（视频 #38），掌握班次处置节奏、二次检查率及整体质控趋势。"
       ],
       "keyTerms": [
         {
@@ -419,11 +462,12 @@
       "chipLabel": "9 类报告与 UpSet",
       "title": "全部 9 类报告、3 种范围与 UpSet SNM 共现分析",
       "screenshotCaption": "研判报告中的 UpSet 联合分布图（带深红色 SNM 高亮）以及 PDF/CSV/JSON/XLSX 多格式导出界面。",
-      "whyItMatters": "报告生成器 {{icon:report}}（`/report`，三柱条形图图标）可将原始通道式辐射监测活动转化为覆盖 7 种专用报告类型、3 种通道范围和 4 种导出格式的高管简报、值班审计、维护工单数据包及多次通行事件档案。",
+      "whyItMatters": "报告生成器 {{icon:report}}（`/report`，三柱条形图图标）可将原始通道式辐射监测活动转化为覆盖 9 种专用报告类型、3 种通道范围和 4 种导出格式的高管简报、值班审计、维护工单数据包及多次通行事件档案。",
       "steps": [
         "打开报告生成器 {{icon:report}} (`/report`) 并对比全部 **9 类报告**：`RDS_SITE`、`LANE`、`EVENT`、`ADJUDICATION`（UpSet SNM）、`ADJUDICATION_DETAILS`、`VEHICLE_INCIDENT`、`SUBSYSTEM_HEALTH`、`OPERATIONAL_ANALYTICS` 和 `OPERATOR_ASSESSMENT`（支持 HTML/JSON/CSV/PDF）。",
         "选择一个**范围**（`整个节点`、`运行视图` 或 `指定通道`）并生成一份 `ADJUDICATION` PDF 报告。查看内置在线预览：确认 `ALL_LANES` UpSet SNM 联合分布图（数据来源于沙箱预置的 `U-235 + Cs-137`、`Pu` 与 `Tc-99m` 报警）以及沙箱水印。",
-        "将导出格式切换为 **Excel（`.xlsx`）**、**CSV（`.csv`）** 或 **JSON（`.json`）**，或为 `SCFU8572724` 生成一份 `VEHICLE_INCIDENT` 报告，查看完整的多次通行事件数据包。"
+        "将导出格式切换为 **Excel（`.xlsx`）**、**CSV（`.csv`）** 或 **JSON（`.json`）**，或为 `SCFU8572724` 生成一份 `VEHICLE_INCIDENT` 报告，查看完整的多次通行事件数据包。",
+        "在全部 9 类报表中体验“多年运维分析与站点对标”（视频 #39），按年对比通行吞吐量与报警密度。"
       ],
       "keyTerms": [
         {
@@ -462,7 +506,8 @@
         "切换分组模式（`平铺`、`按问题类型`、`按通道`）并展开任意问题卡片，阅读其本地化通俗标题、观测遥测数据、可能原因、推荐核查项，以及供远程回溯技术专家排查使用的底部精简技术代码徽章。",
         "勾选单行复选框或分组标题全选框以呼出置底批量分诊工具栏（`推迟至维护处理`、`暂缓提醒`、`按基线忽略`、`解决`、`重新打开`），填写统一的技术员/操作员备注，并可选择一次性为最多 100 项指标写入按目标分组的维修批注。",
         "打开“通道群矩阵与移动设备”（`/health?tab=fleet`）查看 14 天全站通道健康矩阵并直达任意通道在 `/lane-view` 中的长期基线与诊断趋势抽屉；随后打开“主机、电源与规则”（`/health?tab=infrastructure`）查看主机硬件、UPS、TLS、历史汇总回填、评估规则与诊断顾问（含直达 `/extensions?tab=diagnostics` 的“在扩展中管理规则包与插件”快捷入口，用于免代码 `diagnostics-rules.json` 覆盖或 SPI `.jar`/`.zip` 插件），以及经过隐私核验的“全站可靠性导出”。",
-        "打开全国视图 {{icon:national}} (/national-view) 查看多站点核心指标与分析，或点击帮助 {{icon:help}} (?) -> 手册与视频指南 -> 导出支持包（以及 /health?tab=issues 中的 NMT 维护交接），一键导出自动脱敏的诊断包。"
+        "打开全国视图 {{icon:national}} (/national-view) 查看多站点核心指标与分析，或点击帮助 {{icon:help}} (?) -> 手册与视频指南 -> 导出支持包（以及 /health?tab=issues 中的 NMT 维护交接），一键导出自动脱敏的诊断包。",
+        "点击下方“注入预测性健康演示（3 项 DTC）”在 `/health?tab=issues` 生成 `DIAG-GAMMA-ALIGNMENT`、`DIAG-GAMMA-HIGH-REPEAT` 与 `DIAG-CAM-OPTICS-OCR`，执行批量维护分流并导出 Ed25519 签名交接包（`OSCAR-MH:1:`）。"
       ],
       "keyTerms": [
         {
@@ -494,7 +539,10 @@
         "health-posture-infrastructure": "高亮显示主机、电源与规则标签页",
         "national": "高亮显示全国视图图标",
         "help": "高亮显示帮助 (?) 图标"
-      }
+      },
+      "injectActionLabels": [
+        "注入预测性健康演示（3 项 DTC）"
+      ]
     },
     "adm-1": {
       "chipLabel": "手动配置通道",
@@ -504,7 +552,8 @@
       "steps": [
         "点击上方的“打开分屏 SensorHub 管理界面” {{icon:split-admin}}，使 `/admin/` 与本培训向导并排显示。",
         "在“通道与 CSV”选项卡（`/admin/`）点击添加通道（`DemoLane01`，Rapiscan RPM `127.0.0.1:10099`），打开编辑附加 FFmpeg 摄像头（`rtsp://127.0.0.1:8554/tutorial-cam`）并设置 UID `tutorial-lane-01`，然后点击保存并应用。",
-        "点击 `保存并应用` 并 `Start` 启动该模块，随后在健康状态 {{icon:health}}（`/health`）中验证 `DemoLane01` 已成功上线！（在生产环境中，您还可在 `/admin/ 中的 OSCAR Service 选项卡 -> Site Diagram` 下上传带四角地理坐标的航拍站点平面图。）"
+        "点击 `保存并应用` 并 `Start` 启动该模块，随后在健康状态 {{icon:health}}（`/health`）中验证 `DemoLane01` 已成功上线！（在生产环境中，您还可在 `/admin/ 中的 OSCAR Service 选项卡 -> Site Diagram` 下上传带四角地理坐标的航拍站点平面图。）",
+        "查看“4 级站点架构参考”与管理警戒/危险区保护（视频 #41、#42），确认在不丢失历史数据的前提下安全停用通道。"
       ],
       "keyTerms": [
         {
@@ -577,7 +626,8 @@
       "steps": [
         "打开用户与访问权限 {{icon:users}}（`/users`），创建一个范围限定为 `allowedViews: north-gate` 的练习 `Operator` 账号 — 或打开“批量 CSV / 粘贴用户注册”预览可打印的一键通行密钥/密码设置 QR 码（`/login/enroll?token=oscar_inv_...`）以及适用于禁带手机区域的免手机临时密码。",
         "查看**联邦令牌（`oscar_fed_...`）**（用于在远程站点的服务器 {{icon:servers}} 中配对）以及**企业 OIDC / 可信隧道 SSO**（通过 `ORNL/oscar-federation-hub` 结合 Headscale + Caddy + Authentik 实现 `X-Authentik-Groups` 群组到角色映射、可选私有 CA PEM 信任及即时多层吊销）。",
-        "熟记**应急破窗恢复（Break-Glass Recovery）**：若全部管理员均丧失访问权限，可直接在主机控制台运行 `sudo bash oscar.sh reset-admin-password`（Ubuntu）或 `.\\oscar.bat reset-admin-password`（Windows）。完成 `/users` 探索后，点击“标记步骤已完成”。"
+        "熟记**应急破窗恢复（Break-Glass Recovery）**：若全部管理员均丧失访问权限，可直接在主机控制台运行 `sudo bash oscar.sh reset-admin-password`（Ubuntu）或 `.\\oscar.bat reset-admin-password`（Windows）。完成 `/users` 探索后，点击“标记步骤已完成”。",
+        "在 `/users` 中创建练习账号或 API 令牌（自动验证本实验），并在 `/admin/` 中查看锁定字段与设置审计日志（视频 #44）。"
       ],
       "keyTerms": [
         {
@@ -782,7 +832,8 @@
       "steps": [
         "打开分屏管理控制台 {{icon:split-admin}} -> 移动探测器选项卡，点击添加移动探测器并创建 `PatrolRS350`（`RS-350 Backpack`，`127.0.0.1:10110`）；此处同样支持 `OSCAR-MIKE 手机`。",
         "点击创建（启用自动启动），让 `PatrolRS350` 以 1 Hz 流式发送 ANSI N42.42 帧，无需固定龙门摄像头。",
-        "点击 `返回查看器页面`，打开地图 {{icon:map}}（`/map`）观看实时 GPS 轨迹与周期性 `Cs-137` 热点报警，随后进入 `/lane-view` 查看 1,024 道伽马能谱（`662 keV` 光电峰）与实时剂量率。"
+        "点击 `返回查看器页面`，打开地图 {{icon:map}}（`/map`）观看实时 GPS 轨迹与周期性 `Cs-137` 热点报警，随后进入 `/lane-view` 查看 1,024 道伽马能谱（`662 keV` 光电峰）与实时剂量率。",
+        "使用二维码与 SPKI 证书固定配对 OSCAR-MIKE 手机探测器，并在 `/map` 与 `/lane-view` 验证实时移动接入（视频 #43）。"
       ],
       "keyTerms": [
         {
@@ -924,7 +975,8 @@
         "点击下方的练习按钮下载 `sample-regional-map.pmtiles` 与 `sample-policy-pack.json`。",
         "在运行时扩展 {{icon:extensions}}（`/extensions`）中，于“离线区域底图”下上传 `sample-regional-map.pmtiles`（随后在地图 {{icon:map}} `/map` 上验证 `Offline: <Layer>` 图层），或在“研判策略包”下上传 `sample-policy-pack.json`（添加 `代码 101` 与 `代码 102`）。",
         "在货物 NII（WCO UFF）{{icon:uff}} 下，使用 `/var/lib/oscar/sandbox-tutorial/uff-share` 测试本地目录模式（或查看生产 X 射线 NAS 服务器所需的 SMBv2/SMBv3 只读共享凭据配置）。",
-        "打开“预测性维护”标签页（`/extensions?tab=diagnostics`）查看当前生效的规则/顾问数量（`19` 条内置规则、`6` 个诊断顾问），下载 `oscar-diagnostics-pack-template.json` 或导出当前生效配置，并了解免代码 `diagnostics-rules.json` 阈值包或 Java SPI `.jar`/`.zip` 插件如何升级安全地持久保存在 `/var/lib/oscar/extensions/diagnostics/`，且支持一键 `恢复出厂默认设置`。 也可在「机构标准操作规程 (SOP)」标签页发布或预览自定义分诊手册 (.json)。"
+        "打开“预测性维护”标签页（`/extensions?tab=diagnostics`）查看当前生效的规则/顾问数量（`19` 条内置规则、`6` 个诊断顾问），下载 `oscar-diagnostics-pack-template.json` 或导出当前生效配置，并了解免代码 `diagnostics-rules.json` 阈值包或 Java SPI `.jar`/`.zip` 插件如何升级安全地持久保存在 `/var/lib/oscar/extensions/diagnostics/`，且支持一键 `恢复出厂默认设置`。 也可在「机构标准操作规程 (SOP)」标签页发布或预览自定义分诊手册 (.json)。",
+        "下载下方 `sample-organization-sop.json` 并上传至 `/extensions`（组织 SOP 标签页），同时体验可视化 20 规则诊断编辑器（视频 #40）。"
       ],
       "keyTerms": [
         {
@@ -951,7 +1003,8 @@
       "objectiveSummary": "在 /extensions 中激活任意一项离线.pmtiles 底图、策略包、货物 NII 共享目录或预测性维护规则包。",
       "sampleFileLabels": [
         "下载练习地图（.pmtiles）",
-        "下载策略包（.json）"
+        "下载策略包（.json）",
+        "下载组织 SOP（.json）"
       ],
       "copySnippetLabels": [
         "复制沙箱 UFF 路径"
@@ -1004,7 +1057,8 @@
       "steps": [
         "打开「主机、电源与规则」{{icon:health}} (/health?tab=infrastructure)，查看 UPS 电池电量、预计续航和受控关机状态。",
         "展开下方「机构 SOP 与分诊操作手册参考」，核对市电中断 / 联邦中心离线清单与红色严禁事项。",
-        "打开「报警移交」{{icon:alarm-transfer}} (/alarm-transfer) 验证断网时仍可使用 QR / .oscar-alarm.json 离线交接，并记录主机命令 `sudo bash oscar.sh ups status`。"
+        "打开「报警移交」{{icon:alarm-transfer}} (/alarm-transfer) 验证断网时仍可使用 QR / .oscar-alarm.json 离线交接，并记录主机命令 `sudo bash oscar.sh ups status`。",
+        "点击下方沙箱 UPS 演练按钮（`ON_BATTERY` -> `LOW_BATTERY` -> `ONLINE`），在纯内存安全环境中触发全局断电横幅并观察 `/health?tab=infrastructure` 受控关机倒计时。"
       ],
       "keyTerms": [
         {
@@ -1031,7 +1085,12 @@
       "spotlightLabels": {
         "health": "高亮显示健康状态图标",
         "alarm-transfer": "高亮显示报警移交 QR 图标"
-      }
+      },
+      "injectActionLabels": [
+        "模拟市电中断（电池供电）",
+        "模拟严重低电量（关机倒计时）",
+        "恢复市电供电（在线）"
+      ]
     }
   },
   "launcher": {

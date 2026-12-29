@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.6.3 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.6.4 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -342,6 +342,22 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.6.4": {
+        "title": "OSCAR 4.6.4 (Empanada) — Academy Cold-Start & Density Excellence, Interactive Drills & 11-Language PDF Manuals",
+        "subtitle": "Cuts Academy cold-start time and per-trainee RAM, adds live seat/drain telemetry, interactive UPS, Health & Mystery Alarm drills, and 11-language Typst PDF manuals.",
+        "items": {
+          "academy-excellence-and-interactive-drills": {
+            "title": "Faster Multi-Tenant Academy, Live Seat Telemetry & Interactive Drills",
+            "summary": "Speeds up OSCAR Academy cold starts and shrinks per-trainee memory with shared clip/ONNX caches and dynamic RAM/CPU/disk capacity gating plus a self-healing FIFO waiting room. The Training Coach adds live seat & expiry/drain banners, Track 1 Blind Mystery Alarm Triage scoring, simulated UPS battery-loss and 24-hour Supervisor Health diagnostic drills, Video Guides #38–#44 switcher chips, JSON progress export/import, localized RTL/HarfBuzz Print certificates, and SHA-256 verification digests on PDF certificates.",
+            "routeLabel": "Open Status of Health"
+          },
+          "eleven-language-typst-manuals": {
+            "title": "11-Language Typst PDF Manual Parity & Lazy-Loaded Training Pack",
+            "summary": "Promotes all 11 supported languages (en, es, fr, el, zh, hi, ar, bn, pt, ru, ur) to full tier with native Typst PDF Operator & Admin Manuals and moves the English training pack to on-demand loading so every initial console route stays lean.",
+            "routeLabel": "Open Admin Modules"
+          }
+        }
+      },
       "4.6.3": {
         "title": "OSCAR 4.6.3 (Empanada) — Supply-Chain Hardening, Isolated Release Signing & Parser Security",
         "subtitle": "Hardens release signing, CI/CD pipelines, container image pinning, and backend input parsers with zero open CodeQL alerts.",

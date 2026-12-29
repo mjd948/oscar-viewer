@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.6.3 操作员快速指南与术语表",
+      "dialogTitle": "OSCAR 4.6.4 操作员快速指南与术语表",
       "dialogSubtitle": "以通俗易懂的方式说明控制台工作流、多格式报告以及通道式辐射监测术语。",
       "tabs": {
         "pages": "控制台页面",
@@ -342,6 +342,22 @@
       "viewWhatsNewAfterUpgradeBtn": "重新加载并查看新增功能"
     },
     "releases": {
+      "4.6.4": {
+        "title": "OSCAR 4.6.4 (Empanada) — Academy 冷启动与密度优化、互动演练及 11 种语言 PDF 手册",
+        "subtitle": "缩短 Academy 冷启动时间并降低单学员内存占用，新增实时席位/维护排空提示、UPS/健康/盲测报警演练及 11 种语言 Typst PDF 手册。",
+        "items": {
+          "academy-excellence-and-interactive-drills": {
+            "title": "更快的多租户 Academy、实时席位遥测与互动演练",
+            "summary": "通过共享剪辑与 ONNX 缓存、动态 RAM/CPU/磁盘容量评估及 FIFO 候诊室，加速 OSCAR Academy 启动并降低单学员内存。培训向导新增实时席位与到期/排空横幅、轨道 1 盲测报警研判、UPS 断电与 24 小时健康诊断演练、视频指南 #38–#44 切换、JSON 进度导入/导出、本地化打印证书以及 PDF 证书 SHA-256 校验摘要。",
+            "routeLabel": "打开健康状态"
+          },
+          "eleven-language-typst-manuals": {
+            "title": "11 种语言 Typst PDF 手册全面对齐与培训包按需加载",
+            "summary": "将全部 11 种支持语言升级为完整级别，提供原生 Typst PDF 操作员与管理员手册，并按需懒加载培训语言包以保持控制台首屏轻量。",
+            "routeLabel": "打开管理模块"
+          }
+        }
+      },
       "4.6.3": {
         "title": "OSCAR 4.6.3 (Empanada) — 供应链加固、隔离发布签名与解析器安全",
         "subtitle": "全面加固发布签名、CI/CD 流水线、容器镜像摘要固定与后端解析器，实现零未关闭 CodeQL 告警。",

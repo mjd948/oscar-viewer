@@ -98,8 +98,8 @@ export function useTrainingSpotlight({
                     severity: "info",
                     text:
                         activeLab.id === "adm-5" && verification.configuredLaneCount === 0
-                            ? "Click 'Stage DemoLane01 + Loopback WebRelay' below first so a lane is visible on Status of Health (/health)."
-                            : `Open ${activeLab.route} so the highlighted control is visible on screen.`,
+                            ? ui.spotlightStageWebRelayHint
+                            : ui.spotlightOpenRouteHint(activeLab.route),
                 });
             }
         }, 120);

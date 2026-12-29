@@ -71,6 +71,7 @@ export interface TrainingLabDefinition {
     pageIconKey?: PlatformIconKey;
     splitPaneAdmin?: boolean;
     videoGuideSlug: string;
+    relatedVideoGuideSlugs?: readonly string[];
     screenshotFile: string;
     screenshotCaption: string;
     title: string;
@@ -104,6 +105,7 @@ export interface TrainingLabMeta {
     pageIconKey?: PlatformIconKey;
     splitPaneAdmin?: boolean;
     videoGuideSlug: string;
+    relatedVideoGuideSlugs?: readonly string[];
     screenshotFile: string;
     durationEstimate: string;
     injectActions?: Array<{ scenario: SandboxScenarioId; laneSlot?: 1 | 2 }>;
@@ -230,6 +232,48 @@ export interface TrainingCoachUiStrings {
     siteFlowNotesCount: (count: number) => string;
     siteProcedureNoteHeading: string;
     promotedToCoreBadge: string;
+    academySeatsInUseLine: (active: number, max: number) => string;
+    academyWaitingNudge: (waiting: number) => string;
+    academyExpiryWarningBanner: (minutes: number) => string;
+    academyDrainBanner: (reason: string, countdownText: string) => string;
+    certificatePrintHtmlBtn: string;
+    certificateExportJsonBtn: string;
+    certificateImportJsonBtn: string;
+    certificateImportSuccessNotice: (count: number) => string;
+    certificateImportErrorNotice: string;
+    certificateSuccessWithDigestNotice: (digest: string) => string;
+    relatedVideosHeading: string;
+    mysteryDrillTitle: string;
+    mysteryDrillDesc: string;
+    mysteryDrillLaunchBtn: string;
+    mysteryDrillCodeLabel: string;
+    mysteryDrillSecondaryLabel: string;
+    mysteryDrillCheckBtn: string;
+    mysteryDrillPassPrefix: string;
+    mysteryDrillReviewPrefix: string;
+    toastWebRelayStagedSuffix: string;
+    toastFaultGammaHigh: string;
+    toastFaultTamper: string;
+    toastFaultsCleared: string;
+    toastUpsOnBattery: string;
+    toastUpsLowBattery: string;
+    toastUpsRestore: string;
+    toastHealthDemoSeeded: string;
+    toastMysteryInjected: string;
+    toastTransitNormEml: string;
+    toastTransitExtended: string;
+    toastTransitCleanPass: string;
+    toastTransitNeutron: string;
+    toastTransitMedical: string;
+    toastTransitGeneric: string;
+    toastCompleteNormEml: string;
+    toastCompleteExtended: string;
+    toastCompleteCleanPass: string;
+    toastCompleteNeutron: string;
+    toastCompleteMedical: string;
+    toastCompleteGeneric: string;
+    spotlightStageWebRelayHint: string;
+    spotlightOpenRouteHint: (route: string) => string;
 }
 
 function countPagesInParsedLayout(parsed: unknown): number {
@@ -284,12 +328,24 @@ export function hasSavedCustomDashboardLayout(): boolean {
     return false;
 }
 
+const EMPTY_LAB_COPY: TrainingLabLocalizedCopy = {
+    chipLabel: "",
+    title: "",
+    screenshotCaption: "",
+    whyItMatters: "",
+    steps: [],
+    keyTerms: [],
+    commonPitfalls: [],
+    objectiveSummary: "",
+};
+
 export function defineTrainingLab(meta: TrainingLabMeta): TrainingLabDefinition {
-    const enPack = getEnglishLocaleBundle().training.labs[meta.id];
+    const getEnPack = () => getEnglishLocaleBundle().training.labs[meta.id];
     const translationsProxy = new Proxy({} as Record<Locale, TrainingLabLocalizedCopy>, {
         get(_target, prop) {
             if (typeof prop !== "string") return undefined;
-            const entry = getLoadedTrainingPack(prop).labs[meta.id] ?? enPack;
+            const entry = getLoadedTrainingPack(prop).labs[meta.id] ?? getEnPack();
+            if (!entry) return EMPTY_LAB_COPY;
             return {
                 chipLabel: entry.chipLabel,
                 title: entry.title,
@@ -303,7 +359,7 @@ export function defineTrainingLab(meta: TrainingLabMeta): TrainingLabDefinition 
         },
     });
 
-    return {
+    const lab: TrainingLabDefinition = {
         id: meta.id,
         trackId: meta.trackId,
         badge: meta.badge,
@@ -311,6 +367,7 @@ export function defineTrainingLab(meta: TrainingLabMeta): TrainingLabDefinition 
         pageIconKey: meta.pageIconKey,
         splitPaneAdmin: meta.splitPaneAdmin,
         videoGuideSlug: meta.videoGuideSlug,
+        relatedVideoGuideSlugs: meta.relatedVideoGuideSlugs,
         screenshotFile: meta.screenshotFile,
         durationEstimate: meta.durationEstimate,
         spotlightSelector: meta.spotlightSelector,
@@ -320,32 +377,61 @@ export function defineTrainingLab(meta: TrainingLabMeta): TrainingLabDefinition 
         sopShowDispositionTable: meta.sopShowDispositionTable,
         isAutoVerified: (snap, interactions) =>
             meta.isAutoVerified(snap, interactions ?? EMPTY_TRAINING_INTERACTIONS),
-        chipLabel: enPack.chipLabel,
-        title: enPack.title,
-        screenshotCaption: enPack.screenshotCaption,
-        whyItMatters: enPack.whyItMatters,
-        steps: enPack.steps,
-        keyTerms: enPack.keyTerms,
-        commonPitfalls: enPack.commonPitfalls,
-        objectiveSummary: enPack.objectiveSummary,
+        get chipLabel() {
+            return getEnPack()?.chipLabel ?? meta.id;
+        },
+        get title() {
+            return getEnPack()?.title ?? meta.id;
+        },
+        get screenshotCaption() {
+            return getEnPack()?.screenshotCaption ?? "";
+        },
+        get whyItMatters() {
+            return getEnPack()?.whyItMatters ?? "";
+        },
+        get steps() {
+            return getEnPack()?.steps ?? [];
+        },
+        get keyTerms() {
+            return getEnPack()?.keyTerms ?? [];
+        },
+        get commonPitfalls() {
+            return getEnPack()?.commonPitfalls ?? [];
+        },
+        get objectiveSummary() {
+            return getEnPack()?.objectiveSummary ?? "";
+        },
         translations: translationsProxy,
-        injectActions: meta.injectActions?.map((act, idx) => ({
-            ...act,
-            label: enPack.injectActionLabels?.[idx] ?? act.scenario,
-        })),
-        sampleFiles: meta.sampleFiles?.map((sample, idx) => ({
-            ...sample,
-            buttonLabel: enPack.sampleFileLabels?.[idx] ?? sample.fileName,
-        })),
-        copySnippets: meta.copySnippets?.map((snip, idx) => ({
-            ...snip,
-            label: enPack.copySnippetLabels?.[idx] ?? snip.value,
-        })),
-        spotlights: meta.spotlights?.map((sp) => ({
-            ...sp,
-            label: enPack.spotlightLabels?.[sp.id] ?? sp.id,
-        })),
+        get injectActions() {
+            const enPack = getEnPack();
+            return meta.injectActions?.map((act, idx) => ({
+                ...act,
+                label: enPack?.injectActionLabels?.[idx] ?? act.scenario,
+            }));
+        },
+        get sampleFiles() {
+            const enPack = getEnPack();
+            return meta.sampleFiles?.map((sample, idx) => ({
+                ...sample,
+                buttonLabel: enPack?.sampleFileLabels?.[idx] ?? sample.fileName,
+            }));
+        },
+        get copySnippets() {
+            const enPack = getEnPack();
+            return meta.copySnippets?.map((snip, idx) => ({
+                ...snip,
+                label: enPack?.copySnippetLabels?.[idx] ?? snip.value,
+            }));
+        },
+        get spotlights() {
+            const enPack = getEnPack();
+            return meta.spotlights?.map((sp) => ({
+                ...sp,
+                label: enPack?.spotlightLabels?.[sp.id] ?? sp.id,
+            }));
+        },
     };
+    return lab;
 }
 
 export function getLocalizedTrainingLab(

@@ -9,6 +9,7 @@ import PowerSettingsNewRoundedIcon from "@mui/icons-material/PowerSettingsNewRou
 import RestartAltRoundedIcon from "@mui/icons-material/RestartAltRounded";
 import StopCircleOutlinedIcon from "@mui/icons-material/StopCircleOutlined";
 import {
+    AcademyPoolStatus,
     SandboxActiveStatus,
     SandboxHostStatus,
 } from "@/lib/data/oscar/TrainingSandboxApi";
@@ -42,6 +43,7 @@ export interface CoachSessionBannersProps {
     sharedMultiBrowser: boolean;
     presence: SandboxActiveStatus["presence"] | null;
     participantSummary: string;
+    academyPoolStatus?: AcademyPoolStatus | null;
 }
 
 export function CoachSessionBanners({
@@ -68,6 +70,7 @@ export function CoachSessionBanners({
     sharedMultiBrowser,
     presence,
     participantSummary,
+    academyPoolStatus,
 }: CoachSessionBannersProps) {
     if (refresherMode) {
         return (
@@ -239,27 +242,92 @@ export function CoachSessionBanners({
     }
 
     if (isAcademyMode) {
+        const activeSeats = academyPoolStatus?.activeSessions;
+        const effectiveMaxSeats = academyPoolStatus?.effectiveMaxSessions ?? academyPoolStatus?.maxSessions;
+        const waitingCount = academyPoolStatus?.queueLength ?? academyPoolStatus?.waitingCount ?? 0;
+        const showSeatLine =
+            typeof activeSeats === "number" &&
+            typeof effectiveMaxSeats === "number" &&
+            effectiveMaxSeats > 0;
+
+        const hardRemaining =
+            typeof academyPoolStatus?.remainingSeconds === "number"
+                ? academyPoolStatus.remainingSeconds
+                : status.remainingSeconds;
+        const idleRemaining = academyPoolStatus?.idleRemainingSeconds;
+        const soonestSecCandidates = [hardRemaining, idleRemaining].filter(
+            (v): v is number => typeof v === "number" && Number.isFinite(v) && v > 0,
+        );
+        const soonestSec = soonestSecCandidates.length > 0 ? Math.min(...soonestSecCandidates) : null;
+        const showExpiryWarning = soonestSec !== null && soonestSec <= 300;
+        const expiryMinutes = soonestSec !== null ? Math.max(1, Math.ceil(soonestSec / 60)) : 5;
+
+        const isDraining = Boolean(academyPoolStatus?.draining);
+        const drainDeadline = academyPoolStatus?.drainDeadlineEpoch ?? 0;
+        const drainSecLeft = drainDeadline > 0 ? Math.max(0, drainDeadline - Math.floor(Date.now() / 1000)) : 0;
+        const drainCountdownText =
+            drainDeadline > 0
+                ? `${Math.floor(drainSecLeft / 60)}m ${String(drainSecLeft % 60).padStart(2, "0")}s`
+                : "";
+        const drainReasonText = (academyPoolStatus?.drainReason || "").trim();
+
         return (
-            <Alert
-                severity="success"
-                data-testid="coach-sandbox-session-banner"
-                sx={{
-                    mb: 1.25,
-                    py: 0.5,
-                    "& .MuiAlert-message": { fontSize: "0.76rem", lineHeight: 1.38, width: "100%" },
-                }}
-            >
-                <Stack spacing={0.75} sx={{ alignItems: "flex-start" }}>
-                    <Box sx={{ fontWeight: 700 }}>
-                        {ui.academySessionNotice(status.academyOwner)}
-                    </Box>
-                    <Box>
-                        {ui.academySessionLimitsLine(
-                            status.idleTtlMinutes,
-                            activeShutdownSummary.durationText,
-                            activeShutdownSummary.expiresTimeText,
+            <>
+                {isDraining && (
+                    <Alert
+                        severity="warning"
+                        data-testid="academy-drain-banner"
+                        sx={{
+                            mb: 1,
+                            py: 0.5,
+                            "& .MuiAlert-message": { fontSize: "0.75rem", lineHeight: 1.38, width: "100%" },
+                        }}
+                    >
+                        {ui.academyDrainBanner(drainReasonText, drainCountdownText)}
+                    </Alert>
+                )}
+                {showExpiryWarning && (
+                    <Alert
+                        severity="warning"
+                        data-testid="academy-expiry-warning-banner"
+                        sx={{
+                            mb: 1,
+                            py: 0.5,
+                            "& .MuiAlert-message": { fontSize: "0.75rem", lineHeight: 1.38, width: "100%" },
+                        }}
+                    >
+                        {ui.academyExpiryWarningBanner(expiryMinutes)}
+                    </Alert>
+                )}
+                <Alert
+                    severity="success"
+                    data-testid="coach-sandbox-session-banner"
+                    sx={{
+                        mb: 1.25,
+                        py: 0.5,
+                        "& .MuiAlert-message": { fontSize: "0.76rem", lineHeight: 1.38, width: "100%" },
+                    }}
+                >
+                    <Stack spacing={0.75} sx={{ alignItems: "flex-start" }}>
+                        <Box sx={{ fontWeight: 700 }}>
+                            {ui.academySessionNotice(status.academyOwner)}
+                        </Box>
+                        {showSeatLine && (
+                            <Box
+                                data-testid="academy-seats-in-use-line"
+                                sx={{ fontWeight: 600, fontSize: "0.74rem" }}
+                            >
+                                {ui.academySeatsInUseLine(activeSeats, effectiveMaxSeats)}
+                                {waitingCount > 0 ? ` ${ui.academyWaitingNudge(waitingCount)}` : ""}
+                            </Box>
                         )}
-                    </Box>
+                        <Box>
+                            {ui.academySessionLimitsLine(
+                                status.idleTtlMinutes,
+                                activeShutdownSummary.durationText,
+                                activeShutdownSummary.expiresTimeText,
+                            )}
+                        </Box>
                     {(academyControlBase || status.canExtend === true) && (
                         <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap" }}>
                             {academyControlBase && (
@@ -360,8 +428,9 @@ export function CoachSessionBanners({
                             </Stack>
                         </Box>
                     )}
-                </Stack>
-            </Alert>
+                    </Stack>
+                </Alert>
+            </>
         );
     }
 

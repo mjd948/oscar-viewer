@@ -17,7 +17,7 @@ import type {
 
 export type CoreTrainingTrackId = "operator" | "supervisor" | "administrator";
 export type TrainingModulePlacement = "optional" | "core" | "hidden";
-export type TrainingModuleFeatureFlag = "cargoUff";
+export type TrainingModuleFeatureFlag = "cargoUff" | "webRelay" | "mobileDetector" | "ups";
 
 export interface OptionalTrainingModuleMeta {
     labId: string;
@@ -50,6 +50,7 @@ export const OPTIONAL_TRAINING_MODULES: readonly OptionalTrainingModuleMeta[] = 
     {
         labId: "spec-ups-offline",
         homeCoreTrack: "operator",
+        featureFlag: "ups",
         defaultBadge: "S.9",
     },
     {
@@ -65,6 +66,7 @@ export const OPTIONAL_TRAINING_MODULES: readonly OptionalTrainingModuleMeta[] = 
     {
         labId: "adm-5",
         homeCoreTrack: "administrator",
+        featureFlag: "webRelay",
         defaultBadge: "S.4",
     },
     {
@@ -75,6 +77,7 @@ export const OPTIONAL_TRAINING_MODULES: readonly OptionalTrainingModuleMeta[] = 
     {
         labId: "adm-mobile-detectors",
         homeCoreTrack: "administrator",
+        featureFlag: "mobileDetector",
         defaultBadge: "S.3",
     },
 ];
@@ -106,6 +109,27 @@ export interface ResolvedTrainingCurriculum {
     isCustomized: boolean;
 }
 
+function isFeatureFlagDisabled(
+    flag: TrainingModuleFeatureFlag | undefined,
+    siteFeatures?: SopSiteFeatures | null,
+): boolean {
+    if (!flag || !siteFeatures) {
+        return false;
+    }
+    switch (flag) {
+        case "cargoUff":
+            return siteFeatures.cargoUffEnabled === false;
+        case "webRelay":
+            return siteFeatures.webRelayConfigured === false;
+        case "mobileDetector":
+            return siteFeatures.mobileDetectorConfigured === false;
+        case "ups":
+            return siteFeatures.upsConfigured === false;
+        default:
+            return false;
+    }
+}
+
 export function isModuleAutoHiddenByFeatures(
     labId: string,
     trainingFlow?: SopTrainingFlowConfig | null,
@@ -116,10 +140,7 @@ export function isModuleAutoHiddenByFeatures(
         return false;
     }
     const meta = OPTIONAL_MODULE_BY_LAB_ID.get(labId);
-    if (!meta || meta.featureFlag !== "cargoUff") {
-        return false;
-    }
-    if (siteFeatures?.cargoUffEnabled !== false) {
+    if (!meta || !isFeatureFlagDisabled(meta.featureFlag, siteFeatures)) {
         return false;
     }
     const promotedSet = new Set(
@@ -155,9 +176,9 @@ export function resolveEffectiveCurriculum(
     );
 
     const autoHiddenSet = new Set<string>();
-    if (flow.autoHideDisabledFeatures && siteFeatures?.cargoUffEnabled === false) {
+    if (flow.autoHideDisabledFeatures && siteFeatures) {
         for (const mod of OPTIONAL_TRAINING_MODULES) {
-            if (mod.featureFlag === "cargoUff" && !promotedSet.has(mod.labId)) {
+            if (isFeatureFlagDisabled(mod.featureFlag, siteFeatures) && !promotedSet.has(mod.labId)) {
                 autoHiddenSet.add(mod.labId);
             }
         }

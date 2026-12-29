@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.6.3",
+      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.6.4",
       "dialogSubtitle": "Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.",
       "tabs": {
         "pages": "Pages de la console",
@@ -342,6 +342,22 @@
       "viewWhatsNewAfterUpgradeBtn": "Recharger et voir les nouveautés"
     },
     "releases": {
+      "4.6.4": {
+        "title": "OSCAR 4.6.4 (Empanada) — Démarrage et densité Academy, exercices interactifs et manuels PDF en 11 langues",
+        "subtitle": "Réduit le démarrage à froid et la RAM par stagiaire dans Academy, ajoute les places/drainage en direct, les exercices onduleur/santé/alarme mystère et 11 manuels PDF Typst.",
+        "items": {
+          "academy-excellence-and-interactive-drills": {
+            "title": "Academy multi-locataire accélérée, places en direct et exercices interactifs",
+            "summary": "Accélère le démarrage d'OSCAR Academy et réduit la RAM par stagiaire grâce aux caches partagés, au calcul dynamique RAM/CPU/disque et à la salle d'attente FIFO. Le Coach ajoute les bannières de places, d'expiration et de drainage, le tri d'alarme mystère en Parcours 1, les simulations onduleur et santé 24 h, les puces vidéo #38–#44, l'export/import JSON, le certificat imprimable et l'empreinte SHA-256 sur le PDF.",
+            "routeLabel": "Ouvrir État de santé"
+          },
+          "eleven-language-typst-manuals": {
+            "title": "Manuels PDF Typst complets en 11 langues et chargement à la demande",
+            "summary": "Passe les 11 langues prises en charge au niveau complet avec des manuels PDF Typst natifs et charge le pack de formation à la demande pour alléger chaque route initiale.",
+            "routeLabel": "Ouvrir Modules d'administration"
+          }
+        }
+      },
       "4.6.3": {
         "title": "OSCAR 4.6.3 (Empanada) — Durcissement de la chaîne logistique, signature isolée et sécurité des analyseurs",
         "subtitle": "Durcit la signature des versions, les pipelines CI/CD, l’épinglage des images conteneur et les analyseurs serveur avec zéro alerte CodeQL ouverte.",

@@ -82,6 +82,7 @@ export const SPECIALTY_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         pageIconKey: "split-admin",
         splitPaneAdmin: true,
         videoGuideSlug: "33-mobile-radiation-detectors",
+        relatedVideoGuideSlugs: ["43-oscar-mike-phone-detectors-and-mobile-ingest"],
         screenshotFile: "57-mobile-detector-map-and-lane-view.png",
         durationEstimate: "5 min",
         copySnippets: [
@@ -169,11 +170,13 @@ export const SPECIALTY_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         route: "/extensions",
         pageIconKey: "extensions",
         videoGuideSlug: "25-pluggable-runtime-extensions-and-pmtiles",
+        relatedVideoGuideSlugs: ["40-visual-diagnostic-rule-editor-and-host-admin-console"],
         screenshotFile: "46-runtime-extensions-hub.png",
         durationEstimate: "5 min",
         sampleFiles: [
             { fileName: "sample-regional-map.pmtiles" },
             { fileName: "sample-policy-pack.json" },
+            { fileName: "sample-organization-sop.json" },
         ],
         copySnippets: [
             { value: "/var/lib/oscar/sandbox-tutorial/uff-share" },
@@ -186,7 +189,7 @@ export const SPECIALTY_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         spotlightLabel: "Highlight Runtime Extensions Icon",
         isAutoVerified: (v, ix) =>
             ix.visitedRoutes.includes("/extensions") &&
-            (v.offlineMapActive || v.policyPackActive || ix.openedSopPlaybook),
+            (v.offlineMapActive || v.policyPackActive || Boolean(v.sopPackActive) || ix.openedSopPlaybook),
     }),
     defineTrainingLab({
         id: "op-custom-dashboards",
@@ -218,6 +221,11 @@ export const SPECIALTY_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         durationEstimate: "4 min",
         showSopReference: true,
         sopScenarioIds: ["ups-power-loss", "hub-network-offline", "ups-power-hub-offline"],
+        injectActions: [
+            { scenario: "ups_on_battery" },
+            { scenario: "ups_low_battery" },
+            { scenario: "ups_restore" },
+        ],
         copySnippets: [
             { value: "sudo bash oscar.sh ups status" },
         ],
@@ -227,8 +235,11 @@ export const SPECIALTY_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         ],
         spotlightSelector: '[data-testid="nav-item-health"]',
         spotlightLabel: "Highlight Status of Health Icon",
-        isAutoVerified: (_v, ix) =>
-            ix.openedSopPlaybook &&
-            (ix.visitedRoutes.includes("/health") || ix.visitedRoutes.includes("/alarm-transfer")),
+        isAutoVerified: (v, ix) =>
+            Boolean(v.upsDrillTriggered) ||
+            ix.injectedScenarios.includes("ups_on_battery") ||
+            ix.injectedScenarios.includes("ups_low_battery") ||
+            (ix.openedSopPlaybook &&
+                (ix.visitedRoutes.includes("/health") || ix.visitedRoutes.includes("/alarm-transfer"))),
     }),
 ];

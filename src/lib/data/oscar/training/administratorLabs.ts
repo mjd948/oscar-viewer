@@ -17,6 +17,10 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         pageIconKey: "split-admin",
         splitPaneAdmin: true,
         videoGuideSlug: "06-admin-manual-lane-and-site-diagram",
+        relatedVideoGuideSlugs: [
+            "41-site-architecture-and-network-reference",
+            "42-admin-modules-subsystems-and-guardrails",
+        ],
         screenshotFile: "25-lane-options-filled.png",
         durationEstimate: "6 min",
         copySnippets: [
@@ -65,6 +69,10 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         route: "/users",
         pageIconKey: "users",
         videoGuideSlug: "19-viewer-users-passkeys-and-access",
+        relatedVideoGuideSlugs: [
+            "44-admin-danger-zone-locked-fields-and-audit-log",
+            "21-federated-sso-passkey-onboarding-and-revocation",
+        ],
         screenshotFile: "36-users-and-passkeys.png",
         durationEstimate: "5 min",
         copySnippets: [
@@ -76,7 +84,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         ],
         spotlightSelector: '[data-testid="nav-item-users"], [data-testid="navbar-user-account-btn"]',
         spotlightLabel: "Highlight Users & Access Icon",
-        isAutoVerified: () => false,
+        isAutoVerified: (v) => (v.practiceUserOrTokenCount ?? 0) >= 1,
     }),
     defineTrainingLab({
         id: "adm-backup-dr",
