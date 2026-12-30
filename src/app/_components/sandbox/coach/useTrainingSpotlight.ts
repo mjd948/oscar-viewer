@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { triggerPlatformSpotlight } from "@/app/_components/common/PlatformIcons";
+import { clearPlatformSpotlight, triggerPlatformSpotlight } from "@/app/_components/common/PlatformIcons";
 import { SandboxVerificationSnapshot } from "@/lib/data/oscar/TrainingSandboxApi";
 import { ResolvedTrainingLab, TrainingLabDefinition } from "@/lib/data/oscar/TrainingCurriculum";
 import { TrainingInteractionEventDetail } from "@/lib/data/oscar/training/interactions";
@@ -39,8 +39,13 @@ export function useTrainingSpotlight({
     React.useEffect(() => {
         return () => {
             spotlightPollCleanupRef.current?.();
+            clearPlatformSpotlight();
         };
     }, []);
+
+    React.useEffect(() => {
+        clearPlatformSpotlight();
+    }, [activePathname]);
 
     const resolvedSpotlights = React.useMemo(() => {
         if (activeLab.spotlights && activeLab.spotlights.length > 0) {
@@ -58,7 +63,7 @@ export function useTrainingSpotlight({
         return [];
     }, [activeLab.spotlightLabel, activeLab.spotlightSelector, activeLab.spotlights, ui.showMeWhereLabel]);
 
-    const handleSpotlight = (selector?: string, spotlightId?: string) => {
+    const handleSpotlight = (selector?: string, spotlightId?: string, explicitLabel?: string) => {
         if (!selector || typeof document === "undefined") return;
         if (spotlightId) {
             recordInteraction({ type: "spotlight-used", id: spotlightId });
@@ -66,7 +71,12 @@ export function useTrainingSpotlight({
         spotlightPollCleanupRef.current?.();
         spotlightPollCleanupRef.current = null;
 
-        if (triggerPlatformSpotlight(selector)) {
+        const matchedTarget = spotlightId
+            ? resolvedSpotlights.find((sp) => sp.id === spotlightId)
+            : resolvedSpotlights.find((sp) => sp.selector === selector);
+        const calloutLabel = explicitLabel ?? matchedTarget?.label ?? activeLab.spotlightLabel ?? ui.showMeWhereLabel;
+
+        if (triggerPlatformSpotlight(selector, { label: calloutLabel })) {
             return;
         }
 
@@ -86,7 +96,7 @@ export function useTrainingSpotlight({
         let attempts = 0;
         const timer = setInterval(() => {
             attempts += 1;
-            if (triggerPlatformSpotlight(selector)) {
+            if (triggerPlatformSpotlight(selector, { label: calloutLabel })) {
                 clearInterval(timer);
                 spotlightPollCleanupRef.current = null;
                 return;

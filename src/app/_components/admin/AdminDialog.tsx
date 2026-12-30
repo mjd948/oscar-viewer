@@ -89,10 +89,28 @@ export interface AdminDialogProps {
     closeAriaLabel?: string;
 }
 
+function useIsCoachDocked(): boolean {
+    const [docked, setDocked] = useState<boolean>(() =>
+        typeof document !== 'undefined' && document.documentElement.dataset.oscarCoachDocked === 'true',
+    );
+    useEffect(() => {
+        if (typeof document === 'undefined') return;
+        const root = document.documentElement;
+        const sync = () => setDocked(root.dataset.oscarCoachDocked === 'true');
+        sync();
+        if (typeof MutationObserver === 'undefined') return;
+        const observer = new MutationObserver(sync);
+        observer.observe(root, { attributes: true, attributeFilter: ['data-oscar-coach-docked'] });
+        return () => observer.disconnect();
+    }, []);
+    return docked;
+}
+
 /**
  * Accessible native HTML {@code <dialog>} shell following Modern Web Guidance:
- * top-layer {@code showModal()}, scroll containment, Escape/dirty-form guard,
- * and WCAG 2.1 AA theme-aware contrast in both light and dark modes.
+ * top-layer {@code showModal()} in normal/production sessions, and non-modal
+ * workspace-scoped {@code show()} when the desktop Training Coach is docked
+ * side-by-side so the Coach remains fully interactive and undimmed.
  */
 export default function AdminDialog({
     open,
@@ -112,12 +130,34 @@ export default function AdminDialog({
     }, []);
     const titleId = useId();
     const theme = useTheme();
+    const coachDocked = useIsCoachDocked();
+
+    const requestClose = useCallback(() => {
+        if (dirty && confirmDiscardMessage && typeof window !== 'undefined') {
+            if (!window.confirm(confirmDiscardMessage)) {
+                return;
+            }
+        }
+        onClose();
+    }, [confirmDiscardMessage, dirty, onClose]);
 
     useEffect(() => {
         const el = dialogEl;
         if (!el) return;
         if (open) {
-            if (!el.open) {
+            if (coachDocked) {
+                if (el.open) {
+                    el.close();
+                }
+                try {
+                    el.show();
+                } catch {
+                    el.setAttribute('open', '');
+                }
+            } else {
+                if (el.open) {
+                    el.close();
+                }
                 try {
                     el.showModal();
                 } catch {
@@ -127,16 +167,21 @@ export default function AdminDialog({
         } else if (el.open) {
             el.close();
         }
-    }, [open, dialogEl]);
+    }, [open, dialogEl, coachDocked]);
 
-    const requestClose = () => {
-        if (dirty && confirmDiscardMessage && typeof window !== 'undefined') {
-            if (!window.confirm(confirmDiscardMessage)) {
+    useEffect(() => {
+        if (!open || !coachDocked || typeof window === 'undefined') return;
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key !== 'Escape') return;
+            if (dialogEl?.querySelector('.MuiPopover-root')) {
                 return;
             }
-        }
-        onClose();
-    };
+            event.preventDefault();
+            requestClose();
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [open, coachDocked, dialogEl, requestClose]);
 
     const handleCancel = (event: React.SyntheticEvent<HTMLDialogElement>) => {
         event.preventDefault();
@@ -177,46 +222,65 @@ export default function AdminDialog({
     }
 
     const dialogStyle = {
-        position: 'fixed',
-        inset: 0,
-        margin: 'auto',
+        ...(coachDocked
+            ? {}
+            : {
+                  position: 'fixed',
+                  inset: 0,
+                  margin: 'auto',
+              }),
         '--oscar-admin-dialog-bg': theme.palette.background.paper,
         '--oscar-admin-dialog-fg': theme.palette.text.primary,
     } as React.CSSProperties;
 
     return (
-        <dialog
-            ref={dialogCallbackRef}
-            className="oscar-admin-dialog"
-            aria-labelledby={titleId}
-            data-testid={testId}
-            style={dialogStyle}
-            onCancel={handleCancel}
-            onMouseDown={handleBackdropMouseDown}
-            onClick={handleBackdropClick}
-        >
-            <AdminDialogContainerContext.Provider value={dialogEl}>
-                <div className="oscar-admin-dialog-inner">
-                    <div className="oscar-admin-dialog-header">
-                        <Typography id={titleId} variant="h6" component="h2" sx={{
-                            fontWeight: 700
-                        }}>
-                            {title}
-                        </Typography>
-                        <IconButton
-                            type="button"
-                            size="small"
-                            onClick={requestClose}
-                            aria-label={closeAriaLabel}
-                            sx={{ minInlineSize: 40, minBlockSize: 40 }}
-                        >
-                            <CloseRoundedIcon fontSize="small" aria-hidden="true" />
-                        </IconButton>
+        <>
+            {coachDocked && (
+                <div
+                    className="oscar-admin-dialog-docked-backdrop"
+                    data-testid={testId ? `${testId}-docked-backdrop` : 'admin-dialog-docked-backdrop'}
+                    aria-hidden="true"
+                    onClick={() => {
+                        if (!dirty) {
+                            onClose();
+                        }
+                    }}
+                />
+            )}
+            <dialog
+                ref={dialogCallbackRef}
+                className={coachDocked ? 'oscar-admin-dialog is-coach-docked' : 'oscar-admin-dialog'}
+                aria-labelledby={titleId}
+                data-testid={testId}
+                data-coach-docked={coachDocked ? 'true' : undefined}
+                style={dialogStyle}
+                onCancel={handleCancel}
+                onMouseDown={handleBackdropMouseDown}
+                onClick={handleBackdropClick}
+            >
+                <AdminDialogContainerContext.Provider value={dialogEl}>
+                    <div className="oscar-admin-dialog-inner">
+                        <div className="oscar-admin-dialog-header">
+                            <Typography id={titleId} variant="h6" component="h2" sx={{
+                                fontWeight: 700
+                            }}>
+                                {title}
+                            </Typography>
+                            <IconButton
+                                type="button"
+                                size="small"
+                                onClick={requestClose}
+                                aria-label={closeAriaLabel}
+                                sx={{ minInlineSize: 40, minBlockSize: 40 }}
+                            >
+                                <CloseRoundedIcon fontSize="small" aria-hidden="true" />
+                            </IconButton>
+                        </div>
+                        <div className="oscar-admin-dialog-body">{children}</div>
+                        {footer && <div className="oscar-admin-dialog-footer">{footer}</div>}
                     </div>
-                    <div className="oscar-admin-dialog-body">{children}</div>
-                    {footer && <div className="oscar-admin-dialog-footer">{footer}</div>}
-                </div>
-            </AdminDialogContainerContext.Provider>
-        </dialog>
+                </AdminDialogContainerContext.Provider>
+            </dialog>
+        </>
     );
 }

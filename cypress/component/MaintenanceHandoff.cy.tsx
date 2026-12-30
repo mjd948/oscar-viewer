@@ -700,4 +700,125 @@ describe("OSCAR v4.1.1 Maintenance Handoff (NMT)", () => {
         cy.get('[data-testid="diagnostics-bulk-handoff-btn"]').should("be.visible").click();
         cy.wait("@consoleHandoffQr").its("request.url").should("include", "indicatorIds=ind-lane-4%2Cind-lane-7");
     });
+
+    it("normalizes live Java backend dry-run JSON (entryCount, wouldApplyEntries, unmatchedEntries, WILL_APPLY) and enables Confirm & Apply", () => {
+        const onImported = cy.stub().as("onLiveImported");
+        cy.intercept("POST", "/sensorhub/oscar/diagnostics/handoff/import-receipt", (req) => {
+            if (req.body.dryRun === true) {
+                req.reply({
+                    statusCode: 200,
+                    body: {
+                        schema: "org.oscar.service-receipt",
+                        version: 1,
+                        receiptId: "sr-nmt-demo-001",
+                        sourceSystem: "NMT",
+                        handoffId: null,
+                        dryRun: true,
+                        alreadyImported: false,
+                        entryCount: 1,
+                        appliedEntries: 0,
+                        annotationsCreated: 0,
+                        indicatorsUpdated: 0,
+                        unmatchedEntries: 0,
+                        wouldApplyEntries: 1,
+                        wouldAnnotateOnlyEntries: 0,
+                        results: [
+                            {
+                                index: 0,
+                                status: "WILL_APPLY",
+                                matchedIndicatorId: "ind-demo-align",
+                                dtcCode: "DIAG-GAMMA-ALIGNMENT",
+                                targetUid: "urn:osh:system:lane:demo-lane-01",
+                                targetLabel: "DemoLane01",
+                                serviceCategory: "CALIBRATION",
+                                resolutionAction: "RESOLVE",
+                                previousState: "ACTIVE",
+                                newState: "RESOLVED",
+                                annotationId: null,
+                            },
+                        ],
+                    },
+                });
+                return;
+            }
+            req.reply({
+                statusCode: 200,
+                body: {
+                    schema: "org.oscar.service-receipt",
+                    version: 1,
+                    receiptId: "sr-nmt-demo-001",
+                    sourceSystem: "NMT",
+                    handoffId: null,
+                    dryRun: false,
+                    alreadyImported: false,
+                    entryCount: 1,
+                    appliedEntries: 1,
+                    annotationsCreated: 1,
+                    indicatorsUpdated: 1,
+                    unmatchedEntries: 0,
+                    results: [
+                        {
+                            index: 0,
+                            status: "APPLIED",
+                            matchedIndicatorId: "ind-demo-align",
+                            dtcCode: "DIAG-GAMMA-ALIGNMENT",
+                            targetUid: "urn:osh:system:lane:demo-lane-01",
+                            targetLabel: "DemoLane01",
+                            serviceCategory: "CALIBRATION",
+                            resolutionAction: "RESOLVE",
+                            previousState: "ACTIVE",
+                            newState: "RESOLVED",
+                            annotationId: "ann-demo-001",
+                        },
+                    ],
+                },
+            });
+        }).as("liveImportReceipt");
+
+        cy.mount(wrapProviders(
+            <MaintenanceHandoffDialog
+                open
+                initialTab="import"
+                onClose={cy.stub()}
+                canAcknowledge
+                onImported={onImported}
+            />,
+        ));
+
+        cy.get('[data-testid="handoff-receipt-paste-input"]').clear().type(
+            JSON.stringify({
+                schema: "org.oscar.service-receipt",
+                version: 1,
+                receiptId: "sr-nmt-demo-001",
+                sourceSystem: "NMT",
+                entries: [
+                    {
+                        targetLabel: "DemoLane01",
+                        dtcCode: "DIAG-GAMMA-ALIGNMENT",
+                        resolutionAction: "RESOLVE",
+                        serviceCategory: "CALIBRATION",
+                        workPerformed: "Aligned gamma detector g4 gain.",
+                    },
+                ],
+            }),
+            {parseSpecialCharSequences: false, delay: 0},
+        );
+        cy.get('[data-testid="handoff-preview-import-btn"]').click();
+        cy.wait("@liveImportReceipt");
+
+        // Must never display "undefined" counts and must enable Confirm & Apply!
+        cy.get('[data-testid="handoff-import-preview"]')
+            .should("be.visible")
+            .and("not.contain.text", "undefined")
+            .and("contain.text", "1 entries")
+            .and("contain.text", "1 to apply")
+            .and("contain.text", "0 skipped");
+        cy.get('[data-testid="handoff-preview-row-0"]').should("contain.text", "Ready to Apply");
+        cy.get('[data-testid="handoff-confirm-import-btn"]').should("be.enabled").click();
+        cy.wait("@liveImportReceipt");
+        cy.get('[data-testid="handoff-import-success"]')
+            .should("be.visible")
+            .and("not.contain.text", "undefined");
+        cy.get("@onLiveImported").should("have.been.calledOnce");
+    });
 });

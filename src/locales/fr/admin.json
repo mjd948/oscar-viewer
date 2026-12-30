@@ -515,7 +515,8 @@
     "cancelledBanner": "L'attente de mise à jour a été annulée proprement. Les sauvegardes planifiées restent actives et OSCAR fonctionne toujours en version {cur}."
   },
   "overflowTabs": {
-    "defaultMoreLabel": "Plus d’onglets"
+    "defaultMoreLabel": "Plus d’onglets",
+    "moreShortLabel": "Plus"
   },
   "sopExtension": {
     "statusCardTitle": "SOP d’organisation active et guide de triage",
@@ -1044,6 +1045,8 @@
     "stateDegraded": "Dégradé",
     "configSavedConnectionFailedNotice": "Configuration enregistrée, mais la connexion à l'appareil a échoué : {error}",
     "configSavedInitializingNotice": "Configuration enregistrée. La connexion de l'appareil est encore en cours d'initialisation — l'état s'actualisera automatiquement.",
-    "configSavedDeviceOfflineNotice": "Configuration enregistrée, mais un ou plusieurs appareils sont actuellement hors ligne."
+    "configSavedDeviceOfflineNotice": "Configuration enregistrée, mais un ou plusieurs appareils sont actuellement hors ligne.",
+    "uniqueIdOptionalLabel": "Identifiant unique (facultatif)",
+    "uniqueIdOptionalPlaceholder": "Généré automatiquement si laissé vide"
   }
 }

@@ -23,6 +23,7 @@ import {
     computeDwellSeconds,
 } from "@/lib/data/oscar/adjudication/AdjudicationMetadata";
 import {BulkAdjudicationValues} from "@/lib/data/oscar/BulkAdjudication";
+import {dispatchTrainingInteraction} from "@/lib/data/oscar/training/interactions";
 import {INode} from "@/lib/data/osh/Node";
 
 export interface BulkAdjudicationSummary {
@@ -139,6 +140,9 @@ export default function BulkAdjudicationDialog({
             );
             if (!mountedRef.current) return;
             setSummary(result);
+            if (result.success > 0) {
+                dispatchTrainingInteraction({type: "adjudication-submitted"});
+            }
         } catch (submitError) {
             if (!mountedRef.current) return;
             console.error("Bulk adjudication failed", submitError);

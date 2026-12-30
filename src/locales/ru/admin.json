@@ -515,7 +515,8 @@
     "cancelledBanner": "Ожидание обновления безопасно отменено. Плановое резервное копирование активно, OSCAR продолжает работу на версии {cur}."
   },
   "overflowTabs": {
-    "defaultMoreLabel": "Ещё вкладки"
+    "defaultMoreLabel": "Ещё вкладки",
+    "moreShortLabel": "Ещё"
   },
   "sopExtension": {
     "statusCardTitle": "Действующая СОП организации и памятка триажа",
@@ -1044,6 +1045,8 @@
     "stateDegraded": "Деградировано",
     "configSavedConnectionFailedNotice": "Конфигурация сохранена, но подключение к устройству не удалось: {error}",
     "configSavedInitializingNotice": "Конфигурация сохранена. Подключение к устройству ещё инициализируется — статус обновится автоматически.",
-    "configSavedDeviceOfflineNotice": "Конфигурация сохранена, но одно или несколько устройств сейчас не в сети."
+    "configSavedDeviceOfflineNotice": "Конфигурация сохранена, но одно или несколько устройств сейчас не в сети.",
+    "uniqueIdOptionalLabel": "Уникальный ID (необязательно)",
+    "uniqueIdOptionalPlaceholder": "Создаётся автоматически, если оставить пустым"
   }
 }

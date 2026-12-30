@@ -1593,5 +1593,10 @@
   "globalAlarmOverflowLabel": "ইভেন্ট লগে আরও +{count}টি",
   "retainedMediaViewToggleAria": "ভিডিও এবং ছবির দৃশ্যের মধ্যে পরিবর্তন করুন",
   "retainedMediaViewVideo": "ভিডিও",
-  "retainedMediaViewPictures": "ছবি"
+  "retainedMediaViewPictures": "ছবি",
+  "healthPostureUpsLowBattery": "UPS ব্যাটারি কম",
+  "healthPostureUpsShuttingDown": "UPS বন্ধ হচ্ছে",
+  "siteReferenceExportSuccess": "সাইট আর্কিটেকচার রেফারেন্স (HTML) রপ্তানি হয়েছে।",
+  "siteReferenceExportError": "সাইট আর্কিটেকচার রেফারেন্স রপ্তানি করা যায়নি।",
+  "jumpToAdjudicate": "নিষ্পত্তিতে যান"
 }

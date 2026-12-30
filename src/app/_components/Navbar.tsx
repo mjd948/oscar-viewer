@@ -12,6 +12,7 @@ import {Alert, Stack} from '@mui/material';
 import AlarmAudio from '@/app/_components/AlarmAudio';
 import GlobalAlarmStreamMonitor from '@/app/hooks/useGlobalAlarmStreamMonitor';
 import {HeaderSlotProvider} from '@/app/_components/layout/HeaderSlot';
+import {UpsStatusContext} from '@/app/contexts/UpsStatusContext';
 import {UpsGlobalAlertBanner} from '@/app/_components/health/UpsStatusPanel';
 import GlobalActiveAlarmBanner from '@/app/_components/GlobalActiveAlarmBanner';
 import {AppBar, DrawerHeader} from './navbar/navbarStyles';
@@ -37,6 +38,16 @@ export default function Navbar({
     const shell = useNavbarShellServices();
     const {t, coachUi, sandboxStatus} = shell;
     const CoachDockComponent = shell.trainingCoachDockComponent ?? TrainingCoachDock;
+
+    const upsContextValue = React.useMemo(
+        () => ({
+            provided: true,
+            upsStatus: shell.upsStatus,
+            refreshUpsStatusNow: shell.refreshUpsStatusNow,
+            globalUpsBannerActive: shell.globalUpsBannerActive,
+        }),
+        [shell.globalUpsBannerActive, shell.refreshUpsStatusNow, shell.upsStatus],
+    );
 
     return (
         <Box sx={{display: 'flex', minInlineSize: 0, maxInlineSize: '100%'}}>
@@ -222,51 +233,53 @@ export default function Navbar({
                 <AddPageDialog open={shell.addPageDialogOpen} onClose={() => shell.setAddPageDialogOpen(false)} />
             )}
 
-            <HeaderSlotProvider node={shell.headerSlot}>
-                <Box
-                    component="main"
-                    sx={(theme) => ({
-                        height: '100%',
-                        flex: '1 1 0%',
-                        minInlineSize: 0,
-                        overflowX: 'clip',
-                        '@media print': {
-                            overflow: 'visible',
-                            height: 'auto',
-                        },
-                        transition: theme.transitions.create(['margin'], {
-                            easing: theme.transitions.easing.sharp,
-                            duration: theme.transitions.duration.standard,
-                        }),
-                    })}
-                >
-                    <DrawerHeader sx={{displayPrint: 'none'}} />
-                    <Box sx={{p: 2, minInlineSize: 0, boxSizing: 'border-box', '@media print': {p: 0}}}>
-                        <GlobalActiveAlarmBanner onNavigate={(href) => shell.router.push(href)} />
-                        <UpsGlobalAlertBanner status={shell.upsStatus} />
-                        {shell.viewError && (
-                            <Alert severity="error" sx={{mb: 2}}>
-                                {shell.viewError === 'invalid'
-                                    ? t('operationalViewInvalid')
-                                    : shell.viewError === 'unauthorized'
-                                        ? t('operationalViewUnauthorized', {view: shell.activeViewKey ?? ''})
-                                        : t('operationalViewEmpty', {view: shell.activeViewKey ?? ''})}
-                            </Alert>
-                        )}
-                        {sandboxStatus.sandboxMode && shell.splitAdminOpen ? (
-                            <SandboxSplitAdminShell
-                                adminConsoleLabel={t('adminConsole')}
-                                sandboxBadge={coachUi.sandboxBadge}
-                                closeSplitAdminLabel={coachUi.closeSplitAdminLabel}
-                                onClose={() => shell.setSplitAdminOpen(false)}
-                                onRefreshSandboxStatus={shell.refreshSandboxStatus}
-                            />
-                        ) : (
-                            children
-                        )}
+            <UpsStatusContext.Provider value={upsContextValue}>
+                <HeaderSlotProvider node={shell.headerSlot}>
+                    <Box
+                        component="main"
+                        sx={(theme) => ({
+                            height: '100%',
+                            flex: '1 1 0%',
+                            minInlineSize: 0,
+                            overflowX: 'clip',
+                            '@media print': {
+                                overflow: 'visible',
+                                height: 'auto',
+                            },
+                            transition: theme.transitions.create(['margin'], {
+                                easing: theme.transitions.easing.sharp,
+                                duration: theme.transitions.duration.standard,
+                            }),
+                        })}
+                    >
+                        <DrawerHeader sx={{displayPrint: 'none'}} />
+                        <Box sx={{p: 2, minInlineSize: 0, boxSizing: 'border-box', '@media print': {p: 0}}}>
+                            <GlobalActiveAlarmBanner onNavigate={(href) => shell.router.push(href)} />
+                            <UpsGlobalAlertBanner status={shell.upsStatus} />
+                            {shell.viewError && (
+                                <Alert severity="error" sx={{mb: 2}}>
+                                    {shell.viewError === 'invalid'
+                                        ? t('operationalViewInvalid')
+                                        : shell.viewError === 'unauthorized'
+                                            ? t('operationalViewUnauthorized', {view: shell.activeViewKey ?? ''})
+                                            : t('operationalViewEmpty', {view: shell.activeViewKey ?? ''})}
+                                </Alert>
+                            )}
+                            {sandboxStatus.sandboxMode && shell.splitAdminOpen ? (
+                                <SandboxSplitAdminShell
+                                    adminConsoleLabel={t('adminConsole')}
+                                    sandboxBadge={coachUi.sandboxBadge}
+                                    closeSplitAdminLabel={coachUi.closeSplitAdminLabel}
+                                    onClose={() => shell.setSplitAdminOpen(false)}
+                                    onRefreshSandboxStatus={shell.refreshSandboxStatus}
+                                />
+                            ) : (
+                                children
+                            )}
+                        </Box>
                     </Box>
-                </Box>
-            </HeaderSlotProvider>
+                </HeaderSlotProvider>
+            </UpsStatusContext.Provider>
 
             {shell.coachOpen && (
                 <CoachDockComponent

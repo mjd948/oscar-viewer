@@ -515,7 +515,8 @@
     "cancelledBanner": "Queued upgrade wait was cancelled cleanly. Scheduled backups remain active and OSCAR is still running version {cur}."
   },
   "overflowTabs": {
-    "defaultMoreLabel": "More tabs"
+    "defaultMoreLabel": "More tabs",
+    "moreShortLabel": "More"
   },
   "sopExtension": {
     "statusCardTitle": "Active Organization SOP & Triage Playbook",
@@ -1044,6 +1045,8 @@
     "stateDegraded": "Degraded",
     "configSavedConnectionFailedNotice": "Configuration saved, but device connection failed: {error}",
     "configSavedInitializingNotice": "Configuration saved. Device connection is still initializing — status will refresh automatically.",
-    "configSavedDeviceOfflineNotice": "Configuration saved, but one or more devices are currently offline."
+    "configSavedDeviceOfflineNotice": "Configuration saved, but one or more devices are currently offline.",
+    "uniqueIdOptionalLabel": "Unique ID (optional)",
+    "uniqueIdOptionalPlaceholder": "Auto-generated if left blank"
   }
 }

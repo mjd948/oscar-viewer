@@ -60,15 +60,16 @@ import {useLanguage} from "@/app/contexts/LanguageContext";
 interface PageToolbarProps {
     pageId: string;
     leading?: React.ReactNode;
+    inline?: boolean;
 }
 
 /**
  * Toolbar for an active custom dashboard: lane selector, edit-mode toggle,
- * Add Widget dialog trigger, and page actions menu. Portals into the `Navbar`
- * header slot when inside `HeaderSlotProvider`, or renders inline when mounted
- * standalone.
+ * Add Widget dialog trigger, and page actions menu. Renders inline when
+ * `inline` is set or mounted standalone, avoiding AppBar header-slot collision
+ * at 1366×768 with the docked Training Coach.
  */
-export default function PageToolbar({pageId, leading}: PageToolbarProps) {
+export default function PageToolbar({pageId, leading, inline = false}: PageToolbarProps) {
     const dispatch = useAppDispatch();
     const router = useRouter();
     const {t} = useLanguage();
@@ -127,9 +128,12 @@ export default function PageToolbar({pageId, leading}: PageToolbarProps) {
         }
     };
 
+    const renderInline = inline || !hasProvider;
     const content = (
         <>
-            <Box sx={{width: '1px', alignSelf: 'stretch', my: 1, bgcolor: 'divider', flexShrink: 0}}/>
+            {!renderInline && (
+                <Box sx={{width: '1px', alignSelf: 'stretch', my: 1, bgcolor: 'divider', flexShrink: 0}}/>
+            )}
             {leading}
             <Typography
                 variant="subtitle1"
@@ -244,9 +248,24 @@ export default function PageToolbar({pageId, leading}: PageToolbarProps) {
         </>
     );
 
-    if (!hasProvider) {
+    if (renderInline) {
         return (
-            <Box data-testid="page-toolbar-inline" sx={{display: 'flex', alignItems: 'center', gap: 1, py: 0.5}}>
+            <Box
+                data-testid="page-toolbar-inline"
+                sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: 1,
+                    px: 1.5,
+                    py: 0.85,
+                    mb: 1.5,
+                    borderRadius: 1.5,
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    bgcolor: 'background.paper',
+                }}
+            >
                 {content}
             </Box>
         );

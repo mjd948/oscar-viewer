@@ -303,25 +303,34 @@ export function CoachSessionBanners({
                     severity="success"
                     data-testid="coach-sandbox-session-banner"
                     sx={{
-                        mb: 1.25,
-                        py: 0.5,
-                        "& .MuiAlert-message": { fontSize: "0.76rem", lineHeight: 1.38, width: "100%" },
+                        mb: 0.75,
+                        py: 0.35,
+                        px: 1,
+                        "& .MuiAlert-icon": { py: 0.3, mr: 0.75, fontSize: "1rem" },
+                        "& .MuiAlert-message": { py: 0.2, fontSize: "0.72rem", lineHeight: 1.3, width: "100%" },
                     }}
                 >
-                    <Stack spacing={0.75} sx={{ alignItems: "flex-start" }}>
-                        <Box sx={{ fontWeight: 700 }}>
-                            {ui.academySessionNotice(status.academyOwner)}
-                        </Box>
-                        {showSeatLine && (
-                            <Box
-                                data-testid="academy-seats-in-use-line"
-                                sx={{ fontWeight: 600, fontSize: "0.74rem" }}
-                            >
-                                {ui.academySeatsInUseLine(activeSeats, effectiveMaxSeats)}
-                                {waitingCount > 0 ? ` ${ui.academyWaitingNudge(waitingCount)}` : ""}
+                    <Stack spacing={0.4} sx={{ alignItems: "flex-start" }}>
+                        <Stack
+                            direction="row"
+                            spacing={0.75}
+                            useFlexGap
+                            sx={{ flexWrap: "wrap", alignItems: "baseline", width: "100%", justifyContent: "space-between" }}
+                        >
+                            <Box sx={{ fontWeight: 700 }}>
+                                {ui.academySessionNotice(status.academyOwner)}
                             </Box>
-                        )}
-                        <Box>
+                            {showSeatLine && (
+                                <Box
+                                    data-testid="academy-seats-in-use-line"
+                                    sx={{ fontWeight: 600, fontSize: "0.7rem" }}
+                                >
+                                    {ui.academySeatsInUseLine(activeSeats, effectiveMaxSeats)}
+                                    {waitingCount > 0 ? ` ${ui.academyWaitingNudge(waitingCount)}` : ""}
+                                </Box>
+                            )}
+                        </Stack>
+                        <Box sx={{ fontSize: "0.7rem" }}>
                             {ui.academySessionLimitsLine(
                                 status.idleTtlMinutes,
                                 activeShutdownSummary.durationText,
@@ -329,7 +338,7 @@ export function CoachSessionBanners({
                             )}
                         </Box>
                     {(academyControlBase || status.canExtend === true) && (
-                        <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap" }}>
+                        <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: "wrap" }}>
                             {academyControlBase && (
                                 <>
                                     <Button
@@ -340,7 +349,7 @@ export function CoachSessionBanners({
                                         startIcon={<RestartAltRoundedIcon fontSize="small" />}
                                         onClick={() => setAcademyConfirmAction("reset")}
                                         data-testid="academy-reset-session-btn"
-                                        sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.74rem", py: 0.2 }}
+                                        sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.7rem", py: 0.12, px: 0.75, minHeight: 24 }}
                                     >
                                         {academyBusy === "reset"
                                             ? ui.academyResettingSessionBtn
@@ -354,7 +363,7 @@ export function CoachSessionBanners({
                                         startIcon={<PowerSettingsNewRoundedIcon fontSize="small" />}
                                         onClick={() => setAcademyConfirmAction("end")}
                                         data-testid="academy-end-session-btn"
-                                        sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.74rem", py: 0.2 }}
+                                        sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.7rem", py: 0.12, px: 0.75, minHeight: 24 }}
                                     >
                                         {academyBusy === "end"
                                             ? ui.academyEndingSessionBtn
@@ -371,7 +380,7 @@ export function CoachSessionBanners({
                                     startIcon={<MoreTimeRoundedIcon fontSize="small" />}
                                     onClick={() => onHostAction("extend")}
                                     data-testid="training-sandbox-extend-btn"
-                                    sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.74rem", py: 0.2 }}
+                                    sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.7rem", py: 0.12, px: 0.75, minHeight: 24 }}
                                 >
                                     {pendingHostAction?.action === "extend"
                                         ? ui.extendingSandboxBtn
@@ -440,13 +449,15 @@ export function CoachSessionBanners({
                 severity="warning"
                 data-testid="coach-sandbox-session-banner"
                 sx={{
-                    mb: 1.25,
-                    py: 0.5,
-                    "& .MuiAlert-message": { fontSize: "0.76rem", lineHeight: 1.38, width: "100%" },
+                    mb: 0.75,
+                    py: 0.35,
+                    px: 1,
+                    "& .MuiAlert-icon": { py: 0.3, mr: 0.75, fontSize: "1rem" },
+                    "& .MuiAlert-message": { py: 0.2, fontSize: "0.72rem", lineHeight: 1.3, width: "100%" },
                 }}
             >
-                <Stack spacing={0.75} sx={{ alignItems: "flex-start" }}>
-                    <Box>
+                <Stack direction="row" spacing={0.75} useFlexGap sx={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
+                    <Box sx={{ flex: "1 1 160px" }}>
                         {ui.activeSandboxShutdownBanner(
                             activeShutdownSummary.durationText,
                             activeShutdownSummary.expiresTimeText,
@@ -461,7 +472,7 @@ export function CoachSessionBanners({
                             startIcon={<MoreTimeRoundedIcon fontSize="small" />}
                             onClick={() => onHostAction("extend")}
                             data-testid="training-sandbox-extend-btn"
-                            sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.74rem", py: 0.2 }}
+                            sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.7rem", py: 0.12, px: 0.75, minHeight: 24 }}
                         >
                             {pendingHostAction?.action === "extend"
                                 ? ui.extendingSandboxBtn

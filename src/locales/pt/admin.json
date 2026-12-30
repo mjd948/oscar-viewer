@@ -515,7 +515,8 @@
     "cancelledBanner": "A espera da atualização foi cancelada com segurança. Os backups agendados permanecem ativos e o OSCAR continua na versão {cur}."
   },
   "overflowTabs": {
-    "defaultMoreLabel": "Mais guias"
+    "defaultMoreLabel": "Mais guias",
+    "moreShortLabel": "Mais"
   },
   "sopExtension": {
     "statusCardTitle": "SOP organizacional ativo e guia de triagem",
@@ -1044,6 +1045,8 @@
     "stateDegraded": "Degradado",
     "configSavedConnectionFailedNotice": "Configuração salva, mas a conexão com o dispositivo falhou: {error}",
     "configSavedInitializingNotice": "Configuração salva. A conexão do dispositivo ainda está sendo inicializada — o status será atualizado automaticamente.",
-    "configSavedDeviceOfflineNotice": "Configuração salva, mas um ou mais dispositivos estão offline no momento."
+    "configSavedDeviceOfflineNotice": "Configuração salva, mas um ou mais dispositivos estão offline no momento.",
+    "uniqueIdOptionalLabel": "ID único (opcional)",
+    "uniqueIdOptionalPlaceholder": "Gerado automaticamente se deixado em branco"
   }
 }

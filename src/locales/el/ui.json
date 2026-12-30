@@ -1593,5 +1593,10 @@
   "globalAlarmOverflowLabel": "+{count} ακόμη στο Αρχείο συμβάντων",
   "retainedMediaViewToggleAria": "Εναλλαγή μεταξύ προβολής βίντεο και εικόνων",
   "retainedMediaViewVideo": "Βίντεο",
-  "retainedMediaViewPictures": "Εικόνες"
+  "retainedMediaViewPictures": "Εικόνες",
+  "healthPostureUpsLowBattery": "UPS Χαμηλή μπαταρία",
+  "healthPostureUpsShuttingDown": "UPS Τερματισμός",
+  "siteReferenceExportSuccess": "Εξήχθη η αναφορά αρχιτεκτονικής εγκατάστασης (HTML).",
+  "siteReferenceExportError": "Αδυναμία εξαγωγής αναφοράς αρχιτεκτονικής εγκατάστασης.",
+  "jumpToAdjudicate": "Μετάβαση στην αξιολόγηση"
 }

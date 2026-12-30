@@ -208,11 +208,11 @@ export function PlatformIconBadge({
     );
 }
 
-const TOKEN_PATTERN = /(\{\{icon:[a-z-]+\}\}|`[^`]+`)/g;
+const TOKEN_PATTERN = /(\{\{icon:[a-z-]+\}\}|`[^`]+`|\*\*[^*]+\*\*)/g;
 
 /**
- * Renders plain text containing `inline code` backticks and `{{icon:<key>}}` tokens
- * with crisp inline MUI platform icons.
+ * Renders plain text containing `inline code` backticks, **bold** emphasis,
+ * and `{{icon:<key>}}` tokens with crisp inline MUI platform icons.
  */
 export function renderTextWithIconsAndCode(text: string): React.ReactNode {
     const parts = text.split(TOKEN_PATTERN);
@@ -231,52 +231,332 @@ export function renderTextWithIconsAndCode(text: string): React.ReactNode {
                 </code>
             );
         }
+        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+            return <strong key={idx}>{part.slice(2, -2)}</strong>;
+        }
         return <React.Fragment key={idx}>{part}</React.Fragment>;
     });
 }
 
-function applySpotlightPulse(target: HTMLElement, durationMs = 3_500): void {
-    target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-    target.setAttribute('data-oscar-coach-spotlight', 'true');
-    window.setTimeout(() => {
-        target.removeAttribute('data-oscar-coach-spotlight');
-    }, durationMs);
+interface ActiveSpotlightState {
+    target: HTMLElement | null;
+    overlay: HTMLDivElement | null;
+    ring: HTMLDivElement | null;
+    callout: HTMLDivElement | null;
+    dismissTimer: number | null;
+    delayTimer: number | null;
+    rafId: number | null;
+    settleTimer: number | null;
+    cleanupListeners: (() => void) | null;
+}
+
+let activeSpotlight: ActiveSpotlightState | null = null;
+
+function isElementVisiblyRendered(el: HTMLElement): boolean {
+    if (typeof window === 'undefined') return false;
+    const style = window.getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) {
+        return false;
+    }
+    const rect = el.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
 }
 
 /**
- * Highlights a platform navigation or tool control matching `selector`.
+ * Resolves a comma-separated CSS selector list in strict author priority order,
+ * preferring the first visibly rendered match (`rect.width > 0 && rect.height > 0`),
+ * then falling back to the first DOM match in priority order.
+ */
+export function resolvePrioritySpotlightTarget(selector: string): HTMLElement | null {
+    if (!selector || typeof document === 'undefined') {
+        return null;
+    }
+    const parts = selector
+        .split(',')
+        .map((part) => part.trim())
+        .filter(Boolean);
+    if (parts.length === 0) {
+        return null;
+    }
+
+    for (const part of parts) {
+        try {
+            const matches = document.querySelectorAll<HTMLElement>(part);
+            for (let idx = 0; idx < matches.length; idx += 1) {
+                const candidate = matches[idx];
+                if (candidate && isElementVisiblyRendered(candidate)) {
+                    return candidate;
+                }
+            }
+        } catch {
+            // Ignore malformed selector fragments
+        }
+    }
+
+    for (const part of parts) {
+        try {
+            const fallback = document.querySelector<HTMLElement>(part);
+            if (fallback) {
+                return fallback;
+            }
+        } catch {
+            // Ignore malformed selector fragments
+        }
+    }
+    return null;
+}
+
+/**
+ * Immediately clears any active spatial spotlight ring, callout pill, pending timers,
+ * and `data-oscar-coach-spotlight` target markers.
+ */
+export function clearPlatformSpotlight(): void {
+    if (typeof window !== 'undefined' && activeSpotlight) {
+        if (activeSpotlight.dismissTimer !== null) {
+            window.clearTimeout(activeSpotlight.dismissTimer);
+        }
+        if (activeSpotlight.delayTimer !== null) {
+            window.clearTimeout(activeSpotlight.delayTimer);
+        }
+        if (activeSpotlight.settleTimer !== null) {
+            window.clearTimeout(activeSpotlight.settleTimer);
+        }
+        if (activeSpotlight.rafId !== null) {
+            window.cancelAnimationFrame(activeSpotlight.rafId);
+        }
+        activeSpotlight.cleanupListeners?.();
+        activeSpotlight.target?.removeAttribute('data-oscar-coach-spotlight');
+        activeSpotlight.overlay?.remove();
+    }
+    activeSpotlight = null;
+
+    if (typeof document !== 'undefined') {
+        document.querySelectorAll<HTMLElement>('[data-oscar-coach-spotlight="true"]').forEach((el) => {
+            el.removeAttribute('data-oscar-coach-spotlight');
+        });
+        document.querySelectorAll<HTMLElement>('[data-testid="oscar-spotlight-overlay"]').forEach((el) => {
+            el.remove();
+        });
+    }
+}
+
+function positionSpotlightOverlay(
+    target: HTMLElement,
+    ring: HTMLDivElement,
+    callout: HTMLDivElement | null,
+): void {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    if (!target.isConnected) {
+        clearPlatformSpotlight();
+        return;
+    }
+    const rect = target.getBoundingClientRect();
+    const pad = 5;
+    const vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 720;
+
+    const top = Math.max(2, rect.top - pad);
+    const left = Math.max(2, rect.left - pad);
+    const width = Math.max(20, Math.min(vw - left - 2, rect.width + pad * 2));
+    const height = Math.max(20, Math.min(vh - top - 2, rect.height + pad * 2));
+
+    ring.style.top = `${Math.round(top)}px`;
+    ring.style.left = `${Math.round(left)}px`;
+    ring.style.width = `${Math.round(width)}px`;
+    ring.style.height = `${Math.round(height)}px`;
+
+    if (!callout) return;
+    const isRtl =
+        document.documentElement.dir === 'rtl' ||
+        window.getComputedStyle(document.documentElement).direction === 'rtl';
+    const calloutRect = callout.getBoundingClientRect();
+    const pillW = Math.min(Math.max(calloutRect.width || 220, 120), Math.max(160, vw - 24));
+    const pillH = Math.max(calloutRect.height || 34, 28);
+    const gap = 12;
+    const margin = 10;
+
+    let pillLeft = left;
+    let pillTop = top + height + gap;
+
+    const onLeftRail = !isRtl && rect.left < 140 && rect.right < vw * 0.4;
+    const onRightRailRtl = isRtl && rect.right > vw - 140 && rect.left > vw * 0.6;
+
+    if (onLeftRail && rect.right + gap + pillW <= vw - margin) {
+        pillLeft = rect.right + gap;
+        pillTop = rect.top + rect.height / 2 - pillH / 2;
+    } else if (onRightRailRtl && rect.left - gap - pillW >= margin) {
+        pillLeft = rect.left - gap - pillW;
+        pillTop = rect.top + rect.height / 2 - pillH / 2;
+    } else {
+        pillLeft = isRtl ? rect.right - pillW : rect.left;
+        if (top + height + gap + pillH > vh - margin && top - gap - pillH >= margin) {
+            pillTop = top - gap - pillH;
+        }
+    }
+
+    pillLeft = Math.max(margin, Math.min(vw - pillW - margin, pillLeft));
+    pillTop = Math.max(margin, Math.min(vh - pillH - margin, pillTop));
+
+    callout.style.top = `${Math.round(pillTop)}px`;
+    callout.style.left = `${Math.round(pillLeft)}px`;
+}
+
+function applySpotlightPulse(target: HTMLElement, options?: { label?: string; durationMs?: number }): void {
+    clearPlatformSpotlight();
+
+    const prefersReducedMotion =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof target.scrollIntoView === 'function') {
+        target.scrollIntoView({
+            behavior: prefersReducedMotion ? 'auto' : 'smooth',
+            block: 'center',
+            inline: 'nearest',
+        });
+    }
+    target.setAttribute('data-oscar-coach-spotlight', 'true');
+
+    const overlay = document.createElement('div');
+    overlay.className = 'oscar-spotlight-portal';
+    overlay.setAttribute('data-testid', 'oscar-spotlight-overlay');
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.style.position = 'fixed';
+    overlay.style.inset = '0';
+    overlay.style.pointerEvents = 'none';
+    overlay.style.zIndex = '9999';
+
+    const ring = document.createElement('div');
+    ring.className = 'oscar-spotlight-ring';
+    ring.setAttribute('data-testid', 'oscar-spotlight-ring');
+    ring.style.position = 'fixed';
+    ring.style.pointerEvents = 'none';
+    overlay.appendChild(ring);
+
+    const trimmedLabel = options?.label?.trim() ?? '';
+    let callout: HTMLDivElement | null = null;
+    if (trimmedLabel) {
+        callout = document.createElement('div');
+        callout.className = 'oscar-spotlight-callout';
+        callout.setAttribute('data-testid', 'oscar-spotlight-callout');
+        callout.style.position = 'fixed';
+        callout.style.pointerEvents = 'none';
+        callout.textContent = trimmedLabel;
+        overlay.appendChild(callout);
+    }
+
+    document.body.appendChild(overlay);
+
+    const state: ActiveSpotlightState = {
+        target,
+        overlay,
+        ring,
+        callout,
+        dismissTimer: null,
+        delayTimer: null,
+        rafId: null,
+        settleTimer: null,
+        cleanupListeners: null,
+    };
+    activeSpotlight = state;
+
+    const schedulePosition = () => {
+        if (activeSpotlight !== state) return;
+        if (state.rafId !== null) {
+            window.cancelAnimationFrame(state.rafId);
+        }
+        state.rafId = window.requestAnimationFrame(() => {
+            state.rafId = null;
+            if (activeSpotlight !== state) return;
+            positionSpotlightOverlay(target, ring, callout);
+        });
+    };
+
+    positionSpotlightOverlay(target, ring, callout);
+    schedulePosition();
+    state.settleTimer = window.setTimeout(schedulePosition, 260);
+
+    const onDismiss = () => {
+        if (activeSpotlight === state) {
+            clearPlatformSpotlight();
+        }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') {
+            onDismiss();
+        }
+    };
+
+    target.addEventListener('click', onDismiss, { capture: true });
+    window.addEventListener('scroll', schedulePosition, { capture: true, passive: true });
+    window.addEventListener('resize', schedulePosition, { passive: true });
+    window.addEventListener('keydown', onKeyDown, { capture: true });
+    window.addEventListener('popstate', onDismiss);
+
+    state.cleanupListeners = () => {
+        target.removeEventListener('click', onDismiss, { capture: true });
+        window.removeEventListener('scroll', schedulePosition, { capture: true });
+        window.removeEventListener('resize', schedulePosition);
+        window.removeEventListener('keydown', onKeyDown, { capture: true });
+        window.removeEventListener('popstate', onDismiss);
+    };
+
+    const durationMs = options?.durationMs ?? 6_000;
+    state.dismissTimer = window.setTimeout(onDismiss, durationMs);
+}
+
+/**
+ * Highlights a platform navigation or tool control matching `selector` using a
+ * viewport-level `position: fixed` spatial beacon portal with strict mutual exclusion.
  * Automatically opens the left navigation drawer on compact viewports when
  * targeting a `[data-testid^="nav-item-"]` item.
  */
 export function triggerPlatformSpotlight(
     selector?: string,
-    options?: { delayMs?: number },
+    options?: { delayMs?: number; label?: string; durationMs?: number },
 ): boolean {
     if (!selector || typeof document === 'undefined' || typeof window === 'undefined') {
         return false;
     }
+    clearPlatformSpotlight();
+
     const targetsNavDrawer = selector.includes('nav-item-');
     if (targetsNavDrawer) {
         window.dispatchEvent(new CustomEvent('oscar:open-nav-drawer'));
     }
 
-    const immediate = document.querySelector<HTMLElement>(selector);
-    if (immediate && (!options?.delayMs || options.delayMs <= 0)) {
-        applySpotlightPulse(immediate);
+    const immediate = resolvePrioritySpotlightTarget(selector);
+    const waitMs = Math.max(options?.delayMs ?? 0, targetsNavDrawer ? 90 : 0);
+
+    if (immediate && waitMs <= 0) {
+        applySpotlightPulse(immediate, options);
         return true;
     }
 
-    const waitMs = Math.max(options?.delayMs ?? 0, targetsNavDrawer ? 90 : 0);
     if (waitMs > 0) {
         if (immediate) {
-            applySpotlightPulse(immediate);
+            applySpotlightPulse(immediate, options);
         }
-        window.setTimeout(() => {
-            const delayed = document.querySelector<HTMLElement>(selector);
+        const delayTimer = window.setTimeout(() => {
+            const delayed = resolvePrioritySpotlightTarget(selector);
             if (delayed) {
-                applySpotlightPulse(delayed);
+                applySpotlightPulse(delayed, options);
             }
         }, waitMs);
+        if (activeSpotlight) {
+            activeSpotlight.delayTimer = delayTimer;
+        } else {
+            activeSpotlight = {
+                target: null,
+                overlay: null,
+                ring: null,
+                callout: null,
+                dismissTimer: null,
+                delayTimer,
+                rafId: null,
+                settleTimer: null,
+                cleanupListeners: null,
+            };
+        }
         return Boolean(immediate) || targetsNavDrawer;
     }
 

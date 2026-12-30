@@ -47,6 +47,15 @@ export interface UpsPowerStatus {
 
 const DIAGNOSTICS_BASES = ['/sensorhub/oscar/diagnostics', '/oscar/diagnostics'];
 
+export const OSCAR_UPS_STATUS_REFRESH_EVENT = 'oscar:ups-status-refresh';
+
+export function dispatchUpsStatusRefreshEvent(): void {
+    if (typeof window === 'undefined') {
+        return;
+    }
+    window.dispatchEvent(new CustomEvent(OSCAR_UPS_STATUS_REFRESH_EVENT));
+}
+
 export function isUpsAlertState(status: UpsPowerStatus | null): boolean {
     if (!status || !status.configured) {
         return false;

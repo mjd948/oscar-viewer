@@ -631,7 +631,13 @@ export async function fetchSandboxActiveStatus(signal?: AbortSignal): Promise<Sa
 export async function injectSandboxScenario(
     scenario: SandboxScenarioId,
     laneSlot: 1 | 2 = 1,
-): Promise<{ ok: boolean; message: string; drillId?: string; hidden?: boolean }> {
+): Promise<{
+    ok: boolean;
+    message: string;
+    drillId?: string;
+    hidden?: boolean;
+    estimatedDurationSeconds?: number;
+}> {
     const wireScenario = scenario === "medical_pass" ? "medical_alarm" : scenario;
     const response = await fetch(`${SANDBOX_BASE}/inject`, {
         method: "POST",
@@ -712,7 +718,12 @@ export function buildSandboxSampleDownloadUrl(fileName: string): string {
 export async function downloadTrainingCertificatePdf(
     traineeName: string,
     completedLabs: CompletedLabSubmission[],
+    totalVisibleLabs?: number,
 ): Promise<{ sha256?: string }> {
+    const payload: Record<string, unknown> = { traineeName, completedLabs };
+    if (typeof totalVisibleLabs === "number" && Number.isFinite(totalVisibleLabs) && totalVisibleLabs > 0) {
+        payload.totalVisibleLabs = Math.floor(totalVisibleLabs);
+    }
     const response = await fetch(`${SANDBOX_BASE}/certificate`, {
         method: "POST",
         credentials: "include",
@@ -720,7 +731,7 @@ export async function downloadTrainingCertificatePdf(
             "Content-Type": "application/json",
             "X-Requested-With": "XMLHttpRequest",
         },
-        body: JSON.stringify({ traineeName, completedLabs }),
+        body: JSON.stringify(payload),
     });
     if (!response.ok) {
         const err = await response.json().catch(() => ({}));

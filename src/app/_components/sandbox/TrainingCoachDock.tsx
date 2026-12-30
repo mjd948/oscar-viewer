@@ -61,6 +61,40 @@ export default function TrainingCoachDock({
     const ui = TRAINING_COACH_UI[locale] ?? TRAINING_COACH_UI.en;
     const [feedbackBanner, setFeedbackBanner] = React.useState<CoachFeedbackBanner | null>(null);
     const clearFeedback = React.useCallback(() => setFeedbackBanner(null), []);
+    const asideRef = React.useRef<HTMLElement | null>(null);
+    const downloadCertHandlerRef = React.useRef<(() => void) | null>(null);
+
+    // Expose docked desktop state and measured dock width so AdminDialog / LaneWebRelayDialog
+    // switch to non-modal workspace-scoped dialogs that never dim or block the Coach.
+    React.useEffect(() => {
+        if (typeof window === "undefined" || typeof document === "undefined") return;
+        const root = document.documentElement;
+        const syncDockedMetrics = () => {
+            const isDesktopDocked = window.innerWidth > 1080;
+            if (isDesktopDocked) {
+                root.dataset.oscarCoachDocked = "true";
+                const measured = asideRef.current?.getBoundingClientRect().width;
+                const widthPx = measured && measured > 200 ? Math.round(measured) : 356;
+                root.style.setProperty("--oscar-coach-dock-width", `${widthPx}px`);
+            } else {
+                delete root.dataset.oscarCoachDocked;
+                root.style.removeProperty("--oscar-coach-dock-width");
+            }
+        };
+        syncDockedMetrics();
+        window.addEventListener("resize", syncDockedMetrics, { passive: true });
+        let ro: ResizeObserver | null = null;
+        if (typeof ResizeObserver !== "undefined" && asideRef.current) {
+            ro = new ResizeObserver(syncDockedMetrics);
+            ro.observe(asideRef.current);
+        }
+        return () => {
+            window.removeEventListener("resize", syncDockedMetrics);
+            ro?.disconnect();
+            delete root.dataset.oscarCoachDocked;
+            root.style.removeProperty("--oscar-coach-dock-width");
+        };
+    }, []);
 
     // Allow Escape key to dismiss the overlay Coach drawer on narrow/mobile viewports (<= 1080px)
     React.useEffect(() => {
@@ -140,6 +174,7 @@ export default function TrainingCoachDock({
                 onClick={onMinimize}
             />
             <aside
+                ref={asideRef}
                 className="oscar-training-coach-aside"
             data-color-scheme={theme.palette.mode}
             aria-label={curriculum.refresherMode ? ui.walkthroughButtonLabel : ui.coachButtonLabel}
@@ -152,14 +187,14 @@ export default function TrainingCoachDock({
             {/* Header */}
             <Box
                 sx={{
-                    px: 1.75,
-                    py: 1.25,
+                    px: 1.25,
+                    py: 0.75,
                     bgcolor: "#0f172a",
                     color: "#f8fafc",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
-                    gap: 1,
+                    gap: 0.75,
                     minInlineSize: 0,
                 }}
             >
@@ -315,14 +350,47 @@ export default function TrainingCoachDock({
                     resolvedSpotlights={spotlight.resolvedSpotlights}
                     onSpotlight={spotlight.handleSpotlight}
                     onNavigateForLab={curriculum.navigateForLab}
+                    onNavigateRoute={onNavigateRoute}
                     onActivateLab={curriculum.activateLabAndSyncRoute}
                     onInject={(scenario, slot) => void lifecycle.handleInject(scenario, slot)}
                     onCopy={(val) => void lifecycle.handleCopy(val)}
                     onToggleManualDone={curriculum.handleToggleManualDone}
                     recordInteraction={curriculum.recordInteraction}
+                    transitInProgress={lifecycle.transitInProgress}
+                    busyOccupancy={Boolean(status.busyOccupancy)}
+                    transitCountdownSec={lifecycle.transitCountdownSec}
+                    activeInjectScenario={lifecycle.activeInjectScenario}
+                    mysteryTransitPending={lifecycle.mysteryTransitPending}
                     activeMysteryDrillId={lifecycle.activeMysteryDrillId}
                     mysteryGradeResult={lifecycle.mysteryGradeResult}
                     onGradeMysteryDrill={(code, sec) => void lifecycle.handleGradeMysteryDrill(code, sec)}
+                    trackComplete={
+                        curriculum.trackLabs.length > 0 &&
+                        curriculum.completedInTrackCount === curriculum.trackLabs.length
+                    }
+                    activeTrackLabel={
+                        curriculum.activeTrackDef.shortLabel[locale] ?? curriculum.activeTrackDef.shortLabel.en
+                    }
+                    completedInTrackCount={curriculum.completedInTrackCount}
+                    trackTotalCount={curriculum.trackLabs.length}
+                    onDownloadCertificate={() => downloadCertHandlerRef.current?.()}
+                    {...(() => {
+                        const trackIdx = curriculum.effectiveTracks.findIndex(
+                            (tr) => tr.id === curriculum.selectedTrack,
+                        );
+                        const nextTrack =
+                            trackIdx >= 0 && trackIdx + 1 < curriculum.effectiveTracks.length
+                                ? curriculum.effectiveTracks[trackIdx + 1]
+                                : null;
+                        return nextTrack
+                            ? {
+                                  nextTrackLabel:
+                                      nextTrack.shortLabel[locale] ?? nextTrack.shortLabel.en,
+                                  onSelectNextTrack: () =>
+                                      void lifecycle.handleSelectTrack(nextTrack.id),
+                              }
+                            : {};
+                    })()}
                 />
 
                 {!curriculum.refresherMode && (
@@ -339,6 +407,7 @@ export default function TrainingCoachDock({
                         setBusyAction={lifecycle.setBusyAction}
                         setFeedbackBanner={setFeedbackBanner}
                         onImportCompletedLabs={curriculum.handleImportCompletedLabs}
+                        downloadHandlerRef={downloadCertHandlerRef}
                     />
                 )}
             </div>

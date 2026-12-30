@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.6.4",
+      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.6.5",
       "dialogSubtitle": "Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.",
       "tabs": {
         "pages": "Pages de la console",
@@ -342,6 +342,22 @@
       "viewWhatsNewAfterUpgradeBtn": "Recharger et voir les nouveautés"
     },
     "releases": {
+      "4.6.5": {
+        "title": "OSCAR 4.6.5 (Empanada) — Coach de formation optimisé, projecteur spatial et ergonomie opérationnelle",
+        "subtitle": "Propose une interface Coach compacte adaptée aux portables, un projecteur spatial plein écran, des boîtes Admin non modales ancrées, une validation par maîtrise réelle, une synchronisation instantanée Onduleur/Santé et des améliorations graphiques en 11 langues.",
+        "items": {
+          "quest-grade-coach-and-spatial-spotlight": {
+            "title": "Coach compact, projecteur spatial et dialogues non modaux ancrés",
+            "summary": "Compacte le Coach afin de garder l'étape active visible dès 1366×768, ajoute un anneau de projecteur spatial avec exclusion mutuelle stricte, garde les dialogues Admin et Feux & Sirènes non modaux côte à côte, corrige l'impression HTML localisée via Blob, fiabilise l'exercice d'alarme mystère (Code 4 NORM / Code 5 Chargement déclaré) et restreint la vérification automatique au laboratoire actif sur les 23 laboratoires.",
+            "routeLabel": "Ouvrir le Tableau de bord"
+          },
+          "health-ups-sync-and-operational-polish": {
+            "title": "Synchronisation instantanée Onduleur/Santé, libellés de courbes et ergonomie",
+            "summary": "Partage l'état onduleur depuis la barre supérieure avec synchronisation immédiate, supprime les bandeaux en double, distingue batterie faible et arrêt en cours, corrige les liens directs /health?tab= et les compteurs de voies saines, corrige les libellés Gamma/Seuil par identifiant de couche et ajoute la recherche UUID UFF dans le Journal des événements.",
+            "routeLabel": "Ouvrir Hôte et Alimentation"
+          }
+        }
+      },
       "4.6.4": {
         "title": "OSCAR 4.6.4 (Empanada) — Démarrage et densité Academy, exercices interactifs et manuels PDF en 11 langues",
         "subtitle": "Réduit le démarrage à froid et la RAM par stagiaire dans Academy, ajoute les places/drainage en direct, les exercices onduleur/santé/alarme mystère et 11 manuels PDF Typst.",

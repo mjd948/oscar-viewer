@@ -30,6 +30,7 @@ import {
     clearAllTrainingSessionState,
     TrainingInteractionEventDetail,
 } from "@/lib/data/oscar/training/interactions";
+import { dispatchUpsStatusRefreshEvent } from "@/lib/data/oscar/UpsStatusApi";
 import {
     CoachFeedbackBanner,
     isLaneStagingTrack,
@@ -94,6 +95,9 @@ export function useSandboxLifecycleControls({
     const [pendingTrackSwitch, setPendingTrackSwitch] = React.useState<SandboxTrackId | null>(null);
     const [busyAction, setBusyAction] = React.useState<boolean>(false);
     const [transitInProgress, setTransitInProgress] = React.useState<boolean>(false);
+    const [transitCountdownSec, setTransitCountdownSec] = React.useState<number | null>(null);
+    const [activeInjectScenario, setActiveInjectScenario] = React.useState<SandboxScenarioId | null>(null);
+    const [mysteryTransitPending, setMysteryTransitPending] = React.useState<boolean>(false);
     const transitPollCleanupRef = React.useRef<(() => void) | null>(null);
     const [hostStatus, setHostStatus] = React.useState<SandboxHostStatus | null>(null);
     const [hostBusy, setHostBusy] = React.useState<boolean>(false);
@@ -109,6 +113,16 @@ export function useSandboxLifecycleControls({
             transitPollCleanupRef.current?.();
         };
     }, []);
+
+    React.useEffect(() => {
+        if (!transitInProgress || transitCountdownSec === null || transitCountdownSec <= 0) {
+            return;
+        }
+        const timer = window.setInterval(() => {
+            setTransitCountdownSec((prev) => (prev !== null && prev > 0 ? prev - 1 : 0));
+        }, 1_000);
+        return () => window.clearInterval(timer);
+    }, [transitInProgress, transitCountdownSec !== null && transitCountdownSec > 0]);
 
     React.useEffect(() => {
         if (!refresherMode) return;
@@ -492,7 +506,12 @@ export function useSandboxLifecycleControls({
 
             if (scenario === "ups_on_battery" || scenario === "ups_low_battery" || scenario === "ups_restore") {
                 if (splitAdminOpen) onToggleSplitAdmin(false);
-                if (activePathname !== undefined && normalizeViewerRoute(activePathname) !== "/health") {
+                const currentQuery = typeof window !== "undefined" ? window.location.search : "";
+                if (
+                    activePathname !== undefined &&
+                    (normalizeViewerRoute(activePathname) !== "/health" ||
+                        currentQuery !== "?tab=infrastructure")
+                ) {
                     recordInteraction({ type: "route-visited", route: "/health" });
                     onNavigateRoute("/health?tab=infrastructure");
                 }
@@ -506,6 +525,7 @@ export function useSandboxLifecycleControls({
                     severity: scenario === "ups_restore" ? "success" : "info",
                     text: upsText,
                 });
+                dispatchUpsStatusRefreshEvent();
                 dispatchSandboxRefreshEvents({ telemetry: true });
                 onRefreshRequested();
                 return;
@@ -513,7 +533,12 @@ export function useSandboxLifecycleControls({
 
             if (scenario === "seed_health_demo") {
                 if (splitAdminOpen) onToggleSplitAdmin(false);
-                if (activePathname !== undefined && normalizeViewerRoute(activePathname) !== "/health") {
+                const currentQuery = typeof window !== "undefined" ? window.location.search : "";
+                if (
+                    activePathname !== undefined &&
+                    (normalizeViewerRoute(activePathname) !== "/health" ||
+                        currentQuery !== "?tab=issues")
+                ) {
                     recordInteraction({ type: "route-visited", route: "/health" });
                     onNavigateRoute("/health?tab=issues");
                 }
@@ -523,23 +548,6 @@ export function useSandboxLifecycleControls({
                 });
                 dispatchSandboxRefreshEvents({ telemetry: true });
                 onRefreshRequested();
-                return;
-            }
-
-            if (scenario === "mystery_triage") {
-                if (splitAdminOpen) onToggleSplitAdmin(false);
-                setMysteryGradeResult(null);
-                setActiveMysteryDrillId(res.drillId ?? "active");
-                setFeedbackBanner({
-                    severity: "info",
-                    text: ui.toastMysteryInjected,
-                });
-                for (const delayMs of [600, 3_500]) {
-                    setTimeout(() => {
-                        dispatchSandboxRefreshEvents({ telemetry: true, events: true, resetForSandboxInjection: true });
-                        onRefreshRequested();
-                    }, delayMs);
-                }
                 return;
             }
 
@@ -578,12 +586,20 @@ export function useSandboxLifecycleControls({
             }
 
             if (splitAdminOpen) onToggleSplitAdmin(false);
+            const isMysteryDrill = scenario === "mystery_triage";
+            const pendingMysteryId = isMysteryDrill ? (res.drillId ?? "active") : null;
+            if (isMysteryDrill) {
+                setMysteryGradeResult(null);
+                setActiveMysteryDrillId(null);
+                setMysteryTransitPending(true);
+            }
+
             const requiresEventLog =
                 scenario === "norm_eml" ||
                 scenario === "extended_occupancy" ||
                 scenario === "clean_pass";
             const currentNorm = normalizeViewerRoute(activePathname);
-            if (activePathname !== undefined) {
+            if (!isMysteryDrill && activePathname !== undefined) {
                 if (requiresEventLog && currentNorm !== "/event-log") {
                     recordInteraction({ type: "route-visited", route: "/event-log" });
                     onNavigateRoute("/event-log");
@@ -593,31 +609,55 @@ export function useSandboxLifecycleControls({
             }
 
             const inFlightText =
-                scenario === "norm_eml"
-                    ? ui.toastTransitNormEml
-                    : scenario === "extended_occupancy"
-                        ? ui.toastTransitExtended
-                        : scenario === "clean_pass"
-                            ? ui.toastTransitCleanPass
-                            : scenario === "neutron_alarm"
-                                ? ui.toastTransitNeutron
-                                : scenario === "medical_pass"
-                                    ? ui.toastTransitMedical
-                                    : ui.toastTransitGeneric;
+                isMysteryDrill
+                    ? (ui.toastTransitMystery || ui.toastMysteryInjected)
+                    : scenario === "norm_eml"
+                        ? ui.toastTransitNormEml
+                        : scenario === "extended_occupancy"
+                            ? ui.toastTransitExtended
+                            : scenario === "clean_pass"
+                                ? ui.toastTransitCleanPass
+                                : scenario === "neutron_alarm"
+                                    ? ui.toastTransitNeutron
+                                    : scenario === "medical_pass"
+                                        ? ui.toastTransitMedical
+                                        : ui.toastTransitGeneric;
 
             const completionText =
-                scenario === "norm_eml"
-                    ? ui.toastCompleteNormEml
-                    : scenario === "extended_occupancy"
-                        ? ui.toastCompleteExtended
-                        : scenario === "clean_pass"
-                            ? ui.toastCompleteCleanPass
-                            : scenario === "neutron_alarm"
-                                ? ui.toastCompleteNeutron
-                                : scenario === "medical_pass"
-                                    ? ui.toastCompleteMedical
-                                    : ui.toastCompleteGeneric;
+                isMysteryDrill
+                    ? (ui.toastCompleteMystery || ui.toastMysteryInjected)
+                    : scenario === "norm_eml"
+                        ? ui.toastCompleteNormEml
+                        : scenario === "extended_occupancy"
+                            ? ui.toastCompleteExtended
+                            : scenario === "clean_pass"
+                                ? ui.toastCompleteCleanPass
+                                : scenario === "neutron_alarm"
+                                    ? ui.toastCompleteNeutron
+                                    : scenario === "medical_pass"
+                                        ? ui.toastCompleteMedical
+                                        : ui.toastCompleteGeneric;
 
+            const defaultEstSeconds = scenario === "extended_occupancy" ? 10 : 4;
+            const estSeconds =
+                typeof res.estimatedDurationSeconds === "number" &&
+                Number.isFinite(res.estimatedDurationSeconds) &&
+                res.estimatedDurationSeconds >= 0
+                    ? Math.round(res.estimatedDurationSeconds)
+                    : defaultEstSeconds;
+
+            if (isMysteryDrill && estSeconds === 0) {
+                setMysteryTransitPending(false);
+                setActiveMysteryDrillId(pendingMysteryId);
+                setFeedbackBanner({ severity: "info", text: completionText });
+                setLiveAnnouncement(completionText);
+                dispatchSandboxRefreshEvents({ telemetry: true, events: true, resetForSandboxInjection: true });
+                onRefreshRequested();
+                return;
+            }
+
+            setActiveInjectScenario(scenario);
+            setTransitCountdownSec(estSeconds);
             setTransitInProgress(true);
             setFeedbackBanner({ severity: "info", text: inFlightText });
             setTimeout(() => {
@@ -625,7 +665,7 @@ export function useSandboxLifecycleControls({
             }, 600);
 
             const startedMs = Date.now();
-            const maxWaitMs = scenario === "extended_occupancy" ? 14_500 : 7_800;
+            const maxWaitMs = scenario === "extended_occupancy" ? 14_500 : isMysteryDrill ? 6_000 : 7_800;
             const minTransitMs = scenario === "extended_occupancy" ? 8_500 : 2_200;
             let finished = false;
             let followUpTimer: ReturnType<typeof setTimeout> | null = null;
@@ -635,6 +675,12 @@ export function useSandboxLifecycleControls({
                 finished = true;
                 clearInterval(pollTimer);
                 setTransitInProgress(false);
+                setTransitCountdownSec(null);
+                setActiveInjectScenario(null);
+                if (isMysteryDrill) {
+                    setMysteryTransitPending(false);
+                    setActiveMysteryDrillId(pendingMysteryId);
+                }
                 if (finalStatus?.sandboxMode) {
                     onStatusUpdated(finalStatus);
                 } else {
@@ -645,7 +691,7 @@ export function useSandboxLifecycleControls({
                     events: true,
                     resetForSandboxInjection: true,
                 });
-                setFeedbackBanner({ severity: "success", text: completionText });
+                setFeedbackBanner({ severity: isMysteryDrill ? "info" : "success", text: completionText });
                 setLiveAnnouncement(completionText);
                 followUpTimer = setTimeout(() => {
                     dispatchSandboxRefreshEvents({
@@ -688,6 +734,9 @@ export function useSandboxLifecycleControls({
             };
         } catch (err: any) {
             setTransitInProgress(false);
+            setTransitCountdownSec(null);
+            setActiveInjectScenario(null);
+            setMysteryTransitPending(false);
             setFeedbackBanner({
                 severity: "error",
                 text: err?.message ?? "Practice event injection failed.",
@@ -713,6 +762,9 @@ export function useSandboxLifecycleControls({
         busyAction,
         setBusyAction,
         transitInProgress,
+        transitCountdownSec,
+        activeInjectScenario,
+        mysteryTransitPending,
         hostStatus,
         hostBusy,
         hostStarting,

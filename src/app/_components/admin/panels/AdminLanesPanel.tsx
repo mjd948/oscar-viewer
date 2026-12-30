@@ -62,6 +62,7 @@ import {
     triggerBlobDownload,
     updateAdminLane,
 } from '@/lib/data/oscar/AdminApi';
+import { dispatchTrainingInteraction } from '@/lib/data/oscar/training/interactions';
 
 export interface AdminLanesPanelProps {
     locale: string;
@@ -94,6 +95,7 @@ export default function AdminLanesPanel({
     // Create lane modal state
     const [createOpen, setCreateOpen] = useState(false);
     const [newLaneName, setNewLaneName] = useState('');
+    const [newLaneUid, setNewLaneUid] = useState('');
     const [newRpmType, setNewRpmType] = useState('RAPISCAN');
     const [newRpmHost, setNewRpmHost] = useState('');
     const [newRpmPort, setNewRpmPort] = useState('1601');
@@ -187,6 +189,7 @@ export default function AdminLanesPanel({
             setEditingDetail(detail);
             setEditDraft(detail.config);
             setEditDirty(false);
+            dispatchTrainingInteraction({ type: 'eml-ocr-inspected' });
         } catch (err) {
             setError((err as Error)?.message || copy.loadError);
         } finally {
@@ -233,7 +236,9 @@ export default function AdminLanesPanel({
                 .split(',')
                 .map((s) => s.trim().toLowerCase())
                 .filter(Boolean);
+            const trimmedUid = newLaneUid.trim();
             const configPayload: Record<string, unknown> = {
+                ...(trimmedUid ? { uniqueID: trimmedUid } : {}),
                 operationalViewKeys,
                 laneOptionsConfig: newRpmHost.trim()
                     ? {
@@ -252,6 +257,7 @@ export default function AdminLanesPanel({
             );
             setCreateOpen(false);
             setNewLaneName('');
+            setNewLaneUid('');
             setNewRpmHost('');
             setNewViewsCsv('');
             const refreshed = await loadLanes();
@@ -347,6 +353,7 @@ export default function AdminLanesPanel({
         setError(null);
         try {
             await importLanesSpreadsheetCsv(csvFilename || 'config.csv', csvRawText);
+            dispatchTrainingInteraction({ type: 'csv-imported' });
             setCsvPreview(null);
             setCsvRawText('');
             setNotice({ severity: 'success', message: copy.csvImportedNotice });
@@ -986,6 +993,17 @@ export default function AdminLanesPanel({
                         onChange={(e) => setNewLaneName(e.target.value)}
                         slotProps={{
                             htmlInput: { 'data-testid': 'admin-lane-create-name' }
+                        }}
+                    />
+                    <TextField
+                        fullWidth
+                        size="small"
+                        label={copy.uniqueIdOptionalLabel || 'Unique ID (optional)'}
+                        placeholder={copy.uniqueIdOptionalPlaceholder || 'Auto-generated if left blank'}
+                        value={newLaneUid}
+                        onChange={(e) => setNewLaneUid(e.target.value)}
+                        slotProps={{
+                            htmlInput: { 'data-testid': 'admin-lane-create-uid' }
                         }}
                     />
                     <AdminDialogSelect

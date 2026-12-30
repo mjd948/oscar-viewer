@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.6.4 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.6.5 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -342,6 +342,22 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.6.5": {
+        "title": "OSCAR 4.6.5 (Empanada) — Quest-Grade Training Coach, Spatial Spotlight & Operational UX Polish",
+        "subtitle": "Delivers compact laptop-ready Training Coach chrome, viewport-level spatial spotlights, non-modal docked Admin dialogs, honest mastery verification, instant UPS/Health deep-link sync, and chart/table polish across all 11 languages.",
+        "items": {
+          "quest-grade-coach-and-spatial-spotlight": {
+            "title": "Quest-Grade Training Coach, Spatial Spotlight Portal & Docked Non-Modal Dialogs",
+            "summary": "Compacts the Training Coach chrome so active lab steps stay above the fold at 1366×768, adds a viewport-level spatial spotlight beacon with strict mutual exclusion, keeps Admin and Lights & Sound dialogs non-modal when docked side-by-side, fixes Blob-based Localized HTML Certificate printing, hardens Blind Mystery Alarm Triage (Code 4 NORM / Code 5 Declared Shipment, neutral defaults, transit settle), and enforces active-lab mastery verification across all 23 labs.",
+            "routeLabel": "Open Dashboard"
+          },
+          "health-ups-sync-and-operational-polish": {
+            "title": "Instant UPS/Health Sync, Chart Label Accuracy & Operational Refinements",
+            "summary": "Adds shared Navbar UPS status context with 0ms drill sync, suppresses duplicate UPS banners, distinguishes LOW_BATTERY and SHUTTING_DOWN posture chips, fixes /health?tab= deep-links and healthy-lane maintenance counts, fixes Gamma/Threshold arrival-order chart labels, adds Cargo UFF UUID lookup from the Event Log top bar, displays overflow tab counts, and renders Custom Dashboard toolbars cleanly inline.",
+            "routeLabel": "Open Host & Power Health"
+          }
+        }
+      },
       "4.6.4": {
         "title": "OSCAR 4.6.4 (Empanada) — Academy Cold-Start & Density Excellence, Interactive Drills & 11-Language PDF Manuals",
         "subtitle": "Cuts Academy cold-start time and per-trainee RAM, adds live seat/drain telemetry, interactive UPS, Health & Mystery Alarm drills, and 11-language Typst PDF manuals.",

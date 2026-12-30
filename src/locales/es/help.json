@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.6.4",
+      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.6.5",
       "dialogSubtitle": "Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.",
       "tabs": {
         "pages": "Páginas de consola",
@@ -342,6 +342,22 @@
       "viewWhatsNewAfterUpgradeBtn": "Recargar y ver novedades"
     },
     "releases": {
+      "4.6.5": {
+        "title": "OSCAR 4.6.5 (Empanada) — Coach de formación optimizado, foco espacial y mejoras operativas de UX",
+        "subtitle": "Ofrece un Coach compacto listo para portátiles, focos espaciales en toda la ventana, diálogos de administración no modales acoplados, verificación por dominio real, sincronización instantánea SAI/Salud y pulido operativo en los 11 idiomas.",
+        "items": {
+          "quest-grade-coach-and-spatial-spotlight": {
+            "title": "Coach de formación compacto, foco espacial y diálogos no modales acoplados",
+            "summary": "Compacta el Coach para mostrar los pasos del laboratorio sin desplazamiento a 1366×768, añade un foco espacial fijo con exclusión mutua estricta, mantiene los diálogos de Administración y Luces y Sonido no modales al acoplar el Coach, corrige la impresión HTML localizada mediante Blob, perfecciona el triaje a ciegas (Código 4 NORM / Código 5 Envío declarado) y limita la verificación automática al laboratorio activo en los 23 laboratorios.",
+            "routeLabel": "Abrir Panel"
+          },
+          "health-ups-sync-and-operational-polish": {
+            "title": "Sincronización instantánea de SAI/Salud, precisión en gráficos y mejoras operativas",
+            "summary": "Comparte el estado del SAI desde la barra superior con sincronización inmediata, evita banners duplicados, distingue estados de batería baja y apagado, corrige los enlaces profundos /health?tab= y el conteo de carriles saludables, corrige las etiquetas de gráficos Gamma/Umbral según el orden de llegada y añade búsqueda de UUID UFF desde el Registro de eventos.",
+            "routeLabel": "Abrir Salud de Host y Energía"
+          }
+        }
+      },
       "4.6.4": {
         "title": "OSCAR 4.6.4 (Empanada) — Arranque rápido y densidad de Academy, ejercicios interactivos y manuales PDF en 11 idiomas",
         "subtitle": "Reduce el arranque en frío y la RAM por alumno en Academy, añade telemetría de plazas/drenaje, simulacros de SAI, salud y alarma sorpresa, y manuales PDF Typst en 11 idiomas.",

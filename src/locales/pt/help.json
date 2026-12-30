@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.6.4",
+      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.6.5",
       "dialogSubtitle": "Referência em linguagem clara para fluxos de trabalho do console, relatórios multiformato e terminologia de portais de radiação.",
       "tabs": {
         "pages": "Páginas do Console",
@@ -342,6 +342,22 @@
       "viewWhatsNewAfterUpgradeBtn": "Recarregar e Ver Novidades"
     },
     "releases": {
+      "4.6.5": {
+        "title": "OSCAR 4.6.5 (Empanada) — Coach de Treinamento Compacto, Holofote Espacial e Refinos de UX",
+        "subtitle": "Entrega layout compacto pronto para laptops, holofote espacial em tela inteira, diálogos Admin não modais acoplados, verificação rigorosa de domínio, sincronização instantânea UPS/Saúde e melhorias em gráficos nos 11 idiomas.",
+        "items": {
+          "quest-grade-coach-and-spatial-spotlight": {
+            "title": "Coach Compacto, Portal de Holofote Espacial e Diálogos Não Modais Acoplados",
+            "summary": "Compacta o Coach para manter o laboratório ativo visível acima da dobra em 1366×768, adiciona holofote espacial com exclusão mútua estrita, mantém diálogos de Administração e Luzes e Som não modais quando acoplado, corrige a impressão HTML localizada via Blob, aprimora a Triagem Cega (Código 4 NORM / Código 5 Carga Declarada) e restringe a verificação automática ao laboratório ativo nos 23 laboratórios.",
+            "routeLabel": "Abrir Painel"
+          },
+          "health-ups-sync-and-operational-polish": {
+            "title": "Sincronização Instantânea UPS/Saúde, Precisão em Gráficos e Refinos Operacionais",
+            "summary": "Compartilha o estado do UPS na barra superior com sincronização instantânea e sem banners duplicados, distingue Bateria Fraca e Desligando, corrige links profundos /health?tab= e contagens de faixas saudáveis, corrige rótulos Gama/Limiar por ID de camada e adiciona busca de UUID Cargo UFF no Registro de Eventos.",
+            "routeLabel": "Abrir Saúde de Host e Energia"
+          }
+        }
+      },
       "4.6.4": {
         "title": "OSCAR 4.6.4 (Empanada) — Arranque e densidade da Academy, exercícios interativos e manuais PDF em 11 idiomas",
         "subtitle": "Reduz o arranque a frio e a RAM por formando na Academy, adiciona telemetria de lugares/drenagem, exercícios de UPS, saúde e alarme mistério, e 11 manuais PDF Typst.",

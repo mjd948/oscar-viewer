@@ -1,7 +1,20 @@
 "use client";
 
 import * as React from "react";
-import { Box, Button, Chip, MenuItem, Select, Stack, Typography } from "@mui/material";
+import {
+    Box,
+    Button,
+    Chip,
+    FormControl,
+    InputLabel,
+    MenuItem,
+    Select,
+    Stack,
+    Typography,
+} from "@mui/material";
+import EmojiEventsRoundedIcon from "@mui/icons-material/EmojiEventsRounded";
+import LiveTvRoundedIcon from "@mui/icons-material/LiveTvRounded";
+import ListAltRoundedIcon from "@mui/icons-material/ListAltRounded";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
@@ -55,16 +68,29 @@ export interface CoachActiveLabWorkspaceProps {
         label?: string;
         iconKey?: keyof typeof PLATFORM_ICONS;
     }>;
-    onSpotlight: (selector?: string, spotlightId?: string) => void;
+    onSpotlight: (selector?: string, spotlightId?: string, label?: string) => void;
     onNavigateForLab: (lab: TrainingLabDefinition) => void;
+    onNavigateRoute?: (route: string) => void;
     onActivateLab: (lab: TrainingLabDefinition) => void;
     onInject: (scenario: SandboxScenarioId, laneSlot?: 1 | 2) => void;
     onCopy: (value: string) => void;
     onToggleManualDone: (labId: string) => void;
     recordInteraction: (detail: TrainingInteractionEventDetail) => void;
+    transitInProgress?: boolean;
+    busyOccupancy?: boolean;
+    transitCountdownSec?: number | null;
+    activeInjectScenario?: SandboxScenarioId | null;
+    mysteryTransitPending?: boolean;
     activeMysteryDrillId?: string | null;
     mysteryGradeResult?: MysteryTriageGradeResult | null;
     onGradeMysteryDrill?: (code: number, secondaryStatus: string) => void;
+    trackComplete?: boolean;
+    activeTrackLabel?: string;
+    completedInTrackCount?: number;
+    trackTotalCount?: number;
+    onDownloadCertificate?: () => void;
+    nextTrackLabel?: string | null;
+    onSelectNextTrack?: () => void;
 }
 
 export function CoachActiveLabWorkspace({
@@ -85,24 +111,43 @@ export function CoachActiveLabWorkspace({
     resolvedSpotlights,
     onSpotlight,
     onNavigateForLab,
+    onNavigateRoute,
     onActivateLab,
     onInject,
     onCopy,
     onToggleManualDone,
     recordInteraction,
+    transitInProgress = false,
+    busyOccupancy = false,
+    transitCountdownSec = null,
+    activeInjectScenario = null,
+    mysteryTransitPending = false,
     activeMysteryDrillId,
     mysteryGradeResult,
     onGradeMysteryDrill,
+    trackComplete = false,
+    activeTrackLabel = "",
+    completedInTrackCount = 0,
+    trackTotalCount = 0,
+    onDownloadCertificate,
+    nextTrackLabel = null,
+    onSelectNextTrack,
 }: CoachActiveLabWorkspaceProps) {
     const videoDetailsRef = React.useRef<HTMLDetailsElement | null>(null);
     const coachVideoRef = React.useRef<HTMLVideoElement | null>(null);
     const [selectedVideoSlug, setSelectedVideoSlug] = React.useState<string>(activeLab.videoGuideSlug);
-    const [mysteryCode, setMysteryCode] = React.useState<number>(3);
-    const [mysterySecondary, setMysterySecondary] = React.useState<string>("COMPLETED");
+    const [mysteryCode, setMysteryCode] = React.useState<number | "">("");
+    const [mysterySecondary, setMysterySecondary] = React.useState<string>("");
 
     React.useEffect(() => {
         setSelectedVideoSlug(activeLab.videoGuideSlug);
     }, [activeLab.id, activeLab.videoGuideSlug]);
+
+    // Reset Mystery Drill selections back to neutral empty defaults on each new drill roll
+    React.useEffect(() => {
+        setMysteryCode("");
+        setMysterySecondary("");
+    }, [activeMysteryDrillId]);
 
     const allLabVideos = React.useMemo(() => {
         const slugs = [activeLab.videoGuideSlug, ...(activeLab.relatedVideoGuideSlugs ?? [])];
@@ -146,15 +191,83 @@ export function CoachActiveLabWorkspace({
 
     const verified = isLabVerified(activeLab);
     const done = isLabDone(activeLab);
+    const isVehicleScenario = (scenario: SandboxScenarioId): boolean =>
+        scenario === "gamma_alarm" ||
+        scenario === "medical_pass" ||
+        scenario === "norm_eml" ||
+        scenario === "extended_occupancy" ||
+        scenario === "neutron_alarm" ||
+        scenario === "clean_pass" ||
+        scenario === "mystery_triage";
+    const vehicleLaneBusy = transitInProgress || Boolean(busyOccupancy);
 
     return (
         <>
+            {!refresherMode && trackComplete && trackTotalCount > 0 && (
+                <Box
+                    data-testid="training-track-complete-banner"
+                    role="status"
+                    sx={{
+                        p: 1.1,
+                        mb: 1,
+                        borderRadius: 2,
+                        bgcolor: isDark ? "rgba(16, 185, 129, 0.16)" : "#ecfdf5",
+                        border: "1.5px solid",
+                        borderColor: isDark ? "#34d399" : "#10b981",
+                    }}
+                >
+                    <Stack direction="row" spacing={0.85} sx={{ alignItems: "flex-start" }}>
+                        <EmojiEventsRoundedIcon
+                            sx={{ color: isDark ? "#fbbf24" : "#d97706", fontSize: 22, mt: 0.15, flexShrink: 0 }}
+                            aria-hidden="true"
+                        />
+                        <Box sx={{ minInlineSize: 0, flex: 1 }}>
+                            <Typography variant="subtitle2" sx={{ fontWeight: 800, lineHeight: 1.25 }}>
+                                {ui.trackCompleteTitle(activeTrackLabel)}
+                            </Typography>
+                            <Typography variant="caption" sx={{ display: "block", color: "text.secondary", mt: 0.25, mb: 0.75, lineHeight: 1.35 }}>
+                                {ui.trackCompleteBody(completedInTrackCount, trackTotalCount)}
+                            </Typography>
+                            <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap" }}>
+                                {onDownloadCertificate && (
+                                    <Button
+                                        size="small"
+                                        variant="contained"
+                                        color="success"
+                                        disabled={busyAction}
+                                        startIcon={<DownloadRoundedIcon fontSize="small" />}
+                                        onClick={onDownloadCertificate}
+                                        data-testid="training-track-complete-download-btn"
+                                        sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.75rem", py: 0.3 }}
+                                    >
+                                        {ui.certificateButtonLabel}
+                                    </Button>
+                                )}
+                                {nextTrackLabel && onSelectNextTrack && (
+                                    <Button
+                                        size="small"
+                                        variant="outlined"
+                                        color="success"
+                                        disabled={busyAction}
+                                        onClick={onSelectNextTrack}
+                                        data-testid="training-track-complete-next-btn"
+                                        sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.75rem", py: 0.3 }}
+                                    >
+                                        {nextTrackLabel} →
+                                    </Button>
+                                )}
+                            </Stack>
+                        </Box>
+                    </Stack>
+                </Box>
+            )}
+
             {/* Active Lab Header Card */}
             <Box
                 data-testid="training-active-lab-card"
                 sx={{
-                    p: 1.25,
-                    mb: 1.25,
+                    p: 1,
+                    mb: 0.9,
                     borderRadius: 2,
                     bgcolor: isDark ? "#1e293b" : "#ffffff",
                     border: "1px solid",
@@ -312,7 +425,7 @@ export function CoachActiveLabWorkspace({
                                         <GpsFixedRoundedIcon sx={{ fontSize: "14px !important", opacity: 0.78 }} aria-hidden="true" />
                                     ) : undefined
                                 }
-                                onClick={() => onSpotlight(sp.selector, sp.id)}
+                                onClick={() => onSpotlight(sp.selector, sp.id, buttonLabel)}
                                 data-testid={spIdx === 0 ? "training-spotlight-btn" : `training-spotlight-btn-${sp.id}`}
                                 data-spotlight-id={sp.id}
                                 sx={{ textTransform: "none", fontSize: "0.76rem" }}
@@ -345,21 +458,32 @@ export function CoachActiveLabWorkspace({
 
                     {!refresherMode && activeLab.injectActions && activeLab.injectActions.length > 0 && (
                         <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap", mb: 1 }}>
-                            {activeLab.injectActions.map((act) => (
-                                <Button
-                                    key={act.scenario}
-                                    size="small"
-                                    variant="contained"
-                                    color="warning"
-                                    disabled={busyAction}
-                                    startIcon={<PlayArrowRoundedIcon fontSize="small" />}
-                                    onClick={() => onInject(act.scenario, act.laneSlot ?? 1)}
-                                    data-testid={`training-inject-${act.scenario}`}
-                                    sx={{ textTransform: "none", fontSize: "0.76rem" }}
-                                >
-                                    {act.label}
-                                </Button>
-                            ))}
+                            {activeLab.injectActions.map((act) => {
+                                const isVeh = isVehicleScenario(act.scenario);
+                                const isDisabled = busyAction || (isVeh && vehicleLaneBusy);
+                                const showCountdown =
+                                    isVeh &&
+                                    vehicleLaneBusy &&
+                                    transitCountdownSec !== null &&
+                                    transitCountdownSec > 0 &&
+                                    (activeInjectScenario === act.scenario || activeInjectScenario !== null);
+                                return (
+                                    <Button
+                                        key={act.scenario}
+                                        size="small"
+                                        variant="contained"
+                                        color="warning"
+                                        disabled={isDisabled}
+                                        startIcon={<PlayArrowRoundedIcon fontSize="small" />}
+                                        onClick={() => onInject(act.scenario, act.laneSlot ?? 1)}
+                                        data-testid={`training-inject-${act.scenario}`}
+                                        sx={{ textTransform: "none", fontSize: "0.76rem" }}
+                                    >
+                                        {act.label}
+                                        {showCountdown ? ` (${transitCountdownSec}s)` : ""}
+                                    </Button>
+                                );
+                            })}
                         </Stack>
                     )}
 
@@ -396,21 +520,41 @@ export function CoachActiveLabWorkspace({
                         )}
 
                     {activeLab.copySnippets && activeLab.copySnippets.length > 0 && (
-                        <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap", mb: 1 }}>
-                            {activeLab.copySnippets.map((snip) => (
-                                <Button
-                                    key={snip.label}
-                                    size="small"
-                                    variant="outlined"
-                                    color="inherit"
-                                    startIcon={<ContentCopyRoundedIcon fontSize="small" />}
-                                    onClick={() => onCopy(snip.value)}
-                                    sx={{ textTransform: "none", fontSize: "0.74rem" }}
-                                >
-                                    <span>{snip.label}:&nbsp;</span>
-                                    <code className="oscar-coach-code">{snip.value}</code>
-                                </Button>
-                            ))}
+                        <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap", mb: 1, minInlineSize: 0 }}>
+                            {activeLab.copySnippets.map((snip) => {
+                                const isLongSnippet = snip.value.length > 48;
+                                return (
+                                    <Button
+                                        key={snip.label}
+                                        size="small"
+                                        variant="outlined"
+                                        color="inherit"
+                                        title={`${snip.label}: ${snip.value}`}
+                                        startIcon={<ContentCopyRoundedIcon fontSize="small" sx={{ flexShrink: 0 }} />}
+                                        onClick={() => onCopy(snip.value)}
+                                        sx={{
+                                            textTransform: "none",
+                                            fontSize: "0.74rem",
+                                            maxInlineSize: "100%",
+                                            minInlineSize: 0,
+                                            textAlign: "start",
+                                            whiteSpace: isLongSnippet ? "normal" : "nowrap",
+                                            lineHeight: isLongSnippet ? 1.28 : undefined,
+                                            py: isLongSnippet ? 0.45 : undefined,
+                                            justifyContent: "flex-start",
+                                        }}
+                                    >
+                                        {isLongSnippet ? (
+                                            <span>{snip.label}</span>
+                                        ) : (
+                                            <>
+                                                <span style={{ flexShrink: 0 }}>{snip.label}:&nbsp;</span>
+                                                <code className="oscar-coach-code">{snip.value}</code>
+                                            </>
+                                        )}
+                                    </Button>
+                                );
+                            })}
                         </Stack>
                     )}
 
@@ -432,60 +576,129 @@ export function CoachActiveLabWorkspace({
                             <Typography variant="caption" sx={{ display: "block", color: "text.secondary", mb: 0.75, lineHeight: 1.35 }}>
                                 {ui.mysteryDrillDesc}
                             </Typography>
-                            <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
-                                <Button
-                                    size="small"
-                                    variant="contained"
-                                    color="primary"
-                                    disabled={busyAction}
-                                    startIcon={<PlayArrowRoundedIcon fontSize="small" />}
-                                    onClick={() => onInject("mystery_triage", 1)}
-                                    data-testid="training-inject-mystery_triage"
-                                    sx={{ textTransform: "none", fontSize: "0.74rem" }}
-                                >
-                                    {ui.mysteryDrillLaunchBtn}
-                                </Button>
+                            <Stack spacing={0.85}>
+                                <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
+                                    <Button
+                                        size="small"
+                                        variant="contained"
+                                        color="primary"
+                                        disabled={busyAction || vehicleLaneBusy}
+                                        startIcon={<PlayArrowRoundedIcon fontSize="small" />}
+                                        onClick={() => onInject("mystery_triage", 1)}
+                                        data-testid="training-inject-mystery_triage"
+                                        sx={{ textTransform: "none", fontSize: "0.74rem" }}
+                                    >
+                                        {ui.mysteryDrillLaunchBtn}
+                                        {mysteryTransitPending && transitCountdownSec !== null && transitCountdownSec > 0
+                                            ? ` (${transitCountdownSec}s)`
+                                            : ""}
+                                    </Button>
+                                    {(activeMysteryDrillId || mysteryTransitPending) && onNavigateRoute && (
+                                        <>
+                                            <Button
+                                                size="small"
+                                                variant="outlined"
+                                                color="info"
+                                                startIcon={<ListAltRoundedIcon fontSize="small" />}
+                                                onClick={() => {
+                                                    if (splitAdminOpen) onToggleSplitAdmin(false);
+                                                    recordInteraction({ type: "route-visited", route: "/event-log" });
+                                                    onNavigateRoute("/event-log");
+                                                }}
+                                                data-testid="training-mystery-inspect-event-log-btn"
+                                                sx={{ textTransform: "none", fontSize: "0.72rem" }}
+                                            >
+                                                {ui.mysteryDrillInspectLatestBtn}
+                                            </Button>
+                                            <Button
+                                                size="small"
+                                                variant="outlined"
+                                                color="info"
+                                                startIcon={<LiveTvRoundedIcon fontSize="small" />}
+                                                onClick={() => {
+                                                    if (splitAdminOpen) onToggleSplitAdmin(false);
+                                                    recordInteraction({ type: "route-visited", route: "/lane-view" });
+                                                    onNavigateRoute("/lane-view?name=DemoLane01");
+                                                }}
+                                                data-testid="training-mystery-watch-live-btn"
+                                                sx={{ textTransform: "none", fontSize: "0.72rem" }}
+                                            >
+                                                {ui.mysteryDrillWatchLiveBtn}
+                                            </Button>
+                                        </>
+                                    )}
+                                </Stack>
                                 {activeMysteryDrillId && (
-                                    <>
-                                        <Select
-                                            size="small"
-                                            value={mysteryCode}
-                                            onChange={(e) => setMysteryCode(Number(e.target.value))}
-                                            aria-label={ui.mysteryDrillCodeLabel}
-                                            data-testid="training-mystery-code-select"
-                                            sx={{ fontSize: "0.74rem", minWidth: 96, bgcolor: "background.paper" }}
-                                        >
-                                            <MenuItem value={1}>Code 1 (SNM)</MenuItem>
-                                            <MenuItem value={2}>Code 2 (Other)</MenuItem>
-                                            <MenuItem value={3}>Code 3 (Medical)</MenuItem>
-                                            <MenuItem value={4}>Code 4 (Industrial)</MenuItem>
-                                            <MenuItem value={5}>Code 5 (NORM)</MenuItem>
-                                            <MenuItem value={9999}>Code 9999 (EML)</MenuItem>
-                                        </Select>
-                                        <Select
-                                            size="small"
-                                            value={mysterySecondary}
-                                            onChange={(e) => setMysterySecondary(String(e.target.value))}
-                                            aria-label={ui.mysteryDrillSecondaryLabel}
-                                            data-testid="training-mystery-secondary-select"
-                                            sx={{ fontSize: "0.74rem", minWidth: 108, bgcolor: "background.paper" }}
-                                        >
-                                            <MenuItem value="NONE">NONE</MenuItem>
-                                            <MenuItem value="REQUESTED">REQUESTED</MenuItem>
-                                            <MenuItem value="COMPLETED">COMPLETED</MenuItem>
-                                        </Select>
+                                    <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center", pt: 0.25 }}>
+                                        <FormControl size="small" sx={{ minWidth: 168, flex: "1 1 155px" }}>
+                                            <InputLabel shrink id="training-mystery-code-label">
+                                                {ui.mysteryDrillCodeLabel}
+                                            </InputLabel>
+                                            <Select
+                                                labelId="training-mystery-code-label"
+                                                label={ui.mysteryDrillCodeLabel}
+                                                displayEmpty
+                                                value={mysteryCode === "" ? "" : String(mysteryCode)}
+                                                onChange={(e) => {
+                                                    const raw = String(e.target.value);
+                                                    setMysteryCode(raw === "" ? "" : Number(raw));
+                                                }}
+                                                data-testid="training-mystery-code-select"
+                                                sx={{ fontSize: "0.74rem", bgcolor: "background.paper" }}
+                                            >
+                                                <MenuItem value="">
+                                                    <em>{ui.mysteryDrillSelectCodePlaceholder}</em>
+                                                </MenuItem>
+                                                <MenuItem value="1">{ui.mysteryDrillCode1}</MenuItem>
+                                                <MenuItem value="2">{ui.mysteryDrillCode2}</MenuItem>
+                                                <MenuItem value="3">{ui.mysteryDrillCode3}</MenuItem>
+                                                <MenuItem value="4">{ui.mysteryDrillCode4}</MenuItem>
+                                                <MenuItem value="5">{ui.mysteryDrillCode5}</MenuItem>
+                                                <MenuItem value="9999">{ui.mysteryDrillCode9999}</MenuItem>
+                                            </Select>
+                                        </FormControl>
+                                        <FormControl size="small" sx={{ minWidth: 156, flex: "1 1 145px" }}>
+                                            <InputLabel shrink id="training-mystery-secondary-label">
+                                                {ui.mysteryDrillSecondaryLabel}
+                                            </InputLabel>
+                                            <Select
+                                                labelId="training-mystery-secondary-label"
+                                                label={ui.mysteryDrillSecondaryLabel}
+                                                displayEmpty
+                                                value={mysterySecondary}
+                                                onChange={(e) => setMysterySecondary(String(e.target.value))}
+                                                data-testid="training-mystery-secondary-select"
+                                                sx={{ fontSize: "0.74rem", bgcolor: "background.paper" }}
+                                            >
+                                                <MenuItem value="">
+                                                    <em>{ui.mysteryDrillSelectSecondaryPlaceholder}</em>
+                                                </MenuItem>
+                                                <MenuItem value="NONE">{ui.mysteryDrillSecondaryNone}</MenuItem>
+                                                <MenuItem value="REQUESTED">{ui.mysteryDrillSecondaryRequested}</MenuItem>
+                                                <MenuItem value="COMPLETED">{ui.mysteryDrillSecondaryCompleted}</MenuItem>
+                                            </Select>
+                                        </FormControl>
                                         <Button
                                             size="small"
                                             variant="outlined"
                                             color="success"
-                                            disabled={busyAction}
-                                            onClick={() => onGradeMysteryDrill(mysteryCode, mysterySecondary)}
+                                            disabled={
+                                                busyAction ||
+                                                transitInProgress ||
+                                                mysteryTransitPending ||
+                                                mysteryCode === "" ||
+                                                mysterySecondary === ""
+                                            }
+                                            onClick={() => {
+                                                if (mysteryCode === "" || mysterySecondary === "") return;
+                                                onGradeMysteryDrill(mysteryCode, mysterySecondary);
+                                            }}
                                             data-testid="training-mystery-grade-btn"
                                             sx={{ textTransform: "none", fontSize: "0.74rem", fontWeight: 700 }}
                                         >
                                             {ui.mysteryDrillCheckBtn}
                                         </Button>
-                                    </>
+                                    </Stack>
                                 )}
                             </Stack>
                             {mysteryGradeResult && (
@@ -501,7 +714,7 @@ export function CoachActiveLabWorkspace({
                                     }}
                                 >
                                     {mysteryGradeResult.passed ? ui.mysteryDrillPassPrefix : ui.mysteryDrillReviewPrefix}{" "}
-                                    ({mysteryGradeResult.revealedScenario}) — {mysteryGradeResult.rationale}
+                                    — {mysteryGradeResult.rationale}
                                 </Typography>
                             )}
                         </Box>
@@ -664,7 +877,8 @@ export function CoachActiveLabWorkspace({
                             width={1920}
                             height={1080}
                             controls
-                            preload="none"
+                            preload="metadata"
+                            poster={`/manual-screenshots/${activeLab.screenshotFile}`}
                             playsInline
                             data-testid="training-coach-video"
                         >

@@ -270,8 +270,17 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             .and("contain.text", "Auto-shutdown in");
         cy.get('[data-testid="training-coach-pitfalls"]').should("be.visible");
 
-        // Highlighting Dashboard icon verifies Lab 1.1 after a real user interaction
+        // Highlighting Dashboard icon alone does NOT verify Lab 1.1 (mastery-gated: requires real navigation)
         cy.get('[data-testid="training-spotlight-btn"]').click();
+        cy.get('[data-testid="training-active-lab-status"]').should("contain.text", "In Progress");
+        cy.get('[data-testid="oscar-spotlight-overlay"]').should("exist");
+
+        // Navigating to /event-log auto-verifies Lab 1.1
+        cy.window().then((win) => {
+            win.dispatchEvent(new CustomEvent("oscar:training-interaction", {
+                detail: { type: "route-visited", route: "/event-log" },
+            }));
+        });
         cy.get('[data-testid="training-active-lab-status"]').should("contain.text", "Auto-Verified");
 
         // Click Lab 1.2 Health & Faults (starts In Progress until trainee injects a fault/pass)
@@ -297,7 +306,8 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.get('[data-testid="training-coach-video"]')
             .should("have.attr", "width", "1920")
             .and("have.attr", "height", "1080")
-            .and("have.attr", "preload", "none");
+            .and("have.attr", "preload", "metadata")
+            .and("have.attr", "poster", "/manual-screenshots/18-viewer-dashboard.png");
         cy.get('[data-testid="training-coach-video"] track').should("have.length", VIDEO_GUIDE_CAPTION_LOCALES.length);
         cy.get('[data-testid="training-coach-video"] track[srclang="en"]')
             .should("have.attr", "kind", "captions")
@@ -405,7 +415,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        cy.contains("OSCAR 4.6.4 Operator Quick Guide & Glossary").should("be.visible");
+        cy.contains("OSCAR 4.6.5 Operator Quick Guide & Glossary").should("be.visible");
         cy.get('[data-testid="help-page-0-troubleshooting"] > summary').click();
         cy.get('[data-testid="help-page-0-troubleshooting"]').should("contain.text", "codec_name=h264");
         cy.get('[data-testid="help-page-2-troubleshooting"] > summary').click();
@@ -542,13 +552,18 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
 
     it("auto-navigates to /event-log on NORM Code 9999 injection, polls live completion, and supports Lab 3.5 loopback WebRelay", () => {
         let activePollCount = 0;
+        let injectedNeutron = false;
         cy.intercept("POST", "/sensorhub/oscar/sandbox/inject", (req) => {
+            if (req.body?.scenario === "neutron_alarm") {
+                injectedNeutron = true;
+            }
             req.reply({
                 statusCode: 200,
                 body: {
                     ok: true,
                     scenario: req.body.scenario,
                     laneSlot: 1,
+                    estimatedDurationSeconds: 1,
                     message:
                         req.body.scenario === "stage_webrelay_demo"
                             ? "Staged DemoLane01 with live loopback WebRelay-Quad (Primary 127.0.0.1:10180)."
@@ -572,9 +587,9 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
                         lanesWithCameraCount: 1,
                         lanesWithOcrCount: 1,
                         operationalViewCount: 1,
-                        totalOccupancies: activePollCount < 2 ? 1 : 2,
+                        totalOccupancies: activePollCount < 2 ? 1 : (injectedNeutron ? 3 : 2),
                         gammaAlarmCount: 2,
-                        neutronAlarmCount: 0,
+                        neutronAlarmCount: injectedNeutron ? 1 : 0,
                         emlCode9999Count: activePollCount < 2 ? 0 : 1,
                         extendedCode9998Count: 0,
                         activeFaultOrTamper: false,
@@ -653,11 +668,17 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.get('[data-testid="training-lab-chip-op-3"]').click();
         cy.get('[data-testid="current-route-readout"]').should("have.text", "/event-log");
 
-        // Injecting norm_eml shows in-flight status then Code 9999 completion explanation and auto-verifies Lab 1.5
+        // Injecting norm_eml alone shows Code 9999 completion but keeps Lab 1.5 In Progress until Neutron is also injected
         cy.get('[data-testid="training-inject-norm_eml"]').click();
         cy.wait("@injectCall");
         cy.contains("Simulating ~4s balanced 4-panel NORM cargo transit").should("be.visible");
         cy.contains("Code 9999: EML Non-Threat", { timeout: 6000 }).should("be.visible");
+        cy.get('[data-testid="training-active-lab-status"]').should("contain.text", "In Progress");
+
+        // Now inject Neutron Alarm -> Lab 1.5 Auto-Verifies
+        cy.get('[data-testid="training-inject-neutron_alarm"]').click();
+        cy.wait("@injectCall");
+        cy.contains("Neutron Alarm recorded", { timeout: 6000 }).should("be.visible");
         cy.get('[data-testid="training-active-lab-status"]').should("contain.text", "Auto-Verified");
     });
 
@@ -793,8 +814,9 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        expect(CURRENT_WHATS_NEW_RELEASE_ID).to.equal("4.6.4");
+        expect(CURRENT_WHATS_NEW_RELEASE_ID).to.equal("4.6.5");
         cy.get('[data-testid="help-whats-new-panel"]').should("be.visible");
+        cy.get('[data-testid="whats-new-release-4.6.5"]').should("be.visible");
         cy.get('[data-testid="whats-new-release-4.6.4"]').should("be.visible");
         cy.get('[data-testid="whats-new-release-4.6.3"]').should("be.visible");
         cy.get('[data-testid="whats-new-release-4.5.24"]').should("be.visible");
@@ -942,7 +964,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        cy.contains("OSCAR 4.6.4 Operator Quick Guide & Glossary").should("be.visible");
+        cy.contains("OSCAR 4.6.5 Operator Quick Guide & Glossary").should("be.visible");
         cy.contains("Bulk Triage toolbar").should("be.visible");
         cy.contains("technical code footer chip").should("be.visible");
         cy.contains("/extensions?tab=diagnostics").should("be.visible");
@@ -969,7 +991,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.get('[data-testid="help-glossary-37-guide-11"]').should("be.visible");
 
         cy.get('[data-testid="set-v411-help-locale-es"]').click({ force: true });
-        cy.contains("Guía rápida y glosario del operador de OSCAR 4.6.4").should("be.visible");
+        cy.contains("Guía rápida y glosario del operador de OSCAR 4.6.5").should("be.visible");
         cy.contains("Indicadores de mantenimiento (20 integrados) y reactivación inteligente").should("be.visible");
         cy.contains("Consola de administración del host sin SSH").should("be.visible");
         cy.contains("Calidad adaptativa de vídeo en directo").should("be.visible");
@@ -991,7 +1013,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.contains("Triaje masivo").should("be.visible");
 
         cy.get('[data-testid="set-v411-help-locale-fr"]').click({ force: true });
-        cy.contains("Guide rapide opérateur et glossaire OSCAR 4.6.4").should("be.visible");
+        cy.contains("Guide rapide opérateur et glossaire OSCAR 4.6.5").should("be.visible");
         cy.contains("Tri groupé").should("be.visible");
         cy.get('[data-testid="help-tab-whats-new"]').click();
         cy.get('[data-testid="whats-new-release-4.3.3"]')
@@ -1013,7 +1035,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.contains("Qualité vidéo adaptative en direct").should("be.visible");
 
         cy.get('[data-testid="set-v411-help-locale-el"]').click({ force: true });
-        cy.contains("Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.6.4").should("be.visible");
+        cy.contains("Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.6.5").should("be.visible");
         cy.contains("Δείκτες συντήρησης (20 ενσωματωμένοι) & έξυπνη επανενεργοποίηση").should("be.visible");
         cy.contains("Κονσόλα διαχείρισης κεντρικού υπολογιστή χωρίς SSH").should("be.visible");
         cy.contains("Προσαρμοστική ποιότητα ζωντανού βίντεο").should("be.visible");
@@ -2275,6 +2297,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
                     message: "Injected",
                     drillId: req.body?.scenario === "mystery_triage" ? "drill-464-1" : undefined,
                     hidden: req.body?.scenario === "mystery_triage",
+                    estimatedDurationSeconds: req.body?.scenario === "mystery_triage" ? 0 : undefined,
                 },
             });
         }).as("injectDrill");
@@ -2341,18 +2364,27 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             .should("be.visible")
             .and("contain.text", "Scheduled v4.6.4 image refresh");
 
-        // Blind Mystery Alarm Triage inside op-2
+        // Blind Mystery Alarm Triage inside op-2: neutral empty defaults, Code 4 (NORM) / Code 5 (Declared Shipment), zero snake_case leak
         cy.get('[data-testid="training-lab-chip-op-2"]').click();
         cy.get('[data-testid="training-mystery-drill-card"]').should("be.visible");
         cy.get('[data-testid="training-inject-mystery_triage"]').click();
         cy.wait("@injectDrill").then(() => {
             expect(injectedScenarios).to.include("mystery_triage");
         });
+        cy.get('[data-testid="training-mystery-inspect-event-log-btn"]').should("be.visible");
+        cy.get('[data-testid="training-mystery-watch-live-btn"]').should("be.visible");
+        cy.get('[data-testid="training-mystery-grade-btn"]').should("be.disabled");
         cy.get('[data-testid="training-mystery-code-select"]').click();
-        cy.contains('[role="option"]', "Code 5 (NORM)").click();
-        cy.get('[data-testid="training-mystery-grade-btn"]').click();
+        cy.contains('[role="option"]', "Code 5 (Declared Shipment)").should("be.visible");
+        cy.contains('[role="option"]', "Code 4 (NORM)").click();
+        cy.get('[data-testid="training-mystery-grade-btn"]').should("be.disabled");
+        cy.get('[data-testid="training-mystery-secondary-select"]').click();
+        cy.contains('[role="option"]', "None").click();
+        cy.get('[data-testid="training-mystery-grade-btn"]').should("not.be.disabled").click();
         cy.wait("@gradeMystery");
-        cy.get('[data-testid="training-mystery-grade-result"]').should("contain.text", "K-40");
+        cy.get('[data-testid="training-mystery-grade-result"]')
+            .should("contain.text", "K-40")
+            .and("not.contain.text", "norm_eml");
 
         // Multi-video switcher chips & live Supervisor Health diagnostic seeder
         cy.get('[data-testid="training-track-btn-supervisor"]').click();
@@ -2382,6 +2414,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.get('[data-testid="training-import-progress-btn"]').should("be.visible");
         cy.get('[data-testid="training-download-certificate-btn"]').click();
         cy.wait("@downloadCert464").then(() => {
+            expect(capturedCertPayload.totalVisibleLabs).to.equal(23);
             const upsEntry = capturedCertPayload.completedLabs.find((l: any) => l.canonicalId === "spec-ups-offline");
             expect(upsEntry, "spec-ups-offline entry in certificate payload").to.exist;
             expect(upsEntry.canonicalTitle).to.be.a("string").and.not.be.empty;

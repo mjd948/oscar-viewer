@@ -17,6 +17,7 @@ import {
     WebRelayControlCommand,
     WebRelayOperatingMode,
 } from '@/lib/data/oscar/WebRelayApi';
+import { dispatchTrainingInteraction } from '@/lib/data/oscar/training/interactions';
 import './LaneWebRelayDialog.css';
 
 export interface LaneWebRelayDialogProps {
@@ -73,6 +74,9 @@ export default function LaneWebRelayDialog({
     const dialogRef = useRef<HTMLDialogElement | null>(null);
 
     const [lanes, setLanes] = useState<LaneWebRelayStatusEntry[]>([]);
+    const [coachDocked, setCoachDocked] = useState<boolean>(() =>
+        typeof document !== 'undefined' && document.documentElement.dataset.oscarCoachDocked === 'true',
+    );
     const [selectedLaneUid, setSelectedLaneUid] = useState<string>('');
     const [draft, setDraftState] = useState<FormDraft>(() => buildDraftFromLane(undefined));
     const dirtyDraftRef = useRef(false);
@@ -154,6 +158,17 @@ export default function LaneWebRelayDialog({
     }, [onClose]);
 
     useEffect(() => {
+        if (typeof document === 'undefined') return;
+        const root = document.documentElement;
+        const sync = () => setCoachDocked(root.dataset.oscarCoachDocked === 'true');
+        sync();
+        if (typeof MutationObserver === 'undefined') return;
+        const observer = new MutationObserver(sync);
+        observer.observe(root, { attributes: true, attributeFilter: ['data-oscar-coach-docked'] });
+        return () => observer.disconnect();
+    }, []);
+
+    useEffect(() => {
         const dialog = dialogRef.current;
         if (!dialog) return;
         if (open) {
@@ -162,14 +177,42 @@ export default function LaneWebRelayDialog({
             setErrorMessage('');
             setHostValidationError(false);
             setShowPassword(false);
-            if (!dialog.open) {
-                dialog.showModal();
+            if (coachDocked) {
+                if (dialog.open) {
+                    dialog.close();
+                }
+                try {
+                    dialog.show();
+                } catch {
+                    dialog.setAttribute('open', '');
+                }
+            } else {
+                if (dialog.open) {
+                    dialog.close();
+                }
+                try {
+                    dialog.showModal();
+                } catch {
+                    dialog.setAttribute('open', '');
+                }
             }
             void loadStatus(true, initialLaneNameOrUid);
         } else if (dialog.open) {
             dialog.close();
         }
-    }, [open, initialLaneNameOrUid, loadStatus]);
+    }, [open, initialLaneNameOrUid, loadStatus, coachDocked]);
+
+    useEffect(() => {
+        if (!open || !coachDocked || typeof window === 'undefined') return;
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                dialogRef.current?.close();
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [open, coachDocked]);
 
     const handleLaneSelectChange = (evt: React.ChangeEvent<HTMLSelectElement>) => {
         const nextUid = evt.target.value;
@@ -194,6 +237,7 @@ export default function LaneWebRelayDialog({
             });
             setLanes(res.lanes);
             onUpdated?.(res.lanes);
+            dispatchTrainingInteraction({ type: 'webrelay-coil-tested' });
             if (res.lane?.lastActionSummary) {
                 setStatusMessage(res.lane.lastActionSummary);
             }
@@ -226,6 +270,7 @@ export default function LaneWebRelayDialog({
                 username: draft.username.trim(),
                 password: draft.password,
             });
+            dispatchTrainingInteraction({ type: 'webrelay-coil-tested' });
             setStatusMessage(
                 t('webrelayTestSuccess', {
                     host: res.host,
@@ -283,6 +328,7 @@ export default function LaneWebRelayDialog({
             setLanes(res.lanes);
             setDraftState(buildDraftFromLane(res.lane));
             onUpdated?.(res.lanes);
+            dispatchTrainingInteraction({ type: 'webrelay-coil-tested' });
             setStatusMessage(t('webrelaySavedSuccess', { lane: res.lane.laneName }));
         } catch (err: any) {
             setErrorMessage(err?.message || 'Unable to save WebRelay settings');
@@ -373,12 +419,22 @@ export default function LaneWebRelayDialog({
     );
 
     return (
-        <dialog
-            ref={dialogRef}
-            className="lane-webrelay-dialog"
-            aria-labelledby={titleId}
-            data-testid="lane-webrelay-dialog"
-        >
+        <>
+            {open && coachDocked && (
+                <div
+                    className="lane-webrelay-docked-backdrop"
+                    data-testid="lane-webrelay-docked-backdrop"
+                    aria-hidden="true"
+                    onClick={() => dialogRef.current?.close()}
+                />
+            )}
+            <dialog
+                ref={dialogRef}
+                className={coachDocked ? 'lane-webrelay-dialog is-coach-docked' : 'lane-webrelay-dialog'}
+                aria-labelledby={titleId}
+                data-testid="lane-webrelay-dialog"
+                data-coach-docked={coachDocked ? 'true' : undefined}
+            >
             <div className="lane-webrelay-header">
                 <div>
                     <h2 id={titleId} className="lane-webrelay-title">
@@ -957,5 +1013,6 @@ export default function LaneWebRelayDialog({
                 </form>
             </div>
         </dialog>
+        </>
     );
 }

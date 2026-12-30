@@ -515,7 +515,8 @@
     "cancelledBanner": "قطار میں موجود اپ گریڈ کا انتظار بحفاظت منسوخ کر دیا گیا۔ طے شدہ بیک اپ فعال ہیں اور OSCAR ابھی ورژن {cur} پر چل رہا ہے۔"
   },
   "overflowTabs": {
-    "defaultMoreLabel": "مزید ٹیبز"
+    "defaultMoreLabel": "مزید ٹیبز",
+    "moreShortLabel": "مزید"
   },
   "sopExtension": {
     "statusCardTitle": "فعال ادارتی SOP اور ٹرائج پلے بک",
@@ -1044,6 +1045,8 @@
     "stateDegraded": "متاثرہ",
     "configSavedConnectionFailedNotice": "ترتیبات محفوظ ہو گئیں، لیکن ڈیوائس کنکشن ناکام رہا: {error}",
     "configSavedInitializingNotice": "ترتیبات محفوظ ہو گئیں۔ ڈیوائس کنکشن ابھی شروع ہو رہا ہے — کیفیت خودکار طور پر تازہ ہو جائے گی۔",
-    "configSavedDeviceOfflineNotice": "ترتیبات محفوظ ہو گئیں، لیکن ایک یا زیادہ ڈیوائسز فی الحال آف لائن ہیں۔"
+    "configSavedDeviceOfflineNotice": "ترتیبات محفوظ ہو گئیں، لیکن ایک یا زیادہ ڈیوائسز فی الحال آف لائن ہیں۔",
+    "uniqueIdOptionalLabel": "منفرد شناختی کوڈ (اختیاری)",
+    "uniqueIdOptionalPlaceholder": "خالی چھوڑنے پر خودکار طور پر بنے گا"
   }
 }

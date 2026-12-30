@@ -34,7 +34,7 @@ export const SPECIALTY_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         isAutoVerified: (v, ix) =>
             v.cargoUffEnabled &&
             v.cargoUffIndexedCount >= 1 &&
-            (ix.openedCargoXray || ix.downloadedSamples.includes("sample-cargo-uff3.uff")),
+            ix.openedCargoXray,
     }),
     defineTrainingLab({
         id: "op-4",
@@ -62,16 +62,7 @@ export const SPECIALTY_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                 ix.baselineAdjudicatedWithEvidenceCount !== null
                     ? v.adjudicatedWithEvidenceCount > ix.baselineAdjudicatedWithEvidenceCount
                     : v.adjudicatedWithEvidenceCount >= 1;
-            const humanAdjWithVehicleId =
-                ix.baselineOperatorAdjudicatedCount !== null
-                    ? v.operatorAdjudicatedCount > ix.baselineOperatorAdjudicatedCount &&
-                      v.adjudicatedWithVehicleIdCount >= 1
-                    : v.operatorAdjudicatedCount >= 1 && v.adjudicatedWithVehicleIdCount >= 1;
-            const tookAction =
-                ix.downloadedSamples.includes("sample-cs137-co60.n42") ||
-                ix.visitedRoutes.includes("/event-details") ||
-                ix.visitedRoutes.includes("/alarm-transfer");
-            return tookAction && (evidenceIncreased || humanAdjWithVehicleId);
+            return evidenceIncreased || ix.visitedRoutes.includes("/alarm-transfer");
         },
     }),
     defineTrainingLab({
@@ -121,9 +112,7 @@ export const SPECIALTY_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         spotlightSelector: '[data-testid^="webrelay-open-lane-"], [data-testid="webrelay-open-header-btn"], [data-testid="lane-view-webrelay-btn"]',
         spotlightLabel: "Highlight Lane Lights & Sound Button",
         isAutoVerified: (v, ix) =>
-            (v.webRelayOnlineCount ?? 0) >= 1 &&
-            (ix.injectedScenarios.includes("stage_webrelay_demo") ||
-                ix.visitedRoutes.includes("/health")),
+            (v.webRelayOnlineCount ?? 0) >= 1 && ix.testedWebRelayCoil,
     }),
     defineTrainingLab({
         id: "adm-eml-ocr",
@@ -144,7 +133,8 @@ export const SPECIALTY_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         ],
         spotlightSelector: '[data-testid="training-toggle-split-admin"], [data-testid="training-refresher-admin-link"]',
         spotlightLabel: "Highlight Split-Pane Admin Button",
-        isAutoVerified: (v, ix) => v.lanesWithOcrCount >= 1 && ix.openedSplitAdmin,
+        isAutoVerified: (_v, ix) =>
+            ix.visitedRoutes.includes("/extensions"),
     }),
     defineTrainingLab({
         id: "sup-federation",
@@ -189,7 +179,7 @@ export const SPECIALTY_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         spotlightLabel: "Highlight Runtime Extensions Icon",
         isAutoVerified: (v, ix) =>
             ix.visitedRoutes.includes("/extensions") &&
-            (v.offlineMapActive || v.policyPackActive || Boolean(v.sopPackActive) || ix.openedSopPlaybook),
+            (v.offlineMapActive || v.policyPackActive || Boolean(v.sopPackActive)),
     }),
     defineTrainingLab({
         id: "op-custom-dashboards",
@@ -238,8 +228,6 @@ export const SPECIALTY_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         isAutoVerified: (v, ix) =>
             Boolean(v.upsDrillTriggered) ||
             ix.injectedScenarios.includes("ups_on_battery") ||
-            ix.injectedScenarios.includes("ups_low_battery") ||
-            (ix.openedSopPlaybook &&
-                (ix.visitedRoutes.includes("/health") || ix.visitedRoutes.includes("/alarm-transfer"))),
+            ix.injectedScenarios.includes("ups_low_battery"),
     }),
 ];

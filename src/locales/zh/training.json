@@ -145,7 +145,25 @@
     "toastCompleteMedical": "医用同位素通行已记录于 DemoLane01 第 1 行！打开加粗报警行，对照组织 SOP 并按代码 3 处置。",
     "toastCompleteGeneric": "新报警已记录于 DemoLane01 第 1 行！点击表中加粗报警行以查看 5 张抓拍并提交处置。",
     "spotlightStageWebRelayHint": "请先点击下方“准备 DemoLane01 + 本地 WebRelay”，以便在健康状态（/health）中显示通道。",
-    "spotlightOpenRouteHint": "请先打开 {route}，使高亮控件在屏幕上可见。"
+    "spotlightOpenRouteHint": "请先打开 {route}，使高亮控件在屏幕上可见。",
+    "certificatePrintNowBtn": "打印证书",
+    "trackCompleteTitle": "{trackLabel} 已全部完成！",
+    "trackCompleteBody": "您已完成本路线 {done}/{total} 项实验。立即下载单页 PDF 培训完成记录。",
+    "mysteryDrillSelectCodePlaceholder": "选择处置代码…",
+    "mysteryDrillSelectSecondaryPlaceholder": "选择二次查验状态…",
+    "mysteryDrillCode1": "代码 1（SNM 特殊核材料）",
+    "mysteryDrillCode2": "代码 2（其他真实警报）",
+    "mysteryDrillCode3": "代码 3（医用同位素）",
+    "mysteryDrillCode4": "代码 4（NORM 天然放射性）",
+    "mysteryDrillCode5": "代码 5（已申报货物）",
+    "mysteryDrillCode9999": "代码 9999（EML 非威胁）",
+    "mysteryDrillSecondaryNone": "无",
+    "mysteryDrillSecondaryRequested": "已请求",
+    "mysteryDrillSecondaryCompleted": "已完成",
+    "mysteryDrillInspectLatestBtn": "查看最新通行（/event-log）",
+    "mysteryDrillWatchLiveBtn": "查看实时通道",
+    "toastTransitMystery": "正在 DemoLane01 上模拟约 4 秒盲测告警通行 — 请观察实时通道遥测...",
+    "toastCompleteMystery": "DemoLane01 盲测告警通行已完成 — 请查看遥测曲线、视频和事件日志证据，然后在下方提交研判评分。"
   },
   "tracks": {
     "operator": {
@@ -206,7 +224,7 @@
         "明明有车辆通行，仪表板（`/`）却显示为空：常规正常通行和无害的 `代码 9999` NORM 通行会刻意不显示在仪表板上，以便操作员专注于待处置的有效报警。请打开事件（`/event-log`）查看全部通行记录。",
         "屏幕上缺少部分通道：请检查顶部栏的范围视图选择器 — 您的工作站或账号（`allowedViews`）可能被限定在单个闸口。"
       ],
-      "objectiveSummary": "熟悉控制台导航、角色权限与设置中的告警选项，并确认至少有 1 条在线通道。",
+      "objectiveSummary": "在 DemoLane01 在线时访问事件日志 (/event-log)、健康状态 (/health)、用户 (/users) 或地图 (/map)。",
       "spotlightLabels": {
         "dashboard": "高亮显示仪表板图标",
         "events": "高亮显示事件图标",
@@ -220,10 +238,10 @@
       "screenshotCaption": "实时仪表板与健康状态界面，展示在线 RPM/摄像头磁贴以及活跃探测器故障指示器。",
       "whyItMatters": "在信赖通道的正常通行放行结果之前，操作员必须检查健康状态 {{icon:health}}（心电脉冲监测图标）和仪表板 {{icon:dashboard}}（四宫格图标），确认 RPM 与通道摄像头均处于在线状态，且不存在伽马高/低本底、中子高本底或防拆故障。",
       "steps": [
-        "打开健康状态 {{icon:health}}（`/health`，左侧导航栏中的心电脉冲监测图标）或仪表板 {{icon:dashboard}}（`/`，四宫格图标），确认 `DemoLane01` 的 Rapiscan RPM 与摄像头均显示在线 — 您也可以随时点击帮助 {{icon:help}}（顶部右侧栏的圆圈 `?` 图标）查阅快速参考指南。",
-        "点击下方的“注入伽马高本底故障”或“注入防拆报警”，观察健康状态 {{icon:health}} 立即标红显示探测器故障徽章（并务必牢记：存在故障的通道在完成检查或排除故障前，绝不可安全放行车辆）。",
-        "点击“清除故障”以恢复正常本底（`GB` / `TC`），随后点击“注入正常通行”生成一段约 4 秒的无报警车辆通行流，并验证其出现在事件 {{icon:events}}（`/event-log`）第 1 行且状态为 `无`（同时不会打断仪表板的报警队列）。",
-        "点击通道行上任意橙色或琥珀色的维护徽章 — 或切换至 `/health` 上的“维护问题”标签页 — 即可在升级上报给主管或技术员之前，以您当前使用的语言查阅通俗易懂的诊断指引。"
+        "打开健康状态 {{icon:health}} (/health) 或仪表板 {{icon:dashboard}} (/)，确认 DemoLane01 的 RPM 和摄像头均处于在线状态。",
+        "点击下方的“注入高伽马故障”或“注入防拆告警”，观察健康状态 {{icon:health}} 上的红色故障徽章。",
+        "点击“清除故障”恢复正常本底，再点击“注入正常通行”，在事件日志 {{icon:events}} (/event-log；必要时切换`最新优先`) 第 1 行确认记录且未打扰仪表板。",
+        "点击任意通道的维护徽章或打开 /health 的维护问题标签页（或帮助 {{icon:help}} ?）查看通俗处置建议。"
       ],
       "keyTerms": [
         {
@@ -245,9 +263,9 @@
       ],
       "commonPitfalls": [
         "注入“正常通行”后自动跳转至事件（`/event-log`）而非仪表板（`/`）：这是预期行为，因为常规无报警通行不会干扰活跃的仪表板报警队列。",
-        "健康通道上出现 `故障 - 超时占用`（`Fault - Extended Occupancy`）：这是因为卡车在通道内停留或缓行超过了 `extendedOccupancyThresholdMinutes`（默认 1 分钟）；车辆驶离通道后该状态会自动清除。"
+        "正常通道出现`故障 - 超时占用`：车辆在门架内停留超过`超时占用阈值`（默认 1 分钟），车辆驶离后自动清除。"
       ],
-      "objectiveSummary": "确认至少 1 条通道在线且至少记录 1 条通行事件。",
+      "objectiveSummary": "在 DemoLane01 上注入高伽马或防拆故障，然后点击清除故障恢复在线状态。",
       "injectActionLabels": [
         "注入伽马高本底故障",
         "注入防拆报警",
@@ -266,9 +284,9 @@
       "screenshotCaption": "实时通道视图波形与摄像头画面，配合地图（/map）上的地理配准固定通道与移动探测器 GPS 轨迹。",
       "whyItMatters": "在核查正在进行的通行事件或追踪移动辐射巡检人员（`RS-350` / `OSCAR-MIKE`）时，通道视图（`/lane-view`）可让您同步查看 1 Hz 伽马/中子计数曲线、实时 HLS 摄像头视频流及原始每日数据文件记录，而地图 {{icon:map}}（`/map`）则将所有固定通道与移动 GPS 轨迹一目了然地呈现出来。",
       "steps": [
-        "打开通道视图（`/lane-view`，或点击仪表板 {{icon:dashboard}} 上的任意通道磁贴）并在下方注入一次实时伽马报警，实时观察 1 Hz 伽马/中子计数率曲线跃升至 NSIGMA 阈值之上，同时对照实时 HLS 摄像头视频流。",
-        "切换启用“显示单个探测器”以查看哪个立柱探测面板（`G1–G4` / `N1–N2`）记录到最高计数（有助于精确定位放射源在卡车上的位置）；如需将叠加曲线拆分为独立纵轴的堆叠图表，可试用“分图显示（无障碍模式）”。向下滚动还可阅读实时原始每日数据文件行（`GB`、`GS`、`GA`、`GX`）。",
-        "打开地图 {{icon:map}}（`/map`，左侧导航栏中的地图图钉图标），查看按实时状态以绿/红/橙三色编码的地理配准通道标点，切换离线 `.pmtiles` 底图或上传的站点平面图图层，并点击任意移动探测器巡检单元（`RS-350` / `OSCAR-MIKE`）追踪其 GPS 轨迹点、热点标记以及 `/lane-view` 中的 1,024 道伽马能谱。"
+        "打开实时通道视图 (/lane-view) 并点击下方“注入实时伽马峰值”，观察 1 Hz 伽马/中子曲线越过`阈值`线并与 HLS 实时视频同步。",
+        "切换`伽马探测器`查看触发峰值柱体，尝试`分离图表（无障碍）`堆叠视图，并查看下方原始`RPM 报文`。",
+        "打开地图 {{icon:map}} (/map) 查看固定通道图标并切换离线 `.pmtiles` 或站点平面图（如需配置移动探测巡检，请学习专项实验 S.3）。"
       ],
       "keyTerms": [
         {
@@ -307,9 +325,9 @@
       "screenshotCaption": "仪表板快速预览抽屉，展示 5 张保留的 JPEG 关键帧、计数曲线、共享未读状态与处置代码选择器。",
       "whyItMatters": "每一条未被抑制的伽马或中子报警在仪表板 {{icon:dashboard}} 上都会在所有闸口值班亭同步保持加粗及共享未读圆点标记，直到操作员核查完计数曲线与 5 张保留的摄像头关键帧并提交可审计的处置代码。",
       "steps": [
-        "如需在 `DemoLane01` 上生成新的点源报警，请点击下方的“注入伽马报警”。在仪表板 {{icon:dashboard}}（`/`）上体验共享队列控件：时间范围预设（`15m`、`1h`、`24h`、`15d`）、`仅看未读` 开关、`确认所选` / `全部确认`（仅在各值班亭同步标记为已读，而不执行研判），以及设置 {{icon:settings}} 中的提示音/横幅开关。",
-        "点击加粗显示的报警行打开快速复核抽屉（或进入完整事件详情页）。核查跃升至 NSIGMA 阈值以上的伽马计数曲线，并逐一翻看全部 5 张均匀采样的保留 JPEG 摄像头关键帧（`frame-01.jpg`–`frame-05.jpg`）。",
-        "选择匹配的处置代码（1 查获违禁品、2 其他真实报警、3 医用同位素、4 NORM、5 已申报放射源货物、6 现场查验阴性、7 RIID/ASP 仅本底、8 其他误报、9 授权测试/维护/培训、10 未经授权活动、11 其他——随时可展开下方机构 SOP 参考），设置复检状态并提交研判。"
+        "点击下方“注入伽马告警”或“注入医用通行（代码 3）”，并在仪表板 {{icon:dashboard}} (/) 体验时间筛选、仅看未读与确认操作。",
+        "点击加粗的告警行打开事件预览或事件详情，查看计数曲线并浏览保留的摄像头关键帧（最多 5 张 JPEG 关键帧）。",
+        "选择匹配的处置代码（1 违禁品、2 其他真实、3 医用同位素、4 NORM、5 已申报货物、6 物理检查阴性、7 RIID/ASP 仅本底、8 其他误报、9 授权测试/维护/培训、10 未经授权活动、11 其他），设置二次查验并填写备注后点击提交。"
       ],
       "keyTerms": [
         {
@@ -376,7 +394,7 @@
         "误以为 EML `代码 9999` 或 `代码 9998` 事件被系统删除了：它们绝不会被删除 — 它们均永久记录在事件（`/event-log`）中，并纳入所有站点、通道及研判报告供主管审计。",
         "人工复核覆盖规则：如现场情报有需要，操作员或主管随时可在 `/event-log` 中打开任意 `代码 9999` 或 `代码 9998` 事件并提交人工研判覆盖。"
       ],
-      "objectiveSummary": "观察并确认至少 1 条自动处置记录 代码 9999 或 代码 9998。",
+      "objectiveSummary": "注入一次 NORM（代码 9999）或超时占用（代码 9998）通行，并注入一次中子告警以验证其绝不自动放行。",
       "injectActionLabels": [
         "注入分布式 NORM（代码 9999）",
         "注入超时滞留（代码 9998）",
@@ -453,7 +471,7 @@
         "试图在 60 天前的旧报警中查看全部 5 张 JPEG 帧：超过 30 天后，OSCAR 会清理第 1、2、4、5 帧以节省磁盘容量，同时保留中点关键帧（`frame-03.jpg`）及全部辐射、OCR 与能谱记录。",
         "请记住人工研判属于只追加（append-only）审计追踪 — 提交主管复核只会追加带时间戳的修订记录，绝不会抹除原始操作员的录入内容。"
       ],
-      "objectiveSummary": "熟悉事件多条件筛选、每日数据文件/能谱审计详情以及证据留存规则。",
+      "objectiveSummary": "在本实验处于激活状态时，在 /event-log 审计历史事件并提交人工处置、证据附件或批量处置审核。",
       "spotlightLabels": {
         "events": "高亮显示事件图标"
       }
@@ -464,10 +482,10 @@
       "screenshotCaption": "研判报告中的 UpSet 联合分布图（带深红色 SNM 高亮）以及 PDF/CSV/JSON/XLSX 多格式导出界面。",
       "whyItMatters": "报告生成器 {{icon:report}}（`/report`，三柱条形图图标）可将原始通道式辐射监测活动转化为覆盖 9 种专用报告类型、3 种通道范围和 4 种导出格式的高管简报、值班审计、维护工单数据包及多次通行事件档案。",
       "steps": [
-        "打开报告生成器 {{icon:report}} (`/report`) 并对比全部 **9 类报告**：`RDS_SITE`、`LANE`、`EVENT`、`ADJUDICATION`（UpSet SNM）、`ADJUDICATION_DETAILS`、`VEHICLE_INCIDENT`、`SUBSYSTEM_HEALTH`、`OPERATIONAL_ANALYTICS` 和 `OPERATOR_ASSESSMENT`（支持 HTML/JSON/CSV/PDF）。",
-        "选择一个**范围**（`整个节点`、`运行视图` 或 `指定通道`）并生成一份 `ADJUDICATION` PDF 报告。查看内置在线预览：确认 `ALL_LANES` UpSet SNM 联合分布图（数据来源于沙箱预置的 `U-235 + Cs-137`、`Pu` 与 `Tc-99m` 报警）以及沙箱水印。",
-        "将导出格式切换为 **Excel（`.xlsx`）**、**CSV（`.csv`）** 或 **JSON（`.json`）**，或为 `SCFU8572724` 生成一份 `VEHICLE_INCIDENT` 报告，查看完整的多次通行事件数据包。",
-        "在全部 9 类报表中体验“多年运维分析与站点对标”（视频 #39），按年对比通行吞吐量与报警密度。"
+        "打开报表生成器 {{icon:report}} (/report)，对比全部 9 类报表：RDS 站点、通道、事件、处置（UpSet SNM）、处置明细、车辆事件、子系统健康、运行分析与操作员评估，支持 PDF、CSV、JSON 与 Excel (.xlsx) 格式。",
+        "选择范围（整个节点、运行视图或指定通道），生成处置 PDF 查看全通道 UpSet SNM 共现图。",
+        "测试 Excel (.xlsx)、CSV 或 JSON 导出，或为 SCFU8572724 生成车辆事件报告包。",
+        "观看视频 #39 了解跨年运行分析与设备群基准对比。"
       ],
       "keyTerms": [
         {
@@ -502,25 +520,25 @@
       "screenshotCaption": "健康状态（/health）4 卡片态势栏、带分组控件的维护问题标签页、本地化通俗诊断指引及置底批量分诊工具栏。",
       "whyItMatters": "早期探测器漂移、摄像头光学衰减、电池老化与主机磁盘磨损，往往会在通道非计划停机前数天乃至数周即显现在健康状态 {{icon:health}}（`/health`）中。通过分组查看问题、批量分诊关联通道及审阅 14 天全站趋势，主管可在不干扰闸口仪表板的前提下统筹安排预防性维护。",
       "steps": [
-        "打开健康状态 {{icon:health}}（`/health`），浏览顶部 4 卡片态势栏（`在线通道`、`维护问题`、`通道群与移动设备`、`主机与电源`），然后点击“维护问题”态势卡片或标签页（`/health?tab=issues`）审查当前活跃的子系统诊断建议。",
-        "切换分组模式（`平铺`、`按问题类型`、`按通道`）并展开任意问题卡片，阅读其本地化通俗标题、观测遥测数据、可能原因、推荐核查项，以及供远程回溯技术专家排查使用的底部精简技术代码徽章。",
-        "勾选单行复选框或分组标题全选框以呼出置底批量分诊工具栏（`推迟至维护处理`、`暂缓提醒`、`按基线忽略`、`解决`、`重新打开`），填写统一的技术员/操作员备注，并可选择一次性为最多 100 项指标写入按目标分组的维修批注。",
-        "打开“通道群矩阵与移动设备”（`/health?tab=fleet`）查看 14 天全站通道健康矩阵并直达任意通道在 `/lane-view` 中的长期基线与诊断趋势抽屉；随后打开“主机、电源与规则”（`/health?tab=infrastructure`）查看主机硬件、UPS、TLS、历史汇总回填、评估规则与诊断顾问（含直达 `/extensions?tab=diagnostics` 的“在扩展中管理规则包与插件”快捷入口，用于免代码 `diagnostics-rules.json` 覆盖或 SPI `.jar`/`.zip` 插件），以及经过隐私核验的“全站可靠性导出”。",
-        "打开全国视图 {{icon:national}} (/national-view) 查看多站点核心指标与分析，或点击帮助 {{icon:help}} (?) -> 手册与视频指南 -> 导出支持包（以及 /health?tab=issues 中的 NMT 维护交接），一键导出自动脱敏的诊断包。",
-        "点击下方“注入预测性健康演示（3 项 DTC）”在 `/health?tab=issues` 生成 `DIAG-GAMMA-ALIGNMENT`、`DIAG-GAMMA-HIGH-REPEAT` 与 `DIAG-CAM-OPTICS-OCR`，执行批量维护分流并导出 Ed25519 签名交接包（`OSCAR-MH:1:`）。"
+        "打开健康状态 {{icon:health}} (/health)，查看 4 卡片态势条，点击维护问题 (/health?tab=issues) 查看当前诊断故障代码（DTC）。",
+        "切换分组方式（平铺、按问题类型、按通道），展开卡片阅读本地化原因、排查项与底部 DTC 技术代码。",
+        "勾选行或分组复选框打开吸顶批量处置工具栏（转入维护、暂缓、按基线忽略、解决、重新打开）。",
+        "查看 14 天设备群健康矩阵 (/health?tab=fleet)，并打开主机、电源与规则 (/health?tab=infrastructure)。",
+        "打开全国视图 {{icon:national}} (/national-view) 或帮助 {{icon:help}} (?) -> 导出支持包，并在 /health?tab=issues 体验维护交接（NSDD 维护工具，NMT），可粘贴下方示例 `OSCAR-SR:1:` 服务回执。",
+        "点击下方“注入预测性健康演示（3 个 DTC）”在 `/health?tab=issues` 生成 3 条诊断指示器，执行批量处置并测试 Ed25519 签名 NMT 交接包（`OSCAR-MH:1:`）。"
       ],
       "keyTerms": [
         {
-          "term": "预测性子系统健康监测",
-          "meaning": "部署在 `/health` 与 `/lane-view` 上的循证式长期诊断体系，覆盖探测器、运动传感器、摄像头/OCR、移动设备、主机硬件与运行稳定性共 20 项内置指标。"
+          "term": "预测性子系统健康与 DTC（诊断故障代码）",
+          "meaning": "位于 `/health` 与 `/lane-view` 的循证长期诊断，内置 20 个诊断故障代码（DTC），覆盖探测器、摄像头/OCR、移动单元与主机硬件。"
         },
         {
           "term": "批量维护分诊",
           "meaning": "通过行复选框或分组全选框与置底操作栏，配合统一备注及可选的按目标维修批注，一次性原子化对最多 100 项指标执行推迟、暂缓、忽略、解决或重新打开。"
         },
         {
-          "term": "推迟至维护处理",
-          "meaning": "将已知待修问题无限期从主仪表板隐藏，同时在 `/health` 中保持待处理状态（若严重程度升级则自动重新触发提醒）。"
+          "term": "转入维护与 NMT（NSDD 维护工具）交接",
+          "meaning": "将已知待修问题从主仪表板隐藏同时保留在 `/health` 跟踪，并与 NSDD 维护工具（NMT）离线交换 Ed25519 签名交接包（`OSCAR-MH:1:`）及服务回执（`OSCAR-SR:1:`）。"
         },
         {
           "term": "全站通道健康矩阵",
@@ -531,7 +549,7 @@
         "在技术员实际修复通道前误用 `标记为已解决` 而非 `推迟至维护处理`：`标记为已解决` 会重置监测基线时钟以仅评估修复后数据，而 `推迟至维护处理` 既能消除仪表板干扰，又能让待修项持续保留在 `/health` 列表中。",
         "误以为“全站可靠性导出”中会包含站点名称、IP、用户名或自由文本备注：该导出严格执行白名单去标识化，下载前必须完成隐私核对清单与只读 JSON 预览。"
       ],
-      "objectiveSummary": "熟悉健康状态（/health）态势栏、分组批量分诊、全站通道健康矩阵及主机/电源诊断视图。",
+      "objectiveSummary": "访问 /health 并注入 3 条预测性健康演示 DTC，或执行维护处置/交接操作。",
       "spotlightLabels": {
         "health": "高亮显示健康状态图标",
         "health-posture-issues": "高亮显示维护问题标签页",
@@ -542,6 +560,9 @@
       },
       "injectActionLabels": [
         "注入预测性健康演示（3 项 DTC）"
+      ],
+      "copySnippetLabels": [
+        "复制示例 NMT 服务回执（OSCAR-SR:1:）"
       ]
     },
     "adm-1": {
@@ -550,10 +571,10 @@
       "screenshotCaption": "SensorHub 管理界面通道系统配置页，展示 Rapiscan RPM、自定义 RTSP 摄像头选项、地理坐标及站点平面图设置。",
       "whyItMatters": "课程 3 从 0 个已配置通道起步，让管理员在分屏 SensorHub 管理界面 {{icon:split-admin}} 中安全演练添加固定通道 `Lane System` 与上传地理配准站点平面图，绝不波及生产传感器或 `config.json`。",
       "steps": [
-        "点击上方的“打开分屏 SensorHub 管理界面” {{icon:split-admin}}，使 `/admin/` 与本培训向导并排显示。",
-        "在“通道与 CSV”选项卡（`/admin/`）点击添加通道（`DemoLane01`，Rapiscan RPM `127.0.0.1:10099`），打开编辑附加 FFmpeg 摄像头（`rtsp://127.0.0.1:8554/tutorial-cam`）并设置 UID `tutorial-lane-01`，然后点击保存并应用。",
-        "点击 `保存并应用` 并 `Start` 启动该模块，随后在健康状态 {{icon:health}}（`/health`）中验证 `DemoLane01` 已成功上线！（在生产环境中，您还可在 `/admin/ 中的 OSCAR Service 选项卡 -> Site Diagram` 下上传带四角地理坐标的航拍站点平面图。）",
-        "查看“4 级站点架构参考”与管理警戒/危险区保护（视频 #41、#42），确认在不丢失历史数据的前提下安全停用通道。"
+        "点击上方“打开分屏管理控制台” {{icon:split-admin}}，与本教练并排打开统一管理控制台 (/admin/)。",
+        "在通道与 CSV 标签页点击添加通道（`DemoLane01`，可选唯一 ID 如 `tutorial-lane-01`，Rapiscan RPM `127.0.0.1:10099`），然后点击编辑添加`自定义 (RTSP / FFmpeg)`摄像头（主机 `127.0.0.1:8554`、路径 `/tutorial-cam`），点击保存并应用。",
+        "启动 DemoLane01 并在健康状态 {{icon:health}} (/health) 确认在线，再查看站点平面图和站点参考。",
+        "观看视频 #41 和 #42 了解 4 级站点架构参考与安全退役防护。"
       ],
       "keyTerms": [
         {
@@ -573,7 +594,7 @@
         "点击 `保存并应用` 后忘记勾选 `Auto-Start` 或忘记点击 `Start`：通道只会以停止状态保存在 `config.json` 中，直到手动启动。",
         "在真实部署中，请将通道摄像头配置为 `1080p` @ `15 fps` 且关键帧间隔 `1 s`（GOP = 15），以保证流畅的 HLS 播放以及清晰的 5 帧 JPEG/OCR 抓拍效果。"
       ],
-      "objectiveSummary": "配置并启动至少 1 条在线通道系统。",
+      "objectiveSummary": "打开分屏管理控制台，配置带本地环回摄像头的 DemoLane01 并确认其上线。",
       "copySnippetLabels": [
         "复制 RPM 主机地址",
         "复制 RPM 端口",
@@ -591,7 +612,7 @@
       "screenshotCaption": "SensorHub 管理界面 -> /admin/ 中的 OSCAR Service 选项卡 中的多通道 CSV 批量配置导入界面。",
       "whyItMatters": "在多通道大型口岸（最高可达 50 条通道），通过 SensorHub 管理界面 {{icon:split-admin}} 导入经校验的 `config.csv` 可在数秒内批量配好 RPM、RTSP 摄像头、地理坐标、EML 标志、OCR 设置与 `OperationalViews`，并支持随时导出为可审计的备份表格。",
       "steps": [
-        "点击下方的“下载单通道教程 CSV”，保存 `tutorial-1-lane.csv`（已预配置指向回环地址 `127.0.0.1:10099` 与 `127.0.0.1:8554/tutorial-cam`，且 `archiveEnabled=false`）。",
+        "点击下方“下载单通道教程 CSV”保存 `tutorial-1-lane.csv`（已预指向本地环回 `127.0.0.1:10099` 和 `127.0.0.1:8554/tutorial-cam`）。",
         "打开分屏管理控制台 {{icon:split-admin}} -> 通道与 CSV 选项卡，点击导入 CSV 选择 `tutorial-1-lane.csv`，核对试运行预览与注意提示后点击确认并导入。",
         "返回仪表板 {{icon:dashboard}} (`/`) 验证 `DemoLane01` 实时在线，并可随时使用导出 CSV 备份所有通道配置。"
       ],
@@ -607,9 +628,9 @@
       ],
       "commonPitfalls": [
         "在 Excel 中编辑 `config.csv` 时不慎丢失前导零或破坏 UTF-8 编码：上传前请务必另存为 `CSV UTF-8 (逗号分隔)` 格式。",
-        "只要 `uniqueID` 保持不变，重新导入 `config.csv` 只会就地更新现有通道参数，绝不会丢失历史观测记录。"
+        "重新导入 `config.csv` 会跳过已存在的同名/同 UID 通道而不会原地覆盖；如需修改已有通道，请直接在通道与 CSV 标签页编辑。"
       ],
-      "objectiveSummary": "通过 CSV 成功配置并启动至少 1 条通道。",
+      "objectiveSummary": "在分屏管理控制台下载并导入 tutorial-1-lane.csv，确认通道成功上线。",
       "sampleFileLabels": [
         "下载单通道教程 CSV"
       ],
@@ -624,10 +645,10 @@
       "screenshotCaption": "用户与访问权限界面，展示自助 WebAuthn 通行密钥、角色与视图范围隔离、批量 QR 入职邀请、SSO 策略与联邦令牌。",
       "whyItMatters": "在用户与访问权限 {{icon:users}}（`/users`，人像与齿轮图标）中，非 IT 管理员也可通过一键扫码 QR 或免手机临时密码在数秒内完成整班人员入职配置，将账号锁定至指定 `OperationalViews`，配置企业/联邦中心 SSO，并签发 `oscar_fed_...` 令牌。",
       "steps": [
-        "打开用户与访问权限 {{icon:users}}（`/users`），创建一个范围限定为 `allowedViews: north-gate` 的练习 `Operator` 账号 — 或打开“批量 CSV / 粘贴用户注册”预览可打印的一键通行密钥/密码设置 QR 码（`/login/enroll?token=oscar_inv_...`）以及适用于禁带手机区域的免手机临时密码。",
-        "查看**联邦令牌（`oscar_fed_...`）**（用于在远程站点的服务器 {{icon:servers}} 中配对）以及**企业 OIDC / 可信隧道 SSO**（通过 `ORNL/oscar-federation-hub` 结合 Headscale + Caddy + Authentik 实现 `X-Authentik-Groups` 群组到角色映射、可选私有 CA PEM 信任及即时多层吊销）。",
-        "熟记**应急破窗恢复（Break-Glass Recovery）**：若全部管理员均丧失访问权限，可直接在主机控制台运行 `sudo bash oscar.sh reset-admin-password`（Ubuntu）或 `.\\oscar.bat reset-admin-password`（Windows）。完成 `/users` 探索后，点击“标记步骤已完成”。",
-        "在 `/users` 中创建练习账号或 API 令牌（自动验证本实验），并在 `/admin/` 中查看锁定字段与设置审计日志（视频 #44）。"
+        "打开用户与访问 {{icon:users}} (/users)，创建受 `allowedViews` 限制的操作员或预览批量 QR 邀请。",
+        "查看面向服务器 {{icon:servers}} 的联邦令牌（`oscar_fed_...`）以及企业 OIDC / SSO（独立于本地账户和离线通行密钥）。",
+        "了解紧急重置命令（`sudo bash oscar.sh reset-admin-password`），并在 `/admin/` 查看锁定字段与设置审计日志（视频 #44）。",
+        "在 `/users` 创建一个练习用户或 API 令牌以自动验证本实验。"
       ],
       "keyTerms": [
         {
@@ -647,7 +668,7 @@
         "本地 OSCAR 密码与远程 Headscale + Caddy + Authentik 零信任 SSO 凭据以及独立 WireGuard 隧道状态完全相互独立 — 人员入职培训时务必说明这一点。",
         "吊销联邦 SSO 用户时，必须同时在身份提供商（`Authentik` / 企业 IdP）和 OSCAR 侧禁用或删除该账号，防止会话被重新签发。"
       ],
-      "objectiveSummary": "在 /users 中熟悉 RBAC 角色、QR 注册邀请、SSO 及通行密钥/联邦令牌控件。",
+      "objectiveSummary": "访问 /users 并创建至少一个练习用户或 API 令牌。",
       "copySnippetLabels": [
         "复制应急密码重置命令"
       ],
@@ -742,9 +763,9 @@
       "screenshotCaption": "16 位 WCO UFF 3.0 货物 X 射线影像查看器，带有窗宽/窗位 LUT 调节、HEMD 等效原子序数材质分层与同步对齐的 RPM 计数条带。",
       "whyItMatters": "通过货物 X 射线影像查看器 {{icon:uff}}（叠层图标）将双能货物 X 射线中的高原子序数屏蔽异常（`Z_eff > 72`）与同步对齐的 RPM 伽马/中子计数曲线关联比对，可精准定位藏匿于普通货盘中的致密铅或铀屏蔽体。",
       "steps": [
-        "打开事件 {{icon:events}}（`/event-log`），在搜索栏粘贴沙箱 UFF UUID（`dfb985c4-eb26-41ab-938b-ad2a1f5966d4`）或集装箱号 `SCFU8572724` 以显示“打开货物 X 射线影像” {{icon:uff}} 按钮 — 或者直接打开事件详情页并点击 `浏览货物 NII 共享目录` / `上传 .uff`。",
-        "在 16 位 X 射线查看器 {{icon:uff}} 中调节窗宽/窗位对比度以穿透致密钢材，切换 HEMD 高 Z 物质叠加层（`有机物`、`中等密度物`、`无机物`、`高 Z 屏蔽物`），并将局部高密度异常区域与同步的 RPM 辐射计数条带进行比对。",
-        "点击 `关联至研判`（对 SMB 共享文件执行零下载引用关联）— 或下载下方的 `sample-cargo-uff3.uff` 练习直接离线查看 `.uff` 影像包。"
+        "打开事件日志 {{icon:events}} (/event-log)，在右上角 UUID 查询框或车辆/UFF 搜索栏输入 UFF UUID `dfb985c4-eb26-41ab-938b-ad2a1f5966d4` 或集装箱号 `SCFU8572724`，打开 16 位货物 X 光查看器 {{icon:uff}}。",
+        "在 16 位 X 光检查器 {{icon:uff}} 中调整窗宽/窗位、切换 HEMD 高 Z 屏蔽叠加（Z_eff > 72）并对照 RPM 计数条。",
+        "打开事件详情点击`关联到处置`（零下载 SMB 引用），或下载下方 `sample-cargo-uff3.uff` 练习离线查看。"
       ],
       "keyTerms": [
         {
@@ -768,7 +789,7 @@
         "在生产站点上未看到货物 NII 按钮：SMB 共享集成默认关闭，需由管理员先在 `/extensions` 中启用 — 但操作员随时可在事件详情页内手动上传本地 `.uff` 文件。",
         "从 SMB 共享目录关联扫描件并不会将数 GB 的 X 射线影像库复制到 OSCAR 中：OSCAR 仅保存轻量级的 `.uffref.json` 引用指针。"
       ],
-      "objectiveSummary": "确认沙箱货物 NII 索引处于激活状态且包含练习.uff 数据包。",
+      "objectiveSummary": "在 /event-log 或事件详情中打开 16 位货物 X 光扫描检查器。",
       "sampleFileLabels": [
         "下载练习货物扫描包（.uff）"
       ],
@@ -810,9 +831,9 @@
       ],
       "commonPitfalls": [
         "OCR 未覆盖您已手动输入的车辆编号：这是刻意设计的防误覆盖机制 — OSCAR 绝不会覆盖人工编辑过的车辆编号，而是将其余候选项保留为可点击的建议标签。",
-        "在没有摄像头的物理隔离查验亭上，请在 `/alarm-transfer` 中使用 `上传 QR PNG` 或 `导入 .oscar-alarm.json`，而非调用摄像头扫码。"
+        "在无摄像头的物理隔离工位上，请在 `/alarm-transfer` 使用`扫描二维码图像`或`导入告警文件`代替摄像头扫码。"
       ],
-      "objectiveSummary": "提交一条包含同位素/能谱证据或标准化车辆/集装箱编号的研判记录。",
+      "objectiveSummary": "向处置记录附加 .n42 频谱证据或打开 /alarm-transfer。",
       "sampleFileLabels": [
         "下载练习能谱（.n42）"
       ],
@@ -882,7 +903,7 @@
       "commonPitfalls": [
         "忘记启用 `soundOnNeutronAlarm`，或在维护期间将通道设为静音后忘记从 `MUTED` 切回 `AUTO` — `/health` 会对静音通道给出醒目标记。"
       ],
-      "objectiveSummary": "将通道连接至回环 WebRelay-Quad（127.0.0.1:10180）并验证在线线圈遥测。",
+      "objectiveSummary": "准备本地 WebRelay-Quad，打开声光控制并执行连接测试、脉冲测试或模式切换。",
       "injectActionLabels": [
         "布置 DemoLane01 + 回环 WebRelay"
       ],
@@ -902,7 +923,7 @@
       "whyItMatters": "管理员可在 SensorHub 管理界面 {{icon:split-admin}} 与主机 CLI 中掌控三大效能倍增器：上传授权 EML `.jar` 插件（`代码 9999`）、按硬件容量合理规划单通道集装箱/车牌 OCR，以及在与既有 CAS 共享单客户端 Rapiscan 端口时部署 `oscar-rpm-proxy`。",
       "steps": [
         "打开分屏 SensorHub 管理界面 {{icon:split-admin}} -> `/admin/ 中的 OSCAR Service 选项卡`，逐项核查：(a) **外部 EML 插件 `.jar` 上传**（无需重新编译 OSCAR，即可热部署授权 Rapiscan VM-250 或自定义 `EmlAlarmAssessmentAlgorithm` `.jar`），(b) **自定义处置代码**，以及 (c) **5 帧 JPEG 媒体留存与存储压力阈值（`75% / 85% / 92%`）**。",
-        "在 `通道与 CSV 选项卡 -> DemoLane01` 下打开您的通道，检查：(a) `extendedOccupancyThresholdMinutes`（默认 `1` 分钟 -> 触发 `代码 9998` 纯伽马自动清除），以及 (b) `OCR Config`（`enabled`、`alarmsOnly`、`framesPerVideo = 4`）。容量规划准则：Windows 11 WSL 2 可稳定承载 `<= 6` 条 100% 全量 OCR 通道，而裸机 Ubuntu 24.04 可扩展至全部 `50` 条通道（`1080p` @ `15 fps`、`1 s` GOP）。",
+        "在 `通道与 CSV 选项卡 -> DemoLane01` 下打开您的通道，检查：(a) `Extended Occupancy Threshold`（默认 `1` 分钟 -> 触发 `代码 9998` 纯伽马自动清除），以及 (b) `OCR Config`（`enabled`、`alarmsOnly`、`framesPerVideo = 4`）。容量规划准则：Windows 11 WSL 2 可稳定承载 `<= 6` 条 100% 全量 OCR 通道，而裸机 Ubuntu 24.04 可扩展至全部 `50` 条通道（`1080p` @ `15 fps`、`1 s` GOP）。",
         "掌握 **CAS 并行运行方案（`oscar-rpm-proxy`）**：Rapiscan RPM TCP 端口仅允许单个客户端连接。若口岸需将既有中央报警站（CAS）与 OSCAR 并行运行，请执行 `sudo bash oscar.sh rpm-proxy`（Ubuntu）或 `.\\oscar.bat rpm-proxy`（Windows）— 它以 `< 1 ms` 延迟扇出 `1–50` 路 RPM 数据流，在 OSCAR 升级期间保持 CAS 不断链，并在 `<= 4.0 s` 内准确透传物理断链状态。"
       ],
       "keyTerms": [
@@ -938,9 +959,9 @@
       "screenshotCaption": "通过服务器（/servers）实现多站点 OSCAR 联邦，支持跨口岸车辆检索、关联研判与统一多节点车辆事件报告。",
       "whyItMatters": "当被标记的集装箱驶离一个口岸并抵达另一口岸时，主管可在服务器 {{icon:servers}}（`/servers`，云朵图标）中使用最小权限 `oscar_fed_...` 令牌接入联邦 OSCAR 节点，实现跨站点车辆搜索、通行比对与关联研判。",
       "steps": [
-        "打开服务器 {{icon:servers}}（`/servers`，左侧导航栏中的云朵图标），了解远程 OSCAR 站点的接入方式：点击 `添加服务器`，启用 `HTTPS (port 443)`，选择 `认证方式：联邦服务令牌`，并粘贴在远程站点“用户与访问权限” {{icon:users}} -> 联邦令牌下签发的 `oscar_fed_...` 令牌（切勿共享个人管理员密码！）。",
-        "掌握令牌权限分级：`Viewer` 令牌允许在全国视图（`/national-view`）中只读查看 KPI 并在事件 {{icon:events}}（`/event-log`）中执行跨站点车辆搜索；`Operator` 令牌还允许区域分析员在处置跨站点通行时提交远程或**关联研判**。",
-        "在事件 {{icon:events}}（`/event-log`）中搜索集装箱号或车牌号时，系统会自动同时查询本地与已连接的联邦节点，并将匹配结果合并到“多次通行车辆比对”以及报告生成器 {{icon:report}} 的单份多节点 `VEHICLE_INCIDENT` 报告中。"
+        "在用户与访问 {{icon:users}} (/users) 签发最小权限的 `oscar_fed_...` 联邦服务令牌（查看者或操作员角色），然后打开服务器 {{icon:servers}} (/servers) 查看通过 HTTPS (443) 添加节点。",
+        "理解令牌角色：查看者令牌用于只读全国视图与跨站查询，操作员令牌还支持跨站关联处置。",
+        "在事件日志 {{icon:events}} (/event-log) 搜索车辆，将本地与联邦通行记录合并至多次通行对比并生成统一车辆事件（`VEHICLE_INCIDENT`）报告。"
       ],
       "keyTerms": [
         {
@@ -1000,7 +1021,7 @@
         "上传自定义扩展绝不会删除 OSCAR 的内置默认配置 — 点击 `恢复出厂默认设置` 即可瞬时回滚。",
         "货物 NII SMB 共享目录必须使用专用的只读 NAS 服务账号；OSCAR 绝不会向扫描仪 X 射线共享目录写入或修改任何文件。"
       ],
-      "objectiveSummary": "在 /extensions 中激活任意一项离线.pmtiles 底图、策略包、货物 NII 共享目录或预测性维护规则包。",
+      "objectiveSummary": "打开 /extensions 并启用离线 .pmtiles 底图、策略包或组织 SOP 包。",
       "sampleFileLabels": [
         "下载练习地图（.pmtiles）",
         "下载策略包（.json）",
@@ -1078,7 +1099,7 @@
         "市电中断期间切勿强行拔掉服务器电源，应等待 OSCAR 自动完成 PostgreSQL 检查点关机。",
         "不要将远程 Hub 断网误判为本地门式探测器故障：本地账号与离线 Passkey 始终可用。"
       ],
-      "objectiveSummary": "打开 UPS 与离线 SOP 参考，并查看主机、电源与规则 (/health?tab=infrastructure) 或报警移交 (/alarm-transfer)。",
+      "objectiveSummary": "运行一次沙箱 UPS 断电演练（`ON_BATTERY` 或 `LOW_BATTERY`），观察告警横幅及 /health?tab=infrastructure 遥测。",
       "copySnippetLabels": [
         "检查 UPS 状态"
       ],

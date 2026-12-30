@@ -344,7 +344,17 @@ export default function MobilePhonePairingDialog({
                         </Alert>
                     ) : (
                         <Box sx={{ overflowX: 'auto', border: 1, borderColor: 'divider', borderRadius: 1 }}>
-                            <Table size="small">
+                            <Table
+                                size="small"
+                                sx={{
+                                    '& th, & td': {
+                                        px: 1,
+                                        py: 0.75,
+                                        fontSize: '0.8rem',
+                                        whiteSpace: 'nowrap',
+                                    },
+                                }}
+                            >
                                 <TableHead>
                                     <TableRow>
                                         <TableCell>Label</TableCell>
@@ -357,24 +367,28 @@ export default function MobilePhonePairingDialog({
                                 <TableBody>
                                     {tokens.map((tok) => (
                                         <TableRow key={tok.id}>
-                                            <TableCell sx={{ fontWeight: 600 }}>{tok.label}</TableCell>
+                                            <TableCell sx={{ fontWeight: 600, maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                                {tok.label}
+                                            </TableCell>
                                             <TableCell><code>{tok.tokenPrefix}</code></TableCell>
                                             <TableCell>
                                                 <Chip
                                                     size="small"
                                                     color={tok.enabled ? 'success' : 'default'}
                                                     label={tok.enabled ? 'Enabled' : 'Disabled'}
+                                                    sx={{ height: 22, fontSize: '0.72rem' }}
                                                 />
                                             </TableCell>
                                             <TableCell>{formatEpoch(tok.lastUsedAt, locale)}</TableCell>
                                             <TableCell align="right">
-                                                <Stack direction="row" spacing={0.5} sx={{ justifyContent: 'flex-end' }}>
+                                                <Stack direction="row" spacing={0.5} sx={{ justifyContent: 'flex-end', flexWrap: 'nowrap' }}>
                                                     <Button
                                                         type="button"
                                                         size="small"
                                                         variant="text"
                                                         disabled={busy}
                                                         onClick={() => handleToggle(tok)}
+                                                        sx={{ minWidth: 0, px: 0.75, fontSize: '0.76rem', textTransform: 'none' }}
                                                     >
                                                         {tok.enabled ? 'Disable' : 'Enable'}
                                                     </Button>
@@ -385,6 +399,7 @@ export default function MobilePhonePairingDialog({
                                                         variant="text"
                                                         disabled={busy}
                                                         onClick={() => handleRevoke(tok)}
+                                                        sx={{ minWidth: 0, px: 0.75, fontSize: '0.76rem', textTransform: 'none' }}
                                                     >
                                                         Revoke
                                                     </Button>

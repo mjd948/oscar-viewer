@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.6.4 操作员快速指南与术语表",
+      "dialogTitle": "OSCAR 4.6.5 操作员快速指南与术语表",
       "dialogSubtitle": "以通俗易懂的方式说明控制台工作流、多格式报告以及通道式辐射监测术语。",
       "tabs": {
         "pages": "控制台页面",
@@ -342,6 +342,22 @@
       "viewWhatsNewAfterUpgradeBtn": "重新加载并查看新增功能"
     },
     "releases": {
+      "4.6.5": {
+        "title": "OSCAR 4.6.5 (Empanada) — 进阶培训教练、空间高亮引导与运行界面精修",
+        "subtitle": "带来紧凑的笔记本端培训教练布局、视口级空间高亮引导、停靠式非模态管理对话框、严格的逐项掌握验证、UPS/健康状态即时同步以及全 11 语言图表与交互优化。",
+        "items": {
+          "quest-grade-coach-and-spatial-spotlight": {
+            "title": "紧凑培训教练、视口空间高亮与停靠非模态对话框",
+            "summary": "压缩培训教练顶部占用以确保 1366×768 屏幕首屏可见当前实验步骤，新增互斥视口级空间高亮光环与提示气泡，停靠模式下保持管理与声光对话框非模态交互，修复基于 Blob 的本地化 HTML 证书打印，完善盲测演练（代码 4 NORM / 代码 5 已申报货物、空白默认项与通行结算），并对全部 23 项实验实施当前实验掌握验证。",
+            "routeLabel": "打开仪表板"
+          },
+          "health-ups-sync-and-operational-polish": {
+            "title": "UPS/健康即时同步、曲线标签修正与运行界面优化",
+            "summary": "通过导航栏共享 UPS 状态上下文实现 0 延迟演练同步并消除重复告警横幅，区分电量低与正在关机徽章，修复 /health?tab= 深链接与健康通道计数，按图层 ID 修正伽马/阈值曲线标签，支持在事件日志顶栏检索 Cargo UFF UUID，并优化溢出标签计数胶囊与自定义仪表板内联工具栏。",
+            "routeLabel": "打开主机与电源状态"
+          }
+        }
+      },
       "4.6.4": {
         "title": "OSCAR 4.6.4 (Empanada) — Academy 冷启动与密度优化、互动演练及 11 种语言 PDF 手册",
         "subtitle": "缩短 Academy 冷启动时间并降低单学员内存占用，新增实时席位/维护排空提示、UPS/健康/盲测报警演练及 11 种语言 Typst PDF 手册。",

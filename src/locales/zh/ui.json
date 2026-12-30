@@ -1593,5 +1593,10 @@
   "globalAlarmOverflowLabel": "事件日志中另有 +{count} 条",
   "retainedMediaViewToggleAria": "在视频和图片视图之间切换",
   "retainedMediaViewVideo": "视频",
-  "retainedMediaViewPictures": "图片"
+  "retainedMediaViewPictures": "图片",
+  "healthPostureUpsLowBattery": "UPS 电量低",
+  "healthPostureUpsShuttingDown": "UPS 正在关机",
+  "siteReferenceExportSuccess": "已导出站点架构参考文档（HTML）。",
+  "siteReferenceExportError": "无法导出站点架构参考文档。",
+  "jumpToAdjudicate": "跳至处置表单"
 }

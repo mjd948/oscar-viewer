@@ -18,6 +18,7 @@ import {
 } from "@mui/material";
 import OpenInFullRoundedIcon from "@mui/icons-material/OpenInFullRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import ArrowDownwardRoundedIcon from "@mui/icons-material/ArrowDownwardRounded";
 import React, {useCallback, useContext, useEffect, useRef, useState} from "react";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import {useSelector} from "react-redux";
@@ -38,6 +39,7 @@ import {AdjudicationCode, AdjudicationCodes} from "@/lib/data/oscar/adjudication
 import {randomUUID} from "osh-js/source/core/utils/Utils";
 import {dismissAlarmBannerEvent, setSelectedEvent, setAdjudicatedEventId} from "@/lib/state/EventDataSlice";
 import {broadcastLocalAdjudication} from "@/app/_components/event-table/useAdjudicationSync";
+import {dispatchTrainingInteraction} from "@/lib/data/oscar/training/interactions";
 import AdjudicationSelect from "@/app/_components/adjudication/AdjudicationSelect";
 import { setEventData } from "@/lib/state/EventDetailsSlice";
 import EventMedia from "@/app/_components/event-preview/EventMedia";
@@ -120,6 +122,7 @@ export function EventPreview() {
 
     const previewEventIdentityKey = getEventPreviewIdentityKey(eventPreview.eventData);
     const previewOpenedAtRef = useRef<number>(Date.now());
+    const adjudicateSectionRef = useRef<HTMLDivElement | null>(null);
     const [syncedPreviewIdentityKey, setSyncedPreviewIdentityKey] = useState<string>(previewEventIdentityKey);
     if (syncedPreviewIdentityKey !== previewEventIdentityKey) {
         setSyncedPreviewIdentityKey(previewEventIdentityKey);
@@ -366,6 +369,7 @@ export function EventPreview() {
                 laneName: eventPreview.eventData.laneId,
                 laneUid: currLaneEntry?.laneSystem?.properties?.properties?.uid ?? null,
             });
+            dispatchTrainingInteraction({type: "adjudication-submitted"});
             // dispatch(triggerEventTableRefresh());
 
             setAdjSnackMsg(t('adjudicationSuccessful', {occupancyId: eventPreview.eventData.occupancyCount}));
@@ -572,6 +576,25 @@ export function EventPreview() {
                     <Grid>
                         <AlarmQrExportButton event={eventPreview.eventData} lane={laneEntry} iconOnly/>
                     </Grid>
+                    <Grid>
+                        <Button
+                            type="button"
+                            size="small"
+                            variant="outlined"
+                            color="primary"
+                            endIcon={<ArrowDownwardRoundedIcon fontSize="small" aria-hidden="true"/>}
+                            onClick={() => {
+                                adjudicateSectionRef.current?.scrollIntoView({
+                                    behavior: "smooth",
+                                    block: "start",
+                                });
+                            }}
+                            data-testid="event-preview-jump-adjudicate-btn"
+                            sx={{textTransform: "none", fontWeight: 600, fontSize: "0.75rem", py: 0.25}}
+                        >
+                            {t("jumpToAdjudicate")}
+                        </Button>
+                    </Grid>
                 </Grid>
                 {isDesktop && (
                   <Grid>
@@ -609,7 +632,7 @@ export function EventPreview() {
             </Grid>
 
             {/* VEHICLE ID */}
-            <Grid size={12}>
+            <Grid size={12} ref={adjudicateSectionRef}>
                 <TextField
                     label={t('vehicleId')}
                     name="vehicleId"

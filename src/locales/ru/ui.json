@@ -1593,5 +1593,10 @@
   "globalAlarmOverflowLabel": "Ещё +{count} в Журнале событий",
   "retainedMediaViewToggleAria": "Переключение между просмотром видео и снимков",
   "retainedMediaViewVideo": "Видео",
-  "retainedMediaViewPictures": "Снимки"
+  "retainedMediaViewPictures": "Снимки",
+  "healthPostureUpsLowBattery": "ИБП: низкий заряд",
+  "healthPostureUpsShuttingDown": "ИБП: отключение",
+  "siteReferenceExportSuccess": "Справка по архитектуре объекта экспортирована (HTML).",
+  "siteReferenceExportError": "Не удалось экспортировать справку по архитектуре объекта.",
+  "jumpToAdjudicate": "К вынесению решения"
 }

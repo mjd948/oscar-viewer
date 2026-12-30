@@ -286,6 +286,7 @@ export interface AdminPack {
     adminConsole?: Record<string, string>;
     overflowTabs: {
         defaultMoreLabel: string;
+        moreShortLabel?: string;
     };
 }
 

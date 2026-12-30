@@ -1593,5 +1593,10 @@
   "globalAlarmOverflowLabel": "ایونٹ لاگ میں +{count} مزید",
   "retainedMediaViewToggleAria": "ویڈیو اور تصاویر کے منظر کے درمیان تبدیل کریں",
   "retainedMediaViewVideo": "ویڈیو",
-  "retainedMediaViewPictures": "تصاویر"
+  "retainedMediaViewPictures": "تصاویر",
+  "healthPostureUpsLowBattery": "UPS کم بیٹری",
+  "healthPostureUpsShuttingDown": "UPS بند ہو رہا ہے",
+  "siteReferenceExportSuccess": "سائٹ آرکیٹیکچر حوالہ (HTML) برآمد کر دیا گیا۔",
+  "siteReferenceExportError": "سائٹ آرکیٹیکچر حوالہ برآمد نہیں کیا جا سکا۔",
+  "jumpToAdjudicate": "فیصلہ فارم پر جائیں"
 }

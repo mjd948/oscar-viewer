@@ -145,7 +145,25 @@
     "toastCompleteMedical": "¡Tránsito de isótopo médico registrado en la fila #1 de DemoLane01! Abra la fila en negrita, consulte el POE y adjudique Código 3.",
     "toastCompleteGeneric": "¡Nueva alarma registrada en la fila #1 de DemoLane01! Haga clic en la fila en negrita para revisar los 5 fotogramas y adjudicar.",
     "spotlightStageWebRelayHint": "Haga clic primero en 'Preparar DemoLane01 + WebRelay local' abajo para que aparezca un carril en Estado de Salud (/health).",
-    "spotlightOpenRouteHint": "Abra {route} para que el control resaltado sea visible en pantalla."
+    "spotlightOpenRouteHint": "Abra {route} para que el control resaltado sea visible en pantalla.",
+    "certificatePrintNowBtn": "Imprimir certificado",
+    "trackCompleteTitle": "¡{trackLabel} completado!",
+    "trackCompleteBody": "Has completado {done} de {total} laboratorios en esta ruta. Descarga ahora tu registro PDF de finalización.",
+    "mysteryDrillSelectCodePlaceholder": "Seleccionar código de disposición…",
+    "mysteryDrillSelectSecondaryPlaceholder": "Seleccionar inspección secundaria…",
+    "mysteryDrillCode1": "Código 1 (SNM)",
+    "mysteryDrillCode2": "Código 2 (Otro real)",
+    "mysteryDrillCode3": "Código 3 (Isótopo médico)",
+    "mysteryDrillCode4": "Código 4 (NORM)",
+    "mysteryDrillCode5": "Código 5 (Envío declarado)",
+    "mysteryDrillCode9999": "Código 9999 (EML sin amenaza)",
+    "mysteryDrillSecondaryNone": "Ninguna",
+    "mysteryDrillSecondaryRequested": "Solicitada",
+    "mysteryDrillSecondaryCompleted": "Completada",
+    "mysteryDrillInspectLatestBtn": "Inspeccionar último paso (/event-log)",
+    "mysteryDrillWatchLiveBtn": "Ver carril en vivo",
+    "toastTransitMystery": "Simulando tránsito de alarma a ciegas (~4 s) en DemoLane01 — observa la telemetría en vivo mientras finaliza...",
+    "toastCompleteMystery": "Tránsito de alarma a ciegas completado en DemoLane01 — revisa telemetría, video y el Registro de eventos y envía tu calificación abajo."
   },
   "tracks": {
     "operator": {
@@ -206,7 +224,7 @@
         "El Panel (`/`) aparece vacío pese al tráfico: los pasos limpios y las cargas NORM benignas (`Código 9999`) no saturan el Panel a propósito; consulte Eventos (`/event-log`) para ver todo el historial.",
         "Faltan carriles en pantalla: compruebe el selector Vista operativa en la barra superior (`allowedViews`)."
       ],
-      "objectiveSummary": "Revisar navegación, roles y alertas en Configuración y confirmar al menos 1 carril en línea.",
+      "objectiveSummary": "Navega a Eventos (/event-log), Estado de salud (/health), Usuarios (/users) o Mapa (/map) con DemoLane01 en línea.",
       "spotlightLabels": {
         "dashboard": "Resaltar icono de Panel",
         "events": "Resaltar icono de Eventos",
@@ -220,10 +238,10 @@
       "screenshotCaption": "Panel y Estado de salud mostrando RPM/cámaras En línea e indicadores de fallos del detector.",
       "whyItMatters": "Antes de confiar en pasos limpios, debe comprobar Estado de salud {{icon:health}} (monitor de pulso cardíaco) y Panel {{icon:dashboard}} (cuadrícula de 4 mosaicos) para confirmar que tanto el RPM como la cámara están En línea y sin fallos activos.",
       "steps": [
-        "Abra Estado de salud {{icon:health}} (`/health`) o Panel {{icon:dashboard}} (`/`) y confirme que `DemoLane01` aparece En línea para el RPM y la cámara — o abra Ayuda {{icon:help}} (`?`) en cualquier momento.",
-        "Pulse 'Inyectar fallo Gamma Alto' o 'Inyectar alarma de manipulación' abajo y observe cómo Estado de salud {{icon:health}} marca al instante la insignia roja (un carril con fallo NO debe liberar vehículos sin revisión).",
-        "Pulse 'Limpiar fallos' para restablecer el fondo normal (`GB` / `TC`) y luego 'Inyectar paso limpio' (~4 s) para comprobar que aparece en la fila 1 de Eventos {{icon:events}} (`/event-log`) con estado `Ninguno`.",
-        "Pulse cualquier insignia naranja o ámbar de Mantenimiento en una fila de carril — o cambie a la pestaña `Avisos de mantenimiento` en `/health` — para revisar las orientaciones en lenguaje claro en su idioma activo antes de escalar al supervisor o técnico."
+        "Abre Estado de salud {{icon:health}} (/health) o Panel {{icon:dashboard}} (/) y verifica que el RPM y la cámara de DemoLane01 estén En línea.",
+        "Haz clic en 'Inyectar fallo de gamma alta' o 'Inyectar alarma de sabotaje' abajo y observa cómo Estado de salud {{icon:health}} marca la insignia de fallo.",
+        "Haz clic en 'Borrar fallos' para restaurar el fondo normal, luego pulsa 'Inyectar paso limpio' y verifica la fila n.º 1 en Eventos {{icon:events}} (/event-log; activa `Más recientes primero` si es necesario).",
+        "Haz clic en cualquier insignia de Mantenimiento o abre la pestaña Problemas de mantenimiento en /health (o Ayuda {{icon:help}} ?) para ver orientación clara antes de escalar."
       ],
       "keyTerms": [
         {
@@ -245,9 +263,9 @@
       ],
       "commonPitfalls": [
         "'Inyectar paso limpio' abre Eventos (`/event-log`) y no Panel (`/`): el tráfico normal nunca interrumpe la cola de alarmas del Panel.",
-        "`Fault - Extended Occupancy` en un carril sano significa que un vehículo permaneció detenido demasiado tiempo dentro del pórtico; se despeja al salir."
+        "Ver `Fallo - Ocupación prolongada` en un carril sano: un camión se detuvo o avanzó muy lento más allá del `Umbral de ocupación prolongada` (1 min por defecto); se despeja automáticamente al vaciarse el carril."
       ],
-      "objectiveSummary": "Al menos 1 carril en línea y 1 ocupación registrada.",
+      "objectiveSummary": "Inyecta un fallo de Gamma alta o Sabotaje en DemoLane01 y luego haz clic en Borrar fallos para restaurar el estado En línea.",
       "injectActionLabels": [
         "Inyectar fallo Gamma Alto",
         "Inyectar alarma de manipulación",
@@ -266,9 +284,9 @@
       "screenshotCaption": "Vista de carril con curvas en vivo y vídeo junto a carriles fijos y rutas GPS de detectores móviles en Mapa (/map).",
       "whyItMatters": "Para examinar un paso activo o seguir patrullas móviles (`RS-350` / `OSCAR-MIKE`), Vista de carril (`/lane-view`) muestra trazas gamma/neutrones a 1 Hz, vídeo HLS en vivo y líneas del archivo diario, mientras Mapa {{icon:map}} (`/map`) muestra todos los pórticos y trazas GPS.",
       "steps": [
-        "Abra Vista de carril (`/lane-view` o pulse cualquier carril en Panel {{icon:dashboard}}) e inyecte abajo una Alarma Gamma para ver en vivo el pico gamma/neutrones sobre el umbral NSIGMA junto al vídeo HLS.",
-        "Active `Mostrar detectores individuales` para identificar qué panel (`G1–G4` / `N1–N2`) registró el pico más alto y pruebe `Gráficos separados (Accesibilidad)` para trazas apiladas de alto contraste. Revise abajo las líneas del archivo diario (`GB`, `GS`, `GA`, `GX`).",
-        "Abra Mapa {{icon:map}} (`/map`) para ver marcadores georreferenciados en vivo, cambiar entre capas `.pmtiles` sin conexión o plano del sitio, y seguir patrullas móviles (`RS-350` / `OSCAR-MIKE`) con su rastro GPS y espectro de 1.024 canales en `/lane-view`."
+        "Abre Vista de carril (/lane-view) y pulsa 'Inyectar pico gamma en vivo' para ver las curvas Gamma/Neutrón de 1 Hz cruzar la línea de `Umbral` junto al video HLS en vivo.",
+        "Activa `Detectores Gamma` para ver qué pilar registró el pico, prueba `Gráficos separados (Accesibilidad)` y revisa las líneas de `Mensaje RPM` debajo.",
+        "Abre Mapa {{icon:map}} (/map) para inspeccionar pines de carriles fijos y cambiar capas `.pmtiles` o Diagrama del sitio (para patrullas móviles con detector portátil, realiza el Lab de especialidad S.3)."
       ],
       "keyTerms": [
         {
@@ -307,9 +325,9 @@
       "screenshotCaption": "Panel rápido de adjudicación con los 5 fotogramas JPEG retenidos, perfil de conteo y selector de disposición.",
       "whyItMatters": "Toda alarma gamma o de neutrones no suprimida permanece en negrita y con punto no leído compartido entre estaciones en Panel {{icon:dashboard}} hasta que un operador revise la curva, los 5 fotogramas y envíe un Código de disposición auditable.",
       "steps": [
-        "Pulse 'Inyectar Alarma Gamma' abajo si necesita una alarma nueva en `DemoLane01`. En Panel {{icon:dashboard}} (`/`), pruebe ventanas rápidas (`15m`, `1h`, `24h`, `15d`), `Solo no leídas`, `Reconocer seleccionadas / todas` (marca como leída entre estaciones sin adjudicar) y alertas en Configuración {{icon:settings}}.",
-        "Pulse la fila en negrita para abrir el panel rápido (o Detalles del evento). Revise la curva gamma sobre NSIGMA y recorra los 5 fotogramas JPEG retenidos (`frame-01.jpg`–`frame-05.jpg`).",
-        "Elija el Código de disposición correcto (1 Contrabando hallado, 2 Otro real, 3 Isótopo médico, 4 NORM, 5 Envío declarado, 6 Inspección física negativa, 7 RIID/ASP solo fondo, 8 Otro falso, 9 Prueba/mantenimiento/capacitación autorizada, 10 Actividad no autorizada, 11 Otro — consulte abajo el POE organizacional), indique Inspección secundaria y envíe la adjudicación."
+        "Pulsa 'Inyectar alarma gamma' o 'Inyectar paso médico (Código 3)' y explora los filtros de tiempo (15m–15d), Solo no leídos y Reconocer en el Panel {{icon:dashboard}} (/).",
+        "Haz clic en la fila de alarma en negrita para abrir la vista previa o los detalles del evento, examinar la curva y recorrer los fotogramas clave retenidos de cámara (hasta 5 imágenes JPEG).",
+        "Elige el Código de disposición adecuado (1 Contrabando, 2 Otro real, 3 Isótopo médico, 4 NORM, 5 Envío declarado, 6 Inspección física negativa, 7 Solo fondo RIID/ASP, 8 Otro falso, 9 Prueba/Mantenimiento/Formación, 10 Actividad no autorizada, 11 Otro), define Inspección secundaria, añade notas y pulsa Enviar."
       ],
       "keyTerms": [
         {
@@ -376,7 +394,7 @@
         "Los eventos `Código 9999` y `9998` NO se eliminan: quedan archivados permanentemente en Eventos (`/event-log`) y en todos los informes.",
         "Cualquier operador o supervisor puede abrir un evento `9999` o `9998` y registrar una adjudicación manual si procede."
       ],
-      "objectiveSummary": "Observar al menos 1 disposición automática Código 9999 o 9998.",
+      "objectiveSummary": "Inyecta un paso NORM (Código 9999) u Ocupación prolongada (Código 9998) Y además una Alarma de neutrones para comprobar que nunca se libera automáticamente.",
       "injectActionLabels": [
         "Inyectar NORM distribuido (Código 9999)",
         "Inyectar retención prolongada (Código 9998)",
@@ -453,7 +471,7 @@
         "En alarmas con más de 30 días solo queda el fotograma central `frame-03.jpg` (junto con todos los conteos, espectros y notas).",
         "Las adjudicaciones son de solo adición: una revisión de supervisor añade una entrada fechada sin borrar el registro original."
       ],
-      "objectiveSummary": "Revisar filtros compuestos, detalles probatorios y retención legal en /event-log.",
+      "objectiveSummary": "Audita eventos históricos en /event-log y envía una adjudicación humana, evidencia o revisión masiva con este laboratorio activo.",
       "spotlightLabels": {
         "events": "Resaltar icono de Eventos"
       }
@@ -464,10 +482,10 @@
       "screenshotCaption": "Gráfico UpSet de coocurrencia en Informe de adjudicación con resaltado SNM y exportación PDF/CSV/JSON/XLSX.",
       "whyItMatters": "Generador de informes {{icon:report}} (`/report`) convierte la operación del portal en informes ejecutivos, auditorías, paquetes de mantenimiento y expedientes multipasada con 9 tipos de informe, 3 alcances y 4 formatos.",
       "steps": [
-        "Abra Generador de informes {{icon:report}} (`/report`) y compare los **9 tipos**: `RDS_SITE`, `LANE`, `EVENT`, `ADJUDICATION` (UpSet SNM), `ADJUDICATION_DETAILS`, `VEHICLE_INCIDENT`, `SUBSYSTEM_HEALTH`, `OPERATIONAL_ANALYTICS` y `OPERATOR_ASSESSMENT` en HTML, JSON, CSV y PDF.",
-        "Seleccione un **Alcance** (`Nodo completo`, `Vista operativa` o `Carriles específicos`) y genere un informe `ADJUDICATION` en PDF para inspeccionar el gráfico UpSet SNM y la marca de agua del entorno.",
-        "Pruebe también **Excel (`.xlsx`)**, **CSV**, **JSON** o un informe `VEHICLE_INCIDENT` para `SCFU8572724`.",
-        "Explore Analítica Operativa Multianual y Comparativa de Flota (Vídeo #39) en los 9 tipos de informe para comparar rendimiento y alarmas por año."
+        "Abre Generador de informes {{icon:report}} (/report) y compara los 9 tipos: Sitio RDS, Carril, Evento, Adjudicación (UpSet SNM), Detalles de adjudicación, Incidente vehicular, Salud de subsistemas, Analítica operativa y Evaluación de operadores en PDF, CSV, JSON y Excel (.xlsx).",
+        "Elige un alcance (Nodo completo, Vista operativa o Carriles específicos) y genera un PDF de Adjudicación para revisar el gráfico UpSet de coocurrencia SNM.",
+        "Prueba la exportación Excel (.xlsx), CSV o JSON, o genera un informe de Incidente vehicular para SCFU8572724.",
+        "Explora Analítica operativa multianual y comparación de flotas (Video #39) en los 9 tipos de informe."
       ],
       "keyTerms": [
         {
@@ -502,25 +520,25 @@
       "screenshotCaption": "Estado de salud (/health) con franja superior de 4 tarjetas, Avisos de mantenimiento agrupados, diagnósticos claros y barra fija de triaje masivo.",
       "whyItMatters": "La deriva temprana de detectores, el deterioro óptico de cámaras, el desgaste de baterías y del disco aparecen en Estado de salud {{icon:health}} (`/health`) días o semanas antes de una caída inesperada. Agrupar avisos, gestionar lotes y revisar la flota de 14 días permite coordinar el mantenimiento sin saturar el Panel de garita.",
       "steps": [
-        "Abra Estado de salud {{icon:health}} (`/health`), revise la franja superior de 4 tarjetas (`Carriles en vivo`, `Mantenimiento`, `Flota y móviles`, `Servidor y energía`) y entre en `Avisos de mantenimiento` (`/health?tab=issues`).",
-        "Alterne el agrupamiento (`Lista`, `Por tipo de aviso`, `Por carril`) y despliegue una tarjeta para leer el título en lenguaje claro, telemetría observada, posibles causas, comprobaciones recomendadas y la etiqueta discreta de código técnico al pie para soporte especializado.",
-        "Marque casillas por fila o la casilla de cabecera de grupo para abrir la barra fija de **Triaje masivo** (`Diferir a mantenimiento`, `Posponer`, `Descartar en la línea base`, `Resolver`, `Reabrir`), añada una nota compartida y active opcionalmente la anotación de servicio agrupada por carril/objetivo (hasta 100 avisos por lote).",
-        "Consulte `Matriz de flota y móviles` (`/health?tab=fleet`) para revisar la Matriz de salud de la flota de 14 días y abrir el panel de tendencias en `/lane-view`; luego visite `Servidor, energía y reglas` (`/health?tab=infrastructure`) para comprobar hardware, UPS, TLS, indexación histórica, Reglas y asesores (con acceso directo `Gestionar paquetes de reglas y complementos en Extensiones` a `/extensions?tab=diagnostics` para paquetes `diagnostics-rules.json` o complementos SPI `.jar`/`.zip`) y la Exportación de fiabilidad de flota verificada.",
-        "Abra Vista Nacional {{icon:national}} (/national-view) para KPIs ejecutivos multisede y analítica, o pulse Ayuda {{icon:help}} (?) -> Manual y guías de vídeo -> Exportar paquete de soporte (y Entrega de mantenimiento NMT en /health?tab=issues) para diagnósticos con secretos censurados.",
-        "Haga clic en 'Cargar demo de salud predictiva (3 DTC)' abajo para generar `DIAG-GAMMA-ALIGNMENT`, `DIAG-GAMMA-HIGH-REPEAT` y `DIAG-CAM-OPTICS-OCR` en `/health?tab=issues`, ejecutar Triaje Masivo y exportar un paquete firmado Ed25519 (`OSCAR-MH:1:`)."
+        "Abre Estado de salud {{icon:health}} (/health), revisa la barra de postura de 4 tarjetas y abre Problemas de mantenimiento (/health?tab=issues) para ver los Códigos de diagnóstico de problemas (DTC) activos.",
+        "Cambia el modo de agrupación (Plano, Por tipo de problema, Por carril) y expande una tarjeta para leer causas, comprobaciones y el código técnico DTC.",
+        "Selecciona casillas de fila o grupo para abrir la barra fija de Triaje masivo (Posponer a mantenimiento, Silenciar, Descartar en línea base, Resolver, Reabrir).",
+        "Revisa la Matriz de salud de flota de 14 días (/health?tab=fleet) y abre Host, Energía y Reglas (/health?tab=infrastructure).",
+        "Abre Vista Nacional {{icon:national}} (/national-view), o usa Ayuda {{icon:help}} (?) -> Exportar paquete de soporte — y prueba Traspaso de mantenimiento (Herramienta de Mantenimiento NSDD, NMT) en /health?tab=issues pegando el recibo de ejemplo `OSCAR-SR:1:` abajo.",
+        "Pulsa 'Sembrar demo de salud predictiva (3 DTC)' abajo para poblar 3 códigos DTC en `/health?tab=issues`, ejecutar Triaje masivo y probar un paquete firmado Ed25519 para NMT (`OSCAR-MH:1:`)."
       ],
       "keyTerms": [
         {
-          "term": "Salud predictiva de subsistemas",
-          "meaning": "Diagnóstico continuo basado en evidencia en `/health` y `/lane-view` con 20 indicadores integrados para detectores, movimiento, cámaras/OCR, unidades móviles, servidor y estabilidad."
+          "term": "Salud predictiva y DTC (Código de diagnóstico de problemas)",
+          "meaning": "Diagnósticos basados en evidencia en `/health` y `/lane-view` con 20 Códigos de diagnóstico de problemas (DTC) integrados para detectores, cámaras/OCR, unidades móviles y servidor."
         },
         {
           "term": "Triaje masivo de mantenimiento",
           "meaning": "Selección múltiple por fila o grupo con barra fija para diferir, posponer, descartar, resolver o reabrir hasta 100 avisos en un lote con nota compartida y anotaciones de servicio opcionales."
         },
         {
-          "term": "Diferir a mantenimiento",
-          "meaning": "Oculta un aviso pendiente de reparación del Panel principal de forma indefinida mientras sigue abierto en `/health` (reactivándose automáticamente si la gravedad empeora)."
+          "term": "Posponer a mantenimiento y traspaso NMT (Herramienta de Mantenimiento NSDD)",
+          "meaning": "Oculta un fallo pendiente del Panel manteniendo seguimiento en `/health` e intercambia paquetes firmados (`OSCAR-MH:1:`) y recibos de servicio (`OSCAR-SR:1:`) con técnicos de la Herramienta de Mantenimiento NSDD (NMT)."
         },
         {
           "term": "Matriz de salud de la flota",
@@ -531,7 +549,7 @@
         "Marcar `Resolver` antes de reparar físicamente el equipo: `Resolver` reinicia la vigilancia solo para datos nuevos tras la reparación; use `Diferir a mantenimiento` mientras el equipo espera intervención.",
         "Esperar nombres de sitio, IP, usuarios o texto libre en la `Exportación de fiabilidad de flota`: se rige por lista permitida anónima con verificación de privacidad y vista previa JSON obligatoria."
       ],
-      "objectiveSummary": "Revisar la franja de estado en /health, el triaje masivo agrupado, la Matriz de flota y los diagnósticos de servidor y energía.",
+      "objectiveSummary": "Visita /health y siembra los 3 DTC de demostración o realiza una acción de triaje o traspaso NMT.",
       "spotlightLabels": {
         "health": "Resaltar icono de Estado de salud",
         "health-posture-issues": "Resaltar pestaña Avisos de mantenimiento",
@@ -542,6 +560,9 @@
       },
       "injectActionLabels": [
         "Cargar demo de salud predictiva (3 DTC)"
+      ],
+      "copySnippetLabels": [
+        "Copiar recibo de servicio NMT de ejemplo (OSCAR-SR:1:)"
       ]
     },
     "adm-1": {
@@ -550,10 +571,10 @@
       "screenshotCaption": "Configuración de Lane System en Consola de Administración con RPM Rapiscan, cámara RTSP, coordenadas y plano del sitio.",
       "whyItMatters": "Empezar con 0 carriles en el Bloque 3 permite practicar el alta de un `Lane System` y plano del sitio en Consola de Administración en vista dividida {{icon:split-admin}} sin tocar jamás sensores reales ni `config.json`.",
       "steps": [
-        "Pulse 'Abrir Consola de Administración en vista dividida' {{icon:split-admin}} arriba para mostrar `/admin/` junto a esta guía.",
-        "En la pestaña Carriles y CSV (`/admin/`), pulse Añadir carril (`DemoLane01`, Rapiscan RPM `127.0.0.1:10099`), abra Editar para adjuntar la cámara FFmpeg (`rtsp://127.0.0.1:8554/tutorial-cam`) y fijar el UID `tutorial-lane-01`, y pulse Guardar y aplicar.",
-        "Pulse `Guardar y aplicar` y `Start`, luego confirme en Estado de salud {{icon:health}} (`/health`) que `DemoLane01` pasa a En línea (en producción también puede subir un plano georreferenciado en `OSCAR Service -> Site Diagram`).",
-        "Revise la Referencia de Arquitectura de Sitio de 4 niveles y las zonas de precaución/peligro (Vídeos #41 y #42) para retirar carriles sin perder historial."
+        "Haz clic en 'Abrir Consola de Administración en panel dividido' {{icon:split-admin}} para abrir /admin/ junto a este Coach.",
+        "En Carriles y CSV, haz clic en Añadir carril (`DemoLane01`, ID único opcional p. ej. `tutorial-lane-01`, Rapiscan RPM `127.0.0.1:10099`), abre Editar para añadir una cámara `Personalizada (RTSP / FFmpeg)` con host `127.0.0.1:8554` y ruta `/tutorial-cam`, y pulsa Guardar y aplicar.",
+        "Inicia DemoLane01 y confirma que aparece En línea en Estado de salud {{icon:health}} (/health); luego revisa Diagrama del sitio y Referencia del sitio.",
+        "Revisa la Referencia de arquitectura en 4 niveles y las protecciones de Zona de peligro (Videos #41 y #42)."
       ],
       "keyTerms": [
         {
@@ -573,7 +594,7 @@
         "Olvidar marcar `Auto-Start` o pulsar `Start` tras `Guardar y aplicar`: el carril queda detenido.",
         "En producción, ajuste cámaras a `1080p` @ `15 fps` con intervalo clave de `1 s` (GOP = 15)."
       ],
-      "objectiveSummary": "Configurar e iniciar al menos 1 Lane System en línea.",
+      "objectiveSummary": "Abre la Consola de Administración dividida, configura DemoLane01 con cámara de retorno y confirma que esté en línea.",
       "copySnippetLabels": [
         "Copiar Host RPM",
         "Copiar Puerto RPM",
@@ -591,7 +612,7 @@
       "screenshotCaption": "Importación masiva CSV de carriles dentro de Consola de Administración -> pestaña Servicio OSCAR en /admin/.",
       "whyItMatters": "En puertos con hasta 50 carriles, subir un `config.csv` validado en Consola de Administración {{icon:split-admin}} aprovisiona RPM, cámaras RTSP, coordenadas, EML, OCR y `OperationalViews` en segundos.",
       "steps": [
-        "Pulse 'Descargar CSV de 1 carril' abajo para guardar `tutorial-1-lane.csv`.",
+        "Haz clic en 'Descargar CSV tutorial de 1 carril' abajo para guardar `tutorial-1-lane.csv` preconfigurado para `127.0.0.1:10099` y `127.0.0.1:8554/tutorial-cam`.",
         "Abra Consola de Administración en vista dividida {{icon:split-admin}} -> pestaña Carriles y CSV, pulse Importar CSV, seleccione `tutorial-1-lane.csv`, revise la vista previa y el aviso de precaución y pulse Confirmar e importar.",
         "Vuelva a la página del visor y verifique que `DemoLane01` transmite en vivo en el Panel {{icon:dashboard}} (`/`); use Exportar CSV en cualquier momento para respaldar la configuración."
       ],
@@ -607,9 +628,9 @@
       ],
       "commonPitfalls": [
         "Al editar en Excel, guarde siempre como `CSV UTF-8 (delimitado por comas)`.",
-        "Mantenga intacto el `uniqueID` al reimportar para conservar el historial del carril."
+        "Volver a importar `config.csv` omite los carriles ya existentes con el mismo nombre o UID en lugar de sobrescribirlos; edita los carriles existentes directamente en la pestaña Carriles y CSV."
       ],
-      "objectiveSummary": "Al menos 1 carril aprovisionado e iniciado.",
+      "objectiveSummary": "Descarga e importa tutorial-1-lane.csv en la Consola de Administración dividida y verifica que el carril inicie en línea.",
       "sampleFileLabels": [
         "Descargar CSV de 1 carril"
       ],
@@ -624,10 +645,10 @@
       "screenshotCaption": "Usuarios y acceso con Passkeys sin conexión, alcance por vista, invitaciones QR, SSO y tokens de federación.",
       "whyItMatters": "En Usuarios y acceso {{icon:users}} (`/users`), los administradores incorporan turnos completos mediante códigos QR o contraseñas temporales sin teléfono, restringen vistas (`allowedViews`), configuran SSO y crean tokens `oscar_fed_...`.",
       "steps": [
-        "Abra Usuarios y acceso {{icon:users}} (`/users`) y pruebe crear un `Operador` limitado a `north-gate` o la inscripción masiva CSV con códigos QR (`/login/enroll?token=oscar_inv_...`).",
-        "Revise **Tokens de federación (`oscar_fed_...`)** (usados en Servidores {{icon:servers}}) y la directiva **SSO OIDC / Túnel confiable** (Headscale + Caddy + Authentik en `ORNL/oscar-federation-hub`, `X-Authentik-Groups`, CA PEM y revocación completa).",
-        "Recuerde la recuperación de emergencia en el servidor: `sudo bash oscar.sh reset-admin-password` o `.\\oscar.bat reset-admin-password`. Pulse 'Marcar ejercicio completado' al terminar.",
-        "Cree un usuario de práctica o token API en `/users` (verifica este laboratorio) y revise los Campos Bloqueados y el Registro de Auditoría en `/admin/` (Vídeo #44)."
+        "Abre Usuarios y Acceso {{icon:users}} (/users) para crear un Operador limitado por `allowedViews` o previsualizar invitaciones QR masivas.",
+        "Revisa Tokens de Federación (`oscar_fed_...`) para Servidores {{icon:servers}} y OIDC / SSO corporativo (independiente de cuentas locales y Passkeys sin conexión).",
+        "Anota la recuperación de emergencia (`sudo bash oscar.sh reset-admin-password`) y revisa Campos bloqueados y Registro de auditoría en `/admin/` (Video #44).",
+        "Crea un usuario de práctica o un token API en `/users` para verificar automáticamente este laboratorio."
       ],
       "keyTerms": [
         {
@@ -647,7 +668,7 @@
         "Las contraseñas locales de OSCAR son independientes de las credenciales SSO (Headscale + Caddy + Authentik) y del estado independiente del túnel WireGuard Zero-Trust.",
         "Al revocar un usuario SSO, desactívelo también en el proveedor de identidad (`Authentik` / IdP)."
       ],
-      "objectiveSummary": "Revisar roles RBAC, invitaciones QR, SSO y tokens de federación en /users.",
+      "objectiveSummary": "Visita /users y crea al menos un usuario de práctica o token API.",
       "copySnippetLabels": [
         "Reinicio emergencia"
       ],
@@ -742,9 +763,9 @@
       "screenshotCaption": "Inspector de radiografía de carga WCO UFF 3.0 de 16 bits con ventana/nivel, bandas de material HEMD y tira RPM alineada.",
       "whyItMatters": "Correlacionar anomalías de blindaje de alto número atómico (`Z_eff > 72`) en el inspector de rayos X {{icon:uff}} con el perfil gamma/neutrones del RPM localiza fuentes blindadas dentro de carga densa.",
       "steps": [
-        "Abra Eventos {{icon:events}} (`/event-log`) y pegue el UUID UFF (`dfb985c4-eb26-41ab-938b-ad2a1f5966d4`) o el contenedor `SCFU8572724` en la búsqueda para mostrar Abrir rayos X de carga {{icon:uff}}, o entre en Detalles del evento.",
-        "En el inspector de 16 bits {{icon:uff}}, ajuste Ventana/Nivel para atravesar acero denso, active la superposición HEMD (`Orgánico`, `Intermedio`, `Inorgánico`, `Blindaje High-Z`) y compárela con la franja de conteos RPM.",
-        "Vincule el escaneo a la adjudicación sin duplicar archivos SMB, o descargue `sample-cargo-uff3.uff` abajo para probar la carga local directa."
+        "Abre Eventos {{icon:events}} (/event-log) y busca el UUID UFF `dfb985c4-eb26-41ab-938b-ad2a1f5966d4` (en el buscador de UUID superior derecho o en la barra de búsqueda Vehículo/UFF) o el contenedor `SCFU8572724` para abrir el visor de Rayos X de carga {{icon:uff}}.",
+        "En el Inspector de Rayos X de 16 bits {{icon:uff}}, ajusta Ventana/Nivel, activa la superposición HEMD High-Z (Z_eff > 72) y compárala con la curva RPM alineada.",
+        "Abre los Detalles del evento para pulsar `Vincular a adjudicación` (referencia SMB sin descarga) o descarga `sample-cargo-uff3.uff` para practicar sin conexión."
       ],
       "keyTerms": [
         {
@@ -768,7 +789,7 @@
         "Si no ve botones de Carga NII en producción, el administrador debe habilitar el recurso SMB en `/extensions` (la carga manual de `.uff` locales siempre funciona).",
         "Vincular desde SMB guarda una referencia ligera `.uffref.json` sin copiar gigabytes al servidor OSCAR."
       ],
-      "objectiveSummary": "Índice de Carga NII activo con paquetes.uff de práctica.",
+      "objectiveSummary": "Abre una exploración de Rayos X de carga de 16 bits en el inspector desde /event-log o Detalles del evento.",
       "sampleFileLabels": [
         "Descargar escaneo de carga (.uff)"
       ],
@@ -810,9 +831,9 @@
       ],
       "commonPitfalls": [
         "El OCR nunca sobrescribe un ID que ya haya escrito un operador; solo ofrece sugerencias adicionales clicables.",
-        "En estaciones sin cámara web, use la importación de archivo PNG o `.oscar-alarm.json` en `/alarm-transfer`."
+        "En cabinas aisladas sin cámara web, usa `Escanear imagen QR` o `Importar archivo de alarma` en `/alarm-transfer` en lugar de la cámara en vivo."
       ],
-      "objectiveSummary": "Registrar una adjudicación con espectro/isótopos o un ID normalizado de vehículo/contenedor.",
+      "objectiveSummary": "Adjunta evidencia secundaria .n42 a una adjudicación o abre /alarm-transfer.",
       "sampleFileLabels": [
         "Descargar espectro de práctica (.n42)"
       ],
@@ -882,7 +903,7 @@
       "commonPitfalls": [
         "No olvide devolver un carril de `MUTED` a `AUTO` tras mantenimiento (`/health` resalta los carriles silenciados)."
       ],
-      "objectiveSummary": "Conectar un carril al WebRelay-Quad local (127.0.0.1:10180) y confirmar telemetría.",
+      "objectiveSummary": "Prepara el WebRelay-Quad local, abre Luces y Sonido y ejecuta Probar conexión, un pulso de prueba o un cambio de modo.",
       "injectActionLabels": [
         "Preparar DemoLane01 + WebRelay local"
       ],
@@ -902,7 +923,7 @@
       "whyItMatters": "Los administradores gestionan en Consola de Administración {{icon:split-admin}} tres capacidades clave: subir complementos EML `.jar` (`Código 9999`), dimensionar el OCR por carril y usar `oscar-rpm-proxy` para convivir con un CAS existente.",
       "steps": [
         "Abra Consola de Administración {{icon:split-admin}} -> `pestaña Servicio OSCAR en /admin/` para revisar la carga de `.jar` EML externo, códigos personalizados y umbrales de almacenamiento (`75% / 85% / 92%`).",
-        "En `pestaña Carriles y CSV -> DemoLane01`, revise `extendedOccupancyThresholdMinutes` (`1` min predeterminado) y `OCR Config` (`enabled`, `alarmsOnly`, `framesPerVideo = 4`). Regla de capacidad: Windows 11 WSL 2 admite `<= 6` carriles con 100% OCR; Ubuntu 24.04 escala hasta `50` carriles.",
+        "En `pestaña Carriles y CSV -> DemoLane01`, revise `Extended Occupancy Threshold` (`1` min predeterminado) y `OCR Config` (`enabled`, `alarmsOnly`, `framesPerVideo = 4`). Regla de capacidad: Windows 11 WSL 2 admite `<= 6` carriles con 100% OCR; Ubuntu 24.04 escala hasta `50` carriles.",
         "Para operación paralela con un CAS existente (los puertos TCP Rapiscan solo aceptan 1 cliente), despliegue `sudo bash oscar.sh rpm-proxy` o `.\\oscar.bat rpm-proxy` (`< 1 ms`, desconexión real propagada en `<= 4.0 s`)."
       ],
       "keyTerms": [
@@ -938,9 +959,9 @@
       "screenshotCaption": "Federación multisitio en Servidores (/servers) para búsqueda de vehículos entre puertos, adjudicación vinculada e informes multinodo.",
       "whyItMatters": "Cuando un contenedor señalado cruza varios puertos, los supervisores conectan nodos remotos en Servidores {{icon:servers}} (`/servers`) con tokens `oscar_fed_...` de privilegio mínimo para rastrear pasadas y emitir adjudicaciones vinculadas.",
       "steps": [
-        "Abra Servidores {{icon:servers}} (`/servers`) para revisar la conexión remota: pulse `Añadir servidor`, active `HTTPS (443)`, elija `Token de servicio de federación` y pegue un token `oscar_fed_...` emitido en el sitio remoto bajo Usuarios y acceso {{icon:users}}.",
-        "Distinga roles del token: `Visor` permite Vista Nacional (`/national-view`) y búsqueda multisitio en Eventos {{icon:events}}; `Operador` además permite enviar **Adjudicaciones vinculadas**.",
-        "Al buscar un contenedor o matrícula en Eventos {{icon:events}}, OSCAR consulta simultáneamente nodos locales y federados y genera un único informe multinodo `VEHICLE_INCIDENT` en Informes {{icon:report}}."
+        "Genera un Token de servicio de federación `oscar_fed_...` (rol Visor u Operador) en Usuarios y Acceso {{icon:users}} (/users), luego abre Servidores {{icon:servers}} (/servers) para revisar Añadir servidor por HTTPS (443).",
+        "Comprende los roles de token: Visor habilita Vista Nacional y búsqueda entre sitios de solo lectura; Operador también permite Adjudicaciones vinculadas.",
+        "Busca un vehículo en Eventos {{icon:events}} (/event-log) para combinar pasos locales y federados en Comparación multipaso y generar un informe unificado de Incidente vehicular (`VEHICLE_INCIDENT`)."
       ],
       "keyTerms": [
         {
@@ -1000,7 +1021,7 @@
         "Siempre puede revertir al valor integrado en 1 clic sin perder configuraciones.",
         "Use cuentas SMB de solo lectura para los recursos de escáneres de rayos X."
       ],
-      "objectiveSummary": "Activar un mapa.pmtiles, paquete de política, recurso Carga NII o paquete de Mantenimiento predictivo en /extensions.",
+      "objectiveSummary": "Abre /extensions y activa un mapa base .pmtiles sin conexión, un Paquete de políticas o un SOP de la organización.",
       "sampleFileLabels": [
         "Descargar mapa de práctica (.pmtiles)",
         "Descargar paquete de política (.json)",
@@ -1078,7 +1099,7 @@
         "Nunca desconecte el servidor manualmente durante un corte eléctrico: deje que OSCAR complete el apagado ordenado.",
         "No confunda una caída WAN del Hub con un fallo del portal local: el acceso local y las Passkeys siguen operando sin red."
       ],
-      "objectiveSummary": "Abrir la referencia POE de SAI/sin conexión e inspeccionar Servidor, energía y reglas (/health?tab=infrastructure) o Transferencia de alarmas.",
+      "objectiveSummary": "Ejecuta un simulacro de pérdida de energía SAI en vivo (`ON_BATTERY` o `LOW_BATTERY`) y observa la alerta y /health?tab=infrastructure.",
       "copySnippetLabels": [
         "Consultar estado SAI/UPS"
       ],

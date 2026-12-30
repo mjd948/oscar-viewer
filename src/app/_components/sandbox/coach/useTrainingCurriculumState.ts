@@ -76,7 +76,7 @@ export type TrainingCoachUiStrings = (typeof TRAINING_COACH_UI)["en"];
 
 export function renderInlineCode(text: string): React.ReactNode {
     if (!text) return text;
-    if (!text.includes("`") && !text.includes("{{icon:")) return text;
+    if (!text.includes("`") && !text.includes("{{icon:") && !text.includes("**")) return text;
     return renderTextWithIconsAndCode(text);
 }
 
@@ -117,6 +117,7 @@ export function useTrainingCurriculumState({
         backendSupported: true,
         pack: getDefaultSopPack(),
     }));
+    const [sopLoaded, setSopLoaded] = React.useState<boolean>(false);
 
     React.useEffect(() => {
         let cancelled = false;
@@ -132,6 +133,11 @@ export function useTrainingCurriculumState({
                 })
                 .catch(() => {
                     // Fallback already handled inside fetchActiveSop
+                })
+                .finally(() => {
+                    if (!cancelled) {
+                        setSopLoaded(true);
+                    }
                 });
         };
         loadSop();
@@ -161,9 +167,17 @@ export function useTrainingCurriculumState({
     const effectiveTracks = effectiveCurriculum.tracks;
     const effectiveLabs = effectiveCurriculum.labs;
 
+    const sessionStorageKey = React.useMemo(
+        () => buildTrainingSessionStorageKey(status.startedEpochSeconds, status.academyOwner),
+        [status.startedEpochSeconds, status.academyOwner],
+    );
     const [selectedTrack, setSelectedTrack] = React.useState<SandboxTrackId>(() => {
         const saved = loadSavedSelectedTrack();
-        return saved ?? status.activeTrack ?? "operator";
+        if (saved) return saved;
+        const keyed = loadSessionKeyedProgress(
+            buildTrainingSessionStorageKey(status.startedEpochSeconds, status.academyOwner),
+        );
+        return keyed?.selectedTrack ?? status.activeTrack ?? "operator";
     });
     const trackLabs = React.useMemo(
         () => effectiveLabs.filter((lab) => lab.trackId === selectedTrack),
@@ -171,12 +185,12 @@ export function useTrainingCurriculumState({
     );
     const [selectedLabId, setSelectedLabId] = React.useState<string>(() => {
         const saved = loadSavedSelectedLabId();
-        return saved ?? "op-0";
+        if (saved) return saved;
+        const keyed = loadSessionKeyedProgress(
+            buildTrainingSessionStorageKey(status.startedEpochSeconds, status.academyOwner),
+        );
+        return keyed?.selectedLabId ?? "op-0";
     });
-    const sessionStorageKey = React.useMemo(
-        () => buildTrainingSessionStorageKey(status.startedEpochSeconds, status.academyOwner),
-        [status.startedEpochSeconds, status.academyOwner],
-    );
     const [interactions, setInteractions] = React.useState<TrainingSessionInteractions>(() => {
         const fromSession = loadTrainingInteractions();
         if (
@@ -210,12 +224,18 @@ export function useTrainingCurriculumState({
     const bootHydratedRef = React.useRef<boolean>(false);
     const initialPathnameRef = React.useRef<string | undefined>(activePathname);
 
-    // Mirror active session progress to session-keyed localStorage (keyed by startedEpochSeconds + academyOwner)
+    // Mirror active session progress (including active track & lab) to session-keyed localStorage
     // so accidental tab close/reload survives within the same session without bleeding into fresh boots.
     React.useEffect(() => {
         if (!sessionStorageKey || refresherMode) return;
-        saveSessionKeyedProgress(sessionStorageKey, completedLabsMap, interactions);
-    }, [sessionStorageKey, refresherMode, completedLabsMap, interactions]);
+        saveSessionKeyedProgress(
+            sessionStorageKey,
+            completedLabsMap,
+            interactions,
+            selectedTrack,
+            selectedLabId,
+        );
+    }, [sessionStorageKey, refresherMode, completedLabsMap, interactions, selectedTrack, selectedLabId]);
 
     const handleImportCompletedLabs = React.useCallback((imported: CompletedLabsMap) => {
         setCompletedLabsMap((prev) => {
@@ -249,6 +269,7 @@ export function useTrainingCurriculumState({
                 baselineAdjudicatedWithEvidenceCount: snap.adjudicatedWithEvidenceCount ?? 0,
                 baselineAdjudicatedWithVehicleIdCount: snap.adjudicatedWithVehicleIdCount ?? 0,
                 baselineGeneratedReportCount: snap.generatedReportCount ?? 0,
+                baselineConfiguredLaneCount: snap.configuredLaneCount ?? 0,
             };
             saveTrainingInteractions(next);
             return next;
@@ -260,15 +281,21 @@ export function useTrainingCurriculumState({
     React.useEffect(() => {
         if (refresherMode || !status.verification) return;
         setInteractions((prev) => {
-            if (prev.baselineOperatorAdjudicatedCount !== null) {
+            if (prev.baselineOperatorAdjudicatedCount !== null && prev.baselineConfiguredLaneCount !== null) {
                 return prev;
             }
             const next: TrainingSessionInteractions = {
                 ...prev,
-                baselineOperatorAdjudicatedCount: status.verification?.operatorAdjudicatedCount ?? 0,
-                baselineAdjudicatedWithEvidenceCount: status.verification?.adjudicatedWithEvidenceCount ?? 0,
-                baselineAdjudicatedWithVehicleIdCount: status.verification?.adjudicatedWithVehicleIdCount ?? 0,
-                baselineGeneratedReportCount: status.verification?.generatedReportCount ?? 0,
+                baselineOperatorAdjudicatedCount:
+                    prev.baselineOperatorAdjudicatedCount ?? status.verification?.operatorAdjudicatedCount ?? 0,
+                baselineAdjudicatedWithEvidenceCount:
+                    prev.baselineAdjudicatedWithEvidenceCount ?? status.verification?.adjudicatedWithEvidenceCount ?? 0,
+                baselineAdjudicatedWithVehicleIdCount:
+                    prev.baselineAdjudicatedWithVehicleIdCount ?? status.verification?.adjudicatedWithVehicleIdCount ?? 0,
+                baselineGeneratedReportCount:
+                    prev.baselineGeneratedReportCount ?? status.verification?.generatedReportCount ?? 0,
+                baselineConfiguredLaneCount:
+                    prev.baselineConfiguredLaneCount ?? status.verification?.configuredLaneCount ?? 0,
             };
             saveTrainingInteractions(next);
             return next;
@@ -312,54 +339,18 @@ export function useTrainingCurriculumState({
     }, [selectedLabId]);
 
     React.useEffect(() => {
+        if (!sopLoaded) return;
         if (effectiveTracks.length > 0 && !effectiveTracks.some((t) => t.id === selectedTrack)) {
             setSelectedTrack(effectiveTracks[0]!.id);
         }
-    }, [effectiveTracks, selectedTrack]);
+    }, [effectiveTracks, selectedTrack, sopLoaded]);
 
     React.useEffect(() => {
+        if (!sopLoaded) return;
         if (!trackLabs.some((l) => l.id === selectedLabId) && trackLabs.length > 0) {
             setSelectedLabId(trackLabs[0].id);
         }
-    }, [trackLabs, selectedLabId]);
-
-    // Persist newly auto-verified labs across track switches and announce politely
-    // ONLY after initial boot hydration (never announce pre-verified items on boot).
-    React.useEffect(() => {
-        if (refresherMode) return;
-        const newlyVerified: ResolvedTrainingLab[] = [];
-        for (const lab of effectiveLabs) {
-            const nowVerified = lab.isAutoVerified(verification, interactions);
-            if (nowVerified && !previouslyVerifiedRef.current.has(lab.id)) {
-                previouslyVerifiedRef.current.add(lab.id);
-                newlyVerified.push(lab);
-            }
-        }
-        if (newlyVerified.length > 0) {
-            setCompletedLabsMap((prev) => {
-                let changed = false;
-                const next = { ...prev };
-                for (const lab of newlyVerified) {
-                    if (next[lab.id] !== "verified") {
-                        next[lab.id] = "verified";
-                        changed = true;
-                    }
-                }
-                if (changed) {
-                    saveCompletedLabsMap(next);
-                    return next;
-                }
-                return prev;
-            });
-            if (bootHydratedRef.current) {
-                const last = newlyVerified[newlyVerified.length - 1]!;
-                setLiveAnnouncement(
-                    stripMarkdownAndIconTokens(`${ui.verifiedBadgeLabel}: ${last.badge} ${last.title}`),
-                );
-            }
-        }
-        bootHydratedRef.current = true;
-    }, [effectiveLabs, interactions, refresherMode, verification, ui.verifiedBadgeLabel]);
+    }, [trackLabs, selectedLabId, sopLoaded]);
 
     const activeLab: ResolvedTrainingLab =
         trackLabs.find((l) => l.id === selectedLabId) ?? trackLabs[0] ?? effectiveLabs[0];
@@ -371,11 +362,38 @@ export function useTrainingCurriculumState({
     const activeTrackDef =
         effectiveTracks.find((t) => t.id === selectedTrack) ?? effectiveTracks[0] ?? TRAINING_TRACKS[0];
 
+    // Scope automatic verification strictly to the active lab so cross-track phantom
+    // verifications never fire, persist once verified, and announce politely after hydration.
+    React.useEffect(() => {
+        if (refresherMode || !activeLab) return;
+        const nowVerified = activeLab.isAutoVerified(verification, interactions);
+        if (nowVerified && !previouslyVerifiedRef.current.has(activeLab.id)) {
+            previouslyVerifiedRef.current.add(activeLab.id);
+            setCompletedLabsMap((prev) => {
+                if (prev[activeLab.id] === "verified") {
+                    return prev;
+                }
+                const next: CompletedLabsMap = { ...prev, [activeLab.id]: "verified" };
+                saveCompletedLabsMap(next);
+                return next;
+            });
+            if (bootHydratedRef.current) {
+                setLiveAnnouncement(
+                    stripMarkdownAndIconTokens(
+                        `${ui.verifiedBadgeLabel}: ${activeLab.badge} ${activeLab.title}`,
+                    ),
+                );
+            }
+        }
+        bootHydratedRef.current = true;
+    }, [activeLab, interactions, refresherMode, verification, ui.verifiedBadgeLabel]);
+
     const isLabVerified = React.useCallback(
         (lab: TrainingLabDefinition): boolean =>
             !refresherMode &&
-            (completedLabsMap[lab.id] === "verified" || lab.isAutoVerified(verification, interactions)),
-        [completedLabsMap, interactions, refresherMode, verification],
+            (completedLabsMap[lab.id] === "verified" ||
+                (lab.id === activeLab.id && lab.isAutoVerified(verification, interactions))),
+        [activeLab.id, completedLabsMap, interactions, refresherMode, verification],
     );
     const isLabDone = React.useCallback(
         (lab: TrainingLabDefinition): boolean =>
@@ -447,13 +465,18 @@ export function useTrainingCurriculumState({
             if (!lab.splitPaneAdmin && splitAdminOpen) {
                 onToggleSplitAdmin(false);
             }
-            if (
-                !refresherMode &&
-                !lab.splitPaneAdmin &&
-                activePathname !== undefined &&
-                normalizeViewerRoute(activePathname) !== normalizeViewerRoute(lab.route)
-            ) {
-                onNavigateRoute(resolveLabNavigationRoute(lab));
+            if (!refresherMode && !lab.splitPaneAdmin && activePathname !== undefined) {
+                const targetRoute = resolveLabNavigationRoute(lab);
+                const targetPath = normalizeViewerRoute(targetRoute);
+                const targetQueryIdx = targetRoute.indexOf("?");
+                const targetQuery = targetQueryIdx >= 0 ? targetRoute.slice(targetQueryIdx) : "";
+                const currentPath = normalizeViewerRoute(activePathname);
+                const currentQuery = typeof window !== "undefined" ? window.location.search : "";
+                const pathDiffers = currentPath !== targetPath;
+                const queryDiffers = Boolean(targetQuery) && currentQuery !== targetQuery;
+                if (pathDiffers || queryDiffers) {
+                    onNavigateRoute(targetRoute);
+                }
             }
         },
         [activePathname, onClearFeedback, onNavigateRoute, onToggleSplitAdmin, refresherMode, resolveLabNavigationRoute, splitAdminOpen],

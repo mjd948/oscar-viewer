@@ -46,15 +46,18 @@ import {
     formatSandboxParticipantList,
     getOrCreateSandboxTabId,
     isDedicatedAcademySession,
+    OSCAR_SANDBOX_TELEMETRY_EVENT,
     postSandboxPresenceHeartbeat,
     SandboxActiveStatus,
     SandboxTrackId,
     SandboxVerificationSnapshot,
 } from '@/lib/data/oscar/TrainingSandboxApi';
+import {dispatchTrainingInteraction} from '@/lib/data/oscar/training/interactions';
 import {invalidateDiscoveryMetadataCache} from '@/lib/data/oscar/DiscoveryMetadataCache';
 import {
     fetchUpsStatusSafe,
     isUpsAlertState,
+    OSCAR_UPS_STATUS_REFRESH_EVENT,
     type UpsPowerStatus,
 } from '@/lib/data/oscar/UpsStatusApi';
 import type {TrainingCoachDockProps} from '@/app/_components/sandbox/TrainingCoachDock';
@@ -165,6 +168,7 @@ export function useNavbarShellServices() {
             const currentSearch = typeof window !== 'undefined' ? window.location.search : '';
             const nextRoute = resolveRouteForViewSwitch(currentPath, currentSearch, nextKey);
             setActiveView?.(nextKey);
+            dispatchTrainingInteraction({type: 'scoped-view-changed'});
             const nextPathname = nextRoute.split('?')[0];
             if (nextPathname !== currentPath) {
                 router.push(nextRoute);
@@ -415,9 +419,15 @@ export function useNavbarShellServices() {
         return coachUi.sandboxBannerNote;
     }, [isAcademySession, presenceSnapshot, activePresenceBrowsers, coachUi]);
 
+    const refreshUpsStatusNowRef = React.useRef<() => void>(() => {});
+    const refreshUpsStatusNow = React.useCallback(() => {
+        refreshUpsStatusNowRef.current();
+    }, []);
+
     useEffect(() => {
         if (!authenticatedUsername) {
             setUpsStatus(null);
+            refreshUpsStatusNowRef.current = () => {};
             return;
         }
         let cancelled = false;
@@ -449,13 +459,19 @@ export function useNavbarShellServices() {
             scheduleNext();
         };
 
+        const triggerImmediatePoll = () => {
+            if (cancelled) return;
+            if (timerId !== null) {
+                clearTimeout(timerId);
+                timerId = null;
+            }
+            void pollOnce();
+        };
+        refreshUpsStatusNowRef.current = triggerImmediatePoll;
+
         const onVisibilityChange = () => {
             if (typeof document !== 'undefined' && document.visibilityState === 'visible' && !cancelled) {
-                if (timerId !== null) {
-                    clearTimeout(timerId);
-                    timerId = null;
-                }
-                void pollOnce();
+                triggerImmediatePoll();
             }
         };
 
@@ -463,13 +479,22 @@ export function useNavbarShellServices() {
         if (typeof document !== 'undefined') {
             document.addEventListener('visibilitychange', onVisibilityChange);
         }
+        if (typeof window !== 'undefined') {
+            window.addEventListener(OSCAR_SANDBOX_TELEMETRY_EVENT, triggerImmediatePoll);
+            window.addEventListener(OSCAR_UPS_STATUS_REFRESH_EVENT, triggerImmediatePoll);
+        }
 
         return () => {
             cancelled = true;
+            refreshUpsStatusNowRef.current = () => {};
             inFlightController?.abort();
             if (timerId !== null) clearTimeout(timerId);
             if (typeof document !== 'undefined') {
                 document.removeEventListener('visibilitychange', onVisibilityChange);
+            }
+            if (typeof window !== 'undefined') {
+                window.removeEventListener(OSCAR_SANDBOX_TELEMETRY_EVENT, triggerImmediatePoll);
+                window.removeEventListener(OSCAR_UPS_STATUS_REFRESH_EVENT, triggerImmediatePoll);
             }
         };
     }, [authenticatedUsername]);
@@ -629,6 +654,8 @@ export function useNavbarShellServices() {
         presenceParticipantList,
         sandboxIndicatorTooltip,
         upsStatus,
+        refreshUpsStatusNow,
+        globalUpsBannerActive: isUpsAlertState(upsStatus),
         notificationsEnabled,
         handleNotifications,
         handleLogout,

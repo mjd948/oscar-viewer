@@ -22,6 +22,7 @@ import {
     type SubsystemDiagnosticsResponse,
 } from "@/lib/data/oscar/SubsystemDiagnosticsApi";
 import {formatDtcTitle, formatTargetLabel} from "@/lib/data/oscar/diagnosticsI18n";
+import {dispatchTrainingInteraction} from "@/lib/data/oscar/training/interactions";
 import {useSubsystemDiagnostics} from "../useSubsystemDiagnostics";
 import {
     type DiagnosticsGroupMode,
@@ -74,6 +75,7 @@ export function useDiagnosticsConsoleState({
     const openHandoffDialog = (defaultSelected: boolean) => {
         setHandoffDefaultSelected(defaultSelected);
         setHandoffDialogOpen(true);
+        dispatchTrainingInteraction({type: "health-triage-action"});
     };
 
     // Grouping & disclosure state for compact triage rows
@@ -468,6 +470,7 @@ export function useDiagnosticsConsoleState({
             });
             setSelectedIds(new Set());
             setBulkDialogOpen(false);
+            dispatchTrainingInteraction({type: "health-triage-action"});
             const summaryMessage = result.notFoundCount > 0
                 ? t("diagBulkFeedbackPartial", {
                     updated: result.updatedCount,
@@ -516,6 +519,7 @@ export function useDiagnosticsConsoleState({
                 };
             });
             setAckTarget(null);
+            dispatchTrainingInteraction({type: "health-triage-action"});
         } catch (err) {
             setAckError(err instanceof Error ? err.message : t("diagAckSubmitFailed"));
         } finally {

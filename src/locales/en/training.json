@@ -145,7 +145,25 @@
     "toastCompleteMedical": "Medical isotope pass recorded at row #1 on DemoLane01! Open the bold alarm row, check the Organization SOP Playbook, and adjudicate as Code 3: Medical Isotope Found.",
     "toastCompleteGeneric": "New Alarm recorded at row #1 on DemoLane01! Click the bold alarm row in the table to inspect its 5 camera frames and submit an adjudication.",
     "spotlightStageWebRelayHint": "Click 'Stage DemoLane01 + Loopback WebRelay' below first so a lane is visible on Status of Health (/health).",
-    "spotlightOpenRouteHint": "Open {route} so the highlighted control is visible on screen."
+    "spotlightOpenRouteHint": "Open {route} so the highlighted control is visible on screen.",
+    "certificatePrintNowBtn": "Print Certificate",
+    "trackCompleteTitle": "{trackLabel} Complete!",
+    "trackCompleteBody": "You completed {done} of {total} labs in this track. Download your 1-page PDF Completion Record now.",
+    "mysteryDrillSelectCodePlaceholder": "Select Disposition Code…",
+    "mysteryDrillSelectSecondaryPlaceholder": "Select Secondary Inspection…",
+    "mysteryDrillCode1": "Code 1 (SNM)",
+    "mysteryDrillCode2": "Code 2 (Other Real)",
+    "mysteryDrillCode3": "Code 3 (Medical Isotope)",
+    "mysteryDrillCode4": "Code 4 (NORM)",
+    "mysteryDrillCode5": "Code 5 (Declared Shipment)",
+    "mysteryDrillCode9999": "Code 9999 (EML Non-Threat)",
+    "mysteryDrillSecondaryNone": "None",
+    "mysteryDrillSecondaryRequested": "Requested",
+    "mysteryDrillSecondaryCompleted": "Completed",
+    "mysteryDrillInspectLatestBtn": "Inspect Latest Pass (/event-log)",
+    "mysteryDrillWatchLiveBtn": "Watch Live Lane",
+    "toastTransitMystery": "Simulating ~4s Blind Mystery Alarm transit on DemoLane01 — inspect live lane telemetry while transit completes...",
+    "toastCompleteMystery": "Blind Mystery Alarm transit complete on DemoLane01 — inspect telemetry, video, and Event Log evidence, then submit your triage grade below."
   },
   "tracks": {
     "operator": {
@@ -206,7 +224,7 @@
         "Dashboard (`/`) looks empty even though traffic is flowing: routine Clean Passes and benign `Code 9999` NORM passes intentionally stay off Dashboard so operators focus on actionable alarms. Open Events (`/event-log`) to see all traffic.",
         "Missing lanes on screen: check the top-bar Scoped View selector — your workstation or account (`allowedViews`) may be scoped to a single gate."
       ],
-      "objectiveSummary": "Highlight a console control or open Events / Users while DemoLane01 is online.",
+      "objectiveSummary": "Navigate to Events (/event-log), Status of Health (/health), Users (/users), or Map (/map) while DemoLane01 is online.",
       "spotlightLabels": {
         "dashboard": "Highlight Dashboard Icon",
         "events": "Highlight Events Icon",
@@ -222,7 +240,7 @@
       "steps": [
         "Open Status of Health {{icon:health}} (/health, heart-pulse monitor icon) or Dashboard {{icon:dashboard}} (/, four-tile grid icon) and verify DemoLane01 RPM and camera are Online.",
         "Click 'Inject Gamma High Fault' or 'Inject Tamper Alarm' below and watch Status of Health {{icon:health}} flag the fault badge — a faulted lane cannot safely clear vehicles.",
-        "Click 'Clear Faults' to restore normal background, then click 'Inject Clean Pass' and verify it logs at row #1 of Events {{icon:events}} (/event-log) without interrupting Dashboard alarms.",
+        "Click 'Clear Faults' to restore normal background, then click 'Inject Clean Pass' and verify it logs at row #1 of Events {{icon:events}} (/event-log; toggle `Newest first` if needed) without interrupting Dashboard alarms.",
         "Click any lane Maintenance badge or open the Maintenance Issues tab on /health (or Help {{icon:help}} ?) for plain-language localized guidance before escalating."
       ],
       "keyTerms": [
@@ -245,9 +263,9 @@
       ],
       "commonPitfalls": [
         "Injecting 'Clean Pass' opens Events (`/event-log`) instead of Dashboard (`/`): that is expected because routine non-alarm passages never clutter the active Dashboard alarm queue.",
-        "Seeing `Fault - Extended Occupancy` on a healthy lane: a truck parked or crept inside the portal beyond `extendedOccupancyThresholdMinutes` (default 1 min); it clears automatically once the lane empties."
+        "Seeing `Fault - Extended Occupancy` on a healthy lane: a truck parked or crept inside the portal beyond the `Extended Occupancy Threshold` (default 1 min); it clears automatically once the lane empties."
       ],
-      "objectiveSummary": "Inject a practice fault or clean pass on an online lane and confirm Status of Health updates.",
+      "objectiveSummary": "Inject a Gamma High or Tamper fault on DemoLane01 and then click Clear Faults to restore Online status.",
       "injectActionLabels": [
         "Inject Gamma High Fault",
         "Inject Tamper Alarm",
@@ -266,9 +284,9 @@
       "screenshotCaption": "Live Lane View waveforms and camera feed paired with georeferenced fixed lanes and roving Mobile Detector GPS trails on Map (/map).",
       "whyItMatters": "When investigating an active pass or tracking roving radiation walkers (`RS-350` / `OSCAR-MIKE`), Lane View (`/lane-view`) lets you inspect synchronized 1 Hz gamma/neutron curves, live HLS camera feeds, and raw Daily File lines, while Map {{icon:map}} (`/map`) shows every fixed portal and mobile GPS trail at a glance.",
       "steps": [
-        "Open Lane View (/lane-view) and click 'Inject Live Gamma Spike' below to watch 1 Hz Gamma/Neutron curves cross NSIGMA alongside the live HLS camera stream.",
-        "Toggle Show Individual Detectors to spot which pillar saw the peak, try Separate Plots (Accessibility) for stacked charts, and check the raw Daily File lines below.",
-        "Open Map {{icon:map}} (/map) to inspect color-coded lane pins, switch offline .pmtiles or Site Diagram layers, and click any roving Mobile Detector patrol."
+        "Open Lane View (/lane-view) and click 'Inject Live Gamma Spike' below to watch 1 Hz Gamma/Neutron curves cross the `Threshold` line alongside the live HLS camera stream.",
+        "Toggle `Gamma Detectors` to spot which pillar saw the peak, try `Separate Plots (Accessibility)` for stacked charts, and inspect the raw `RPM Message` lines below.",
+        "Open Map {{icon:map}} (/map) to inspect color-coded fixed lane pins and switch offline `.pmtiles` or Site Diagram layers (to add and track roving Mobile Detector patrols, take Specialty Lab S.3)."
       ],
       "keyTerms": [
         {
@@ -308,8 +326,8 @@
       "whyItMatters": "Every un-suppressed Gamma or Neutron alarm stays bold with a shared unread dot across all gatehouse booths on Dashboard {{icon:dashboard}} until an operator reviews the count profile, 5 retained camera frames, and submits an auditable Disposition Code.",
       "steps": [
         "Click 'Inject Gamma Alarm' or 'Inject Medical Pass (Code 3)' below, then explore Dashboard {{icon:dashboard}} (/) time filters (15m–15d), Unread only, and Acknowledge controls.",
-        "Click the bold alarm row to open Event Preview or full Event Details, inspect the gamma/neutron curve, and cycle through all 5 retained JPEG frames.",
-        "Choose the matching Disposition Code (1 Contraband Found, 2 Other Real, 3 Medical Isotope, 4 NORM, 5 Declared Shipment, 6 Physical Inspection Negative, 7 RIID/ASP Background Only, 8 Other False, 9 Authorized Test/Maintenance/Training, 10 Unauthorized Activity, 11 Other — open the Organization SOP Reference below anytime), set Secondary Inspection, add notes, and click Submit Adjudication."
+        "Click the bold alarm row to open Event Preview or full Event Details, inspect the gamma/neutron curve, and cycle through the retained camera keyframes (up to 5 JPEG frames).",
+        "Choose the matching Disposition Code (1 Contraband Found, 2 Other Real, 3 Medical Isotope, 4 NORM, 5 Declared Shipment, 6 Physical Inspection Negative, 7 RIID/ASP Background Only, 8 Other False, 9 Authorized Test/Maintenance/Training, 10 Unauthorized Activity, 11 Other — open the Organization SOP Reference below anytime), set Secondary Inspection, add notes, and click Submit."
       ],
       "keyTerms": [
         {
@@ -376,7 +394,7 @@
         "Thinking EML `Code 9999` or `Code 9998` vanished: they are NEVER deleted — they are logged permanently in Events (`/event-log`) and included in every site/lane/adjudication report for supervisor audit.",
         "Override rule: an operator or supervisor can always open a `Code 9999` or `Code 9998` event in `/event-log` and submit a manual human adjudication if field intelligence warrants it."
       ],
-      "objectiveSummary": "Inject and observe an automated Code 9999 NORM or Code 9998 Extended Occupancy disposition.",
+      "objectiveSummary": "Inject a Code 9999 NORM or Code 9998 Extended Occupancy pass AND inject a Neutron Alarm to verify it never auto-releases.",
       "injectActionLabels": [
         "Inject Distributed NORM (Code 9999)",
         "Inject Extended Hold (Code 9998)",
@@ -453,7 +471,7 @@
         "Expecting all 5 JPEG frames on a 60-day-old alarm: after 30 days, OSCAR prunes frames 1, 2, 4, and 5 to preserve disk capacity while keeping the midpoint keyframe (`frame-03.jpg`) and all radiation/OCR/spectrum records.",
         "Remember that human adjudications are append-only audit trails — submitting a supervisor review adds a timestamped revision without erasing the original operator entry."
       ],
-      "objectiveSummary": "Filter historical events and open an Event Details page to audit Daily File, spectra, and retention.",
+      "objectiveSummary": "Audit historical events in /event-log and submit a human adjudication, evidence attachment, or bulk triage review while this lab is active.",
       "spotlightLabels": {
         "events": "Highlight Events Icon"
       }
@@ -464,9 +482,9 @@
       "screenshotCaption": "Adjudication Report UpSet co-occurrence plot with crimson SNM highlighting and multi-format PDF/CSV/JSON/XLSX export.",
       "whyItMatters": "Report Generator {{icon:report}} (`/report`, three-bar chart icon) turns raw radiation portal activity into executive briefings, shift audits, maintenance work-order packets, and multi-pass incident packages across 9 specialized report types, 3 lane scopes, and 4 export formats.",
       "steps": [
-        "Open Report Generator {{icon:report}} (/report) and compare all 9 report types: RDS_SITE, LANE, EVENT, ADJUDICATION (UpSet SNM), ADJUDICATION_DETAILS, VEHICLE_INCIDENT, SUBSYSTEM_HEALTH, OPERATIONAL_ANALYTICS, and OPERATOR_ASSESSMENT across HTML, JSON, CSV, and printable PDF.",
-        "Pick a Scope (Entire Node, Operational View, or Specific Lanes) and generate an ADJUDICATION PDF to inspect the ALL_LANES UpSet SNM co-occurrence chart.",
-        "Test Excel (.xlsx), CSV, or JSON export — or generate a VEHICLE_INCIDENT package for SCFU8572724.",
+        "Open Report Generator {{icon:report}} (/report) and compare all 9 report types: RDS Site, Lane, Event, Adjudication (UpSet SNM), Adjudication Details, Vehicle Incident, Subsystem Health, Operational Analytics, and Operator Assessment across PDF, CSV, JSON, and Excel (.xlsx).",
+        "Pick a Scope (Entire Node, Operational View, or Specific Lanes) and generate an Adjudication PDF to inspect the All Lanes UpSet SNM co-occurrence chart.",
+        "Test Excel (.xlsx), CSV, or JSON export — or generate a Vehicle Incident package for SCFU8572724.",
         "Explore Multi-Year Operational Analytics & Fleet Benchmarking (Video #39) across all 9 report types to compare throughput and alarm density year-over-year."
       ],
       "keyTerms": [
@@ -502,25 +520,25 @@
       "screenshotCaption": "Status of Health (/health) 4-card posture strip, Maintenance Issues tab with grouping controls, plain-language localized diagnostics, and sticky Bulk Triage bar.",
       "whyItMatters": "Early detector drift, failing camera optics, battery decay, and host disk wear appear in Status of Health {{icon:health}} (`/health`) days or weeks before an unplanned lane outage. Grouping issues, bulk-triaging related lanes, and reviewing 14-day fleet trends lets supervisors coordinate maintenance without cluttering the gatehouse Dashboard.",
       "steps": [
-        "Open Status of Health {{icon:health}} (/health), review the 4-card posture strip, and click Maintenance Issues (/health?tab=issues) to inspect active advisories.",
-        "Switch grouping modes (Flat, By Issue Type, By Lane) and expand an issue card to read localized causes, checks, and the subtle technical code footer chip.",
+        "Open Status of Health {{icon:health}} (/health), review the 4-card posture strip, and click Maintenance Issues (/health?tab=issues) to inspect active Diagnostic Trouble Codes (DTCs).",
+        "Switch grouping modes (Flat, By Issue Type, By Lane) and expand an issue card to read localized causes, checks, and the subtle technical DTC code footer chip.",
         "Select row or group checkboxes to open the sticky Bulk Triage toolbar (Defer to Maintenance, Snooze, Dismiss at Baseline, Resolve, Reopen) with a shared note.",
         "Inspect the 14-day Fleet Health Matrix (/health?tab=fleet), then open Host, Power & Rules (/health?tab=infrastructure) for Host/UPS health, rules, and Fleet Reliability Export.",
-        "Open National {{icon:national}} (/national-view) for executive multi-site KPIs & analytics, or click Help {{icon:help}} (?) -> Manual & Video Guides -> Export Support Bundle (plus Maintenance Handoff (NMT) on /health?tab=issues) to generate secret-redacted diagnostic packets.",
-        "Click 'Seed Predictive Health Demo (3 DTCs)' below (or stage Track 2) to populate `DIAG-GAMMA-ALIGNMENT`, `DIAG-GAMMA-HIGH-REPEAT`, and `DIAG-CAM-OPTICS-OCR` on `/health?tab=issues`, run Bulk Maintenance Triage, and export a signed Ed25519 NMT Handoff (`OSCAR-MH:1:`)."
+        "Open National {{icon:national}} (/national-view) for executive multi-site KPIs & analytics, or click Help {{icon:help}} (?) -> Manual & Video Guides -> Export Support Bundle — and try Maintenance Handoff (NSDD Maintenance Tool, NMT) on /health?tab=issues to export signed handoffs or paste the sample `OSCAR-SR:1:` Service Receipt below.",
+        "Click 'Seed Predictive Health Demo (3 DTCs)' below (or stage Track 2) to populate `DIAG-GAMMA-ALIGNMENT`, `DIAG-GAMMA-HIGH-REPEAT`, and `DIAG-CAM-OPTICS-OCR` on `/health?tab=issues`, run Bulk Maintenance Triage, and test a signed Ed25519 NMT (NSDD Maintenance Tool) Handoff (`OSCAR-MH:1:`)."
       ],
       "keyTerms": [
         {
-          "term": "Predictive Subsystem Health",
-          "meaning": "Evidence-first long-term diagnostics on `/health` and `/lane-view` covering 20 built-in indicators across detectors, motion, cameras/OCR, mobile units, host hardware, and operational stability."
+          "term": "Predictive Subsystem Health & DTC (Diagnostic Trouble Code)",
+          "meaning": "Evidence-first long-term diagnostics on `/health` and `/lane-view` covering 20 built-in Diagnostic Trouble Codes (DTCs) across detectors, motion, cameras/OCR, mobile units, host hardware, and operational stability."
         },
         {
           "term": "Bulk Maintenance Triage",
           "meaning": "Multi-select workflow using row or group-header checkboxes and the sticky action bar to Defer, Snooze, Dismiss, Resolve, or Reopen up to 100 indicators atomically with a shared note and optional per-target service annotations."
         },
         {
-          "term": "Defer to Maintenance",
-          "meaning": "Hides a known pending-repair issue from the main Dashboard indefinitely while keeping it open on `/health` (and automatically re-arming if severity escalates)."
+          "term": "Defer to Maintenance & NMT (NSDD Maintenance Tool) Handoff",
+          "meaning": "Defers a known pending-repair issue off the main Dashboard while keeping it open on `/health`, and exchanges offline Ed25519-signed handoffs (`OSCAR-MH:1:`) and Service Receipts (`OSCAR-SR:1:`) with NSDD Maintenance Tool (NMT) technicians."
         },
         {
           "term": "Fleet Health Matrix",
@@ -531,7 +549,7 @@
         "Using `Mark Resolved` instead of `Defer to Maintenance` before a technician physically repairs the lane: `Mark Resolved` resets the watch clock to post-repair data only, whereas `Defer to Maintenance` keeps the pending repair visible on `/health` while silencing Dashboard noise.",
         "Expecting site names, IPs, usernames, or free-text notes inside `Fleet Reliability Export`: the export is strictly allowlist-only and de-identified, with a mandatory privacy checklist and read-only JSON preview before download."
       ],
-      "objectiveSummary": "Open Status of Health (/health), review Bulk Maintenance Triage, and inspect National View or Support Bundle export.",
+      "objectiveSummary": "Visit /health and seed the 3 predictive health DTCs or perform a maintenance triage/handoff action.",
       "spotlightLabels": {
         "health": "Highlight Status of Health Icon",
         "health-posture-issues": "Highlight Maintenance Issues Tab",
@@ -542,6 +560,9 @@
       },
       "injectActionLabels": [
         "Seed Predictive Health Demo (3 DTCs)"
+      ],
+      "copySnippetLabels": [
+        "Copy Sample NMT Service Receipt (OSCAR-SR:1:)"
       ]
     },
     "adm-1": {
@@ -551,7 +572,7 @@
       "whyItMatters": "Starting from 0 configured lanes in Track 3 lets administrators safely practice adding a fixed portal `Lane System` and uploading a georeferenced Site Diagram inside Split-Pane Admin Console {{icon:split-admin}} without ever risking production sensors or `config.json`.",
       "steps": [
         "Click 'Open Split-Pane Admin Console' {{icon:split-admin}} above to open the native unified Admin Console (/admin/) side by side with this Coach.",
-        "On the Lanes & CSV tab, click Add Lane (DemoLane01, Rapiscan RPM 127.0.0.1:10099), open Edit to attach the FFmpeg camera (rtsp://127.0.0.1:8554/tutorial-cam) and set UID tutorial-lane-01, then click Save & Apply.",
+        "On the Lanes & CSV tab, click Add Lane (`DemoLane01`, optional Unique ID e.g. `tutorial-lane-01`, Rapiscan RPM `127.0.0.1:10099`), then open Edit to add a `Custom (RTSP / FFmpeg)` camera with host `127.0.0.1:8554` and stream path `/tutorial-cam`, and click Save & Apply.",
         "Start DemoLane01 and confirm it comes Online in Status of Health {{icon:health}} (/health) — then inspect the Site Diagram tab in /admin/ for aerial overlays and Site Reference for zero-secret topology exports.",
         "Inspect the 4-Level Site Architecture Reference & Admin Caution/Danger Guardrails (Videos #41 & #42) to verify safe lane retirement without deleting historical data."
       ],
@@ -573,7 +594,7 @@
         "Forgetting to enable Auto-Start or start the lane after clicking Save & Apply: the lane stays persisted in config.json without streaming observations until started.",
         "Leaving the Site Diagram's North/South/East/West coordinates out of order (South must be less than North, West less than East)."
       ],
-      "objectiveSummary": "Open Split-Pane Admin Console, configure DemoLane01, and verify it comes online.",
+      "objectiveSummary": "Open Split-Pane Admin Console, configure DemoLane01 with its loopback camera, and verify it comes online.",
       "copySnippetLabels": [
         "Copy RPM Host",
         "Copy RPM Port",
@@ -591,7 +612,7 @@
       "screenshotCaption": "Bulk multi-lane CSV configuration import inside the unified Admin Console (/admin/) Lanes & CSV tab.",
       "whyItMatters": "At multi-lane ports of entry (up to 50 lanes), importing a validated `config.csv` in Admin Console {{icon:split-admin}} provisions RPMs, RTSP cameras, coordinates, EML flags, OCR settings, and `OperationalViews` in seconds — and exports cleanly as an auditable backup spreadsheet.",
       "steps": [
-        "Click 'Download 1-Lane Tutorial CSV' below to save tutorial-1-lane.csv pre-targeted at loopback 127.0.0.1:10099 and 127.0.0.1:8554/tutorial-cam.",
+        "Click 'Download 1-Lane Tutorial CSV' below to save `tutorial-1-lane.csv` pre-targeted at loopback `127.0.0.1:10099` and `127.0.0.1:8554/tutorial-cam`.",
         "Open Split-Pane Admin Console {{icon:split-admin}} -> Lanes & CSV tab, click Import CSV, select tutorial-1-lane.csv, review the dry-run preview table and caution notice, and click Confirm & Import.",
         "Return to Viewer Page and verify DemoLane01 streams live on Dashboard {{icon:dashboard}} (/) — click Export CSV anytime on Lanes & CSV to download a full backup of configured lanes."
       ],
@@ -607,9 +628,9 @@
       ],
       "commonPitfalls": [
         "Editing `config.csv` in Excel and accidentally stripping leading zeros or corrupting UTF-8: save as `CSV UTF-8 (Comma delimited)` before uploading.",
-        "Re-importing `config.csv` updates existing lanes in place without losing historical observations as long as `uniqueID` stays unchanged."
+        "Re-importing `config.csv` skips already-configured lanes with matching names/UIDs instead of overwriting them in place — edit existing lanes directly on the Lanes & CSV tab."
       ],
-      "objectiveSummary": "Download tutorial-1-lane.csv, import it in Admin Console, and confirm the lane starts.",
+      "objectiveSummary": "Download and import tutorial-1-lane.csv in Split-Pane Admin Console and confirm the lane starts online.",
       "sampleFileLabels": [
         "Download 1-Lane Tutorial CSV"
       ],
@@ -626,8 +647,8 @@
       "steps": [
         "Open Users & Access {{icon:users}} (/users, person-and-gear icon) to create an Operator scoped to allowedViews or preview Bulk CSV/Paste QR enrollment invites.",
         "Review Federation Tokens (oscar_fed_...) for Servers {{icon:servers}} and Enterprise OIDC / Federation Hub SSO (independent from local OSCAR accounts and offline Passkeys).",
-        "Note Break-Glass Recovery (`sudo bash oscar.sh reset-admin-password` on host console), then click Mark Step Completed once you have explored /users.",
-        "Create a practice user or API token in `/users` (auto-verifies this lab) and review Locked Fields & the Settings Audit Log in `/admin/` (Video #44)."
+        "Note Break-Glass Recovery (`sudo bash oscar.sh reset-admin-password` on host console) and review Locked Fields & the Settings Audit Log in `/admin/` (Video #44).",
+        "Create a practice user or API token on `/users` to auto-verify this lab."
       ],
       "keyTerms": [
         {
@@ -647,7 +668,7 @@
         "Local OSCAR passwords are completely independent from remote Headscale + Caddy + Authentik Zero-Trust SSO credentials and independent WireGuard tunnel state — explain this during operator onboarding.",
         "Revoking a federated SSO user must disable/delete them in the Identity Provider (`Authentik` / corporate IdP) as well as OSCAR so sessions cannot re-mint."
       ],
-      "objectiveSummary": "Review RBAC roles, QR enrollment invites, SSO, and Passkey / Federation Token controls in /users.",
+      "objectiveSummary": "Visit /users and create at least one practice user or API token.",
       "copySnippetLabels": [
         "Break-Glass Reset"
       ],
@@ -742,9 +763,9 @@
       "screenshotCaption": "16-bit WCO UFF 3.0 cargo radiograph inspector with window/level LUT controls, HEMD effective-Z material bands, and aligned RPM count strip.",
       "whyItMatters": "Correlating dual-energy cargo X-ray High-Z shielding anomalies (`Z_eff > 72`) via the Cargo X-Ray inspector {{icon:uff}} (stacked-layers icon) with the aligned RPM gamma/neutron count profile pinpoints dense lead/uranium shielding hidden inside ordinary cargo pallets.",
       "steps": [
-        "Open Events {{icon:events}} (/event-log) and search UFF UUID dfb985c4-eb26-41ab-938b-ad2a1f5966d4 or container SCFU8572724 to reveal the Open Cargo X-Ray {{icon:uff}} button.",
+        "Open Events {{icon:events}} (/event-log) and search UFF UUID `dfb985c4-eb26-41ab-938b-ad2a1f5966d4` (in either the top-right UUID Lookup box or the Vehicle/UFF search bar) or container `SCFU8572724` to open the 16-bit Cargo X-Ray {{icon:uff}} viewer.",
         "Inside the 16-bit X-Ray Inspector {{icon:uff}}, adjust Window/Level contrast, toggle HEMD High-Z shielding overlay (Z_eff > 72), and compare against the aligned RPM count strip.",
-        "Click Link to Adjudication (zero-download SMB reference) or download sample-cargo-uff3.uff below to practice offline .uff inspection."
+        "Open an occupancy's Event Details to click `Link to Adjudication` (zero-download SMB reference), or download `sample-cargo-uff3.uff` below to practice offline `.uff` inspection."
       ],
       "keyTerms": [
         {
@@ -768,7 +789,7 @@
         "Not seeing Cargo NII buttons on a production site: SMB share integration is disabled by default until an Administrator enables it in `/extensions` — operators can still upload local `.uff` files manually inside Event Details anytime.",
         "Linking a scan from an SMB share does NOT duplicate gigabytes of X-ray archives into OSCAR: OSCAR stores a lightweight `.uffref.json` pointer."
       ],
-      "objectiveSummary": "Open a 16-bit Cargo X-Ray scan in the inspector or download the practice .uff file.",
+      "objectiveSummary": "Open a 16-bit Cargo X-Ray scan inside the inspector on /event-log or Event Details.",
       "sampleFileLabels": [
         "Download Practice Cargo Scan (.uff)"
       ],
@@ -810,9 +831,9 @@
       ],
       "commonPitfalls": [
         "OCR did not overwrite a Vehicle ID you already typed: by design, OSCAR NEVER overwrites a human-edited Vehicle ID — it keeps extra candidates as clickable suggestion chips.",
-        "On air-gapped booths without a webcam, use `Upload QR PNG` or `Import .oscar-alarm.json` in `/alarm-transfer` instead of camera scanning."
+        "On air-gapped booths without a webcam, use `Scan QR image` or `Import alarm file` in `/alarm-transfer` instead of live camera scanning."
       ],
-      "objectiveSummary": "Attach secondary .n42 evidence or submit a human adjudication with a Container/Vehicle ID.",
+      "objectiveSummary": "Attach secondary .n42 evidence to an adjudication or open /alarm-transfer.",
       "sampleFileLabels": [
         "Download Practice Spectrum (.n42)"
       ],
@@ -882,7 +903,7 @@
       "commonPitfalls": [
         "Forgetting to enable `soundOnNeutronAlarm` or muting a lane during maintenance and forgetting to switch back from `MUTED` to `AUTO` — `/health` flags muted lanes visibly."
       ],
-      "objectiveSummary": "Connect a lane to the loopback WebRelay-Quad (127.0.0.1:10180) and verify online coil telemetry.",
+      "objectiveSummary": "Stage the loopback WebRelay-Quad, open Lights & Sound, and run Test Connection, a test pulse, or a mode change.",
       "injectActionLabels": [
         "Stage DemoLane01 + Loopback WebRelay"
       ],
@@ -938,9 +959,9 @@
       "screenshotCaption": "Multi-site OSCAR federation via Servers (/servers) powering cross-port vehicle search, linked adjudication, and unified multi-node Vehicle Incident Reports.",
       "whyItMatters": "When a flagged container leaves one port and arrives at another, Supervisors connect federated OSCAR nodes in Servers {{icon:servers}} (`/servers`, cloud icon) using least-privilege `oscar_fed_...` tokens to search vehicles across sites, compare transits, and record linked adjudications.",
       "steps": [
-        "Open Servers {{icon:servers}} (/servers) to review Add Server over HTTPS (443) using least-privilege oscar_fed_... Federation Service Tokens minted in Users & Access.",
+        "Mint a least-privilege `oscar_fed_...` Federation Service Token (`Viewer` or `Operator` role) in Users & Access {{icon:users}} (/users), then open Servers {{icon:servers}} (/servers) to review Add Server over HTTPS (443).",
         "Understand token roles: Viewer tokens power read-only National View and cross-site search, while Operator tokens also allow Linked Adjudications across sites.",
-        "Search a vehicle in Events {{icon:events}} (/event-log) to merge local and federated passes into Multi-Pass Comparison and a unified VEHICLE_INCIDENT report."
+        "Search a vehicle in Events {{icon:events}} (/event-log) to merge local and federated passes into Multi-Pass Comparison and generate a unified Vehicle Incident (`VEHICLE_INCIDENT`) report."
       ],
       "keyTerms": [
         {
@@ -1000,7 +1021,7 @@
         "Uploading a custom extension never deletes OSCAR's built-in defaults — clicking `Reset to Shipped Default` reverts instantaneously.",
         "Cargo NII SMB shares MUST use a dedicated read-only NAS service account; OSCAR never writes to or modifies scanner X-ray shares."
       ],
-      "objectiveSummary": "Open /extensions and test an offline .pmtiles basemap, Policy Pack, Organization SOP, or Predictive Maintenance pack.",
+      "objectiveSummary": "Open /extensions and activate an offline .pmtiles basemap, Policy Pack, or Organization SOP pack.",
       "sampleFileLabels": [
         "Download Practice Map (.pmtiles)",
         "Download Policy Pack (.json)",
@@ -1078,7 +1099,7 @@
         "Never pull server power during a UPS outage — let OSCAR complete its automatic graceful PostgreSQL checkpoint shutdown.",
         "Do not confuse a remote Hub WAN outage with a local RPM failure: local gatehouse credentials and Passkeys keep working offline."
       ],
-      "objectiveSummary": "Open the UPS & Offline SOP reference and inspect Host, Power & Rules (/health?tab=infrastructure) or Alarm Transfer (/alarm-transfer).",
+      "objectiveSummary": "Run a live sandbox UPS power-loss drill (`ON_BATTERY` or `LOW_BATTERY`) and observe the alert banner and /health?tab=infrastructure telemetry.",
       "copySnippetLabels": [
         "Check UPS Status"
       ],

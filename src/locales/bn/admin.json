@@ -515,7 +515,8 @@
     "cancelledBanner": "সারিবদ্ধ আপগ্রেডের অপেক্ষা নিরাপদে বাতিল করা হয়েছে। নির্ধারিত ব্যাকআপ সক্রিয় রয়েছে এবং OSCAR সংস্করণ {cur}-এ চলছে।"
   },
   "overflowTabs": {
-    "defaultMoreLabel": "আরও ট্যাব"
+    "defaultMoreLabel": "আরও ট্যাব",
+    "moreShortLabel": "আরও"
   },
   "sopExtension": {
     "statusCardTitle": "সক্রিয় সংস্থা SOP এবং ট্রায়াজ প্লেবুক",
@@ -1044,6 +1045,8 @@
     "stateDegraded": "অবনমিত",
     "configSavedConnectionFailedNotice": "কনফিগারেশন সংরক্ষণ করা হয়েছে, তবে ডিভাইসের সংযোগ ব্যর্থ হয়েছে: {error}",
     "configSavedInitializingNotice": "কনফিগারেশন সংরক্ষণ করা হয়েছে। ডিভাইসের সংযোগ এখনো চালু হচ্ছে — অবস্থা স্বয়ংক্রিয়ভাবে রিফ্রেশ হবে।",
-    "configSavedDeviceOfflineNotice": "কনফিগারেশন সংরক্ষণ করা হয়েছে, তবে এক বা একাধিক ডিভাইস বর্তমানে অফলাইনে রয়েছে।"
+    "configSavedDeviceOfflineNotice": "কনফিগারেশন সংরক্ষণ করা হয়েছে, তবে এক বা একাধিক ডিভাইস বর্তমানে অফলাইনে রয়েছে।",
+    "uniqueIdOptionalLabel": "অনন্য আইডি (ঐচ্ছিক)",
+    "uniqueIdOptionalPlaceholder": "খালি রাখলে স্বয়ংক্রিয়ভাবে তৈরি হবে"
   }
 }

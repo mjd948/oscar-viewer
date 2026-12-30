@@ -55,10 +55,6 @@ export default function NodeList({modeChangeCallback}: NodeListProps) {
         modeChangeCallback(false, null);
     }
 
-    const getBGColor = (isDefault: boolean) => {
-        return isDefault ? "gray" : "primary";
-    }
-
     const handleCloseSnack = (
         event: React.SyntheticEvent | Event,
         reason?: SnackbarCloseReason,
@@ -88,7 +84,15 @@ export default function NodeList({modeChangeCallback}: NodeListProps) {
             ) : (
                 <List>
                     {nodes.map((node: INode) => (
-                        <Card key={node.id || (node.address + node.port)} sx={{backgroundColor: getBGColor(node.isDefaultNode)}}>
+                        <Card
+                            key={node.id || (node.address + node.port)}
+                            variant="outlined"
+                            sx={{
+                                mb: 1.5,
+                                bgcolor: node.isDefaultNode ? 'action.hover' : 'background.paper',
+                                borderColor: node.isDefaultNode ? 'primary.main' : 'divider',
+                            }}
+                        >
                             <ListItem sx={{m: 0}}>
                                 <ListItemText
                                     primary={

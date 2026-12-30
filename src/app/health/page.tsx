@@ -1,6 +1,7 @@
 "use client";
 
 import React, {useCallback, useContext, useEffect, useId, useMemo, useState} from "react";
+import {SearchParamsContext} from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import {
     Alert,
     Box,
@@ -10,6 +11,7 @@ import {
     IconButton,
     InputAdornment,
     Paper,
+    Snackbar,
     Stack,
     Table,
     TableBody,
@@ -44,6 +46,7 @@ import VideocamRounded from "@mui/icons-material/VideocamRounded";
 import WarningAmberRounded from "@mui/icons-material/WarningAmberRounded";
 
 import {useLanguage} from "@/app/contexts/LanguageContext";
+import {useUpsStatusContext} from "@/app/contexts/UpsStatusContext";
 import {downloadSiteReference} from "@/lib/data/oscar/AdminApi";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
@@ -79,6 +82,7 @@ import {
 import {
     fetchUpsStatusSafe,
     isUpsCriticalState,
+    OSCAR_UPS_STATUS_REFRESH_EVENT,
     type UpsPowerStatus,
 } from "@/lib/data/oscar/UpsStatusApi";
 import {
@@ -116,14 +120,19 @@ interface LaneMaintenanceSummary {
 
 const VALID_HEALTH_TABS = new Set<HealthTabId>(["live", "issues", "fleet", "infrastructure"]);
 
+function parseHealthTabValue(raw: string | null | undefined): HealthTabId | null {
+    const normalized = raw?.trim().toLowerCase() ?? "";
+    return VALID_HEALTH_TABS.has(normalized as HealthTabId) ? (normalized as HealthTabId) : null;
+}
+
 function parseHealthTabFromLocation(): HealthTabId {
     if (typeof window === "undefined") {
         return "live";
     }
     try {
-        const raw = new URLSearchParams(window.location.search).get("tab")?.trim().toLowerCase() ?? "";
-        if (VALID_HEALTH_TABS.has(raw as HealthTabId)) {
-            return raw as HealthTabId;
+        const parsed = parseHealthTabValue(new URLSearchParams(window.location.search).get("tab"));
+        if (parsed) {
+            return parsed;
         }
     } catch {
         // Ignore malformed URLs in embedded harnesses
@@ -192,6 +201,8 @@ export default function HealthPage() {
     const {language, t} = useLanguage();
     const intlLocale = getIntlLocale(language);
     const dataSourceCtx = useContext(DataSourceContext);
+    const nextSearchParams = useContext(SearchParamsContext);
+    const upsCtx = useUpsStatusContext();
     const activeViewKey = dataSourceCtx?.activeViewKey ?? null;
     const contextSession = dataSourceCtx?.currentSession ?? null;
     const tabIdPrefix = useId();
@@ -206,7 +217,10 @@ export default function HealthPage() {
     const canAcknowledge = Boolean(effectiveSession?.isAdmin || effectiveSession?.canAdjudicate || isAdminOverride);
     const hasSession = Boolean(effectiveSession);
 
-    const [activeTab, setActiveTab] = useState<HealthTabId>(() => parseHealthTabFromLocation());
+    const nextTabParam = nextSearchParams?.get("tab") ?? null;
+    const [activeTab, setActiveTab] = useState<HealthTabId>(
+        () => parseHealthTabValue(nextTabParam) ?? parseHealthTabFromLocation(),
+    );
     const [liveFilter, setLiveFilter] = useState<LiveLaneFilter>("all");
     const [liveSearch, setLiveSearch] = useState("");
     const [issuesLaneFilter, setIssuesLaneFilter] = useState<string | null>(null);
@@ -217,7 +231,11 @@ export default function HealthPage() {
     const [webRelayDialogLane, setWebRelayDialogLane] = useState<string | undefined>(undefined);
     const [fleetBenchmarkExpanded, setFleetBenchmarkExpanded] = useState(false);
     const [gatewayTlsStatus, setGatewayTlsStatus] = useState<GatewayTlsStatus | null>(null);
-    const [upsStatus, setUpsStatus] = useState<UpsPowerStatus | null>(null);
+    const [localUpsStatus, setLocalUpsStatus] = useState<UpsPowerStatus | null>(null);
+    const [exportingSiteRef, setExportingSiteRef] = useState(false);
+    const [siteRefFeedback, setSiteRefFeedback] = useState<{severity: "success" | "error"; message: string} | null>(null);
+
+    const upsStatus = upsCtx.provided ? upsCtx.upsStatus : localUpsStatus;
 
     // Single shared GET /sensorhub/oscar/diagnostics/subsystems request feeding posture strip + all 4 tabs
     const {
@@ -249,6 +267,20 @@ export default function HealthPage() {
     }, [selectHealthTab]);
 
     useEffect(() => {
+        const parsedFromRouter = parseHealthTabValue(nextTabParam);
+        if (parsedFromRouter) {
+            setActiveTab(parsedFromRouter);
+            return;
+        }
+        const parsedFromLocation = parseHealthTabValue(
+            typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("tab") : null,
+        );
+        if (parsedFromLocation) {
+            setActiveTab(parsedFromLocation);
+        }
+    }, [nextTabParam]);
+
+    useEffect(() => {
         if (typeof window === "undefined") return;
         const onPopState = () => {
             setActiveTab(parseHealthTabFromLocation());
@@ -267,11 +299,15 @@ export default function HealthPage() {
     }, [hasSession]);
 
     const refreshUpsStatusNow = useCallback(() => {
+        if (upsCtx.provided) {
+            upsCtx.refreshUpsStatusNow();
+            return;
+        }
         if (!hasSession) return;
         void fetchUpsStatusSafe().then((payload) => {
-            setUpsStatus(payload);
+            setLocalUpsStatus(payload);
         });
-    }, [hasSession]);
+    }, [hasSession, upsCtx]);
 
     useEffect(() => {
         if (!hasSession) {
@@ -297,9 +333,13 @@ export default function HealthPage() {
         };
     }, [hasSession]);
 
+    // Fallback local UPS poller ONLY when mounted standalone without Navbar's UpsStatusContext
     useEffect(() => {
+        if (upsCtx.provided) {
+            return;
+        }
         if (!hasSession) {
-            setUpsStatus(null);
+            setLocalUpsStatus(null);
             return;
         }
         let active = true;
@@ -313,7 +353,7 @@ export default function HealthPage() {
             inFlightController = controller;
             const payload = await fetchUpsStatusSafe({signal: controller.signal});
             if (active && !controller.signal.aborted) {
-                setUpsStatus(payload);
+                setLocalUpsStatus(payload);
             }
         };
         void pollUps();
@@ -325,8 +365,15 @@ export default function HealthPage() {
                 void pollUps();
             }
         };
+        const onImmediateRefresh = () => {
+            void pollUps();
+        };
         if (typeof document !== "undefined") {
             document.addEventListener("visibilitychange", onVisibilityChange);
+        }
+        if (typeof window !== "undefined") {
+            window.addEventListener(OSCAR_SANDBOX_TELEMETRY_EVENT, onImmediateRefresh);
+            window.addEventListener(OSCAR_UPS_STATUS_REFRESH_EVENT, onImmediateRefresh);
         }
         return () => {
             active = false;
@@ -335,8 +382,12 @@ export default function HealthPage() {
             if (typeof document !== "undefined") {
                 document.removeEventListener("visibilitychange", onVisibilityChange);
             }
+            if (typeof window !== "undefined") {
+                window.removeEventListener(OSCAR_SANDBOX_TELEMETRY_EVENT, onImmediateRefresh);
+                window.removeEventListener(OSCAR_UPS_STATUS_REFRESH_EVENT, onImmediateRefresh);
+            }
         };
-    }, [hasSession]);
+    }, [hasSession, upsCtx.provided]);
 
     const hasOccupiedLane = useMemo(
         () => lanes.some((lane) => lane.occupancyState === "occupied"),
@@ -510,15 +561,19 @@ export default function HealthPage() {
 
     const filterCounts = useMemo(() => {
         let attention = 0;
+        let healthy = 0;
         let maintenanceLanes = 0;
         let onlineCount = 0;
         for (const lane of laneRows) {
             const hasMaint = (getLaneMaintenance(lane.laneName)?.total ?? 0) > 0;
             if (hasMaint) maintenanceLanes += 1;
             if (lane.hasFault || lane.hasOfflineComponent || hasMaint) attention += 1;
+            if (!lane.hasFault && !lane.hasOfflineComponent && !lane.hasUnknownTelemetry && !hasMaint) {
+                healthy += 1;
+            }
             if (!lane.hasOfflineComponent && lane.rpm.state === "online") onlineCount += 1;
         }
-        return {attention, maintenanceLanes, onlineCount};
+        return {attention, healthy, maintenanceLanes, onlineCount};
     }, [getLaneMaintenance, laneRows]);
 
     const filteredLaneRows = useMemo(() => {
@@ -530,7 +585,7 @@ export default function HealthPage() {
                     if (!lane.hasFault && !lane.hasOfflineComponent && !hasMaint) return false;
                     break;
                 case "healthy":
-                    if (lane.hasFault || lane.hasOfflineComponent || lane.hasUnknownTelemetry) return false;
+                    if (lane.hasFault || lane.hasOfflineComponent || lane.hasUnknownTelemetry || hasMaint) return false;
                     break;
                 case "faulted":
                     if (!lane.hasFault) return false;
@@ -598,8 +653,12 @@ export default function HealthPage() {
             || diagnosticsData.backfill.state === "FAILED"),
     );
 
-    const fleetLaneCount = diagnosticsData?.fleetMatrix?.rows?.length ?? laneRows.length;
-    const mobileUnitCount = diagnosticsData?.mobileUnits?.length ?? 0;
+    const mobileUnitCount = Math.max(
+        diagnosticsData?.mobileUnits?.length ?? 0,
+        laneRows.filter((lane) => lane.mobile).length,
+    );
+    const fleetLaneCount =
+        diagnosticsData?.fleetMatrix?.rows?.length ?? laneRows.filter((lane) => !lane.mobile).length;
     const hostSnapshot = diagnosticsData?.hostSnapshot ?? null;
     const hasFleetContent = Boolean(
         (diagnosticsData?.fleetMatrix?.rows?.length ?? 0) > 0
@@ -788,6 +847,12 @@ export default function HealthPage() {
         if (!upsStatus || !upsStatus.configured) {
             return {label: t("healthPostureUpsUnconfigured"), color: "default" as const};
         }
+        if (upsStatus.status === "SHUTTING_DOWN" || upsStatus.shutdownInProgress) {
+            return {label: t("healthPostureUpsShuttingDown"), color: "error" as const};
+        }
+        if (upsStatus.status === "LOW_BATTERY" || upsStatus.lowBattery) {
+            return {label: t("healthPostureUpsLowBattery"), color: "error" as const};
+        }
         if (isUpsOnBattery) {
             return {label: t("healthPostureUpsOnBattery"), color: isUpsCriticalState(upsStatus) ? "error" as const : "warning" as const};
         }
@@ -839,9 +904,30 @@ export default function HealthPage() {
                             type="button"
                             variant="outlined"
                             size="small"
-                            startIcon={<AccountTreeRounded aria-hidden="true"/>}
+                            disabled={exportingSiteRef}
+                            startIcon={
+                                exportingSiteRef
+                                    ? <CircularProgress size={14} color="inherit" aria-hidden="true"/>
+                                    : <AccountTreeRounded aria-hidden="true"/>
+                            }
                             onClick={() => {
-                                void downloadSiteReference('html', language).catch((): void => undefined);
+                                setExportingSiteRef(true);
+                                void downloadSiteReference("html", language)
+                                    .then(() => {
+                                        setSiteRefFeedback({
+                                            severity: "success",
+                                            message: t("siteReferenceExportSuccess"),
+                                        });
+                                    })
+                                    .catch(() => {
+                                        setSiteRefFeedback({
+                                            severity: "error",
+                                            message: t("siteReferenceExportError"),
+                                        });
+                                    })
+                                    .finally(() => {
+                                        setExportingSiteRef(false);
+                                    });
                             }}
                             data-testid="health-export-site-reference-btn"
                         >
@@ -899,7 +985,7 @@ export default function HealthPage() {
                 <GatewayTlsStatusBanner status={gatewayTlsStatus}/>
             )}
 
-            {isUpsOnBattery && upsStatus && (
+            {isUpsOnBattery && upsStatus && !upsCtx.globalUpsBannerActive && (
                 <Alert
                     severity={isUpsCriticalState(upsStatus) ? "error" : "warning"}
                     variant="outlined"
@@ -1345,7 +1431,7 @@ export default function HealthPage() {
                                     data-testid="health-filter-healthy"
                                     sx={filterPillSx(liveFilter === "healthy", "success")}
                                 >
-                                    {`${t("healthyLanes")}: ${summary.healthy}`}
+                                    {`${t("healthyLanes")}: ${filterCounts.healthy}`}
                                 </Button>
                                 <Button
                                     type="button"
@@ -1902,6 +1988,21 @@ export default function HealthPage() {
                     onUpdated={applyWebRelayEntries}
                 />
             )}
+
+            <Snackbar
+                open={Boolean(siteRefFeedback)}
+                autoHideDuration={4500}
+                onClose={() => setSiteRefFeedback(null)}
+                anchorOrigin={{vertical: "bottom", horizontal: "center"}}
+            >
+                <Alert
+                    severity={siteRefFeedback?.severity ?? "info"}
+                    onClose={() => setSiteRefFeedback(null)}
+                    data-testid="health-site-reference-toast"
+                >
+                    {siteRefFeedback?.message ?? ""}
+                </Alert>
+            </Snackbar>
         </Stack>
     );
 }

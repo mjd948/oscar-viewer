@@ -515,7 +515,8 @@
     "cancelledBanner": "कतारबद्ध अपग्रेड प्रतीक्षा सुरक्षित रूप से रद्द हो गई। निर्धारित बैकअप सक्रिय हैं और OSCAR संस्करण {cur} पर चल रहा है।"
   },
   "overflowTabs": {
-    "defaultMoreLabel": "अधिक टैब"
+    "defaultMoreLabel": "अधिक टैब",
+    "moreShortLabel": "अधिक"
   },
   "sopExtension": {
     "statusCardTitle": "सक्रिय संस्था SOP और ट्रायेज प्लेबुक",
@@ -1044,6 +1045,8 @@
     "stateDegraded": "अवनत",
     "configSavedConnectionFailedNotice": "कॉन्फ़िगरेशन सहेजा गया, लेकिन डिवाइस कनेक्शन विफल रहा: {error}",
     "configSavedInitializingNotice": "कॉन्फ़िगरेशन सहेजा गया। डिवाइस कनेक्शन अभी प्रारंभ हो रहा है — स्थिति अपने आप रीफ़्रेश होगी।",
-    "configSavedDeviceOfflineNotice": "कॉन्फ़िगरेशन सहेजा गया, लेकिन एक या अधिक डिवाइस वर्तमान में ऑफ़लाइन हैं।"
+    "configSavedDeviceOfflineNotice": "कॉन्फ़िगरेशन सहेजा गया, लेकिन एक या अधिक डिवाइस वर्तमान में ऑफ़लाइन हैं।",
+    "uniqueIdOptionalLabel": "अद्वितीय आईडी (वैकल्पिक)",
+    "uniqueIdOptionalPlaceholder": "खाली छोड़ने पर स्वतः जनरेट होगा"
   }
 }

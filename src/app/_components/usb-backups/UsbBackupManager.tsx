@@ -26,6 +26,7 @@ import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded';
 import StorageRoundedIcon from '@mui/icons-material/StorageRounded';
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import { useLanguage } from '@/app/contexts/LanguageContext';
+import { renderTextWithIconsAndCode } from '@/app/_components/common/PlatformIcons';
 import { getEnglishLocaleBundle, useLocaleBundle } from '@/lib/i18n/localeLoader';
 import { interpolateTemplate } from '@/lib/i18n/localeRegistry';
 import { getIntlLocale } from '@/app/utils/LocaleUtils';
@@ -531,7 +532,7 @@ export default function UsbBackupManager({
                 </div>
 
                 {status && !status.agentActive && (
-                    <Alert severity="warning">{copy.agentInactiveWarning}</Alert>
+                    <Alert severity="warning">{renderTextWithIconsAndCode(copy.agentInactiveWarning)}</Alert>
                 )}
 
                 {/* Prominent SAFE TO UNPLUG or DETACHED Operational Banner */}

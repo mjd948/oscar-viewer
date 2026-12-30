@@ -1,3 +1,13 @@
+## 4.6.5 (2026-12-29)
+
+### Quest-Grade Training Coach, Spatial Spotlight Portal, Non-Modal Docked Dialogs & Operational UX Polish
+- Fixed all 6 P0 defects and 5 systemic ergonomics findings from the 4-track, 23-lab, 284-screenshot blind Day-1 Trainee UX audit across both `1920×1080` and `1366×768` viewports:
+  - Replaced blocked `document.write()` certificate printing with a `Blob` URL localized HTML certificate tab honoring `totalVisibleLabs` and canonical lab IDs (P0 #1/#2).
+  - Swapped Mystery Triage Code 4 (`NORM`) and Code 5 (`Declared Shipment`) labels, initialized neutral empty placeholders with a transit-settle countdown and direct `/event-log` & `/lane-view` links, and removed raw internal enum strings from feedback (P0 #3).
+  - Added shared `UpsStatusContext` syncing Navbar and `/health?tab=infrastructure` in 0 ms, suppressed duplicate UPS banners, distinguished `UPS Low Battery` / `Shutting Down` posture chips, and fixed `/health?tab=` deep-links (P0 #6).
+  - Compacted Training Coach header/track/banner chrome above the fold at `1366×768`, deduplicated the Welcome Primer, guarded reload persistence on `sopLoaded`, added a viewport-level `position: fixed` spatial spotlight portal with strict mutual exclusion and ordered selector priority (`nav-item-users`), switched docked `AdminDialog` and `LaneWebRelayDialog` to non-modal `.show()` with workspace-scoped backdrop so Coach Copy buttons stay clickable side-by-side, and enforced active-lab mastery-gated auto-verification across all 23 labs.
+  - Polished operational charts and workflows: fixed `ChartTimeHighlight` arrival-order Gamma/Threshold legend inversion, fixed `/health` healthy-lane count excluding maintenance lanes + live `mobileUnitCount` + instant `seed_health_demo` refresh + `EXPORT SITE REFERENCE` toast, auto-selected sole node on `/report`, added Cargo UFF UUID lookup in `/event-log`, added count badges to `<OverflowTabs>` (`More (N) ▾`), moved `/dashboards` `PageToolbar` inline, added `**bold**` Markdown rendering, fixed `:8444` whitespace, made `Add Lane` `Unique ID` optional, prevented token clipping in `MobilePhonePairingDialog`, improved `NodeList` contrast, added `<video preload="metadata" poster>`, and updated all 11 locales + Cypress specs (`80/80` specs, `667/667` tests, `maxSingleChunkGzipKb = 137.6 KB / 165 KB`) to **OSCAR 4.6.5 (Empanada)**.
+
 ## 4.6.4 (2026-12-28)
 
 ### Academy Cold-Start & Density Excellence, 11-Language Typst PDF Parity & Interactive Training Drills

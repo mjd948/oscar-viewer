@@ -30,6 +30,7 @@ import {
     clearFilteredEventLogSnapshot,
     EventLogQueryCriteria,
 } from "@/lib/data/oscar/SavedEventQueries";
+import {dispatchTrainingInteraction} from "@/lib/data/oscar/training/interactions";
 import {
     ActiveVehicleQuery,
     buildEmptyUffCorrelatedVehicleResult,
@@ -386,6 +387,7 @@ export function useEventTableVehicleSearch({
             }
             setPaginationModel(previous => (previous.page === 0 ? previous : {...previous, page: 0}));
             clearSelection();
+            dispatchTrainingInteraction({type: "vehicle-searched", query: trimmed});
             setSubmittedVehicleQuery(previous => ({
                 query: trimmed,
                 matchMode: vehicleSearchMatchMode,

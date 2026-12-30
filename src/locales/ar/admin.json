@@ -515,7 +515,8 @@
     "cancelledBanner": "تم إلغاء انتظار الترقية بنجاح. تبقى النسخ الاحتياطية المجدولة نشطة ويستمر OSCAR على الإصدار {cur}."
   },
   "overflowTabs": {
-    "defaultMoreLabel": "المزيد من علامات التبويب"
+    "defaultMoreLabel": "المزيد من علامات التبويب",
+    "moreShortLabel": "المزيد"
   },
   "sopExtension": {
     "statusCardTitle": "إجراءات SOP المؤسسية النشطة ودليل الفرز",
@@ -1044,6 +1045,8 @@
     "stateDegraded": "متدهور",
     "configSavedConnectionFailedNotice": "تم حفظ الإعدادات، لكن فشل الاتصال بالجهاز: {error}",
     "configSavedInitializingNotice": "تم حفظ الإعدادات. لا يزال اتصال الجهاز قيد التهيئة — سيتم تحديث الحالة تلقائياً.",
-    "configSavedDeviceOfflineNotice": "تم حفظ الإعدادات، لكن جهازاً واحداً أو أكثر غير متصل حالياً."
+    "configSavedDeviceOfflineNotice": "تم حفظ الإعدادات، لكن جهازاً واحداً أو أكثر غير متصل حالياً.",
+    "uniqueIdOptionalLabel": "المعرّف الفريد (اختياري)",
+    "uniqueIdOptionalPlaceholder": "يُنشأ تلقائيًا إذا تُرك فارغًا"
   }
 }

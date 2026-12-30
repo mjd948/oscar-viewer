@@ -30,9 +30,9 @@ export const SUPERVISOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         isAutoVerified: (v, ix) =>
             v.operationalViewCount >= 2 &&
             v.multiPassVehicleCount >= 1 &&
-            (ix.copiedSnippets.includes("SCFU8572724") ||
-                ix.usedSpotlightIds.includes("scoped-view") ||
-                ix.visitedRoutes.includes("/event-details")),
+            (ix.switchedScopedView ||
+                ix.searchedMultiPassContainer ||
+                ix.copiedSnippets.includes("SCFU8572724")),
     }),
     defineTrainingLab({
         id: "sup-audit",
@@ -49,8 +49,17 @@ export const SUPERVISOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         ],
         spotlightSelector: '[data-testid="nav-item-events"]',
         spotlightLabel: "Highlight Events Icon",
-        isAutoVerified: (v, ix) =>
-            v.totalOccupancies >= 3 && ix.visitedRoutes.includes("/event-details"),
+        isAutoVerified: (v, ix) => {
+            const adjIncreased =
+                ix.baselineOperatorAdjudicatedCount !== null
+                    ? v.operatorAdjudicatedCount > ix.baselineOperatorAdjudicatedCount
+                    : v.operatorAdjudicatedCount >= 1;
+            const evidenceIncreased =
+                ix.baselineAdjudicatedWithEvidenceCount !== null
+                    ? v.adjudicatedWithEvidenceCount > ix.baselineAdjudicatedWithEvidenceCount
+                    : v.adjudicatedWithEvidenceCount >= 1;
+            return ix.submittedHumanAdjudication || adjIncreased || evidenceIncreased;
+        },
     }),
     defineTrainingLab({
         id: "sup-2",
@@ -90,6 +99,11 @@ export const SUPERVISOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         injectActions: [
             { scenario: "seed_health_demo" },
         ],
+        copySnippets: [
+            {
+                value: "OSCAR-SR:1:1/1/A49502E3:NCF9Y5U/PLC09Q1C1CPRPIY8BTT-MBSR27%MWUA MF5KFQEHT:AKNA4EGUC4D.NIUR4076TF/:6Z$TCO41MND-TIJNTGS0E8QDI/1H9G4D1BMJQO%SKE7AQVNW85ZQ7KP%KSP0PV67%KNX:P0$O5UUD 5O3M/HC/XOY9UB/AP6L2:IK*H58N2OLSSO6%Q9GNTAJQI2V$7.GN6H1PJMJBE:64T*KU4U9MSM/MN:E6X3.CN7YTT+D44SX1LR9R77OO2PCWHP5H9-I76P/09C.NL:T$2SDIDI6V2IDBW2B7T+6D8IJ-MRC+FX836FW2:V30H7 PUGEE+CLOVJ-939HKXIDMT4L6TBW8YGSOGWYIZ*GES4LI8P88GM5%MG 667H0459RALU7WZAWUU6J-E",
+            },
+        ],
         spotlights: [
             { id: "health", selector: '[data-testid="nav-item-health"]', iconKey: "health" },
             { id: "health-posture-issues", selector: '[data-testid="health-posture-issues"], [data-testid="health-tab-issues"]', iconKey: "health" },
@@ -102,11 +116,7 @@ export const SUPERVISOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         spotlightLabel: "Highlight Status of Health Icon",
         isAutoVerified: (v, ix) =>
             (v.healthAcknowledgedCount ?? 0) >= 1 ||
-            (v.onlineLaneCount >= 1 &&
-                ix.visitedRoutes.includes("/health") &&
-                (ix.visitedRoutes.includes("/national-view") ||
-                    ix.injectedScenarios.includes("seed_health_demo") ||
-                    ix.usedSpotlightIds.some((id) => id.startsWith("health-posture-")) ||
-                    ix.usedSpotlightIds.includes("help"))),
+            (ix.visitedRoutes.includes("/health") &&
+                (ix.injectedScenarios.includes("seed_health_demo") || ix.performedHealthTriage)),
     }),
 ];

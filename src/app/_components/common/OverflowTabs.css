@@ -118,26 +118,28 @@
     align-items: center;
 }
 
-/* Standalone icon-only overflow trigger placed outside role="tablist" so it never reads as another tab */
+/* Standalone overflow trigger pill placed outside role="tablist" so it never reads as another tab */
 .oscar-overflow-more-btn {
     flex: none;
     align-self: center;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    inline-size: 36px;
+    gap: 0.25rem;
+    inline-size: auto;
+    min-inline-size: 44px;
     block-size: 34px;
     margin-block: 4px;
-    padding: 0;
+    padding: 0 0.65rem;
     border: 1px solid var(--ot-divider, rgba(128, 128, 128, 0.35));
     border-radius: 8px;
     background: var(--ot-hover, rgba(128, 128, 128, 0.06));
     color: var(--ot-text, inherit);
     font: inherit;
-    font-size: 1.2rem;
+    font-size: 0.82rem;
     font-weight: 700;
     line-height: 1;
-    letter-spacing: 0.05em;
+    white-space: nowrap;
     cursor: pointer;
 }
 

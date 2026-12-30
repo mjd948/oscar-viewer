@@ -310,7 +310,7 @@ function DashboardsWorkspaceInner() {
             ) : (
                 activePage && (
                     <>
-                        <PageToolbar pageId={activePage.id}/>
+                        <PageToolbar pageId={activePage.id} inline/>
                         <PageHost pageId={activePage.id}/>
                     </>
                 )

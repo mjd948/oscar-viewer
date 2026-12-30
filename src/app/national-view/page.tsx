@@ -527,6 +527,24 @@ export default function NationalViewPage() {
         });
     }, [healthSummaryBySite, selectedTimeRangeCounts]);
 
+    const isAllZeroTimeRangeStats = (result: any): boolean => {
+        if (!result || typeof result !== "object") return true;
+        const buckets = [result.allTime, result.monthly, result.weekly, result.daily];
+        return buckets.every((bucket) => {
+            if (!bucket || typeof bucket !== "object") return true;
+            return (
+                (bucket.numOccupancies ?? 0) === 0 &&
+                (bucket.numGammaAlarms ?? 0) === 0 &&
+                (bucket.numNeutronAlarms ?? 0) === 0 &&
+                (bucket.numGammaNeutronAlarms ?? 0) === 0 &&
+                (bucket.numFaults ?? 0) === 0 &&
+                (bucket.numGammaFaults ?? 0) === 0 &&
+                (bucket.numNeutronFaults ?? 0) === 0 &&
+                (bucket.numTampers ?? 0) === 0
+            );
+        });
+    };
+
     const fetchAllTimeRangesForNode = async(
         node: any,
         signal?: AbortSignal,
@@ -549,7 +567,7 @@ export default function NationalViewPage() {
         const latestResult = Array.isArray(observation)
             ? observation[0]?.properties?.result
             : undefined;
-        if (!latestResult) {
+        if (!latestResult || (laneMap.size > 0 && isAllZeroTimeRangeStats(latestResult))) {
             const controlStream = await getStatisticsControlStream(node);
             if (signal?.aborted)
                 throw signal.reason instanceof Error
@@ -563,6 +581,9 @@ export default function NationalViewPage() {
                     {signal},
                 );
                 return await fetchAllTimeRangesForStatus(node, status, signal);
+            }
+            if (latestResult) {
+                return parseTimeRangeStatistics(latestResult);
             }
             setSnackMessage(t('noObservationsFound'));
             setSeverity('error');

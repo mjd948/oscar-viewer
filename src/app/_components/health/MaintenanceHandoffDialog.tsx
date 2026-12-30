@@ -241,14 +241,18 @@ function resolveImportStatusMeta(
     const upper = String(status ?? "").toUpperCase();
     switch (upper) {
         case "APPLIED":
+        case "ANNOTATED_ONLY":
             return {label: t("diagHandoffStatusApplied"), color: "success"};
         case "WOULD_APPLY":
+        case "WILL_APPLY":
+        case "WILL_ANNOTATE_ONLY":
         case "READY":
         case "MATCHED":
             return {label: t("diagHandoffStatusWouldApply"), color: "success"};
         case "SKIPPED":
             return {label: t("diagHandoffStatusSkipped"), color: "warning"};
         case "NOT_FOUND":
+        case "UNMATCHED_TARGET":
             return {label: t("diagHandoffStatusNotFound"), color: "warning"};
         case "ALREADY_RESOLVED":
         case "ALREADY_IMPORTED":

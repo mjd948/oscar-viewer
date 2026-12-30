@@ -515,7 +515,8 @@
     "cancelledBanner": "Η αναμονή αναβάθμισης ακυρώθηκε καθαρά. Τα προγραμματισμένα αντίγραφα παραμένουν ενεργά και το OSCAR εκτελεί την έκδοση {cur}."
   },
   "overflowTabs": {
-    "defaultMoreLabel": "Περισσότερες καρτέλες"
+    "defaultMoreLabel": "Περισσότερες καρτέλες",
+    "moreShortLabel": "Περισσότερα"
   },
   "sopExtension": {
     "statusCardTitle": "Ενεργό SOP οργανισμού & εγχειρίδιο διαλογής",
@@ -1044,6 +1045,8 @@
     "stateDegraded": "Υποβαθμισμένο",
     "configSavedConnectionFailedNotice": "Οι ρυθμίσεις αποθηκεύτηκαν, αλλά απέτυχε η σύνδεση με τη συσκευή: {error}",
     "configSavedInitializingNotice": "Οι ρυθμίσεις αποθηκεύτηκαν. Η σύνδεση της συσκευής αρχικοποιείται ακόμη — η κατάσταση θα ανανεωθεί αυτόματα.",
-    "configSavedDeviceOfflineNotice": "Οι ρυθμίσεις αποθηκεύτηκαν, αλλά μία ή περισσότερες συσκευές είναι εκτός σύνδεσης."
+    "configSavedDeviceOfflineNotice": "Οι ρυθμίσεις αποθηκεύτηκαν, αλλά μία ή περισσότερες συσκευές είναι εκτός σύνδεσης.",
+    "uniqueIdOptionalLabel": "Μοναδικό αναγνωριστικό (προαιρετικό)",
+    "uniqueIdOptionalPlaceholder": "Αυτόματη δημιουργία αν μείνει κενό"
   }
 }

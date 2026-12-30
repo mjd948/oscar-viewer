@@ -1593,5 +1593,10 @@
   "globalAlarmOverflowLabel": "+{count} more in Event Log",
   "retainedMediaViewToggleAria": "Switch between video and pictures view",
   "retainedMediaViewVideo": "Video",
-  "retainedMediaViewPictures": "Pictures"
+  "retainedMediaViewPictures": "Pictures",
+  "healthPostureUpsLowBattery": "UPS Low Battery",
+  "healthPostureUpsShuttingDown": "UPS Shutting Down",
+  "siteReferenceExportSuccess": "Exported site architecture reference HTML.",
+  "siteReferenceExportError": "Unable to export site architecture reference.",
+  "jumpToAdjudicate": "Jump to Adjudicate"
 }

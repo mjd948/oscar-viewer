@@ -1593,5 +1593,10 @@
   "globalAlarmOverflowLabel": "+{count} إضافية في سجل الأحداث",
   "retainedMediaViewToggleAria": "التبديل بين عرض الفيديو والصور",
   "retainedMediaViewVideo": "فيديو",
-  "retainedMediaViewPictures": "صور"
+  "retainedMediaViewPictures": "صور",
+  "healthPostureUpsLowBattery": "بطارية UPS منخفضة",
+  "healthPostureUpsShuttingDown": "UPS قيد الإيقاف",
+  "siteReferenceExportSuccess": "تم تصدير مرجع بنية الموقع (HTML).",
+  "siteReferenceExportError": "تعذّر تصدير مرجع بنية الموقع.",
+  "jumpToAdjudicate": "الانتقال إلى البتّ"
 }

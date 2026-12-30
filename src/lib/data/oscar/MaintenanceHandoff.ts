@@ -833,6 +833,74 @@ export async function downloadMaintenanceHandoffFile(
     throw new Error(lastError);
 }
 
+export function normalizeReceiptImportResponse(raw: Record<string, unknown>): ReceiptImportResponse {
+    const results = Array.isArray(raw.results) ? (raw.results as ReceiptImportEntryResult[]) : [];
+    const dryRun = Boolean(raw.dryRun);
+    const alreadyImported = Boolean(raw.alreadyImported);
+    const num = (v: unknown): number | undefined =>
+        typeof v === "number" && Number.isFinite(v) ? v : undefined;
+    const orig =
+        raw.originalImport && typeof raw.originalImport === "object"
+            ? (raw.originalImport as Record<string, unknown>)
+            : null;
+
+    const requestedEntries = num(raw.requestedEntries) ?? num(raw.entryCount) ?? results.length;
+    const skippedEntries = num(raw.skippedEntries) ?? num(raw.unmatchedEntries) ?? 0;
+
+    const rawApplied = num(raw.appliedEntries) ?? 0;
+    const rawIndicators = num(raw.indicatorsUpdated) ?? 0;
+    const rawAnnotations = num(raw.annotationsCreated) ?? 0;
+
+    let appliedEntries = rawApplied;
+    let indicatorsUpdated = rawIndicators;
+    let annotationsCreated = rawAnnotations;
+
+    if (dryRun && !alreadyImported) {
+        const wouldApply =
+            num(raw.wouldApplyEntries)
+            ?? results.filter((r) => String(r.status || "").toUpperCase() === "WILL_APPLY").length;
+        const wouldAnnotateOnly =
+            num(raw.wouldAnnotateOnlyEntries)
+            ?? results.filter((r) => String(r.status || "").toUpperCase() === "WILL_ANNOTATE_ONLY").length;
+        if (appliedEntries === 0 && (wouldApply > 0 || wouldAnnotateOnly > 0)) {
+            appliedEntries = wouldApply + wouldAnnotateOnly;
+        }
+        if (indicatorsUpdated === 0 && wouldApply > 0) {
+            indicatorsUpdated = wouldApply;
+        }
+        if (annotationsCreated === 0 && (wouldApply > 0 || wouldAnnotateOnly > 0)) {
+            annotationsCreated = wouldApply + wouldAnnotateOnly;
+        }
+    }
+
+    return {
+        dryRun,
+        alreadyImported,
+        receiptId: typeof raw.receiptId === "string" ? raw.receiptId : "",
+        sourceSystem: typeof raw.sourceSystem === "string" ? raw.sourceSystem : null,
+        handoffId: typeof raw.handoffId === "string" ? raw.handoffId : null,
+        technician: typeof raw.technician === "string" ? raw.technician : null,
+        importedBy:
+            typeof raw.importedBy === "string"
+                ? raw.importedBy
+                : typeof orig?.importedBy === "string"
+                  ? orig.importedBy
+                  : null,
+        importedAt:
+            typeof raw.importedAt === "string"
+                ? raw.importedAt
+                : typeof orig?.importedAt === "string"
+                  ? orig.importedAt
+                  : null,
+        requestedEntries,
+        appliedEntries,
+        skippedEntries,
+        annotationsCreated,
+        indicatorsUpdated,
+        results,
+    };
+}
+
 export async function importMaintenanceServiceReceipt(
     request: ImportServiceReceiptRequest,
     options?: {
@@ -868,7 +936,7 @@ export async function importMaintenanceServiceReceipt(
         }
         const data = await res.json();
         if (data && typeof data === "object" && Array.isArray(data.results)) {
-            return data as ReceiptImportResponse;
+            return normalizeReceiptImportResponse(data as Record<string, unknown>);
         }
         throw new Error("Invalid service receipt import response");
     }

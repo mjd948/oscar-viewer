@@ -1593,5 +1593,10 @@
   "globalAlarmOverflowLabel": "+{count} autres dans le Journal des événements",
   "retainedMediaViewToggleAria": "Basculer entre la vue vidéo et la vue images",
   "retainedMediaViewVideo": "Vidéo",
-  "retainedMediaViewPictures": "Images"
+  "retainedMediaViewPictures": "Images",
+  "healthPostureUpsLowBattery": "Onduleur batterie faible",
+  "healthPostureUpsShuttingDown": "Onduleur arrêt en cours",
+  "siteReferenceExportSuccess": "Référence d'architecture du site exportée (HTML).",
+  "siteReferenceExportError": "Impossible d'exporter la référence d'architecture du site.",
+  "jumpToAdjudicate": "Aller à la résolution"
 }

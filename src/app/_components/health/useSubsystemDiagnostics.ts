@@ -15,6 +15,7 @@ import {
     fetchSubsystemDiagnosticsSafe,
     type SubsystemDiagnosticsResponse,
 } from "@/lib/data/oscar/SubsystemDiagnosticsApi";
+import {OSCAR_SANDBOX_TELEMETRY_EVENT} from "@/lib/data/oscar/TrainingSandboxApi";
 
 const POLL_INTERVAL_MS = 60_000;
 const BACKFILL_POLL_INTERVAL_MS = 7_000;
@@ -127,8 +128,14 @@ export function useSubsystemDiagnostics({
                 void poll();
             }
         };
+        const handleSandboxTelemetry = () => {
+            void poll();
+        };
         if (typeof document !== "undefined") {
             document.addEventListener("visibilitychange", handleVisibility);
+        }
+        if (typeof window !== "undefined") {
+            window.addEventListener(OSCAR_SANDBOX_TELEMETRY_EVENT, handleSandboxTelemetry);
         }
 
         return () => {
@@ -137,6 +144,9 @@ export function useSubsystemDiagnostics({
             window.clearInterval(timer);
             if (typeof document !== "undefined") {
                 document.removeEventListener("visibilitychange", handleVisibility);
+            }
+            if (typeof window !== "undefined") {
+                window.removeEventListener(OSCAR_SANDBOX_TELEMETRY_EVENT, handleSandboxTelemetry);
             }
         };
     }, [domain, enabled, hasControlledInitial, includeDismissed, view, windowDays]);

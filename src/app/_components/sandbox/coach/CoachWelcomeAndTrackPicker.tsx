@@ -113,51 +113,15 @@ export function CoachWelcomeAndTrackPicker({
                             <div key={step.num} className="oscar-coach-welcome-step">
                                 <span className="oscar-coach-welcome-step-num" aria-hidden="true">{step.num}</span>
                                 <Box sx={{ minInlineSize: 0 }}>
-                                    <Typography variant="caption" sx={{ fontWeight: 700, display: "block", lineHeight: 1.25 }}>
+                                    <Typography variant="caption" sx={{ fontWeight: 700, display: "block", lineHeight: 1.22 }}>
                                         {step.title}
                                     </Typography>
-                                    <Typography variant="caption" sx={{ color: "text.secondary", display: "block", lineHeight: 1.32 }}>
+                                    <Typography variant="caption" sx={{ color: "text.secondary", display: "block", lineHeight: 1.28 }}>
                                         {step.desc}
                                     </Typography>
                                 </Box>
                             </div>
                         ))}
-                    </div>
-                    <Typography variant="caption" sx={{ fontWeight: 700, color: "text.secondary", display: "block", mb: 0.6 }}>
-                        {ui.welcomePickTrackLabel}
-                    </Typography>
-                    <div className="oscar-coach-track-grid" style={{ marginBlockEnd: 0 }}>
-                        {effectiveTracks.map((track) => {
-                            const count = effectiveLabs.filter((l) => l.trackId === track.id).length;
-                            return (
-                                <Button
-                                    key={`welcome-${track.id}`}
-                                    type="button"
-                                    size="small"
-                                    variant={track.id === selectedTrack ? "contained" : "outlined"}
-                                    color={track.id === selectedTrack ? "primary" : "inherit"}
-                                    disabled={busyAction}
-                                    onClick={() => {
-                                        onDismissWelcome();
-                                        onSelectTrack(track.id);
-                                    }}
-                                    data-testid={`training-welcome-pick-${track.id}`}
-                                    sx={{
-                                        textTransform: "none",
-                                        fontSize: "0.73rem",
-                                        px: 0.75,
-                                        py: 0.4,
-                                        justifyContent: "space-between",
-                                        minInlineSize: 0,
-                                    }}
-                                >
-                                    <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                                        {track.shortLabel[locale] ?? track.shortLabel.en}
-                                    </span>
-                                    <span style={{ opacity: 0.78, marginInlineStart: 4, flexShrink: 0 }}>({count})</span>
-                                </Button>
-                            );
-                        })}
                     </div>
                 </section>
             )}
@@ -171,12 +135,13 @@ export function CoachWelcomeAndTrackPicker({
                 </div>
             )}
 
-            {/* 4-Track Role & Optional Specialty Switcher */}
+            {/* 4-Track Role & Optional Specialty Switcher (compact single-row bar) */}
             <div className="oscar-coach-track-grid">
                 {effectiveTracks.map((track) => {
                     const selected = track.id === selectedTrack;
                     const labsInTrack = effectiveLabs.filter((l) => l.trackId === track.id);
                     const doneInTrack = labsInTrack.filter(isLabDone).length;
+                    const shortTitle = track.shortLabel[locale] ?? track.shortLabel.en;
                     return (
                         <Button
                             key={track.id}
@@ -184,22 +149,25 @@ export function CoachWelcomeAndTrackPicker({
                             size="small"
                             color={selected ? "primary" : "inherit"}
                             disabled={busyAction}
+                            title={`${shortTitle} (${doneInTrack}/${labsInTrack.length})`}
                             onClick={() => onSelectTrack(track.id)}
                             data-testid={`training-track-btn-${track.id}`}
                             sx={{
                                 minInlineSize: 0,
                                 textTransform: "none",
-                                fontSize: "0.74rem",
-                                px: 0.75,
-                                py: 0.5,
+                                fontSize: "0.69rem",
+                                px: 0.55,
+                                py: 0.3,
+                                minHeight: 28,
+                                lineHeight: 1.15,
                                 fontWeight: selected ? 700 : 500,
                                 justifyContent: "space-between",
                             }}
                         >
                             <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                                {track.shortLabel[locale] ?? track.shortLabel.en}
+                                {shortTitle}
                             </span>
-                            <span style={{ fontSize: "0.68rem", opacity: 0.85, marginInlineStart: 4, flexShrink: 0 }}>
+                            <span style={{ fontSize: "0.64rem", opacity: 0.88, marginInlineStart: 3, flexShrink: 0 }}>
                                 {doneInTrack}/{labsInTrack.length}
                             </span>
                         </Button>
@@ -245,17 +213,15 @@ export function CoachWelcomeAndTrackPicker({
                 );
             })()}
 
-            <Typography variant="caption" sx={{ color: "text.secondary", display: "block", mb: 0.9, lineHeight: 1.38 }}>
-                {renderInlineCode(activeTrackDef.subtitle[locale] ?? activeTrackDef.subtitle.en)}
-            </Typography>
-
             <div className="oscar-coach-role-scope" data-testid="training-track-role-scope">
                 {renderInlineCode(
                     isAcademyMode
-                        ? (activeTrackDef.roleScope[locale] ?? activeTrackDef.roleScope.en).replace(
-                              /[^.!?\n]*:8444[^.!?\n]*[.!?]?/g,
-                              ui.academyZeroProdImpactNote,
-                          )
+                        ? (activeTrackDef.roleScope[locale] ?? activeTrackDef.roleScope.en)
+                              .replace(
+                                  /\s*[^.!?\n]*:8444[^.!?\n]*[.!?]?/g,
+                                  ` ${ui.academyZeroProdImpactNote}`,
+                              )
+                              .trim()
                         : (activeTrackDef.roleScope[locale] ?? activeTrackDef.roleScope.en),
                 )}
             </div>
@@ -277,7 +243,7 @@ export function CoachWelcomeAndTrackPicker({
             </div>
 
             {/* Lab Pills within Track */}
-            <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap", mb: 1.5 }}>
+            <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: "wrap", mb: 0.85 }}>
                 {trackLabs.map((lab) => {
                     const active = lab.id === activeLab.id;
                     const verified = isLabVerified(lab);
@@ -293,7 +259,7 @@ export function CoachWelcomeAndTrackPicker({
                             variant={active ? "filled" : "outlined"}
                             onClick={() => onActivateLab(lab)}
                             data-testid={`training-lab-chip-${lab.id}`}
-                            sx={{ fontWeight: active ? 700 : 500, minHeight: 26 }}
+                            sx={{ fontWeight: active ? 700 : 500, height: 24, fontSize: "0.72rem" }}
                         />
                     );
                 })}
@@ -303,9 +269,9 @@ export function CoachWelcomeAndTrackPicker({
                 <Alert
                     severity={feedbackBanner.severity}
                     onClose={onClearFeedback}
-                    sx={{ mb: 1.25, py: 0.25, "& .MuiAlert-message": { fontSize: "0.78rem" } }}
+                    sx={{ mb: 0.85, py: 0.25, "& .MuiAlert-message": { fontSize: "0.76rem" } }}
                 >
-                    {feedbackBanner.text}
+                    {renderInlineCode(feedbackBanner.text)}
                 </Alert>
             )}
         </>

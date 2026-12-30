@@ -51,7 +51,10 @@ describe('OverflowTabs shared component (modern-web-guidance: tabs Strategy 2 + 
         cy.mount(<DialogHarness />);
 
         cy.get('[data-testid="demo-dialog-title"]').should('be.visible');
-        cy.get('[data-testid="demo-more-btn"]').should('be.visible');
+        cy.get('[data-testid="demo-more-btn"]')
+            .should('be.visible')
+            .and('contain.text', 'More (')
+            .and('contain.text', '▾');
         cy.get('[data-testid="demo-tab-security"]').should('not.be.visible');
 
         // Keyboard ArrowDown opens overflow popover above MUI Dialog and enters first overflowed item

@@ -1593,5 +1593,10 @@
   "globalAlarmOverflowLabel": "+{count} mais no Registro de Eventos",
   "retainedMediaViewToggleAria": "Alternar entre visualização de vídeo e imagens",
   "retainedMediaViewVideo": "Vídeo",
-  "retainedMediaViewPictures": "Imagens"
+  "retainedMediaViewPictures": "Imagens",
+  "healthPostureUpsLowBattery": "UPS Bateria fraca",
+  "healthPostureUpsShuttingDown": "UPS Desligando",
+  "siteReferenceExportSuccess": "Referência de arquitetura do local exportada (HTML).",
+  "siteReferenceExportError": "Não foi possível exportar a referência de arquitetura do local.",
+  "jumpToAdjudicate": "Ir para Adjudicação"
 }

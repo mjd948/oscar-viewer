@@ -699,6 +699,13 @@ export default function ReportGeneratorView() {
         }
     }, [isAdmin, nodes, selectedNode]);
 
+    // Auto-select the sole configured node on single-node sites so operators do not need an extra click.
+    useEffect(() => {
+        if (!selectedNode && nodes.length === 1 && nodes[0]) {
+            setSelectedNode(nodes[0]);
+        }
+    }, [nodes, selectedNode]);
+
     const activeTrackerCleanupRef = useRef<(() => void) | null>(null);
 
     const stopActiveTracker = () => {
@@ -1133,7 +1140,7 @@ export default function ReportGeneratorView() {
         setSelectedReportType("");
         setSelectedReportFormat("PDF");
         setSelectedTimeRange("");
-        setSelectedNode(null);
+        setSelectedNode(nodes.length === 1 ? nodes[0] : null);
         setSelectedLaneUID([]);
         setSelectedScope(activeViewKey ? "OPERATIONAL_VIEW" : "NODE");
         setSelectedOperationalView(activeViewKey ?? "");

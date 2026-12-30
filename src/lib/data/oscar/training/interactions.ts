@@ -29,13 +29,20 @@ export interface PersistedTrainingProgressBundle {
     version: 1;
     exportedAt: string;
     sessionKey?: string;
+    selectedTrack?: SandboxTrackId;
+    selectedLabId?: string;
     completedLabs: CompletedLabsMap;
     interactions: TrainingSessionInteractions;
 }
 
 export function loadSessionKeyedProgress(
     sessionKey: string | null,
-): { completedLabs: CompletedLabsMap; interactions: TrainingSessionInteractions } | null {
+): {
+    completedLabs: CompletedLabsMap;
+    interactions: TrainingSessionInteractions;
+    selectedTrack?: SandboxTrackId;
+    selectedLabId?: string;
+} | null {
     if (!sessionKey || typeof window === "undefined") {
         return null;
     }
@@ -63,13 +70,28 @@ export function loadSessionKeyedProgress(
                 openedSplitAdmin: Boolean(ixRaw.openedSplitAdmin),
                 openedSopPlaybook: Boolean(ixRaw.openedSopPlaybook),
                 openedCargoXray: Boolean(ixRaw.openedCargoXray),
+                importedCsv: Boolean(ixRaw.importedCsv),
+                testedWebRelayCoil: Boolean(ixRaw.testedWebRelayCoil),
+                switchedScopedView: Boolean(ixRaw.switchedScopedView),
+                searchedMultiPassContainer: Boolean(ixRaw.searchedMultiPassContainer),
+                performedHealthTriage: Boolean(ixRaw.performedHealthTriage),
+                submittedHumanAdjudication: Boolean(ixRaw.submittedHumanAdjudication),
+                inspectedEmlOrOcr: Boolean(ixRaw.inspectedEmlOrOcr),
                 baselineOperatorAdjudicatedCount: asNullableNumber(ixRaw.baselineOperatorAdjudicatedCount),
                 baselineAdjudicatedWithEvidenceCount: asNullableNumber(ixRaw.baselineAdjudicatedWithEvidenceCount),
                 baselineAdjudicatedWithVehicleIdCount: asNullableNumber(ixRaw.baselineAdjudicatedWithVehicleIdCount),
                 baselineGeneratedReportCount: asNullableNumber(ixRaw.baselineGeneratedReportCount),
+                baselineConfiguredLaneCount: asNullableNumber(ixRaw.baselineConfiguredLaneCount),
             }
             : createEmptyTrainingInteractions();
-        return { completedLabs, interactions };
+        const rawTrack = typeof parsed.selectedTrack === "string"
+            ? (parsed.selectedTrack.trim() as SandboxTrackId)
+            : undefined;
+        const selectedTrack = rawTrack && VALID_SANDBOX_TRACK_IDS.has(rawTrack) ? rawTrack : undefined;
+        const selectedLabId = typeof parsed.selectedLabId === "string" && parsed.selectedLabId.trim()
+            ? parsed.selectedLabId.trim()
+            : undefined;
+        return { completedLabs, interactions, selectedTrack, selectedLabId };
     } catch {
         return null;
     }
@@ -79,6 +101,8 @@ export function saveSessionKeyedProgress(
     sessionKey: string | null,
     completedLabs: CompletedLabsMap,
     interactions: TrainingSessionInteractions,
+    selectedTrack?: SandboxTrackId,
+    selectedLabId?: string,
 ): void {
     if (!sessionKey || typeof window === "undefined") {
         return;
@@ -100,6 +124,8 @@ export function saveSessionKeyedProgress(
             version: 1,
             exportedAt: new Date().toISOString(),
             sessionKey,
+            ...(selectedTrack && VALID_SANDBOX_TRACK_IDS.has(selectedTrack) ? { selectedTrack } : {}),
+            ...(selectedLabId && selectedLabId.trim() ? { selectedLabId: selectedLabId.trim() } : {}),
             completedLabs,
             interactions,
         };
@@ -144,10 +170,18 @@ export interface TrainingSessionInteractions {
     openedSplitAdmin: boolean;
     openedSopPlaybook: boolean;
     openedCargoXray: boolean;
+    importedCsv: boolean;
+    testedWebRelayCoil: boolean;
+    switchedScopedView: boolean;
+    searchedMultiPassContainer: boolean;
+    performedHealthTriage: boolean;
+    submittedHumanAdjudication: boolean;
+    inspectedEmlOrOcr: boolean;
     baselineOperatorAdjudicatedCount: number | null;
     baselineAdjudicatedWithEvidenceCount: number | null;
     baselineAdjudicatedWithVehicleIdCount: number | null;
     baselineGeneratedReportCount: number | null;
+    baselineConfiguredLaneCount: number | null;
 }
 
 export type CompletedLabStatus = "verified" | "completed";
@@ -161,7 +195,14 @@ export type TrainingInteractionEventDetail =
     | { type: "spotlight-used"; id: string }
     | { type: "split-admin-opened" }
     | { type: "sop-playbook-opened" }
-    | { type: "cargo-xray-opened" };
+    | { type: "cargo-xray-opened" }
+    | { type: "csv-imported" }
+    | { type: "webrelay-coil-tested" }
+    | { type: "scoped-view-changed" }
+    | { type: "vehicle-searched"; query?: string }
+    | { type: "health-triage-action" }
+    | { type: "adjudication-submitted" }
+    | { type: "eml-ocr-inspected" };
 
 export const VALID_SANDBOX_TRACK_IDS: ReadonlySet<SandboxTrackId> = new Set<SandboxTrackId>([
     "operator",
@@ -180,10 +221,18 @@ export function createEmptyTrainingInteractions(): TrainingSessionInteractions {
         openedSplitAdmin: false,
         openedSopPlaybook: false,
         openedCargoXray: false,
+        importedCsv: false,
+        testedWebRelayCoil: false,
+        switchedScopedView: false,
+        searchedMultiPassContainer: false,
+        performedHealthTriage: false,
+        submittedHumanAdjudication: false,
+        inspectedEmlOrOcr: false,
         baselineOperatorAdjudicatedCount: null,
         baselineAdjudicatedWithEvidenceCount: null,
         baselineAdjudicatedWithVehicleIdCount: null,
         baselineGeneratedReportCount: null,
+        baselineConfiguredLaneCount: null,
     };
 }
 
@@ -238,10 +287,18 @@ export function loadTrainingInteractions(): TrainingSessionInteractions {
             openedSplitAdmin: Boolean(parsed.openedSplitAdmin),
             openedSopPlaybook: Boolean(parsed.openedSopPlaybook),
             openedCargoXray: Boolean(parsed.openedCargoXray),
+            importedCsv: Boolean(parsed.importedCsv),
+            testedWebRelayCoil: Boolean(parsed.testedWebRelayCoil),
+            switchedScopedView: Boolean(parsed.switchedScopedView),
+            searchedMultiPassContainer: Boolean(parsed.searchedMultiPassContainer),
+            performedHealthTriage: Boolean(parsed.performedHealthTriage),
+            submittedHumanAdjudication: Boolean(parsed.submittedHumanAdjudication),
+            inspectedEmlOrOcr: Boolean(parsed.inspectedEmlOrOcr),
             baselineOperatorAdjudicatedCount: asNullableNumber(parsed.baselineOperatorAdjudicatedCount),
             baselineAdjudicatedWithEvidenceCount: asNullableNumber(parsed.baselineAdjudicatedWithEvidenceCount),
             baselineAdjudicatedWithVehicleIdCount: asNullableNumber(parsed.baselineAdjudicatedWithVehicleIdCount),
             baselineGeneratedReportCount: asNullableNumber(parsed.baselineGeneratedReportCount),
+            baselineConfiguredLaneCount: asNullableNumber(parsed.baselineConfiguredLaneCount),
         };
     } catch {
         return createEmptyTrainingInteractions();
@@ -294,6 +351,34 @@ export function applyTrainingInteraction(
         case "cargo-xray-opened": {
             if (prev.openedCargoXray) return prev;
             return { ...prev, openedCargoXray: true };
+        }
+        case "csv-imported": {
+            if (prev.importedCsv) return prev;
+            return { ...prev, importedCsv: true };
+        }
+        case "webrelay-coil-tested": {
+            if (prev.testedWebRelayCoil) return prev;
+            return { ...prev, testedWebRelayCoil: true };
+        }
+        case "scoped-view-changed": {
+            if (prev.switchedScopedView) return prev;
+            return { ...prev, switchedScopedView: true };
+        }
+        case "vehicle-searched": {
+            if (prev.searchedMultiPassContainer) return prev;
+            return { ...prev, searchedMultiPassContainer: true };
+        }
+        case "health-triage-action": {
+            if (prev.performedHealthTriage) return prev;
+            return { ...prev, performedHealthTriage: true };
+        }
+        case "adjudication-submitted": {
+            if (prev.submittedHumanAdjudication) return prev;
+            return { ...prev, submittedHumanAdjudication: true };
+        }
+        case "eml-ocr-inspected": {
+            if (prev.inspectedEmlOrOcr) return prev;
+            return { ...prev, inspectedEmlOrOcr: true };
         }
         default:
             return prev;

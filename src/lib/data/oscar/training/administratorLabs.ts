@@ -36,7 +36,10 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         spotlightSelector: '[data-testid="training-toggle-split-admin"], [data-testid="training-refresher-admin-link"]',
         spotlightLabel: "Highlight Split-Pane Admin Button",
         isAutoVerified: (v, ix) =>
-            v.configuredLaneCount >= 1 && v.onlineLaneCount >= 1 && ix.openedSplitAdmin,
+            v.configuredLaneCount >= 1 &&
+            v.onlineLaneCount >= 1 &&
+            v.lanesWithCameraCount >= 1 &&
+            ix.openedSplitAdmin,
     }),
     defineTrainingLab({
         id: "adm-2",
@@ -60,7 +63,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         isAutoVerified: (v, ix) =>
             v.configuredLaneCount >= 1 &&
             v.onlineLaneCount >= 1 &&
-            ix.downloadedSamples.includes("tutorial-1-lane.csv"),
+            ix.importedCsv,
     }),
     defineTrainingLab({
         id: "adm-3",
@@ -84,7 +87,8 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         ],
         spotlightSelector: '[data-testid="nav-item-users"], [data-testid="navbar-user-account-btn"]',
         spotlightLabel: "Highlight Users & Access Icon",
-        isAutoVerified: (v) => (v.practiceUserOrTokenCount ?? 0) >= 1,
+        isAutoVerified: (v, ix) =>
+            ix.visitedRoutes.includes("/users") && (v.practiceUserOrTokenCount ?? 0) >= 1,
     }),
     defineTrainingLab({
         id: "adm-backup-dr",

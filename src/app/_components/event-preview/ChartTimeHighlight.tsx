@@ -79,6 +79,54 @@ export class ChartInterceptProps {
     showDetectorModes?: boolean;
 }
 
+export function syncChartDatasetLabels(
+    view: any,
+    layerLabelSpecs: ReadonlyArray<{ layer?: any; layerId?: string | null; label: string }>,
+    timeAxisLabel: string,
+    yAxisTitle?: string,
+): void {
+    if (!view?.chart) return;
+
+    if (view.chart.options?.scales?.x?.title) {
+        view.chart.options.scales.x.title.text = timeAxisLabel;
+    }
+    if (yAxisTitle && view.chart.options?.scales?.y?.title) {
+        view.chart.options.scales.y.title.text = yAxisTitle;
+    }
+
+    const datasetMap =
+        view.datasets && typeof view.datasets === 'object' ? view.datasets : null;
+
+    for (const spec of layerLabelSpecs) {
+        if (spec.layer && typeof spec.layer === 'object') {
+            spec.layer.name = spec.label;
+        }
+    }
+
+    if (datasetMap) {
+        for (const spec of layerLabelSpecs) {
+            const id = spec.layerId ?? spec.layer?.id;
+            if (id && datasetMap[id]) {
+                datasetMap[id].label = spec.label;
+            }
+        }
+    } else if (Array.isArray(view.chart.data?.datasets)) {
+        view.chart.data.datasets.forEach((dataset: any, index: number) => {
+            const spec = layerLabelSpecs[index];
+            if (spec?.label) dataset.label = spec.label;
+        });
+    }
+
+    view.chart.update();
+    const canvas: HTMLCanvasElement | undefined = view.ctx ?? view.chart?.canvas;
+    const resolvedYTitle = String(view.chart.options?.scales?.y?.title?.text ?? yAxisTitle ?? "");
+    if (canvas && resolvedYTitle) {
+        canvas.setAttribute("role", "img");
+        canvas.setAttribute("aria-label", resolvedYTitle);
+        canvas.dataset.yAxisLabel = resolvedYTitle;
+    }
+}
+
 export default function ChartTimeHighlight(props: ChartInterceptProps) {
     const {language, t} = useLanguage();
 
@@ -397,32 +445,33 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
     }, [props.currentTime, chartViews, eventBounds]);
 
     useEffect(() => {
-        const updateLabels = (view: any, datasetLabels: string[], yAxisTitle?: string) => {
-            if (!view?.chart) return;
-
-            view.chart.options.scales.x.title.text = t('time');
-            if (yAxisTitle && view.chart.options?.scales?.y?.title) {
-                view.chart.options.scales.y.title.text = yAxisTitle;
-            }
-            view.chart.data.datasets.forEach((dataset: any, index: number) => {
-                if (datasetLabels[index]) dataset.label = datasetLabels[index];
-            });
-            view.chart.update();
-            const canvas: HTMLCanvasElement | undefined = view.ctx ?? view.chart?.canvas;
-            const resolvedYTitle = String(view.chart.options?.scales?.y?.title?.text ?? yAxisTitle ?? "");
-            if (canvas && resolvedYTitle) {
-                canvas.setAttribute("role", "img");
-                canvas.setAttribute("aria-label", resolvedYTitle);
-                canvas.dataset.yAxisLabel = resolvedYTitle;
-            }
-        };
-
-        updateLabels(chartViews.gamma, [t('gamma'), t('threshold')], t('gammaCpsAxis'));
-        updateLabels(chartViews.neutron, [t('neutron')], t('neutronCpsAxis'));
-        updateLabels(chartViews.nsigma, [t('gammaNSigma'), t('threshold')], 'Nσ');
+        syncChartDatasetLabels(
+            chartViews.gamma,
+            [
+                { layer: layers?.gamma, label: t('gamma') },
+                { layer: layers?.threshold, label: t('threshold') },
+            ],
+            t('time'),
+            t('gammaCpsAxis'),
+        );
+        syncChartDatasetLabels(
+            chartViews.neutron,
+            [{ layer: layers?.neutron, label: t('neutron') }],
+            t('time'),
+            t('neutronCpsAxis'),
+        );
+        syncChartDatasetLabels(
+            chartViews.nsigma,
+            [
+                { layer: layers?.nsigma, label: t('gammaNSigma') },
+                { layer: layers?.threshNsigma, label: t('threshold') },
+            ],
+            t('time'),
+            'Nσ',
+        );
 
         if (props.currentTime) annotateCharts(props.currentTime);
-    }, [language, chartViews, props.currentTime, eventBounds]);
+    }, [language, chartViews, layers, props.currentTime, eventBounds, t]);
 
 
 

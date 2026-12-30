@@ -28,9 +28,10 @@ export const OPERATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         spotlightLabel: "Highlight Dashboard Icon",
         isAutoVerified: (v, ix) =>
             v.onlineLaneCount >= 1 &&
-            (ix.usedSpotlightIds.length >= 1 ||
-                ix.visitedRoutes.includes("/event-log") ||
-                ix.visitedRoutes.includes("/users")),
+            (ix.visitedRoutes.includes("/event-log") ||
+                ix.visitedRoutes.includes("/health") ||
+                ix.visitedRoutes.includes("/users") ||
+                ix.visitedRoutes.includes("/map")),
     }),
     defineTrainingLab({
         id: "op-1",
@@ -56,14 +57,9 @@ export const OPERATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         spotlightLabel: "Highlight Status of Health Icon",
         isAutoVerified: (v, ix) =>
             v.onlineLaneCount >= 1 &&
-            (((ix.injectedScenarios.includes("fault_gamma_high") ||
+            (ix.injectedScenarios.includes("fault_gamma_high") ||
                 ix.injectedScenarios.includes("fault_tamper")) &&
-                (ix.injectedScenarios.includes("clear_faults") ||
-                    ix.injectedScenarios.includes("clean_pass"))) ||
-                (ix.visitedRoutes.includes("/health") &&
-                    (ix.injectedScenarios.includes("fault_gamma_high") ||
-                        ix.injectedScenarios.includes("fault_tamper") ||
-                        ix.injectedScenarios.includes("clean_pass")))),
+            ix.injectedScenarios.includes("clear_faults"),
     }),
     defineTrainingLab({
         id: "op-lane-map",
@@ -146,7 +142,9 @@ export const OPERATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         spotlightSelector: '[data-testid="nav-item-events"]',
         spotlightLabel: "Highlight Events Icon",
         isAutoVerified: (v, ix) =>
-            (v.emlCode9999Count >= 1 && ix.injectedScenarios.includes("norm_eml")) ||
-            (v.extendedCode9998Count >= 1 && ix.injectedScenarios.includes("extended_occupancy")),
+            ((v.emlCode9999Count >= 1 && ix.injectedScenarios.includes("norm_eml")) ||
+                (v.extendedCode9998Count >= 1 && ix.injectedScenarios.includes("extended_occupancy"))) &&
+            ix.injectedScenarios.includes("neutron_alarm") &&
+            (v.neutronAlarmCount ?? 0) >= 1,
     }),
 ];

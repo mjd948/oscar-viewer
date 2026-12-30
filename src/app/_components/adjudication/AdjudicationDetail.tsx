@@ -34,6 +34,7 @@ import {RootState} from "@/lib/state/Store";
 import {selectLaneMap} from "@/lib/state/OSCARLaneSlice";
 import {selectNodes} from "@/lib/state/OSHSlice";
 import {broadcastLocalAdjudication} from "@/app/_components/event-table/useAdjudicationSync";
+import {dispatchTrainingInteraction} from "@/lib/data/oscar/training/interactions";
 import VehiclePassComparisonDialog from "@/app/_components/vehicle/VehiclePassComparisonDialog";
 import {
     AdjudicationDetailProps,
@@ -373,6 +374,7 @@ export default function AdjudicationDetail(props: AdjudicationDetailProps) {
                 laneName: props.event.laneId,
                 laneUid: laneUid ?? null,
             });
+            dispatchTrainingInteraction({type: "adjudication-submitted"});
             setShouldFetchLogs(true);
             vehicleCorrelation.bumpRelatedSearch();
             eventOpenedAtRef.current = Date.now();

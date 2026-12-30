@@ -28,6 +28,7 @@ function EventLogTableWithParams({laneMap}: {laneMap: Map<string, LaneMapEntry>}
 export default function EventLogPage() {
     const { t } = useLanguage();
     const laneMap = useSelector((state: RootState) => selectLaneMap(state));
+    const primaryNode = Array.from(laneMap.values())[0]?.parentNode ?? null;
 
     return (
         <Grid container spacing={2} sx={{ minInlineSize: 0 }}>
@@ -47,7 +48,7 @@ export default function EventLogPage() {
                             { t('events') }
                         </Typography>
                     </Stack>
-                    <EventUuidLookup/>
+                    <EventUuidLookup primaryNode={primaryNode}/>
                 </Stack>
             </Grid>
 

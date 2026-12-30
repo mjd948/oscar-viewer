@@ -1593,5 +1593,10 @@
   "globalAlarmOverflowLabel": "+{count} más en el Registro de eventos",
   "retainedMediaViewToggleAria": "Cambiar entre vista de video e imágenes",
   "retainedMediaViewVideo": "Video",
-  "retainedMediaViewPictures": "Imágenes"
+  "retainedMediaViewPictures": "Imágenes",
+  "healthPostureUpsLowBattery": "SAI Batería baja",
+  "healthPostureUpsShuttingDown": "SAI Apagando",
+  "siteReferenceExportSuccess": "Referencia de arquitectura del sitio exportada (HTML).",
+  "siteReferenceExportError": "No se pudo exportar la referencia de arquitectura del sitio.",
+  "jumpToAdjudicate": "Ir a Adjudicar"
 }

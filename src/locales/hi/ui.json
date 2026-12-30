@@ -1593,5 +1593,10 @@
   "globalAlarmOverflowLabel": "इवेंट लॉग में +{count} और",
   "retainedMediaViewToggleAria": "वीडियो और चित्र दृश्य के बीच स्विच करें",
   "retainedMediaViewVideo": "वीडियो",
-  "retainedMediaViewPictures": "चित्र"
+  "retainedMediaViewPictures": "चित्र",
+  "healthPostureUpsLowBattery": "UPS कम बैटरी",
+  "healthPostureUpsShuttingDown": "UPS बंद हो रहा है",
+  "siteReferenceExportSuccess": "साइट आर्किटेक्चर संदर्भ (HTML) निर्यात किया गया।",
+  "siteReferenceExportError": "साइट आर्किटेक्चर संदर्भ निर्यात करने में असमर्थ।",
+  "jumpToAdjudicate": "निपटान पर जाएं"
 }

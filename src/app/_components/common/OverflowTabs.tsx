@@ -63,6 +63,18 @@ function resolveDefaultMoreLabel(): string {
     );
 }
 
+function resolveMoreShortLabel(): string {
+    const lang =
+        typeof document !== 'undefined' && document.documentElement?.lang
+            ? document.documentElement.lang
+            : 'en';
+    return (
+        getLoadedAdminPack(lang).overflowTabs?.moreShortLabel ??
+        getEnglishLocaleBundle().admin.overflowTabs.moreShortLabel ??
+        'More'
+    );
+}
+
 function isElementRtl(el?: HTMLElement | null): boolean {
     if (el && typeof getComputedStyle === 'function') {
         try {
@@ -553,6 +565,8 @@ export default function OverflowTabs<T extends string | number = string>({
     };
 
     const resolvedMoreLabel = moreButtonAriaLabel || resolveDefaultMoreLabel();
+    const resolvedMoreShortLabel = resolveMoreShortLabel();
+    const overflowCount = itemKeys.filter((k) => k !== activeKey && overflowedKeys.has(k)).length;
     const invokerProps = supportsCommandInvoker
         ? ({ commandfor: moreMenuId, command: 'toggle-popover' } as any)
         : ({ popoverTarget: moreMenuId } as any);
@@ -626,7 +640,7 @@ export default function OverflowTabs<T extends string | number = string>({
                 })}
             </div>
 
-            {/* Outside role="tablist": a tablist may only contain tabs. Icon-only so it never reads like another tab. */}
+            {/* Outside role="tablist": a tablist may only contain tabs. Labeled pill shows exact overflow count. */}
             <button
                 ref={moreBtnRef}
                 id={moreBtnId}
@@ -642,7 +656,7 @@ export default function OverflowTabs<T extends string | number = string>({
                 data-testid={moreButtonTestId}
                 {...invokerProps}
             >
-                <span aria-hidden="true">⋯</span>
+                <span aria-hidden="true">{`${resolvedMoreShortLabel} (${overflowCount}) ▾`}</span>
             </button>
 
             {/* Immediately after trigger so browsers add no implicit aria-details relationship. */}
