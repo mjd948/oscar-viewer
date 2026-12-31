@@ -32,7 +32,21 @@
       "uff": "الفحص غير التداخلي للشحنات (NII / WCO UFF)",
       "diagnostics": "الصيانة التنبؤية",
       "sop": "إجراءات SOP المؤسسية"
-    }
+    },
+    "ocrActiveCardTitle": "محرك OCR النشط وقواعد اللوحات",
+    "ocrEngineLabel": "المحرك",
+    "ocrPackageLabel": "الحزمة",
+    "ocrPlateRulesLabel": "قواعد تصفية اللوحات",
+    "ocrFastRoiLabel": "منطقة اهتمام موجّهة سريعة + تمريرة PARSeq",
+    "ocrFastRoiEnabled": "مُفعّل",
+    "ocrFastRoiStandardOnly": "DBNet القياسي فقط",
+    "ocrActiveModelFilesLabel": "ملفات النماذج النشطة",
+    "ocrDownloadStarterPackBtn": "تنزيل حزمة البداية (.zip)",
+    "ocrUploadCardTitle": "رفع حزمة نماذج OCR متوافقة أو محرك SPI",
+    "ocrUploadHint": "أسقط حزمة بيانات ONNX + plate-rules.json بصيغة (.zip/.tar.gz)، أو ملف plate-rules.json مستقل، أو ملف OcrEngine SPI .jar (بحد أقصى 256 MiB).",
+    "ocrSpecSummary": "مواصفات حزمة نماذج وقواعد OCR المتوافقة",
+    "ocrSpecBody": "ضمّن ملف `manifest.json` وملف `plate-rules.json` الإقليمي الاختياري (لوحات Unicode السيريلية أو اليونانية أو العربية أو الرقمية) وأوزان ONNX (`det.onnx` و`rec.onnx` و`dict.txt`). ترث ملفات ONNX المحذوفة تلقائيًا النماذج المضمّنة في OSCAR عند ضبط `inheritBuiltinModels: true`.",
+    "ocrSpecExampleAria": "مثال ملف OCR plate-rules.json"
   },
   "diagnosticsExtension": {
     "statusCardTitle": "القواعد والمستشارون النشطون للصيانة التنبؤية",
@@ -437,7 +451,9 @@
     "copiedStatus": "تم النسخ",
     "fieldStep1": "1. انقر على «إخراج قرص USB بأمان» أعلاه وانتظر ظهور الشريط الأخضر «آمن للفصل».",
     "fieldStep2": "2. افصل قرص USB NVMe SSD، وصله بحاسوبك المحمول، وشغّل COPY-TO-ANOTHER-DRIVE.bat (على Windows) أو ./copy-to-another-drive.sh (على macOS/Linux) لنسخ الحزم اليومية الجديدة فقط.",
-    "fieldStep3": "3. أعد توصيل قرص USB NVMe SSD بمنفذ USB 3.x في خادم OSCAR؛ وسيسحب OSCAR تلقائياً كل ما سُجّل أثناء فصل القرص."
+    "fieldStep3": "3. أعد توصيل قرص USB NVMe SSD بمنفذ USB 3.x في خادم OSCAR؛ وسيسحب OSCAR تلقائياً كل ما سُجّل أثناء فصل القرص.",
+    "watcherInactiveDisabledHint": "مراقب النسخ الاحتياطي عبر USB على المضيف غير نشط.",
+    "recoveryKeyMissingHint": "لا يوجد مفتاح استرداد خارجي على هذا المضيف بعد."
   },
   "systemUpdate": {
     "cardTitle": "تحديث النظام عبر GitHub دون تسجيل دخول أو دون اتصال",
@@ -1047,6 +1063,9 @@
     "configSavedInitializingNotice": "تم حفظ الإعدادات. لا يزال اتصال الجهاز قيد التهيئة — سيتم تحديث الحالة تلقائياً.",
     "configSavedDeviceOfflineNotice": "تم حفظ الإعدادات، لكن جهازاً واحداً أو أكثر غير متصل حالياً.",
     "uniqueIdOptionalLabel": "المعرّف الفريد (اختياري)",
-    "uniqueIdOptionalPlaceholder": "يُنشأ تلقائيًا إذا تُرك فارغًا"
+    "uniqueIdOptionalPlaceholder": "يُنشأ تلقائيًا إذا تُرك فارغًا",
+    "dangerZoneLaneAutoDeleteSubtitle": "خيار «حذف البيانات عند إزالة المسار» مُفعّل — إزالة هذا المسار ستحذف بياناته المخزّنة نهائيًا. قم بتعطيله أولًا إذا كنت ترغب في الاحتفاظ بالسجلات التاريخية.",
+    "dangerRetireLaneAutoDeleteDesc": "خيار «حذف البيانات عند إزالة المسار» مُفعّل لهذا المسار. إزالته ستحذف بيانات المسار المخزّنة نهائيًا — عطّل هذا الخيار واحفظ أولًا للاحتفاظ بالسجلات التاريخية.",
+    "retireLaneAutoDeleteWarning": "خيار «حذف البيانات عند إزالة المسار» مُفعّل — إزالة هذا المسار ستحذف بياناته المخزّنة نهائيًا. قم بتعطيله أولًا إذا كنت ترغب في الاحتفاظ بالسجلات التاريخية."
   }
 }

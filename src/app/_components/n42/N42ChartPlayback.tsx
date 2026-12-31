@@ -1,10 +1,11 @@
 "use client";
 
 import React, {useCallback, useEffect, useRef, useState} from "react";
-import {Box, Typography} from "@mui/material";
+import {Box, Typography, useTheme} from "@mui/material";
 import Chart from "chart.js/auto";
 import {N42Report} from "@/app/_components/n42/N42Detail";
 import {useLanguage} from "@/app/contexts/LanguageContext";
+import {applyChartThemeToOptions, syncChartInstanceTheme} from "@/app/utils/chartTheme";
 import {
     buildSpectrumYScaleOptions,
     prepareSpectrumPlotData,
@@ -26,6 +27,8 @@ export default function N42ChartPlayback({
     chartId,
 }: N42ChartPlaybackProps) {
     const {t} = useLanguage();
+    const theme = useTheme();
+    const paletteMode = theme.palette.mode;
     const chartRef = useRef<Chart | null>(null);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const rawCountsRef = useRef<number[]>([]);
@@ -81,7 +84,7 @@ export default function N42ChartPlayback({
                 if (chartRef.current.options.scales) {
                     chartRef.current.options.scales.y = yScaleOptions as any;
                 }
-                chartRef.current.update("none");
+                syncChartInstanceTheme(chartRef.current, paletteMode);
             } else {
                 chartRef.current = new Chart(canvasRef.current, {
                     type: "line",
@@ -100,7 +103,7 @@ export default function N42ChartPlayback({
                             },
                         ],
                     },
-                    options: {
+                    options: applyChartThemeToOptions({
                         responsive: true,
                         maintainAspectRatio: false,
                         animation: false,
@@ -139,11 +142,11 @@ export default function N42ChartPlayback({
                             },
                             y: yScaleOptions as any,
                         },
-                    },
+                    }, paletteMode),
                 });
             }
         },
-        [scaleMode, t, title],
+        [paletteMode, scaleMode, t, title],
     );
 
     useEffect(() => {
@@ -168,6 +171,12 @@ export default function N42ChartPlayback({
 
         return () => clearTimeout(timeout);
     }, [currentFrameIndex, spectrumFrames, reports]);
+
+    useEffect(() => {
+        if (chartRef.current) {
+            syncChartInstanceTheme(chartRef.current, paletteMode);
+        }
+    }, [paletteMode]);
 
     useEffect(() => {
         return () => {

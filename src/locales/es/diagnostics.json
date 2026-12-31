@@ -91,7 +91,7 @@
   "diagHostSparePct": "{pct}% reserva",
   "diagHostCpuThermal": "Térmica CPU",
   "diagHostThrottles": "{count} recortes",
-  "diagHostDiskForecast": "Previsión de disco",
+  "diagHostDiskForecast": "Previsión del disco de archivo",
   "diagHostDaysTo85": "{days} d al 85%",
   "diagHostBackupAge": "Antigüedad de copia verificada",
   "diagHostNicSpeed": "Velocidad enlace NIC",
@@ -1097,7 +1097,7 @@
   "storageMaintLastSuccess": "Último ciclo correcto: {time}",
   "storageMaintConsecutiveFailures": "Fallos consecutivos: {count} (alerta en {threshold})",
   "storageMaintLowDiskDeferral": "Aplazado por poco espacio libre en disco ({free} libres; {required} requeridos)",
-  "storageMaintPressureTier": "Nivel: {tier} ({pct}% usado)",
+  "storageMaintPressureTier": "Nivel: {tier} (Volumen de almacenamiento multimedia: {pct}% usado)",
   "storageMaintSkippedEntries": "Conjuntos ilegibles omitidos: {count}",
   "storageMaintSelfHealedShards": "Fragmentos duplicados autorreparados: {count}",
   "diagHostBootSpace": "Espacio libre en /boot",
@@ -1138,5 +1138,7 @@
   "hostAdminOsPatchConfirmBody": "La inspección de OSCAR se pausará de forma segura durante aproximadamente 2 a 5 minutos mientras PostgreSQL ejecuta CHECKPOINT, se instalan actualizaciones verificadas y se restauran las retenciones de Docker. Se bloquea automáticamente con batería UPS.",
   "hostAdminOsPatchConfirmRebootNote": "Si una actualización de núcleo o biblioteca requiere reinicio, el servidor realizará un reinicio controlado y verificará el estado al arrancar.",
   "hostAdminOsPatchConfirmNoRebootNote": "OSCAR se reiniciará automáticamente sin reiniciar el host (si el núcleo requiere reinicio, podrá programarlo después).",
-  "hostAdminOsPatchConfirmBtn": "Aplicar actualizaciones del SO"
+  "hostAdminOsPatchConfirmBtn": "Aplicar actualizaciones del SO",
+  "diagFleetMatrixSubtitleBreakdown": "{summary} en los últimos {days} días",
+  "hostAdminOsPatchOfflineNotice": "El servicio Host Admin no está activo. La aplicación de parches y la exportación del manifiesto sin conexión desde el navegador están deshabilitadas; ejecute oscar-ctl host os-patch en el host Ubuntu o inicie oscar-host-admin.service."
 }

@@ -11,8 +11,22 @@
   --oscar-link-color: var(--oscar-link-light);
 }
 
+:root[data-color-scheme="light"] {
+  color-scheme: light;
+  --oscar-code-bg: var(--oscar-code-bg-light);
+  --oscar-code-fg: var(--oscar-code-fg-light);
+  --oscar-link-color: var(--oscar-link-light);
+}
+
+:root[data-color-scheme="dark"] {
+  color-scheme: dark;
+  --oscar-code-bg: var(--oscar-code-bg-dark);
+  --oscar-code-fg: var(--oscar-code-fg-dark);
+  --oscar-link-color: var(--oscar-link-dark);
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-color-scheme="light"]) {
     --oscar-code-bg: var(--oscar-code-bg-dark);
     --oscar-code-fg: var(--oscar-code-fg-dark);
     --oscar-link-color: var(--oscar-link-dark);

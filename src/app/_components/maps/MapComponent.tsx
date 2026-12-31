@@ -12,7 +12,12 @@ import {
 import LeafletView from "osh-js/source/core/ui/view/map/LeafletView";
 import {useSelector} from "react-redux";
 import {RootState} from "@/lib/state/Store";
+import Link from "next/link";
+import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import {useTheme} from "@mui/material/styles";
 import "leaflet/dist/leaflet.css";
 import '../../style/map.css';
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
@@ -82,6 +87,7 @@ import {
     SITE_DIAGRAM_PANE_Z_INDEX,
     SiteDiagramBounds,
     startOfLocalDayIso,
+    tileCoordsToLatLon,
     toEpochMs,
     toLaneMapLocation,
     toLaneMapLocationFromSystem,
@@ -146,6 +152,62 @@ function fixTimeOf(observation: any, record: any): number | undefined {
         ?? observation?.properties?.phenomenonTime ?? observation?.properties?.resultTime) ?? undefined;
 }
 
+function formatGraticuleCoord(lat: number, lon: number, zoom: number): string {
+    const decimals = zoom >= 15 ? 4 : zoom >= 10 ? 3 : zoom >= 6 ? 2 : 1;
+    const ns = lat >= 0 ? "N" : "S";
+    const ew = lon >= 0 ? "E" : "W";
+    return `${Math.abs(lat).toFixed(decimals)}°${ns}, ${Math.abs(lon).toFixed(decimals)}°${ew}`;
+}
+
+function createOfflineGraticuleLayer(isDark: boolean): L.GridLayer {
+    const OfflineGraticuleGrid = L.GridLayer.extend({
+        createTile(coords: L.Coords) {
+            const tile = document.createElement("canvas");
+            const size = this.getTileSize();
+            tile.width = size.x;
+            tile.height = size.y;
+            const ctx = tile.getContext("2d");
+            if (!ctx) return tile;
+
+            ctx.fillStyle = isDark ? "#131922" : "#f1f4f8";
+            ctx.fillRect(0, 0, size.x, size.y);
+
+            // Subtle quarter-tile subdivision grid
+            ctx.strokeStyle = isDark ? "rgba(148, 163, 184, 0.08)" : "rgba(100, 116, 139, 0.10)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (const step of [64, 128, 192]) {
+                ctx.moveTo(step + 0.5, 0);
+                ctx.lineTo(step + 0.5, size.y);
+                ctx.moveTo(0, step + 0.5);
+                ctx.lineTo(size.x, step + 0.5);
+            }
+            ctx.stroke();
+
+            // Tile border graticule
+            ctx.strokeStyle = isDark ? "rgba(148, 163, 184, 0.22)" : "rgba(100, 116, 139, 0.24)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0.5, 0);
+            ctx.lineTo(0.5, size.y);
+            ctx.moveTo(0, 0.5);
+            ctx.lineTo(size.x, 0.5);
+            ctx.stroke();
+
+            const {lat, lon} = tileCoordsToLatLon(coords.x, coords.y, coords.z);
+            ctx.fillStyle = isDark ? "rgba(203, 213, 225, 0.55)" : "rgba(71, 85, 105, 0.65)";
+            ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
+            ctx.fillText(formatGraticuleCoord(lat, lon, coords.z), 6, 14);
+            return tile;
+        },
+    });
+    return new (OfflineGraticuleGrid as unknown as new (opts?: L.GridLayerOptions) => L.GridLayer)({
+        pane: "tilePane",
+        zIndex: 1,
+        opacity: 1,
+    });
+}
+
 export interface MapComponentProps {
     /** Unique DOM container ID when multiple maps mount on a custom dashboard. */
     containerId?: string;
@@ -175,6 +237,10 @@ export default function MapComponent({
     alarmTimeWindow = "today",
 }: MapComponentProps = {}) {
     const {language, t} = useLanguage();
+    const theme = useTheme();
+    const isDarkMode = theme.palette.mode === "dark";
+    const isDarkModeRef = useRef(isDarkMode);
+    isDarkModeRef.current = isDarkMode;
     const router = useRouter();
     const mapcontainer: string = containerId;
     const rawLaneMap = useSelector((state: RootState) => selectLaneMap(state));
@@ -192,6 +258,8 @@ export default function MapComponent({
     const osmLayerRef = useRef<L.TileLayer | null>(null);
     const esriLayerRef = useRef<L.TileLayer | null>(null);
     const offlinePmLayerRef = useRef<L.Layer | null>(null);
+    const offlineGraticuleLayerRef = useRef<L.GridLayer | null>(null);
+    const onlineTileLoadedRef = useRef(false);
     const offlineBoundsRef = useRef<L.LatLngBounds | null>(null);
     const siteDiagramLayersRef = useRef<Map<string, L.ImageOverlay>>(new Map());
     const siteDiagramBoundsRef = useRef<L.LatLngBounds | null>(null);
@@ -212,6 +280,8 @@ export default function MapComponent({
     const nodes = useSelector((state: RootState) => selectNodes(state));
 
     const [isInit, setIsInit] = useState(false);
+    const [offlineBasemapActive, setOfflineBasemapActive] = useState(false);
+    const [offlineBannerDismissed, setOfflineBannerDismissed] = useState(false);
     const [dataSourcesByLane, setDataSourcesByLane] = useState<Map<string, LaneDSColl>>(new Map<string, LaneDSColl>());
     const [locationList, setLocationList] = useState<LaneMarkerState[]>([]);
     const [sweepTick, setSweepTick] = useState(0);
@@ -899,6 +969,43 @@ export default function MapComponent({
             const laneMarkerPane = view.map.createPane(LANE_MARKER_PANE);
             laneMarkerPane.style.zIndex = String(LANE_MARKER_PANE_Z_INDEX);
 
+            const activateOfflineGraticule = () => {
+                if (onlineTileLoadedRef.current) return;
+                if (offlinePmLayerRef.current && view.map.hasLayer(offlinePmLayerRef.current)) return;
+                if (siteDiagramLayersRef.current.size > 0) return;
+                if (!offlineGraticuleLayerRef.current) {
+                    offlineGraticuleLayerRef.current = createOfflineGraticuleLayer(isDarkModeRef.current);
+                }
+                if (!view.map.hasLayer(offlineGraticuleLayerRef.current)) {
+                    offlineGraticuleLayerRef.current.addTo(view.map);
+                }
+                setOfflineBasemapActive(true);
+            };
+            const deactivateOfflineGraticule = () => {
+                if (offlineGraticuleLayerRef.current && view.map.hasLayer(offlineGraticuleLayerRef.current)) {
+                    view.map.removeLayer(offlineGraticuleLayerRef.current);
+                }
+                setOfflineBasemapActive(false);
+            };
+            const onOnlineTileError = () => {
+                activateOfflineGraticule();
+            };
+            const onOnlineTileLoad = () => {
+                onlineTileLoadedRef.current = true;
+                deactivateOfflineGraticule();
+            };
+            osmLayer.on("tileerror", onOnlineTileError);
+            esriLayer.on("tileerror", onOnlineTileError);
+            osmLayer.on("tileload", onOnlineTileLoad);
+            esriLayer.on("tileload", onOnlineTileLoad);
+            view.map.on("baselayerchange", (evt: L.LayersControlEvent) => {
+                if (evt.layer === offlinePmLayerRef.current) {
+                    deactivateOfflineGraticule();
+                } else {
+                    onlineTileLoadedRef.current = false;
+                }
+            });
+
             // LeafletView accepts a default layer, but explicitly enforce OSM
             // here so an empty map never depends on the layer-control state.
             if (!view.map.hasLayer(osmLayer))
@@ -920,6 +1027,8 @@ export default function MapComponent({
                 siteDiagramBoundsRef.current = null;
                 offlineBoundsRef.current = null;
                 offlinePmLayerRef.current = null;
+                offlineGraticuleLayerRef.current = null;
+                onlineTileLoadedRef.current = false;
                 osmLayerRef.current = null;
                 esriLayerRef.current = null;
                 laneMarkerLayersRef.current.clear();
@@ -928,6 +1037,18 @@ export default function MapComponent({
             }
         }
     }, [isInit]);
+
+    // Refresh offline graticule colors cleanly when the user toggles light/dark theme.
+    useEffect(() => {
+        const view = leafletViewRef.current;
+        if (!view?.map || !offlineBasemapActive) return;
+        if (offlineGraticuleLayerRef.current && view.map.hasLayer(offlineGraticuleLayerRef.current)) {
+            view.map.removeLayer(offlineGraticuleLayerRef.current);
+        }
+        const refreshed = createOfflineGraticuleLayer(isDarkMode);
+        offlineGraticuleLayerRef.current = refreshed;
+        refreshed.addTo(view.map);
+    }, [isDarkMode, offlineBasemapActive]);
 
     useEffect(() => {
         const view = leafletViewRef.current;
@@ -952,6 +1073,10 @@ export default function MapComponent({
                 if (osmLayerRef.current && view.map.hasLayer(osmLayerRef.current)) {
                     view.map.removeLayer(osmLayerRef.current);
                 }
+                if (offlineGraticuleLayerRef.current && view.map.hasLayer(offlineGraticuleLayerRef.current)) {
+                    view.map.removeLayer(offlineGraticuleLayerRef.current);
+                }
+                setOfflineBasemapActive(false);
                 pmLayer.addTo(view.map);
             }
 
@@ -1235,6 +1360,10 @@ export default function MapComponent({
             siteDiagramBoundsRef.current = diagrams.length > 0 ? combinedBounds : null;
 
             if (diagrams.length > 0) {
+                if (offlineGraticuleLayerRef.current && view.map.hasLayer(offlineGraticuleLayerRef.current)) {
+                    view.map.removeLayer(offlineGraticuleLayerRef.current);
+                }
+                setOfflineBasemapActive(false);
                 view.autoZoomOnFirstMarker = false;
                 // Fit to the active lane extent when lane locations exist, or
                 // fall back to the uploaded site diagram extent when no lane
@@ -1340,9 +1469,47 @@ export default function MapComponent({
     }
 
     return (
-        <Box
-            id={mapcontainer}
-            sx={{width: '100%', height}}
-        />
+        <Box sx={{position: 'relative', display: 'flex', flexDirection: 'column', width: '100%', height}}>
+            {offlineBasemapActive && !offlineBannerDismissed && (
+                <Alert
+                    severity="info"
+                    onClose={() => setOfflineBannerDismissed(true)}
+                    data-testid="map-offline-basemap-banner"
+                    sx={{
+                        flexShrink: 0,
+                        borderRadius: 0,
+                        py: 0.25,
+                        px: 1.25,
+                        alignItems: 'center',
+                        '& .MuiAlert-message': {py: 0.25},
+                    }}
+                >
+                    <Stack direction="row" spacing={1} useFlexGap sx={{flexWrap: 'wrap', alignItems: 'center'}}>
+                        <Typography variant="caption" sx={{fontWeight: 500}}>
+                            {t('mapOfflineBasemapNotice')}
+                        </Typography>
+                        <Link
+                            href={scopedHref('/extensions')}
+                            style={{fontSize: '0.75rem', fontWeight: 600, color: 'inherit', textDecoration: 'underline'}}
+                            data-testid="map-offline-extensions-link"
+                        >
+                            {t('mapOfflineConfigurePmTiles')}
+                        </Link>
+                        <Typography variant="caption" aria-hidden="true">·</Typography>
+                        <Link
+                            href={scopedHref('/admin')}
+                            style={{fontSize: '0.75rem', fontWeight: 600, color: 'inherit', textDecoration: 'underline'}}
+                            data-testid="map-offline-admin-link"
+                        >
+                            {t('mapOfflineUploadSiteDiagram')}
+                        </Link>
+                    </Stack>
+                </Alert>
+            )}
+            <Box
+                id={mapcontainer}
+                sx={{flex: 1, minHeight: 0, width: '100%'}}
+            />
+        </Box>
     );
 }

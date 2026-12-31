@@ -11,10 +11,11 @@ import {Box} from "@mui/material";
 import QuickView from "@/app/_components/dashboard/QuickView";
 import {WidgetProps} from "@/app/_components/layout/WidgetTypes";
 
-export default function QuickViewWidget(_props: WidgetProps) {
+export default function QuickViewWidget({page}: WidgetProps) {
+    const hasSiblingMap = page.widgets.some((w) => w.type === 'map');
     return (
         <Box sx={{height: '100%', minHeight: 0}}>
-            <QuickView/>
+            <QuickView showMapFallback={!hasSiblingMap}/>
         </Box>
     );
 }

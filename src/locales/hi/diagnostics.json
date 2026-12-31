@@ -91,7 +91,7 @@
   "diagHostSparePct": "{pct}% अतिरिक्त क्षमता",
   "diagHostCpuThermal": "CPU तापमान",
   "diagHostThrottles": "{count} थ्रॉटल घटनाएँ",
-  "diagHostDiskForecast": "डिस्क पूर्वानुमान",
+  "diagHostDiskForecast": "आर्काइव डिस्क पूर्वानुमान",
   "diagHostDaysTo85": "85% तक {days} दिन",
   "diagHostBackupAge": "सत्यापित बैकअप आयु",
   "diagHostNicSpeed": "NIC लिंक गति",
@@ -1097,7 +1097,7 @@
   "storageMaintLastSuccess": "अंतिम सफल चक्र: {time}",
   "storageMaintConsecutiveFailures": "लगातार विफलताएँ: {count} ({threshold} पर अलर्ट)",
   "storageMaintLowDiskDeferral": "कम मुक्त डिस्क स्थान के कारण स्थगित ({free} मुक्त; {required} आवश्यक)",
-  "storageMaintPressureTier": "स्तर: {tier} ({pct}% उपयोग)",
+  "storageMaintPressureTier": "स्तर: {tier} (मीडिया स्टोरेज वॉल्यूम: {pct}% उपयोग)",
   "storageMaintSkippedEntries": "छोड़े गए अपठनीय सेट: {count}",
   "storageMaintSelfHealedShards": "स्वतः ठीक किए गए डुप्लिकेट शार्ड: {count}",
   "diagHostBootSpace": "/boot विभाजन खाली स्थान",
@@ -1138,5 +1138,7 @@
   "hostAdminOsPatchConfirmBody": "PostgreSQL चेकपॉइंट, सत्यापित Ubuntu/Docker सुरक्षा अपडेट और Docker होल्ड पुनर्स्थापना के दौरान OSCAR जांच लगभग 2 से 5 मिनट के लिए सुरक्षित रूप से रुकेगी। UPS बैटरी पावर पर स्वचालित रूप से अवरुद्ध।",
   "hostAdminOsPatchConfirmRebootNote": "यदि कर्नेल अपडेट के लिए रीबूट आवश्यक है, तो सर्वर नियंत्रित रीबूट करेगा और स्टार्टअप पर स्वास्थ्य सत्यापित करेगा।",
   "hostAdminOsPatchConfirmNoRebootNote": "होस्ट रीबूट किए बिना पैच के बाद OSCAR स्वचालित रूप से पुनः प्रारंभ होगा।",
-  "hostAdminOsPatchConfirmBtn": "OS अपडेट लागू करें"
+  "hostAdminOsPatchConfirmBtn": "OS अपडेट लागू करें",
+  "diagFleetMatrixSubtitleBreakdown": "पिछले {days} दिनों में {summary}",
+  "hostAdminOsPatchOfflineNotice": "Host Admin सेवा सक्रिय नहीं है। ब्राउज़र से पैचिंग और एयर-गैप्ड मैनिफेस्ट निर्यात अक्षम हैं — Ubuntu होस्ट पर oscar-ctl host os-patch चलाएँ या oscar-host-admin.service प्रारंभ करें।"
 }

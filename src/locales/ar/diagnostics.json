@@ -91,7 +91,7 @@
   "diagHostSparePct": "{pct}% احتياطي",
   "diagHostCpuThermal": "حرارة CPU",
   "diagHostThrottles": "{count} حالات تقييد حراري",
-  "diagHostDiskForecast": "توقّع امتلاء القرص",
+  "diagHostDiskForecast": "توقّع امتلاء قرص الأرشيف",
   "diagHostDaysTo85": "{days} يوم للوصول إلى 85%",
   "diagHostBackupAge": "عمر النسخة الاحتياطية المتحقَّق منها",
   "diagHostNicSpeed": "سرعة رابط NIC",
@@ -1097,7 +1097,7 @@
   "storageMaintLastSuccess": "آخر دورة سليمة: {time}",
   "storageMaintConsecutiveFailures": "إخفاقات متتالية: {count} (تنبيه عند {threshold})",
   "storageMaintLowDiskDeferral": "مؤجل بسبب انخفاض المساحة الحرة على القرص ({free} متاحة؛ {required} مطلوبة)",
-  "storageMaintPressureTier": "المستوى: {tier} ({pct}% مستخدم)",
+  "storageMaintPressureTier": "المستوى: {tier} (وحدة تخزين الوسائط: {pct}% مستخدم)",
   "storageMaintSkippedEntries": "المجموعات غير القابلة للقراءة المتخطاة: {count}",
   "storageMaintSelfHealedShards": "الأجزاء المكررة التي تم إصلاحها تلقائيًا: {count}",
   "diagHostBootSpace": "المساحة الحرة في /boot",
@@ -1138,5 +1138,7 @@
   "hostAdminOsPatchConfirmBody": "سيتوقف الفحص مؤقتاً وبأمان لمدة 2 إلى 5 دقائق تقريباً أثناء حفظ نقطة فحص PostgreSQL وتثبيت تحديثات Ubuntu/Docker الموثقة واستعادة قيود Docker. يُمنع تلقائياً عند التشغيل على بطارية UPS.",
   "hostAdminOsPatchConfirmRebootNote": "إذا تطلبت تحديثات النواة إعادة تشغيل، سيعيد الخادم التشغيل بشكل محكوم ويتحقق من سلامة الحاويات عند الإقلاع.",
   "hostAdminOsPatchConfirmNoRebootNote": "سيعيد OSCAR تشغيل الحاويات تلقائياً دون إعادة تشغيل الخادم المضيف.",
-  "hostAdminOsPatchConfirmBtn": "تطبيق تحديثات النظام"
+  "hostAdminOsPatchConfirmBtn": "تطبيق تحديثات النظام",
+  "diagFleetMatrixSubtitleBreakdown": "{summary} خلال آخر {days} يومًا",
+  "hostAdminOsPatchOfflineNotice": "خدمة Host Admin غير نشطة. تم تعطيل التحديث وتصدير البيان المعزول من المتصفح — شغّل oscar-ctl host os-patch على مضيف Ubuntu أو ابدأ خدمة oscar-host-admin.service."
 }

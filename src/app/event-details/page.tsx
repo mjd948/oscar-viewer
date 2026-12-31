@@ -3,6 +3,7 @@
 import {Alert, Button, Grid, Paper, Stack, Typography} from "@mui/material";
 import React, {useCallback, useContext, useEffect, useMemo, useRef, useState} from "react";
 import Link from "next/link";
+import ArrowDownwardRoundedIcon from "@mui/icons-material/ArrowDownwardRounded";
 import FilterAltOutlinedIcon from "@mui/icons-material/FilterAltOutlined";
 import ListAltRoundedIcon from "@mui/icons-material/ListAltRounded";
 import BackButton from "../_components/BackButton";
@@ -10,7 +11,13 @@ import DataRow from "../_components/event-details/DataRow";
 import MiscTable from "../_components/event-details/MiscTable";
 import {useSelector} from "react-redux";
 import ConSysApi from "osh-js/source/core/datasource/consysapi/ConSysApi.datasource";
-import {selectEventPreview, setEventPreview, setLatestGB, setSelectedRowId} from "@/lib/state/EventPreviewSlice";
+import {
+    selectEventPreview,
+    setEventPreview,
+    setEventPreviewData,
+    setLatestGB,
+    setSelectedRowId,
+} from "@/lib/state/EventPreviewSlice";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import PictureAsPdfRounded from "@mui/icons-material/PictureAsPdfRounded";
 import {useReactToPrint} from "react-to-print";
@@ -18,6 +25,8 @@ import EventMedia from "../_components/event-preview/EventMedia";
 import {getEventPreviewIdentityKey} from "../_components/event-preview/EventPreview";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import AdjudicationDetail from "../_components/adjudication/AdjudicationDetail";
+import AdjudicationData from "@/lib/data/oscar/adjudication/Adjudication";
+import {mergeAdjudicationLogs} from "../_components/adjudication/AdjudicationLog";
 import SuspenseLoad from "@/app/_components/SuspenseLoad";
 import AlarmQrExportButton from "@/app/_components/alarm-transfer/AlarmQrExportButton";
 import ShareOccupancyButton from "@/app/_components/event-details/ShareOccupancyButton";
@@ -87,26 +96,38 @@ export default function EventDetailsPage() {
     const fromFiltered = searchParams.get("fromFiltered") === "1"
         && hasFilteredEventLogReturnState(activeViewKey);
     const [resolvedEvent, setResolvedEvent] = useState<EventTableData | null>(null);
+    const [submittedEventPatch, setSubmittedEventPatch] = useState<{identityKey: string; event: EventTableData} | null>(null);
     const [lookupState, setLookupState] = useState<LookupState>(lookupRequested ? "loading" : "idle");
     const [liveIdentityState, setLiveIdentityState] = useState<LiveIdentityState>("idle");
     const [liveIdentityRetryKey, setLiveIdentityRetryKey] = useState(0);
     const resolvedIdentityRef = useRef<{eventId: string; nodeId: string} | null>(null);
     const eventPreviewDataRef = useRef<EventTableData | null>(eventPreview.eventData ?? null);
     eventPreviewDataRef.current = eventPreview.eventData ?? null;
-    const eventData = sharedRequested
+    const baseEventData = sharedRequested
         ? shared.event
         : lookupRequested
             ? resolvedEvent
             : eventPreview.eventData;
+    const baseEventMediaIdentityKey = getEventPreviewIdentityKey(baseEventData);
+    const eventData = submittedEventPatch && baseEventMediaIdentityKey && submittedEventPatch.identityKey === baseEventMediaIdentityKey
+        ? submittedEventPatch.event
+        : baseEventData;
+    const eventMediaIdentityKey = getEventPreviewIdentityKey(eventData);
     const laneReady = Boolean(eventData?.laneId && readyLaneNames.has(eventData.laneId));
     const laneEntry = eventData?.laneId ? laneMapRef.current?.get(eventData.laneId) : undefined;
     const [datasourcesReady, setDatasourcesReady] = useState<boolean>(false);
-    const [loadedEvent, setLoadedEvent] = useState<typeof eventData>(null);
+    const [loadedEventKey, setLoadedEventKey] = useState<string>("");
     const [dataSourceError, setDataSourceError] = useState(false);
 
     const [gammaDatasources, setGammaDatasources] = useState<typeof ConSysApi[]>([]);
     const [neutronDatasources, setNeutronDatasources] = useState<typeof ConSysApi[]>([]);
     const [thresholdDatasources, setThresholdDatasources] = useState<typeof ConSysApi[]>([]);
+
+    const [loggedAdjudications, setLoggedAdjudications] = useState<AdjudicationData[]>([]);
+    const [adjudicationsLoading, setAdjudicationsLoading] = useState<boolean>(false);
+    const currentEventDataRef = useRef<EventTableData | null>(eventData ?? null);
+    currentEventDataRef.current = eventData ?? null;
+    const adjudicationFormRef = useRef<HTMLDivElement | null>(null);
 
     const contentRef = useRef<HTMLDivElement>(null);
     const docTitle = eventData ? `eventdetails-${eventData.laneId}-${eventData.occupancyObsId}-${eventData.startTime}-${eventData.endTime}` : 'eventdetails';
@@ -122,6 +143,33 @@ export default function EventDetailsPage() {
     const retryLiveIdentity = useCallback(() => {
         setLiveIdentityState("resolving");
         setLiveIdentityRetryKey(previous => previous + 1);
+    }, []);
+
+    useEffect(() => {
+        setLoggedAdjudications([]);
+        setAdjudicationsLoading(Boolean(currentEventDataRef.current?.adjudicatedIds?.length));
+    }, [eventMediaIdentityKey]);
+
+    const handleAdjudicationSubmitted = useCallback(
+        (updatedEvent: EventTableData, submittedAdjudication: AdjudicationData) => {
+            const identityKey = getEventPreviewIdentityKey(updatedEvent);
+            if (identityKey) {
+                setSubmittedEventPatch({identityKey, event: updatedEvent});
+            }
+            if (lookupRequested) {
+                setResolvedEvent(updatedEvent);
+            }
+            setLoggedAdjudications((previous) => mergeAdjudicationLogs(previous, [submittedAdjudication]));
+            setAdjudicationsLoading(false);
+            dispatch(setEventPreviewData(updatedEvent));
+            dispatch(setSelectedEvent(updatedEvent));
+            dispatch(setEventData(updatedEvent));
+        },
+        [dispatch, lookupRequested],
+    );
+
+    const handleLoggedAdjudicationsChange = useCallback((entries: AdjudicationData[]) => {
+        setLoggedAdjudications(entries);
     }, []);
 
     useEffect(() => {
@@ -312,29 +360,32 @@ export default function EventDetailsPage() {
 
     useEffect(() => {
         if (!sharedRequested && !lookupRequested) return;
+        const activeEvent = currentEventDataRef.current;
         let active = true;
         dispatch(setLatestGB(null));
         const threshold = laneEntry?.datastreams.find((stream: any) => isThresholdDataStream(stream)
-            && (!eventData?.rpmSystemId || stream.properties["system@id"] === eventData.rpmSystemId));
-        if (threshold?.searchObservations && eventData) {
-            getObservations(eventData.startTime, eventData.endTime, threshold).then(value => {
+            && (!activeEvent?.rpmSystemId || stream.properties["system@id"] === activeEvent.rpmSystemId));
+        if (threshold?.searchObservations && activeEvent) {
+            getObservations(activeEvent.startTime, activeEvent.endTime, threshold).then(value => {
                 if (active) dispatch(setLatestGB(value ?? null));
             }).catch(error => console.error("Failed to load occupancy background:", error));
         }
         return () => { active = false; };
-    }, [eventData, laneEntry, lookupRequested, sharedRequested, dispatch]);
+    }, [eventMediaIdentityKey, laneEntry, lookupRequested, sharedRequested, dispatch]);
 
     useEffect(() => {
         setDatasourcesReady(false);
         setDataSourceError(false);
+        setLoadedEventKey("");
         setGammaDatasources([]);
         setNeutronDatasources([]);
         setThresholdDatasources([]);
         let cancelled = false;
-        if (!eventData || !laneEntry || !laneReady) return;
+        const activeEvent = currentEventDataRef.current;
+        if (!eventMediaIdentityKey || !activeEvent || !laneEntry || !laneReady) return;
         const collect = async () => {
             try {
-                const datasources = await laneEntry.getDatastreamsForEventDetail(eventData.startTime, eventData.endTime);
+                const datasources = await laneEntry.getDatastreamsForEventDetail(activeEvent.startTime, activeEvent.endTime);
                 if (cancelled) return;
 
                 const updatedGamma = datasources.get("gamma") || [];
@@ -344,7 +395,7 @@ export default function EventDetailsPage() {
                 setGammaDatasources(updatedGamma);
                 setNeutronDatasources(updatedNeutron);
                 setThresholdDatasources(updatedThreshold);
-                setLoadedEvent(eventData);
+                setLoadedEventKey(eventMediaIdentityKey);
 
                 setDatasourcesReady(true);
             } catch (error) {
@@ -355,7 +406,7 @@ export default function EventDetailsPage() {
         };
         void collect();
         return () => { cancelled = true; };
-    }, [eventData, laneEntry, laneReady]);
+    }, [eventMediaIdentityKey, laneEntry, laneReady]);
 
 
     useEffect(() => {
@@ -454,7 +505,24 @@ export default function EventDetailsPage() {
                             xs: 12,
                             sm: "auto"
                         }}>
-                        <Stack direction={{xs: "column", sm: "row"}} spacing={1}>
+                        <Stack direction={{xs: "column", sm: "row"}} spacing={1} useFlexGap sx={{flexWrap: "wrap"}}>
+                            {laneEntry && (
+                                <Button
+                                    type="button"
+                                    variant="outlined"
+                                    color="primary"
+                                    endIcon={<ArrowDownwardRoundedIcon fontSize="small" aria-hidden="true"/>}
+                                    data-testid="event-details-jump-adjudicate-btn"
+                                    onClick={() => {
+                                        adjudicationFormRef.current?.scrollIntoView({
+                                            behavior: "smooth",
+                                            block: "start",
+                                        });
+                                    }}
+                                >
+                                    {t("jumpToAdjudicate")}
+                                </Button>
+                            )}
                             {laneEntry && <ShareOccupancyButton key={`${eventData.id}:share`} event={eventData} lane={laneEntry}/>}
                             {laneEntry && <AlarmQrExportButton event={eventData} lane={laneEntry}/>}
                             <Button
@@ -534,6 +602,8 @@ export default function EventDetailsPage() {
                                         ? undefined
                                         : liveIdentityState === "failed" ? "failed" : "resolving"}
                                     onRetryIdentity={retryLiveIdentity}
+                                    loggedAdjudications={loggedAdjudications}
+                                    adjudicationsLoading={adjudicationsLoading}
                                 />
                             </Paper>
                         </Grid>
@@ -542,7 +612,7 @@ export default function EventDetailsPage() {
                         <Grid sx={{ '@media print': { breakInside: 'avoid' } }} size={12}>
                             {dataSourceError ? (
                                 <Alert severity="error">{t('eventDataLoadFailed')}</Alert>
-                            ) : datasourcesReady && loadedEvent === eventData ? (
+                            ) : datasourcesReady && loadedEventKey === eventMediaIdentityKey ? (
                                 <EventMedia
                                     key={getEventPreviewIdentityKey(eventData) || String(eventData.id)}
                                     selectedNode={laneEntry.parentNode}
@@ -586,6 +656,10 @@ export default function EventDetailsPage() {
                             <AdjudicationDetail
                                 key={eventData.occupancyObsId || eventData.id}
                                 event={eventData}
+                                onLoggedAdjudicationsChange={handleLoggedAdjudicationsChange}
+                                onLoggedAdjudicationsLoadingChange={setAdjudicationsLoading}
+                                onAdjudicationSubmitted={handleAdjudicationSubmitted}
+                                adjudicationFormRef={adjudicationFormRef}
                             />
                         </Grid>
                     </>

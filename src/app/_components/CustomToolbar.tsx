@@ -33,6 +33,7 @@ import DoneAllOutlinedIcon from "@mui/icons-material/DoneAllOutlined";
 import GavelOutlinedIcon from "@mui/icons-material/GavelOutlined";
 import MarkEmailReadOutlinedIcon from "@mui/icons-material/MarkEmailReadOutlined";
 import MarkEmailUnreadOutlinedIcon from "@mui/icons-material/MarkEmailUnreadOutlined";
+import PriorityHighRoundedIcon from "@mui/icons-material/PriorityHighRounded";
 import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
 import DensityMediumRoundedIcon from "@mui/icons-material/DensityMediumRounded";
 import DensitySmallRoundedIcon from "@mui/icons-material/DensitySmallRounded";
@@ -57,7 +58,9 @@ export interface CustomToolbarProps {
   timeWindowOptions?: readonly ToolbarTimeWindowOption[];
   timeWindowGroupLabel?: string;
   unreadOnlyLabel?: string;
+  sortByPriorityLabel?: string;
   sortByTimeOnlyLabel?: string;
+  sortOrderGroupLabel?: string;
   filterLabel?: string;
   savedQueriesLabel?: string;
   savedQueryCount?: number;
@@ -72,6 +75,7 @@ export interface CustomToolbarProps {
   onOpenSavedQueries?: (anchor: HTMLElement) => void;
   onResetQuery?: () => void;
   onToggleUnreadOnly?: () => void;
+  onSelectSortByPriority?: () => void;
   onToggleSortByTimeOnly?: () => void;
   onSelectTimeWindowPreset?: (preset: AlarmTimeWindowPreset) => void;
   onSelectAllFiltered?: () => void;
@@ -231,7 +235,9 @@ export default function CustomToolbar({
   timeWindowOptions,
   timeWindowGroupLabel = "Alarm time window",
   unreadOnlyLabel = "Unread only",
+  sortByPriorityLabel = "Priority",
   sortByTimeOnlyLabel = "Newest first",
+  sortOrderGroupLabel = "Event sort order",
   filterLabel = "Filters",
   savedQueriesLabel = "Saved Queries",
   savedQueryCount = 0,
@@ -246,6 +252,7 @@ export default function CustomToolbar({
   onOpenSavedQueries,
   onResetQuery,
   onToggleUnreadOnly,
+  onSelectSortByPriority,
   onToggleSortByTimeOnly,
   onSelectTimeWindowPreset,
   onSelectAllFiltered,
@@ -433,15 +440,37 @@ export default function CustomToolbar({
               </ToolbarActionButton>
             )}
             {onToggleSortByTimeOnly && (
-              <ToolbarActionButton
-                aria-pressed={Boolean(sortByTimeOnly)}
-                startIcon={<ScheduleRoundedIcon fontSize="small" aria-hidden="true" />}
-                onClick={onToggleSortByTimeOnly}
-                data-testid="toolbar-sort-time-only"
-                sx={toggleButtonSx}
+              <Box
+                role="group"
+                aria-label={sortOrderGroupLabel}
+                data-testid="toolbar-sort-mode-group"
+                sx={timeWindowGroupSx}
               >
-                {sortByTimeOnlyLabel}
-              </ToolbarActionButton>
+                <ToolbarActionButton
+                  aria-pressed={!sortByTimeOnly}
+                  startIcon={<PriorityHighRoundedIcon fontSize="small" aria-hidden="true" />}
+                  onClick={() => {
+                    if (onSelectSortByPriority) {
+                      onSelectSortByPriority();
+                    } else if (sortByTimeOnly) {
+                      onToggleSortByTimeOnly();
+                    }
+                  }}
+                  data-testid="toolbar-sort-priority"
+                  sx={toggleButtonSx}
+                >
+                  {sortByPriorityLabel}
+                </ToolbarActionButton>
+                <ToolbarActionButton
+                  aria-pressed={Boolean(sortByTimeOnly)}
+                  startIcon={<ScheduleRoundedIcon fontSize="small" aria-hidden="true" />}
+                  onClick={onToggleSortByTimeOnly}
+                  data-testid="toolbar-sort-time-only"
+                  sx={toggleButtonSx}
+                >
+                  {sortByTimeOnlyLabel}
+                </ToolbarActionButton>
+              </Box>
             )}
           </>
         )}

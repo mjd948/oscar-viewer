@@ -8,7 +8,8 @@
 
 import React, {useEffect, useRef} from "react";
 import Chart from "chart.js/auto";
-import {Box} from "@mui/material";
+import {Box, useTheme} from "@mui/material";
+import {applyChartThemeToOptions, syncChartInstanceTheme} from "@/app/utils/chartTheme";
 
 interface Props {
     /** Full Chart.js config (`{type, data, options}`) from `chartSpecs`. */
@@ -20,6 +21,8 @@ interface Props {
  * ResizeObserver reflow inside `react-grid-layout`, and in-place data updates.
  */
 export default function AlarmStatsChart({spec}: Props) {
+    const theme = useTheme();
+    const paletteMode = theme.palette.mode;
     const containerRef = useRef<HTMLDivElement | null>(null);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const chartRef = useRef<Chart | null>(null);
@@ -29,18 +32,29 @@ export default function AlarmStatsChart({spec}: Props) {
         const canvas = canvasRef.current;
         if (!canvas || !spec) return;
 
+        const themedOptions = applyChartThemeToOptions({...spec.options}, paletteMode);
+
         if (chartRef.current && typeRef.current === spec.type) {
             const chart = chartRef.current;
             chart.data = spec.data;
-            chart.options = spec.options;
+            chart.options = themedOptions;
             chart.update('none');
             return;
         }
 
         chartRef.current?.destroy();
-        chartRef.current = new Chart(canvas, spec);
+        chartRef.current = new Chart(canvas, {
+            ...spec,
+            options: themedOptions,
+        });
         typeRef.current = spec.type;
-    }, [spec]);
+    }, [paletteMode, spec]);
+
+    useEffect(() => {
+        if (chartRef.current) {
+            syncChartInstanceTheme(chartRef.current, paletteMode);
+        }
+    }, [paletteMode]);
 
     useEffect(() => () => {
         chartRef.current?.destroy();

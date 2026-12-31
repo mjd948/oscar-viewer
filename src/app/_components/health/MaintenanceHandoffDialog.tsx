@@ -62,7 +62,11 @@ import QrScanner from "qr-scanner";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
 import {INode} from "@/lib/data/osh/Node";
-import {type AlarmQrRaster, renderAlarmQrRaster} from "@/lib/data/oscar/AlarmQrRaster";
+import {
+    type AlarmQrRaster,
+    computeViewportBoundedQrMaxPixels,
+    renderAlarmQrRaster,
+} from "@/lib/data/oscar/AlarmQrRaster";
 import {
     formatAckAction,
     formatDiagnosticTimestamp,
@@ -524,6 +528,18 @@ export default function MaintenanceHandoffDialog({
     const boundedFrameIndex = frameCount > 0 ? activeFrameIndex % frameCount : 0;
     const activeFrameText = frameCount > 0 ? qrFrames[boundedFrameIndex] : "";
 
+    const [qrMaxDisplayPixels, setQrMaxDisplayPixels] = useState<number>(() =>
+        computeViewportBoundedQrMaxPixels(),
+    );
+
+    useEffect(() => {
+        if (!open || typeof window === "undefined") return;
+        const updateCeiling = () => setQrMaxDisplayPixels(computeViewportBoundedQrMaxPixels());
+        updateCeiling();
+        window.addEventListener("resize", updateCeiling);
+        return () => window.removeEventListener("resize", updateCeiling);
+    }, [open]);
+
     // Render module-aligned QR raster for the currently displayed frame
     useEffect(() => {
         if (!open || activeTab !== "export" || !activeFrameText) {
@@ -533,7 +549,7 @@ export default function MaintenanceHandoffDialog({
         }
         let cancelled = false;
         setQrRenderError(null);
-        void renderAlarmQrRaster(activeFrameText)
+        void renderAlarmQrRaster(activeFrameText, qrMaxDisplayPixels)
             .then((raster) => {
                 if (!cancelled) {
                     setQrRaster(raster);
@@ -548,7 +564,7 @@ export default function MaintenanceHandoffDialog({
         return () => {
             cancelled = true;
         };
-    }, [activeFrameText, activeTab, open, t]);
+    }, [activeFrameText, activeTab, open, qrMaxDisplayPixels, t]);
 
     // Multi-frame smooth auto-cycling timer
     useEffect(() => {
@@ -1180,10 +1196,14 @@ export default function MaintenanceHandoffDialog({
                                 </Typography>
                             </Stack>
                         ) : qrPackage && payload && signature ? (
-                            <Stack spacing={1.75}>
+                            <Stack spacing={qrMaxDisplayPixels <= 340 ? 1 : 1.5}>
                                 {/* Cryptographic verification + Sandbox + Summary badges */}
-                                <Paper variant="outlined" sx={{p: 1.5}} data-testid="handoff-summary-box">
-                                    <Stack spacing={1}>
+                                <Paper
+                                    variant="outlined"
+                                    sx={{p: qrMaxDisplayPixels <= 340 ? 1 : 1.5}}
+                                    data-testid="handoff-summary-box"
+                                >
+                                    <Stack spacing={qrMaxDisplayPixels <= 340 ? 0.5 : 1}>
                                         <Stack
                                             direction="row"
                                             spacing={0.75}
@@ -1296,10 +1316,10 @@ export default function MaintenanceHandoffDialog({
                                 {frameCount > 0 && (
                                     <Paper
                                         variant="outlined"
-                                        sx={{p: 2}}
+                                        sx={{p: qrMaxDisplayPixels <= 340 ? 1.25 : 2}}
                                         data-testid="handoff-qr-section"
                                     >
-                                        <Stack spacing={1.5} sx={{
+                                        <Stack spacing={qrMaxDisplayPixels <= 340 ? 1 : 1.5} sx={{
                                             alignItems: "center"
                                         }}>
                                             {qrRenderError ? (

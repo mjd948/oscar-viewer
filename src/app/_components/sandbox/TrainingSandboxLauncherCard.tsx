@@ -86,6 +86,32 @@ function buildLauncherCopy(raw: Record<string, string>): LauncherCopy {
     };
 }
 
+function renderInlineCodeText(text: string): React.ReactNode {
+    if (!text || !text.includes("`")) return text;
+    const parts = text.split(/(`[^`]+`)/g);
+    return parts.map((part, idx) => {
+        if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+            return (
+                <Box
+                    key={idx}
+                    component="code"
+                    sx={{
+                        fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+                        fontSize: "0.88em",
+                        px: 0.5,
+                        py: 0.1,
+                        borderRadius: 0.75,
+                        bgcolor: "action.hover",
+                    }}
+                >
+                    {part.slice(1, -1)}
+                </Box>
+            );
+        }
+        return <React.Fragment key={idx}>{part}</React.Fragment>;
+    });
+}
+
 export default function TrainingSandboxLauncherCard({
     locale,
     onOpenGuidedWalkthrough,
@@ -268,7 +294,7 @@ export default function TrainingSandboxLauncherCard({
                     <Typography variant="subtitle2" sx={{
                         fontWeight: 700
                     }}>
-                        {copy.title}
+                        {renderInlineCodeText(copy.title)}
                     </Typography>
                     <Chip size="small" color="warning" label={copy.badge} sx={{ fontWeight: 700, height: 22 }} />
                 </Stack>
@@ -276,7 +302,7 @@ export default function TrainingSandboxLauncherCard({
                 <Typography variant="body2" sx={{
                     color: "text.secondary"
                 }}>
-                    {copy.desc}
+                    {renderInlineCodeText(copy.desc)}
                 </Typography>
                 <Typography
                     variant="caption"
@@ -284,7 +310,7 @@ export default function TrainingSandboxLauncherCard({
                         color: "text.secondary",
                         display: "block"
                     }}>
-                    {copy.safetyNote}
+                    {renderInlineCodeText(copy.safetyNote)}
                 </Typography>
 
                 {(busy || hostStarting) && <LinearProgress color="warning" />}

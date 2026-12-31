@@ -32,7 +32,21 @@
       "uff": "Fret NII (OMD UFF)",
       "diagnostics": "Maintenance prédictive",
       "sop": "SOP d’organisation"
-    }
+    },
+    "ocrActiveCardTitle": "Moteur OCR actif et règles de plaques",
+    "ocrEngineLabel": "Moteur",
+    "ocrPackageLabel": "Paquet",
+    "ocrPlateRulesLabel": "Règles de filtrage des plaques",
+    "ocrFastRoiLabel": "ROI orienté rapide + passe PARSeq",
+    "ocrFastRoiEnabled": "Activé",
+    "ocrFastRoiStandardOnly": "DBNet standard uniquement",
+    "ocrActiveModelFilesLabel": "Fichiers de modèle actifs",
+    "ocrDownloadStarterPackBtn": "Télécharger le pack de démarrage (.zip)",
+    "ocrUploadCardTitle": "Téléverser un pack de modèles OCR ou moteur SPI",
+    "ocrUploadHint": "Déposez un pack ONNX + plate-rules.json (.zip/.tar.gz), un fichier plate-rules.json autonome ou un .jar SPI OcrEngine (max 256 Mio).",
+    "ocrSpecSummary": "Spécification du pack de modèles et règles OCR",
+    "ocrSpecBody": "Incluez `manifest.json`, un fichier régional `plate-rules.json` optionnel (plaques Unicode cyrilliques/grecques/arabes ou numériques) et les poids ONNX (`det.onnx`, `rec.onnx`, `dict.txt`). Les fichiers ONNX omis héritent automatiquement des modèles fournis avec OSCAR lorsque `inheritBuiltinModels: true`.",
+    "ocrSpecExampleAria": "Exemple de fichier plate-rules.json OCR"
   },
   "diagnosticsExtension": {
     "statusCardTitle": "Règles et conseillers actifs de maintenance prédictive",
@@ -437,7 +451,9 @@
     "copiedStatus": "Copié",
     "fieldStep1": "1. Cliquez sur « Éjecter le Disque USB en Sécurité » et attendez la bannière verte.",
     "fieldStep2": "2. Branchez le SSD sur votre portable et lancez COPY-TO-ANOTHER-DRIVE.bat ou ./copy-to-another-drive.sh.",
-    "fieldStep3": "3. Rebranchez le SSD sur le port USB 3.x d’OSCAR pour rattraper automatiquement les données."
+    "fieldStep3": "3. Rebranchez le SSD sur le port USB 3.x d’OSCAR pour rattraper automatiquement les données.",
+    "watcherInactiveDisabledHint": "Le service de sauvegarde USB de l'hôte n'est pas actif.",
+    "recoveryKeyMissingHint": "Aucune clé de récupération hors site n'est encore présente sur cet hôte."
   },
   "systemUpdate": {
     "cardTitle": "Mise à jour système GitHub (sans connexion) et hors ligne",
@@ -1047,6 +1063,9 @@
     "configSavedInitializingNotice": "Configuration enregistrée. La connexion de l'appareil est encore en cours d'initialisation — l'état s'actualisera automatiquement.",
     "configSavedDeviceOfflineNotice": "Configuration enregistrée, mais un ou plusieurs appareils sont actuellement hors ligne.",
     "uniqueIdOptionalLabel": "Identifiant unique (facultatif)",
-    "uniqueIdOptionalPlaceholder": "Généré automatiquement si laissé vide"
+    "uniqueIdOptionalPlaceholder": "Généré automatiquement si laissé vide",
+    "dangerZoneLaneAutoDeleteSubtitle": "L'option « Supprimer les données lors du retrait de la voie » est ACTIVÉE : la suppression de cette voie effacera définitivement ses données stockées. Désactivez-la d'abord pour conserver l'historique.",
+    "dangerRetireLaneAutoDeleteDesc": "L'option « Supprimer les données lors du retrait de la voie » est ACTIVÉE pour cette voie. Sa suppression effacera définitivement ses données stockées — désactivez l'option et enregistrez d'abord pour préserver l'historique.",
+    "retireLaneAutoDeleteWarning": "L'option « Supprimer les données lors du retrait de la voie » est ACTIVÉE : la suppression de cette voie effacera définitivement ses données stockées. Désactivez-la d'abord pour conserver l'historique."
   }
 }

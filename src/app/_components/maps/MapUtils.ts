@@ -22,15 +22,25 @@ export const SITE_DIAGRAM_FIT_OPTIONS = {
 export const LANE_MARKER_ICON_SIZE: [number, number] = [24, 24];
 export const LANE_MARKER_ICON_ANCHOR: [number, number] = [12, 12];
 
-// Keep top/left/right clearance tight (14px = 12px marker radius + 2px) while
-// reserving 52px at the bottom so southernmost lane icons never sit underneath
-// Leaflet's wrapped bottom attribution bar on narrow/mobile viewports.
+// Reserve 56px on left/right so top-left zoom controls and top-right layer controls
+// never cover westernmost or easternmost lanes, 20px at the top, and 52px at the
+// bottom so southernmost lane icons never sit underneath Leaflet's wrapped bottom
+// attribution bar on narrow/mobile viewports.
 export const LANE_EXTENT_FIT_OPTIONS = {
     animate: false,
-    paddingTopLeft: [14, 14] as [number, number],
-    paddingBottomRight: [14, 52] as [number, number],
+    paddingTopLeft: [56, 20] as [number, number],
+    paddingBottomRight: [56, 52] as [number, number],
     maxZoom: 18,
 };
+
+/** Converts Web Mercator tile coordinates (x, y, z) to northwest WGS84 latitude/longitude. */
+export function tileCoordsToLatLon(x: number, y: number, z: number): {lat: number; lon: number} {
+    const n = Math.pow(2, z);
+    const lon = (x / n) * 360 - 180;
+    const latRad = Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n)));
+    const lat = (latRad * 180) / Math.PI;
+    return {lat, lon};
+}
 
 export type SiteDiagramBounds = [
     [latitude: number, longitude: number],

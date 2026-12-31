@@ -85,6 +85,14 @@ export default function ImportExportDialog({open, onClose, currentPage, onImport
             <DialogTitle>{t('importExport')}</DialogTitle>
             <DialogContent>
                 <Stack spacing={2} sx={{pt: 1}}>
+                    <Alert
+                        severity="info"
+                        variant="outlined"
+                        data-testid="import-export-local-storage-notice"
+                        sx={{py: 0.25, '& .MuiAlert-message': {py: 0.25, fontSize: '0.8rem'}}}
+                    >
+                        {t('customDashboardsLocalStorageNotice')}
+                    </Alert>
                     <Typography variant="subtitle2">{t('exportConfig')}</Typography>
                     <Stack direction="row" spacing={1}>
                         <Button

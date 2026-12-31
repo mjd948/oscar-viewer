@@ -30,6 +30,20 @@ export interface ExtUiCopy {
     emlVerificationSignedJar: string;
     emlVerificationSignedJarUnpinned: string;
     emlVerificationAdminTrust: string;
+    ocrActiveCardTitle?: string;
+    ocrEngineLabel?: string;
+    ocrPackageLabel?: string;
+    ocrPlateRulesLabel?: string;
+    ocrFastRoiLabel?: string;
+    ocrFastRoiEnabled?: string;
+    ocrFastRoiStandardOnly?: string;
+    ocrActiveModelFilesLabel?: string;
+    ocrDownloadStarterPackBtn?: string;
+    ocrUploadCardTitle?: string;
+    ocrUploadHint?: string;
+    ocrSpecSummary?: string;
+    ocrSpecBody?: string;
+    ocrSpecExampleAria?: string;
     tabs: Record<ExtensionDomain, string>;
 }
 

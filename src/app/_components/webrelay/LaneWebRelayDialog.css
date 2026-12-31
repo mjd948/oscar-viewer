@@ -17,7 +17,7 @@ dialog.lane-webrelay-dialog {
     --wr-gamma: var(--wr-gamma-light);
     --wr-neutron: var(--wr-neutron-light);
 
-    color-scheme: light dark;
+    color-scheme: inherit;
     margin: auto;
     padding: 0;
     border: 1px solid rgba(148, 163, 184, 0.35);
@@ -30,8 +30,24 @@ dialog.lane-webrelay-dialog {
     box-shadow: 0 24px 56px rgba(15, 23, 42, 0.42);
 }
 
+:root[data-color-scheme="light"] dialog.lane-webrelay-dialog {
+    color-scheme: light;
+    --wr-bg: var(--wr-bg-light);
+    --wr-fg: var(--wr-fg-light);
+    --wr-gamma: var(--wr-gamma-light);
+    --wr-neutron: var(--wr-neutron-light);
+}
+
+:root[data-color-scheme="dark"] dialog.lane-webrelay-dialog {
+    color-scheme: dark;
+    --wr-bg: var(--wr-bg-dark);
+    --wr-fg: var(--wr-fg-dark);
+    --wr-gamma: var(--wr-gamma-dark);
+    --wr-neutron: var(--wr-neutron-dark);
+}
+
 @media (prefers-color-scheme: dark) {
-    dialog.lane-webrelay-dialog {
+    :root:not([data-color-scheme="light"]) dialog.lane-webrelay-dialog {
         --wr-bg: var(--wr-bg-dark);
         --wr-fg: var(--wr-fg-dark);
         --wr-gamma: var(--wr-gamma-dark);

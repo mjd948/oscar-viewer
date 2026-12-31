@@ -36,6 +36,7 @@ export interface SavedVehicleSearchCriteria {
 export interface EventLogQueryCriteria {
     filter?: EventFilterGroup;
     vehicleSearch?: SavedVehicleSearchCriteria | null;
+    sortByTimeOnly?: boolean;
 }
 
 export interface SavedEventQueryBookmark {
@@ -57,6 +58,7 @@ export interface CachedEventLogQuerySnapshot {
     latestCutoff: string;
     bucketCounts?: number[] | null;
     vehicleSearchResult: FederatedVehicleSearchResult | null;
+    sortByTimeOnly?: boolean;
     cachedAtMs: number;
 }
 
@@ -153,11 +155,28 @@ export function sanitizeQueryCriteria(raw: unknown): EventLogQueryCriteria | nul
         }
     }
 
+    const sortByTimeOnly = typeof rec.sortByTimeOnly === "boolean" ? rec.sortByTimeOnly : undefined;
+
     if (!hasRules && !vehicleSearch) return null;
     return {
         ...(hasRules && group ? {filter: group} : {}),
         ...(vehicleSearch ? {vehicleSearch} : {}),
+        ...(sortByTimeOnly !== undefined ? {sortByTimeOnly} : {}),
     };
+}
+
+export function filterReferencesAdjudication(group: EventFilterGroup | null | undefined): boolean {
+    if (!group || !Array.isArray(group.children)) return false;
+    for (const child of group.children) {
+        if (child.kind === "group") {
+            if (filterReferencesAdjudication(child)) return true;
+        } else if (child.kind === "rule") {
+            if (child.field === "adjudicatedIds" || child.field === "adjudicationCode") {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 export function hasActiveEventLogCriteria(criteria: EventLogQueryCriteria | null | undefined): boolean {
@@ -205,10 +224,17 @@ export function setFilteredEventLogSnapshot(
     const scope = normalizeScopeKey(viewKey);
     const cleanCriteria = sanitizeQueryCriteria(snapshot.criteria);
     if (!cleanCriteria) return;
+    const effectiveSortByTimeOnly = typeof snapshot.sortByTimeOnly === "boolean"
+        ? snapshot.sortByTimeOnly
+        : cleanCriteria.sortByTimeOnly;
+    const criteriaWithSort: EventLogQueryCriteria = effectiveSortByTimeOnly !== undefined
+        ? {...cleanCriteria, sortByTimeOnly: effectiveSortByTimeOnly}
+        : cleanCriteria;
     activeFilteredSnapshot = {
         ...snapshot,
         cacheKey: `${scope}:page:${snapshot.page}`,
-        criteria: cleanCriteria,
+        criteria: criteriaWithSort,
+        ...(effectiveSortByTimeOnly !== undefined ? {sortByTimeOnly: effectiveSortByTimeOnly} : {}),
         viewKey: scope,
         cachedAtMs: Date.now(),
     };
@@ -216,7 +242,7 @@ export function setFilteredEventLogSnapshot(
         try {
             window.sessionStorage.setItem(
                 LAST_FILTERED_CRITERIA_SESSION_KEY,
-                JSON.stringify({viewKey: scope, criteria: cleanCriteria, updatedAtMs: Date.now()}),
+                JSON.stringify({viewKey: scope, criteria: criteriaWithSort, updatedAtMs: Date.now()}),
             );
         } catch {
             // Ignore private-mode storage restrictions
@@ -288,6 +314,24 @@ export function markSessionCachedEventAdjudicated(
 ): void {
     const trimmedId = occupancyObsId?.trim() ?? "";
     if (!trimmedId || !activeFilteredSnapshot) return;
+
+    if (filterReferencesAdjudication(activeFilteredSnapshot.criteria.filter)) {
+        const preservedScope = activeFilteredSnapshot.viewKey;
+        const preservedCriteria = activeFilteredSnapshot.criteria;
+        activeFilteredSnapshot = null;
+        if (typeof window !== "undefined") {
+            try {
+                window.sessionStorage.setItem(
+                    LAST_FILTERED_CRITERIA_SESSION_KEY,
+                    JSON.stringify({viewKey: preservedScope, criteria: preservedCriteria, updatedAtMs: Date.now()}),
+                );
+            } catch {
+                // Ignore private-mode storage restrictions
+            }
+        }
+        return;
+    }
+
     const markers = [
         "adjudicated",
         ...(typeof adjudicationCode === "number" && adjudicationCode > 0

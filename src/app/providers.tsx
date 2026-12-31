@@ -13,19 +13,19 @@ import { RtlCacheBoundary } from "@/app/style/RtlProvider";
 import "@/app/style/global.css";
 import SuspenseLoad from "./_components/SuspenseLoad";
 import { LanguageProvider, useLanguage } from "@/app/contexts/LanguageContext";
+import { ThemeModeProvider, useThemeMode } from "@/app/contexts/ThemeModeContext";
 import { installSupportDiagnosticsRecorder } from "@/lib/data/oscar/SupportDiagnostics";
 import { installTunnelSessionSelfHeal } from "@/lib/data/oscar/TunnelSessionSelfHeal";
 import { installOshJsFetchAsJsonGuard } from "@/lib/data/osh/OshJsGuards";
 
 function ThemedAppShell({ children }: { children: ReactNode }) {
   const { direction } = useLanguage();
-  // Get system preference for dark/light mode
-  const prefersDarkMode = useMediaQuery("(prefers-color-scheme: dark)");
+  const { resolvedMode } = useThemeMode();
 
-  // Implement custom theme based on system preference and active locale text direction
+  // Implement custom theme based on resolved appearance mode and active locale text direction
   const theme = useMemo(
-    () => getTheme(prefersDarkMode ? "dark" : "light", direction),
-    [prefersDarkMode, direction]
+    () => getTheme(resolvedMode, direction),
+    [resolvedMode, direction]
   );
 
   return (
@@ -50,7 +50,9 @@ export default function Providers({ children }: { children: ReactNode }) {
   return (
     <Suspense fallback={<SuspenseLoad fullPage={false} />}>
       <LanguageProvider>
-        <ThemedAppShell>{children}</ThemedAppShell>
+        <ThemeModeProvider>
+          <ThemedAppShell>{children}</ThemedAppShell>
+        </ThemeModeProvider>
       </LanguageProvider>
     </Suspense>
   );

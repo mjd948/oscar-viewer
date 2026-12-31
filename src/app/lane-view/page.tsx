@@ -235,6 +235,20 @@ export default function LaneViewPage() {
     const isMobileLane = Boolean(entry && isMobileDetectorLane(entry));
     const isPhoneLane = Boolean(entry && isPhoneDetectorLane(entry));
 
+    const handleCloseWebRelayDialog = useCallback(() => {
+        setWebRelayDialogOpen(false);
+    }, []);
+
+    const handleWebRelayUpdated = useCallback(
+        (nextLanes: LaneWebRelayStatusEntry[]) => {
+            const found = nextLanes.find(
+                (item) => item.laneName === currentLane || item.laneUid === currentLane
+            );
+            setLaneWebRelay(found);
+        },
+        [currentLane],
+    );
+
     return (
         <Grid container spacing={2} sx={{
             width: "100%"
@@ -446,13 +460,8 @@ export default function LaneViewPage() {
                 <LaneWebRelayDialog
                     open={webRelayDialogOpen}
                     initialLaneNameOrUid={currentLane}
-                    onClose={() => setWebRelayDialogOpen(false)}
-                    onUpdated={(nextLanes) => {
-                        const found = nextLanes.find(
-                            (item) => item.laneName === currentLane || item.laneUid === currentLane
-                        );
-                        setLaneWebRelay(found);
-                    }}
+                    onClose={handleCloseWebRelayDialog}
+                    onUpdated={handleWebRelayUpdated}
                 />
             )}
         </Grid>

@@ -373,7 +373,7 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
         cy.get('[data-testid="health-posture-infrastructure"]')
             .should("contain.text", "TLS expiring (18d)")
             .and("contain.text", "UPS On Battery")
-            .and("contain.text", "Disk 41%");
+            .and("contain.text", "Archive Disk 41.2%");
 
         // Tab 1 (Live Lanes) is default and table has sticky/accessible headers + row headers
         cy.get('[data-testid="health-tab-live"]').should("have.attr", "aria-selected", "true");

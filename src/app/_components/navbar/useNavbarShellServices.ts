@@ -600,16 +600,35 @@ export function useNavbarShellServices() {
     }, [isDesktop]);
 
     const [volumeValue, setVolumeValue] = useState(savedVolume);
+    const lastNonZeroVolumeRef = React.useRef<number>(savedVolume > 0 ? savedVolume : 30);
     useEffect(() => {
         setVolumeValue(savedVolume);
+        if (savedVolume > 0) {
+            lastNonZeroVolumeRef.current = savedVolume;
+        }
     }, [savedVolume]);
 
     const handleVolumeChange = (_event: Event, newValue: number | number[]) => {
         const volume = newValue as number;
+        if (volume > 0) {
+            lastNonZeroVolumeRef.current = volume;
+        }
         setVolumeValue(volume);
         applyAlarmAudioVolume(volume);
         dispatch(setAlarmAudioVolume(volume));
     };
+
+    const handleToggleAlarmAudioMute = React.useCallback(() => {
+        const nextVolume = volumeValue > 0
+            ? 0
+            : (lastNonZeroVolumeRef.current > 0 ? lastNonZeroVolumeRef.current : 30);
+        if (volumeValue > 0) {
+            lastNonZeroVolumeRef.current = volumeValue;
+        }
+        setVolumeValue(nextVolume);
+        applyAlarmAudioVolume(nextVolume);
+        dispatch(setAlarmAudioVolume(nextVolume));
+    }, [dispatch, volumeValue]);
 
     return {
         isDesktop,
@@ -668,6 +687,7 @@ export function useNavbarShellServices() {
         unreadAlarmCount,
         volumeValue,
         handleVolumeChange,
+        handleToggleAlarmAudioMute,
         configuredNodes,
         navPages,
         headerSlot,

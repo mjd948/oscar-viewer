@@ -32,7 +32,21 @@
       "uff": "কার্গো NII (WCO UFF)",
       "diagnostics": "পূর্বাভাসমূলক রক্ষণাবেক্ষণ",
       "sop": "সংস্থা SOP"
-    }
+    },
+    "ocrActiveCardTitle": "সক্রিয় OCR ইঞ্জিন ও প্লেট নিয়মাবলি",
+    "ocrEngineLabel": "ইঞ্জিন",
+    "ocrPackageLabel": "প্যাকেজ",
+    "ocrPlateRulesLabel": "প্লেট ফিল্টার নিয়ম",
+    "ocrFastRoiLabel": "দ্রুত ওরিয়েন্টেড ROI + PARSeq পাস",
+    "ocrFastRoiEnabled": "সক্রিয়",
+    "ocrFastRoiStandardOnly": "শুধুমাত্র স্ট্যান্ডার্ড DBNet",
+    "ocrActiveModelFilesLabel": "সক্রিয় মডেল ফাইল",
+    "ocrDownloadStarterPackBtn": "স্টার্টার প্যাক ডাউনলোড করুন (.zip)",
+    "ocrUploadCardTitle": "সম্মত OCR মডেল প্যাক বা SPI ইঞ্জিন আপলোড করুন",
+    "ocrUploadHint": "ডেটা-অনলি ONNX + plate-rules.json প্যাক (.zip/.tar.gz), একক plate-rules.json, অথবা OcrEngine SPI .jar (সর্বোচ্চ 256 MiB) এখানে ছাড়ুন।",
+    "ocrSpecSummary": "সম্মত OCR মডেল ও রুল প্যাক স্পেসিফিকেশন",
+    "ocrSpecBody": "`manifest.json`, ঐচ্ছিক আঞ্চলিক `plate-rules.json` (ইউনিকোড সিরিলিক/গ্রিক/আরবি বা সংখ্যাভিত্তিক প্লেট), এবং ONNX ওয়েট (`det.onnx`, `rec.onnx`, `dict.txt`) অন্তর্ভুক্ত করুন। `inheritBuiltinModels: true` থাকলে বাদ দেওয়া ONNX ফাইলগুলো স্বয়ংক্রিয়ভাবে OSCAR-এর অন্তর্নির্মিত মডেল ব্যবহার করে।",
+    "ocrSpecExampleAria": "OCR plate-rules.json উদাহরণ"
   },
   "diagnosticsExtension": {
     "statusCardTitle": "সক্রিয় পূর্বাভাসমূলক রক্ষণাবেক্ষণ নিয়ম ও পরামর্শদাতা",
@@ -437,7 +451,9 @@
     "copiedStatus": "কপি হয়েছে",
     "fieldStep1": "১. উপরে \"নিরাপদে USB ড্রাইভ ইজেক্ট করুন\" ক্লিক করুন এবং সবুজ \"এখন আনপ্লাগ করা নিরাপদ\" ব্যানারের জন্য অপেক্ষা করুন।",
     "fieldStep2": "২. USB NVMe SSD আনপ্লাগ করুন, আপনার ল্যাপটপে সংযুক্ত করুন এবং কেবল নতুন দৈনিক প্যাকগুলো কপি করতে COPY-TO-ANOTHER-DRIVE.bat (Windows) বা ./copy-to-another-drive.sh (macOS/Linux) চালান।",
-    "fieldStep3": "৩. USB NVMe SSD পুনরায় OSCAR USB 3.x পোর্টে সংযুক্ত করুন; ড্রাইভ বাইরে থাকাকালীন রেকর্ড হওয়া সমস্ত কিছু OSCAR স্বয়ংক্রিয়ভাবে সংগ্রহ করে নেবে।"
+    "fieldStep3": "৩. USB NVMe SSD পুনরায় OSCAR USB 3.x পোর্টে সংযুক্ত করুন; ড্রাইভ বাইরে থাকাকালীন রেকর্ড হওয়া সমস্ত কিছু OSCAR স্বয়ংক্রিয়ভাবে সংগ্রহ করে নেবে।",
+    "watcherInactiveDisabledHint": "হোস্ট USB ব্যাকআপ ওয়াচার সক্রিয় নয়।",
+    "recoveryKeyMissingHint": "এই হোস্টে এখনো কোনো অফ-সাইট রিকভারি কী তৈরি হয়নি।"
   },
   "systemUpdate": {
     "cardTitle": "জিরো-লগইন GitHub ও অফলাইন সিস্টেম আপডেট",
@@ -1047,6 +1063,9 @@
     "configSavedInitializingNotice": "কনফিগারেশন সংরক্ষণ করা হয়েছে। ডিভাইসের সংযোগ এখনো চালু হচ্ছে — অবস্থা স্বয়ংক্রিয়ভাবে রিফ্রেশ হবে।",
     "configSavedDeviceOfflineNotice": "কনফিগারেশন সংরক্ষণ করা হয়েছে, তবে এক বা একাধিক ডিভাইস বর্তমানে অফলাইনে রয়েছে।",
     "uniqueIdOptionalLabel": "অনন্য আইডি (ঐচ্ছিক)",
-    "uniqueIdOptionalPlaceholder": "খালি রাখলে স্বয়ংক্রিয়ভাবে তৈরি হবে"
+    "uniqueIdOptionalPlaceholder": "খালি রাখলে স্বয়ংক্রিয়ভাবে তৈরি হবে",
+    "dangerZoneLaneAutoDeleteSubtitle": "«লেন অপসারণে ডেটা মুছুন» চালু রয়েছে — এই লেনটি মুছে ফেললে এর সংরক্ষিত লেন ডেটা স্থায়ীভাবে মুছে যাবে। ঐতিহাসিক রেকর্ড সংরক্ষণ করতে প্রথমে এটি বন্ধ করুন।",
+    "dangerRetireLaneAutoDeleteDesc": "এই লেনের জন্য «লেন অপসারণে ডেটা মুছুন» চালু রয়েছে। এটি অপসারণ করলে সংরক্ষিত লেন ডেটা স্থায়ীভাবে মুছে যাবে — ঐতিহাসিক রেকর্ড সংরক্ষণের জন্য আগে বিকল্পটি বন্ধ করে সংরক্ষণ করুন।",
+    "retireLaneAutoDeleteWarning": "«লেন অপসারণে ডেটা মুছুন» চালু রয়েছে — এই লেনটি মুছে ফেললে এর সংরক্ষিত লেন ডেটা স্থায়ীভাবে মুছে যাবে। ঐতিহাসিক রেকর্ড সংরক্ষণ করতে প্রথমে এটি বন্ধ করুন।"
   }
 }

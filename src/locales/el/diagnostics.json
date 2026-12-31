@@ -91,7 +91,7 @@
   "diagHostSparePct": "{pct}% εφεδρεία",
   "diagHostCpuThermal": "Θερμοκρασία CPU",
   "diagHostThrottles": "{count} περιορισμοί",
-  "diagHostDiskForecast": "Πρόβλεψη δίσκου",
+  "diagHostDiskForecast": "Πρόβλεψη δίσκου αρχείου",
   "diagHostDaysTo85": "{days} ημ. έως 85%",
   "diagHostBackupAge": "Ηλικία επαληθ. αντιγράφου",
   "diagHostNicSpeed": "Ταχύτητα σύνδεσης NIC",
@@ -1097,7 +1097,7 @@
   "storageMaintLastSuccess": "Τελευταίος επιτυχής κύκλος: {time}",
   "storageMaintConsecutiveFailures": "Διαδοχικές αποτυχίες: {count} (ειδοποίηση στο {threshold})",
   "storageMaintLowDiskDeferral": "Αναβλήθηκε λόγω χαμηλού ελεύθερου χώρου δίσκου ({free} ελεύθερα· απαιτούνται {required})",
-  "storageMaintPressureTier": "Επίπεδο: {tier} ({pct}% σε χρήση)",
+  "storageMaintPressureTier": "Επίπεδο: {tier} (Τόμος αποθήκευσης πολυμέσων: {pct}% σε χρήση)",
   "storageMaintSkippedEntries": "Παραλειφθέντα μη αναγνώσιμα σύνολα: {count}",
   "storageMaintSelfHealedShards": "Αυτο-επιδιορθωμένα διπλότυπα τμήματα: {count}",
   "diagHostBootSpace": "Ελεύθερος χώρος /boot",
@@ -1138,5 +1138,7 @@
   "hostAdminOsPatchConfirmBody": "Η λειτουργία OSCAR θα παυθεί καθαρά για περίπου 2 έως 5 λεπτά όσο εκτελείται PostgreSQL CHECKPOINT, εγκαθίστανται επαληθευμένες ενημερώσεις και επανακλειδώνεται το Docker. Απορρίπτεται αυτόματα σε μπαταρία UPS.",
   "hostAdminOsPatchConfirmRebootNote": "Εάν απαιτείται επανεκκίνηση, ο διακομιστής θα επανεκκινήσει ελεγχόμενα και θα επαληθεύσει τους περιέκτες κατά την εκκίνηση.",
   "hostAdminOsPatchConfirmNoRebootNote": "Το OSCAR θα επανεκκινήσει αυτόματα χωρίς επανεκκίνηση του διακομιστή.",
-  "hostAdminOsPatchConfirmBtn": "Εφαρμογή ενημερώσεων OS"
+  "hostAdminOsPatchConfirmBtn": "Εφαρμογή ενημερώσεων OS",
+  "diagFleetMatrixSubtitleBreakdown": "{summary} τις τελευταίες {days} ημέρες",
+  "hostAdminOsPatchOfflineNotice": "Η υπηρεσία Host Admin δεν είναι ενεργή. Οι ενημερώσεις και η εξαγωγή manifest εκτός σύνδεσης από το πρόγραμμα περιήγησης είναι απενεργοποιημένες — εκτελέστε oscar-ctl host os-patch στον διακομιστή Ubuntu ή ξεκινήστε το oscar-host-admin.service."
 }

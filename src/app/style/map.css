@@ -178,8 +178,26 @@
     text-decoration: none;
 }
 
+:root[data-color-scheme="dark"] .leaflet-container {
+    --map-popup-bg: var(--map-popup-bg-dark);
+    --map-popup-fg: var(--map-popup-fg-dark);
+    --map-popup-hover: var(--map-popup-hover-dark);
+    --map-control-border: var(--map-control-border-dark);
+    --map-control-disabled-fg: var(--map-control-disabled-fg-dark);
+    --map-btn-bg: var(--map-btn-bg-dark);
+    --map-btn-fg: var(--map-btn-fg-dark);
+    --map-btn-hover: var(--map-btn-hover-dark);
+}
+
+:root[data-color-scheme="dark"] .leaflet-container a.popup-button,
+:root[data-color-scheme="dark"] .popup-button {
+    --map-btn-bg: var(--map-btn-bg-dark);
+    --map-btn-fg: var(--map-btn-fg-dark);
+    --map-btn-hover: var(--map-btn-hover-dark);
+}
+
 @media (prefers-color-scheme: dark) {
-    .leaflet-container {
+    :root:not([data-color-scheme="light"]) .leaflet-container {
         --map-popup-bg: var(--map-popup-bg-dark);
         --map-popup-fg: var(--map-popup-fg-dark);
         --map-popup-hover: var(--map-popup-hover-dark);
@@ -190,8 +208,8 @@
         --map-btn-hover: var(--map-btn-hover-dark);
     }
 
-    .leaflet-container a.popup-button,
-    .popup-button {
+    :root:not([data-color-scheme="light"]) .leaflet-container a.popup-button,
+    :root:not([data-color-scheme="light"]) .popup-button {
         --map-btn-bg: var(--map-btn-bg-dark);
         --map-btn-fg: var(--map-btn-fg-dark);
         --map-btn-hover: var(--map-btn-hover-dark);

@@ -18,6 +18,8 @@ import EventMedia from "@/app/_components/event-preview/EventMedia";
 import {getEventPreviewIdentityKey} from "@/app/_components/event-preview/EventPreview";
 import DailyFileTable from "@/app/_components/event-preview/DailyFileTable";
 import AdjudicationDetail from "@/app/_components/adjudication/AdjudicationDetail";
+import AdjudicationData from "@/lib/data/oscar/adjudication/Adjudication";
+import {mergeAdjudicationLogs} from "@/app/_components/adjudication/AdjudicationLog";
 import ShareOccupancyButton from "@/app/_components/event-details/ShareOccupancyButton";
 import AlarmQrExportButton from "@/app/_components/alarm-transfer/AlarmQrExportButton";
 import SuspenseLoad from "@/app/_components/SuspenseLoad";
@@ -25,7 +27,12 @@ import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {WidgetProps} from "@/app/_components/layout/WidgetTypes";
 import {useAppDispatch} from "@/lib/state/Hooks";
-import {selectEventPreview, setEventPreview, setSelectedRowId} from "@/lib/state/EventPreviewSlice";
+import {
+    selectEventPreview,
+    setEventPreview,
+    setEventPreviewData,
+    setSelectedRowId,
+} from "@/lib/state/EventPreviewSlice";
 import {setSelectedEvent} from "@/lib/state/EventDataSlice";
 import {setEventData} from "@/lib/state/EventDetailsSlice";
 import {EventTableData} from "@/lib/data/oscar/TableHelpers";
@@ -61,6 +68,7 @@ export default function EventDetailsWidget(_props: WidgetProps) {
     const eventPreview = useSelector(selectEventPreview);
     const {laneMapRef, laneMapReady, readyLaneNames, scopedHref} = useContext(DataSourceContext);
     const eventData: EventTableData | null = eventPreview.eventData ?? null;
+    const eventMediaIdentityKey = getEventPreviewIdentityKey(eventData);
     const laneReady = Boolean(eventData?.laneId && readyLaneNames.has(eventData.laneId));
     const laneEntry = eventData?.laneId ? laneMapRef?.current?.get(eventData.laneId) : undefined;
 
@@ -68,12 +76,32 @@ export default function EventDetailsWidget(_props: WidgetProps) {
     const [liveIdentityRetryKey, setLiveIdentityRetryKey] = useState(0);
     const [datasourcesReady, setDatasourcesReady] = useState(false);
     const [dataSourceError, setDataSourceError] = useState(false);
-    const [loadedEvent, setLoadedEvent] = useState<EventTableData | null>(null);
+    const [loadedEventKey, setLoadedEventKey] = useState<string>("");
     const [gamma, setGamma] = useState<typeof ConSysApi[]>([]);
     const [neutron, setNeutron] = useState<typeof ConSysApi[]>([]);
     const [threshold, setThreshold] = useState<typeof ConSysApi[]>([]);
+    const [loggedAdjudications, setLoggedAdjudications] = useState<AdjudicationData[]>([]);
+    const [adjudicationsLoading, setAdjudicationsLoading] = useState<boolean>(false);
+    const currentEventRef = useRef<EventTableData | null>(eventData);
+    currentEventRef.current = eventData;
     const laneMapSnapshot = useRef(laneMapRef?.current);
     laneMapSnapshot.current = laneMapRef?.current;
+
+    useEffect(() => {
+        setLoggedAdjudications([]);
+        setAdjudicationsLoading(Boolean(currentEventRef.current?.adjudicatedIds?.length));
+    }, [eventMediaIdentityKey]);
+
+    const handleAdjudicationSubmitted = useCallback(
+        (updatedEvent: EventTableData, submittedAdjudication: AdjudicationData) => {
+            setLoggedAdjudications((previous) => mergeAdjudicationLogs(previous, [submittedAdjudication]));
+            setAdjudicationsLoading(false);
+            dispatch(setEventPreviewData(updatedEvent));
+            dispatch(setSelectedEvent(updatedEvent));
+            dispatch(setEventData(updatedEvent));
+        },
+        [dispatch],
+    );
 
     const retryLiveIdentity = useCallback(() => {
         setLiveIdentityState("resolving");
@@ -130,19 +158,21 @@ export default function EventDetailsWidget(_props: WidgetProps) {
     useEffect(() => {
         setDatasourcesReady(false);
         setDataSourceError(false);
+        setLoadedEventKey("");
         setGamma([]);
         setNeutron([]);
         setThreshold([]);
-        if (!eventData || !laneEntry || !laneReady) return;
+        const activeEvent = currentEventRef.current;
+        if (!eventMediaIdentityKey || !activeEvent || !laneEntry || !laneReady) return;
         let cancelled = false;
         const collect = async () => {
             try {
-                const sources = await laneEntry.getDatastreamsForEventDetail(eventData.startTime, eventData.endTime);
+                const sources = await laneEntry.getDatastreamsForEventDetail(activeEvent.startTime, activeEvent.endTime);
                 if (cancelled) return;
                 setGamma(sources.get("gamma") || []);
                 setNeutron(sources.get("neutron") || []);
                 setThreshold(sources.get("gammaTrshld") || []);
-                setLoadedEvent(eventData);
+                setLoadedEventKey(eventMediaIdentityKey);
                 setDatasourcesReady(true);
             } catch (error) {
                 if (cancelled) return;
@@ -152,7 +182,7 @@ export default function EventDetailsWidget(_props: WidgetProps) {
         };
         void collect();
         return () => { cancelled = true; };
-    }, [eventData, laneEntry, laneReady]);
+    }, [eventMediaIdentityKey, laneEntry, laneReady]);
 
     useEffect(() => {
         if (!datasourcesReady) return;
@@ -219,13 +249,15 @@ export default function EventDetailsWidget(_props: WidgetProps) {
                                     ? undefined
                                     : liveIdentityState === "failed" ? "failed" : "resolving"}
                                 onRetryIdentity={retryLiveIdentity}
+                                loggedAdjudications={loggedAdjudications}
+                                adjudicationsLoading={adjudicationsLoading}
                             />
                         </Paper>
                     </Grid>
                     <Grid size={12}>
                         {dataSourceError ? (
                             <Alert severity="error">{t('eventDataLoadFailed')}</Alert>
-                        ) : datasourcesReady && loadedEvent === eventData ? (
+                        ) : datasourcesReady && loadedEventKey === eventMediaIdentityKey ? (
                             <EventMedia
                                 key={getEventPreviewIdentityKey(eventData) || String(eventData.id)}
                                 selectedNode={laneEntry.parentNode}
@@ -255,7 +287,13 @@ export default function EventDetailsWidget(_props: WidgetProps) {
                         </Paper>
                     </Grid>
                     <Grid size={12}>
-                        <AdjudicationDetail key={eventData.occupancyObsId || eventData.id} event={eventData}/>
+                        <AdjudicationDetail
+                            key={eventData.occupancyObsId || eventData.id}
+                            event={eventData}
+                            onLoggedAdjudicationsChange={setLoggedAdjudications}
+                            onLoggedAdjudicationsLoadingChange={setAdjudicationsLoading}
+                            onAdjudicationSubmitted={handleAdjudicationSubmitted}
+                        />
                     </Grid>
                 </Grid>
             )}

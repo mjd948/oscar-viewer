@@ -153,6 +153,8 @@ export default function Navbar({
                             visualUnreadAlert={shell.visualUnreadAlert}
                             continuousAlarmAudio={shell.continuousAlarmAudio}
                             unreadAlarmCount={shell.unreadAlarmCount}
+                            volumeValue={shell.volumeValue}
+                            onToggleAlarmAudioMute={shell.handleToggleAlarmAudioMute}
                             t={t}
                         />
                     </Stack>

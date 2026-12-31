@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.6.5 操作员快速指南与术语表",
+      "dialogTitle": "OSCAR 4.6.7 操作员快速指南与术语表",
       "dialogSubtitle": "以通俗易懂的方式说明控制台工作流、多格式报告以及通道式辐射监测术语。",
       "tabs": {
         "pages": "控制台页面",
@@ -342,6 +342,33 @@
       "viewWhatsNewAfterUpgradeBtn": "重新加载并查看新增功能"
     },
     "releases": {
+      "4.6.7": {
+        "title": "OSCAR 4.6.7 (Empanada) — 现场安装、日常运维 CLI、tty1 控制台与 Imager 一致性优化",
+        "subtitle": "优化 80×24 裸机 tty1 控制台排版、无 root 与非 TTY 运维命令体验、11 语言/RTL OSCAR Imager 界面以及现场部署文档。",
+        "items": {
+          "field-install-maintenance-and-doc-parity": {
+            "title": "80×24 设备控制台、日常运维 CLI 加固、11 语言 Imager 与文档同步",
+            "summary": "使裸机 tty1 无头设备控制台完整适配标准 80×24 屏幕不裁切；让 oscar.sh --help 与 verify-bundle.sh --help 无需 root 权限且在非 TTY 环境下不再阻塞；修复 oscar-ctl 帮助退出码并强化严格 GNU SHA256SUMS 校验；优化非 root 执行 os-patch 的提示信息；完善 11 语言/RTL OSCAR Imager 布局与 BIOS 弹窗；并同步实际发布的 Imager 文件名、CLI 参考表与自动化版本校验规则。",
+            "routeLabel": "打开主机与电源健康"
+          }
+        }
+      },
+      "4.6.6": {
+        "title": "OSCAR 4.6.6 (Empanada) — 运行界面体验、PDF 报告质量、深色模式、无障碍与 RTL 优化",
+        "subtitle": "全面修复 5 项一线与管理 P0 缺陷，新增应用内浅色/深色/跟随系统主题切换（同步图表与登录页），优化 PDF 报告与离线地图，并全面提升笔记本、键盘焦点及 11 语言 RTL 体验。",
+        "items": {
+          "operator-adjudication-and-screening-polish": {
+            "title": "实时处置同步、中子本底计数率 (cps)、清晰排序与货物 X 光多扫描切换",
+            "summary": "保存与重开事件详情时即时同步已处置与二次查验状态，保留最大伽马/中子小数精度，显示真实 Rapiscan 中子本底计数率 (cps)，自动撑高处置记录行避免截断，返回事件日志时保留最新优先并刷新筛选结果，修复 1366×768 表格列挤压，新增优先级 | 最新优先分段开关（车道视图默认最新优先），解锁互补伽马/中子通道与空数据提示，新增顶栏一键静音报警图标、视频播放控制条、一键打开详情及 Cargo UFF 多扫描切换器。",
+            "routeLabel": "打开事件日志"
+          },
+          "reports-dark-mode-a11y-and-rtl": {
+            "title": "PDF 报告排版、离线地图网格、WebRelay 对话框、深色模式与无障碍增强",
+            "summary": "修复管理页 WebRelay 对话框闪退，在模块文档中渲染完整 Markdown 表格与链接，在组织 SOP 显示真实实验名称，按自动删除开关匹配危险区警告，消除处置 PDF 孤立标题与 UpSet 标签重叠，为运行分析增加覆盖范围警告，为离线地图添加无资源坐标网格与提示，新增外观（系统/浅色/深色）并同步全部图表与 /login，增强键盘焦点环与折叠导航提示，在系统健康页直接提供导出支持包与明确磁盘卷标，并优化 1366×768 NMT 二维码缩放及 OCR 卡片本地化。",
+            "routeLabel": "打开系统健康状态"
+          }
+        }
+      },
       "4.6.5": {
         "title": "OSCAR 4.6.5 (Empanada) — 进阶培训教练、空间高亮引导与运行界面精修",
         "subtitle": "带来紧凑的笔记本端培训教练布局、视口级空间高亮引导、停靠式非模态管理对话框、严格的逐项掌握验证、UPS/健康状态即时同步以及全 11 语言图表与交互优化。",
@@ -738,7 +765,7 @@
       "closeVideoLabel": "关闭视频",
       "captionsNote": "1080p H.264 · 内置 11 种语言同步隐藏字幕 (.vtt)（English、Español、Français、Ελληνικά）；点击播放前不加载任何视频数据。",
       "localCatalogCardTitle": "内置操作视频指南 (/video-guides/index.html)",
-      "localCatalogCardDesc": "内置于 OSCAR 中的 42 个高压缩 1080p 工作流录屏（每个 < 2 分钟，总计约 105 MiB），专为离线及气隙工作站打造，并配备同步隐藏字幕。",
+      "localCatalogCardDesc": "内置于 OSCAR 中的 44 个高压缩 1080p 工作流录屏（每个 < 2 分钟，总计约 105 MiB），专为离线及气隙工作站打造，并配备同步隐藏字幕。",
       "openLocalCatalogButtonLabel": "打开本地视频指南页面",
       "openGithubCatalogButtonLabel": "ORNL/oscar-video-guides（GitHub）",
       "inAppCatalogHeading": "在线浏览并内嵌播放全部 44 个工作流视频指南",

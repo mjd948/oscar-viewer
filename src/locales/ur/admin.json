@@ -32,7 +32,21 @@
       "uff": "کارگو NII (WCO UFF)",
       "diagnostics": "پیش گوئی پر مبنی دیکھ بھال",
       "sop": "ادارتی SOP"
-    }
+    },
+    "ocrActiveCardTitle": "فعال OCR انجن اور پلیٹ قواعد",
+    "ocrEngineLabel": "انجن",
+    "ocrPackageLabel": "پیکج",
+    "ocrPlateRulesLabel": "پلیٹ فلٹر قواعد",
+    "ocrFastRoiLabel": "تیز اورینٹڈ ROI + PARSeq پاس",
+    "ocrFastRoiEnabled": "فعال",
+    "ocrFastRoiStandardOnly": "صرف معیاری DBNet",
+    "ocrActiveModelFilesLabel": "فعال ماڈل فائلیں",
+    "ocrDownloadStarterPackBtn": "اسٹارٹر پیک ڈاؤن لوڈ کریں (.zip)",
+    "ocrUploadCardTitle": "مطابقت پذیر OCR ماڈل پیک یا SPI انجن اپ لوڈ کریں",
+    "ocrUploadHint": "صرف ڈیٹا ONNX + plate-rules.json پیک (.zip/.tar.gz)، علیحدہ plate-rules.json، یا OcrEngine SPI .jar (زیادہ سے زیادہ 256 MiB) یہاں چھوڑیں۔",
+    "ocrSpecSummary": "مطابقت پذیر OCR ماڈل اور رول پیک تفصیلات",
+    "ocrSpecBody": "`manifest.json`، اختیاری علاقائی `plate-rules.json` (یونیکوڈ سیریلک/یونانی/عربی یا عددی پلیٹیں)، اور ONNX ویٹس (`det.onnx`، `rec.onnx`، `dict.txt`) شامل کریں۔ جب `inheritBuiltinModels: true` ہو تو چھوڑی گئی ONNX فائلیں خودکار طور پر OSCAR کے شامل ماڈلز استعمال کرتی ہیں۔",
+    "ocrSpecExampleAria": "OCR plate-rules.json مثال"
   },
   "diagnosticsExtension": {
     "statusCardTitle": "فعال پیش گوئی پر مبنی دیکھ بھال کے اصول اور مشیر",
@@ -437,7 +451,9 @@
     "copiedStatus": "کاپی ہو گیا",
     "fieldStep1": "1. اوپر \"USB ڈرائیو محفوظ طریقے سے الگ کریں\" پر کلک کریں اور سبز SAFE TO UNPLUG بینر کا انتظار کریں۔",
     "fieldStep2": "2. USB NVMe SSD الگ کریں، اسے اپنے لیپ ٹاپ سے جوڑیں، اور صرف نئے روزانہ پیک کاپی کرنے کے لیے COPY-TO-ANOTHER-DRIVE.bat (Windows) یا ./copy-to-another-drive.sh (macOS/Linux) چلائیں۔",
-    "fieldStep3": "3. USB NVMe SSD کو دوبارہ OSCAR کی USB 3.x پورٹ میں لگائیں؛ ڈرائیو الگ رہنے کے دوران ریکارڈ شدہ تمام ڈیٹا OSCAR خودکار طور پر منتقل کر لے گا۔"
+    "fieldStep3": "3. USB NVMe SSD کو دوبارہ OSCAR کی USB 3.x پورٹ میں لگائیں؛ ڈرائیو الگ رہنے کے دوران ریکارڈ شدہ تمام ڈیٹا OSCAR خودکار طور پر منتقل کر لے گا۔",
+    "watcherInactiveDisabledHint": "ہوسٹ USB بیک اپ واچر فعال نہیں ہے۔",
+    "recoveryKeyMissingHint": "اس ہوسٹ پر ابھی تک کوئی آف سائٹ ریکوری کلید موجود نہیں ہے۔"
   },
   "systemUpdate": {
     "cardTitle": "بغیر لاگ ان GitHub اور آف لائن سسٹم اپ ڈیٹ",
@@ -1047,6 +1063,9 @@
     "configSavedInitializingNotice": "ترتیبات محفوظ ہو گئیں۔ ڈیوائس کنکشن ابھی شروع ہو رہا ہے — کیفیت خودکار طور پر تازہ ہو جائے گی۔",
     "configSavedDeviceOfflineNotice": "ترتیبات محفوظ ہو گئیں، لیکن ایک یا زیادہ ڈیوائسز فی الحال آف لائن ہیں۔",
     "uniqueIdOptionalLabel": "منفرد شناختی کوڈ (اختیاری)",
-    "uniqueIdOptionalPlaceholder": "خالی چھوڑنے پر خودکار طور پر بنے گا"
+    "uniqueIdOptionalPlaceholder": "خالی چھوڑنے پر خودکار طور پر بنے گا",
+    "dangerZoneLaneAutoDeleteSubtitle": "«لین ہٹانے پر ڈیٹا حذف کریں» فعال ہے — اس لین کو ہٹانے سے اس کا محفوظ شدہ لین ڈیٹا مستقل طور پر حذف ہو جائے گا۔ تاریخی ریکارڈ محفوظ رکھنے کے لیے پہلے اسے بند کریں۔",
+    "dangerRetireLaneAutoDeleteDesc": "اس لین کے لیے «لین ہٹانے پر ڈیٹا حذف کریں» فعال ہے۔ اسے ہٹانے سے محفوظ شدہ لین ڈیٹا مستقل طور پر مٹ جائے گا — تاریخی ریکارڈ محفوظ رکھنے کے لیے پہلے اس آپشن کو بند کر کے محفوظ کریں۔",
+    "retireLaneAutoDeleteWarning": "«لین ہٹانے پر ڈیٹا حذف کریں» فعال ہے — اس لین کو ہٹانے سے اس کا محفوظ شدہ لین ڈیٹا مستقل طور پر حذف ہو جائے گا۔ تاریخی ریکارڈ محفوظ رکھنے کے لیے پہلے اسے بند کریں۔"
   }
 }

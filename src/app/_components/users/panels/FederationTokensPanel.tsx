@@ -88,6 +88,7 @@ export default function FederationTokensPanel({
     const [mobLaneKey, setMobLaneKey] = React.useState('');
     const [mobExpiresDays, setMobExpiresDays] = React.useState<number>(90);
     const [oneTimeMobToken, setOneTimeMobToken] = React.useState<{
+        id?: string;
         label: string;
         token: string;
         pairingPayload: MobilePairingPayload;
@@ -115,6 +116,7 @@ export default function FederationTokensPanel({
                 qrDataUrl = null;
             }
             setOneTimeMobToken({
+                id: created.record.id,
                 label: created.record.label,
                 token: created.token,
                 pairingPayload: created.pairingPayload,
@@ -139,8 +141,20 @@ export default function FederationTokensPanel({
 
     const handleConfirmRevokeMobToken = async () => {
         if (!revokeMobTarget) return;
+        const revoked = revokeMobTarget;
         try {
-            await adminRevokeMobileToken(revokeMobTarget.id);
+            await adminRevokeMobileToken(revoked.id);
+            setOneTimeMobToken((prev) => {
+                if (!prev) return null;
+                if (
+                    (prev.id && prev.id === revoked.id) ||
+                    (revoked.tokenPrefix && prev.token.startsWith(revoked.tokenPrefix)) ||
+                    prev.label === revoked.label
+                ) {
+                    return null;
+                }
+                return prev;
+            });
             setRevokeMobTarget(null);
             await onReloadAll();
         } catch (err: any) {
@@ -157,7 +171,7 @@ export default function FederationTokensPanel({
                 role: fedRole,
                 expiresInDays: fedExpiresDays,
             });
-            setOneTimeFedToken({ label: created.record.label, token: created.token });
+            setOneTimeFedToken({ id: created.record.id, label: created.record.label, token: created.token });
             setFedLabel('');
             await onReloadAll();
         } catch (err: any) {
@@ -167,8 +181,20 @@ export default function FederationTokensPanel({
 
     const handleConfirmRevokeToken = async () => {
         if (!revokeTokenTarget) return;
+        const revoked = revokeTokenTarget;
         try {
-            await adminRevokeFederationToken(revokeTokenTarget.id);
+            await adminRevokeFederationToken(revoked.id);
+            setOneTimeFedToken((prev) => {
+                if (!prev) return null;
+                if (
+                    (prev.id && prev.id === revoked.id) ||
+                    (revoked.tokenPrefix && prev.token.startsWith(revoked.tokenPrefix)) ||
+                    prev.label === revoked.label
+                ) {
+                    return null;
+                }
+                return prev;
+            });
             setRevokeTokenTarget(null);
             await onReloadAll();
         } catch (err: any) {
@@ -536,12 +562,14 @@ export default function FederationTokensPanel({
                                             </TableCell>
                                             <TableCell>{formatDateTime(tok.lastUsedAt, locale)}</TableCell>
                                             <TableCell align="right">
-                                                <Button size="small" onClick={() => handleToggleMobToken(tok)}>
-                                                    {tok.enabled ? 'Disable' : 'Enable'}
-                                                </Button>
-                                                <Button size="small" color="error" onClick={() => setRevokeMobTarget(tok)}>
-                                                    {copy.revokeBtn}
-                                                </Button>
+                                                <Stack direction="row" spacing={0.5} useFlexGap sx={{ justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                                                    <Button size="small" onClick={() => handleToggleMobToken(tok)}>
+                                                        {tok.enabled ? 'Disable' : 'Enable'}
+                                                    </Button>
+                                                    <Button size="small" color="error" onClick={() => setRevokeMobTarget(tok)}>
+                                                        {copy.revokeBtn}
+                                                    </Button>
+                                                </Stack>
                                             </TableCell>
                                         </TableRow>
                                     ))}

@@ -30,6 +30,7 @@ export interface SpectroscopyWebIdPanelProps {
     shouldFetchLogs: boolean;
     onFetchLogsComplete: () => void;
     onAdjudicationsChange: (adjudications: AdjudicationData[]) => void;
+    onAdjudicationsLoadingChange?: (loading: boolean) => void;
 }
 
 export function SpectroscopyWebIdPanel({
@@ -45,6 +46,7 @@ export function SpectroscopyWebIdPanel({
     shouldFetchLogs,
     onFetchLogsComplete,
     onAdjudicationsChange,
+    onAdjudicationsLoadingChange,
 }: SpectroscopyWebIdPanelProps) {
     return (
         <Paper variant="outlined" sx={{p: 2}}>
@@ -84,6 +86,7 @@ export function SpectroscopyWebIdPanel({
                         shouldFetch={shouldFetchLogs}
                         onFetchComplete={onFetchLogsComplete}
                         onAdjudicationsChange={onAdjudicationsChange}
+                        onLoadingChange={onAdjudicationsLoadingChange}
                     />
                 </Grid>
             </Grid>

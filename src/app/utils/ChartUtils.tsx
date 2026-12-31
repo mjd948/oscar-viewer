@@ -255,7 +255,11 @@ export function clampEventAnnotationTime(
  *    to `4` so 1-second occupancies remain visible, and any Chart.js TimeScale range
  *    overflow self-heals by switching `scales.x.time.unit` to `false` (auto-unit).
  */
-export function patchChartViewMultiCurveSync(chartView: any, sortPointsChronologically = false): void {
+export function patchChartViewMultiCurveSync(
+    chartView: any,
+    sortPointsChronologically = false,
+    onSampleCountChange?: (totalSamples: number) => void,
+): void {
     if (!chartView?.chart?.update) return;
     if (typeof chartView.refreshRate !== 'number' || !Number.isFinite(chartView.refreshRate)) {
         chartView.refreshRate = 0;
@@ -268,6 +272,7 @@ export function patchChartViewMultiCurveSync(chartView: any, sortPointsChronolog
     const originalUpdate = chartView.chart.update.bind(chartView.chart);
     let coalesceTimer: ReturnType<typeof setTimeout> | null = null;
     let destroyed = false;
+    let lastReportedCount = -1;
 
     const syncBuffersAndSort = (shouldSort: boolean) => {
         if (chartView.buffer && chartView.datasets) {
@@ -277,15 +282,22 @@ export function patchChartViewMultiCurveSync(chartView: any, sortPointsChronolog
                 }
             }
         }
+        let totalSamples = 0;
         if (Array.isArray(chartView.chart?.data?.datasets)) {
             for (const dataset of chartView.chart.data.datasets) {
-                if (shouldSort && dataset.data?.length > 1) {
+                const len = Array.isArray(dataset.data) ? dataset.data.length : 0;
+                totalSamples += len;
+                if (shouldSort && len > 1) {
                     dataset.data.sort((a: any, b: any) => a.x - b.x);
                 }
                 if (hideMultiPointMarkers) {
-                    dataset.pointRadius = dataset.data?.length === 1 ? 4 : 0;
+                    dataset.pointRadius = len === 1 ? 4 : 0;
                 }
             }
+        }
+        if (onSampleCountChange && totalSamples !== lastReportedCount) {
+            lastReportedCount = totalSamples;
+            onSampleCountChange(totalSamples);
         }
     };
 

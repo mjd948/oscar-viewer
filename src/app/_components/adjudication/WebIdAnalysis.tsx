@@ -384,22 +384,40 @@ export default function WebIdAnalysis(props: {
                     </Alert>
                 )}
             </Stack>
-            <Box sx={{ width: '100%' }}>
-                <DataGrid
-                    localeText={dataGridLocaleText}
-                    rows={filteredLog}
-                    columns={logColumns}
-                    initialState={{
-                        pagination: {
-                            paginationModel: {
-                                pageSize: 10
-                            }
-                        }
+            {filteredLog.length === 0 ? (
+                <Box
+                    data-testid="webid-empty-summary"
+                    sx={{
+                        px: 1.5,
+                        py: 1,
+                        borderRadius: 1,
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        bgcolor: 'action.hover',
                     }}
-                    pageSizeOptions={[5, 10, 25, 50, 100]}
-                    disableRowSelectionOnClick={true}
-                />
-            </Box>
+                >
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                        {t('webIdNoResultsCompact')}
+                    </Typography>
+                </Box>
+            ) : (
+                <Box sx={{ width: '100%' }}>
+                    <DataGrid
+                        localeText={dataGridLocaleText}
+                        rows={filteredLog}
+                        columns={logColumns}
+                        initialState={{
+                            pagination: {
+                                paginationModel: {
+                                    pageSize: 10
+                                }
+                            }
+                        }}
+                        pageSizeOptions={[5, 10, 25, 50, 100]}
+                        disableRowSelectionOnClick={true}
+                    />
+                </Box>
+            )}
             <Dialog
                 open={expandDialog.open}
                 onClose={() => setExpandDialog({ open: false, title: "", text: "" })}

@@ -14,9 +14,12 @@ import {
     DialogContent,
     DialogTitle,
     Divider,
+    FormControl,
     FormControlLabel,
     IconButton,
+    MenuItem,
     Paper,
+    Select,
     Slider,
     Stack,
     Tooltip,
@@ -33,6 +36,7 @@ import LinkRoundedIcon from '@mui/icons-material/LinkRounded';
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
 import { useLanguage } from '@/app/contexts/LanguageContext';
+import { getIntlLocale } from '@/app/utils/LocaleUtils';
 import { getEnglishLocaleBundle, useLocaleBundle } from '@/lib/i18n/localeLoader';
 import { INode } from '@/lib/data/osh/Node';
 import {
@@ -40,6 +44,7 @@ import {
     fetchCargoUffEntryBlobUrl,
     fetchCargoUffEntryBytes,
     UffCaseMetadata,
+    UffSearchMatch,
 } from '@/lib/data/oscar/CargoUffApi';
 import {
     DecodedHemdPng,
@@ -63,6 +68,8 @@ export interface CargoUffViewerDialogProps {
     onApplyVehicleId?: (vehicleId: string) => void;
     onLinkToAdjudication?: (uffUuid: string) => Promise<void> | void;
     linkingAdjudication?: boolean;
+    correlatedMatches?: readonly UffSearchMatch[];
+    onSelectUffUuid?: (uffUuid: string) => void;
 }
 
 interface ViewerCopy {
@@ -218,8 +225,11 @@ export default function CargoUffViewerDialog({
     onApplyVehicleId,
     onLinkToAdjudication,
     linkingAdjudication = false,
+    correlatedMatches,
+    onSelectUffUuid,
 }: CargoUffViewerDialogProps) {
-    const { language } = useLanguage();
+    const { language, t } = useLanguage();
+    const intlLocale = getIntlLocale(language);
     const bundle = useLocaleBundle(language);
     const copy = (bundle.admin.cargoUffViewer ?? getEnglishLocaleBundle().admin.cargoUffViewer) as unknown as ViewerCopy;
     const titleId = useId();
@@ -389,6 +399,14 @@ export default function CargoUffViewerDialog({
             try {
                 setLoadingMeta(true);
                 setErrorMsg(null);
+                setPreviewUrl(null);
+                setManifestBlobUrl(null);
+                setOcrCropUrls({});
+                setDecodedXray(null);
+                setDecodedHemd(null);
+                setZoom(1);
+                setPan({ x: 0, y: 0 });
+                setProbeInfo(null);
 
                 let meta: UffCaseMetadata;
                 if (localFile) {
@@ -763,10 +781,10 @@ export default function CargoUffViewerDialog({
             aria-labelledby={titleId}
             data-testid="cargo-uff-viewer-dialog"
         >
-            <DialogTitle id={titleId} sx={{ pr: 6, py: 1.5 }}>
+            <DialogTitle id={titleId} sx={{ pr: 6, py: 1 }}>
                 <Stack
                     direction="row"
-                    spacing={1.5}
+                    spacing={1.25}
                     useFlexGap
                     sx={{
                         alignItems: "center",
@@ -774,10 +792,53 @@ export default function CargoUffViewerDialog({
                     }}>
                     <LayersRoundedIcon color="primary" />
                     <Typography variant="h6" component="span" sx={{
-                        fontWeight: 700
+                        fontWeight: 700,
+                        fontSize: { xs: '1rem', md: '1.15rem' },
                     }}>
                         {copy.title}
                     </Typography>
+                    {correlatedMatches && correlatedMatches.length > 1 && onSelectUffUuid && (
+                        <FormControl size="small" sx={{ minWidth: 220, maxWidth: 360 }}>
+                            <Select
+                                value={uffUuid && correlatedMatches.some((m) => m.uffUuid === uffUuid) ? uffUuid : correlatedMatches[0]!.uffUuid}
+                                onChange={(e) => {
+                                    const nextUuid = String(e.target.value ?? "");
+                                    if (nextUuid && nextUuid !== uffUuid) {
+                                        onSelectUffUuid(nextUuid);
+                                    }
+                                }}
+                                inputProps={{ 'aria-label': t('uffViewerScanSelectorLabel') }}
+                                data-testid="uff-viewer-scan-switcher"
+                                sx={{ fontSize: '0.8rem' }}
+                            >
+                                {correlatedMatches.map((match, idx) => {
+                                    const parsedTs = match.scanTimestamp ? Date.parse(match.scanTimestamp) : NaN;
+                                    const tsLabel = Number.isFinite(parsedTs)
+                                        ? new Date(parsedTs).toLocaleString(intlLocale, {
+                                            month: 'short',
+                                            day: 'numeric',
+                                            hour: '2-digit',
+                                            minute: '2-digit',
+                                        })
+                                        : match.scanTimestamp || '';
+                                    const details = [
+                                        tsLabel,
+                                        match.scannerId || 'NII',
+                                        match.hsCode ? `HS ${match.hsCode}` : '',
+                                    ].filter(Boolean).join(' · ');
+                                    return (
+                                        <MenuItem key={match.uffUuid} value={match.uffUuid}>
+                                            {t('uffViewerScanOption', {
+                                                index: idx + 1,
+                                                total: correlatedMatches.length,
+                                                details,
+                                            })}
+                                        </MenuItem>
+                                    );
+                                })}
+                            </Select>
+                        </FormControl>
+                    )}
                     {metadata && (
                         <>
                             <Chip
@@ -826,9 +887,9 @@ export default function CargoUffViewerDialog({
                 </IconButton>
             </DialogTitle>
 
-            <DialogContent dividers sx={{ p: 2 }}>
+            <DialogContent dividers sx={{ p: { xs: 1.25, md: 1.5 } }}>
                 {errorMsg && (
-                    <Alert severity="error" role="alert" sx={{ mb: 2 }}>
+                    <Alert severity="error" role="alert" sx={{ mb: 1.5 }}>
                         {errorMsg}
                     </Alert>
                 )}
@@ -848,10 +909,10 @@ export default function CargoUffViewerDialog({
                 )}
 
                 {metadata && (
-                    <Stack spacing={1.5}>
+                    <Stack spacing={1}>
                         {/* Analyst Contrast, Material Discrimination & Orientation Toolbar */}
-                        <Paper variant="outlined" sx={{ p: 1.5 }}>
-                            <Stack spacing={1.25}>
+                        <Paper variant="outlined" sx={{ p: 1 }}>
+                            <Stack spacing={0.75}>
                                 <Stack
                                     direction={{ xs: 'column', lg: 'row' }}
                                     spacing={2}
@@ -1134,7 +1195,8 @@ export default function CargoUffViewerDialog({
                                 position: 'relative',
                                 overflow: 'hidden',
                                 bgcolor: (theme) => (theme.palette.mode === 'dark' ? '#0f172a' : '#eef2f6'),
-                                minHeight: 300,
+                                minHeight: { xs: 200, md: 220 },
+                                maxHeight: { xs: '36vh', md: '42vh' },
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
@@ -1168,7 +1230,9 @@ export default function CargoUffViewerDialog({
                             <Box
                                 sx={{
                                     position: 'relative',
-                                    width: '100%',
+                                    display: 'inline-block',
+                                    maxWidth: '100%',
+                                    marginInline: 'auto',
                                     transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
                                     transformOrigin: 'center center',
                                 }}
@@ -1178,9 +1242,13 @@ export default function CargoUffViewerDialog({
                                         src={previewUrl}
                                         alt={`Cargo radiograph preview ${metadata.uffUuid}`}
                                         style={{
-                                            width: '100%',
+                                            width: 'auto',
+                                            maxWidth: '100%',
+                                            maxHeight: '40vh',
                                             height: 'auto',
+                                            objectFit: 'contain',
                                             display: 'block',
+                                            marginInline: 'auto',
                                             transform: flipCab ? 'scaleX(-1)' : undefined,
                                         }}
                                         data-testid="uff-progressive-preview-img"
@@ -1190,9 +1258,13 @@ export default function CargoUffViewerDialog({
                                     ref={glCanvasRef}
                                     data-testid="uff-16bit-xray-canvas"
                                     style={{
-                                        width: '100%',
+                                        width: 'auto',
+                                        maxWidth: '100%',
+                                        maxHeight: '40vh',
                                         height: 'auto',
+                                        objectFit: 'contain',
                                         display: decodedXray ? 'block' : 'none',
+                                        marginInline: 'auto',
                                         touchAction: 'none',
                                     }}
                                 />

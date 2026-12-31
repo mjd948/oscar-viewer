@@ -328,14 +328,38 @@ export default function HostAdminConsole({
     const osPatchApplyResult = resultsByAction['os-patch-apply'];
     const osPatchManifestResult = resultsByAction['os-patch-export-manifest'];
     const logsResult = resultsByAction['container-logs'];
+    const isWslOrWindowsHost = Boolean(
+        status?.hostOs?.toLowerCase() === 'windows'
+        || (typeof hostSnapshot?.containerRuntime === 'string'
+            && hostSnapshot.containerRuntime.toLowerCase().includes('wsl'))
+        || typeof hostSnapshot?.wslVhdxBytes === 'number'
+    );
+    const hostSnapshotProvesLinux = Boolean(
+        !isWslOrWindowsHost
+        && hostSnapshot
+        && (
+            (typeof hostSnapshot.containerRuntime === 'string'
+                && (hostSnapshot.containerRuntime.toLowerCase() === 'linux-dockerd'
+                    || hostSnapshot.containerRuntime.toLowerCase() === 'linux'))
+            || typeof hostSnapshot.hostBootFreeBytes === 'number'
+            || typeof hostSnapshot.hostBootUsedPct === 'number'
+            || typeof hostSnapshot.hostOsPendingSecurityUpdates === 'number'
+            || typeof hostSnapshot.hostOsRebootRequired === 'boolean'
+            || (typeof hostSnapshot.hostOsLastPatchedAt === 'string'
+                && hostSnapshot.hostOsLastPatchedAt.trim().length > 0)
+        )
+    );
+    const linuxOsPatchBridgeSupported = Boolean(
+        status?.hostOs?.toLowerCase() === 'linux'
+        && status.supportedActions.includes('os-patch-check')
+    );
     const showWslVhdxCompact = Boolean(
         status?.hostOs?.toLowerCase() === 'windows'
         && status.supportedActions.includes('wsl-vhdx-compact')
     );
-    const showLinuxOsPatch = Boolean(
-        status?.hostOs?.toLowerCase() === 'linux'
-        && status.supportedActions.includes('os-patch-check')
-    );
+    const showLinuxOsPatch = linuxOsPatchBridgeSupported || hostSnapshotProvesLinux;
+    const linuxOsPatchOfflineFallback = showLinuxOsPatch && !linuxOsPatchBridgeSupported;
+    const linuxOsPatchActionsDisabled = actionsDisabled || !linuxOsPatchBridgeSupported;
     const confirmSubmitDisabled = Boolean(
         pendingConfirm?.requiredConfirmText
         && confirmTextInput.trim() !== pendingConfirm.requiredConfirmText
@@ -444,6 +468,8 @@ export default function HostAdminConsole({
                     logsResult={logsResult}
                     showWslVhdxCompact={showWslVhdxCompact}
                     showLinuxOsPatch={showLinuxOsPatch}
+                    linuxOsPatchOfflineFallback={linuxOsPatchOfflineFallback}
+                    linuxOsPatchActionsDisabled={linuxOsPatchActionsDisabled}
                     hostSnapshot={hostSnapshot}
                     wslVhdxCompactResult={wslVhdxCompactResult}
                     osPatchCheckResult={osPatchCheckResult}

@@ -91,7 +91,7 @@
   "diagHostSparePct": "резерв {pct}%",
   "diagHostCpuThermal": "Температура CPU",
   "diagHostThrottles": "троттлингов: {count}",
-  "diagHostDiskForecast": "Прогноз заполнения диска",
+  "diagHostDiskForecast": "Прогноз заполнения диска архива",
   "diagHostDaysTo85": "{days} дн. до 85%",
   "diagHostBackupAge": "Возраст проверенной резервной копии",
   "diagHostNicSpeed": "Скорость канала NIC",
@@ -1097,7 +1097,7 @@
   "storageMaintLastSuccess": "Последний успешный цикл: {time}",
   "storageMaintConsecutiveFailures": "Ошибок подряд: {count} (предупреждение с {threshold})",
   "storageMaintLowDiskDeferral": "Отложено из-за нехватки места на диске ({free} свободно; требуется {required})",
-  "storageMaintPressureTier": "Уровень: {tier} (занято {pct}%)",
+  "storageMaintPressureTier": "Уровень: {tier} (Том хранения медиа: занято {pct}%)",
   "storageMaintSkippedEntries": "Пропущено нечитаемых наборов: {count}",
   "storageMaintSelfHealedShards": "Автоисправлено дубликатов шардов: {count}",
   "diagHostBootSpace": "Свободно в /boot",
@@ -1138,5 +1138,7 @@
   "hostAdminOsPatchConfirmBody": "Работа OSCAR будет корректно приостановлена примерно на 2–5 минут для PostgreSQL CHECKPOINT, установки проверенных обновлений и восстановления фиксации Docker. Автоматически блокируется при питании от батареи ИБП.",
   "hostAdminOsPatchConfirmRebootNote": "Если обновление ядра требует перезагрузки, сервер выполнит управляемую перезагрузку и проверит готовность контейнеров после запуска.",
   "hostAdminOsPatchConfirmNoRebootNote": "OSCAR автоматически перезапустится без перезагрузки хоста.",
-  "hostAdminOsPatchConfirmBtn": "Применить обновления ОС"
+  "hostAdminOsPatchConfirmBtn": "Применить обновления ОС",
+  "diagFleetMatrixSubtitleBreakdown": "{summary} за последние {days} дн.",
+  "hostAdminOsPatchOfflineNotice": "Служба Host Admin не активна. Установка обновлений и экспорт офлайн-манифеста через браузер отключены — выполните oscar-ctl host os-patch на узле Ubuntu или запустите oscar-host-admin.service."
 }

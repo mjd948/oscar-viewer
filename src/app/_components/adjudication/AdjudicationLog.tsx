@@ -30,7 +30,8 @@ import {
 } from "@/lib/data/oscar/adjudication/EmlMetadata";
 import {parseAdjudicationProvenance} from "@/lib/data/oscar/adjudication/AdjudicationMetadata";
 import ControlStreamFilter from "osh-js/source/core/consysapi/controlstream/ControlStreamFilter";
-import { Dialog, DialogTitle, DialogContent } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, IconButton } from "@mui/material";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {INode} from "@/lib/data/osh/Node";
 import {EventType} from "osh-js/source/core/event/EventType";
@@ -431,6 +432,7 @@ export default function AdjudicationLog(props: {
     shouldFetch?: boolean;
     onFetchComplete?: () => void;
     onAdjudicationsChange?: (entries: AdjudicationData[]) => void;
+    onLoadingChange?: (loading: boolean) => void;
 }) {
     const { language, t } = useLanguage();
     const dataGridLocaleText = useDataGridLocaleText(language);
@@ -498,8 +500,8 @@ export default function AdjudicationLog(props: {
         {
             field: 'feedback',
             headerName: t('feedback'),
-            minWidth: 120,
-            flex: 1,
+            minWidth: 200,
+            flex: 1.8,
             type: 'string',
             renderCell: (params) => {
                 const {cleanText, provenance} = parseAdjudicationProvenance(params.value);
@@ -528,8 +530,9 @@ export default function AdjudicationLog(props: {
                             alignItems: "center",
                             flexWrap: "wrap",
                             whiteSpace: "normal",
-                            wordWrap: "break-word",
-                            py: 0.5
+                            overflowWrap: "anywhere",
+                            lineHeight: 1.35,
+                            py: 0.75,
                         }}>
                         {bulkChipLabel && (
                             <Chip
@@ -541,17 +544,22 @@ export default function AdjudicationLog(props: {
                                 sx={{ height: 20, fontSize: "0.7rem" }}
                             />
                         )}
-                        <span>
+                        <Box component="span" sx={{ whiteSpace: "normal", overflowWrap: "anywhere" }}>
                             {truncated}
                             {(summaryText.length > maxLength || emlMetadata !== null) && (
-                                <button
-                                    className="no-print oscar-inline-link"
-                                    onClick={() => setFeedbackDialog({ open: true, text: dialogText })}
-                                >
-                                    {t('readMore')}
-                                </button>
+                                <>
+                                    {" "}
+                                    <button
+                                        type="button"
+                                        className="no-print oscar-inline-link"
+                                        style={{ marginInlineStart: 2, whiteSpace: "nowrap" }}
+                                        onClick={() => setFeedbackDialog({ open: true, text: dialogText })}
+                                    >
+                                        {t('readMore')}
+                                    </button>
+                                </>
                             )}
-                        </span>
+                        </Box>
                     </Stack>
                 );
             }
@@ -667,14 +675,28 @@ export default function AdjudicationLog(props: {
         if (!isStopped()) setAdjLog((prev) => mergeAdjudicationLogs(prev, adjudications));
     }, [laneMapRef, props.event, props.node]);
 
+    const onLoadingChangeRef = React.useRef(props.onLoadingChange);
+    onLoadingChangeRef.current = props.onLoadingChange;
+
     useEffect(() => {
         let cancelled = false;
         const controller = new AbortController();
-        if (props.event) void fetchStatuses(() => cancelled, controller.signal).catch((error) => {
-            if (!cancelled && !controller.signal.aborted && error?.name !== "AbortError") {
-                console.error("Error loading adjudication statuses:", error);
-            }
-        });
+        if (props.event) {
+            onLoadingChangeRef.current?.(true);
+            void fetchStatuses(() => cancelled, controller.signal)
+                .catch((error) => {
+                    if (!cancelled && !controller.signal.aborted && error?.name !== "AbortError") {
+                        console.error("Error loading adjudication statuses:", error);
+                    }
+                })
+                .finally(() => {
+                    if (!cancelled && !controller.signal.aborted) {
+                        onLoadingChangeRef.current?.(false);
+                    }
+                });
+        } else {
+            onLoadingChangeRef.current?.(false);
+        }
         return () => {
             cancelled = true;
             controller.abort();
@@ -783,7 +805,14 @@ export default function AdjudicationLog(props: {
                     localeText={dataGridLocaleText}
                     rows={filteredLog}
                     columns={logColumns}
+                    getRowHeight={() => "auto"}
+                    getEstimatedRowHeight={() => 56}
                     sx={{
+                        '& .MuiDataGrid-cell': {
+                            display: 'flex',
+                            alignItems: 'center',
+                            py: 0.5,
+                        },
                         '& .MuiDataGrid-footerContainer': {
                             '@media print': { display: 'none' },
                         },
@@ -805,7 +834,25 @@ export default function AdjudicationLog(props: {
                 maxWidth="sm"
                 fullWidth
             >
-                <DialogTitle>{t('feedback')}</DialogTitle>
+                <DialogTitle
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 1,
+                        pr: 1.5,
+                    }}
+                >
+                    <span>{t('feedback')}</span>
+                    <IconButton
+                        size="small"
+                        onClick={() => setFeedbackDialog({ open: false, text: "" })}
+                        aria-label={t('close')}
+                        data-testid="adjudication-feedback-dialog-close"
+                    >
+                        <CloseRoundedIcon fontSize="small" aria-hidden="true" />
+                    </IconButton>
+                </DialogTitle>
                 <DialogContent>
                     <Typography sx={{
                         whiteSpace: "pre-wrap"

@@ -31,7 +31,7 @@ import RestartAltRoundedIcon from '@mui/icons-material/RestartAltRounded';
 import SaveRoundedIcon from '@mui/icons-material/SaveRounded';
 import SchoolRoundedIcon from '@mui/icons-material/SchoolRounded';
 import { Locale } from '@/app/contexts/LanguageContext';
-import { getEnglishLocaleBundle, useLocaleBundle } from '@/lib/i18n/localeLoader';
+import { getEnglishLocaleBundle, useLocaleBundle, useTrainingPack } from '@/lib/i18n/localeLoader';
 import { interpolateTemplate } from '@/lib/i18n/localeRegistry';
 import {
     ActiveSopResponse,
@@ -166,6 +166,7 @@ export default function SopTrainingFlowEditor({
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
     const bundle = useLocaleBundle(language);
+    const { loaded: trainingPackLoaded } = useTrainingPack(language);
     const enAdmin = getEnglishLocaleBundle().admin as Record<string, any>;
 
     const flowCopy: SopTrainingFlowCopy = React.useMemo(
@@ -199,7 +200,10 @@ export default function SopTrainingFlowEditor({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [savedFlow]);
 
-    const localizedLabs = React.useMemo(() => getTrainingLabsForLocale(language), [language]);
+    const localizedLabs = React.useMemo(
+        () => getTrainingLabsForLocale(language),
+        [language, trainingPackLoaded],
+    );
     const localizedLabById = React.useMemo(
         () => new Map(localizedLabs.map((l) => [l.id, l])),
         [localizedLabs],

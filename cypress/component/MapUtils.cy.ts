@@ -11,6 +11,7 @@ import {
     resolveLaneMapLocation,
     SITE_DIAGRAM_FIT_OPTIONS,
     SITE_DIAGRAM_PANE_Z_INDEX,
+    tileCoordsToLatLon,
     toLaneMapLocation,
     toLaneMapLocationFromSystem,
     toLeafletLaneExtentBounds,
@@ -131,10 +132,19 @@ describe("map configuration", () => {
 
         expect(LANE_EXTENT_FIT_OPTIONS).to.deep.equal({
             animate: false,
-            paddingTopLeft: [14, 14],
-            paddingBottomRight: [14, 52],
+            paddingTopLeft: [56, 20],
+            paddingBottomRight: [56, 52],
             maxZoom: 18,
         });
+    });
+
+    it("converts Web Mercator tile coordinates to WGS84 latitude/longitude for the offline graticule", () => {
+        const origin = tileCoordsToLatLon(0, 0, 0);
+        expect(origin.lon).to.be.closeTo(-180, 0.001);
+        expect(origin.lat).to.be.closeTo(85.0511, 0.01);
+        const center = tileCoordsToLatLon(1, 1, 1);
+        expect(center.lon).to.be.closeTo(0, 0.001);
+        expect(center.lat).to.be.closeTo(0, 0.001);
     });
 
     it("excludes unconfigured (0, 0) coordinates when valid lane locations exist", () => {

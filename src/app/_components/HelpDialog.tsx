@@ -631,7 +631,7 @@ export default function HelpDialog({
                         <Typography variant="body2" sx={{
                             color: "text.secondary"
                         }}>
-                            {content.pagesIntro}
+                            {renderTextWithIconsAndCode(content.pagesIntro)}
                         </Typography>
                         {content.pages.map((item, pageIndex) => {
                             const pageGuides = resolveVideoGuidesBySlugs(
@@ -791,7 +791,7 @@ export default function HelpDialog({
                         <Typography variant="body2" sx={{
                             color: "text.secondary"
                         }}>
-                            {content.reportsIntro}
+                            {renderTextWithIconsAndCode(content.reportsIntro)}
                         </Typography>
                         <Stack spacing={1.25}>
                             {content.reports.map((item, reportIndex) => {
@@ -803,7 +803,7 @@ export default function HelpDialog({
                                         <Typography variant="subtitle2" sx={{
                                             fontWeight: 700
                                         }}>
-                                            {item.title}
+                                            {renderTextWithIconsAndCode(item.title)}
                                         </Typography>
                                         <Typography
                                             variant="body2"
@@ -811,7 +811,7 @@ export default function HelpDialog({
                                                 color: "text.secondary",
                                                 mt: 0.5
                                             }}>
-                                            {item.summary}
+                                            {renderTextWithIconsAndCode(item.summary)}
                                         </Typography>
                                         {renderWatchButtons(
                                             reportGuides,
@@ -840,11 +840,11 @@ export default function HelpDialog({
                                     variant="outlined"
                                     sx={{ p: 1.5, flex: '1 1 220px' }}
                                 >
-                                    <Chip label={format.title} size="small" color="primary" sx={{ mb: 0.75 }} />
+                                    <Chip label={renderTextWithIconsAndCode(format.title)} size="small" color="primary" sx={{ mb: 0.75 }} />
                                     <Typography variant="body2" sx={{
                                         color: "text.secondary"
                                     }}>
-                                        {format.summary}
+                                        {renderTextWithIconsAndCode(format.summary)}
                                     </Typography>
                                 </Paper>
                             ))}
@@ -857,7 +857,7 @@ export default function HelpDialog({
                         <Typography variant="body2" sx={{
                             color: "text.secondary"
                         }}>
-                            {content.glossaryIntro}
+                            {renderTextWithIconsAndCode(content.glossaryIntro)}
                         </Typography>
                         <TableContainer component={Paper} variant="outlined">
                             <Table size="small">
@@ -879,10 +879,10 @@ export default function HelpDialog({
                                         return (
                                             <TableRow key={entry.term} hover>
                                                 <TableCell sx={{ fontWeight: 600, verticalAlign: 'top' }}>
-                                                    {entry.term}
+                                                    {renderTextWithIconsAndCode(entry.term)}
                                                 </TableCell>
                                                 <TableCell>
-                                                    <Typography variant="body2">{entry.meaning}</Typography>
+                                                    <Typography variant="body2">{renderTextWithIconsAndCode(entry.meaning)}</Typography>
                                                     {renderWatchButtons(
                                                         glossaryGuides,
                                                         entry.term,
@@ -903,7 +903,7 @@ export default function HelpDialog({
                         <Typography variant="body2" sx={{
                             color: "text.secondary"
                         }}>
-                            {content.linksIntro}
+                            {renderTextWithIconsAndCode(content.linksIntro)}
                         </Typography>
                         <Paper variant="outlined" sx={{ p: 2 }}>
                             <Stack spacing={1} sx={{
@@ -912,12 +912,12 @@ export default function HelpDialog({
                                 <Typography variant="subtitle2" sx={{
                                     fontWeight: 700
                                 }}>
-                                    {content.adminLinkLabel}
+                                    {renderTextWithIconsAndCode(content.adminLinkLabel)}
                                 </Typography>
                                 <Typography variant="body2" sx={{
                                     color: "text.secondary"
                                 }}>
-                                    {content.adminLinkDesc}
+                                    {renderTextWithIconsAndCode(content.adminLinkDesc)}
                                 </Typography>
                                 <Button
                                     variant="outlined"
@@ -1126,7 +1126,7 @@ export default function HelpDialog({
                                 <Typography variant="body2" sx={{
                                     color: "text.secondary"
                                 }}>
-                                    {systemUpdateShortcut.desc}
+                                    {renderTextWithIconsAndCode(systemUpdateShortcut.desc)}
                                 </Typography>
                                 <Button
                                     component={Link}
@@ -1150,12 +1150,12 @@ export default function HelpDialog({
                                 <Typography variant="subtitle2" sx={{
                                     fontWeight: 700
                                 }}>
-                                    {content.supportBundleTitle}
+                                    {renderTextWithIconsAndCode(content.supportBundleTitle)}
                                 </Typography>
                                 <Typography variant="body2" sx={{
                                     color: "text.secondary"
                                 }}>
-                                    {content.supportBundleDesc}
+                                    {renderTextWithIconsAndCode(content.supportBundleDesc)}
                                 </Typography>
                                 <Typography variant="caption" sx={{
                                     color: "text.secondary"
@@ -1277,13 +1277,13 @@ export default function HelpDialog({
                                                             <Typography variant="subtitle2" sx={{
                                                                 fontWeight: 700
                                                             }}>
-                                                                {item.titles[activeLocale]}
+                                                                {renderTextWithIconsAndCode(item.titles[activeLocale])}
                                                             </Typography>
                                                         </Stack>
                                                         <Typography variant="body2" sx={{
                                                             color: "text.secondary"
                                                         }}>
-                                                            {item.summaries[activeLocale]}
+                                                            {renderTextWithIconsAndCode(item.summaries[activeLocale])}
                                                         </Typography>
                                                         <Stack
                                                             direction="row"

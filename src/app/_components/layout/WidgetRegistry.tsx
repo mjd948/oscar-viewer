@@ -78,6 +78,8 @@ export interface WidgetRegistryEntry {
     ConfigForm?: WidgetConfigFormComponent;
     /** i18n key for the default widget title. */
     titleKey: string;
+    /** i18n key for the concise 1-line description shown in the widget picker. */
+    descriptionKey: string;
     icon: React.ReactNode;
 }
 
@@ -86,114 +88,133 @@ export const WIDGET_REGISTRY: Record<WidgetType, WidgetRegistryEntry> = {
         component: SystemStatusWidget,
         ConfigForm: SystemStatusConfigForm,
         titleKey: 'laneStatus',
+        descriptionKey: 'widgetDescSystemStatus',
         icon: <MonitorHeartRoundedIcon/>,
     },
     'map': {
         component: MapWidget as WidgetComponent,
         ConfigForm: SystemStatusConfigForm,
         titleKey: 'map',
+        descriptionKey: 'widgetDescMap',
         icon: <LocationOnRoundedIcon/>,
     },
     'event-table': {
         component: EventTableWidget,
         ConfigForm: EventTableConfigForm,
         titleKey: 'events',
+        descriptionKey: 'widgetDescEventTable',
         icon: <TableRowsRoundedIcon/>,
     },
     'adjudication-table': {
         component: AdjudicationTableWidget,
         ConfigForm: EventTableConfigForm,
         titleKey: 'alarmTable',
+        descriptionKey: 'widgetDescAdjudicationTable',
         icon: <GavelRoundedIcon/>,
     },
     'video': {
         component: VideoWidget as WidgetComponent,
         ConfigForm: LaneDetailStatusConfigForm,
         titleKey: 'videoStream',
+        descriptionKey: 'widgetDescVideo',
         icon: <VideocamRoundedIcon/>,
     },
     'chart': {
         component: ChartWidget as WidgetComponent,
         ConfigForm: LaneDetailStatusConfigForm,
         titleKey: 'countChart',
+        descriptionKey: 'widgetDescChart',
         icon: <BarChartRoundedIcon/>,
     },
     'national-stats': {
         component: NationalStatsWidget as WidgetComponent,
         ConfigForm: undefined,
         titleKey: 'national',
+        descriptionKey: 'widgetDescNationalStats',
         icon: <MediationIcon/>,
     },
     'lane-detail-status': {
         component: LaneDetailStatusWidget,
         ConfigForm: LaneDetailStatusConfigForm,
-        titleKey: 'laneStatus',
+        titleKey: 'singleLaneStatus',
+        descriptionKey: 'widgetDescLaneDetailStatus',
         icon: <FactCheckRoundedIcon/>,
     },
     'status-table': {
         component: StatusTableWidget,
         ConfigForm: StatusTableConfigForm,
         titleKey: 'laneLog',
+        descriptionKey: 'widgetDescStatusTable',
         icon: <TableRowsRoundedIcon/>,
     },
     'quick-view': {
         component: QuickViewWidget as WidgetComponent,
         ConfigForm: undefined,
         titleKey: 'quickView',
+        descriptionKey: 'widgetDescQuickView',
         icon: <PreviewRoundedIcon/>,
     },
     'alarm-stats': {
         component: AlarmStatsWidget as WidgetComponent,
         ConfigForm: AlarmStatsConfigForm,
         titleKey: 'alarmStats',
+        descriptionKey: 'widgetDescAlarmStats',
         icon: <QueryStatsRoundedIcon/>,
     },
     'state-of-health': {
         component: StateOfHealthWidget as WidgetComponent,
         ConfigForm: undefined,
         titleKey: 'stateOfHealth',
+        descriptionKey: 'widgetDescStateOfHealth',
         icon: <HealthAndSafetyRoundedIcon/>,
     },
     'report-generator': {
         component: ReportGeneratorWidget as WidgetComponent,
         ConfigForm: undefined,
         titleKey: 'reportGenerator',
+        descriptionKey: 'widgetDescReportGenerator',
         icon: <SummarizeRoundedIcon/>,
     },
     'alarm-transfer': {
         component: AlarmTransferWidget as WidgetComponent,
         ConfigForm: undefined,
         titleKey: 'alarmTransfer',
+        descriptionKey: 'widgetDescAlarmTransfer',
         icon: <QrCodeScannerRoundedIcon/>,
     },
     'event-details': {
         component: EventDetailsWidget as WidgetComponent,
         ConfigForm: undefined,
         titleKey: 'eventDetails',
+        descriptionKey: 'widgetDescEventDetails',
         icon: <ArticleRoundedIcon/>,
     },
     'event-lookup': {
         component: EventLookupWidget,
         ConfigForm: undefined,
         titleKey: 'eventLookup',
+        descriptionKey: 'widgetDescEventLookup',
         icon: <ManageSearchRoundedIcon/>,
     },
     'rs350-spectrum': {
         component: RS350SpectrumWidget as WidgetComponent,
         ConfigForm: LaneDetailStatusConfigForm,
         titleKey: 'rs350Spectrum',
+        descriptionKey: 'widgetDescRs350Spectrum',
         icon: <SsidChartRoundedIcon/>,
     },
     'subsystem-maintenance': {
         component: SubsystemMaintenanceWidget as WidgetComponent,
         ConfigForm: undefined,
         titleKey: 'subsystemMaintenance',
+        descriptionKey: 'widgetDescSubsystemMaintenance',
         icon: <BuildCircleRoundedIcon/>,
     },
     'operational-analytics': {
         component: OperationalAnalyticsWidget as WidgetComponent,
         ConfigForm: undefined,
         titleKey: 'operationalAnalytics',
+        descriptionKey: 'widgetDescOperationalAnalytics',
         icon: <InsightsRoundedIcon/>,
     },
 };

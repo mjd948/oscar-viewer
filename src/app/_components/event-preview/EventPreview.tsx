@@ -25,6 +25,7 @@ import {useSelector} from "react-redux";
 import {
     selectEventPreview,
     setEventPreview,
+    setEventPreviewData,
     setSelectedRowId,
     setShouldForceAlarmTableDeselect
 } from "@/lib/state/EventPreviewSlice";
@@ -52,7 +53,7 @@ import {
 import ObservationFilter from "osh-js/source/core/consysapi/observation/ObservationFilter";
 import ControlStream from "osh-js/source/core/consysapi/controlstream/ControlStream";
 import {isAdjudicationControlStream} from "@/lib/data/oscar/Utilities";
-import { EventTableData } from "@/lib/data/oscar/TableHelpers";
+import { applyLocalAdjudicationToEvent, EventTableData } from "@/lib/data/oscar/TableHelpers";
 import { useBreakpoint } from "@/app/providers";
 import BackButton from "../BackButton";
 import SuspenseLoad from "@/app/_components/SuspenseLoad";
@@ -345,16 +346,7 @@ export function EventPreview() {
             }
 
 
-            let updatedEvent = eventPreview.eventData;
-            if (Object.isFrozen(eventPreview.eventData) || !Object.isExtensible(eventPreview.eventData)) {
-                updatedEvent = Object.assign(
-                    Object.create(Object.getPrototypeOf(eventPreview.eventData)),
-                    eventPreview.eventData,
-                    {adjudicatedData: comboData},
-                );
-            } else {
-                eventPreview.eventData.adjudicatedData = comboData;
-            }
+            const updatedEvent = applyLocalAdjudicationToEvent(eventPreview.eventData, comboData);
             markSessionCachedEventAdjudicated(
                 comboData.occupancyObsId,
                 comboData.adjudicationCode?.code,
@@ -363,6 +355,8 @@ export function EventPreview() {
 
             // Dispatch actions
             dispatch(setSelectedEvent(updatedEvent));
+            dispatch(setEventData(updatedEvent));
+            dispatch(setEventPreviewData(updatedEvent));
             dispatch(setAdjudicatedEventId(updatedEvent.id));
             dispatch(dismissAlarmBannerEvent(comboData.occupancyObsId || String(updatedEvent.id)));
             broadcastLocalAdjudication(comboData.occupancyObsId, {

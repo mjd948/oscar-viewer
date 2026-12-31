@@ -1,10 +1,11 @@
 "use client";
 
 import React, {useCallback, useEffect, useRef, useState} from "react";
-import {Box, Typography} from "@mui/material";
+import {Box, Typography, useTheme} from "@mui/material";
 import Chart from "chart.js/auto";
 import {EventType} from "osh-js/source/core/event/EventType";
 import {useLanguage} from "@/app/contexts/LanguageContext";
+import {applyChartThemeToOptions, syncChartInstanceTheme} from "@/app/utils/chartTheme";
 import {removeRealtimeEventSubscription} from "@/lib/data/oscar/RealtimeEventNotification";
 import {
     buildSpectrumYScaleOptions,
@@ -29,6 +30,8 @@ export default function N42Chart({
     chartId,
 }: ChartInterceptProps) {
     const {t} = useLanguage();
+    const theme = useTheme();
+    const paletteMode = theme.palette.mode;
     const chartRef = useRef<Chart | null>(null);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const rawCountsRef = useRef<number[]>([]);
@@ -75,7 +78,7 @@ export default function N42Chart({
                 if (chartRef.current.options.scales) {
                     chartRef.current.options.scales.y = yScaleOptions as any;
                 }
-                chartRef.current.update("none");
+                syncChartInstanceTheme(chartRef.current, paletteMode);
             } else {
                 chartRef.current = new Chart(canvasRef.current, {
                     type: "line",
@@ -94,7 +97,7 @@ export default function N42Chart({
                             },
                         ],
                     },
-                    options: {
+                    options: applyChartThemeToOptions({
                         responsive: true,
                         maintainAspectRatio: false,
                         animation: false,
@@ -137,11 +140,11 @@ export default function N42Chart({
                             },
                             y: yScaleOptions as any,
                         },
-                    },
+                    }, paletteMode),
                 });
             }
         },
-        [scaleMode, t, title],
+        [paletteMode, scaleMode, t, title],
     );
 
     const updateChartRef = useRef(updateChart);
@@ -170,6 +173,12 @@ export default function N42Chart({
             updateChart(latestSpectrumRef.current);
         }
     }, [updateChart]);
+
+    useEffect(() => {
+        if (chartRef.current) {
+            syncChartInstanceTheme(chartRef.current, paletteMode);
+        }
+    }, [paletteMode]);
 
     useEffect(() => {
         return () => {

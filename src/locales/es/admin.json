@@ -32,7 +32,21 @@
       "uff": "Carga NII (WCO UFF)",
       "diagnostics": "Mantenimiento predictivo",
       "sop": "POE de la organización"
-    }
+    },
+    "ocrActiveCardTitle": "Motor OCR activo y reglas de matrícula",
+    "ocrEngineLabel": "Motor",
+    "ocrPackageLabel": "Paquete",
+    "ocrPlateRulesLabel": "Reglas de filtro de matrículas",
+    "ocrFastRoiLabel": "ROI orientado rápido + pasada PARSeq",
+    "ocrFastRoiEnabled": "Activado",
+    "ocrFastRoiStandardOnly": "Solo DBNet estándar",
+    "ocrActiveModelFilesLabel": "Archivos de modelo activos",
+    "ocrDownloadStarterPackBtn": "Descargar paquete inicial (.zip)",
+    "ocrUploadCardTitle": "Cargar paquete de modelos OCR o motor SPI",
+    "ocrUploadHint": "Arrastre un paquete solo de datos ONNX + plate-rules.json (.zip/.tar.gz), un plate-rules.json independiente o un .jar SPI de OcrEngine (máx. 256 MiB).",
+    "ocrSpecSummary": "Especificación del paquete de modelos y reglas OCR",
+    "ocrSpecBody": "Incluya `manifest.json`, un `plate-rules.json` regional opcional (matrículas Unicode cirílicas/griegas/árabes o numéricas) y pesos ONNX (`det.onnx`, `rec.onnx`, `dict.txt`). Los archivos ONNX omitidos heredan automáticamente los modelos integrados de OSCAR cuando `inheritBuiltinModels: true`.",
+    "ocrSpecExampleAria": "Ejemplo de plate-rules.json para OCR"
   },
   "diagnosticsExtension": {
     "statusCardTitle": "Reglas y asesores activos de mantenimiento predictivo",
@@ -437,7 +451,9 @@
     "copiedStatus": "Copiado",
     "fieldStep1": "1. Pulse \"Expulsar Unidad USB con Seguridad\" y espere el aviso verde SEGURO PARA DESCONECTAR.",
     "fieldStep2": "2. Conecte el SSD USB a su portátil y ejecute COPY-TO-ANOTHER-DRIVE.bat o ./copy-to-another-drive.sh.",
-    "fieldStep3": "3. Reconecte el SSD USB al puerto USB 3.x de OSCAR para sincronizar los datos grabados en su ausencia."
+    "fieldStep3": "3. Reconecte el SSD USB al puerto USB 3.x de OSCAR para sincronizar los datos grabados en su ausencia.",
+    "watcherInactiveDisabledHint": "El monitor de copias USB del host no está activo.",
+    "recoveryKeyMissingHint": "Todavía no existe ninguna clave de recuperación externa en este host."
   },
   "systemUpdate": {
     "cardTitle": "Actualización del sistema desde GitHub (sin inicio de sesión) y sin conexión",
@@ -1047,6 +1063,9 @@
     "configSavedInitializingNotice": "Configuración guardada. La conexión del dispositivo aún se está inicializando; el estado se actualizará automáticamente.",
     "configSavedDeviceOfflineNotice": "Configuración guardada, pero uno o más dispositivos están sin conexión.",
     "uniqueIdOptionalLabel": "ID único (opcional)",
-    "uniqueIdOptionalPlaceholder": "Se genera automáticamente si se deja vacío"
+    "uniqueIdOptionalPlaceholder": "Se genera automáticamente si se deja vacío",
+    "dangerZoneLaneAutoDeleteSubtitle": "La opción «Eliminar datos al quitar el carril» está ACTIVADA: eliminar este carril borrará permanentemente sus datos almacenados. Desactívela primero si desea conservar el historial.",
+    "dangerRetireLaneAutoDeleteDesc": "La opción «Eliminar datos al quitar el carril» está ACTIVADA para este carril. Eliminarlo borrará permanentemente sus datos almacenados; desactívela y guarde antes para conservar el historial.",
+    "retireLaneAutoDeleteWarning": "La opción «Eliminar datos al quitar el carril» está ACTIVADA: eliminar este carril borrará permanentemente sus datos almacenados. Desactívela primero si desea conservar el historial."
   }
 }

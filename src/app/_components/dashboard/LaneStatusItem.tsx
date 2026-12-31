@@ -13,6 +13,7 @@ import SensorsRoundedIcon from "@mui/icons-material/SensorsRounded";
 import SensorsOffRoundedIcon from "@mui/icons-material/SensorsOffRounded";
 import VideocamRoundedIcon from "@mui/icons-material/VideocamRounded";
 import VideocamOffRoundedIcon from "@mui/icons-material/VideocamOffRounded";
+import BoltRoundedIcon from "@mui/icons-material/BoltRounded";
 import ReportProblemRoundedIcon from "@mui/icons-material/ReportProblemRounded";
 import TimerRoundedIcon from "@mui/icons-material/TimerRounded";
 import ClearIcon from "@mui/icons-material/Clear";
@@ -41,18 +42,23 @@ function ConnectionIndicator({
     labels,
 }: {
     component: ComponentHealth;
-    kind: "rpm" | "camera";
+    kind: "rpm" | "camera" | "webrelay";
     laneName: string;
     labels: Record<ConnectionState, string>;
 }) {
     const isRpm = kind === "rpm";
+    const isWebRelay = kind === "webrelay";
     const isOffline = component.state === "offline";
     const Icon = isRpm
         ? (isOffline ? SensorsOffRoundedIcon : SensorsRoundedIcon)
-        : (isOffline ? VideocamOffRoundedIcon : VideocamRoundedIcon);
+        : isWebRelay
+            ? BoltRoundedIcon
+            : (isOffline ? VideocamOffRoundedIcon : VideocamRoundedIcon);
     const iconTestId = isRpm
         ? (isOffline ? "SensorsOffRoundedIcon" : "SensorsRoundedIcon")
-        : (isOffline ? "VideocamOffRoundedIcon" : "VideocamRoundedIcon");
+        : isWebRelay
+            ? "BoltRoundedIcon"
+            : (isOffline ? "VideocamOffRoundedIcon" : "VideocamRoundedIcon");
     const label = `${component.label}: ${labels[component.state]}`;
     return (
         <Tooltip title={label} arrow placement="top">
@@ -228,6 +234,15 @@ function LaneStatusItem({
                             key={camera.id}
                             component={camera}
                             kind="camera"
+                            laneName={health.laneName}
+                            labels={connectionLabels}
+                        />
+                    ))}
+                    {(health.webRelays?.length ?? 0) > 0 && health.webRelays!.map((relay) => (
+                        <ConnectionIndicator
+                            key={relay.id}
+                            component={relay}
+                            kind="webrelay"
                             laneName={health.laneName}
                             labels={connectionLabels}
                         />

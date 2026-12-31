@@ -31,6 +31,7 @@ import {
     ExtensionSourceChip,
     FilenameDisplay,
 } from '@/app/_components/extensions/ExtensionPanelShared';
+import { renderTextWithIconsAndCode } from '@/app/_components/common/PlatformIcons';
 
 export interface OcrExtensionPanelProps {
     baseId: string;
@@ -49,6 +50,25 @@ export default function OcrExtensionPanel({
     onUploadFile,
     onOpenConfirmDialog,
 }: OcrExtensionPanelProps) {
+    const activeCardTitle = copy.ocrActiveCardTitle || 'Active OCR Engine & Plate Rules';
+    const engineLabel = copy.ocrEngineLabel || 'Engine';
+    const packageLabel = copy.ocrPackageLabel || 'Package';
+    const plateRulesLabel = copy.ocrPlateRulesLabel || 'Plate Filter Rules';
+    const fastRoiLabel = copy.ocrFastRoiLabel || 'Fast Oriented ROI + PARSeq Pass';
+    const fastRoiEnabled = copy.ocrFastRoiEnabled || 'Enabled';
+    const fastRoiStandardOnly = copy.ocrFastRoiStandardOnly || 'Standard DBNet Only';
+    const activeModelFilesLabel = copy.ocrActiveModelFilesLabel || 'Active Model Files';
+    const downloadStarterPackBtn = copy.ocrDownloadStarterPackBtn || 'Download Starter Pack (.zip)';
+    const uploadCardTitle = copy.ocrUploadCardTitle || 'Upload Compliant OCR Model Pack or SPI Engine';
+    const uploadHint =
+        copy.ocrUploadHint ||
+        'Drop a Data-Only ONNX + plate-rules.json pack (.zip/.tar.gz), standalone plate-rules.json, or an OcrEngine SPI .jar (max 256 MiB).';
+    const specSummary = copy.ocrSpecSummary || 'Compliant OCR Model & Rule Pack Specification';
+    const specBody =
+        copy.ocrSpecBody ||
+        'Include `manifest.json`, optional regional `plate-rules.json` (Unicode Cyrillic/Greek/Arabic or numeric plates), and ONNX weights (`det.onnx`, `rec.onnx`, `dict.txt`). Omitted ONNX files automatically inherit OSCAR’s shipped models when `inheritBuiltinModels: true`.';
+    const specExampleAria = copy.ocrSpecExampleAria || 'OCR plate-rules.json example';
+
     return (
         <Grid container spacing={3}>
             <Grid
@@ -60,35 +80,42 @@ export default function OcrExtensionPanel({
                     <CardContent>
                         <Stack
                             direction="row"
+                            spacing={1}
+                            useFlexGap
                             sx={{
                                 justifyContent: "space-between",
                                 alignItems: "center",
+                                flexWrap: "wrap",
                                 mb: 1.5
                             }}>
                             <Typography variant="h6" component="h2">
-                                Active OCR Engine &amp; Plate Rules
+                                {activeCardTitle}
                             </Typography>
                             <ExtensionSourceChip copy={copy} customActive={ocr.customActive} />
                         </Stack>
                         <Divider sx={{ mb: 1.5 }} />
                         <Stack spacing={1}>
                             <Typography variant="body2">
-                                <strong>Engine:</strong> {ocr.engineId} (v{ocr.versionId})
+                                <strong>{engineLabel}:</strong>{' '}
+                                <bdi dir="ltr">{ocr.engineId} (v{ocr.versionId})</bdi>
                             </Typography>
                             <Typography variant="body2">
-                                <strong>Package:</strong> <FilenameDisplay value={ocr.fileName} />
+                                <strong>{packageLabel}:</strong>{' '}
+                                <bdi dir="ltr"><FilenameDisplay value={ocr.fileName} /></bdi>
                             </Typography>
                             <Typography variant="body2">
-                                <strong>Plate Filter Rules:</strong> {ocr.plateRuleDescription} (<code>{ocr.plateRuleSetId}</code>)
+                                <strong>{plateRulesLabel}:</strong>{' '}
+                                <bdi>{ocr.plateRuleDescription}</bdi>{' '}
+                                <bdi dir="ltr">(<code>{ocr.plateRuleSetId}</code>)</bdi>
                             </Typography>
                             <Typography variant="body2">
-                                <strong>Fast Oriented ROI + PARSeq Pass:</strong>{' '}
-                                {ocr.fastRoiSupported ? 'Enabled' : 'Standard DBNet Only'}
+                                <strong>{fastRoiLabel}:</strong>{' '}
+                                {ocr.fastRoiSupported ? fastRoiEnabled : fastRoiStandardOnly}
                             </Typography>
                             {ocr.modelFiles?.length > 0 && (
                                 <Typography variant="body2">
-                                    <strong>Active Model Files:</strong>{' '}
-                                    <code>{ocr.modelFiles.join(', ')}</code>
+                                    <strong>{activeModelFilesLabel}:</strong>{' '}
+                                    <bdi dir="ltr"><code>{ocr.modelFiles.join(', ')}</code></bdi>
                                 </Typography>
                             )}
                         </Stack>
@@ -106,7 +133,7 @@ export default function OcrExtensionPanel({
                                 }
                                 data-testid="ext-ocr-template-btn"
                             >
-                                Download Starter Pack (.zip)
+                                {downloadStarterPackBtn}
                             </Button>
                             {ocr.customActive && (
                                 <Button
@@ -141,23 +168,23 @@ export default function OcrExtensionPanel({
                 <Card variant="outlined">
                     <CardContent>
                         <Typography variant="h6" component="h2" sx={{ mb: 1.5 }}>
-                            Upload Compliant OCR Model Pack or SPI Engine
+                            {uploadCardTitle}
                         </Typography>
                         <ExtensionDropzone
                             baseId={baseId}
                             domain="ocr"
                             accept=".zip,.tar.gz,.tgz,.tar,.jar,.json"
-                            hintText="Drop a Data-Only ONNX + plate-rules.json pack (.zip/.tar.gz), standalone plate-rules.json, or an OcrEngine SPI .jar (max 256 MiB)."
+                            hintText={uploadHint}
                             uploadBtnLabel={copy.uploadBtn}
                             uploading={uploading}
                             onSelectFile={(file) => onUploadFile('ocr', file)}
                         />
                         <details className="oscar-ext-details">
-                            <summary>Compliant OCR Model &amp; Rule Pack Specification</summary>
+                            <summary>{specSummary}</summary>
                             <Typography variant="body2" sx={{ mt: 1 }}>
-                                Include <code>manifest.json</code>, optional regional <code>plate-rules.json</code> (Unicode Cyrillic/Greek/Arabic or numeric plates), and ONNX weights (<code>det.onnx</code>, <code>rec.onnx</code>, <code>dict.txt</code>). Omitted ONNX files automatically inherit OSCAR’s shipped models when <code>inheritBuiltinModels: true</code>.
+                                {renderTextWithIconsAndCode(specBody)}
                             </Typography>
-                            <pre className="oscar-ext-codeblock" tabIndex={0} role="region" aria-label="OCR plate-rules.json example">
+                            <pre className="oscar-ext-codeblock" dir="ltr" tabIndex={0} role="region" aria-label={specExampleAria}>
                                 <code>{`{
   "ruleSetId": "cyrillic-and-numeric-v1",
   "minLength": 5,

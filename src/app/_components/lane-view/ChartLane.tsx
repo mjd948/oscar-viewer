@@ -1,6 +1,6 @@
 "use client";
 
-import {Grid, Stack, ToggleButton, ToggleButtonGroup, Typography} from "@mui/material";
+import {Grid, Stack, ToggleButton, ToggleButtonGroup, Typography, useTheme} from "@mui/material";
 import ConSysApi from "osh-js/source/core/datasource/consysapi/ConSysApi.datasource";
 import React, {useEffect, useRef, useState} from "react";
 import ChartJsView from "osh-js/source/core/ui/view/chart/ChartJsView";
@@ -20,6 +20,7 @@ import {
     sortTooltipByHighestCps,
 } from "@/app/utils/ChartUtils";
 import {useLanguage} from '@/app/contexts/LanguageContext';
+import {applyChartThemeToOptions, syncChartInstanceTheme} from "@/app/utils/chartTheme";
 
 export class ChartInterceptProps {
     laneName: string;
@@ -50,6 +51,10 @@ const BASE_GAMMA_DETECTOR_IDS = [
 
 export default function ChartLane({laneName, datasources, setChartReady, instanceId}: ChartInterceptProps) {
     const {t} = useLanguage();
+    const theme = useTheme();
+    const paletteMode = theme.palette.mode;
+    const paletteModeRef = useRef(paletteMode);
+    paletteModeRef.current = paletteMode;
     const idSuffix = instanceId ? `-${instanceId}` : "";
     const gammaChartID = `chart-view-gamma${idSuffix}`;
     const neutronChartID = `chart-view-neutron${idSuffix}`;
@@ -68,7 +73,7 @@ export default function ChartLane({laneName, datasources, setChartReady, instanc
     const [detectorLayout, setDetectorLayout] = useState<DetectorPlotLayout>(() => getStoredDetectorPlotLayout());
     const chartViewsRef = useRef<any[]>([]);
 
-    const createOptions = (title: string, isCombinedDetectorPlot = false) => ({
+    const createOptions = (title: string, isCombinedDetectorPlot = false) => applyChartThemeToOptions({
         ...(isCombinedDetectorPlot
             ? {
                 interaction: {
@@ -116,7 +121,7 @@ export default function ChartLane({laneName, datasources, setChartReady, instanc
                 },
             },
         },
-    });
+    }, paletteModeRef.current);
 
     useEffect(() => {
         const labels = { time: t('time'), gamma: t('gamma'), neutron: t('neutron'), threshold: t('threshold') };
@@ -142,6 +147,7 @@ export default function ChartLane({laneName, datasources, setChartReady, instanc
                 options: createOptions(title, isCombinedDetectorPlot),
             });
             patchChartViewMultiCurveSync(view, false);
+            syncChartInstanceTheme(view, paletteModeRef.current);
             views.push(view);
         };
 
@@ -199,6 +205,10 @@ export default function ChartLane({laneName, datasources, setChartReady, instanc
         neutronDetectorChartIds,
         t,
     ]);
+
+    useEffect(() => {
+        chartViewsRef.current.forEach((view) => syncChartInstanceTheme(view, paletteMode));
+    }, [paletteMode]);
 
     useEffect(() => {
         const ready = Boolean(datasources.gamma || datasources.neutron);

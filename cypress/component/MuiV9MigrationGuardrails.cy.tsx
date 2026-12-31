@@ -471,17 +471,20 @@ describe("MUI v9 & MUI X v9 migration guardrails", () => {
         cy.get('[role="group"]').should("have.length.at.least", 2);
         cy.get('[role="spinbutton"]').should("have.length.at.least", 10);
 
+        // Initial mount emits the visibly pre-filled zero-second default range
+        cy.get("@onStartChange").should("have.been.calledOnce");
+
         // Adjusting a year spinbutton via keyboard emits a valid ISO timestamp without RangeError
         cy.get('[role="spinbutton"][aria-label="Year"]').first().click().type("{downarrow}");
-        cy.get("@onStartChange").should("have.been.calledOnce");
+        cy.get("@onStartChange").should("have.been.calledTwice");
         cy.get("@onStartChange").then((stub: any) => {
-            const emitted = stub.firstCall.args[0];
-            expect(emitted).to.match(/^\d{4}-\d{2}-\d{2}T/);
+            const emitted = stub.secondCall.args[0];
+            expect(emitted).to.match(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\.000Z$/);
         });
 
         // Clearing a segment (intermediate invalid Dayjs state) must NOT throw or emit an invalid ISO string
         cy.get('[role="spinbutton"][aria-label="Month"]').first().click().type("{backspace}");
-        cy.get("@onStartChange").should("have.been.calledOnce");
+        cy.get("@onStartChange").should("have.been.calledTwice");
 
         // Mount in Simplified Chinese (zh) inside cy.then so English assertions finish first
         cy.then(() => {

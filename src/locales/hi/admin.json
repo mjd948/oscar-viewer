@@ -32,7 +32,21 @@
       "uff": "कार्गो NII (WCO UFF)",
       "diagnostics": "पूर्वानुमानित रखरखाव",
       "sop": "संस्था SOP"
-    }
+    },
+    "ocrActiveCardTitle": "सक्रिय OCR इंजन और प्लेट नियम",
+    "ocrEngineLabel": "इंजन",
+    "ocrPackageLabel": "पैकेज",
+    "ocrPlateRulesLabel": "प्लेट फ़िल्टर नियम",
+    "ocrFastRoiLabel": "फास्ट ओरिएंटेड ROI + PARSeq पास",
+    "ocrFastRoiEnabled": "सक्रिय",
+    "ocrFastRoiStandardOnly": "केवल मानक DBNet",
+    "ocrActiveModelFilesLabel": "सक्रिय मॉडल फ़ाइलें",
+    "ocrDownloadStarterPackBtn": "स्टार्टर पैक डाउनलोड करें (.zip)",
+    "ocrUploadCardTitle": "अनुपालक OCR मॉडल पैक या SPI इंजन अपलोड करें",
+    "ocrUploadHint": "डेटा-ओनली ONNX + plate-rules.json पैक (.zip/.tar.gz), स्टैंडअलोन plate-rules.json, या OcrEngine SPI .jar (अधिकतम 256 MiB) यहाँ छोड़ें।",
+    "ocrSpecSummary": "अनुपालक OCR मॉडल और नियम पैक विनिर्देश",
+    "ocrSpecBody": "`manifest.json`, वैकल्पिक क्षेत्रीय `plate-rules.json` (यूनिकोड सिरिलिक/ग्रीक/अरबी या संख्यात्मक प्लेटें), और ONNX वेट (`det.onnx`, `rec.onnx`, `dict.txt`) शामिल करें। जब `inheritBuiltinModels: true` हो तो छोड़ी गई ONNX फ़ाइलें स्वतः OSCAR के अंतर्निहित मॉडल ले लेती हैं।",
+    "ocrSpecExampleAria": "OCR plate-rules.json उदाहरण"
   },
   "diagnosticsExtension": {
     "statusCardTitle": "सक्रिय पूर्वानुमानित रखरखाव नियम और सलाहकार",
@@ -437,7 +451,9 @@
     "copiedStatus": "कॉपी किया गया",
     "fieldStep1": "1. ऊपर \"USB ड्राइव सुरक्षित रूप से इजेक्ट करें\" पर क्लिक करें और हरे SAFE TO UNPLUG बैनर की प्रतीक्षा करें।",
     "fieldStep2": "2. USB NVMe SSD को अनप्लग करें, इसे अपने लैपटॉप से जोड़ें, और केवल नए दैनिक पैक कॉपी करने के लिए COPY-TO-ANOTHER-DRIVE.bat (Windows) या ./copy-to-another-drive.sh (macOS/Linux) चलाएँ।",
-    "fieldStep3": "3. USB NVMe SSD को वापस OSCAR USB 3.x पोर्ट में प्लग करें; ड्राइव हटे रहने के दौरान रिकॉर्ड हुआ सब कुछ OSCAR स्वतः सिंक कर लेगा।"
+    "fieldStep3": "3. USB NVMe SSD को वापस OSCAR USB 3.x पोर्ट में प्लग करें; ड्राइव हटे रहने के दौरान रिकॉर्ड हुआ सब कुछ OSCAR स्वतः सिंक कर लेगा।",
+    "watcherInactiveDisabledHint": "होस्ट USB बैकअप वॉचर सक्रिय नहीं है।",
+    "recoveryKeyMissingHint": "इस होस्ट पर अभी तक कोई ऑफ-साइट रिकवरी कुंजी मौजूद नहीं है।"
   },
   "systemUpdate": {
     "cardTitle": "शून्य-लॉगिन GitHub और ऑफ़लाइन सिस्टम अपडेट",
@@ -1047,6 +1063,9 @@
     "configSavedInitializingNotice": "कॉन्फ़िगरेशन सहेजा गया। डिवाइस कनेक्शन अभी प्रारंभ हो रहा है — स्थिति अपने आप रीफ़्रेश होगी।",
     "configSavedDeviceOfflineNotice": "कॉन्फ़िगरेशन सहेजा गया, लेकिन एक या अधिक डिवाइस वर्तमान में ऑफ़लाइन हैं।",
     "uniqueIdOptionalLabel": "अद्वितीय आईडी (वैकल्पिक)",
-    "uniqueIdOptionalPlaceholder": "खाली छोड़ने पर स्वतः जनरेट होगा"
+    "uniqueIdOptionalPlaceholder": "खाली छोड़ने पर स्वतः जनरेट होगा",
+    "dangerZoneLaneAutoDeleteSubtitle": "«लेन हटाने पर डेटा हटाएँ» चालू है — इस लेन को हटाने से इसका संग्रहीत लेन डेटा स्थायी रूप से मिट जाएगा। ऐतिहासिक रिकॉर्ड सुरक्षित रखने के लिए इसे पहले बंद करें।",
+    "dangerRetireLaneAutoDeleteDesc": "इस लेन के लिए «लेन हटाने पर डेटा हटाएँ» चालू है। इसे हटाने पर संग्रहीत लेन डेटा स्थायी रूप से मिट जाएगा — ऐतिहासिक रिकॉर्ड बचाने के लिए पहले इस विकल्प को बंद करके सहेजें।",
+    "retireLaneAutoDeleteWarning": "«लेन हटाने पर डेटा हटाएँ» चालू है — इस लेन को हटाने से इसका संग्रहीत लेन डेटा स्थायी रूप से मिट जाएगा। ऐतिहासिक रिकॉर्ड सुरक्षित रखने के लिए इसे पहले बंद करें।"
   }
 }

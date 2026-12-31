@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 
 import {LaneMapEntry} from "@/lib/data/oscar/LaneCollection";
 import {INode} from "@/lib/data/osh/Node";
+import {UffSearchMatch} from "@/lib/data/oscar/CargoUffApi";
 import {EventFilterGroup} from "@/lib/data/oscar/EventFilter";
 import {BulkAdjudicationValues} from "@/lib/data/oscar/BulkAdjudication";
 import {EventLogQueryCriteria, SavedEventQueryBookmark} from "@/lib/data/oscar/SavedEventQueries";
@@ -31,6 +32,8 @@ export interface EventTableDialogsProps {
 
     eventLogUffViewerUuid: string | null;
     onCloseUffViewer: () => void;
+    onSelectUffUuid?: (uffUuid: string) => void;
+    uffCorrelatedMatches?: readonly UffSearchMatch[];
     primaryEventLogNode: INode | null;
     firstVehicleFilteredObsId: string | null;
 
@@ -82,6 +85,8 @@ export default function EventTableDialogs({
     onAdjudicationComplete,
     eventLogUffViewerUuid,
     onCloseUffViewer,
+    onSelectUffUuid,
+    uffCorrelatedMatches,
     primaryEventLogNode,
     firstVehicleFilteredObsId,
     filterDialogOpen,
@@ -136,6 +141,8 @@ export default function EventTableDialogs({
                     uffUuid={eventLogUffViewerUuid}
                     node={primaryEventLogNode}
                     occupancyObsId={firstVehicleFilteredObsId}
+                    correlatedMatches={uffCorrelatedMatches}
+                    onSelectUffUuid={onSelectUffUuid}
                 />
             )}
             <NestedEventFilterDialog

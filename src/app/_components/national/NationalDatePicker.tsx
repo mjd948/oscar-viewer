@@ -2,7 +2,7 @@ import { Stack } from "@mui/material";
 import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import type { PickersLocaleText } from "@mui/x-date-pickers/locales";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import dayjs, { Dayjs } from "dayjs";
 import 'dayjs/locale/el';
 import 'dayjs/locale/es';
@@ -138,28 +138,54 @@ export default function NationalDatePicker({ onCustomStartChange, onCustomEndCha
         };
     }, [language]);
 
-    const [startTime, setStartTime] = useState<Dayjs | null>(() => dayjs().subtract(1, 'year'));
-    const [endTime, setEndTime] = useState<Dayjs | null>(() => dayjs().add(1, 'hour'));
+    const [startTime, setStartTime] = useState<Dayjs | null>(() =>
+        dayjs().subtract(1, 'year').second(0).millisecond(0),
+    );
+    const [endTime, setEndTime] = useState<Dayjs | null>(() =>
+        dayjs().add(1, 'hour').second(0).millisecond(0),
+    );
+
+    const onCustomStartChangeRef = useRef(onCustomStartChange);
+    const onCustomEndChangeRef = useRef(onCustomEndChange);
+    onCustomStartChangeRef.current = onCustomStartChange;
+    onCustomEndChangeRef.current = onCustomEndChange;
+
+    // Synchronize the visibly pre-filled default custom range with parent state on mount
+    // so clicking Generate Report works immediately without re-typing.
+    useEffect(() => {
+        if (startTime?.isValid()) {
+            onCustomStartChangeRef.current?.(startTime.toDate().toISOString());
+        }
+        if (endTime?.isValid()) {
+            onCustomEndChangeRef.current?.(endTime.toDate().toISOString());
+        }
+        // Intentionally run once on mount for initial defaults.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const handleStartTimeChange = (newValue: Dayjs | null) => {
         if (!newValue || !newValue.isValid()) return;
+        const normalized = newValue.second(0).millisecond(0);
 
-        setStartTime(newValue);
+        setStartTime(normalized);
 
-        if (endTime && newValue.isAfter(endTime))
-            setEndTime(newValue);
+        if (endTime && normalized.isAfter(endTime)) {
+            setEndTime(normalized);
+            onCustomEndChange?.(normalized.toDate().toISOString());
+        }
 
-        onCustomStartChange?.(newValue.toDate().toISOString());
+        onCustomStartChange?.(normalized.toDate().toISOString());
     };
 
     const handleEndTimeChange = (newValue: Dayjs | null) => {
         if (!newValue || !newValue.isValid()) return;
+        const normalized = newValue.second(0).millisecond(0);
 
-        if (startTime && newValue.isBefore(startTime))
+        if (startTime && normalized.isBefore(startTime))
             return;
 
-        setEndTime(newValue);
-        onCustomEndChange?.(newValue.toDate().toISOString());
+        setEndTime(normalized);
+        onCustomEndChange?.(normalized.toDate().toISOString());
     };
 
     return (

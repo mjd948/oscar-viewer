@@ -8,7 +8,7 @@ import ControlStream from "osh-js/source/core/consysapi/controlstream/ControlStr
 import {randomUUID} from "osh-js/source/core/utils/Utils";
 import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import {INode} from "@/lib/data/osh/Node";
-import {EventTableData} from "@/lib/data/oscar/TableHelpers";
+import {applyLocalAdjudicationToEvent, EventTableData} from "@/lib/data/oscar/TableHelpers";
 import AdjudicationData from "@/lib/data/oscar/adjudication/Adjudication";
 import {IVehicleOcrResult} from "@/lib/data/oscar/adjudication/VehicleOcr";
 import {isSpectroscopicFilePath} from "@/lib/data/oscar/adjudication/IsotopeMapping";
@@ -25,6 +25,10 @@ export interface AdjudicationDetailProps {
     event: EventTableData;
     ocrInitialResults?: readonly IVehicleOcrResult[];
     ocrFetchImpl?: typeof fetch;
+    onLoggedAdjudicationsChange?: (entries: AdjudicationData[]) => void;
+    onLoggedAdjudicationsLoadingChange?: (loading: boolean) => void;
+    onAdjudicationSubmitted?: (updatedEvent: EventTableData, submittedAdjudication: AdjudicationData) => void;
+    adjudicationFormRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 export interface FileWithWebId {
@@ -400,11 +404,7 @@ export async function executeAdjudicationCommand({
         return null;
     }
 
-    if (Object.isFrozen(event) || !Object.isExtensible(event)) {
-        return Object.assign(Object.create(Object.getPrototypeOf(event)), event, {adjudicatedData: adjData});
-    }
-    event.adjudicatedData = adjData;
-    return event;
+    return applyLocalAdjudicationToEvent(event, adjData);
 }
 
 export interface SubmitWebIdEvidenceResult {

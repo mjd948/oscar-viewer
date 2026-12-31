@@ -182,6 +182,7 @@ export default function EventTable({
 }: EventTableProps) {
     const isAlarmTable = tableMode === "alarmtable";
     const isEventLog = tableMode === "eventlog";
+    const isLaneLog = tableMode === "lanelog";
     const selectedRowId = useSelector(selectSelectedRowId);
     const adjudicatedEventId = useSelector(selectAdjudicatedEventId);
     const dashboardAcknowledgeNonce = useSelector(selectDashboardAcknowledgeNonce);
@@ -192,22 +193,6 @@ export default function EventTable({
     const effectiveUnreadOnly = isAlarmTable && unreadOnly;
     const lastHandledAckNonceRef = useRef(dashboardAcknowledgeNonce);
     const [ackStatusMessage, setAckStatusMessage] = useState("");
-    const [sortByTimeOnly, setSortByTimeOnly] = useState(false);
-    const supportsSortByTimeToggle = isAlarmTable || isEventLog;
-    const effectiveSortByTimeOnly = supportsSortByTimeToggle && sortByTimeOnly;
-    const effectiveSortByTimeOnlyRef = useRef(effectiveSortByTimeOnly);
-    effectiveSortByTimeOnlyRef.current = effectiveSortByTimeOnly;
-    const [sortModel, setSortModel] = useState<GridSortModel>([{field: "status", sort: "asc"}]);
-    const [timeWindowPreset, setTimeWindowPreset] = useState<AlarmTimeWindowPreset>("15d");
-    const activeAlarmWindowMs = isAlarmTable
-        ? ALARM_TIME_WINDOW_PRESET_MS[timeWindowPreset]
-        : ACTIVE_ALARM_WINDOW_MS;
-    const [unreadReconcileEpoch, setUnreadReconcileEpoch] = useState(0);
-    const [scopedUnreadSummary, setScopedUnreadSummary] = useState<UnreadSummary>({
-        count: 0,
-        capped: false,
-    });
-    const [scopedUnreadReady, setScopedUnreadReady] = useState(false);
     const dispatch = useAppDispatch();
     const router = useRouter();
     const {activeViewKey, scopedHref} = useContext(DataSourceContext);
@@ -221,6 +206,31 @@ export default function EventTable({
         if (!shouldRestore) return null;
         return getFilteredEventLogRestoreState(activeViewKey);
     });
+
+    const defaultSortByTimeOnly = isLaneLog;
+    const initialSortByTimeOnly = typeof initialHydration?.criteria?.sortByTimeOnly === "boolean"
+        ? initialHydration.criteria.sortByTimeOnly
+        : typeof initialHydration?.snapshot?.sortByTimeOnly === "boolean"
+            ? initialHydration.snapshot.sortByTimeOnly
+            : defaultSortByTimeOnly;
+    const [sortByTimeOnly, setSortByTimeOnly] = useState(initialSortByTimeOnly);
+    const supportsSortByTimeToggle = isAlarmTable || isEventLog || isLaneLog;
+    const effectiveSortByTimeOnly = supportsSortByTimeToggle && sortByTimeOnly;
+    const effectiveSortByTimeOnlyRef = useRef(effectiveSortByTimeOnly);
+    effectiveSortByTimeOnlyRef.current = effectiveSortByTimeOnly;
+    const [sortModel, setSortModel] = useState<GridSortModel>(() =>
+        initialSortByTimeOnly ? [{field: "startTime", sort: "desc"}] : [{field: "status", sort: "asc"}],
+    );
+    const [timeWindowPreset, setTimeWindowPreset] = useState<AlarmTimeWindowPreset>("15d");
+    const activeAlarmWindowMs = isAlarmTable
+        ? ALARM_TIME_WINDOW_PRESET_MS[timeWindowPreset]
+        : ACTIVE_ALARM_WINDOW_MS;
+    const [unreadReconcileEpoch, setUnreadReconcileEpoch] = useState(0);
+    const [scopedUnreadSummary, setScopedUnreadSummary] = useState<UnreadSummary>({
+        count: 0,
+        capped: false,
+    });
+    const [scopedUnreadReady, setScopedUnreadReady] = useState(false);
 
     const [restoredSnapshot, setRestoredSnapshot] = useState<CachedEventLogQuerySnapshot | null>(
         () => initialHydration?.snapshot ?? null,
@@ -1538,8 +1548,8 @@ export default function EventTable({
         dispatch(toggleDashboardUnreadOnly());
     }, [dispatch, isWidgetMode]);
 
-    const handleToggleSortByTimeOnly = useCallback(() => {
-        const next = !sortByTimeOnly;
+    const applySortMode = useCallback((next: boolean) => {
+        if (next === sortByTimeOnly) return;
         restoredSnapshotRef.current = null;
         setRestoredSnapshot(null);
         setSortByTimeOnly(next);
@@ -1554,6 +1564,14 @@ export default function EventTable({
                 : t(isAlarmTable ? "dashboardSortedByPriorityAnnouncement" : "eventsSortedByPriorityAnnouncement"),
         );
     }, [isAlarmTable, pageLoadedTime, sortByTimeOnly, t]);
+
+    const handleToggleSortByTimeOnly = useCallback(() => {
+        applySortMode(!sortByTimeOnly);
+    }, [applySortMode, sortByTimeOnly]);
+
+    const handleSelectSortByPriority = useCallback(() => {
+        applySortMode(false);
+    }, [applySortMode]);
 
     const timeWindowOptions = useMemo<ToolbarTimeWindowOption[]>(
         () => [
@@ -1920,7 +1938,8 @@ export default function EventTable({
                 window: submittedVehicleQuery.window,
             }
             : null,
-    }), [filter, submittedVehicleQuery]);
+        ...(isEventLog ? {sortByTimeOnly} : {}),
+    }), [filter, isEventLog, sortByTimeOnly, submittedVehicleQuery]);
 
     const hasActiveQuery = useMemo(
         () => isEventLog && hasActiveEventLogCriteria(activeCriteria),
@@ -1947,13 +1966,20 @@ export default function EventTable({
             restoredSnapshotRef.current = snapshot;
             setRestoredSnapshot(snapshot);
             setFilter(criteria.filter ?? createEventFilterGroup());
+            const nextSortByTimeOnly = typeof criteria.sortByTimeOnly === "boolean"
+                ? criteria.sortByTimeOnly
+                : typeof snapshot?.sortByTimeOnly === "boolean"
+                    ? snapshot.sortByTimeOnly
+                    : defaultSortByTimeOnly;
+            setSortByTimeOnly(nextSortByTimeOnly);
+            setSortModel(nextSortByTimeOnly ? [{field: "startTime", sort: "desc"}] : [{field: "status", sort: "asc"}]);
             setPaginationModel({page: snapshot?.page ?? 0, pageSize: PAGE_SIZE});
             applyVehicleSearchFromCriteria(criteria.vehicleSearch, snapshot);
             resetUpSet();
             clearSelection();
             setFilterEpoch(previous => previous + 1);
         },
-        [applyVehicleSearchFromCriteria, clearSelection, resetUpSet],
+        [applyVehicleSearchFromCriteria, clearSelection, defaultSortByTimeOnly, resetUpSet],
     );
 
     const handleApplyBookmark = useCallback(
@@ -2011,6 +2037,7 @@ export default function EventTable({
                 latestCutoff: latestCutoffRef.current,
                 bucketCounts: null,
                 vehicleSearchResult,
+                sortByTimeOnly: effectiveSortByTimeOnly,
             });
             return;
         }
@@ -2025,12 +2052,14 @@ export default function EventTable({
             latestCutoff: latestCutoffRef.current,
             bucketCounts: getCachedBucketCounts(),
             vehicleSearchResult: null,
+            sortByTimeOnly: effectiveSortByTimeOnly,
         });
     }, [
         activeCriteria,
         activeViewKey,
         countQueryError,
         currentPageRef,
+        effectiveSortByTimeOnly,
         getCachedBucketCounts,
         hasActiveQuery,
         isEventLog,
@@ -2284,7 +2313,10 @@ export default function EventTable({
                             ...(supportsSortByTimeToggle
                                 ? {
                                     sortByTimeOnly: effectiveSortByTimeOnly,
+                                    sortByPriorityLabel: t("sortPriority"),
                                     sortByTimeOnlyLabel: t("newestFirst"),
+                                    sortOrderGroupLabel: t("sortOrderGroupLabel"),
+                                    onSelectSortByPriority: handleSelectSortByPriority,
                                     onToggleSortByTimeOnly: handleToggleSortByTimeOnly,
                                 }
                                 : {}),
@@ -2325,6 +2357,8 @@ export default function EventTable({
                 onAdjudicationComplete={retryEventQueries}
                 eventLogUffViewerUuid={eventLogUffViewerUuid}
                 onCloseUffViewer={() => setEventLogUffViewerUuid(null)}
+                onSelectUffUuid={setEventLogUffViewerUuid}
+                uffCorrelatedMatches={uffOmniboxMatches}
                 primaryEventLogNode={primaryEventLogNode}
                 firstVehicleFilteredObsId={vehicleFilteredRows[0]?.occupancyObsId ?? null}
                 filterDialogOpen={filterDialogOpen}

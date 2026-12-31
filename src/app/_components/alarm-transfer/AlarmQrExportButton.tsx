@@ -27,7 +27,11 @@ import {
     MAX_OBSERVATIONS_PER_SERIES,
     serializeAlarmTransferDocument,
 } from "@/lib/data/oscar/AlarmQrTransfer";
-import {AlarmQrRaster, renderAlarmQrRaster} from "@/lib/data/oscar/AlarmQrRaster";
+import {
+    AlarmQrRaster,
+    computeViewportBoundedQrMaxPixels,
+    renderAlarmQrRaster,
+} from "@/lib/data/oscar/AlarmQrRaster";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
 
@@ -59,6 +63,17 @@ export default function AlarmQrExportButton({event, lane, iconOnly = false}: Pro
     const [qrRaster, setQrRaster] = useState<AlarmQrRaster | null>(null);
     const [error, setError] = useState("");
     const [sharingFallback, setSharingFallback] = useState(false);
+    const [qrMaxDisplayPixels, setQrMaxDisplayPixels] = useState<number>(() =>
+        computeViewportBoundedQrMaxPixels(),
+    );
+
+    useEffect(() => {
+        if (!open || typeof window === "undefined") return;
+        const updateCeiling = () => setQrMaxDisplayPixels(computeViewportBoundedQrMaxPixels());
+        updateCeiling();
+        window.addEventListener("resize", updateCeiling);
+        return () => window.removeEventListener("resize", updateCeiling);
+    }, [open]);
 
     const alarmFile = useMemo(() => {
         if (!result) return null;
@@ -80,7 +95,7 @@ export default function AlarmQrExportButton({event, lane, iconOnly = false}: Pro
         void buildAlarmTransfer(event, lane)
             .then(async transfer => {
                 const raster = transfer.qrFits
-                    ? await renderAlarmQrRaster(transfer.transport)
+                    ? await renderAlarmQrRaster(transfer.transport, qrMaxDisplayPixels)
                     : null;
                 if (!cancelled) {
                     setResult(transfer);
@@ -91,7 +106,7 @@ export default function AlarmQrExportButton({event, lane, iconOnly = false}: Pro
                 if (!cancelled) setError(reason instanceof Error ? reason.message : String(reason));
             });
         return () => { cancelled = true; };
-    }, [event, lane, open]);
+    }, [event, lane, open, qrMaxDisplayPixels]);
 
     const downloadAlarm = () => {
         if (!alarmFile) return;

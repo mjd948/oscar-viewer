@@ -8,6 +8,7 @@
 
 import React, {Suspense, useContext, useEffect, useMemo, useState} from "react";
 import {
+    Alert,
     Box,
     Button,
     Card,
@@ -216,6 +217,30 @@ function DashboardsWorkspaceInner() {
                     </Button>
                 </Stack>
             </Paper>
+
+            <Alert
+                severity="info"
+                variant="outlined"
+                data-testid="custom-dashboards-local-storage-notice"
+                sx={{
+                    mb: 1.5,
+                    py: 0.25,
+                    alignItems: "center",
+                    "& .MuiAlert-message": {py: 0.25, fontSize: "0.8125rem"},
+                }}
+                action={
+                    <Button
+                        size="small"
+                        color="inherit"
+                        onClick={() => setImportExportOpen(true)}
+                        sx={{whiteSpace: "nowrap"}}
+                    >
+                        {t("importExport")}
+                    </Button>
+                }
+            >
+                {t("customDashboardsLocalStorageNotice")}
+            </Alert>
 
             {displayingGallery ? (
                 <Box data-testid="custom-dashboards-gallery">

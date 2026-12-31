@@ -91,7 +91,7 @@
   "diagHostSparePct": "{pct}% অতিরিক্ত",
   "diagHostCpuThermal": "CPU তাপমাত্রা",
   "diagHostThrottles": "{count}টি থ্রটলিং",
-  "diagHostDiskForecast": "ডিস্ক পূর্বাভাস",
+  "diagHostDiskForecast": "আর্কাইভ ডিস্ক পূর্বাভাস",
   "diagHostDaysTo85": "85%-এ পৌঁছাতে {days} দিন",
   "diagHostBackupAge": "যাচাইকৃত ব্যাকআপের বয়স",
   "diagHostNicSpeed": "NIC লিংক গতি",
@@ -1097,7 +1097,7 @@
   "storageMaintLastSuccess": "সর্বশেষ সফল চক্র: {time}",
   "storageMaintConsecutiveFailures": "ধারাবাহিক ব্যর্থতা: {count} ({threshold}-এ সতর্কতা)",
   "storageMaintLowDiskDeferral": "কম মুক্ত ডিস্ক স্থানের কারণে স্থগিত ({free} মুক্ত; {required} প্রয়োজন)",
-  "storageMaintPressureTier": "স্তর: {tier} ({pct}% ব্যবহৃত)",
+  "storageMaintPressureTier": "স্তর: {tier} (মিডিয়া স্টোরেজ ভলিউম: {pct}% ব্যবহৃত)",
   "storageMaintSkippedEntries": "এড়িয়ে যাওয়া অপঠনযোগ্য সেট: {count}",
   "storageMaintSelfHealedShards": "স্বয়ংক্রিয়ভাবে মেরামত করা ডুপ্লিকেট শার্ড: {count}",
   "diagHostBootSpace": "/boot পার্টিশন খালি জায়গা",
@@ -1138,5 +1138,7 @@
   "hostAdminOsPatchConfirmBody": "PostgreSQL চেকপয়েন্ট, যাচাইকৃত Ubuntu/Docker নিরাপত্তা আপডেট ও Docker হোল্ড পুনরুদ্ধারের সময় OSCAR স্ক্রিনিং প্রায় ২ থেকে ৫ মিনিট নিরাপদে বিরতি নেবে। UPS ব্যাটারি পাওয়ারে স্বয়ংক্রিয়ভাবে বন্ধ থাকবে।",
   "hostAdminOsPatchConfirmRebootNote": "কার্নেল আপডেটে রিবুট প্রয়োজন হলে সার্ভার নিয়ন্ত্রিত রিবুট করবে এবং চালু হওয়ার পর স্বাস্থ্য যাচাই করবে।",
   "hostAdminOsPatchConfirmNoRebootNote": "হোস্ট রিবুট না করেই প্যাচ শেষে OSCAR স্বয়ংক্রিয়ভাবে পুনরায় চালু হবে।",
-  "hostAdminOsPatchConfirmBtn": "OS আপডেট প্রয়োগ করুন"
+  "hostAdminOsPatchConfirmBtn": "OS আপডেট প্রয়োগ করুন",
+  "diagFleetMatrixSubtitleBreakdown": "গত {days} দিনে {summary}",
+  "hostAdminOsPatchOfflineNotice": "Host Admin ডেমন সক্রিয় নয়। ব্রাউজার থেকে প্যাচিং ও অফলাইন ম্যানিফেস্ট রপ্তানি নিষ্ক্রিয় রয়েছে — Ubuntu হোস্টে oscar-ctl host os-patch চালান অথবা oscar-host-admin.service চালু করুন।"
 }

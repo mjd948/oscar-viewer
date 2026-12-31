@@ -29,6 +29,8 @@ import {
     setAdjudicatedEventId,
     setSelectedEvent,
 } from "@/lib/state/EventDataSlice";
+import {setEventData} from "@/lib/state/EventDetailsSlice";
+import {setEventPreviewData} from "@/lib/state/EventPreviewSlice";
 import {useAppDispatch} from "@/lib/state/Hooks";
 import {RootState} from "@/lib/state/Store";
 import {selectLaneMap} from "@/lib/state/OSCARLaneSlice";
@@ -92,6 +94,12 @@ export default function AdjudicationDetail(props: AdjudicationDetailProps) {
     const [spectroscopicRefreshNonce, setSpectroscopicRefreshNonce] = useState(0);
     const spectroscopicTimersRef = useRef<number[]>([]);
 
+    const onLoggedAdjudicationsChangeRef = useRef(props.onLoggedAdjudicationsChange);
+    onLoggedAdjudicationsChangeRef.current = props.onLoggedAdjudicationsChange;
+    const handleLoggedAdjudicationsChange = useCallback((entries: AdjudicationData[]) => {
+        setLoggedAdjudications(entries);
+        onLoggedAdjudicationsChangeRef.current?.(entries);
+    }, []);
     const notify = useCallback((message: string, status: "success" | "error" | "info") => {
         setAdjSnackMsg(message);
         setColorStatus(status);
@@ -367,9 +375,16 @@ export default function AdjudicationDetail(props: AdjudicationDetailProps) {
             if (!updatedEvent) return;
             markSessionCachedEventAdjudicated(adjData.occupancyObsId, adjData.adjudicationCode?.code);
             notify(t("adjudicationSuccessful", {occupancyId: props.event.occupancyCount}), "success");
+            const submittedSnapshot = cloneAdjudicationData(adjData);
+            if (!submittedSnapshot.secondaryInspectionStatus) {
+                submittedSnapshot.secondaryInspectionStatus = "NONE";
+            }
             dispatch(setSelectedEvent(updatedEvent));
+            dispatch(setEventData(updatedEvent));
+            dispatch(setEventPreviewData(updatedEvent));
             dispatch(setAdjudicatedEventId(updatedEvent.id));
             dispatch(dismissAlarmBannerEvent(adjData.occupancyObsId || String(updatedEvent.id)));
+            props.onAdjudicationSubmitted?.(updatedEvent, submittedSnapshot);
             broadcastLocalAdjudication(adjData.occupancyObsId, {
                 laneName: props.event.laneId,
                 laneUid: laneUid ?? null,
@@ -473,7 +488,8 @@ export default function AdjudicationDetail(props: AdjudicationDetailProps) {
                 loggedAdjudications={loggedAdjudications}
                 shouldFetchLogs={shouldFetchLogs}
                 onFetchLogsComplete={() => setShouldFetchLogs(false)}
-                onAdjudicationsChange={setLoggedAdjudications}
+                onAdjudicationsChange={handleLoggedAdjudicationsChange}
+                onAdjudicationsLoadingChange={props.onLoggedAdjudicationsLoadingChange}
             />
 
             <EvidenceCollectionPanel
@@ -571,6 +587,7 @@ export default function AdjudicationDetail(props: AdjudicationDetailProps) {
                 onLinkUff={(uuid) => void uffCorrelation.handleLinkSmbUffToAdjudication(uuid)}
             />
 
+            <div ref={props.adjudicationFormRef}>
             <AdjudicationSubmissionForm
                 event={props.event}
                 language={language}
@@ -627,6 +644,7 @@ export default function AdjudicationDetail(props: AdjudicationDetailProps) {
                 adjSnackMsg={adjSnackMsg}
                 colorStatus={colorStatus}
             />
+            </div>
 
             {vehicleCorrelation.openVehicleComparison && vehicleCorrelation.effectiveCorrelationVehicleId && (
                 <VehiclePassComparisonDialog
@@ -678,6 +696,8 @@ export default function AdjudicationDetail(props: AdjudicationDetailProps) {
                             : undefined
                     }
                     linkingAdjudication={Boolean(uffCorrelation.linkingUffUuid)}
+                    correlatedMatches={uffCorrelation.correlatedUffMatches}
+                    onSelectUffUuid={(uuid) => uffCorrelation.setViewerTarget({open: true, uffUuid: uuid})}
                 />
             )}
         </Stack>

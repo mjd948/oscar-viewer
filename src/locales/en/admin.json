@@ -32,7 +32,21 @@
       "uff": "Cargo NII (WCO UFF)",
       "diagnostics": "Predictive Maintenance",
       "sop": "Organization SOP"
-    }
+    },
+    "ocrActiveCardTitle": "Active OCR Engine & Plate Rules",
+    "ocrEngineLabel": "Engine",
+    "ocrPackageLabel": "Package",
+    "ocrPlateRulesLabel": "Plate Filter Rules",
+    "ocrFastRoiLabel": "Fast Oriented ROI + PARSeq Pass",
+    "ocrFastRoiEnabled": "Enabled",
+    "ocrFastRoiStandardOnly": "Standard DBNet Only",
+    "ocrActiveModelFilesLabel": "Active Model Files",
+    "ocrDownloadStarterPackBtn": "Download Starter Pack (.zip)",
+    "ocrUploadCardTitle": "Upload Compliant OCR Model Pack or SPI Engine",
+    "ocrUploadHint": "Drop a Data-Only ONNX + plate-rules.json pack (.zip/.tar.gz), standalone plate-rules.json, or an OcrEngine SPI .jar (max 256 MiB).",
+    "ocrSpecSummary": "Compliant OCR Model & Rule Pack Specification",
+    "ocrSpecBody": "Include `manifest.json`, optional regional `plate-rules.json` (Unicode Cyrillic/Greek/Arabic or numeric plates), and ONNX weights (`det.onnx`, `rec.onnx`, `dict.txt`). Omitted ONNX files automatically inherit OSCAR’s shipped models when `inheritBuiltinModels: true`.",
+    "ocrSpecExampleAria": "OCR plate-rules.json example"
   },
   "diagnosticsExtension": {
     "statusCardTitle": "Active Predictive Maintenance Rules & Advisors",
@@ -437,7 +451,9 @@
     "copiedStatus": "Copied",
     "fieldStep1": "1. Click \"Safely Eject USB Drive\" above and wait for the green SAFE TO UNPLUG banner.",
     "fieldStep2": "2. Unplug the USB NVMe SSD, connect it to your laptop, and run COPY-TO-ANOTHER-DRIVE.bat (Windows) or ./copy-to-another-drive.sh (macOS/Linux) to copy only new daily packs.",
-    "fieldStep3": "3. Plug the USB NVMe SSD back into the OSCAR USB 3.x port; OSCAR automatically pulls in everything recorded while the drive was away."
+    "fieldStep3": "3. Plug the USB NVMe SSD back into the OSCAR USB 3.x port; OSCAR automatically pulls in everything recorded while the drive was away.",
+    "watcherInactiveDisabledHint": "Host USB backup watcher is not active.",
+    "recoveryKeyMissingHint": "No off-site recovery key is present on this host yet."
   },
   "systemUpdate": {
     "cardTitle": "Zero-Login GitHub & Offline System Update",
@@ -1047,6 +1063,9 @@
     "configSavedInitializingNotice": "Configuration saved. Device connection is still initializing — status will refresh automatically.",
     "configSavedDeviceOfflineNotice": "Configuration saved, but one or more devices are currently offline.",
     "uniqueIdOptionalLabel": "Unique ID (optional)",
-    "uniqueIdOptionalPlaceholder": "Auto-generated if left blank"
+    "uniqueIdOptionalPlaceholder": "Auto-generated if left blank",
+    "dangerZoneLaneAutoDeleteSubtitle": "Delete Data on Lane Removal is ENABLED — removing this lane will permanently delete its stored lane data. Turn it off first if you want to preserve historical records.",
+    "dangerRetireLaneAutoDeleteDesc": "Delete Data on Lane Removal is ENABLED for this lane. Removing it will permanently delete stored lane data — turn off that option and save first to preserve historical records.",
+    "retireLaneAutoDeleteWarning": "Delete Data on Lane Removal is ENABLED — removing this lane will permanently delete its stored lane data. Turn it off first if you want to preserve historical records."
   }
 }

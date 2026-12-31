@@ -1,10 +1,11 @@
 "use client";
 
 import React, {useEffect, useRef} from "react";
-import {Box, Grid, Typography} from "@mui/material";
+import {Box, Grid, Typography, useTheme} from "@mui/material";
 import {Chart, registerables} from "chart.js";
 import {AlarmTransferPayload, CompactAlarmSeries} from "@/lib/data/oscar/AlarmQrTransfer";
 import {useLanguage} from "@/app/contexts/LanguageContext";
+import {applyChartThemeToOptions, syncChartInstanceTheme} from "@/app/utils/chartTheme";
 
 Chart.register(...registerables);
 
@@ -33,8 +34,13 @@ const plotAreaDatasetPlugin = {
 
 export default function AlarmTransferCharts({payload}: {payload: AlarmTransferPayload}) {
     const {t} = useLanguage();
+    const theme = useTheme();
+    const paletteMode = theme.palette.mode;
+    const paletteModeRef = useRef(paletteMode);
+    paletteModeRef.current = paletteMode;
     const gammaCanvas = useRef<HTMLCanvasElement>(null);
     const neutronCanvas = useRef<HTMLCanvasElement>(null);
+    const chartsRef = useRef<Chart[]>([]);
 
     useEffect(() => {
         const charts: Chart[] = [];
@@ -70,7 +76,7 @@ export default function AlarmTransferCharts({payload}: {payload: AlarmTransferPa
                     ],
                 },
                 plugins: [plotAreaDatasetPlugin],
-                options: {
+                options: applyChartThemeToOptions({
                     parsing: false,
                     animation: false,
                     responsive: true,
@@ -79,7 +85,7 @@ export default function AlarmTransferCharts({payload}: {payload: AlarmTransferPa
                         y: {title: {display: true, text: "CPS"}},
                     },
                     plugins: {title: {display: true, text: t("gammaChart")}},
-                },
+                }, paletteModeRef.current),
             }));
         }
 
@@ -100,7 +106,7 @@ export default function AlarmTransferCharts({payload}: {payload: AlarmTransferPa
                     ],
                 },
                 plugins: [plotAreaDatasetPlugin],
-                options: {
+                options: applyChartThemeToOptions({
                     parsing: false,
                     animation: false,
                     responsive: true,
@@ -109,11 +115,19 @@ export default function AlarmTransferCharts({payload}: {payload: AlarmTransferPa
                         y: {title: {display: true, text: "CPS"}, ticks: {stepSize: 1}},
                     },
                     plugins: {title: {display: true, text: t("neutronChart")}},
-                },
+                }, paletteModeRef.current),
             }));
         }
-        return () => charts.forEach(chart => chart.destroy());
+        chartsRef.current = charts;
+        return () => {
+            charts.forEach(chart => chart.destroy());
+            chartsRef.current = [];
+        };
     }, [payload, t]);
+
+    useEffect(() => {
+        chartsRef.current.forEach(chart => syncChartInstanceTheme(chart, paletteMode));
+    }, [paletteMode]);
 
     return (
         <Box sx={{width: "100%"}}>

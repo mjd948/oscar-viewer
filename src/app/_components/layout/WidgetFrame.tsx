@@ -11,11 +11,29 @@ import {Box, IconButton, Paper, Tooltip, Typography} from "@mui/material";
 import SettingsRoundedIcon from "@mui/icons-material/SettingsRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import DragIndicatorRoundedIcon from "@mui/icons-material/DragIndicatorRounded";
-import {WidgetInstance} from "@/lib/layout/PageConfigTypes";
+import {AlarmStatsVisualization, AlarmStatsWidgetConfig, WidgetInstance} from "@/lib/layout/PageConfigTypes";
 import {WIDGET_REGISTRY} from "./WidgetRegistry";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 
 export const WIDGET_HEADER_HEIGHT = 28;
+
+const ALARM_STATS_VIZ_TITLE_KEYS: Record<AlarmStatsVisualization, string> = {
+    'rate-trend': 'vizRateTrend',
+    'adjudication-time': 'vizAdjudicationTime',
+    'lane-comparison': 'vizLaneComparison',
+    'lane-stack': 'vizLaneStack',
+    'time-profile': 'vizTimeProfile',
+};
+
+export function resolveDefaultWidgetTitleKey(widget: WidgetInstance): string {
+    if (widget.type === 'alarm-stats') {
+        const viz = (widget.config as AlarmStatsWidgetConfig | undefined)?.visualization;
+        if (viz && viz in ALARM_STATS_VIZ_TITLE_KEYS) {
+            return ALARM_STATS_VIZ_TITLE_KEYS[viz];
+        }
+    }
+    return WIDGET_REGISTRY[widget.type]?.titleKey ?? widget.type;
+}
 
 interface WidgetFrameProps {
     widget: WidgetInstance;
@@ -32,7 +50,7 @@ interface WidgetFrameProps {
 export default function WidgetFrame({widget, editMode, onConfigure, onRemove, children}: WidgetFrameProps) {
     const {t} = useLanguage();
     const entry = WIDGET_REGISTRY[widget.type];
-    const title = widget.title || t(entry?.titleKey ?? widget.type);
+    const title = widget.title || t(resolveDefaultWidgetTitleKey(widget));
 
     return (
         <Paper

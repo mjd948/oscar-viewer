@@ -16,11 +16,23 @@ dialog.oscar-update-dialog {
     background-color: var(--upd-bg);
     color: var(--upd-fg);
     box-shadow: 0 24px 48px rgba(0, 0, 0, 0.42);
-    color-scheme: light dark;
+    color-scheme: inherit;
+}
+
+:root[data-color-scheme="light"] dialog.oscar-update-dialog {
+    color-scheme: light;
+    --upd-bg: var(--upd-bg-light);
+    --upd-fg: var(--upd-fg-light);
+}
+
+:root[data-color-scheme="dark"] dialog.oscar-update-dialog {
+    color-scheme: dark;
+    --upd-bg: var(--upd-bg-dark);
+    --upd-fg: var(--upd-fg-dark);
 }
 
 @media (prefers-color-scheme: dark) {
-    dialog.oscar-update-dialog {
+    :root:not([data-color-scheme="light"]) dialog.oscar-update-dialog {
         --upd-bg: var(--upd-bg-dark);
         --upd-fg: var(--upd-fg-dark);
     }

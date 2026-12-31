@@ -97,6 +97,45 @@ export default function FleetHealthMatrixHeatmap({
 
     const offset = Math.max(0, days.length - visibleDays.length);
 
+    const rowBreakdown = useMemo(() => {
+        let lanes = 0;
+        let mobile = 0;
+        let hosts = 0;
+        for (const row of rows) {
+            const dest = classifyDiagnosticTarget({
+                targetUid: row.targetUid,
+                targetLabel: row.label,
+                domain: row.domain,
+                equipmentFamily: row.equipmentFamily,
+            });
+            if (dest === "lane") lanes += 1;
+            else if (dest === "fleet") mobile += 1;
+            else if (dest === "infrastructure") hosts += 1;
+            else lanes += 1;
+        }
+        return {lanes, mobile, hosts};
+    }, [rows]);
+
+    const matrixSubtitle = useMemo(() => {
+        if (rowBreakdown.mobile === 0 && rowBreakdown.hosts === 0) {
+            return t("diagFleetMatrixSubtitle", {lanes: rowBreakdown.lanes, days: visibleDays.length});
+        }
+        const parts: string[] = [];
+        if (rowBreakdown.lanes > 0) {
+            parts.push(t("healthPostureFleetLanes", {count: rowBreakdown.lanes}));
+        }
+        if (rowBreakdown.mobile > 0) {
+            parts.push(t("healthPostureFleetMobile", {count: rowBreakdown.mobile}));
+        }
+        if (rowBreakdown.hosts > 0) {
+            parts.push(t("healthPostureFleetHost", {count: rowBreakdown.hosts}));
+        }
+        return t("diagFleetMatrixSubtitleBreakdown", {
+            summary: parts.join(" · "),
+            days: visibleDays.length,
+        });
+    }, [rowBreakdown, t, visibleDays.length]);
+
     if (rows.length === 0 || visibleDays.length === 0) {
         return null;
     }
@@ -148,10 +187,13 @@ export default function FleetHealthMatrixHeatmap({
                             }}>
                                 {t("diagFleetMatrixTitle")}
                             </Typography>
-                            <Typography variant="caption" sx={{
-                                color: "text.secondary"
-                            }}>
-                                {t("diagFleetMatrixSubtitle", {lanes: rows.length, days: visibleDays.length})}
+                            <Typography
+                                variant="caption"
+                                data-testid="fleet-health-matrix-subtitle"
+                                sx={{
+                                    color: "text.secondary"
+                                }}>
+                                {matrixSubtitle}
                             </Typography>
                         </Box>
                     </Stack>

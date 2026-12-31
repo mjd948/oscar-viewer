@@ -91,7 +91,7 @@
   "diagHostSparePct": "{pct}% 备用块",
   "diagHostCpuThermal": "CPU 温度",
   "diagHostThrottles": "{count} 次降频",
-  "diagHostDiskForecast": "磁盘容量预测",
+  "diagHostDiskForecast": "归档磁盘容量预测",
   "diagHostDaysTo85": "{days} 天达 85%",
   "diagHostBackupAge": "已验证备份龄期",
   "diagHostNicSpeed": "网卡链路速率",
@@ -1097,7 +1097,7 @@
   "storageMaintLastSuccess": "上次正常周期：{time}",
   "storageMaintConsecutiveFailures": "连续失败：{count} 次（{threshold} 次触发告警）",
   "storageMaintLowDiskDeferral": "因可用磁盘空间不足而推迟（可用 {free}；需要 {required}）",
-  "storageMaintPressureTier": "层级：{tier}（已用 {pct}%）",
+  "storageMaintPressureTier": "层级：{tier}（媒体存储卷：已用 {pct}%）",
   "storageMaintSkippedEntries": "已跳过不可读媒体集：{count}",
   "storageMaintSelfHealedShards": "已自动修复重复分片：{count}",
   "diagHostBootSpace": "/boot 分区可用空间",
@@ -1138,5 +1138,7 @@
   "hostAdminOsPatchConfirmBody": "OSCAR 查验将有序暂停约 2 至 5 分钟，期间执行 PostgreSQL CHECKPOINT、安装已验证的 Ubuntu/Docker 安全更新并恢复 Docker 锁定。UPS 电池供电时自动阻止。",
   "hostAdminOsPatchConfirmRebootNote": "若内核或系统库需要重启，服务器将受控重启并在开机后自动校验容器健康。",
   "hostAdminOsPatchConfirmNoRebootNote": "补丁完成后将自动重启 OSCAR 容器而不重启宿主机（若需内核重启可稍后安排）。",
-  "hostAdminOsPatchConfirmBtn": "应用系统更新"
+  "hostAdminOsPatchConfirmBtn": "应用系统更新",
+  "diagFleetMatrixSubtitleBreakdown": "过去 {days} 天内的 {summary}",
+  "hostAdminOsPatchOfflineNotice": "Host Admin 后台服务未运行。浏览器端打补丁与离线清单导出已禁用——请在 Ubuntu 主机上运行 oscar-ctl host os-patch 或启动 oscar-host-admin.service。"
 }

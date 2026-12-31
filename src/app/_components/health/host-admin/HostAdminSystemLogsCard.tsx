@@ -67,6 +67,8 @@ export interface HostAdminSystemLogsCardProps {
     logsResult: HostAdminTaskResult | undefined;
     showWslVhdxCompact?: boolean;
     showLinuxOsPatch?: boolean;
+    linuxOsPatchOfflineFallback?: boolean;
+    linuxOsPatchActionsDisabled?: boolean;
     hostSnapshot?: HostHealthSnapshot | null;
     wslVhdxCompactResult?: HostAdminTaskResult | undefined;
     osPatchCheckResult?: HostAdminTaskResult | undefined;
@@ -90,6 +92,8 @@ export default function HostAdminSystemLogsCard({
     logsResult,
     showWslVhdxCompact = false,
     showLinuxOsPatch = false,
+    linuxOsPatchOfflineFallback = false,
+    linuxOsPatchActionsDisabled,
     hostSnapshot,
     wslVhdxCompactResult,
     osPatchCheckResult,
@@ -110,6 +114,7 @@ export default function HostAdminSystemLogsCard({
     const [osPatchAckTpm2, setOsPatchAckTpm2] = React.useState<boolean>(false);
     const [osPatchWaitSeconds, setOsPatchWaitSeconds] = React.useState<number>(600);
 
+    const effectiveOsPatchDisabled = linuxOsPatchActionsDisabled ?? actionsDisabled;
     const hostBootFreeLabel = formatCompactBytes(hostSnapshot?.hostBootFreeBytes, intlLocale);
     const tpm2LuksActive = hostSnapshot?.hostOsTpm2LuksActive === true
         || Boolean((osPatchCheckResult?.data as Record<string, unknown> | undefined)?.tpm2BootloaderWarning);
@@ -213,7 +218,11 @@ export default function HostAdminSystemLogsCard({
             id={`${idPrefix}-sec-host`}
             testId="host-admin-host-section"
             title={t('hostAdminHostSectionTitle')}
-            description={t('hostAdminHostSectionDesc')}
+            description={
+                showLinuxOsPatch
+                    ? `${t('hostAdminHostSectionDesc')} · ${t('hostAdminOsPatchTitle')}`
+                    : t('hostAdminHostSectionDesc')
+            }
             icon={<TerminalRoundedIcon color="primary" fontSize="small" aria-hidden="true" />}
             expanded={expanded}
             onToggle={onToggle}
@@ -538,6 +547,15 @@ export default function HostAdminSystemLogsCard({
                                 }}>
                                 {t('hostAdminOsPatchDesc')}
                             </Typography>
+                            {linuxOsPatchOfflineFallback && (
+                                <Alert
+                                    severity="info"
+                                    sx={{ mb: 1.25 }}
+                                    data-testid="host-admin-os-patch-offline-notice"
+                                >
+                                    {t('hostAdminOsPatchOfflineNotice')}
+                                </Alert>
+                            )}
                             <Stack
                                 direction="row"
                                 spacing={0.75}
@@ -612,7 +630,7 @@ export default function HostAdminSystemLogsCard({
                                         <Checkbox
                                             size="small"
                                             checked={osPatchIncludeDocker}
-                                            disabled={actionsDisabled}
+                                            disabled={effectiveOsPatchDisabled}
                                             onChange={(e) => setOsPatchIncludeDocker(e.target.checked)}
                                             data-testid="host-admin-os-patch-docker-cb"
                                         />
@@ -624,7 +642,7 @@ export default function HostAdminSystemLogsCard({
                                         <Checkbox
                                             size="small"
                                             checked={osPatchRebootIfRequired}
-                                            disabled={actionsDisabled}
+                                            disabled={effectiveOsPatchDisabled}
                                             onChange={(e) => setOsPatchRebootIfRequired(e.target.checked)}
                                             data-testid="host-admin-os-patch-reboot-cb"
                                         />
@@ -637,7 +655,7 @@ export default function HostAdminSystemLogsCard({
                                             <Checkbox
                                                 size="small"
                                                 checked={osPatchAckTpm2}
-                                                disabled={actionsDisabled}
+                                                disabled={effectiveOsPatchDisabled}
                                                 onChange={(e) => setOsPatchAckTpm2(e.target.checked)}
                                                 data-testid="host-admin-os-patch-ack-tpm2-cb"
                                             />
@@ -656,7 +674,7 @@ export default function HostAdminSystemLogsCard({
                                     type="button"
                                     size="small"
                                     variant="outlined"
-                                    disabled={actionsDisabled}
+                                    disabled={effectiveOsPatchDisabled}
                                     onClick={() => void runAction('os-patch-check', { refreshApt: true })}
                                     data-testid="host-admin-os-patch-check-btn"
                                     sx={{ minBlockSize: 40 }}
@@ -667,7 +685,7 @@ export default function HostAdminSystemLogsCard({
                                     type="button"
                                     size="small"
                                     variant="outlined"
-                                    disabled={actionsDisabled}
+                                    disabled={effectiveOsPatchDisabled}
                                     onClick={() => void runAction('os-patch-export-manifest', {})}
                                     data-testid="host-admin-os-patch-export-btn"
                                     sx={{ minBlockSize: 40 }}
@@ -682,7 +700,7 @@ export default function HostAdminSystemLogsCard({
                                         labelId={`${idPrefix}-ospatch-wait-label`}
                                         label={t('hostAdminVhdxWaitLabel')}
                                         value={osPatchWaitSeconds}
-                                        disabled={actionsDisabled}
+                                        disabled={effectiveOsPatchDisabled}
                                         onChange={(e) => setOsPatchWaitSeconds(Number(e.target.value))}
                                         data-testid="host-admin-os-patch-wait-select"
                                     >
@@ -700,7 +718,7 @@ export default function HostAdminSystemLogsCard({
                                     size="small"
                                     variant="outlined"
                                     color="warning"
-                                    disabled={actionsDisabled || (tpm2LuksActive && osPatchRebootIfRequired && !osPatchAckTpm2)}
+                                    disabled={effectiveOsPatchDisabled || (tpm2LuksActive && osPatchRebootIfRequired && !osPatchAckTpm2)}
                                     onClick={handleRequestOsPatchApply}
                                     data-testid="host-admin-os-patch-apply-btn"
                                     sx={{ minBlockSize: 40 }}

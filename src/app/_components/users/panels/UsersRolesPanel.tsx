@@ -476,9 +476,15 @@ export default function UsersRolesPanel({
                                         </TableCell>
                                         <TableCell>{formatDateTime(u.lastLoginAt, locale)}</TableCell>
                                         <TableCell align="right">
-                                            <Stack direction="row" spacing={0.75} sx={{
-                                                justifyContent: "flex-end"
-                                            }}>
+                                            <Stack
+                                                direction="row"
+                                                spacing={0.5}
+                                                useFlexGap
+                                                sx={{
+                                                    justifyContent: "flex-end",
+                                                    flexWrap: "wrap",
+                                                }}
+                                            >
                                                 {/* A web sign-in invite is no use to a phone upload account. */}
                                                 {u.enabled && !uIsExternalSso && u.role !== 'mobile-ingest' && (
                                                     <Button

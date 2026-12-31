@@ -5,7 +5,54 @@
 
 import {IAlarmTableData, IDailyFileData, IEventTableData, INationalTableData} from "../../../../types/new-types";
 import AdjudicationData from "@/lib/data/oscar/adjudication/Adjudication";
+import {adjudicationCodeMarker} from "@/lib/data/oscar/adjudication/models/AdjudicationConstants";
 import {randomUUID} from "osh-js/source/core/utils/Utils";
+
+export type NormalizedSecondaryInspectionStatus = "NONE" | "REQUESTED" | "COMPLETED";
+
+export function normalizeSecondaryInspectionStatus(
+    value: string | null | undefined,
+): NormalizedSecondaryInspectionStatus | undefined {
+    const normalized = String(value ?? "").trim().toUpperCase();
+    if (normalized === "NONE" || normalized === "REQUESTED" || normalized === "COMPLETED") {
+        return normalized;
+    }
+    return undefined;
+}
+
+export function applyLocalAdjudicationToEvent(
+    event: EventTableData,
+    adjData: AdjudicationData,
+): EventTableData {
+    const updated = typeof event.clone === "function"
+        ? event.clone()
+        : (Object.assign(Object.create(Object.getPrototypeOf(event)), event) as EventTableData);
+    const existingIds = Array.isArray(event.adjudicatedIds) ? [...event.adjudicatedIds] : [];
+    const primaryMarker = adjData.commandId?.trim() || "adjudicated";
+    if (!existingIds.includes(primaryMarker)) {
+        existingIds.push(primaryMarker);
+    }
+    const code = adjData.adjudicationCode?.code;
+    if (typeof code === "number" && code > 0) {
+        const marker = adjudicationCodeMarker(code);
+        if (!existingIds.includes(marker)) {
+            existingIds.push(marker);
+        }
+        updated.adjudicatedCode = code;
+    }
+    updated.adjudicatedIds = existingIds;
+    updated.adjudicatedData = adjData;
+    updated.secondaryInspection = normalizeSecondaryInspectionStatus(adjData.secondaryInspectionStatus) ?? "NONE";
+    if (adjData.occupancyObsId && !updated.occupancyObsId) {
+        updated.occupancyObsId = adjData.occupancyObsId;
+    }
+    const trimmedVehicle = adjData.vehicleId?.trim();
+    if (trimmedVehicle) {
+        updated.vehicleId = trimmedVehicle;
+        updated.vehicleIdFromOcr = false;
+    }
+    return updated;
+}
 
 const priorityOrder = ["Gamma & Neutron", "Neutron", "Gamma"];
 
@@ -84,7 +131,7 @@ export class EventTableData implements IEventTableData {
         this.foiId = foiId;
         this.videoPaths = msgValue.videoPaths;
         this.adjudicatedIds = msgValue.adjudicatedIds;
-        this.secondaryInspection = this.setSecondaryStatus(msgValue.adjudicatedIds); //TODO: reference adjudicatedIds to get secondary status
+        this.secondaryInspection = this.setSecondaryStatus(msgValue.adjudicatedIds, this.adjudicatedData);
         this.parentNode = parentNode;
         this.isRS350 = isRS350;
     }
@@ -151,7 +198,14 @@ export class EventTableData implements IEventTableData {
         this.occupancyObsId = id;
     }
 
-    setSecondaryStatus(adjudicatedIds: string[]){
+    setSecondaryStatus(adjudicatedIds?: string[], adjudicatedData?: AdjudicationData | null) {
+        const explicit = normalizeSecondaryInspectionStatus(
+            adjudicatedData?.secondaryInspectionStatus ?? this.adjudicatedData?.secondaryInspectionStatus,
+        );
+        if (explicit) return explicit;
+        if (Array.isArray(adjudicatedIds) && adjudicatedIds.length > 0) {
+            return undefined;
+        }
         return "NONE";
     }
 }

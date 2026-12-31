@@ -73,6 +73,7 @@ export function isSyntheticAdjudicationMarker(id: string): boolean {
     const trimmed = String(id ?? "").trim();
     return trimmed === EML_NON_THREAT_MARKER
         || trimmed === EXTENDED_OCCUPANCY_GAMMA_MARKER
+        || trimmed === "adjudicated"
         || trimmed === "bulk-adjudicated"
         || parseAdjudicationCodeMarker(trimmed) !== null;
 }

@@ -31,6 +31,7 @@ import CheckCircleRounded from "@mui/icons-material/CheckCircleRounded";
 import ClearRounded from "@mui/icons-material/ClearRounded";
 import CompareArrowsRounded from "@mui/icons-material/CompareArrowsRounded";
 import DnsRounded from "@mui/icons-material/DnsRounded";
+import DownloadRounded from "@mui/icons-material/DownloadRounded";
 import ErrorRounded from "@mui/icons-material/ErrorRounded";
 import ExpandLessRounded from "@mui/icons-material/ExpandLessRounded";
 import ExpandMoreRounded from "@mui/icons-material/ExpandMoreRounded";
@@ -48,6 +49,8 @@ import WarningAmberRounded from "@mui/icons-material/WarningAmberRounded";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {useUpsStatusContext} from "@/app/contexts/UpsStatusContext";
 import {downloadSiteReference} from "@/lib/data/oscar/AdminApi";
+import {classifyDiagnosticTarget} from "@/lib/data/oscar/diagnosticsI18n";
+import {exportSupportBundle} from "@/lib/data/oscar/SupportDiagnostics";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
 import LaneWebRelayDialog from "@/app/_components/webrelay/LaneWebRelayDialog";
@@ -86,11 +89,6 @@ import {
     type UpsPowerStatus,
 } from "@/lib/data/oscar/UpsStatusApi";
 import {
-    fetchLaneWebRelayStatusSafe,
-    type LaneWebRelayStatusEntry,
-} from "@/lib/data/oscar/WebRelayApi";
-import {
-    OSCAR_SANDBOX_LANES_EVENT,
     OSCAR_SANDBOX_TELEMETRY_EVENT,
 } from "@/lib/data/oscar/TrainingSandboxApi";
 import type {DiagnosticSeverity} from "@/lib/data/oscar/SubsystemDiagnosticsApi";
@@ -207,14 +205,31 @@ export default function HealthPage() {
     const contextSession = dataSourceCtx?.currentSession ?? null;
     const tabIdPrefix = useId();
 
-    const {lanes, isLoading, thresholdMinutes} = useLaneHealth();
     const [now, setNow] = useState(Date.now());
     const [cachedSession, setCachedSession] = useState<OscarSessionInfo | null>(() => getCachedSessionInfo());
     const effectiveSession = cachedSession ?? contextSession;
-    const [isAdminOverride, setIsAdminOverride] = useState(false);
+    const sessionIsAdmin = Boolean(effectiveSession?.isAdmin);
+    const webRelayLabels = useMemo(
+        () => ({
+            primary: t("webrelayChipPrimary"),
+            ancillary: t("webrelayChipAncillary"),
+        }),
+        [t],
+    );
+    const {
+        lanes,
+        isLoading,
+        thresholdMinutes,
+        webRelayByLane,
+        applyWebRelayEntries,
+        webRelayIsAdmin,
+    } = useLaneHealth({
+        pollWebRelaysForAdmin: sessionIsAdmin,
+        webRelayLabels,
+    });
 
-    const isAdmin = Boolean(effectiveSession?.isAdmin || isAdminOverride);
-    const canAcknowledge = Boolean(effectiveSession?.isAdmin || effectiveSession?.canAdjudicate || isAdminOverride);
+    const isAdmin = Boolean(sessionIsAdmin || webRelayIsAdmin);
+    const canAcknowledge = Boolean(effectiveSession?.isAdmin || effectiveSession?.canAdjudicate || webRelayIsAdmin);
     const hasSession = Boolean(effectiveSession);
 
     const nextTabParam = nextSearchParams?.get("tab") ?? null;
@@ -226,14 +241,14 @@ export default function HealthPage() {
     const [issuesLaneFilter, setIssuesLaneFilter] = useState<string | null>(null);
     const [includeDismissed, setIncludeDismissed] = useState(false);
 
-    const [webRelayByLane, setWebRelayByLane] = useState<Map<string, LaneWebRelayStatusEntry>>(new Map());
     const [webRelayDialogOpen, setWebRelayDialogOpen] = useState(false);
     const [webRelayDialogLane, setWebRelayDialogLane] = useState<string | undefined>(undefined);
     const [fleetBenchmarkExpanded, setFleetBenchmarkExpanded] = useState(false);
     const [gatewayTlsStatus, setGatewayTlsStatus] = useState<GatewayTlsStatus | null>(null);
     const [localUpsStatus, setLocalUpsStatus] = useState<UpsPowerStatus | null>(null);
     const [exportingSiteRef, setExportingSiteRef] = useState(false);
-    const [siteRefFeedback, setSiteRefFeedback] = useState<{severity: "success" | "error"; message: string} | null>(null);
+    const [exportingSupportBundle, setExportingSupportBundle] = useState(false);
+    const [siteRefFeedback, setSiteRefFeedback] = useState<{severity: "success" | "warning" | "error"; message: string} | null>(null);
 
     const upsStatus = upsCtx.provided ? upsCtx.upsStatus : localUpsStatus;
 
@@ -410,82 +425,9 @@ export default function HealthPage() {
         });
     }, []);
 
-    const applyWebRelayEntries = useCallback((entries: LaneWebRelayStatusEntry[]) => {
-        const next = new Map<string, LaneWebRelayStatusEntry>();
-        for (const entry of entries) {
-            if (entry.laneName) {
-                next.set(entry.laneName, entry);
-            }
-        }
-        setWebRelayByLane(next);
-    }, []);
-
-    const anyLaneHasWebRelayKeyword = useMemo(
-        () => lanes.some((lane) => Boolean(lane.webRelayConfigured)),
-        [lanes],
-    );
-
-    useEffect(() => {
-        if (!isAdmin && !anyLaneHasWebRelayKeyword) {
-            return;
-        }
-        let active = true;
-        const controller = new AbortController();
-        const pollWebRelays = async () => {
-            const payload = await fetchLaneWebRelayStatusSafe({signal: controller.signal});
-            if (!active || !payload) return;
-            if (payload.isAdmin) {
-                setIsAdminOverride(true);
-            }
-            applyWebRelayEntries(payload.lanes ?? []);
-        };
-        void pollWebRelays();
-        const interval = window.setInterval(() => {
-            void pollWebRelays();
-        }, 30_000);
-        const onSandboxMutated = () => {
-            void pollWebRelays();
-        };
-        window.addEventListener(OSCAR_SANDBOX_LANES_EVENT, onSandboxMutated);
-        window.addEventListener(OSCAR_SANDBOX_TELEMETRY_EVENT, onSandboxMutated);
-        return () => {
-            active = false;
-            controller.abort();
-            window.clearInterval(interval);
-            window.removeEventListener(OSCAR_SANDBOX_LANES_EVENT, onSandboxMutated);
-            window.removeEventListener(OSCAR_SANDBOX_TELEMETRY_EVENT, onSandboxMutated);
-        };
-    }, [anyLaneHasWebRelayKeyword, applyWebRelayEntries, isAdmin]);
-
-    const mergedLanes = useMemo(() => {
-        if (webRelayByLane.size === 0) return lanes;
-        return lanes.map((lane) => {
-            const wr = webRelayByLane.get(lane.laneName);
-            if (!wr || !wr.enabled) return lane;
-            const chips: ComponentHealth[] = [
-                {
-                    id: `${lane.laneName}-webrelay-primary`,
-                    label: `${t("webrelayChipPrimary")} (${wr.mode})`,
-                    state: wr.primaryOnline ? "online" : "offline",
-                },
-            ];
-            if (wr.ancillaryEnabled) {
-                chips.push({
-                    id: `${lane.laneName}-webrelay-ancillary`,
-                    label: t("webrelayChipAncillary"),
-                    state: wr.ancillaryOnline ? "online" : "offline",
-                });
-            }
-            return {
-                ...lane,
-                webRelays: chips,
-            };
-        });
-    }, [lanes, t, webRelayByLane]);
-
     const laneRows = useMemo(
-        () => deriveLaneHealthRows(mergedLanes, now, thresholdMinutes),
-        [mergedLanes, now, thresholdMinutes],
+        () => deriveLaneHealthRows(lanes, now, thresholdMinutes),
+        [lanes, now, thresholdMinutes],
     );
     const summary = useMemo(() => summarizeLaneHealth(laneRows), [laneRows]);
 
@@ -653,13 +595,40 @@ export default function HealthPage() {
             || diagnosticsData.backfill.state === "FAILED"),
     );
 
+    const matrixCounts = useMemo(() => {
+        const matrixRows = diagnosticsData?.fleetMatrix?.rows;
+        if (!Array.isArray(matrixRows)) {
+            return null;
+        }
+        let lanes = 0;
+        let mobile = 0;
+        let hosts = 0;
+        for (const row of matrixRows) {
+            const dest = classifyDiagnosticTarget({
+                targetUid: row.targetUid,
+                targetLabel: row.label,
+                domain: row.domain,
+                equipmentFamily: row.equipmentFamily,
+            });
+            if (dest === "fleet") mobile += 1;
+            else if (dest === "infrastructure") hosts += 1;
+            else if (dest === "lane") lanes += 1;
+        }
+        return {lanes, mobile, hosts};
+    }, [diagnosticsData?.fleetMatrix?.rows]);
+
     const mobileUnitCount = Math.max(
         diagnosticsData?.mobileUnits?.length ?? 0,
         laneRows.filter((lane) => lane.mobile).length,
+        matrixCounts?.mobile ?? 0,
     );
     const fleetLaneCount =
-        diagnosticsData?.fleetMatrix?.rows?.length ?? laneRows.filter((lane) => !lane.mobile).length;
+        matrixCounts !== null ? matrixCounts.lanes : laneRows.filter((lane) => !lane.mobile).length;
     const hostSnapshot = diagnosticsData?.hostSnapshot ?? null;
+    const fleetHostCount =
+        matrixCounts && matrixCounts.hosts > 0
+            ? matrixCounts.hosts
+            : (hostSnapshot?.available ? 1 : 0);
     const hasFleetContent = Boolean(
         (diagnosticsData?.fleetMatrix?.rows?.length ?? 0) > 0
         || (diagnosticsData?.mobileUnits?.length ?? 0) > 0,
@@ -899,6 +868,60 @@ export default function HealthPage() {
                         alignItems: "center",
                         flexWrap: "wrap"
                     }}>
+                    <Button
+                        type="button"
+                        variant="outlined"
+                        size="small"
+                        disabled={exportingSupportBundle}
+                        startIcon={
+                            exportingSupportBundle
+                                ? <CircularProgress size={14} color="inherit" aria-hidden="true"/>
+                                : <DownloadRounded aria-hidden="true"/>
+                        }
+                        onClick={() => {
+                            setExportingSupportBundle(true);
+                            const uniqueNodes: any[] = [];
+                            const seenNodeIds = new Set<string>();
+                            dataSourceCtx?.laneMapRef?.current?.forEach((entry: any) => {
+                                const node = entry?.parentNode;
+                                const key = node?.id ?? node?.address;
+                                if (node && key && !seenNodeIds.has(String(key))) {
+                                    seenNodeIds.add(String(key));
+                                    uniqueNodes.push(node);
+                                }
+                            });
+                            void exportSupportBundle({
+                                nodes: uniqueNodes,
+                                route: "/health/",
+                                stateSummary: {
+                                    configuredNodeCount: uniqueNodes.length,
+                                    activeViewKey: activeViewKey ?? null,
+                                    viewError: dataSourceCtx?.viewError ?? null,
+                                    authenticatedUserPresent: hasSession,
+                                },
+                            })
+                                .then((result) => {
+                                    setSiteRefFeedback({
+                                        severity: result.backendIncluded ? "success" : "warning",
+                                        message: result.backendIncluded
+                                            ? t("supportBundleExportSuccess", {file: result.fileName})
+                                            : t("supportBundleExportFallback", {file: result.fileName}),
+                                    });
+                                })
+                                .catch(() => {
+                                    setSiteRefFeedback({
+                                        severity: "error",
+                                        message: t("supportBundleExportError"),
+                                    });
+                                })
+                                .finally(() => {
+                                    setExportingSupportBundle(false);
+                                });
+                        }}
+                        data-testid="health-export-support-bundle-btn"
+                    >
+                        {t("exportSupportBundle")}
+                    </Button>
                     {isAdmin && (
                         <Button
                             type="button"
@@ -1225,6 +1248,15 @@ export default function HealthPage() {
                             label={t("healthPostureFleetMobile", {count: mobileUnitCount})}
                             sx={{height: 20, fontSize: "0.7rem"}}
                         />
+                        {fleetHostCount > 0 && (
+                            <Chip
+                                size="small"
+                                variant="outlined"
+                                label={t("healthPostureFleetHost", {count: fleetHostCount})}
+                                data-testid="health-posture-fleet-host-chip"
+                                sx={{height: 20, fontSize: "0.7rem"}}
+                            />
+                        )}
                     </Stack>
                 </Box>
 
@@ -1288,7 +1320,8 @@ export default function HealthPage() {
                             <Chip
                                 size="small"
                                 variant="outlined"
-                                label={t("healthPostureDiskPct", {pct: Math.round(hostSnapshot.diskUsedPct)})}
+                                label={t("healthPostureDiskPct", {pct: hostSnapshot.diskUsedPct.toFixed(1)})}
+                                data-testid="health-posture-archive-disk-chip"
                                 sx={{height: 20, fontSize: "0.7rem"}}
                             />
                         )}

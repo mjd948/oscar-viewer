@@ -280,7 +280,7 @@ describe("adjudication log source discovery", () => {
         } as any;
 
         cy.wrap(fetchOccupancyAdjudicationStatuses({
-            event: {occupancyObsId: "obs-44", occupancyCount: "44"},
+            event: {occupancyObsId: "obs-44", occupancyCount: "44", adjudicatedIds: ["adjudicated", "bulk-adjudicated"]},
             source,
             fetchImpl: fetchStub as any,
         })).then((entries: any[]) => {
@@ -291,6 +291,7 @@ describe("adjudication log source discovery", () => {
             expect(entries[1].feedback).to.equal("Second note");
             expect(searchStatus).not.to.have.been.called;
             expect(requestedUrls).to.have.length(3);
+            expect(requestedUrls.some((url) => url.includes("/commands/adjudicated/"))).to.equal(false);
         });
     });
 

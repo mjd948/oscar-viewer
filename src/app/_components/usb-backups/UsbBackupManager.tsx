@@ -14,6 +14,7 @@ import {
     Grid,
     Paper,
     Stack,
+    Tooltip,
     Typography,
 } from '@mui/material';
 import UsbRoundedIcon from '@mui/icons-material/UsbRounded';
@@ -71,6 +72,8 @@ interface UsbUiStrings {
     verifyDeepBtn: string;
     downloadKeyBtn: string;
     refreshDrivesBtn: string;
+    watcherInactiveDisabledHint: string;
+    recoveryKeyMissingHint: string;
     keyEscrowHint: string;
     keyDownloadedStatus: string;
     latestSnapshotHeading: string;
@@ -831,7 +834,7 @@ export default function UsbBackupManager({
                                 type="button"
                                 variant="contained"
                                 color="warning"
-                                disabled={!status?.configured || driveState !== 'ATTACHED' || jobBusy}
+                                disabled={!status?.agentActive || !status?.configured || driveState !== 'ATTACHED' || jobBusy}
                                 startIcon={<EjectRoundedIcon aria-hidden="true" />}
                                 onClick={() => runAction({ action: 'eject', noSync: false })}
                             >
@@ -843,6 +846,7 @@ export default function UsbBackupManager({
                                 variant="contained"
                                 color="success"
                                 disabled={
+                                    !status?.agentActive ||
                                     !status?.configured ||
                                     driveState === 'ATTACHED' ||
                                     jobBusy
@@ -857,7 +861,7 @@ export default function UsbBackupManager({
                                 type="button"
                                 variant="contained"
                                 color="primary"
-                                disabled={!status?.configured || driveState !== 'ATTACHED' || jobBusy}
+                                disabled={!status?.agentActive || !status?.configured || driveState !== 'ATTACHED' || jobBusy}
                                 startIcon={<SyncRoundedIcon aria-hidden="true" />}
                                 onClick={() => runAction({ action: 'sync', quiesce: false })}
                             >
@@ -867,7 +871,7 @@ export default function UsbBackupManager({
                             <Button
                                 type="button"
                                 variant="outlined"
-                                disabled={!status?.configured || driveState !== 'ATTACHED' || jobBusy}
+                                disabled={!status?.agentActive || !status?.configured || driveState !== 'ATTACHED' || jobBusy}
                                 startIcon={<VerifiedUserRoundedIcon aria-hidden="true" />}
                                 onClick={() => runAction({ action: 'verify', deep: false })}
                             >
@@ -877,22 +881,33 @@ export default function UsbBackupManager({
                             <Button
                                 type="button"
                                 variant="outlined"
-                                disabled={!status?.configured || driveState !== 'ATTACHED' || jobBusy}
+                                disabled={!status?.agentActive || !status?.configured || driveState !== 'ATTACHED' || jobBusy}
                                 startIcon={<VerifiedUserRoundedIcon aria-hidden="true" />}
                                 onClick={() => runAction({ action: 'verify', deep: true })}
                             >
                                 {copy.verifyDeepBtn}
                             </Button>
 
-                            <Button
-                                type="button"
-                                variant="outlined"
-                                disabled={jobBusy}
-                                startIcon={<RefreshRoundedIcon aria-hidden="true" />}
-                                onClick={() => runAction({ action: 'refresh-status' })}
+                            <Tooltip
+                                title={
+                                    !status?.agentActive
+                                        ? (copy.watcherInactiveDisabledHint || 'Host USB backup watcher is not active')
+                                        : ''
+                                }
                             >
-                                {copy.refreshDrivesBtn}
-                            </Button>
+                                <span style={{ display: 'inline-flex' }}>
+                                    <Button
+                                        type="button"
+                                        variant="outlined"
+                                        disabled={!status?.agentActive || jobBusy}
+                                        startIcon={<RefreshRoundedIcon aria-hidden="true" />}
+                                        onClick={() => runAction({ action: 'refresh-status' })}
+                                        data-testid="usb-rescan-ports-btn"
+                                    >
+                                        {copy.refreshDrivesBtn}
+                                    </Button>
+                                </span>
+                            </Tooltip>
                         </Stack>
 
                         <Divider sx={{ my: 2.25 }} />
@@ -909,16 +924,29 @@ export default function UsbBackupManager({
                             }}>
                                 {copy.keyEscrowHint}
                             </Typography>
-                            <Button
-                                type="button"
-                                variant="outlined"
-                                color="secondary"
-                                disabled={jobBusy}
-                                startIcon={<KeyRoundedIcon aria-hidden="true" />}
-                                onClick={handleDownloadKey}
+                            <Tooltip
+                                title={
+                                    !status?.agentActive
+                                        ? (copy.watcherInactiveDisabledHint || 'Host USB backup watcher is not active')
+                                        : !status?.backupKeyPresent
+                                            ? (copy.recoveryKeyMissingHint || 'No off-site recovery key present yet')
+                                            : ''
+                                }
                             >
-                                {copy.downloadKeyBtn}
-                            </Button>
+                                <span style={{ display: 'inline-flex' }}>
+                                    <Button
+                                        type="button"
+                                        variant="outlined"
+                                        color="secondary"
+                                        disabled={!status?.agentActive || !status?.backupKeyPresent || jobBusy}
+                                        startIcon={<KeyRoundedIcon aria-hidden="true" />}
+                                        onClick={handleDownloadKey}
+                                        data-testid="usb-download-key-btn"
+                                    >
+                                        {copy.downloadKeyBtn}
+                                    </Button>
+                                </span>
+                            </Tooltip>
                         </Stack>
                     </CardContent>
                 </Card>
@@ -932,7 +960,7 @@ export default function UsbBackupManager({
                             {copy.modeSectionTitle}
                         </Typography>
                         <Box component="form" onSubmit={handleSaveMode} sx={{ mt: 1.5 }}>
-                            <fieldset className="usb-mode-fieldset" disabled={!status?.configured || jobBusy}>
+                            <fieldset className="usb-mode-fieldset" disabled={!status?.agentActive || !status?.configured || jobBusy}>
                                 <legend>{copy.modeLegend}</legend>
                                 <Stack spacing={1.25}>
                                     <label className="usb-radio-card" htmlFor="usb-mode-continual">
@@ -1085,8 +1113,10 @@ export default function UsbBackupManager({
                         </Typography>
 
                         {(status?.candidateDrives.length || 0) === 0 ? (
-                            <Alert severity="warning" sx={{ mb: 1 }}>
-                                {copy.noCandidateDrives}
+                            <Alert severity={status?.agentActive ? "warning" : "info"} sx={{ mb: 1 }}>
+                                {status?.agentActive
+                                    ? copy.noCandidateDrives
+                                    : (copy.watcherInactiveDisabledHint || 'Host USB backup watcher is not active.')}
                             </Alert>
                         ) : (
                             <Stack spacing={2}>
@@ -1175,24 +1205,44 @@ export default function UsbBackupManager({
 
                                 <Box>
                                     {adoptWithoutFormat ? (
-                                        <Button
-                                            type="button"
-                                            variant="contained"
-                                            disabled={!selectedDevice || jobBusy}
-                                            onClick={handleAdoptWithoutFormat}
+                                        <Tooltip
+                                            title={
+                                                !status?.agentActive
+                                                    ? (copy.watcherInactiveDisabledHint || 'Host USB backup watcher is not active')
+                                                    : ''
+                                            }
                                         >
-                                            {copy.adoptDriveBtn}
-                                        </Button>
+                                            <span style={{ display: 'inline-flex' }}>
+                                                <Button
+                                                    type="button"
+                                                    variant="contained"
+                                                    disabled={!status?.agentActive || !selectedDevice || jobBusy}
+                                                    onClick={handleAdoptWithoutFormat}
+                                                >
+                                                    {copy.adoptDriveBtn}
+                                                </Button>
+                                            </span>
+                                        </Tooltip>
                                     ) : (
-                                        <Button
-                                            type="button"
-                                            variant="contained"
-                                            color="error"
-                                            disabled={!selectedDevice || jobBusy}
-                                            onClick={openFormatDialog}
+                                        <Tooltip
+                                            title={
+                                                !status?.agentActive
+                                                    ? (copy.watcherInactiveDisabledHint || 'Host USB backup watcher is not active')
+                                                    : ''
+                                            }
                                         >
-                                            {copy.openFormatDialogBtn}
-                                        </Button>
+                                            <span style={{ display: 'inline-flex' }}>
+                                                <Button
+                                                    type="button"
+                                                    variant="contained"
+                                                    color="error"
+                                                    disabled={!status?.agentActive || !selectedDevice || jobBusy}
+                                                    onClick={openFormatDialog}
+                                                >
+                                                    {copy.openFormatDialogBtn}
+                                                </Button>
+                                            </span>
+                                        </Tooltip>
                                     )}
                                 </Box>
                             </Stack>

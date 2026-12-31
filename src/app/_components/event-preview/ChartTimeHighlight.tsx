@@ -5,7 +5,7 @@
 'use client';
 
 import React, {useEffect, useMemo, useRef, useState} from "react";
-import {Alert, Box, Grid, Stack, ToggleButton, ToggleButtonGroup} from "@mui/material";
+import {Alert, Box, Grid, Stack, ToggleButton, ToggleButtonGroup, useTheme} from "@mui/material";
 import ChartJsView from "osh-js/source/core/ui/view/chart/ChartJsView.js";
 import ConSysApi from "osh-js/source/core/datasource/consysapi/ConSysApi.datasource";
 import annotationPlugin from 'chartjs-plugin-annotation';
@@ -33,6 +33,7 @@ import {
 } from "@/app/utils/ChartUtils";
 import {useLanguage} from '@/app/contexts/LanguageContext';
 import {getIntlLocale} from '@/app/utils/LocaleUtils';
+import {applyChartThemeToOptions, syncChartInstanceTheme} from "@/app/utils/chartTheme";
 
 
 type CurveLayers = {
@@ -50,6 +51,8 @@ type ChartTypes ={
 }
 
 type ChartMode = "total" | "gamma" | "neutron";
+type PreviewChannel = "gamma" | "neutron" | "both";
+const EMPTY_WAVEFORM_SETTLE_MS = 1800;
 
 const combinedGammaDetectorChartId = "event-gamma-detectors-combined";
 const combinedNeutronDetectorChartId = "event-neutron-detectors-combined";
@@ -129,6 +132,10 @@ export function syncChartDatasetLabels(
 
 export default function ChartTimeHighlight(props: ChartInterceptProps) {
     const {language, t} = useLanguage();
+    const theme = useTheme();
+    const paletteMode = theme.palette.mode;
+    const paletteModeRef = useRef(paletteMode);
+    paletteModeRef.current = paletteMode;
 
     const gammaChartViewRef = useRef<HTMLDivElement | null>(null);
     const nSigmaChartViewRef = useRef<HTMLDivElement | null>(null);
@@ -153,14 +160,28 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
     const detectorChartViewsRef = useRef<any[]>([]);
     const [mode, setMode] = useState<ChartMode>("total");
     const [detectorLayout, setDetectorLayout] = useState<DetectorPlotLayout>(() => getStoredDetectorPlotLayout());
+    const [gammaSampleCount, setGammaSampleCount] = useState(0);
+    const [neutronSampleCount, setNeutronSampleCount] = useState(0);
+    const [waveformSettled, setWaveformSettled] = useState(false);
+
+    const hasGammaDatasource = Boolean(props.datasources?.gamma);
+    const hasNeutronDatasource = Boolean(props.datasources?.neutron);
 
     const availableModes = useMemo<ChartMode[]>(() => {
-        if (props.eventData.status === "Gamma")
-            return ["total", "gamma"];
-        if (props.eventData.status === "Neutron")
-            return ["total", "neutron"];
-        return ["total", "gamma", "neutron"];
-    }, [props.eventData.status]);
+        const modes: ChartMode[] = ["total"];
+        if (hasGammaDatasource) modes.push("gamma");
+        if (hasNeutronDatasource) modes.push("neutron");
+        return modes;
+    }, [hasGammaDatasource, hasNeutronDatasource]);
+
+    const defaultPreviewChannel = useMemo<PreviewChannel>(() => {
+        if (!hasGammaDatasource && hasNeutronDatasource) return "neutron";
+        if (hasGammaDatasource && !hasNeutronDatasource) return "gamma";
+        if (props.eventData?.status === "Gamma") return "gamma";
+        if (props.eventData?.status === "Neutron") return "neutron";
+        return "both";
+    }, [hasGammaDatasource, hasNeutronDatasource, props.eventData?.status]);
+    const [previewChannel, setPreviewChannel] = useState<PreviewChannel>(defaultPreviewChannel);
 
     const gammaChartIds = useMemo(() => gammaDetectorChartIds, []);
     const neutronChartIds = useMemo(() => neutronDetectorChartIds, []);
@@ -191,6 +212,21 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
     }, [availableModes, mode]);
 
     useEffect(() => {
+        setPreviewChannel(defaultPreviewChannel);
+    }, [defaultPreviewChannel, eventIdentityKey]);
+
+    useEffect(() => {
+        setGammaSampleCount(0);
+        setNeutronSampleCount(0);
+        setWaveformSettled(false);
+        if (!hasGammaDatasource && !hasNeutronDatasource) return;
+        const timerId = window.setTimeout(() => {
+            setWaveformSettled(true);
+        }, EMPTY_WAVEFORM_SETTLE_MS);
+        return () => window.clearTimeout(timerId);
+    }, [eventIdentityKey, hasGammaDatasource, hasNeutronDatasource]);
+
+    useEffect(() => {
         if (!props.showDetectorModes) return;
 
         const labels = {time: t("time"), gamma: t("gamma"), neutron: t("neutron")};
@@ -216,7 +252,7 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                 destroyAfterMutation: false,
                 refreshRate: 0,
                 datasetOptions: DETECTOR_DATASET_OPTIONS,
-                options: {
+                options: applyChartThemeToOptions({
                     interaction: {
                         mode: "index" as const,
                         intersect: false,
@@ -237,9 +273,10 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                         x: detectorTimeScale(),
                         y: {title: {display: true, text: yAxisLabel}, position: "left" as const},
                     },
-                },
+                }, paletteModeRef.current),
             });
             patchChartViewMultiCurveSync(view, true);
+            syncChartInstanceTheme(view, paletteModeRef.current);
             return [view];
         };
 
@@ -263,7 +300,7 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                     destroyAfterMutation: false,
                     refreshRate: 0,
                     datasetOptions: DETECTOR_DATASET_OPTIONS,
-                    options: {
+                    options: applyChartThemeToOptions({
                         plugins: {
                             title: {
                                 display: true,
@@ -277,9 +314,10 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                             x: detectorTimeScale(),
                             y: {title: {display: true, text: yAxisLabel}, position: "left" as const},
                         },
-                    },
+                    }, paletteModeRef.current),
                 });
                 patchChartViewMultiCurveSync(view, true);
+                syncChartInstanceTheme(view, paletteModeRef.current);
                 return [view];
             });
         };
@@ -401,9 +439,9 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
 
 
     useEffect(() => {
-        if (!props.eventData || !props.datasources?.gamma || !props.datasources?.neutron) return;
+        if (!props.eventData || (!props.datasources?.gamma && !props.datasources?.neutron)) return;
 
-        setHasNsigma(Boolean(props.datasources?.threshold && props?.latestGB != null));
+        setHasNsigma(Boolean(props.datasources?.gamma && props.datasources?.threshold && props?.latestGB != null));
 
         const init = async () => {
             const createdLayers = await createCurveLayers();
@@ -517,30 +555,13 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
     }
 
     function updateChartElIds(eventData: EventTableData): string[] {
-        let ids: string[] = [];
-        let gammaId: string;
-        let nsigmaId: string;
-        let neutronId: string
-
-        switch (eventData.status) {
-            case "Gamma":
-                gammaId = gammaChartBaseId + eventData.id + "-" + props.modeType;
-                nsigmaId = nsigmaChartBaseId + eventData.id + "-" + props.modeType;
-                ids.push(gammaId, nsigmaId);
-                break;
-            case "Neutron":
-                neutronId = neutronChartBaseId + eventData.id + "-" + props.modeType;
-                ids.push(neutronId);
-                break;
-            case "Gamma & Neutron":
-            case "None":
-                gammaId = gammaChartBaseId + eventData.id + "-" + props.modeType;
-                nsigmaId = nsigmaChartBaseId + eventData.id + "-" + props.modeType;
-                neutronId = neutronChartBaseId + eventData.id + "-" + props.modeType;
-                ids.push(gammaId, neutronId, nsigmaId);
-                break;
-            default:
-                break;
+        const ids: string[] = [];
+        if (hasGammaDatasource) {
+            ids.push(gammaChartBaseId + eventData.id + "-" + props.modeType);
+            ids.push(nsigmaChartBaseId + eventData.id + "-" + props.modeType);
+        }
+        if (hasNeutronDatasource) {
+            ids.push(neutronChartBaseId + eventData.id + "-" + props.modeType);
         }
         return ids;
     }
@@ -590,7 +611,7 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
             type: 'line',
             destroyAfterMutation: false,
             refreshRate: 0,
-            options: {
+            options: applyChartThemeToOptions({
                 scales: {
                     x: buildEventTimeScaleOptions(
                         props.eventData?.startTime,
@@ -605,9 +626,10 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                         beginAtZero: false
                     }
                 }
-            }
+            }, paletteModeRef.current)
         });
         patchChartViewMultiCurveSync(nsigmaChart, true);
+        syncChartInstanceTheme(nsigmaChart, paletteModeRef.current);
         if (nsigmaChart.ctx) {
             const axisText = String(nsigmaChart.chart?.options?.scales?.y?.title?.text ?? 'Nσ');
             nsigmaChart.ctx.setAttribute("role", "img");
@@ -642,7 +664,7 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                 type: 'line',
                 destroyAfterMutation: false,
                 refreshRate: 0,
-                options: {
+                options: applyChartThemeToOptions({
                     scales: {
                         x: buildEventTimeScaleOptions(
                             props.eventData?.startTime,
@@ -652,10 +674,13 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                         ),
                         y: {title: {display: true, text: t('gammaCpsAxis'), padding: 15}, beginAtZero: false}
                     }
-                }
+                }, paletteModeRef.current)
             });
 
-            patchChartViewMultiCurveSync(gammaChart, true);
+            patchChartViewMultiCurveSync(gammaChart, true, (count) => {
+                setGammaSampleCount((prev) => (count > prev ? count : prev));
+            });
+            syncChartInstanceTheme(gammaChart, paletteModeRef.current);
             if (gammaChart.ctx) {
                 const axisText = String(gammaChart.chart?.options?.scales?.y?.title?.text ?? t('gammaCpsAxis'));
                 gammaChart.ctx.setAttribute("role", "img");
@@ -680,7 +705,7 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                 type: 'line',
                 destroyAfterMutation: false,
                 refreshRate: 0,
-                options: {
+                options: applyChartThemeToOptions({
                     scales: {
                         x: buildEventTimeScaleOptions(
                             props.eventData?.startTime,
@@ -696,10 +721,13 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                             ticks: {stepSize: 1}
                         }
                     }
-                }
+                }, paletteModeRef.current)
             });
 
-            patchChartViewMultiCurveSync(neutronChart, true);
+            patchChartViewMultiCurveSync(neutronChart, true, (count) => {
+                setNeutronSampleCount((prev) => (count > prev ? count : prev));
+            });
+            syncChartInstanceTheme(neutronChart, paletteModeRef.current);
             if (neutronChart.ctx) {
                 const axisText = String(neutronChart.chart?.options?.scales?.y?.title?.text ?? t('neutronCpsAxis'));
                 neutronChart.ctx.setAttribute("role", "img");
@@ -712,6 +740,26 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
 
         renderNSigmaChartView(chartLayers, elementIds);
     };
+
+    const isPreviewMode = props.modeType === "preview";
+
+    useEffect(() => {
+        if (!isPreviewMode) return;
+        const timerId = window.setTimeout(() => {
+            chartViews.gamma?.chart?.resize?.();
+            chartViews.gamma?.chart?.update?.();
+            chartViews.neutron?.chart?.resize?.();
+            chartViews.neutron?.chart?.update?.();
+            chartViews.nsigma?.chart?.resize?.();
+            chartViews.nsigma?.chart?.update?.();
+        }, 0);
+        return () => window.clearTimeout(timerId);
+    }, [chartViews, isPreviewMode, previewChannel, toggleView]);
+
+    useEffect(() => {
+        totalChartViewsRef.current.forEach((view) => syncChartInstanceTheme(view, paletteMode));
+        detectorChartViewsRef.current.forEach((view) => syncChartInstanceTheme(view, paletteMode));
+    }, [paletteMode]);
 
     const handleToggle = (event: React.MouseEvent<HTMLElement>, newView: string | null) => {
         if (newView) setToggleView(newView);
@@ -769,32 +817,76 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
 
     }
 
+    const showGammaInTotals = hasGammaDatasource && (!isPreviewMode || previewChannel === "gamma" || previewChannel === "both");
+    const showNeutronInTotals = hasNeutronDatasource && (!isPreviewMode || previewChannel === "neutron" || previewChannel === "both");
+
+    const renderGammaSection = () => (
+        <Box sx={{display: showGammaInTotals ? "block" : "none"}}>
+            {renderToggleButtons()}
+            {renderGammaChart()}
+            {renderNSigmaChart()}
+        </Box>
+    );
+
+    const renderNeutronSection = () => (
+        <Box sx={{display: showNeutronInTotals ? "block" : "none"}}>
+            {renderNeutronChart()}
+        </Box>
+    );
+
+    const renderPreviewChannelSwitcher = () => {
+        if (!isPreviewMode || !hasGammaDatasource || !hasNeutronDatasource) return null;
+        return (
+            <Box sx={{display: "flex", justifyContent: "center", width: "100%"}}>
+                <ToggleButtonGroup
+                    size="small"
+                    exclusive
+                    value={previewChannel}
+                    onChange={(_event, next: PreviewChannel | null) => {
+                        if (next) setPreviewChannel(next);
+                    }}
+                    aria-label={t("chartPreviewChannelLabel")}
+                    data-testid="event-preview-channel-toggle"
+                >
+                    <ToggleButton value="gamma" data-testid="event-preview-channel-gamma" sx={{textTransform: "none", px: 1.25}}>
+                        {t("gamma")}
+                    </ToggleButton>
+                    <ToggleButton value="neutron" data-testid="event-preview-channel-neutron" sx={{textTransform: "none", px: 1.25}}>
+                        {t("neutron")}
+                    </ToggleButton>
+                    <ToggleButton value="both" data-testid="event-preview-channel-both" sx={{textTransform: "none", px: 1.25}}>
+                        {t("chartPreviewChannelBoth")}
+                    </ToggleButton>
+                </ToggleButtonGroup>
+            </Box>
+        );
+    };
+
+    const showEmptyWaveformNotice = waveformSettled
+        && (hasGammaDatasource || hasNeutronDatasource)
+        && (
+            (showGammaInTotals && showNeutronInTotals && gammaSampleCount === 0 && neutronSampleCount === 0)
+            || (showGammaInTotals && !showNeutronInTotals && gammaSampleCount === 0)
+            || (!showGammaInTotals && showNeutronInTotals && neutronSampleCount === 0)
+        );
+
     const renderChartsByStatus = () => {
-        switch (props.eventData.status) {
-            case "Gamma":
-                return (
-                    <>
-                        {renderToggleButtons()}
-                        {renderGammaChart()}
-                        {renderNSigmaChart()}
-                    </>
-                );
-
-            case "Neutron":
-                return renderNeutronChart();
-
-            case "Gamma & Neutron":
-            case "None":
-            default:
-                return (
-                    <>
-                        {renderToggleButtons()}
-                        {renderGammaChart()}
-                        {renderNSigmaChart()}
-                        {renderNeutronChart()}
-                    </>
-                );
+        if (props.eventData.status === "Neutron") {
+            return (
+                <>
+                    {renderPreviewChannelSwitcher()}
+                    {renderNeutronSection()}
+                    {renderGammaSection()}
+                </>
+            );
         }
+        return (
+            <>
+                {renderPreviewChannelSwitcher()}
+                {renderGammaSection()}
+                {renderNeutronSection()}
+            </>
+        );
     };
 
     const renderDetectorCharts = (chartIds: string[], combinedChartId: string, kind: "gamma" | "neutron") => (
@@ -845,6 +937,17 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
         </Alert>
     ) : null;
 
+    const emptyWaveformBanner = showEmptyWaveformNotice ? (
+        <Alert
+            severity="info"
+            role="status"
+            data-testid="event-chart-empty-notice"
+            sx={{mb: 1, py: 0.25, "& .MuiAlert-message": {textWrap: "pretty"}}}
+        >
+            {t("eventChartNoWaveformSamples")}
+        </Alert>
+    ) : null;
+
     const aggregateCharts = (
         <Box
             sx={{
@@ -853,6 +956,7 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                 alignItems: "stretch"
             }}>
             {!props.showDetectorModes && sampleCapBanner}
+            {emptyWaveformBanner}
             <Stack spacing={2}>
                 {renderChartsByStatus()}
             </Stack>

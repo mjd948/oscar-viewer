@@ -32,6 +32,7 @@ import AdminDialog, { AdminDialogSelect } from '../AdminDialog';
 import { AdminCautionBanner, AdminDangerZone } from '../AdminDangerZone';
 import SchemaDrivenConfigForm, { SchemaFormLabels } from '../SchemaDrivenConfigForm';
 import LaneWebRelayDialog from '@/app/_components/webrelay/LaneWebRelayDialog';
+import type { LaneWebRelayStatusEntry } from '@/lib/data/oscar/WebRelayApi';
 import {
     AdminNoticeState,
     buildLaneActionNotice,
@@ -91,9 +92,11 @@ export default function AdminLanesPanel({
     const [editingDetail, setEditingDetail] = useState<AdminModuleDetail | null>(null);
     const [editDraft, setEditDraft] = useState<AdminSanitizedConfig | null>(null);
     const [editDirty, setEditDirty] = useState(false);
+    const [editError, setEditError] = useState<string | null>(null);
 
     // Create lane modal state
     const [createOpen, setCreateOpen] = useState(false);
+    const [createError, setCreateError] = useState<string | null>(null);
     const [newLaneName, setNewLaneName] = useState('');
     const [newLaneUid, setNewLaneUid] = useState('');
     const [newRpmType, setNewRpmType] = useState('RAPISCAN');
@@ -184,6 +187,7 @@ export default function AdminLanesPanel({
     const openEditLane = async (lane: AdminLaneSummary) => {
         setBusy(true);
         setError(null);
+        setEditError(null);
         try {
             const detail = await fetchAdminModuleDetail(lane.id, locale);
             setEditingDetail(detail);
@@ -201,18 +205,20 @@ export default function AdminLanesPanel({
         if (!editingDetail || !editDraft) return;
         setBusy(true);
         setError(null);
+        setEditError(null);
         try {
             const saved = await updateAdminLane(editingDetail.id, editDraft, true, locale);
             const savedId = editingDetail.id;
             setEditingDetail(null);
             setEditDraft(null);
             setEditDirty(false);
+            setEditError(null);
             const refreshed = await loadLanes();
             const latestLane = refreshed?.find((l) => l.id === savedId);
             setNotice(buildLaneActionNotice(latestLane, saved, copy.savedNotice, copy));
             onDataChanged?.();
         } catch (err) {
-            setError((err as Error)?.message || copy.saveError);
+            setEditError((err as Error)?.message || copy.saveError);
         } finally {
             setBusy(false);
         }
@@ -220,11 +226,11 @@ export default function AdminLanesPanel({
 
     const handleCreateLane = async () => {
         if (!newLaneName.trim()) {
-            setError(copy.laneNameRequired);
+            setCreateError(copy.laneNameRequired);
             return;
         }
         setBusy(true);
-        setError(null);
+        setCreateError(null);
         try {
             const rpmClassMap: Record<string, string> = {
                 RAPISCAN: 'com.botts.impl.system.lane.config.RapiscanRPMConfig',
@@ -256,6 +262,7 @@ export default function AdminLanesPanel({
                 locale
             );
             setCreateOpen(false);
+            setCreateError(null);
             setNewLaneName('');
             setNewLaneUid('');
             setNewRpmHost('');
@@ -265,11 +272,56 @@ export default function AdminLanesPanel({
             setNotice(buildLaneActionNotice(latestLane, created, copy.laneCreatedNotice, copy));
             onDataChanged?.();
         } catch (err) {
-            setError((err as Error)?.message || copy.saveError);
+            setCreateError((err as Error)?.message || copy.saveError);
         } finally {
             setBusy(false);
         }
     };
+
+    const handleWebRelayClose = useCallback(() => {
+        setWebRelayLane(null);
+    }, []);
+
+    const handleWebRelayUpdated = useCallback(
+        (nextLanes: LaneWebRelayStatusEntry[], mutated?: boolean) => {
+            setLanes((prev) =>
+                prev.map((lane) => {
+                    const matched = nextLanes.find(
+                        (entry) =>
+                            entry.laneUid === lane.uniqueID ||
+                            entry.laneName === lane.name
+                    );
+                    if (!matched) return lane;
+                    return {
+                        ...lane,
+                        webRelay: {
+                            ...lane.webRelay,
+                            enabled: matched.enabled,
+                            mode: matched.mode,
+                            primaryHost: matched.primaryHost,
+                            primaryPort: matched.primaryPort,
+                            ancillaryEnabled: matched.ancillaryEnabled,
+                            ancillaryHost: matched.ancillaryHost,
+                            ancillaryPort: matched.ancillaryPort,
+                            hasPassword: matched.passwordConfigured,
+                            alarmPulseSeconds: matched.alarmPulseSeconds,
+                            suppressExtendedOccupancyGamma: matched.suppressExtendedOccupancyGamma,
+                            soundOnNeutronAlarm: matched.soundOnNeutronAlarm,
+                            primaryReachable: matched.primaryOnline,
+                            primaryLatencyMs: matched.primaryState?.latencyMs ?? lane.webRelay?.primaryLatencyMs ?? null,
+                            manualLatchActive: matched.manualLatchActive,
+                            lastActionSummary: matched.lastActionSummary,
+                        },
+                    };
+                })
+            );
+            if (mutated) {
+                void loadLanes(undefined, { silent: true });
+                onDataChanged?.();
+            }
+        },
+        [loadLanes, onDataChanged]
+    );
 
     const handleDeleteLane = async () => {
         if (!deleteTarget) return;
@@ -420,7 +472,10 @@ export default function AdminLanesPanel({
                             variant="contained"
                             size="small"
                             startIcon={<AddRoundedIcon aria-hidden="true" />}
-                            onClick={() => setCreateOpen(true)}
+                            onClick={() => {
+                                setCreateError(null);
+                                setCreateOpen(true);
+                            }}
                             disabled={busy}
                             data-testid="admin-add-lane-btn"
                         >
@@ -800,7 +855,7 @@ export default function AdminLanesPanel({
                                                 size="small"
                                                 variant="outlined"
                                                 startIcon={<CampaignRoundedIcon fontSize="small" aria-hidden="true" />}
-                                                onClick={() => setWebRelayLane(lane.uniqueID || lane.name)}
+                                                onClick={() => setWebRelayLane(lane.name || lane.uniqueID)}
                                                 disabled={busy}
                                                 data-testid={`admin-lane-webrelay-${lane.id}`}
                                             >
@@ -878,6 +933,7 @@ export default function AdminLanesPanel({
                     setEditingDetail(null);
                     setEditDraft(null);
                     setEditDirty(false);
+                    setEditError(null);
                 }}
                 testId="admin-lane-edit-dialog"
                 closeAriaLabel={copy.cancel}
@@ -890,6 +946,7 @@ export default function AdminLanesPanel({
                                 setEditingDetail(null);
                                 setEditDraft(null);
                                 setEditDirty(false);
+                                setEditError(null);
                             }}
                         >
                             {copy.cancel}
@@ -906,8 +963,22 @@ export default function AdminLanesPanel({
                     </>
                 }
             >
-                {editingDetail && editDraft && (
+                {editingDetail && editDraft && (() => {
+                    const editAutoDeleteEnabled = Boolean(
+                        (editDraft as Record<string, unknown>)?.autoDelete
+                    );
+                    return (
                     <Stack spacing={2}>
+                        {editError && (
+                            <Alert
+                                severity="error"
+                                role="alert"
+                                onClose={() => setEditError(null)}
+                                data-testid="admin-lane-edit-error"
+                            >
+                                {editError}
+                            </Alert>
+                        )}
                         <SchemaDrivenConfigForm
                             schema={editingDetail.schema}
                             value={editDraft}
@@ -917,23 +988,29 @@ export default function AdminLanesPanel({
                             onChange={(next) => {
                                 setEditDraft(next);
                                 setEditDirty(true);
+                                if (editError) setEditError(null);
                             }}
                         />
                         {editingDetail.canDelete && (
                             <AdminDangerZone
                                 heading={copy.dangerZoneHeading || 'Danger Zone'}
                                 subtitle={
-                                    copy.dangerZoneLaneSubtitle ||
-                                    'Retiring a lane removes it from the live Map, Dashboard, and Status of Health while preserving all historical Event Log, alarm, N42, and report records.'
+                                    editAutoDeleteEnabled
+                                        ? (copy.dangerZoneLaneAutoDeleteSubtitle ||
+                                            'Delete Data on Lane Removal is ENABLED — removing this lane will permanently delete its stored lane data. Turn it off first if you want to preserve historical records.')
+                                        : (copy.dangerZoneLaneSubtitle ||
+                                            'Retiring a lane removes it from the live Map, Dashboard, and Status of Health while preserving all historical Event Log, alarm, N42, and report records.')
                                 }
                                 testId="admin-lane-danger-zone"
                                 items={[
                                     {
                                         id: 'retire-lane',
                                         title: copy.dangerRetireLaneTitle || 'Retire and delete this lane',
-                                        description:
-                                            copy.dangerRetireLaneDesc ||
-                                            'Stops live ingestion and removes this lane from active maps and health panels. Historical events remain searchable in the Event Log and Reports.',
+                                        description: editAutoDeleteEnabled
+                                            ? (copy.dangerRetireLaneAutoDeleteDesc ||
+                                                'Delete Data on Lane Removal is ENABLED for this lane. Removing it will permanently delete stored lane data — turn off that option and save first to preserve historical records.')
+                                            : (copy.dangerRetireLaneDesc ||
+                                                'Stops live ingestion and removes this lane from active maps and health panels. Historical events remain searchable in the Event Log and Reports.'),
                                         buttonLabel: copy.delete,
                                         disabled: busy,
                                         testId: 'admin-lane-danger-delete-btn',
@@ -943,18 +1020,24 @@ export default function AdminLanesPanel({
                                                 ({
                                                     id: editingDetail.id,
                                                     name: editingDetail.name,
+                                                    autoDelete: editAutoDeleteEnabled,
                                                 } as AdminLaneSummary);
                                             setEditingDetail(null);
                                             setEditDraft(null);
                                             setEditDirty(false);
-                                            setDeleteTarget(matched);
+                                            setEditError(null);
+                                            setDeleteTarget({
+                                                ...matched,
+                                                autoDelete: matched.autoDelete ?? editAutoDeleteEnabled,
+                                            });
                                         },
                                     },
                                 ]}
                             />
                         )}
                     </Stack>
-                )}
+                    );
+                })()}
             </AdminDialog>
 
             {/* Create Lane Dialog */}
@@ -963,12 +1046,22 @@ export default function AdminLanesPanel({
                 title={copy.addLane}
                 dirty={Boolean(newLaneName || newRpmHost)}
                 confirmDiscardMessage={copy.confirmDiscardChanges}
-                onClose={() => setCreateOpen(false)}
+                onClose={() => {
+                    setCreateOpen(false);
+                    setCreateError(null);
+                }}
                 testId="admin-lane-create-dialog"
                 closeAriaLabel={copy.cancel}
                 footer={
                     <>
-                        <Button type="button" variant="outlined" onClick={() => setCreateOpen(false)}>
+                        <Button
+                            type="button"
+                            variant="outlined"
+                            onClick={() => {
+                                setCreateOpen(false);
+                                setCreateError(null);
+                            }}
+                        >
                             {copy.cancel}
                         </Button>
                         <Button
@@ -984,13 +1077,27 @@ export default function AdminLanesPanel({
                 }
             >
                 <Stack spacing={1.75}>
+                    {createError && (
+                        <Alert
+                            severity="error"
+                            role="alert"
+                            onClose={() => setCreateError(null)}
+                            data-testid="admin-lane-create-error"
+                        >
+                            {createError}
+                        </Alert>
+                    )}
                     <TextField
                         fullWidth
                         size="small"
                         required
+                        error={Boolean(createError && !newLaneName.trim())}
                         label={copy.colLane}
                         value={newLaneName}
-                        onChange={(e) => setNewLaneName(e.target.value)}
+                        onChange={(e) => {
+                            setNewLaneName(e.target.value);
+                            if (createError) setCreateError(null);
+                        }}
                         slotProps={{
                             htmlInput: { 'data-testid': 'admin-lane-create-name' }
                         }}
@@ -1001,7 +1108,10 @@ export default function AdminLanesPanel({
                         label={copy.uniqueIdOptionalLabel || 'Unique ID (optional)'}
                         placeholder={copy.uniqueIdOptionalPlaceholder || 'Auto-generated if left blank'}
                         value={newLaneUid}
-                        onChange={(e) => setNewLaneUid(e.target.value)}
+                        onChange={(e) => {
+                            setNewLaneUid(e.target.value);
+                            if (createError) setCreateError(null);
+                        }}
                         slotProps={{
                             htmlInput: { 'data-testid': 'admin-lane-create-uid' }
                         }}
@@ -1011,7 +1121,10 @@ export default function AdminLanesPanel({
                         size="small"
                         label={copy.colRpm}
                         value={newRpmType}
-                        onChange={(e) => setNewRpmType(e.target.value)}
+                        onChange={(e) => {
+                            setNewRpmType(e.target.value);
+                            if (createError) setCreateError(null);
+                        }}
                         slotProps={{ htmlInput: { 'data-testid': 'admin-lane-create-rpm-type' } }}
                     >
                         <MenuItem value="RAPISCAN">Rapiscan RPM</MenuItem>
@@ -1024,7 +1137,10 @@ export default function AdminLanesPanel({
                             size="small"
                             label={copy.rpmHostLabel}
                             value={newRpmHost}
-                            onChange={(e) => setNewRpmHost(e.target.value)}
+                            onChange={(e) => {
+                                setNewRpmHost(e.target.value);
+                                if (createError) setCreateError(null);
+                            }}
                             slotProps={{
                                 htmlInput: { 'data-testid': 'admin-lane-create-rpm-host' }
                             }}
@@ -1034,7 +1150,10 @@ export default function AdminLanesPanel({
                             type="number"
                             label={copy.rpmPortLabel}
                             value={newRpmPort}
-                            onChange={(e) => setNewRpmPort(e.target.value)}
+                            onChange={(e) => {
+                                setNewRpmPort(e.target.value);
+                                if (createError) setCreateError(null);
+                            }}
                             sx={{ minInlineSize: 130 }}
                             slotProps={{
                                 htmlInput: { 'data-testid': 'admin-lane-create-rpm-port' }
@@ -1047,7 +1166,10 @@ export default function AdminLanesPanel({
                         label={copy.operationalViewsCsvLabel}
                         placeholder="east-gate, truck-lane"
                         value={newViewsCsv}
-                        onChange={(e) => setNewViewsCsv(e.target.value)}
+                        onChange={(e) => {
+                            setNewViewsCsv(e.target.value);
+                            if (createError) setCreateError(null);
+                        }}
                         slotProps={{
                             htmlInput: { 'data-testid': 'admin-lane-create-views' }
                         }}
@@ -1092,12 +1214,23 @@ export default function AdminLanesPanel({
                         description={copy.confirmDeleteLaneBody.replace('{name}', deleteTarget?.name ?? '')}
                         testId="admin-lane-delete-caution"
                     />
-                    <Typography variant="caption" sx={{
-                        color: "text.secondary"
-                    }}>
-                        {copy.retireLaneHistoryNote ||
-                            'Historical records (occupancies, alarms, N42 spectra, and reports) remain preserved in the Event Log, while the retired lane is hidden from the live Map and Status of Health.'}
-                    </Typography>
+                    {deleteTarget?.autoDelete ? (
+                        <Alert
+                            severity="error"
+                            role="alert"
+                            data-testid="admin-lane-delete-autodelete-warning"
+                        >
+                            {copy.retireLaneAutoDeleteWarning ||
+                                'Delete Data on Lane Removal is ENABLED — removing this lane will permanently delete its stored lane data. Turn it off first if you want to preserve historical records.'}
+                        </Alert>
+                    ) : (
+                        <Typography variant="caption" sx={{
+                            color: "text.secondary"
+                        }}>
+                            {copy.retireLaneHistoryNote ||
+                                'Historical records (occupancies, alarms, N42 spectra, and reports) remain preserved in the Event Log, while the retired lane is hidden from the live Map and Status of Health.'}
+                        </Typography>
+                    )}
                 </Stack>
             </AdminDialog>
 
@@ -1200,11 +1333,8 @@ export default function AdminLanesPanel({
             <LaneWebRelayDialog
                 open={Boolean(webRelayLane)}
                 initialLaneNameOrUid={webRelayLane ?? undefined}
-                onClose={() => setWebRelayLane(null)}
-                onUpdated={() => {
-                    loadLanes();
-                    onDataChanged?.();
-                }}
+                onClose={handleWebRelayClose}
+                onUpdated={handleWebRelayUpdated}
             />
         </Stack>
     );

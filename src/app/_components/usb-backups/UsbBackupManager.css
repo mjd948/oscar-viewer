@@ -26,8 +26,18 @@ dialog.usb-native-dialog::backdrop {
     background: rgba(15, 23, 42, 0.58);
 }
 
+:root[data-color-scheme="light"] dialog.usb-native-dialog {
+    background-color: var(--mui-palette-background-paper, #ffffff);
+    color: #0f172a;
+}
+
+:root[data-color-scheme="dark"] dialog.usb-native-dialog {
+    background-color: var(--mui-palette-background-paper, #1e293b);
+    color: #f8fafc;
+}
+
 @media (prefers-color-scheme: dark) {
-    dialog.usb-native-dialog {
+    :root:not([data-color-scheme="light"]) dialog.usb-native-dialog {
         background-color: var(--mui-palette-background-paper, #1e293b);
         color: #f8fafc;
     }
@@ -113,8 +123,12 @@ progress.usb-native-progress:indeterminate::-moz-progress-bar {
     transition: opacity 150ms ease-in-out;
 }
 
+:root[data-color-scheme="dark"] .usb-copy-status {
+    --usb-copy-status-color: var(--usb-copy-status-dark);
+}
+
 @media (prefers-color-scheme: dark) {
-    .usb-copy-status {
+    :root:not([data-color-scheme="light"]) .usb-copy-status {
         --usb-copy-status-color: var(--usb-copy-status-dark);
     }
 }

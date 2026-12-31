@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.6.5",
+      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.6.7",
       "dialogSubtitle": "Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.",
       "tabs": {
         "pages": "Pages de la console",
@@ -342,6 +342,33 @@
       "viewWhatsNewAfterUpgradeBtn": "Recharger et voir les nouveautés"
     },
     "releases": {
+      "4.6.7": {
+        "title": "OSCAR 4.6.7 (Empanada) — Installation terrain, CLI de maintenance, console tty1 et parité Imager",
+        "subtitle": "Optimise la console tty1 80×24, l'exécution CLI sans root ni TTY, les dialogues 11 langues/RTL d'OSCAR Imager et la documentation de déploiement terrain.",
+        "items": {
+          "field-install-maintenance-and-doc-parity": {
+            "title": "Console 80×24, durcissement CLI Jour 2, Imager 11 langues et cohérence documentaire",
+            "summary": "Adapte la console matérielle tty1 au format standard 80×24 sans troncature, rend oscar.sh --help et verify-bundle.sh --help utilisables sans root ni blocage hors TTY, corrige les codes de sortie d'aide et la vérification stricte GNU SHA256SUMS dans oscar-ctl, clarifie les erreurs non-root d'os-patch, affine la mise en page 11 langues/RTL et la fenêtre BIOS d'OSCAR Imager, et synchronise les noms de fichiers distribués, la table CLI et les contrôles automatisés de version.",
+            "routeLabel": "Ouvrir Santé de l'Hôte et Alimentation"
+          }
+        }
+      },
+      "4.6.6": {
+        "title": "OSCAR 4.6.6 (Empanada) — Excellence UX Opérationnelle, Rapports PDF, Mode Sombre, A11y & RTL",
+        "subtitle": "Corrige les 5 anomalies P0 opérationnelles et d'administration, ajoute le sélecteur de thème Système/Clair/Sombre sur les graphiques et /login, perfectionne les rapports PDF et cartes hors ligne, et améliore l'ergonomie sur portable, au clavier et en RTL.",
+        "items": {
+          "operator-adjudication-and-screening-polish": {
+            "title": "Synchronisation des Adjudications, Fond Neutronique (cps), Tri Explicite & Multi-Scan Cargo X-Ray",
+            "summary": "Synchronise immédiatement Adjudiqué et Inspection secondaire dans Détails de l'événement, conserve la précision décimale Gamma/Neutrons, affiche le vrai taux de fond neutronique Rapiscan (cps), adapte la hauteur des lignes d'adjudication pour garder Lire plus visible, conserve Plus récents d'abord et rafraîchit les filtres après adjudication, corrige les colonnes en 1366×768, ajoute Priorité | Plus récents d'abord, débloque les courbes complémentaires, ajoute un bouton muet audio d'alarme en barre supérieure, des contrôles vidéo, un bouton Ouvrir détails et un sélecteur multi-scan Cargo UFF.",
+            "routeLabel": "Ouvrir le Journal des Événements"
+          },
+          "reports-dark-mode-a11y-and-rtl": {
+            "title": "Rapports PDF, Carte Hors Ligne, Dialogue WebRelay, Mode Sombre & Accessibilité",
+            "summary": "Corrige le dialogue WebRelay, formate le Markdown de la documentation des modules, affiche les vrais titres de laboratoires dans les SOP, adapte l'avertissement de suppression automatique, supprime les titres orphelins et chevauchements UpSet dans les PDF, ajoute les avis de couverture en Analytique Opérationnelle, ajoute une grille cartographique hors ligne, ajoute Apparence (Système / Clair / Sombre) synchronisée sur les graphiques et /login, renforce le focus clavier et les infobulles de navigation, place Exporter le pack de support et les volumes disque libellés sur État de Santé, adapte les QR NMT en 1366×768 et localise les cartes OCR.",
+            "routeLabel": "Ouvrir l'État de Santé"
+          }
+        }
+      },
       "4.6.5": {
         "title": "OSCAR 4.6.5 (Empanada) — Coach de formation optimisé, projecteur spatial et ergonomie opérationnelle",
         "subtitle": "Propose une interface Coach compacte adaptée aux portables, un projecteur spatial plein écran, des boîtes Admin non modales ancrées, une validation par maîtrise réelle, une synchronisation instantanée Onduleur/Santé et des améliorations graphiques en 11 langues.",
@@ -738,7 +765,7 @@
       "closeVideoLabel": "Fermer la vidéo",
       "captionsNote": "1080p H.264 · sous-titres synchronisés (.vtt) inclus en 11 langues (English, Español, Français, Ελληνικά) ; aucune donnée chargée avant lecture.",
       "localCatalogCardTitle": "Guides vidéo pratiques intégrés (/video-guides/index.html)",
-      "localCatalogCardDesc": "42 courtes captures 1080p (< 2 min chacune, ~105 Mio au total) embarquées localement dans OSCAR pour les postes hors ligne ou isolés, avec sous-titres synchronisés.",
+      "localCatalogCardDesc": "44 courtes captures 1080p (< 2 min chacune, ~105 Mio au total) embarquées localement dans OSCAR pour les postes hors ligne ou isolés, avec sous-titres synchronisés.",
       "openLocalCatalogButtonLabel": "Ouvrir la page locale des guides vidéo",
       "openGithubCatalogButtonLabel": "ORNL/oscar-video-guides (GitHub)",
       "inAppCatalogHeading": "Parcourir et lire les 44 guides vidéo intégrés",

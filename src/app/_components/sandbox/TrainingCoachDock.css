@@ -656,8 +656,13 @@
     background-color: #ffffff;
 }
 
+:root[data-color-scheme="dark"] .oscar-sandbox-admin-split-shell {
+    border-color: #334155;
+    background-color: #1e293b;
+}
+
 @media (prefers-color-scheme: dark) {
-    .oscar-sandbox-admin-split-shell {
+    :root:not([data-color-scheme="light"]) .oscar-sandbox-admin-split-shell {
         border-color: #334155;
         background-color: #1e293b;
     }

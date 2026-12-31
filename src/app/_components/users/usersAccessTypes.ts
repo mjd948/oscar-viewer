@@ -22,6 +22,7 @@ export interface OneTimeTempPassword {
 }
 
 export interface OneTimeFedToken {
+    id?: string;
     label: string;
     token: string;
 }

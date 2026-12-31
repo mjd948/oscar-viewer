@@ -32,7 +32,21 @@
       "uff": "Досмотр грузов NII (WCO UFF)",
       "diagnostics": "Прогностическое техобслуживание",
       "sop": "СОП организации"
-    }
+    },
+    "ocrActiveCardTitle": "Активный движок OCR и правила номеров",
+    "ocrEngineLabel": "Движок",
+    "ocrPackageLabel": "Пакет",
+    "ocrPlateRulesLabel": "Правила фильтрации номеров",
+    "ocrFastRoiLabel": "Быстрый ориентированный ROI + проход PARSeq",
+    "ocrFastRoiEnabled": "Включено",
+    "ocrFastRoiStandardOnly": "Только стандартный DBNet",
+    "ocrActiveModelFilesLabel": "Активные файлы моделей",
+    "ocrDownloadStarterPackBtn": "Скачать стартовый пакет (.zip)",
+    "ocrUploadCardTitle": "Загрузить пакет моделей OCR или SPI-движок",
+    "ocrUploadHint": "Перетащите пакет данных ONNX + plate-rules.json (.zip/.tar.gz), отдельный файл plate-rules.json или OcrEngine SPI .jar (макс. 256 МиБ).",
+    "ocrSpecSummary": "Спецификация пакета моделей и правил OCR",
+    "ocrSpecBody": "Включите `manifest.json`, необязательный региональный `plate-rules.json` (кириллические/греческие/арабские Unicode или цифровые номера) и веса ONNX (`det.onnx`, `rec.onnx`, `dict.txt`). Пропущенные файлы ONNX автоматически наследуют встроенные модели OSCAR при `inheritBuiltinModels: true`.",
+    "ocrSpecExampleAria": "Пример OCR plate-rules.json"
   },
   "diagnosticsExtension": {
     "statusCardTitle": "Активные правила и советники прогностического техобслуживания",
@@ -437,7 +451,9 @@
     "copiedStatus": "Скопировано",
     "fieldStep1": "1. Нажмите «Безопасно извлечь USB-диск» выше и дождитесь зелёного баннера «МОЖНО БЕЗОПАСНО ИЗВЛЕЧЬ».",
     "fieldStep2": "2. Отключите USB NVMe SSD, подключите его к ноутбуку и запустите COPY-TO-ANOTHER-DRIVE.bat (Windows) или ./copy-to-another-drive.sh (macOS/Linux), чтобы скопировать только новые суточные пакеты.",
-    "fieldStep3": "3. Подключите USB NVMe SSD обратно в порт USB 3.x сервера OSCAR; OSCAR автоматически подтянет всё, что было записано за время отсутствия диска."
+    "fieldStep3": "3. Подключите USB NVMe SSD обратно в порт USB 3.x сервера OSCAR; OSCAR автоматически подтянет всё, что было записано за время отсутствия диска.",
+    "watcherInactiveDisabledHint": "Служба мониторинга USB-резервирования на хосте не активна.",
+    "recoveryKeyMissingHint": "Ключ внешнего восстановления ещё не создан на этом хосте."
   },
   "systemUpdate": {
     "cardTitle": "Обновление системы из GitHub без входа и автономное обновление",
@@ -1047,6 +1063,9 @@
     "configSavedInitializingNotice": "Конфигурация сохранена. Подключение к устройству ещё инициализируется — статус обновится автоматически.",
     "configSavedDeviceOfflineNotice": "Конфигурация сохранена, но одно или несколько устройств сейчас не в сети.",
     "uniqueIdOptionalLabel": "Уникальный ID (необязательно)",
-    "uniqueIdOptionalPlaceholder": "Создаётся автоматически, если оставить пустым"
+    "uniqueIdOptionalPlaceholder": "Создаётся автоматически, если оставить пустым",
+    "dangerZoneLaneAutoDeleteSubtitle": "Параметр «Удалять данные при удалении полосы» ВКЛЮЧЁН — удаление этой полосы безвозвратно сотрёт её сохранённые данные. Сначала отключите его, если нужно сохранить исторические записи.",
+    "dangerRetireLaneAutoDeleteDesc": "Для этой полосы ВКЛЮЧЁН параметр «Удалять данные при удалении полосы». Удаление безвозвратно сотрёт данные полосы — отключите эту опцию и сохраните изменения, чтобы сохранить историю.",
+    "retireLaneAutoDeleteWarning": "Параметр «Удалять данные при удалении полосы» ВКЛЮЧЁН — удаление этой полосы безвозвратно сотрёт её сохранённые данные. Сначала отключите его, если нужно сохранить исторические записи."
   }
 }

@@ -4,8 +4,9 @@ import React, {useCallback, useEffect, useRef, useState} from "react";
 import Chart from "chart.js/auto";
 import DataStream from "osh-js/source/core/consysapi/datastream/DataStream.js";
 import ObservationFilter from "osh-js/source/core/consysapi/observation/ObservationFilter";
-import {Box, Typography} from "@mui/material";
+import {Box, Typography, useTheme} from "@mui/material";
 import {useLanguage} from "@/app/contexts/LanguageContext";
+import {applyChartThemeToOptions, syncChartInstanceTheme} from "@/app/utils/chartTheme";
 import {
     buildSpectrumYScaleOptions,
     prepareSpectrumPlotData,
@@ -35,6 +36,8 @@ export default function Rs350ChartPlayback({
     currentTime,
 }: ChartInterceptProps) {
     const {t} = useLanguage();
+    const theme = useTheme();
+    const paletteMode = theme.palette.mode;
     const chartRef = useRef<Chart | null>(null);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const rawCountsRef = useRef<number[]>([]);
@@ -89,7 +92,7 @@ export default function Rs350ChartPlayback({
                 if (chartRef.current.options.scales) {
                     chartRef.current.options.scales.y = yScaleOptions as any;
                 }
-                chartRef.current.update("none");
+                syncChartInstanceTheme(chartRef.current, paletteMode);
             } else {
                 chartRef.current = new Chart(canvasRef.current, {
                     type: "line",
@@ -108,7 +111,7 @@ export default function Rs350ChartPlayback({
                             },
                         ],
                     },
-                    options: {
+                    options: applyChartThemeToOptions({
                         responsive: true,
                         maintainAspectRatio: false,
                         animation: false,
@@ -155,11 +158,11 @@ export default function Rs350ChartPlayback({
                             },
                             y: yScaleOptions as any,
                         },
-                    },
+                    }, paletteMode),
                 });
             }
         },
-        [scaleMode, t, title],
+        [paletteMode, scaleMode, t, title],
     );
 
     // need to have the chart move through each array just as it would the video frames
@@ -211,6 +214,12 @@ export default function Rs350ChartPlayback({
             setCurrentFrameIndex(frameIndex);
         }
     }, [currentTime, spectrumFrames]);
+
+    useEffect(() => {
+        if (chartRef.current) {
+            syncChartInstanceTheme(chartRef.current, paletteMode);
+        }
+    }, [paletteMode]);
 
     function getFrameIndex(currTimeMs: number) {
         if (spectrumFrames.length === 0) return 0;

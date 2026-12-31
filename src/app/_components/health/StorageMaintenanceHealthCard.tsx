@@ -132,8 +132,10 @@ export default function StorageMaintenanceHealthCard({snapshot}: StorageMaintena
 
     if (snapshot.storagePressure?.available) {
         const p = snapshot.storagePressure;
+        const rawPct = typeof p.usagePercent === "number" && Number.isFinite(p.usagePercent) ? p.usagePercent : 0;
+        const formattedPct = Number.isInteger(rawPct) ? rawPct.toFixed(1) : rawPct.toFixed(1);
         const metrics: string[] = [
-            t("storageMaintPressureTier", {tier: p.tier, pct: Math.round(p.usagePercent ?? 0)}),
+            t("storageMaintPressureTier", {tier: p.tier, pct: formattedPct}),
         ];
         if (p.skippedEntryErrors > 0) {
             metrics.push(t("storageMaintSkippedEntries", {

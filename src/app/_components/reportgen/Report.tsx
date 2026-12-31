@@ -656,6 +656,7 @@ export default function ReportGeneratorView() {
     const [operationalViewCatalog, setOperationalViewCatalog] = useState<OperationalViewCatalog>(emptyOperationalViewCatalog());
     const [isLoadingOperationalViews, setIsLoadingOperationalViews] = useState(false);
     const [operationalViewLoadFailed, setOperationalViewLoadFailed] = useState(false);
+    const [catalogReloadNonce, setCatalogReloadNonce] = useState(0);
     const nodes = useSelector((state: RootState) => selectNodes(state));
 
     const [openSnack, setOpenSnack] = useState(false);
@@ -751,7 +752,7 @@ export default function ReportGeneratorView() {
         return () => {
             cancelled = true;
         };
-    }, [selectedNode]);
+    }, [selectedNode, catalogReloadNonce]);
 
     useEffect(() => {
         const fmt = detectReportFormatFromUrl(generatedURL);
@@ -822,6 +823,13 @@ export default function ReportGeneratorView() {
 
         if (selectedTimeRange === "custom" && (!customStartTime || !customEndTime)) {
             setSnackMessage(t("selectCustomDates"));
+            setSeverity("error");
+            setOpenSnack(true);
+            return;
+        }
+
+        if (selectedReportType === "EVENT" && (!selectedEvent || selectedEvent === "NONE")) {
+            setSnackMessage(t("selectEventTypeForReport"));
             setSeverity("error");
             setOpenSnack(true);
             return;
@@ -1119,6 +1127,9 @@ export default function ReportGeneratorView() {
 
     const handleReportTypeSelect = (value: string) => {
         setSelectedReportType(value);
+        if (value === "EVENT" && (!selectedEvent || selectedEvent === "NONE")) {
+            setSelectedEvent("ALARMS_OCCUPANCIES");
+        }
     };
 
     const handleCloseSnack = (event: React.SyntheticEvent | Event, reason?: SnackbarCloseReason) => {
@@ -1140,12 +1151,17 @@ export default function ReportGeneratorView() {
         setSelectedReportType("");
         setSelectedReportFormat("PDF");
         setSelectedTimeRange("");
-        setSelectedNode(nodes.length === 1 ? nodes[0] : null);
+        const nextNode = nodes.length === 1 ? nodes[0] : null;
+        setSelectedNode(nextNode);
         setSelectedLaneUID([]);
         setSelectedScope(activeViewKey ? "OPERATIONAL_VIEW" : "NODE");
         setSelectedOperationalView(activeViewKey ?? "");
-        setOperationalViewCatalog(emptyOperationalViewCatalog());
-        setOperationalViewLoadFailed(false);
+        if (nextNode !== selectedNode) {
+            setOperationalViewCatalog(emptyOperationalViewCatalog());
+            setOperationalViewLoadFailed(false);
+        } else if (operationalViewLoadFailed) {
+            setCatalogReloadNonce((prev) => prev + 1);
+        }
         setCustomEndTime("");
         setCustomStartTime("");
         setVehicleIncidentId("");
@@ -1430,6 +1446,7 @@ export default function ReportGeneratorView() {
                                     || !selectedNode
                                     || Boolean(viewError)
                                     || (Boolean(activeViewKey) && !laneMapReady)
+                                    || (selectedReportType === "EVENT" && (!selectedEvent || selectedEvent === "NONE"))
                                     || (
                                         selectedReportType === "VEHICLE_INCIDENT"
                                         && vehicleMatchMode !== "isNotEmpty"

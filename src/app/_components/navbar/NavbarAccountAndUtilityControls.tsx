@@ -16,6 +16,8 @@ import HelpOutlineRoundedIcon from '@mui/icons-material/HelpOutlineRounded';
 import ManageAccountsRoundedIcon from '@mui/icons-material/ManageAccountsRounded';
 import SchoolRoundedIcon from '@mui/icons-material/SchoolRounded';
 import SettingsIcon from '@mui/icons-material/Settings';
+import VolumeOffRoundedIcon from '@mui/icons-material/VolumeOffRounded';
+import VolumeUpRoundedIcon from '@mui/icons-material/VolumeUpRounded';
 import LanguageSelector from '@/app/_components/LanguageSelector';
 import type {TrainingCoachUiStrings} from '@/lib/data/oscar/training/types';
 
@@ -35,6 +37,8 @@ export interface NavbarAccountAndUtilityControlsProps {
     visualUnreadAlert: boolean;
     continuousAlarmAudio: boolean;
     unreadAlarmCount: number;
+    volumeValue?: number;
+    onToggleAlarmAudioMute?: () => void;
     t: (key: string, params?: Record<string, string | number>) => string;
 }
 
@@ -54,34 +58,55 @@ export function NavbarAccountAndUtilityControls({
     visualUnreadAlert,
     continuousAlarmAudio,
     unreadAlarmCount,
+    volumeValue = 30,
+    onToggleAlarmAudioMute,
     t,
 }: NavbarAccountAndUtilityControlsProps) {
+    const isAudioMuted = volumeValue <= 0;
+    const audioAriaLabel = isAudioMuted ? t('alarmAudioUnmuteLabel') : t('alarmAudioMuteLabel');
+    const audioTooltip = isAudioMuted
+        ? t('alarmAudioStatusMuted')
+        : continuousAlarmAudio
+            ? t('alarmAudioStatusLatching', {volume: Math.round(volumeValue)})
+            : t('alarmAudioStatusActive', {volume: Math.round(volumeValue)});
+    const accountDisplayName = displayName || authenticatedUsername || '';
+    const signedInAsLabel = authenticatedUsername
+        ? t('signedInAs', {username: accountDisplayName})
+        : '';
     return (
         <Stack
             direction="row"
             spacing={sandboxMode ? {xs: 0.25, sm: 0.5} : {xs: 0.25, sm: 1}}
             sx={{alignItems: 'center', flexShrink: 0}}>
             {authenticatedUsername && (
-                <Button
-                    component={Link}
-                    prefetch={false}
-                    href={scopedHref('/users')}
-                    color="inherit"
-                    size="small"
-                    startIcon={<ManageAccountsRoundedIcon fontSize="small" aria-hidden="true" />}
-                    data-testid="navbar-user-account-btn"
-                    sx={{
-                        display: {xs: 'none', sm: 'inline-flex'},
-                        textTransform: 'none',
-                        maxInlineSize: sandboxMode
-                            ? {sm: 120, md: 148, lg: 168, xl: 240}
-                            : {sm: 160, md: 220, lg: 260},
-                    }}
-                >
-                    <Typography variant="body2" noWrap sx={{overflow: 'hidden', textOverflow: 'ellipsis'}}>
-                        {t('signedInAs', {username: displayName || authenticatedUsername})}
-                    </Typography>
-                </Button>
+                <Tooltip title={signedInAsLabel} arrow placement="top">
+                    <Button
+                        component={Link}
+                        prefetch={false}
+                        href={scopedHref('/users')}
+                        color="inherit"
+                        size="small"
+                        aria-label={signedInAsLabel}
+                        startIcon={<ManageAccountsRoundedIcon fontSize="small" aria-hidden="true" />}
+                        data-testid="navbar-user-account-btn"
+                        sx={{
+                            display: {xs: 'none', sm: 'inline-flex'},
+                            textTransform: 'none',
+                            maxInlineSize: sandboxMode
+                                ? {sm: 112, md: 140, lg: 168, xl: 200}
+                                : {sm: 140, md: 176, lg: 210},
+                        }}
+                    >
+                        <Typography
+                            component="span"
+                            variant="body2"
+                            noWrap
+                            sx={{overflow: 'hidden', textOverflow: 'ellipsis'}}
+                        >
+                            <bdi>{accountDisplayName}</bdi>
+                        </Typography>
+                    </Button>
+                </Tooltip>
             )}
             {isReadOnly && (
                 <Chip
@@ -130,6 +155,35 @@ export function NavbarAccountAndUtilityControls({
                             {coachUi.walkthroughButtonLabel}
                         </Box>
                     </Button>
+                </Tooltip>
+            )}
+            {onToggleAlarmAudioMute && (
+                <Tooltip title={audioTooltip} arrow placement="top">
+                    <IconButton
+                        color={isAudioMuted ? 'error' : 'inherit'}
+                        aria-label={audioAriaLabel}
+                        aria-pressed={isAudioMuted}
+                        data-testid="navbar-alarm-audio-toggle"
+                        onClick={onToggleAlarmAudioMute}
+                        sx={{
+                            minInlineSize: 40,
+                            minBlockSize: 40,
+                            '@media (pointer: coarse)': {minInlineSize: 44, minBlockSize: 44},
+                        }}
+                    >
+                        <Badge
+                            color="warning"
+                            variant="dot"
+                            invisible={isAudioMuted || !continuousAlarmAudio}
+                            data-testid="navbar-alarm-audio-latching-badge"
+                        >
+                            {isAudioMuted ? (
+                                <VolumeOffRoundedIcon aria-hidden="true" />
+                            ) : (
+                                <VolumeUpRoundedIcon aria-hidden="true" />
+                            )}
+                        </Badge>
+                    </IconButton>
                 </Tooltip>
             )}
             <Tooltip title={t('operatorHelp')} arrow placement="top">

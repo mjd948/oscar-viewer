@@ -12,6 +12,7 @@ import {useAppDispatch} from "@/lib/state/Hooks";
 import {PageConfig, WidgetConfig, WidgetInstance} from "@/lib/layout/PageConfigTypes";
 import {updateWidgetConfig, updateWidgetTitle} from "@/lib/state/PageLayoutSlice";
 import {WIDGET_REGISTRY} from "./WidgetRegistry";
+import {resolveDefaultWidgetTitleKey} from "./WidgetFrame";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 
 interface WidgetConfigDialogProps {
@@ -57,7 +58,7 @@ export default function WidgetConfigDialog({page, widget, onClose}: WidgetConfig
                         label={t('widgetTitle')}
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
-                        placeholder={t(entry?.titleKey ?? widget.type)}
+                        placeholder={t(resolveDefaultWidgetTitleKey(draft ? {...widget, config: draft} : widget))}
                         size="small"
                         fullWidth
                     />

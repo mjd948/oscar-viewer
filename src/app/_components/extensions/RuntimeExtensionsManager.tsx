@@ -289,16 +289,16 @@ export default function RuntimeExtensionsManager() {
 
     if (session && session.isAdmin === false) {
         return (
-            <main className="oscar-ext-page">
+            <section className="oscar-ext-page">
                 <Alert severity="warning" data-testid="ext-admin-required-alert">
                     {copy.adminRequired}
                 </Alert>
-            </main>
+            </section>
         );
     }
 
     return (
-        <main className="oscar-ext-page" data-testid="runtime-extensions-page">
+        <section className="oscar-ext-page" data-testid="runtime-extensions-page">
             <Stack
                 direction={{ xs: 'column', sm: 'row' }}
                 spacing={2}
@@ -620,6 +620,6 @@ export default function RuntimeExtensionsManager() {
                     </form>
                 </div>
             </dialog>
-        </main>
+        </section>
     );
 }

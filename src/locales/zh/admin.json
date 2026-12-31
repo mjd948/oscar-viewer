@@ -32,7 +32,21 @@
       "uff": "货物 NII (WCO UFF)",
       "diagnostics": "预测性维护",
       "sop": "机构标准操作规程 (SOP)"
-    }
+    },
+    "ocrActiveCardTitle": "当前 OCR 引擎与车牌规则",
+    "ocrEngineLabel": "引擎",
+    "ocrPackageLabel": "扩展包",
+    "ocrPlateRulesLabel": "车牌过滤规则",
+    "ocrFastRoiLabel": "快速定向 ROI + PARSeq 识别通道",
+    "ocrFastRoiEnabled": "已启用",
+    "ocrFastRoiStandardOnly": "仅标准 DBNet",
+    "ocrActiveModelFilesLabel": "当前模型文件",
+    "ocrDownloadStarterPackBtn": "下载示例模板包 (.zip)",
+    "ocrUploadCardTitle": "上传合规 OCR 模型包或 SPI 引擎",
+    "ocrUploadHint": "拖放仅含数据的 ONNX + plate-rules.json 压缩包（.zip/.tar.gz）、独立 plate-rules.json 或 OcrEngine SPI .jar（最大 256 MiB）。",
+    "ocrSpecSummary": "合规 OCR 模型与规则包规范",
+    "ocrSpecBody": "包含 `manifest.json`、可选区域 `plate-rules.json`（支持西里尔/希腊/阿拉伯 Unicode 或纯数字车牌）以及 ONNX 权重（`det.onnx`、`rec.onnx`、`dict.txt`）。当 `inheritBuiltinModels: true` 时，省略的 ONNX 文件将自动继承 OSCAR 内置模型。",
+    "ocrSpecExampleAria": "OCR plate-rules.json 示例"
   },
   "diagnosticsExtension": {
     "statusCardTitle": "当前启用的预测性维护规则与诊断顾问",
@@ -437,7 +451,9 @@
     "copiedStatus": "已复制",
     "fieldStep1": "1. 点击上方的“安全弹出 USB 驱动器”，等待绿色“现在可安全拔出”横幅出现。",
     "fieldStep2": "2. 拔下 USB NVMe SSD 并连接至笔记本电脑，运行 COPY-TO-ANOTHER-DRIVE.bat（Windows）或 ./copy-to-another-drive.sh（macOS/Linux），仅复制新增的每日备份包。",
-    "fieldStep3": "3. 将 USB NVMe SSD 插回 OSCAR 的 USB 3.x 接口；OSCAR 将自动拉取拔盘期间记录的全部数据。"
+    "fieldStep3": "3. 将 USB NVMe SSD 插回 OSCAR 的 USB 3.x 接口；OSCAR 将自动拉取拔盘期间记录的全部数据。",
+    "watcherInactiveDisabledHint": "主机 USB 备份监控服务未运行。",
+    "recoveryKeyMissingHint": "此主机上尚未生成异地恢复密钥。"
   },
   "systemUpdate": {
     "cardTitle": "免登录 GitHub 与离线系统更新",
@@ -1047,6 +1063,9 @@
     "configSavedInitializingNotice": "配置已保存。设备连接仍在初始化中，状态将自动刷新。",
     "configSavedDeviceOfflineNotice": "配置已保存，但一个或多个设备当前处于离线状态。",
     "uniqueIdOptionalLabel": "唯一标识符（可选）",
-    "uniqueIdOptionalPlaceholder": "留空时自动生成"
+    "uniqueIdOptionalPlaceholder": "留空时自动生成",
+    "dangerZoneLaneAutoDeleteSubtitle": "“移除通道时删除数据”已启用——删除此通道将永久清除其已存储的通道数据。如需保留历史记录，请先关闭该选项。",
+    "dangerRetireLaneAutoDeleteDesc": "此通道已启用“移除通道时删除数据”。删除它将永久清除已存储的通道数据——请先关闭该选项并保存，以保留历史记录。",
+    "retireLaneAutoDeleteWarning": "“移除通道时删除数据”已启用——删除此通道将永久清除其已存储的通道数据。如需保留历史记录，请先关闭该选项。"
   }
 }

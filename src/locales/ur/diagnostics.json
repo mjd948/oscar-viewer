@@ -91,7 +91,7 @@
   "diagHostSparePct": "{pct}% اضافی گنجائش",
   "diagHostCpuThermal": "CPU درجہ حرارت",
   "diagHostThrottles": "{count} تھروٹلز",
-  "diagHostDiskForecast": "ڈسک کی پیش گوئی",
+  "diagHostDiskForecast": "آرکائیو ڈسک پیش گوئی",
   "diagHostDaysTo85": "85% تک {days} دن",
   "diagHostBackupAge": "تصدیق شدہ بیک اپ کی عمر",
   "diagHostNicSpeed": "NIC لنک کی رفتار",
@@ -1097,7 +1097,7 @@
   "storageMaintLastSuccess": "آخری کامیاب دور: {time}",
   "storageMaintConsecutiveFailures": "مسلسل ناکامیاں: {count} ({threshold} پر الرٹ)",
   "storageMaintLowDiskDeferral": "کم خالی ڈسک جگہ کی وجہ سے مؤخر ({free} خالی؛ {required} درکار)",
-  "storageMaintPressureTier": "درجہ: {tier} ({pct}% استعمال شدہ)",
+  "storageMaintPressureTier": "درجہ: {tier} (میڈیا اسٹوریج والیوم: {pct}% استعمال شدہ)",
   "storageMaintSkippedEntries": "چھوڑے گئے ناقابل مطالعہ سیٹس: {count}",
   "storageMaintSelfHealedShards": "خودکار طور پر ٹھیک شدہ ڈپلیکیٹ شارڈز: {count}",
   "diagHostBootSpace": "/boot پارٹیشن خالی جگہ",
@@ -1138,5 +1138,7 @@
   "hostAdminOsPatchConfirmBody": "PostgreSQL چیک پوائنٹ، تصدیق شدہ Ubuntu/Docker سیکیورٹی اپ ڈیٹس اور Docker ہولڈ بحالی کے دوران OSCAR اسکریننگ تقریباً 2 سے 5 منٹ تک محفوظ طریقے سے رکی رہے گی۔ UPS بیٹری پر خودکار طور پر بلاک۔",
   "hostAdminOsPatchConfirmRebootNote": "اگر کرنل اپ ڈیٹ کے لیے ری بوٹ درکار ہو تو سرور کنٹرولڈ ری بوٹ کرے گا اور اسٹارٹ اپ پر کنٹینرز کی صحت کی تصدیق کرے گا۔",
   "hostAdminOsPatchConfirmNoRebootNote": "ہوسٹ کو ری بوٹ کیے بغیر پیچ کے بعد OSCAR خودکار طور پر دوبارہ شروع ہو جائے گا۔",
-  "hostAdminOsPatchConfirmBtn": "OS اپ ڈیٹس لاگو کریں"
+  "hostAdminOsPatchConfirmBtn": "OS اپ ڈیٹس لاگو کریں",
+  "diagFleetMatrixSubtitleBreakdown": "گزشتہ {days} دنوں میں {summary}",
+  "hostAdminOsPatchOfflineNotice": "Host Admin سروس فعال نہیں ہے۔ براؤزر سے پیچنگ اور آف لائن مینی فیسٹ برآمد غیر فعال ہیں — Ubuntu ہوسٹ پر oscar-ctl host os-patch چلائیں یا oscar-host-admin.service شروع کریں۔"
 }

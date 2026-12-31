@@ -88,6 +88,8 @@ export function NavbarNavigationDrawer({
     t,
 }: NavbarNavigationDrawerProps) {
     const theme = useTheme();
+    const collapsedTooltipPlacement = theme.direction === 'rtl' ? 'left' : 'right';
+    const showDrawerCloseButton = !isDesktop || drawerOpen;
 
     const menuItems = [
         {title: t('dashboard'), icon: <DashboardRoundedIcon />, href: '/', testId: 'nav-item-dashboard'},
@@ -116,28 +118,37 @@ export function NavbarNavigationDrawer({
     const drawerContent = (
         <>
             <DrawerHeader>
-                <IconButton
-                    onClick={onDrawerClose}
-                    aria-label={t('closeDrawer')}
-                    sx={{minInlineSize: 44, minBlockSize: 44}}
-                >
-                    {theme.direction === 'rtl'
-                        ? <ChevronRightIcon aria-hidden="true" />
-                        : <ChevronLeftIcon aria-hidden="true" />}
-                </IconButton>
+                {showDrawerCloseButton && (
+                    <IconButton
+                        onClick={onDrawerClose}
+                        aria-label={t('closeDrawer')}
+                        data-testid="drawer-close-btn"
+                        sx={{minInlineSize: 44, minBlockSize: 44}}
+                    >
+                        {theme.direction === 'rtl'
+                            ? <ChevronRightIcon aria-hidden="true" />
+                            : <ChevronLeftIcon aria-hidden="true" />}
+                    </IconButton>
+                )}
             </DrawerHeader>
             <Divider />
             <List>
                 {menuItems.map((item) => (
-                    <Link
-                        href={scopedHref(item.href)}
-                        prefetch={false}
-                        passHref
-                        key={item.title}
-                        onClick={!isDesktop ? onDrawerClose : undefined}
-                    >
-                        <ListItem disablePadding sx={{display: 'block'}}>
+                    <ListItem key={item.testId} disablePadding sx={{display: 'block'}}>
+                        <Tooltip
+                            title={!drawerOpen ? item.title : ''}
+                            placement={collapsedTooltipPlacement}
+                            arrow
+                            disableHoverListener={drawerOpen}
+                            disableFocusListener={drawerOpen}
+                            disableTouchListener={drawerOpen}
+                        >
                             <ListItemButton
+                                component={Link}
+                                href={scopedHref(item.href)}
+                                prefetch={false}
+                                onClick={!isDesktop ? onDrawerClose : undefined}
+                                aria-label={!drawerOpen ? item.title : undefined}
                                 data-testid={item.testId}
                                 sx={{
                                     minHeight: 48,
@@ -159,8 +170,8 @@ export function NavbarNavigationDrawer({
                                     sx={{opacity: drawerOpen ? 1 : 0, display: drawerOpen ? 'block' : 'none'}}
                                 />
                             </ListItemButton>
-                        </ListItem>
-                    </Link>
+                        </Tooltip>
+                    </ListItem>
                 ))}
             </List>
             <Divider />
@@ -182,13 +193,20 @@ export function NavbarNavigationDrawer({
                         </Tooltip>
                     ) : undefined}
                 >
-                    <Link
-                        href={scopedHref('/dashboards')}
-                        prefetch={false}
-                        passHref
-                        onClick={!isDesktop ? onDrawerClose : undefined}
+                    <Tooltip
+                        title={!drawerOpen ? t('customDashboards') : ''}
+                        placement={collapsedTooltipPlacement}
+                        arrow
+                        disableHoverListener={drawerOpen}
+                        disableFocusListener={drawerOpen}
+                        disableTouchListener={drawerOpen}
                     >
                         <ListItemButton
+                            component={Link}
+                            href={scopedHref('/dashboards')}
+                            prefetch={false}
+                            onClick={!isDesktop ? onDrawerClose : undefined}
+                            aria-label={!drawerOpen ? t('customDashboards') : undefined}
                             data-testid="nav-item-custom-dashboards"
                             sx={{
                                 minHeight: 48,
@@ -210,18 +228,24 @@ export function NavbarNavigationDrawer({
                                 sx={{opacity: drawerOpen ? 1 : 0, display: drawerOpen ? 'block' : 'none'}}
                             />
                         </ListItemButton>
-                    </Link>
+                    </Tooltip>
                 </ListItem>
                 {navPages.map((page) => (
-                    <Link
-                        href={scopedHref(`/dashboards/?id=${encodeURIComponent(page.id)}`)}
-                        prefetch={false}
-                        passHref
-                        key={page.id}
-                        onClick={!isDesktop ? onDrawerClose : undefined}
-                    >
-                        <ListItem disablePadding sx={{display: 'block'}}>
+                    <ListItem key={page.id} disablePadding sx={{display: 'block'}}>
+                        <Tooltip
+                            title={!drawerOpen ? page.title : ''}
+                            placement={collapsedTooltipPlacement}
+                            arrow
+                            disableHoverListener={drawerOpen}
+                            disableFocusListener={drawerOpen}
+                            disableTouchListener={drawerOpen}
+                        >
                             <ListItemButton
+                                component={Link}
+                                href={scopedHref(`/dashboards/?id=${encodeURIComponent(page.id)}`)}
+                                prefetch={false}
+                                onClick={!isDesktop ? onDrawerClose : undefined}
+                                aria-label={!drawerOpen ? page.title : undefined}
                                 data-testid={`nav-custom-page-${page.id}`}
                                 sx={{
                                     minHeight: 40,
@@ -245,22 +269,28 @@ export function NavbarNavigationDrawer({
                                     slotProps={{primary: {noWrap: true, variant: 'body2'}}}
                                 />
                             </ListItemButton>
-                        </ListItem>
-                    </Link>
+                        </Tooltip>
+                    </ListItem>
                 ))}
             </List>
             <Divider />
             <List>
                 {settingsItems.map((item) => (
-                    <Link
-                        href={scopedHref(item.href)}
-                        prefetch={false}
-                        passHref
-                        key={item.title}
-                        onClick={!isDesktop ? onDrawerClose : undefined}
-                    >
-                        <ListItem disablePadding sx={{display: 'block'}}>
+                    <ListItem key={item.testId} disablePadding sx={{display: 'block'}}>
+                        <Tooltip
+                            title={!drawerOpen ? item.title : ''}
+                            placement={collapsedTooltipPlacement}
+                            arrow
+                            disableHoverListener={drawerOpen}
+                            disableFocusListener={drawerOpen}
+                            disableTouchListener={drawerOpen}
+                        >
                             <ListItemButton
+                                component={Link}
+                                href={scopedHref(item.href)}
+                                prefetch={false}
+                                onClick={!isDesktop ? onDrawerClose : undefined}
+                                aria-label={!drawerOpen ? item.title : undefined}
                                 data-testid={item.testId}
                                 sx={{
                                     minHeight: 48,
@@ -282,8 +312,8 @@ export function NavbarNavigationDrawer({
                                     sx={{opacity: drawerOpen ? 1 : 0, display: drawerOpen ? 'block' : 'none'}}
                                 />
                             </ListItemButton>
-                        </ListItem>
-                    </Link>
+                        </Tooltip>
+                    </ListItem>
                 ))}
             </List>
             <Divider />

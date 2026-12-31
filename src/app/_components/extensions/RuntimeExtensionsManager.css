@@ -129,8 +129,18 @@
     box-shadow: 0 20px 48px rgba(0, 0, 0, 0.4);
 }
 
+:root[data-color-scheme="light"] .oscar-ext-dialog {
+    background: var(--mui-palette-background-paper, #ffffff);
+    color: #0f172a;
+}
+
+:root[data-color-scheme="dark"] .oscar-ext-dialog {
+    background: var(--mui-palette-background-paper, #1e1e1e);
+    color: #f8fafc;
+}
+
 @media (prefers-color-scheme: light) {
-    .oscar-ext-dialog {
+    :root:not([data-color-scheme="dark"]) .oscar-ext-dialog {
         background: var(--mui-palette-background-paper, #ffffff);
     }
 }

@@ -24,7 +24,7 @@ export interface LaneWebRelayDialogProps {
     open: boolean;
     initialLaneNameOrUid?: string;
     onClose: () => void;
-    onUpdated?: (lanes: LaneWebRelayStatusEntry[]) => void;
+    onUpdated?: (lanes: LaneWebRelayStatusEntry[], mutated?: boolean) => void;
 }
 
 interface FormDraft {
@@ -72,6 +72,17 @@ export default function LaneWebRelayDialog({
     const { t } = useLanguage();
     const baseId = useId();
     const dialogRef = useRef<HTMLDialogElement | null>(null);
+    const onCloseRef = useRef(onClose);
+    const onUpdatedRef = useRef(onUpdated);
+    const suppressNextNativeCloseRef = useRef(false);
+
+    useEffect(() => {
+        onCloseRef.current = onClose;
+    }, [onClose]);
+
+    useEffect(() => {
+        onUpdatedRef.current = onUpdated;
+    }, [onUpdated]);
 
     const [lanes, setLanes] = useState<LaneWebRelayStatusEntry[]>([]);
     const [coachDocked, setCoachDocked] = useState<boolean>(() =>
@@ -107,11 +118,11 @@ export default function LaneWebRelayDialog({
             }
             const needle = (preferredUidOrName ?? '').trim().toLowerCase();
             const matched = needle
-                ? nextLanes.find(
-                      (l) =>
-                          l.laneUid.toLowerCase() === needle ||
-                          l.laneName.toLowerCase() === needle
-                  )
+                ? nextLanes.find((l) => {
+                      const uid = l.laneUid.toLowerCase();
+                      const name = l.laneName.toLowerCase();
+                      return uid === needle || uid.endsWith(`:${needle}`) || name === needle;
+                  })
                 : undefined;
             const chosen = matched ?? nextLanes[0];
             setSelectedLaneUid(chosen.laneUid);
@@ -132,15 +143,31 @@ export default function LaneWebRelayDialog({
                     laneUid: preferredLane,
                 });
                 syncSelectedLane(res.lanes ?? [], preferredLane);
-                onUpdated?.(res.lanes ?? []);
+                onUpdatedRef.current?.(res.lanes ?? [], false);
             } catch (err: any) {
                 setErrorMessage(err?.message || 'Unable to load WebRelay status');
             } finally {
                 setBusy(false);
             }
         },
-        [onUpdated, syncSelectedLane]
+        [syncSelectedLane]
     );
+
+    const closeProgrammatically = useCallback((dialog: HTMLDialogElement) => {
+        if (!dialog.open) return;
+        suppressNextNativeCloseRef.current = true;
+        dialog.close();
+    }, []);
+
+    const requestUserClose = useCallback(() => {
+        suppressNextNativeCloseRef.current = false;
+        const dialog = dialogRef.current;
+        if (dialog?.open) {
+            dialog.close();
+        } else {
+            onCloseRef.current();
+        }
+    }, []);
 
     // Sync native <dialog> modal lifecycle via showModal() / close()
     useEffect(() => {
@@ -149,13 +176,17 @@ export default function LaneWebRelayDialog({
 
         const handleNativeClose = () => {
             dialog.returnValue = '';
-            onClose();
+            if (suppressNextNativeCloseRef.current) {
+                suppressNextNativeCloseRef.current = false;
+                return;
+            }
+            onCloseRef.current();
         };
         dialog.addEventListener('close', handleNativeClose);
         return () => {
             dialog.removeEventListener('close', handleNativeClose);
         };
-    }, [onClose]);
+    }, []);
 
     useEffect(() => {
         if (typeof document === 'undefined') return;
@@ -172,47 +203,54 @@ export default function LaneWebRelayDialog({
         const dialog = dialogRef.current;
         if (!dialog) return;
         if (open) {
-            dirtyDraftRef.current = false;
-            setStatusMessage('');
-            setErrorMessage('');
-            setHostValidationError(false);
-            setShowPassword(false);
-            if (coachDocked) {
-                if (dialog.open) {
-                    dialog.close();
-                }
-                try {
-                    dialog.show();
-                } catch {
-                    dialog.setAttribute('open', '');
-                }
-            } else {
-                if (dialog.open) {
-                    dialog.close();
-                }
-                try {
-                    dialog.showModal();
-                } catch {
-                    dialog.setAttribute('open', '');
-                }
+            const wantModal = !coachDocked;
+            let currentlyModal = false;
+            try {
+                currentlyModal = dialog.matches(':modal');
+            } catch {
+                currentlyModal = false;
             }
-            void loadStatus(true, initialLaneNameOrUid);
+            if (dialog.open && currentlyModal === wantModal) {
+                return;
+            }
+            if (dialog.open) {
+                closeProgrammatically(dialog);
+            }
+            try {
+                if (wantModal) {
+                    dialog.showModal();
+                } else {
+                    dialog.show();
+                }
+            } catch {
+                dialog.setAttribute('open', '');
+            }
         } else if (dialog.open) {
-            dialog.close();
+            closeProgrammatically(dialog);
         }
-    }, [open, initialLaneNameOrUid, loadStatus, coachDocked]);
+    }, [open, coachDocked, closeProgrammatically]);
+
+    useEffect(() => {
+        if (!open) return;
+        dirtyDraftRef.current = false;
+        setStatusMessage('');
+        setErrorMessage('');
+        setHostValidationError(false);
+        setShowPassword(false);
+        void loadStatus(true, initialLaneNameOrUid);
+    }, [open, initialLaneNameOrUid, loadStatus]);
 
     useEffect(() => {
         if (!open || !coachDocked || typeof window === 'undefined') return;
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 event.preventDefault();
-                dialogRef.current?.close();
+                requestUserClose();
             }
         };
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, [open, coachDocked]);
+    }, [open, coachDocked, requestUserClose]);
 
     const handleLaneSelectChange = (evt: React.ChangeEvent<HTMLSelectElement>) => {
         const nextUid = evt.target.value;
@@ -236,7 +274,7 @@ export default function LaneWebRelayDialog({
                 command,
             });
             setLanes(res.lanes);
-            onUpdated?.(res.lanes);
+            onUpdatedRef.current?.(res.lanes, true);
             dispatchTrainingInteraction({ type: 'webrelay-coil-tested' });
             if (res.lane?.lastActionSummary) {
                 setStatusMessage(res.lane.lastActionSummary);
@@ -327,7 +365,7 @@ export default function LaneWebRelayDialog({
             dirtyDraftRef.current = false;
             setLanes(res.lanes);
             setDraftState(buildDraftFromLane(res.lane));
-            onUpdated?.(res.lanes);
+            onUpdatedRef.current?.(res.lanes, true);
             dispatchTrainingInteraction({ type: 'webrelay-coil-tested' });
             setStatusMessage(t('webrelaySavedSuccess', { lane: res.lane.laneName }));
         } catch (err: any) {
@@ -425,7 +463,7 @@ export default function LaneWebRelayDialog({
                     className="lane-webrelay-docked-backdrop"
                     data-testid="lane-webrelay-docked-backdrop"
                     aria-hidden="true"
-                    onClick={() => dialogRef.current?.close()}
+                    onClick={requestUserClose}
                 />
             )}
             <dialog
@@ -445,7 +483,7 @@ export default function LaneWebRelayDialog({
                 <button
                     type="button"
                     className="lane-webrelay-btn"
-                    onClick={() => dialogRef.current?.close()}
+                    onClick={requestUserClose}
                     data-testid="webrelay-btn-close"
                 >
                     {t('close')}

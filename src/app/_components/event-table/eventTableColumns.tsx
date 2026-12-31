@@ -3,6 +3,7 @@
 import React from "react";
 import {Box, Tooltip} from "@mui/material";
 import {GridActionsCellItem, gridClasses, GridColDef} from "@mui/x-data-grid";
+import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
 
 import {EventTableData, sortEventsByAlarmPriority} from "@/lib/data/oscar/TableHelpers";
@@ -14,16 +15,22 @@ import {
 import {formatOccupancyStatus} from "@/app/utils/LocaleUtils";
 import {ComparisonDialogState} from "@/app/_components/event-table/eventTableHelpers";
 
-const compactHeaderStackSx = {display: "flex", flexDirection: "column", lineHeight: 1.15, py: 0.25, minWidth: 0} as const;
-const compactHeaderTitleSx = {fontWeight: 600, fontSize: "0.78rem", whiteSpace: "nowrap"} as const;
+const compactHeaderStackSx = {display: "flex", flexDirection: "column", lineHeight: 1.15, py: 0.25, minWidth: 0, maxWidth: "100%", overflow: "hidden"} as const;
+const compactHeaderTitleSx = {
+    fontWeight: 600,
+    fontSize: "0.78rem",
+    lineHeight: 1.2,
+    whiteSpace: "normal",
+    overflowWrap: "anywhere",
+} as const;
 const compactHeaderUnitSx = {fontSize: "0.68rem", color: "text.secondary", fontWeight: 500, whiteSpace: "nowrap"} as const;
 const compactHeaderWrapSx = {
     fontWeight: 600,
     fontSize: "0.78rem",
-    lineHeight: 1.15,
+    lineHeight: 1.2,
     whiteSpace: "normal",
     wordBreak: "normal",
-    overflowWrap: "normal",
+    overflowWrap: "anywhere",
 } as const;
 
 const compactTimestampStackSx = {
@@ -180,8 +187,8 @@ export function buildEventTableColumns({
         {
             field: "laneId",
             headerName: t("laneId"),
-            minWidth: 70,
-            flex: 0.7,
+            minWidth: 96,
+            flex: 0.9,
             sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("laneId")),
             renderCell: params => {
@@ -216,8 +223,8 @@ export function buildEventTableColumns({
         {
             field: "occupancyCount",
             headerName: t("occupancyId"),
-            minWidth: 62,
-            flex: 0.56,
+            minWidth: 84,
+            flex: 0.65,
             sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("occupancyId")),
             renderCell: params => (
@@ -229,8 +236,8 @@ export function buildEventTableColumns({
         {
             field: "startTime",
             headerName: t("startTime"),
-            minWidth: 78,
-            flex: 0.76,
+            minWidth: 92,
+            flex: 0.85,
             type: "dateTime",
             sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("startTime")),
@@ -241,8 +248,8 @@ export function buildEventTableColumns({
         {
             field: "endTime",
             headerName: t("endTime"),
-            minWidth: 78,
-            flex: 0.76,
+            minWidth: 92,
+            flex: 0.85,
             type: "dateTime",
             sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("endTime")),
@@ -253,8 +260,8 @@ export function buildEventTableColumns({
         {
             field: "maxGamma",
             headerName: t("maxGamma"),
-            minWidth: 72,
-            flex: 0.66,
+            minWidth: 88,
+            flex: 0.72,
             sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("maxGamma")),
             renderCell: params => (
@@ -266,8 +273,8 @@ export function buildEventTableColumns({
         {
             field: "maxNeutron",
             headerName: t("maxNeutron"),
-            minWidth: 76,
-            flex: 0.7,
+            minWidth: 94,
+            flex: 0.76,
             sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("maxNeutron")),
             renderCell: params => (
@@ -279,8 +286,8 @@ export function buildEventTableColumns({
         {
             field: "status",
             headerName: t("status"),
-            minWidth: 102,
-            flex: 0.98,
+            minWidth: 108,
+            flex: 1.0,
             sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("status")),
             valueFormatter: (value: string) => formatOccupancyStatus(value, t),
@@ -392,13 +399,21 @@ export function buildEventTableColumns({
             field: "Menu",
             headerName: "",
             type: "actions",
-            width: 40,
-            minWidth: 40,
-            maxWidth: 40,
+            width: 72,
+            minWidth: 72,
+            maxWidth: 76,
             sortable: false,
             filterable: false,
             disableColumnMenu: true,
             getActions: params => [
+                <GridActionsCellItem
+                    key="open-details"
+                    icon={<OpenInNewRoundedIcon fontSize="small" />}
+                    label={t("openEventDetails")}
+                    onClick={() => onPreviewEvent(params.row, true)}
+                    showInMenu={false}
+                    data-testid="event-row-open-details-btn"
+                />,
                 <GridActionsCellItem
                     key="details"
                     icon={<VisibilityRoundedIcon />}
@@ -439,8 +454,8 @@ export const EVENT_TABLE_GRID_SX = {
     },
     [`& .${gridClasses.columnHeader}, & .${gridClasses.cell}`]: {px: 0.75},
     [`& .${gridClasses.cell}`]: {display: "flex", alignItems: "center"},
-    [`& .${gridClasses.columnHeaderTitleContainer}`]: {flex: 1, minWidth: 0, overflow: "visible"},
-    [`& .${gridClasses.columnHeaderTitleContainerContent}`]: {overflow: "visible", minWidth: 0},
+    [`& .${gridClasses.columnHeaderTitleContainer}`]: {flex: 1, minWidth: 0, overflow: "hidden"},
+    [`& .${gridClasses.columnHeaderTitleContainerContent}`]: {overflow: "hidden", minWidth: 0, maxWidth: "100%"},
     [`& .${gridClasses.menuIcon}`]: {
         display: "none",
         width: 0,

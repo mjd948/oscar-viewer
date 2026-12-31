@@ -17,10 +17,12 @@ import {
     DialogContent,
     DialogTitle,
     Grid,
+    IconButton,
     Stack,
     Tooltip,
     Typography,
 } from "@mui/material";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import {useSelector} from "react-redux";
 import {randomUUID} from "osh-js/source/core/utils/Utils";
 import {useAppDispatch} from "@/lib/state/Hooks";
@@ -71,7 +73,25 @@ export default function AddWidgetDialog({pageId, open, onClose}: AddWidgetDialog
 
     return (
         <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-            <DialogTitle>{t('addWidget')}</DialogTitle>
+            <DialogTitle
+                sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 1,
+                    pr: 1.5,
+                }}
+            >
+                <span>{t('addWidget')}</span>
+                <IconButton
+                    size="small"
+                    onClick={onClose}
+                    aria-label={t('close')}
+                    data-testid="add-widget-dialog-close"
+                >
+                    <CloseRoundedIcon fontSize="small" aria-hidden="true" />
+                </IconButton>
+            </DialogTitle>
             <DialogContent>
                 <Grid container spacing={1.5} sx={{pt: 0.5}}>
                     {(Object.keys(WIDGET_REGISTRY) as WidgetType[]).map((type) => {
@@ -99,12 +119,21 @@ export default function AddWidgetDialog({pageId, open, onClose}: AddWidgetDialog
                                     data-testid={`add-widget-${type}`}
                                 >
                                     <CardContent>
-                                        <Stack spacing={1} sx={{
+                                        <Stack spacing={0.75} sx={{
                                             alignItems: "center"
                                         }}>
                                             {entry.icon}
-                                            <Typography variant="body2" align="center">
+                                            <Typography variant="body2" align="center" sx={{fontWeight: 600}}>
                                                 {widgetLabel}
+                                            </Typography>
+                                            <Typography
+                                                variant="caption"
+                                                align="center"
+                                                color="text.secondary"
+                                                sx={{lineHeight: 1.3}}
+                                                data-testid={`add-widget-desc-${type}`}
+                                            >
+                                                {t(entry.descriptionKey)}
                                             </Typography>
                                             {cap !== undefined && (
                                                 <Chip

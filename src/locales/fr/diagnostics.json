@@ -91,7 +91,7 @@
   "diagHostSparePct": "{pct}% réserve",
   "diagHostCpuThermal": "Thermique CPU",
   "diagHostThrottles": "{count} bridages",
-  "diagHostDiskForecast": "Prévision disque",
+  "diagHostDiskForecast": "Prévision du disque d'archive",
   "diagHostDaysTo85": "{days} j avant 85%",
   "diagHostBackupAge": "Âge sauvegarde vérifiée",
   "diagHostNicSpeed": "Débit lien NIC",
@@ -1097,7 +1097,7 @@
   "storageMaintLastSuccess": "Dernier cycle réussi : {time}",
   "storageMaintConsecutiveFailures": "Échecs consécutifs : {count} (alerte à {threshold})",
   "storageMaintLowDiskDeferral": "Différé faute d'espace disque libre ({free} libres ; {required} requis)",
-  "storageMaintPressureTier": "Niveau : {tier} ({pct} % utilisés)",
+  "storageMaintPressureTier": "Niveau : {tier} (Volume de stockage média : {pct}% utilisé)",
   "storageMaintSkippedEntries": "Ensembles illisibles ignorés : {count}",
   "storageMaintSelfHealedShards": "Fragments dupliqués auto-réparés : {count}",
   "diagHostBootSpace": "Espace libre /boot",
@@ -1138,5 +1138,7 @@
   "hostAdminOsPatchConfirmBody": "Le contrôle OSCAR sera mis en pause proprement pendant environ 2 à 5 minutes le temps du checkpoint PostgreSQL, de l'installation des mises à jour vérifiées et du regel des paquets Docker. Refusé automatiquement sur batterie UPS.",
   "hostAdminOsPatchConfirmRebootNote": "Si une mise à jour noyau ou système nécessite un redémarrage, le serveur redémarrera de manière contrôlée et vérifiera les conteneurs au démarrage.",
   "hostAdminOsPatchConfirmNoRebootNote": "OSCAR redémarrera automatiquement sans redémarrer l'hôte (un redémarrage noyau pourra être planifié ultérieurement).",
-  "hostAdminOsPatchConfirmBtn": "Appliquer les mises à jour OS"
+  "hostAdminOsPatchConfirmBtn": "Appliquer les mises à jour OS",
+  "diagFleetMatrixSubtitleBreakdown": "{summary} sur les {days} derniers jours",
+  "hostAdminOsPatchOfflineNotice": "Le service Host Admin n'est pas actif. L'application des correctifs et l'export du manifeste hors ligne depuis le navigateur sont désactivés — exécutez oscar-ctl host os-patch sur l'hôte Ubuntu ou démarrez oscar-host-admin.service."
 }

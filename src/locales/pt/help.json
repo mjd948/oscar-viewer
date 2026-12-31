@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.6.5",
+      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.6.7",
       "dialogSubtitle": "Referência em linguagem clara para fluxos de trabalho do console, relatórios multiformato e terminologia de portais de radiação.",
       "tabs": {
         "pages": "Páginas do Console",
@@ -342,6 +342,33 @@
       "viewWhatsNewAfterUpgradeBtn": "Recarregar e Ver Novidades"
     },
     "releases": {
+      "4.6.7": {
+        "title": "OSCAR 4.6.7 (Empanada) — Instalação em campo, CLI de manutenção, console tty1 e paridade do Imager",
+        "subtitle": "Aprimora o console tty1 80×24, comandos de manutenção sem root ou TTY, diálogos em 11 idiomas/RTL do OSCAR Imager e guias de instalação em campo.",
+        "items": {
+          "field-install-maintenance-and-doc-parity": {
+            "title": "Console 80×24, melhorias de CLI Dia 2, OSCAR Imager em 11 idiomas e paridade documental",
+            "summary": "Ajusta o console local tty1 a telas padrão 80×24 sem cortes, permite executar oscar.sh --help e verify-bundle.sh --help sem root e sem travar fora de TTY, corrige os códigos de saída de ajuda e a validação estrita GNU SHA256SUMS no oscar-ctl, esclarece mensagens não-root do os-patch, refina o layout em 11 idiomas/RTL e o modal BIOS do OSCAR Imager, e sincroniza os nomes reais dos pacotes, a tabela CLI e as verificações automáticas de versão.",
+            "routeLabel": "Abrir Saúde do Host e Energia"
+          }
+        }
+      },
+      "4.6.6": {
+        "title": "OSCAR 4.6.6 (Empanada) — Excelência em UX Operacional, Relatórios PDF, Modo Escuro, A11y e RTL",
+        "subtitle": "Corrige todos os 5 defeitos P0 operacionais e administrativos, adiciona alternância de tema Sistema/Claro/Escuro em gráficos e /login, aprimora relatórios PDF e mapas offline e melhora o uso em laptops, teclado e RTL em 11 idiomas.",
+        "items": {
+          "operator-adjudication-and-screening-polish": {
+            "title": "Sincronização de Adjudicação, Fundo Neutrônico (cps), Ordenação Clara e Multi-Scan Cargo X-Ray",
+            "summary": "Sincroniza imediatamente Adjudicado e Inspeção Secundária nos Detalhes do Evento, preserva casas decimais de Gama/Nêutrons Máx., exibe a taxa real de fundo neutrônico Rapiscan (cps), ajusta a altura das linhas de adjudicação para manter Ler mais visível, atualiza o Registro de Eventos preservando Mais recentes primeiro, corrige colunas em 1366×768, adiciona Prioridade | Mais recentes primeiro, desbloqueia canais complementares, adiciona silenciamento rápido de alarme na barra superior, controles de vídeo, botão Abrir detalhes e seletor multi-scan Cargo UFF.",
+            "routeLabel": "Abrir Registro de Eventos"
+          },
+          "reports-dark-mode-a11y-and-rtl": {
+            "title": "Relatórios PDF, Mapa Offline, Diálogo WebRelay, Modo Escuro e Acessibilidade",
+            "summary": "Corrige o diálogo WebRelay, renderiza Markdown na documentação de módulos, exibe títulos reais de laboratórios nos SOPs, alinha avisos da Zona de Perigo com exclusão automática, elimina cabeçalhos órfãos e colisões UpSet em PDF, adiciona avisos de cobertura na Análise Operacional, inclui grade offline no Mapa, adiciona Aparência (Sistema / Claro / Escuro) sincronizada em gráficos e /login, reforça o foco de teclado e dicas de navegação, expõe Exportar Pacote de Suporte e volumes de disco rotulados em Saúde, ajusta QR NMT em 1366×768 e localiza cartões OCR.",
+            "routeLabel": "Abrir Estado de Saúde"
+          }
+        }
+      },
       "4.6.5": {
         "title": "OSCAR 4.6.5 (Empanada) — Coach de Treinamento Compacto, Holofote Espacial e Refinos de UX",
         "subtitle": "Entrega layout compacto pronto para laptops, holofote espacial em tela inteira, diálogos Admin não modais acoplados, verificação rigorosa de domínio, sincronização instantânea UPS/Saúde e melhorias em gráficos nos 11 idiomas.",
@@ -738,7 +765,7 @@
       "closeVideoLabel": "Fechar vídeo",
       "captionsNote": "1080p H.264 · legendas ocultas sincronizadas (.vtt) em 11 idiomas (English, Español, Français, Ελληνικά) incluídas; zero dados carregados até a reprodução.",
       "localCatalogCardTitle": "Guias em Vídeo Práticos Integrados (/video-guides/index.html)",
-      "localCatalogCardDesc": "42 gravações de tela de fluxo de trabalho compactadas em 1080p (< 2 min cada, ~109 MiB no total) incluídas diretamente no OSCAR para estações offline e isoladas, com legendas ocultas sincronizadas.",
+      "localCatalogCardDesc": "44 gravações de tela de fluxo de trabalho compactadas em 1080p (< 2 min cada, ~109 MiB no total) incluídas diretamente no OSCAR para estações offline e isoladas, com legendas ocultas sincronizadas.",
       "openLocalCatalogButtonLabel": "Abrir Página Local de Guias em Vídeo",
       "openGithubCatalogButtonLabel": "ORNL/oscar-video-guides (GitHub)",
       "inAppCatalogHeading": "Navegar e Reproduzir Todos os 44 Guias em Vídeo no Aplicativo",

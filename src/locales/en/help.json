@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.6.5 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.6.7 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -342,6 +342,33 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.6.7": {
+        "title": "OSCAR 4.6.7 (Empanada) — Field Install, Day-2 Maintenance CLI, tty1 Console & Imager Parity",
+        "subtitle": "Polishes 80×24 bare-metal tty1 consoles, root-free and non-TTY maintenance CLI workflows, 11-language/RTL OSCAR Imager dialogs, and field installation documentation.",
+        "items": {
+          "field-install-maintenance-and-doc-parity": {
+            "title": "80×24 Appliance Console, Day-2 CLI Hardening, 11-Language Imager & Doc Parity",
+            "summary": "Fits the bare-metal tty1 Headless Appliance Console cleanly inside standard 80×24 displays, makes oscar.sh --help and verify-bundle.sh --help work root-free without hanging in non-TTY shells, fixes oscar-ctl help exit codes and strict GNU SHA256SUMS checks, clarifies non-root os-patch guidance, refines 11-language/RTL OSCAR Imager layouts and the BIOS modal, and synchronizes shipped Imager filenames, CLI references, and automated release-version checks.",
+            "routeLabel": "Open Host & Power Health"
+          }
+        }
+      },
+      "4.6.6": {
+        "title": "OSCAR 4.6.6 (Empanada) — Operational UX, Report Quality, Dark Mode, A11y & RTL Excellence",
+        "subtitle": "Resolves all 5 frontline and admin P0 operational defects, adds in-app Light/Dark/System theme switching across charts and login, refines PDF reports and air-gapped maps, and improves laptop, keyboard, and 11-language RTL usability.",
+        "items": {
+          "operator-adjudication-and-screening-polish": {
+            "title": "Live Adjudication Sync, Neutron Background Accuracy, Sort Clarity & Cargo X-Ray Multi-Scan",
+            "summary": "Synchronizes Event Details Adjudicated and Secondary Inspection status immediately on save and reopen, preserves fractional Max Gamma/Neutron precision, displays true Rapiscan neutron background count rates (cps), expands Logged Adjudications feedback rows so Read more never clips, preserves Newest first and refreshes filtered Event Log returns after adjudication, fixes 1366×768 table column crushes, adds an explicit Priority | Newest first toggle (defaulting Lane View to newest-first), unlocks complementary Gamma/Neutron traces and 0-sample notices, adds a 1-click top-bar alarm audio mute icon, adds video transport controls and 1-click Open Details, and adds a multi-scan Cargo UFF switcher.",
+            "routeLabel": "Open Event Log"
+          },
+          "reports-dark-mode-a11y-and-rtl": {
+            "title": "PDF Report Layout, Air-Gapped Map Fallback, Working WebRelay Dialog, Dark Mode & Accessibility",
+            "summary": "Fixes Admin/Lane WebRelay dialog closing, renders formatted Markdown in Module Documentation, shows real lab titles in Organization SOP, aligns Edit Lane Danger Zone warnings with auto-delete settings, eliminates orphaned Adjudication PDF headers and UpSet label collisions, adds Operational Analytics coverage warnings and friendly labels, adds an air-gapped Map graticule and offline notice, adds in-app Appearance (System / Light / Dark) synced across all charts, CSS dialogs, and /login, adds crisp keyboard focus rings and collapsed nav tooltips, surfaces Export Support Bundle and clearly labeled disk volumes on Status of Health, scales NMT QR codes cleanly for 1366×768 laptops, and fixes Arabic RTL header truncation and localized OCR extension cards.",
+            "routeLabel": "Open Status of Health"
+          }
+        }
+      },
       "4.6.5": {
         "title": "OSCAR 4.6.5 (Empanada) — Quest-Grade Training Coach, Spatial Spotlight & Operational UX Polish",
         "subtitle": "Delivers compact laptop-ready Training Coach chrome, viewport-level spatial spotlights, non-modal docked Admin dialogs, honest mastery verification, instant UPS/Health deep-link sync, and chart/table polish across all 11 languages.",
@@ -738,7 +765,7 @@
       "closeVideoLabel": "Close video",
       "captionsNote": "1080p H.264 · synchronized closed captions (.vtt) in all 11 supported languages included; zero data loaded until played.",
       "localCatalogCardTitle": "Built-In How-To Video Guides (/video-guides/index.html)",
-      "localCatalogCardDesc": "42 compressed 1080p workflow screen recordings (< 2 min each, ~109 MiB total) bundled directly inside OSCAR for offline and air-gapped workstations, with synchronized closed captions.",
+      "localCatalogCardDesc": "44 compressed 1080p workflow screen recordings (< 2 min each, ~109 MiB total) bundled directly inside OSCAR for offline and air-gapped workstations, with synchronized closed captions.",
       "openLocalCatalogButtonLabel": "Open Local Video Guide Page",
       "openGithubCatalogButtonLabel": "ORNL/oscar-video-guides (GitHub)",
       "inAppCatalogHeading": "Browse & Play All 44 Workflow Video Guides Inline",

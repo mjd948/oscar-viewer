@@ -9,12 +9,18 @@ import {
     Slider,
     Stack,
     Switch,
+    ToggleButton,
+    ToggleButtonGroup,
     Typography,
 } from '@mui/material';
 import {useTheme} from '@mui/material/styles';
+import DarkModeRoundedIcon from '@mui/icons-material/DarkModeRounded';
+import LightModeRoundedIcon from '@mui/icons-material/LightModeRounded';
+import SettingsBrightnessRoundedIcon from '@mui/icons-material/SettingsBrightnessRounded';
 import VolumeDown from '@mui/icons-material/VolumeDown';
 import VolumeUp from '@mui/icons-material/VolumeUp';
 import LanguageSelector from '@/app/_components/LanguageSelector';
+import {type ThemePreference, useThemeMode} from '@/app/contexts/ThemeModeContext';
 
 export interface NavbarSettingsMenuProps {
     anchorEl: HTMLElement | null;
@@ -50,6 +56,7 @@ export function NavbarSettingsMenu({
     t,
 }: NavbarSettingsMenuProps) {
     const theme = useTheme();
+    const {preference: themePreference, resolvedMode, setPreference: setThemePreference} = useThemeMode();
     const settingsMenuHorizontal = theme.direction === 'rtl' ? 'left' : 'right';
 
     return (
@@ -197,6 +204,60 @@ export function NavbarSettingsMenu({
                     />
                     <VolumeUp fontSize="small" aria-hidden="true" />
                 </Stack>
+            </Box>
+            <Divider />
+            <Box sx={{p: 2}} onClick={(event) => event.stopPropagation()}>
+                <Typography variant="subtitle2" gutterBottom>
+                    {t('appearanceTheme')}
+                </Typography>
+                <ToggleButtonGroup
+                    exclusive
+                    fullWidth
+                    size="small"
+                    value={themePreference}
+                    onChange={(_event, next: ThemePreference | null) => {
+                        if (next) {
+                            setThemePreference(next);
+                        }
+                    }}
+                    aria-label={t('appearanceTheme')}
+                    data-testid="settings-theme-mode-group"
+                    sx={{
+                        '& .MuiToggleButton-root': {
+                            textTransform: 'none',
+                            fontSize: '0.8rem',
+                            fontWeight: 600,
+                            gap: 0.5,
+                            py: 0.6,
+                            minBlockSize: 36,
+                            '@media (pointer: coarse)': {minBlockSize: 44},
+                        },
+                    }}
+                >
+                    <ToggleButton value="system" data-testid="theme-mode-system">
+                        <SettingsBrightnessRoundedIcon fontSize="small" aria-hidden="true" />
+                        {t('themeModeSystem')}
+                    </ToggleButton>
+                    <ToggleButton value="light" data-testid="theme-mode-light">
+                        <LightModeRoundedIcon fontSize="small" aria-hidden="true" />
+                        {t('themeModeLight')}
+                    </ToggleButton>
+                    <ToggleButton value="dark" data-testid="theme-mode-dark">
+                        <DarkModeRoundedIcon fontSize="small" aria-hidden="true" />
+                        {t('themeModeDark')}
+                    </ToggleButton>
+                </ToggleButtonGroup>
+                {themePreference === 'system' && (
+                    <Typography
+                        variant="caption"
+                        data-testid="theme-mode-system-current"
+                        sx={{color: 'text.secondary', display: 'block', mt: 0.75}}
+                    >
+                        {t('themeModeSystemCurrent', {
+                            mode: resolvedMode === 'dark' ? t('themeModeDark') : t('themeModeLight'),
+                        })}
+                    </Typography>
+                )}
             </Box>
             <Divider />
             <Box sx={{p: 2}} onClick={(event) => event.stopPropagation()}>

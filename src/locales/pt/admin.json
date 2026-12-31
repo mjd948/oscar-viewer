@@ -32,7 +32,21 @@
       "uff": "Carga NII (WCO UFF)",
       "diagnostics": "Manutenção Preditiva",
       "sop": "SOP da Organização"
-    }
+    },
+    "ocrActiveCardTitle": "Motor OCR ativo e regras de placas",
+    "ocrEngineLabel": "Motor",
+    "ocrPackageLabel": "Pacote",
+    "ocrPlateRulesLabel": "Regras de filtro de placas",
+    "ocrFastRoiLabel": "ROI orientado rápido + etapa PARSeq",
+    "ocrFastRoiEnabled": "Ativado",
+    "ocrFastRoiStandardOnly": "Apenas DBNet padrão",
+    "ocrActiveModelFilesLabel": "Arquivos de modelo ativos",
+    "ocrDownloadStarterPackBtn": "Baixar pacote inicial (.zip)",
+    "ocrUploadCardTitle": "Enviar pacote de modelos OCR ou motor SPI",
+    "ocrUploadHint": "Solte um pacote somente de dados ONNX + plate-rules.json (.zip/.tar.gz), um plate-rules.json avulso ou um .jar SPI do OcrEngine (máx. 256 MiB).",
+    "ocrSpecSummary": "Especificação de pacote de modelos e regras OCR",
+    "ocrSpecBody": "Inclua `manifest.json`, `plate-rules.json` regional opcional (placas Unicode cirílicas/gregas/árabes ou numéricas) e pesos ONNX (`det.onnx`, `rec.onnx`, `dict.txt`). Arquivos ONNX omitidos herdam automaticamente os modelos integrados do OSCAR quando `inheritBuiltinModels: true`.",
+    "ocrSpecExampleAria": "Exemplo de plate-rules.json de OCR"
   },
   "diagnosticsExtension": {
     "statusCardTitle": "Regras e Consultores Ativos de Manutenção Preditiva",
@@ -437,7 +451,9 @@
     "copiedStatus": "Copiado",
     "fieldStep1": "1. Clique em \"Ejetar Unidade USB com Segurança\" acima e aguarde o aviso verde SEGURO PARA DESCONECTAR.",
     "fieldStep2": "2. Desconecte o SSD USB NVMe, conecte-o ao seu notebook e execute COPY-TO-ANOTHER-DRIVE.bat (Windows) ou ./copy-to-another-drive.sh (macOS/Linux) para copiar apenas os novos pacotes diários.",
-    "fieldStep3": "3. Reconecte o SSD USB NVMe à porta USB 3.x do OSCAR; o OSCAR recupera automaticamente tudo o que foi gravado enquanto a unidade esteve ausente."
+    "fieldStep3": "3. Reconecte o SSD USB NVMe à porta USB 3.x do OSCAR; o OSCAR recupera automaticamente tudo o que foi gravado enquanto a unidade esteve ausente.",
+    "watcherInactiveDisabledHint": "O serviço de monitoramento de backup USB do host não está ativo.",
+    "recoveryKeyMissingHint": "Nenhuma chave de recuperação externa está presente neste host ainda."
   },
   "systemUpdate": {
     "cardTitle": "Atualização do Sistema via GitHub Sem Login e Offline",
@@ -1047,6 +1063,9 @@
     "configSavedInitializingNotice": "Configuração salva. A conexão do dispositivo ainda está sendo inicializada — o status será atualizado automaticamente.",
     "configSavedDeviceOfflineNotice": "Configuração salva, mas um ou mais dispositivos estão offline no momento.",
     "uniqueIdOptionalLabel": "ID único (opcional)",
-    "uniqueIdOptionalPlaceholder": "Gerado automaticamente se deixado em branco"
+    "uniqueIdOptionalPlaceholder": "Gerado automaticamente se deixado em branco",
+    "dangerZoneLaneAutoDeleteSubtitle": "A opção «Excluir dados ao remover faixa» está ATIVADA — remover esta faixa excluirá permanentemente seus dados armazenados. Desative-a primeiro se desejar preservar os registros históricos.",
+    "dangerRetireLaneAutoDeleteDesc": "A opção «Excluir dados ao remover faixa» está ATIVADA para esta faixa. Removê-la apagará permanentemente os dados armazenados — desative essa opção e salve primeiro para preservar o histórico.",
+    "retireLaneAutoDeleteWarning": "A opção «Excluir dados ao remover faixa» está ATIVADA — remover esta faixa excluirá permanentemente seus dados armazenados. Desative-a primeiro se desejar preservar os registros históricos."
   }
 }

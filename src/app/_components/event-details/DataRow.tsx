@@ -1,7 +1,12 @@
 "use client";
 
 import {Box, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow} from "@mui/material";
-import {EventTableData} from "@/lib/data/oscar/TableHelpers";
+import {
+    EventTableData,
+    NormalizedSecondaryInspectionStatus,
+    normalizeSecondaryInspectionStatus,
+} from "@/lib/data/oscar/TableHelpers";
+import AdjudicationData from "@/lib/data/oscar/adjudication/Adjudication";
 import {useLanguage} from '@/app/contexts/LanguageContext';
 import {formatOccupancyStatus, getIntlLocale} from '@/app/utils/LocaleUtils';
 import EventIdentity from "@/app/_components/event-details/EventIdentity";
@@ -12,6 +17,63 @@ interface DataRowProps {
     nodeId?: string | null;
     identityResolutionState?: EventIdentityResolutionState;
     onRetryIdentity?: () => void;
+    loggedAdjudications?: readonly AdjudicationData[];
+    adjudicationsLoading?: boolean;
+}
+
+export interface EventDetailsHeaderStatus {
+    isAdjudicated: boolean;
+    secondaryInspection: NormalizedSecondaryInspectionStatus | null;
+}
+
+export function resolveEventDetailsHeaderStatus(
+    eventData: EventTableData | null | undefined,
+    loggedAdjudications?: readonly AdjudicationData[],
+    adjudicationsLoading = false,
+): EventDetailsHeaderStatus {
+    const hasLogged = Boolean(loggedAdjudications && loggedAdjudications.length > 0);
+    const hasIds = Boolean(eventData?.adjudicatedIds && eventData.adjudicatedIds.length > 0);
+    const hasLocalAdj = Boolean(eventData?.adjudicatedData);
+    const isAdjudicated = hasLogged || hasIds || hasLocalAdj;
+
+    if (hasLogged && loggedAdjudications) {
+        let latest = loggedAdjudications[loggedAdjudications.length - 1];
+        let latestMs = Date.parse(latest?.time ?? "");
+        for (const entry of loggedAdjudications) {
+            const entryMs = Date.parse(entry?.time ?? "");
+            if (Number.isFinite(entryMs) && (!Number.isFinite(latestMs) || entryMs >= latestMs)) {
+                latest = entry;
+                latestMs = entryMs;
+            }
+        }
+        return {
+            isAdjudicated,
+            secondaryInspection: normalizeSecondaryInspectionStatus(latest?.secondaryInspectionStatus) ?? "NONE",
+        };
+    }
+
+    const fromLocalData = normalizeSecondaryInspectionStatus(eventData?.adjudicatedData?.secondaryInspectionStatus);
+    if (fromLocalData) {
+        return {isAdjudicated, secondaryInspection: fromLocalData};
+    }
+
+    const fromEvent = normalizeSecondaryInspectionStatus(eventData?.secondaryInspection);
+    if (adjudicationsLoading && hasIds) {
+        if (fromEvent && fromEvent !== "NONE") {
+            return {isAdjudicated, secondaryInspection: fromEvent};
+        }
+        return {isAdjudicated, secondaryInspection: null};
+    }
+
+    if (fromEvent) {
+        return {isAdjudicated, secondaryInspection: fromEvent};
+    }
+
+    if (hasIds && loggedAdjudications === undefined) {
+        return {isAdjudicated, secondaryInspection: null};
+    }
+
+    return {isAdjudicated, secondaryInspection: "NONE"};
 }
 
 export default function DataRow({
@@ -19,11 +81,15 @@ export default function DataRow({
     nodeId,
     identityResolutionState,
     onRetryIdentity,
+    loggedAdjudications,
+    adjudicationsLoading = false,
 }: DataRowProps) {
     const {language, t} = useLanguage();
     const formatDate = (value?: string) => value ? new Date(value).toLocaleString(getIntlLocale(language)) : '';
     const formatStatus = (value?: string) => formatOccupancyStatus(value, t, 'unknown');
-    const formatInspection = (value?: string) => value ? t(`secondaryInspection.${value.toLowerCase()}`) : '';
+    const formatInspection = (value?: NormalizedSecondaryInspectionStatus | null) =>
+        value ? t(`secondaryInspection.${value.toLowerCase()}`) : "—";
+    const headerStatus = resolveEventDetailsHeaderStatus(eventData, loggedAdjudications, adjudicationsLoading);
     const rawStatus = eventData?.status || 'Unknown';
     const isGamma = rawStatus === 'Gamma';
     const isNeutron = rawStatus === 'Neutron';
@@ -72,7 +138,7 @@ export default function DataRow({
                     {eventData ? (
                         <TableRow key={eventData.id}
                                   sx={{'&:last-child td, &:last-child th': {border: 0, textAlign: "center"}}}>
-                            <TableCell>{formatInspection(eventData?.secondaryInspection)}</TableCell>
+                            <TableCell data-testid="event-details-secondary-inspection">{formatInspection(headerStatus.secondaryInspection)}</TableCell>
                             <TableCell sx={{fontWeight: 600}}>{eventData?.laneId}</TableCell>
                             <TableCell sx={{fontWeight: 600}}>{eventData?.occupancyCount}</TableCell>
                             <TableCell sx={{whiteSpace: "nowrap", fontSize: "0.82rem"}}>{formatDate(eventData?.startTime)}</TableCell>
@@ -108,7 +174,7 @@ export default function DataRow({
                                     {formatStatus(eventData?.status)}
                                 </Box>
                             </TableCell>
-                            <TableCell sx={{fontWeight: 500}}>{eventData?.adjudicatedIds.length > 0 ? t('yes') : t('no')}</TableCell>
+                            <TableCell sx={{fontWeight: 500}} data-testid="event-details-adjudicated">{headerStatus.isAdjudicated ? t('yes') : t('no')}</TableCell>
                         </TableRow>
                     ) : (
                         <TableRow>
