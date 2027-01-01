@@ -168,6 +168,12 @@ function buildFallbackEventTupleKey(event: EventTableData): string {
     return `${event.parentNode ?? ""}|${event.laneId ?? ""}|${event.startTime ?? ""}|${event.endTime ?? ""}`;
 }
 
+function createRefPreviewHandler(
+    ref: {current: (event: EventTableData, navigate?: boolean) => void},
+): (event: EventTableData, navigate?: boolean) => void {
+    return (event, navigate) => ref.current(event, navigate);
+}
+
 export default function EventTable({
     tableMode,
     viewAdjudicated = false,
@@ -1835,6 +1841,7 @@ export default function EventTable({
     };
     const previewEventRef = useRef(previewEvent);
     previewEventRef.current = previewEvent;
+    const onPreviewEventRefHandler = useMemo(() => createRefPreviewHandler(previewEventRef), []);
 
     const refreshVehicleSearchAfterBulk = useCallback(() => {
         if (submittedVehicleQuery) {
@@ -2104,9 +2111,9 @@ export default function EventTable({
             isRowUnread,
             formatAdjudicationCodeLabel,
             onOpenVehicleCompare: setComparisonDialogState,
-            onPreviewEvent: (ev, nav) => previewEventRef.current(ev, nav),
+            onPreviewEvent: onPreviewEventRefHandler,
         }),
-        [formatAdjudicationCodeLabel, isClientPagedMode, isRowUnread, locale, setComparisonDialogState, t],
+        [formatAdjudicationCodeLabel, isClientPagedMode, isRowUnread, locale, onPreviewEventRefHandler, setComparisonDialogState, t],
     );
 
     const resolvedColumnSettings = useMemo(

@@ -241,7 +241,7 @@ export function useGlobalAlarmStreamMonitor(options?: GlobalAlarmStreamMonitorOp
         const uniqueSources = new Set<any>();
         const connectedLanes = new Set<string>();
         const pendingBackgroundLanes = new Map<string, LaneMapEntry>();
-        const channelAlarmState = new Map<string, {gamma: boolean; neutron: boolean}>();
+        const channelAlarmState = new Map<string, {gamma: boolean; neutron: boolean; lastReportedAt: number}>();
         const inFlightResolvers = new Set<AbortController>();
         let deferTimer: number | null = null;
         let idleHandle: number | null = null;
@@ -263,7 +263,7 @@ export function useGlobalAlarmStreamMonitor(options?: GlobalAlarmStreamMonitorOp
         const getChannelState = (laneId: string) => {
             let state = channelAlarmState.get(laneId);
             if (!state) {
-                state = {gamma: false, neutron: false};
+                state = {gamma: false, neutron: false, lastReportedAt: 0};
                 channelAlarmState.set(laneId, state);
             }
             return state;
@@ -388,24 +388,32 @@ export function useGlobalAlarmStreamMonitor(options?: GlobalAlarmStreamMonitorOp
                     const alarmState = data?.alarmState;
                     const state = getChannelState(laneId);
                     if (alarmState === "Alarm") {
+                        const wasGamma = state.gamma;
+                        const wasNeutron = state.neutron;
                         if (isGamma) state.gamma = true;
                         if (isNeutron) state.neutron = true;
+                        const stateEscalated = (isGamma && !wasGamma) || (isNeutron && !wasNeutron);
                         // Fixed RPM portals sound and surface the top banner strictly after a
                         // completed non-downgraded occupancy event arrives (so EML-downgraded
                         // alarms never beep or flash the banner). Phone detectors have no EML
                         // downgrade and continue sounding live once when the handheld alarms.
-                        if (silentOccupancy) {
+                        if (silentOccupancy && !wasGamma && !wasNeutron) {
                             dispatch(setAlarmTrigger(true));
                         }
-                        dispatch(reportLiveAlarm({
-                            laneName: laneId,
-                            channel: isGamma && isNeutron ? "both" : isNeutron ? "neutron" : "gamma",
-                            timestamp: now,
-                        }));
+                        if (stateEscalated || now - state.lastReportedAt >= 5_000) {
+                            state.lastReportedAt = now;
+                            dispatch(reportLiveAlarm({
+                                laneName: laneId,
+                                channel: state.gamma && state.neutron ? "both" : state.neutron ? "neutron" : "gamma",
+                                timestamp: now,
+                            }));
+                        }
                     } else if (alarmState === "Background") {
+                        const wasAlarming = state.gamma || state.neutron;
                         if (isGamma) state.gamma = false;
                         if (isNeutron) state.neutron = false;
-                        if (!state.gamma && !state.neutron) {
+                        if (wasAlarming && !state.gamma && !state.neutron) {
+                            state.lastReportedAt = 0;
                             dispatch(markLiveAlarmCleared({laneName: laneId, timestamp: now}));
                         }
                     }

@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.6.7 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.6.8 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.6.8": {
+        "title": "OSCAR 4.6.8 (Empanada) — 24/7 Browser Stability, Windows WSL 2 Resilience & Endurance Hardening",
+        "subtitle": "Closes multi-day wallboard and operator browser memory growth, hardens Windows 11 WSL 2 memory maintenance and continual backups, and stabilizes stateless API authentication.",
+        "items": {
+          "multi-day-stability-and-endurance": {
+            "title": "24/7 Browser Memory Stability, Windows WSL 2 Compaction & Multi-Day Endurance",
+            "summary": "Eliminates multi-day browser memory growth in the Dashboard alarm table, map markers, live alarm stream, BroadcastChannel sync, and Service Worker notifications (capped at 25 active alarms); hardens Windows 11 WSL 2 kernel memory compaction, bounded host probes, and automatic WslService recovery; adds MALLOC_ARENA_MAX=4 and expanded 15-table PostgreSQL recovery statistics; and keeps stateless HTTP Basic Auth requests from creating or evicting interactive operator sessions.",
+            "routeLabel": "Open Host & Power Health"
+          }
+        }
+      },
       "4.6.7": {
         "title": "OSCAR 4.6.7 (Empanada) — Field Install, Day-2 Maintenance CLI, tty1 Console & Imager Parity",
         "subtitle": "Polishes 80×24 bare-metal tty1 consoles, root-free and non-TTY maintenance CLI workflows, 11-language/RTL OSCAR Imager dialogs, and field installation documentation.",

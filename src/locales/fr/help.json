@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.6.7",
+      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.6.8",
       "dialogSubtitle": "Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.",
       "tabs": {
         "pages": "Pages de la console",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recharger et voir les nouveautés"
     },
     "releases": {
+      "4.6.8": {
+        "title": "OSCAR 4.6.8 (Empanada) — Stabilité navigateur 24/7, résilience Windows WSL 2 et endurance longue durée",
+        "subtitle": "Élimine la dérive mémoire du navigateur sur plusieurs jours, renforce la maintenance mémoire WSL 2 et les sauvegardes continues sous Windows 11, et stabilise l'authentification API sans état.",
+        "items": {
+          "multi-day-stability-and-endurance": {
+            "title": "Stabilité mémoire navigateur 24/7, compaction WSL 2 et endurance continue",
+            "summary": "Élimine la croissance mémoire prolongée dans le tableau d'alarmes, les marqueurs cartographiques, le flux d'alarmes en direct, la synchronisation BroadcastChannel et les notifications Service Worker (plafonnées à 25 alarmes actives) ; renforce la compaction mémoire du noyau WSL 2 sous Windows 11, les sondes bornées et la reprise automatique WslService ; ajoute MALLOC_ARENA_MAX=4 et l'analyse de reprise PostgreSQL sur 15 tables ; et empêche HTTP Basic Auth sans état de créer ou d'évincer des sessions opérateur.",
+            "routeLabel": "Ouvrir l'état de l'hôte et de l'alimentation"
+          }
+        }
+      },
       "4.6.7": {
         "title": "OSCAR 4.6.7 (Empanada) — Installation terrain, CLI de maintenance, console tty1 et parité Imager",
         "subtitle": "Optimise la console tty1 80×24, l'exécution CLI sans root ni TTY, les dialogues 11 langues/RTL d'OSCAR Imager et la documentation de déploiement terrain.",

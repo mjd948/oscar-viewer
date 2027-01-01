@@ -1,6 +1,6 @@
 "use client";
 
-import {Dispatch, MutableRefObject, SetStateAction, useCallback, useEffect} from "react";
+import {Dispatch, MutableRefObject, SetStateAction, useCallback, useEffect, useRef} from "react";
 
 import {LaneMapEntry} from "@/lib/data/oscar/LaneCollection";
 import {EventTableData} from "@/lib/data/oscar/TableHelpers";
@@ -104,62 +104,57 @@ export interface UseEventTableBulkActionsArgs {
     t: (key: string, values?: Record<string, unknown>) => string;
 }
 
-export function useEventTableBulkActions({
-    tableMode,
-    isAlarmTable,
-    isUpSetMaskFiltered,
-    isVehicleSearchMode,
-    effectiveUnreadOnly,
-    timeWindowPreset,
-    filter,
-    stableLaneMap,
-    rows,
-    upSetMatchedRows,
-    vehicleFilteredRows,
-    bulkQueryPlans,
-    bulkNeutronQueryPlans,
-    selectedKeys,
-    setSelectedKeys,
-    allFilteredSelected,
-    setAllFilteredSelected,
-    setAllFilteredTotal,
-    setAllFilteredNeutronTotal,
-    excludedKeys,
-    setExcludedKeys,
-    setPostSelectionKeys,
-    allFilteredCutoffRef,
-    eventCacheRef,
-    failedBulkRef,
-    currentPageRef,
-    dashboardAcknowledgeNonce,
-    lastHandledAckNonceRef,
-    effectiveUnreadSummary,
-    postWatermarkReadKeysSummary,
-    isRowUnread,
-    resolveEventNodeId,
-    markEventsRead,
-    acknowledgeLanes,
-    advanceSnapshotCutoff,
-    cacheEventBounded,
-    clearSelection,
-    fetchPlanCount,
-    fetchPlanRows,
-    refreshCounts,
-    fetchPage,
-    setRows,
-    setRowCount,
-    setLoading,
-    setScopedUnreadSummary,
-    setScopedUnreadReady,
-    setUnreadReconcileEpoch,
-    setAckStatusMessage,
-    setBulkSelectionError,
-    onRefreshVehicleSearchAfterBulk,
-    onBulkAdjudicated,
-    applyBulkAdjudicationToUpSet,
-    t,
-}: UseEventTableBulkActionsArgs) {
+function computeScopedAcknowledgeTargetsFromState(
+    rows: EventTableData[],
+    stableLaneMap: Map<string, LaneMapEntry>,
+    filter: EventFilterGroup,
+): ScopedLaneTarget[] {
+    let maxVisibleMs = Date.now();
+    for (const row of rows) {
+        const ms = parseAlarmTimestampMs(row);
+        if (ms !== null && ms > maxVisibleMs) {
+            maxVisibleMs = ms;
+        }
+    }
+    const targets: ScopedLaneTarget[] = [];
+    for (const lane of stableLaneMap.values()) {
+        const compiled = compileEventFilterForLane(filter, {
+            nodeId: lane.parentNode.id,
+            nodeName: lane.parentNode.name,
+            laneId: lane.laneName,
+        });
+        if (compiled === false) continue;
+        targets.push({
+            nodeId: lane.parentNode.id,
+            laneId: lane.laneName,
+            acknowledgedThroughMs: maxVisibleMs,
+        });
+    }
+    return targets;
+}
+
+export function useEventTableBulkActions(args: UseEventTableBulkActionsArgs) {
+    // Keep all action callbacks bound solely to a mount-stable ref so alternating
+    // updates to `rows` vs. `isRowUnread`/`nodeStates` can never form a V8
+    // shared-context closure chain retaining every previous EventTable render.
+    const argsRef = useRef(args);
+    argsRef.current = args;
+
     const enumerateAllFiltered = useCallback(async (signal?: AbortSignal): Promise<EventTableData[]> => {
+        const {
+            advanceSnapshotCutoff,
+            allFilteredCutoffRef,
+            bulkQueryPlans,
+            effectiveUnreadOnly,
+            excludedKeys,
+            fetchPlanCount,
+            fetchPlanRows,
+            isRowUnread,
+            isUpSetMaskFiltered,
+            isVehicleSearchMode,
+            upSetMatchedRows,
+            vehicleFilteredRows,
+        } = argsRef.current;
         if (isUpSetMaskFiltered) {
             return filterClientEligibleBulkEvents(upSetMatchedRows, effectiveUnreadOnly, isRowUnread, excludedKeys);
         }
@@ -187,51 +182,35 @@ export function useEventTableBulkActions({
         return deduplicateEvents(planRows.flat())
             .filter(event => !effectiveUnreadOnly || isRowUnread(event))
             .filter(event => !excludedKeys.has(eventSelectionKey(event)));
-    }, [
-        advanceSnapshotCutoff,
-        allFilteredCutoffRef,
-        bulkQueryPlans,
-        effectiveUnreadOnly,
-        excludedKeys,
-        fetchPlanCount,
-        fetchPlanRows,
-        isRowUnread,
-        isUpSetMaskFiltered,
-        isVehicleSearchMode,
-        upSetMatchedRows,
-        vehicleFilteredRows,
-    ]);
-
-    const computeScopedAcknowledgeTargets = useCallback((): ScopedLaneTarget[] => {
-        let maxVisibleMs = Date.now();
-        for (const row of rows) {
-            const ms = parseAlarmTimestampMs(row);
-            if (ms !== null && ms > maxVisibleMs) {
-                maxVisibleMs = ms;
-            }
-        }
-        const targets: ScopedLaneTarget[] = [];
-        for (const lane of stableLaneMap.values()) {
-            const compiled = compileEventFilterForLane(filter, {
-                nodeId: lane.parentNode.id,
-                nodeName: lane.parentNode.name,
-                laneId: lane.laneName,
-            });
-            if (compiled === false) continue;
-            targets.push({
-                nodeId: lane.parentNode.id,
-                laneId: lane.laneName,
-                acknowledgedThroughMs: maxVisibleMs,
-            });
-        }
-        return targets;
-    }, [filter, rows, stableLaneMap]);
+    }, []);
 
     const acknowledgeAllScopedAlarms = useCallback(async () => {
+        const {
+            acknowledgeLanes,
+            advanceSnapshotCutoff,
+            clearSelection,
+            effectiveUnreadOnly,
+            fetchPage,
+            filter,
+            isAlarmTable,
+            markEventsRead,
+            postWatermarkReadKeysSummary,
+            resolveEventNodeId,
+            rows,
+            setAckStatusMessage,
+            setBulkSelectionError,
+            setLoading,
+            setRows,
+            setScopedUnreadReady,
+            setScopedUnreadSummary,
+            stableLaneMap,
+            t,
+            timeWindowPreset,
+        } = argsRef.current;
         if (!isAlarmTable) return;
         const useLaneWatermarkAcknowledge = !hasRowContentFilter(filter) && timeWindowPreset === "15d";
         if (useLaneWatermarkAcknowledge) {
-            const targets = computeScopedAcknowledgeTargets();
+            const targets = computeScopedAcknowledgeTargetsFromState(rows, stableLaneMap, filter);
             advanceSnapshotCutoff();
             acknowledgeLanes(targets);
             setScopedUnreadSummary({count: 0, capped: false});
@@ -265,30 +244,34 @@ export function useEventTableBulkActions({
         } finally {
             setLoading(false);
         }
-    }, [
-        acknowledgeLanes,
-        advanceSnapshotCutoff,
-        clearSelection,
-        computeScopedAcknowledgeTargets,
-        effectiveUnreadOnly,
-        enumerateAllFiltered,
-        fetchPage,
-        filter,
-        isAlarmTable,
-        markEventsRead,
-        postWatermarkReadKeysSummary.totalEstimatedCount,
-        resolveEventNodeId,
-        setAckStatusMessage,
-        setBulkSelectionError,
-        setLoading,
-        setRows,
-        setScopedUnreadReady,
-        setScopedUnreadSummary,
-        t,
-        timeWindowPreset,
-    ]);
+    }, [enumerateAllFiltered]);
 
     const acknowledgeSelectedAlarms = useCallback(async () => {
+        const {
+            advanceSnapshotCutoff,
+            allFilteredSelected,
+            clearSelection,
+            currentPageRef,
+            effectiveUnreadOnly,
+            effectiveUnreadSummary,
+            eventCacheRef,
+            excludedKeys,
+            fetchPage,
+            isAlarmTable,
+            isRowUnread,
+            markEventsRead,
+            postWatermarkReadKeysSummary,
+            resolveEventNodeId,
+            rows,
+            selectedKeys,
+            setAckStatusMessage,
+            setBulkSelectionError,
+            setLoading,
+            setRows,
+            setScopedUnreadReady,
+            setScopedUnreadSummary,
+            t,
+        } = argsRef.current;
         if (!isAlarmTable) return;
         if (allFilteredSelected && excludedKeys.size === 0) {
             await acknowledgeAllScopedAlarms();
@@ -354,34 +337,9 @@ export function useEventTableBulkActions({
         }
         clearSelection();
         setAckStatusMessage(t("acknowledgedAlarmsStatus", {count: selectedEvents.length}));
-    }, [
-        acknowledgeAllScopedAlarms,
-        advanceSnapshotCutoff,
-        allFilteredSelected,
-        clearSelection,
-        currentPageRef,
-        effectiveUnreadOnly,
-        effectiveUnreadSummary,
-        enumerateAllFiltered,
-        eventCacheRef,
-        excludedKeys,
-        fetchPage,
-        isAlarmTable,
-        isRowUnread,
-        markEventsRead,
-        postWatermarkReadKeysSummary.totalEstimatedCount,
-        resolveEventNodeId,
-        rows,
-        selectedKeys,
-        setAckStatusMessage,
-        setBulkSelectionError,
-        setLoading,
-        setRows,
-        setScopedUnreadReady,
-        setScopedUnreadSummary,
-        t,
-    ]);
+    }, [acknowledgeAllScopedAlarms, enumerateAllFiltered]);
 
+    const {dashboardAcknowledgeNonce, isAlarmTable, lastHandledAckNonceRef} = args;
     useEffect(() => {
         if (dashboardAcknowledgeNonce === lastHandledAckNonceRef.current) return;
         lastHandledAckNonceRef.current = dashboardAcknowledgeNonce;
@@ -389,7 +347,31 @@ export function useEventTableBulkActions({
         void acknowledgeAllScopedAlarms();
     }, [dashboardAcknowledgeNonce, isAlarmTable, acknowledgeAllScopedAlarms, lastHandledAckNonceRef]);
 
-    const selectAllFilteredAlarms = async () => {
+    const selectAllFilteredAlarms = useCallback(async () => {
+        const {
+            advanceSnapshotCutoff,
+            allFilteredCutoffRef,
+            bulkNeutronQueryPlans,
+            bulkQueryPlans,
+            clearSelection,
+            effectiveUnreadOnly,
+            fetchPlanCount,
+            fetchPlanRows,
+            isRowUnread,
+            isUpSetMaskFiltered,
+            isVehicleSearchMode,
+            postWatermarkReadKeysSummary,
+            setAllFilteredNeutronTotal,
+            setAllFilteredSelected,
+            setAllFilteredTotal,
+            setBulkSelectionError,
+            setExcludedKeys,
+            setLoading,
+            setPostSelectionKeys,
+            setSelectedKeys,
+            upSetMatchedRows,
+            vehicleFilteredRows,
+        } = argsRef.current;
         const cutoff = advanceSnapshotCutoff();
         if (isUpSetMaskFiltered) {
             const eligibleRows = filterClientEligibleBulkEvents(upSetMatchedRows, effectiveUnreadOnly, isRowUnread);
@@ -454,14 +436,44 @@ export function useEventTableBulkActions({
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
-    const handleBulkSubmit = async (
+    const handleBulkSubmit = useCallback(async (
         values: BulkAdjudicationValues,
         retryFailures: boolean,
         onProgress: (complete: number, total: number) => void,
         signal?: AbortSignal,
     ): Promise<BulkAdjudicationSummary> => {
+        const {
+            advanceSnapshotCutoff,
+            allFilteredCutoffRef,
+            allFilteredSelected,
+            applyBulkAdjudicationToUpSet,
+            cacheEventBounded,
+            currentPageRef,
+            eventCacheRef,
+            failedBulkRef,
+            fetchPage,
+            isUpSetMaskFiltered,
+            isVehicleSearchMode,
+            markEventsRead,
+            onBulkAdjudicated,
+            onRefreshVehicleSearchAfterBulk,
+            refreshCounts,
+            resolveEventNodeId,
+            selectedKeys,
+            setAllFilteredNeutronTotal,
+            setAllFilteredSelected,
+            setAllFilteredTotal,
+            setExcludedKeys,
+            setPostSelectionKeys,
+            setRowCount,
+            setRows,
+            setSelectedKeys,
+            setUnreadReconcileEpoch,
+            stableLaneMap,
+            tableMode,
+        } = argsRef.current;
         let events: EventTableData[];
         if (retryFailures) {
             events = failedBulkRef.current;
@@ -552,7 +564,7 @@ export function useEventTableBulkActions({
             failed: failed.length,
             ...(failureReasons ? {failureReasons} : {}),
         };
-    };
+    }, [enumerateAllFiltered]);
 
     return {
         enumerateAllFiltered,

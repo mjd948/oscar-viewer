@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.6.7 操作员快速指南与术语表",
+      "dialogTitle": "OSCAR 4.6.8 操作员快速指南与术语表",
       "dialogSubtitle": "以通俗易懂的方式说明控制台工作流、多格式报告以及通道式辐射监测术语。",
       "tabs": {
         "pages": "控制台页面",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "重新加载并查看新增功能"
     },
     "releases": {
+      "4.6.8": {
+        "title": "OSCAR 4.6.8 (Empanada) — 7×24 浏览器内存稳定、Windows WSL 2 韧性与多日持续运行加固",
+        "subtitle": "消除长时间值守大屏与操作端浏览器内存增长，加固 Windows 11 WSL 2 内存维护与持续备份，并稳定无状态 API 认证。",
+        "items": {
+          "multi-day-stability-and-endurance": {
+            "title": "7×24 浏览器内存稳定、WSL 2 内存整理与多日持久加固",
+            "summary": "消除仪表板报警表、地图标记、实时报警流、BroadcastChannel 同步与 Service Worker 通知（上限 25 条活动报警）的长时间内存增长；加固 Windows 11 WSL 2 内核内存整理、有界主机探测与 WslService 自动恢复；新增 MALLOC_ARENA_MAX=4 与 15 张核心 PostgreSQL 恢复统计表；并确保无状态 HTTP Basic Auth 不再创建或驱逐交互式操作员会话。",
+            "routeLabel": "打开主机与电源健康"
+          }
+        }
+      },
       "4.6.7": {
         "title": "OSCAR 4.6.7 (Empanada) — 现场安装、日常运维 CLI、tty1 控制台与 Imager 一致性优化",
         "subtitle": "优化 80×24 裸机 tty1 控制台排版、无 root 与非 TTY 运维命令体验、11 语言/RTL OSCAR Imager 界面以及现场部署文档。",

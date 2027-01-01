@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.6.7",
+      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.6.8",
       "dialogSubtitle": "Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.",
       "tabs": {
         "pages": "Páginas de consola",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recargar y ver novedades"
     },
     "releases": {
+      "4.6.8": {
+        "title": "OSCAR 4.6.8 (Empanada) — Estabilidad del navegador 24/7, resiliencia de Windows WSL 2 y resistencia continua",
+        "subtitle": "Elimina el crecimiento de memoria del navegador en operación prolongada, refuerza el mantenimiento de memoria WSL 2 y las copias continuas en Windows 11, y estabiliza la autenticación API sin estado.",
+        "items": {
+          "multi-day-stability-and-endurance": {
+            "title": "Estabilidad de memoria del navegador 24/7, compactación WSL 2 y resistencia multijornada",
+            "summary": "Elimina el crecimiento de memoria en la tabla de alarmas, marcadores del mapa, flujo de alarmas en vivo, sincronización BroadcastChannel y notificaciones del Service Worker (límite de 25 alarmas activas); refuerza la compactación de memoria del kernel WSL 2 en Windows 11, las sondas acotadas y la recuperación automática de WslService; añade MALLOC_ARENA_MAX=4 y estadísticas de recuperación de 15 tablas PostgreSQL; y evita que la autenticación HTTP Basic sin estado cree o expulse sesiones interactivas.",
+            "routeLabel": "Abrir estado del host y energía"
+          }
+        }
+      },
       "4.6.7": {
         "title": "OSCAR 4.6.7 (Empanada) — Instalación de campo, CLI de mantenimiento, consola tty1 y paridad del Imager",
         "subtitle": "Perfecciona la consola tty1 de 80×24, los comandos de mantenimiento sin root ni TTY, los diálogos en 11 idiomas/RTL de OSCAR Imager y las guías de instalación de campo.",

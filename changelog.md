@@ -1,3 +1,10 @@
+## 4.6.8 (2027-01-01)
+
+### 24/7 Browser Memory Stability & Multi-Day Endurance Hardening
+- Eliminates the multi-day V8 JS heap closure-chain leak in `useEventTableBulkActions` / `EventTable` (`argsRef` mount-stable callbacks breaking alternating `rows` vs. `isRowUnread` render context chaining) and bounds `lastKnownCountByFilterRef` (64 LRU entries) and `useVehicleOcrMap` caches (2,000 entries).
+- Eliminates unbounded Chromium native memory and Mojo IPC growth on 24/7 wallboards by reusing a persistent `BroadcastChannel` in `useAdjudicationSync`, preventing 1 Hz Gamma/Neutron icon thrashing and redundant `L.icon` reallocations in `MapComponent`, skipping idle mobile sweep ticks on fixed-lane deployments, throttling redundant live-alarm Redux dispatches in `useGlobalAlarmStreamMonitor`, omitting ephemeral live-alarm keys from `localStorage` persistence in `Store`, and capping active Service Worker alarm notifications at 25 (with single permission-denial warnings) in `NotificationService`.
+- Synchronizes OSCAR Viewer package metadata (`4.6.8`), `WhatsNewCatalog`, and all 11 localized `help.json` Operator Quick Guide & What's New packs (`en`, `es`, `fr`, `el`, `zh`, `hi`, `ar`, `bn`, `pt`, `ru`, `ur`) with **OSCAR 4.6.8 (Empanada)**.
+
 ## 4.6.7 (2026-12-30)
 
 ### Field Install, Day-2 Maintenance CLI, `tty1` Console, OSCAR Imager & Documentation Parity

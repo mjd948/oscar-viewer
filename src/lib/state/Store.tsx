@@ -5,11 +5,11 @@
 
 import {configureStore, combineReducers, createStore} from "@reduxjs/toolkit";
 import storage from "redux-persist/lib/storage";
-import { persistStore, persistReducer, createTransform } from "redux-persist";
+import { persistStore, persistReducer, createTransform, type PersistConfig } from "redux-persist";
 import { FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER } from "redux-persist";
 import AppReducer from './Slice';
 import OSHReducer from './OSHSlice';
-import EventDataReducer from './EventDataSlice';
+import EventDataReducer, { type IEventDataState } from './EventDataSlice';
 import OSCARClientReducer from "@/lib/state/OSCARClientSlice";
 import OSCARLaneReducer from "@/lib/state/OSCARLaneSlice";
 import EventDetailsReducer from "@/lib/state/EventDetailsSlice";
@@ -25,13 +25,6 @@ if (typeof window !== "undefined" && !localStorage.getItem("oscar_credentials_mi
     localStorage.setItem("oscar_credentials_migrated_v1", "true");
 }
 
-const persistConfig ={
-    key: 'root',
-    storage,
-    whitelist: ['oscarClientSlice', 'eventPreview', 'laneView', 'eventLogSlice', "eventDetails", 'pageLayoutSlice'],
-    version: 2,
-}
-
 const rootReducer = combineReducers({
     oscarClientSlice: OSCARClientReducer,
     appState: AppReducer,
@@ -43,6 +36,38 @@ const rootReducer = combineReducers({
     eventDetails: EventDetailsReducer,
     pageLayoutSlice: PageLayoutReducer,
 });
+
+type RootReducerState = ReturnType<typeof rootReducer>;
+
+// Omit ephemeral real-time alarm state from localStorage persistence (REHYDRATE
+// already resets these keys on boot, so serializing them on every live alarm
+// tick only churned JSON.stringify / localStorage I/O during 24/7 operation).
+export const eventLogEphemeralTransform = createTransform<IEventDataState, Partial<IEventDataState>, RootReducerState>(
+    (inboundState) => {
+        if (!inboundState || typeof inboundState !== "object") return inboundState;
+        const {
+            triggerAlarm: _t,
+            activeLiveAlarms: _a,
+            recentAlarmBannerEvents: _b,
+            dashboardUnreadAlarmCount: _u,
+            dashboardUnreadCountCapped: _c,
+            dashboardAcknowledgeNonce: _n,
+            dashboardUnreadOnly: _o,
+            ...persisted
+        } = inboundState;
+        return persisted;
+    },
+    (outboundState) => outboundState as IEventDataState,
+    {whitelist: ['eventLogSlice']},
+);
+
+const persistConfig: PersistConfig<RootReducerState> = {
+    key: 'root',
+    storage,
+    whitelist: ['oscarClientSlice', 'eventPreview', 'laneView', 'eventLogSlice', "eventDetails", 'pageLayoutSlice'],
+    transforms: [eventLogEphemeralTransform],
+    version: 2,
+};
 
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

@@ -160,6 +160,7 @@ export function useAdjudicationSync({
         .join(";");
     const nodesRef = useRef(nodes);
     nodesRef.current = nodes;
+    const channelRef = useRef<BroadcastChannel | null>(null);
 
     useEffect(() => {
         if (!enabled || typeof window === "undefined") {
@@ -171,6 +172,7 @@ export function useAdjudicationSync({
         let channel: BroadcastChannel | null = null;
         try {
             channel = new BroadcastChannel(ADJUDICATION_SYNC_CHANNEL);
+            channelRef.current = channel;
             channel.onmessage = (evt: MessageEvent) => {
                 const payload = evt?.data;
                 if (!payload) return;
@@ -235,6 +237,9 @@ export function useAdjudicationSync({
             return;
         }
         return () => {
+            if (channelRef.current === channel) {
+                channelRef.current = null;
+            }
             try {
                 channel?.close();
             } catch {
@@ -346,13 +351,18 @@ export function useAdjudicationSync({
                     onAdjudicationsRef.current(collectedObsIds);
                     if (typeof BroadcastChannel !== "undefined") {
                         try {
-                            const relay = new BroadcastChannel(ADJUDICATION_SYNC_CHANNEL);
-                            relay.postMessage({
+                            const payload = {
                                 type: "remote-adjudicated",
                                 occupancyObsIds: Array.from(collectedObsIds),
                                 events: relayEvents,
-                            });
-                            relay.close();
+                            };
+                            if (channelRef.current) {
+                                channelRef.current.postMessage(payload);
+                            } else {
+                                const relay = new BroadcastChannel(ADJUDICATION_SYNC_CHANNEL);
+                                relay.postMessage(payload);
+                                relay.close();
+                            }
                         } catch {
                             // Ignore BroadcastChannel relay errors in restricted contexts.
                         }

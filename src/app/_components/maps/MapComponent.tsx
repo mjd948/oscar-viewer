@@ -603,6 +603,7 @@ export default function MapComponent({
         };
 
         const subscribedAt = Date.now();
+        const fixedAlarmChannels = new Map<string, {gamma: string; neutron: string}>();
         for (const [laneName, laneDSColl] of dataSourcesByLane.entries()) {
             const msgLaneName = laneName;
             const isMobileLane = mobileLaneSetRef.current.has(msgLaneName);
@@ -636,12 +637,30 @@ export default function MapComponent({
                     if (alarmstate !== undefined)
                         updateLaneMarker(msgLaneName, (marker) => withMobileAlarmState(marker, kind, alarmstate));
                     // counts resuming after a silence must turn a grey walker back without waiting for the sweep
-                    if (previousMessageAt == null || Date.now() - previousMessageAt > MOBILE_SILENCE_THRESHOLD_MS)
+                    if (
+                        (previousMessageAt == null || Date.now() - previousMessageAt > MOBILE_SILENCE_THRESHOLD_MS)
+                        && mobileLaneSetRef.current.size > 0
+                    ) {
                         setSweepTick((tick) => tick + 1);
+                    }
                     return;
                 }
-                if (alarmstate !== undefined)
-                    updateLocationList(msgLaneName, alarmstate);
+                if (alarmstate !== undefined) {
+                    let channels = fixedAlarmChannels.get(msgLaneName);
+                    if (!channels) {
+                        channels = {gamma: 'Background', neutron: 'Background'};
+                        fixedAlarmChannels.set(msgLaneName, channels);
+                    }
+                    channels[kind] = String(alarmstate);
+                    const combined = channels.gamma === 'Alarm' || channels.neutron === 'Alarm'
+                        ? 'Alarm'
+                        : channels.gamma.includes('Fault')
+                            ? channels.gamma
+                            : channels.neutron.includes('Fault')
+                                ? channels.neutron
+                                : channels.gamma;
+                    updateLocationList(msgLaneName, combined);
+                }
             };
             subscribe(laneDSColl.gammaRT, onAlarmStateMessage("gamma"));
             subscribe(laneDSColl.neutronRT, onAlarmStateMessage("neutron"));
@@ -736,7 +755,9 @@ export default function MapComponent({
                 });
                 return changed ? next : current;
             });
-            setSweepTick((tick) => tick + 1);
+            if (mobileLaneSetRef.current.size > 0) {
+                setSweepTick((tick) => tick + 1);
+            }
         };
         const timer = window.setInterval(() => {
             if (typeof document !== "undefined" && document.visibilityState === "hidden") {
@@ -1133,7 +1154,7 @@ export default function MapComponent({
             const {laneName, location, status} = laneMarker;
             renderedLaneNames.add(laneName);
             let iconKey: string;
-            let markerIcon: L.Icon | L.DivIcon;
+            let markerIcon: L.Icon | L.DivIcon | null = null;
             if (laneMarker.mobile) {
                 const lastSeenAt = walkerLastSeen(laneMarker.lastFixAt, deviceMessageAtRef.current.get(laneName));
                 const state = walkerState(lastSeenAt, laneMarker.alarmUntil, status === 'Offline', now,
@@ -1148,21 +1169,29 @@ export default function MapComponent({
                         })}`
                         : laneName;
                 iconKey = `mobile:${state}:${title}`;
-                markerIcon = L.divIcon({
-                    className: 'mobile-unit-marker',
-                    iconSize: [30, 30],
-                    iconAnchor: [15, 15],
-                    popupAnchor: [0, -14],
-                    html: walkerIconHtml(state, title),
-                });
+                const existingMarker = laneMarkerLayersRef.current.get(laneName);
+                const existingCached = existingMarker ? markerRenderCacheRef.current.get(existingMarker) : undefined;
+                if (!existingMarker || existingCached?.iconKey !== iconKey) {
+                    markerIcon = L.divIcon({
+                        className: 'mobile-unit-marker',
+                        iconSize: [30, 30],
+                        iconAnchor: [15, 15],
+                        popupAnchor: [0, -14],
+                        html: walkerIconHtml(state, title),
+                    });
+                }
             } else {
                 const iconUrl = getMarkerIcon(status);
                 iconKey = `fixed:${iconUrl}`;
-                markerIcon = L.icon({
-                    iconUrl,
-                    iconSize: LANE_MARKER_ICON_SIZE,
-                    iconAnchor: LANE_MARKER_ICON_ANCHOR,
-                });
+                const existingMarker = laneMarkerLayersRef.current.get(laneName);
+                const existingCached = existingMarker ? markerRenderCacheRef.current.get(existingMarker) : undefined;
+                if (!existingMarker || existingCached?.iconKey !== iconKey) {
+                    markerIcon = L.icon({
+                        iconUrl,
+                        iconSize: LANE_MARKER_ICON_SIZE,
+                        iconAnchor: LANE_MARKER_ICON_ANCHOR,
+                    });
+                }
             }
             const nextPopupHtml = getContent(laneName, status);
             let marker = laneMarkerLayersRef.current.get(laneName);
@@ -1170,7 +1199,7 @@ export default function MapComponent({
 
             if (!marker) {
                 marker = L.marker([location.lat, location.lon], {
-                    icon: markerIcon,
+                    icon: markerIcon!,
                     pane: LANE_MARKER_PANE,
                     zIndexOffset: 1000,
                     title: laneName,
@@ -1198,7 +1227,7 @@ export default function MapComponent({
                 if (currentLatLng.lat !== location.lat || currentLatLng.lng !== location.lon) {
                     marker.setLatLng([location.lat, location.lon]);
                 }
-                if (cached?.iconKey !== iconKey) {
+                if (cached?.iconKey !== iconKey && markerIcon) {
                     marker.setIcon(markerIcon);
                 }
                 if (!marker.getPopup()) {

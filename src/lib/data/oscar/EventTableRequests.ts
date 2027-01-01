@@ -283,6 +283,19 @@ export interface UseAbortableEventQueriesArgs {
 const DEFAULT_PAGE_CHANGE_DEBOUNCE_MS = 200;
 const RAPID_PAGE_CHANGE_WINDOW_MULTIPLIER = 2;
 const BUCKET_COUNTS_PREWARM_DELAY_MS = 0;
+const MAX_LAST_KNOWN_COUNT_ENTRIES = 64;
+
+function rememberLastKnownCount(cache: Map<string, number>, key: string, total: number): void {
+    if (cache.has(key)) {
+        cache.delete(key);
+    }
+    cache.set(key, total);
+    while (cache.size > MAX_LAST_KNOWN_COUNT_ENTRIES) {
+        const oldestKey = cache.keys().next().value;
+        if (oldestKey === undefined) break;
+        cache.delete(oldestKey);
+    }
+}
 
 function buildBucketCountsCacheKey(
     effectiveCutoff: string,
@@ -489,7 +502,7 @@ export function useAbortableEventQueries({
                     ...settledTotalCountRef.current,
                     total: next,
                 };
-                lastKnownCountByFilterRef.current.set(settledTotalCountRef.current.filterKey, next);
+                rememberLastKnownCount(lastKnownCountByFilterRef.current, settledTotalCountRef.current.filterKey, next);
             }
             return next;
         });
@@ -648,7 +661,7 @@ export function useAbortableEventQueries({
                 total = Math.max(total, minLiveCount, visiblePageZeroFloor);
             }
             settledTotalCountRef.current = {snapshotKey, filterKey, total};
-            lastKnownCountByFilterRef.current.set(filterKey, total);
+            rememberLastKnownCount(lastKnownCountByFilterRef.current, filterKey, total);
             countSettledRef.current = true;
             rowCountRef.current = total;
             setRowCount(total);
@@ -1222,7 +1235,7 @@ export function useAbortableEventQueries({
                 filterKey: snapFilterKey,
                 total: snap.rowCount,
             };
-            lastKnownCountByFilterRef.current.set(snapFilterKey, snap.rowCount);
+            rememberLastKnownCount(lastKnownCountByFilterRef.current, snapFilterKey, snap.rowCount);
             if (snap.bucketCounts && snap.bucketCounts.length === pageQueryPlans.length) {
                 bucketCountsCacheRef.current = {
                     key: buildBucketCountsCacheKey(pageLoadedTime, pageQueryPlans, phenomenonTimeForCutoff),

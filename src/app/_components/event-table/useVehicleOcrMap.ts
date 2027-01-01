@@ -43,6 +43,16 @@ export interface VehicleOcrMapState {
 
 const EMPTY_OCR_MAP: ReadonlyMap<string, IVehicleOcrResult> = new Map();
 const EMPTY_ADJ_MAP: ReadonlyMap<string, string> = new Map();
+const MAX_VEHICLE_OCR_MAP_ENTRIES = 2000;
+
+function trimMapToCap<V>(map: Map<string, V>, maxEntries = MAX_VEHICLE_OCR_MAP_ENTRIES): Map<string, V> {
+    while (map.size > maxEntries) {
+        const oldestKey = map.keys().next().value;
+        if (oldestKey === undefined) break;
+        map.delete(oldestKey);
+    }
+    return map;
+}
 
 export function useVehicleOcrMap({
     enabled,
@@ -111,8 +121,8 @@ export function useVehicleOcrMap({
             ),
         ]).then(([ocrWindow, adjWindow]) => {
             if (!active || controller.signal.aborted) return;
-            setOcrByObsId(ocrWindow);
-            setAdjudicatedVehicleIdByObsId(adjWindow);
+            setOcrByObsId(trimMapToCap(new Map(ocrWindow)));
+            setAdjudicatedVehicleIdByObsId(trimMapToCap(new Map(adjWindow)));
         });
 
         const subscriptions: Array<{
@@ -135,8 +145,9 @@ export function useVehicleOcrMap({
                     const chosen = selectAutoFillCandidate(merged) ?? merged[0];
                     if (!chosen || chosen === current) return previous;
                     const next = new Map(previous);
+                    next.delete(parsed.occupancyObsId);
                     next.set(parsed.occupancyObsId, chosen);
-                    return next;
+                    return trimMapToCap(next);
                 });
             };
             source.subscribe(handleMessage, [EventType.DATA]);
@@ -158,8 +169,9 @@ export function useVehicleOcrMap({
                 setAdjudicatedVehicleIdByObsId(previous => {
                     if (previous.get(entry.occupancyObsId) === entry.vehicleId) return previous;
                     const next = new Map(previous);
+                    next.delete(entry.occupancyObsId);
                     next.set(entry.occupancyObsId, entry.vehicleId);
-                    return next;
+                    return trimMapToCap(next);
                 });
             };
             source.subscribe(handleMessage, [EventType.DATA]);
