@@ -1,3 +1,9 @@
+## 4.6.9 (2027-01-01)
+
+### Adversarial Hardening & 24/7 Renderer Memory Boundness
+- Bounds `DashboardAlarmReadState` to 100 keys/lane with paired `t:`/`o:` pruning and adjudication-time `removeReadKeys` cleanup (`EventTable.tsx`, `useEventTableBulkActions.ts`), throttles server-synced `localStorage` fallback writes to 60 s (with immediate offline/hide/unmount flush), and removes `eventLogSlice` from `redux-persist` `whitelist` (`Store.tsx`) to eliminate 1 Hz `persist:root` serialization churn.
+- Fixes `useGlobalAlarmStreamMonitor` alarm latch release on non-empty non-alarm states, keys `MapComponent` fixed-lane alarm states per stream ID with deterministic `Alarm > Fault > Scan > Background` precedence (`combineFixedLaneAlarmStates`), adds `timestamp` to `NotificationService` notifications with Firefox/Safari event-time fallback, and synchronizes package metadata (`4.6.9`), `WhatsNewCatalog`, and all 11 localized `help.json` Operator Quick Guide & What's New packs (`en`, `es`, `fr`, `el`, `zh`, `hi`, `ar`, `bn`, `pt`, `ru`, `ur`) with **OSCAR 4.6.9 (Empanada)**.
+
 ## 4.6.8 (2027-01-01)
 
 ### 24/7 Browser Memory Stability & Multi-Day Endurance Hardening

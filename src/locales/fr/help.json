@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.6.8",
+      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.6.9",
       "dialogSubtitle": "Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.",
       "tabs": {
         "pages": "Pages de la console",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recharger et voir les nouveautés"
     },
     "releases": {
+      "4.6.9": {
+        "title": "OSCAR 4.6.9 (Empanada) — Durcissement adversarial, mémoire moteur bornée et profilage navigateur natif",
+        "subtitle": "Borne la taille d'état de lecture du tableau 24/7 et les écritures localStorage, durcit les délais système et la reprise WSL, et renforce les statistiques PostgreSQL, la concurrence d'authentification et les écritures atomiques.",
+        "items": {
+          "adversarial-hardening-and-renderer-rss": {
+            "title": "Mémoire moteur 24/7 bornée, résilience hôte et concurrence de stockage",
+            "summary": "Limite l'état de lecture des alarmes à 100 clés par voie avec élagage apparié et nettoyage lors de l'adjudication, régule les écritures localStorage et stoppe la persistance Redux à 1 Hz, corrige le relâchement de verrou d'alarme et la priorité multi-flux sur la carte, ajoute un horodatage aux notifications pour Firefox/Safari, étend ANALYZE de reprise à 28 tables avec ANALYZE ONLY obs, ajoute un single-flight Basic Auth et des écritures atomiques en bucket, et durcit les délais systemd, la sauvegarde USB protégée contre les signaux et la reprise WSL bloquée.",
+            "routeLabel": "Ouvrir l'état de l'hôte et alimentation"
+          }
+        }
+      },
       "4.6.8": {
         "title": "OSCAR 4.6.8 (Empanada) — Stabilité navigateur 24/7, résilience Windows WSL 2 et endurance longue durée",
         "subtitle": "Élimine la dérive mémoire du navigateur sur plusieurs jours, renforce la maintenance mémoire WSL 2 et les sauvegardes continues sous Windows 11, et stabilise l'authentification API sans état.",

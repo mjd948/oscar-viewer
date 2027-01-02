@@ -5,11 +5,13 @@ import {EventTableData} from "@/lib/data/oscar/TableHelpers";
 import {EventFilterNode, isRuleComplete} from "@/lib/data/oscar/EventFilter";
 
 export const DASHBOARD_READ_STATE_SCHEMA_VERSION = 1;
-export const MAX_DASHBOARD_READ_KEYS_PER_LANE = 500;
+export const MAX_DASHBOARD_READ_KEYS_PER_LANE = 100;
 export const MAX_DASHBOARD_READ_KEY_LENGTH = 256;
 export const MAX_DASHBOARD_READ_STATE_BYTES = 512 * 1024;
+export const MAX_DASHBOARD_READ_KEY_RETENTION_MS = 16 * 24 * 60 * 60 * 1000;
 export const DASHBOARD_READ_STATE_POLL_INTERVAL_MS = 10_000;
 export const DASHBOARD_READ_STATE_FLUSH_DELAY_MS = 80;
+export const LOCAL_FALLBACK_SYNC_WRITE_INTERVAL_MS = 60_000;
 export const UNREAD_COUNT_RECONCILIATION_CAP = 100;
 export const MAX_UNREAD_RECONCILIATION_FETCH = 150;
 
@@ -48,6 +50,7 @@ export interface DashboardLaneUpdatePayload {
     acknowledgeAll?: boolean;
     acknowledgedThroughMs?: number;
     readKeys?: string[];
+    removeReadKeys?: string[];
 }
 
 export interface DashboardReadStateResponse {
@@ -254,7 +257,62 @@ export function hasRowContentFilter(node: EventFilterNode): boolean {
     return node.children.some(hasRowContentFilter);
 }
 
-function buildBoundedKeyList(keys: Iterable<string>): {readKeys: string[]; readKeySet: Set<string>} {
+export function parseTemporalReadKeyTimestampMs(key: string): number | null {
+    if (!key.startsWith("t:")) return null;
+    const endPipe = key.lastIndexOf("|");
+    if (endPipe <= 2) return null;
+    const startPipe = key.lastIndexOf("|", endPipe - 1);
+    const endRaw = key.slice(endPipe + 1).trim();
+    const startRaw = startPipe >= 2 ? key.slice(startPipe + 1, endPipe).trim() : "";
+    const endMs = endRaw && endRaw.includes("T") ? Date.parse(endRaw) : Number.NaN;
+    if (Number.isFinite(endMs)) return endMs;
+    const startMs = startRaw && startRaw.includes("T") ? Date.parse(startRaw) : Number.NaN;
+    return Number.isFinite(startMs) ? startMs : null;
+}
+
+/**
+ * Prunes temporal read keys (`t:`) — and their immediately-adjacent paired observation keys (`o:`) —
+ * that are already covered by `acknowledgedThroughMs` or older than the 16-day retention horizon.
+ * Unparseable synthetic keys and standalone legacy `o:` keys are conservatively preserved.
+ */
+export function pruneCoveredAndStaleReadKeys(
+    keys: readonly string[],
+    acknowledgedThroughMs: number,
+    nowMs = 0,
+): string[] {
+    if (keys.length === 0) return [];
+    const retentionFloorMs = nowMs > MAX_DASHBOARD_READ_KEY_RETENTION_MS
+        ? nowMs - MAX_DASHBOARD_READ_KEY_RETENTION_MS
+        : 0;
+    const cutoffMs = Math.max(acknowledgedThroughMs, retentionFloorMs);
+    if (cutoffMs <= 0) return [...keys];
+
+    const kept: string[] = [];
+    let previousTemporalPruned = false;
+    for (const key of keys) {
+        if (key.startsWith("t:")) {
+            const tsMs = parseTemporalReadKeyTimestampMs(key);
+            if (tsMs !== null && tsMs <= cutoffMs) {
+                previousTemporalPruned = true;
+                continue;
+            }
+            kept.push(key);
+            previousTemporalPruned = false;
+        } else if (key.startsWith("o:") && previousTemporalPruned) {
+            previousTemporalPruned = false;
+        } else {
+            kept.push(key);
+            previousTemporalPruned = false;
+        }
+    }
+    return kept;
+}
+
+function buildBoundedKeyList(
+    keys: Iterable<string>,
+    acknowledgedThroughMs = 0,
+    nowMs = 0,
+): {readKeys: string[]; readKeySet: Set<string>} {
     const set = new Set<string>();
     for (const raw of keys) {
         const cleaned = sanitizePrintableToken(raw, MAX_DASHBOARD_READ_KEY_LENGTH);
@@ -269,7 +327,8 @@ function buildBoundedKeyList(keys: Iterable<string>): {readKeys: string[]; readK
             set.delete(oldest);
         }
     }
-    return {readKeys: Array.from(set), readKeySet: set};
+    const pruned = pruneCoveredAndStaleReadKeys(Array.from(set), acknowledgedThroughMs, nowMs);
+    return {readKeys: pruned, readKeySet: new Set(pruned)};
 }
 
 export function parseDashboardReadStatePayload(
@@ -296,7 +355,7 @@ export function parseDashboardReadStatePayload(
             const rawKeys = Array.isArray(entry.readKeys)
                 ? entry.readKeys.filter((item): item is string => typeof item === "string")
                 : [];
-            const {readKeys, readKeySet} = buildBoundedKeyList(rawKeys);
+            const {readKeys, readKeySet} = buildBoundedKeyList(rawKeys, ackMs);
             lanesMap.set(laneId, {
                 acknowledgedThroughMs: ackMs,
                 readKeys,
@@ -343,10 +402,15 @@ function mergePendingIntoNodeState(
             ackMs = Math.max(ackMs, Math.floor(update.acknowledgedThroughMs));
         }
 
+        if (update.removeReadKeys && update.removeReadKeys.length > 0 && existingKeys.length > 0) {
+            const removeSet = new Set(update.removeReadKeys);
+            existingKeys = existingKeys.filter(key => !removeSet.has(key));
+        }
+
         const combinedKeys = update.readKeys && update.readKeys.length > 0
             ? [...existingKeys, ...update.readKeys]
             : existingKeys;
-        const {readKeys, readKeySet} = buildBoundedKeyList(combinedKeys);
+        const {readKeys, readKeySet} = buildBoundedKeyList(combinedKeys, ackMs, optimisticNowMs);
         nextLanes.set(laneId, {
             acknowledgedThroughMs: ackMs,
             readKeys,
@@ -372,15 +436,26 @@ function coalesceLaneUpdate(
     ].filter((value): value is number => typeof value === "number" && Number.isFinite(value) && value >= 0);
     const ackMs = ackMsCandidates.length > 0 ? Math.max(...ackMsCandidates) : undefined;
 
-    const baseKeys = incoming.acknowledgeAll ? [] : (existing?.readKeys ?? []);
+    const incomingRemoveSet = new Set(incoming.removeReadKeys ?? []);
+    const incomingAddSet = new Set(incoming.readKeys ?? []);
+
+    const baseKeys = (incoming.acknowledgeAll ? [] : (existing?.readKeys ?? []))
+        .filter(key => !incomingRemoveSet.has(key));
     const mergedKeys = incoming.readKeys && incoming.readKeys.length > 0
-        ? buildBoundedKeyList([...baseKeys, ...incoming.readKeys]).readKeys
+        ? buildBoundedKeyList([...baseKeys, ...incoming.readKeys], ackMs ?? 0).readKeys
         : baseKeys;
+
+    const baseRemovals = (incoming.acknowledgeAll ? [] : (existing?.removeReadKeys ?? []))
+        .filter(key => !incomingAddSet.has(key));
+    const mergedRemovals = incoming.removeReadKeys && incoming.removeReadKeys.length > 0
+        ? buildBoundedKeyList([...baseRemovals, ...incoming.removeReadKeys]).readKeys
+        : baseRemovals;
 
     const result: DashboardLaneUpdatePayload = {};
     if (ackAll) result.acknowledgeAll = true;
     if (ackMs !== undefined) result.acknowledgedThroughMs = Math.floor(ackMs);
     if (mergedKeys.length > 0) result.readKeys = mergedKeys;
+    if (mergedRemovals.length > 0) result.removeReadKeys = mergedRemovals;
     return result;
 }
 
@@ -425,6 +500,10 @@ export interface UseDashboardAlarmReadStateResult {
         events: readonly EventTableData[],
         resolveNodeId: (event: EventTableData) => string | undefined,
     ) => void;
+    pruneReadKeysForEvents: (
+        events: readonly EventTableData[],
+        resolveNodeId: (event: EventTableData) => string | undefined,
+    ) => void;
     acknowledgeLanes: (targets: readonly ScopedLaneTarget[]) => void;
     refreshReadState: () => Promise<void>;
 }
@@ -445,7 +524,37 @@ export function useDashboardAlarmReadState(
     const flushTimersRef = useRef<Map<string, number>>(new Map());
     const inFlightFlushRef = useRef<Set<string>>(new Set());
     const unsupportedNodesRef = useRef<Set<string>>(new Set());
+    const lastLocalFallbackWriteAtRef = useRef<Map<string, number>>(new Map());
+    const dirtyLocalFallbackNodesRef = useRef<Set<string>>(new Set());
     const mountedRef = useRef<boolean>(true);
+
+    const persistLocalFallbackThrottled = useCallback(
+        (nodeId: string, state: DashboardNodeReadState, force = false) => {
+            const now = Date.now();
+            const lastWriteAt = lastLocalFallbackWriteAtRef.current.get(nodeId) ?? 0;
+            if (!force && lastWriteAt > 0 && now - lastWriteAt < LOCAL_FALLBACK_SYNC_WRITE_INTERVAL_MS) {
+                dirtyLocalFallbackNodesRef.current.add(nodeId);
+                return;
+            }
+            writeLocalFallbackState(nodeId, state);
+            lastLocalFallbackWriteAtRef.current.set(nodeId, now);
+            dirtyLocalFallbackNodesRef.current.delete(nodeId);
+        },
+        [],
+    );
+
+    const flushDirtyLocalFallbacks = useCallback(() => {
+        if (dirtyLocalFallbackNodesRef.current.size === 0) return;
+        const now = Date.now();
+        for (const nodeId of Array.from(dirtyLocalFallbackNodesRef.current)) {
+            const state = nodeStatesRef.current.get(nodeId);
+            if (state) {
+                writeLocalFallbackState(nodeId, state);
+                lastLocalFallbackWriteAtRef.current.set(nodeId, now);
+            }
+            dirtyLocalFallbackNodesRef.current.delete(nodeId);
+        }
+    }, []);
 
     const effectiveFetch: DashboardReadStateFetch = useMemo(
         () => fetchImpl ?? ((input, init) => fetch(input, init)),
@@ -529,12 +638,12 @@ export function useDashboardAlarmReadState(
                 );
                 if (!parsed || !mountedRef.current) return;
 
-                writeLocalFallbackState(node.id, parsed);
                 const pending = pendingByNodeRef.current.get(node.id);
                 const reconciled = pending && pending.size > 0
                     ? mergePendingIntoNodeState(parsed, pending, Date.now())
                     : parsed;
 
+                let stateChanged = false;
                 updateNodeStateMap(previous => {
                     const current = previous.get(node.id);
                     if (
@@ -545,15 +654,19 @@ export function useDashboardAlarmReadState(
                     ) {
                         return previous;
                     }
+                    stateChanged = true;
                     const next = new Map(previous);
                     next.set(node.id, reconciled);
                     return next;
                 });
+                if (stateChanged) {
+                    persistLocalFallbackThrottled(node.id, parsed, false);
+                }
             } catch {
                 // Network errors leave local optimistic / cached state intact until next poll or reconnect.
             }
         },
-        [effectiveFetch, updateNodeStateMap],
+        [effectiveFetch, persistLocalFallbackThrottled, updateNodeStateMap],
     );
 
     const flushNodeUpdates = useCallback(
@@ -604,6 +717,10 @@ export function useDashboardAlarmReadState(
                     return;
                 }
                 if (!response.ok) {
+                    const fallbackState = nodeStatesRef.current.get(nodeId);
+                    if (fallbackState) {
+                        persistLocalFallbackThrottled(nodeId, fallbackState, true);
+                    }
                     return;
                 }
                 const text = await response.text();
@@ -614,7 +731,7 @@ export function useDashboardAlarmReadState(
                 );
                 if (!parsed || !mountedRef.current) return;
 
-                writeLocalFallbackState(nodeId, parsed);
+                persistLocalFallbackThrottled(nodeId, parsed, false);
                 const newerPending = pendingByNodeRef.current.get(nodeId);
                 const reconciled = newerPending && newerPending.size > 0
                     ? mergePendingIntoNodeState(parsed, newerPending, Date.now())
@@ -626,7 +743,11 @@ export function useDashboardAlarmReadState(
                     return next;
                 });
             } catch {
-                // Retain local optimistic state and fallback mirror if offline.
+                // Retain local optimistic state and write immediate fallback mirror if offline.
+                const fallbackState = nodeStatesRef.current.get(nodeId);
+                if (fallbackState) {
+                    persistLocalFallbackThrottled(nodeId, fallbackState, true);
+                }
             } finally {
                 inFlightFlushRef.current.delete(nodeId);
                 const remaining = pendingByNodeRef.current.get(nodeId);
@@ -638,7 +759,7 @@ export function useDashboardAlarmReadState(
                 }
             }
         },
-        [effectiveFetch, updateNodeStateMap],
+        [effectiveFetch, persistLocalFallbackThrottled, updateNodeStateMap],
     );
 
     const enqueueNodeUpdates = useCallback(
@@ -656,7 +777,7 @@ export function useDashboardAlarmReadState(
 
             updateNodeStateMap(previous => {
                 const merged = mergePendingIntoNodeState(previous.get(nodeId), laneUpdates, optimisticNowMs);
-                writeLocalFallbackState(nodeId, merged);
+                dirtyLocalFallbackNodesRef.current.add(nodeId);
                 const next = new Map(previous);
                 next.set(nodeId, merged);
                 return next;
@@ -720,20 +841,30 @@ export function useDashboardAlarmReadState(
 
         const intervalId = window.setInterval(pollIfVisible, DASHBOARD_READ_STATE_POLL_INTERVAL_MS);
         const onVisibilityChange = () => {
+            if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+                flushDirtyLocalFallbacks();
+                return;
+            }
             if (typeof document === "undefined" || document.visibilityState === "visible") {
                 pollIfVisible();
             }
         };
+        const onPageHide = () => {
+            flushDirtyLocalFallbacks();
+        };
         window.addEventListener("focus", pollIfVisible);
+        window.addEventListener("pagehide", onPageHide);
         document.addEventListener("visibilitychange", onVisibilityChange);
 
         return () => {
+            flushDirtyLocalFallbacks();
             controller.abort();
             window.clearInterval(intervalId);
             window.removeEventListener("focus", pollIfVisible);
+            window.removeEventListener("pagehide", onPageHide);
             document.removeEventListener("visibilitychange", onVisibilityChange);
         };
-    }, [enabled, fetchNodeReadState, uniqueNodes, updateNodeStateMap]);
+    }, [enabled, fetchNodeReadState, flushDirtyLocalFallbacks, uniqueNodes, updateNodeStateMap]);
 
     const getLaneReadState = useCallback(
         (nodeId: string | undefined, laneId: string): DashboardLaneReadState | undefined => {
@@ -767,12 +898,10 @@ export function useDashboardAlarmReadState(
                 const keys = getDashboardAlarmReadKeys(event);
                 if (keys.length === 0) continue;
 
-                // Skip queueing a network mutation if all keys for this event are already marked read.
+                // Skip queueing a network mutation if this event is already read (covered by
+                // acknowledgedThroughMs, already adjudicated, or all keys already recorded).
                 const existingLane = nodeStatesRef.current.get(nodeId)?.lanes.get(event.laneId);
-                if (
-                    existingLane
-                    && keys.every(key => existingLane.readKeySet.has(key))
-                ) {
+                if (isDashboardAlarmRead(event, existingLane)) {
                     continue;
                 }
 
@@ -791,6 +920,53 @@ export function useDashboardAlarmReadState(
                 const updates = new Map<string, DashboardLaneUpdatePayload>();
                 for (const [laneId, keys] of byLane.entries()) {
                     updates.set(laneId, {readKeys: buildBoundedKeyList(keys).readKeys});
+                }
+                enqueueNodeUpdates(nodeId, updates, nowMs);
+            }
+        },
+        [enabled, enqueueNodeUpdates],
+    );
+
+    const pruneReadKeysForEvents = useCallback(
+        (
+            events: readonly EventTableData[],
+            resolveNodeId: (event: EventTableData) => string | undefined,
+        ) => {
+            if (!enabled || events.length === 0) return;
+            const grouped = new Map<string, Map<string, string[]>>();
+
+            for (const event of events) {
+                const nodeId = resolveNodeId(event);
+                if (!nodeId || !event.laneId) continue;
+                const keys = getDashboardAlarmReadKeys(event);
+                if (keys.length === 0) continue;
+
+                const existingLane = nodeStatesRef.current.get(nodeId)?.lanes.get(event.laneId);
+                const pendingLane = pendingByNodeRef.current.get(nodeId)?.get(event.laneId);
+                const pendingKeySet = pendingLane?.readKeys ? new Set(pendingLane.readKeys) : null;
+                const trackedKeys = keys.filter(
+                    key => Boolean(existingLane?.readKeySet.has(key) || pendingKeySet?.has(key)),
+                );
+                if (trackedKeys.length === 0) {
+                    continue;
+                }
+
+                let byLane = grouped.get(nodeId);
+                if (!byLane) {
+                    byLane = new Map();
+                    grouped.set(nodeId, byLane);
+                }
+                const list = byLane.get(event.laneId) ?? [];
+                list.push(...trackedKeys);
+                byLane.set(event.laneId, list);
+            }
+
+            if (grouped.size === 0) return;
+            const nowMs = Date.now();
+            for (const [nodeId, byLane] of grouped.entries()) {
+                const updates = new Map<string, DashboardLaneUpdatePayload>();
+                for (const [laneId, keys] of byLane.entries()) {
+                    updates.set(laneId, {removeReadKeys: buildBoundedKeyList(keys).readKeys});
                 }
                 enqueueNodeUpdates(nodeId, updates, nowMs);
             }
@@ -833,6 +1009,7 @@ export function useDashboardAlarmReadState(
         getLaneReadState,
         isEventRead,
         markEventsRead,
+        pruneReadKeysForEvents,
         acknowledgeLanes,
         refreshReadState,
     };

@@ -5,11 +5,11 @@
 
 import {configureStore, combineReducers, createStore} from "@reduxjs/toolkit";
 import storage from "redux-persist/lib/storage";
-import { persistStore, persistReducer, createTransform, type PersistConfig } from "redux-persist";
+import { persistStore, persistReducer, type PersistConfig } from "redux-persist";
 import { FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER } from "redux-persist";
 import AppReducer from './Slice';
 import OSHReducer from './OSHSlice';
-import EventDataReducer, { type IEventDataState } from './EventDataSlice';
+import EventDataReducer from './EventDataSlice';
 import OSCARClientReducer from "@/lib/state/OSCARClientSlice";
 import OSCARLaneReducer from "@/lib/state/OSCARLaneSlice";
 import EventDetailsReducer from "@/lib/state/EventDetailsSlice";
@@ -39,33 +39,14 @@ const rootReducer = combineReducers({
 
 type RootReducerState = ReturnType<typeof rootReducer>;
 
-// Omit ephemeral real-time alarm state from localStorage persistence (REHYDRATE
-// already resets these keys on boot, so serializing them on every live alarm
-// tick only churned JSON.stringify / localStorage I/O during 24/7 operation).
-export const eventLogEphemeralTransform = createTransform<IEventDataState, Partial<IEventDataState>, RootReducerState>(
-    (inboundState) => {
-        if (!inboundState || typeof inboundState !== "object") return inboundState;
-        const {
-            triggerAlarm: _t,
-            activeLiveAlarms: _a,
-            recentAlarmBannerEvents: _b,
-            dashboardUnreadAlarmCount: _u,
-            dashboardUnreadCountCapped: _c,
-            dashboardAcknowledgeNonce: _n,
-            dashboardUnreadOnly: _o,
-            ...persisted
-        } = inboundState;
-        return persisted;
-    },
-    (outboundState) => outboundState as IEventDataState,
-    {whitelist: ['eventLogSlice']},
-);
-
-const persistConfig: PersistConfig<RootReducerState> = {
+// Exclude eventLogSlice from redux-persist entirely: all live alarm and unread
+// counters in eventLogSlice are ephemeral session state, and keeping the slice
+// in persistConfig.whitelist caused redux-persist's createPersistoid to rewrite
+// localStorage['persist:root'] on every live alarm/unread Redux tick.
+export const persistConfig: PersistConfig<RootReducerState> = {
     key: 'root',
     storage,
-    whitelist: ['oscarClientSlice', 'eventPreview', 'laneView', 'eventLogSlice', "eventDetails", 'pageLayoutSlice'],
-    transforms: [eventLogEphemeralTransform],
+    whitelist: ['oscarClientSlice', 'eventPreview', 'laneView', "eventDetails", 'pageLayoutSlice'],
     version: 2,
 };
 

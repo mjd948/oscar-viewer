@@ -5,6 +5,7 @@ import {useRouter} from "next/navigation";
 import {
     acquireSharedConnection,
     findRealtimeDataSourceForStream,
+    getRealtimeDataSourceStreamId,
     LaneDSColl,
     LaneMapEntry,
     type SharedConnectionLease,
@@ -56,6 +57,7 @@ import {
     buildLaneViewMapHref,
     buildMobileAlarmPopupHtml,
     buildSiteDiagramUrl,
+    combineFixedLaneAlarmStates,
     escapeHtml,
     isMobileLiveAlarm,
     LANE_EXTENT_FIT_OPTIONS,
@@ -589,9 +591,13 @@ export default function MapComponent({
 
         const subscribe = (
             sources: any[],
-            handler: (message: any) => void,
+            handlerFactory: ((message: any) => void) | ((source: any, index: number) => (message: any) => void),
+            perSource = false,
         ) => {
-            sources.forEach((source) => {
+            sources.forEach((source, index) => {
+                const handler = perSource
+                    ? (handlerFactory as (src: any, idx: number) => (message: any) => void)(source, index)
+                    : (handlerFactory as (message: any) => void);
                 source.subscribe(handler, [EventType.DATA]);
                 const lease = acquireSharedConnection(source);
                 subscriptions.push({source, handler, lease});
@@ -603,7 +609,7 @@ export default function MapComponent({
         };
 
         const subscribedAt = Date.now();
-        const fixedAlarmChannels = new Map<string, {gamma: string; neutron: string}>();
+        const fixedAlarmChannels = new Map<string, Map<string, string>>();
         for (const [laneName, laneDSColl] of dataSourcesByLane.entries()) {
             const msgLaneName = laneName;
             const isMobileLane = mobileLaneSetRef.current.has(msgLaneName);
@@ -624,46 +630,48 @@ export default function MapComponent({
                 });
             });
 
-            const onAlarmStateMessage = (kind: "gamma" | "neutron") => (message: any) => {
-                const previousMessageAt = deviceMessageAtRef.current.get(msgLaneName);
-                noteDeviceMessage();
-                const data = message.values?.[0]?.data;
-                const alarmstate = data?.alarmState;
-                if (!active) return;
-                if (isMobileLane) {
-                    // A mobile detector with live counts (the OSCAR-MIKE phone) alarms live, before its
-                    // occupancy exists, and its counts alone keep it alive while it has no GPS fix.
-                    noteMobileReadings(msgLaneName, kind === "gamma" ? readMobileGammaCounts(data) : readMobileNeutronCounts(data));
-                    if (alarmstate !== undefined)
-                        updateLaneMarker(msgLaneName, (marker) => withMobileAlarmState(marker, kind, alarmstate));
-                    // counts resuming after a silence must turn a grey walker back without waiting for the sweep
-                    if (
-                        (previousMessageAt == null || Date.now() - previousMessageAt > MOBILE_SILENCE_THRESHOLD_MS)
-                        && mobileLaneSetRef.current.size > 0
-                    ) {
-                        setSweepTick((tick) => tick + 1);
+            const onAlarmStateMessage = (kind: "gamma" | "neutron") => (source: any, index: number) => {
+                const streamId = getRealtimeDataSourceStreamId(source);
+                const streamKey = streamId
+                    ? `${kind}:${streamId}`
+                    : `${kind}:${source?.id ?? source?.name ?? index}`;
+                return (message: any) => {
+                    const previousMessageAt = deviceMessageAtRef.current.get(msgLaneName);
+                    noteDeviceMessage();
+                    const data = message.values?.[0]?.data;
+                    const alarmstate = data?.alarmState;
+                    if (!active) return;
+                    if (isMobileLane) {
+                        // A mobile detector with live counts (the OSCAR-MIKE phone) alarms live, before its
+                        // occupancy exists, and its counts alone keep it alive while it has no GPS fix.
+                        noteMobileReadings(msgLaneName, kind === "gamma" ? readMobileGammaCounts(data) : readMobileNeutronCounts(data));
+                        if (alarmstate !== undefined)
+                            updateLaneMarker(msgLaneName, (marker) => withMobileAlarmState(marker, kind, alarmstate));
+                        // counts resuming after a silence must turn a grey walker back without waiting for the sweep
+                        if (
+                            (previousMessageAt == null || Date.now() - previousMessageAt > MOBILE_SILENCE_THRESHOLD_MS)
+                            && mobileLaneSetRef.current.size > 0
+                        ) {
+                            setSweepTick((tick) => tick + 1);
+                        }
+                        return;
                     }
-                    return;
-                }
-                if (alarmstate !== undefined) {
-                    let channels = fixedAlarmChannels.get(msgLaneName);
-                    if (!channels) {
-                        channels = {gamma: 'Background', neutron: 'Background'};
-                        fixedAlarmChannels.set(msgLaneName, channels);
+                    if (alarmstate !== undefined) {
+                        let streams = fixedAlarmChannels.get(msgLaneName);
+                        if (!streams) {
+                            streams = new Map<string, string>();
+                            fixedAlarmChannels.set(msgLaneName, streams);
+                        }
+                        streams.set(streamKey, String(alarmstate));
+                        const combined = combineFixedLaneAlarmStates(streams.values());
+                        if (combined !== null) {
+                            updateLocationList(msgLaneName, combined);
+                        }
                     }
-                    channels[kind] = String(alarmstate);
-                    const combined = channels.gamma === 'Alarm' || channels.neutron === 'Alarm'
-                        ? 'Alarm'
-                        : channels.gamma.includes('Fault')
-                            ? channels.gamma
-                            : channels.neutron.includes('Fault')
-                                ? channels.neutron
-                                : channels.gamma;
-                    updateLocationList(msgLaneName, combined);
-                }
+                };
             };
-            subscribe(laneDSColl.gammaRT, onAlarmStateMessage("gamma"));
-            subscribe(laneDSColl.neutronRT, onAlarmStateMessage("neutron"));
+            subscribe(laneDSColl.gammaRT, onAlarmStateMessage("gamma"), true);
+            subscribe(laneDSColl.neutronRT, onAlarmStateMessage("neutron"), true);
 
             if (isMobileLane) {
                 subscribe(laneDSColl.locRT, (message: any) => {
@@ -884,6 +892,10 @@ export default function MapComponent({
                                     href,
                                     viewEventLabel: t('viewEvent'),
                                 }),
+                                {
+                                    autoPanPaddingTopLeft: L.point(60, 16),
+                                    autoPanPaddingBottomRight: L.point(16, 16),
+                                },
                             );
                             marker.getElement()?.setAttribute('data-occ-obs', obsId);
                             markers.set(key, marker);
@@ -1219,7 +1231,11 @@ export default function MapComponent({
                         if (curCached) markerRenderCacheRef.current.set(marker!, {...curCached, popupHtml: latestHtml});
                     }
                 });
-                marker.bindPopup(nextPopupHtml, {offset: L.point(-5, -15)});
+                marker.bindPopup(nextPopupHtml, {
+                    offset: L.point(-5, -15),
+                    autoPanPaddingTopLeft: L.point(60, 16),
+                    autoPanPaddingBottomRight: L.point(16, 16),
+                });
                 laneMarkerLayersRef.current.set(laneName, marker);
                 markerRenderCacheRef.current.set(marker, {iconKey, popupHtml: nextPopupHtml});
             } else {
@@ -1231,7 +1247,11 @@ export default function MapComponent({
                     marker.setIcon(markerIcon);
                 }
                 if (!marker.getPopup()) {
-                    marker.bindPopup(nextPopupHtml, {offset: L.point(-5, -15)});
+                    marker.bindPopup(nextPopupHtml, {
+                    offset: L.point(-5, -15),
+                    autoPanPaddingTopLeft: L.point(60, 16),
+                    autoPanPaddingBottomRight: L.point(16, 16),
+                });
                 } else if (cached?.popupHtml !== nextPopupHtml) {
                     marker.setPopupContent(nextPopupHtml);
                 }

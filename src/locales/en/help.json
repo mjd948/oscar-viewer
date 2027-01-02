@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.6.8 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.6.9 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.6.9": {
+        "title": "OSCAR 4.6.9 (Empanada) — Adversarial Hardening, Bounded Renderer Memory & Native Browser Profiling",
+        "subtitle": "Bounds 24/7 wallboard read-state payloads and localStorage churn, hardens host timeout budgets and wedged-WSL recovery, and upgrades PostgreSQL statistics, auth concurrency, and atomic bucket storage.",
+        "items": {
+          "adversarial-hardening-and-renderer-rss": {
+            "title": "Bounded 24/7 Renderer Memory, Host Resilience & Storage Concurrency Hardening",
+            "summary": "Bounds Dashboard alarm read-state to 100 keys per lane with paired pruning and adjudication-time cleanup, throttles server-synced localStorage writes and stops 1 Hz Redux persistence churn, fixes non-Background alarm latch release and multi-stream fixed-lane map precedence, adds notification timestamps for Firefox/Safari, expands PostgreSQL recovery ANALYZE to all 28 catalog tables with ANALYZE ONLY obs, adds Basic Auth TTL-expiry single-flight and atomic bucket writes, and hardens Linux/Windows systemd timeouts, signal-safe USB backup quiesce, and wedged-WSL recovery.",
+            "routeLabel": "Open Host & Power Health"
+          }
+        }
+      },
       "4.6.8": {
         "title": "OSCAR 4.6.8 (Empanada) — 24/7 Browser Stability, Windows WSL 2 Resilience & Endurance Hardening",
         "subtitle": "Closes multi-day wallboard and operator browser memory growth, hardens Windows 11 WSL 2 memory maintenance and continual backups, and stabilizes stateless API authentication.",

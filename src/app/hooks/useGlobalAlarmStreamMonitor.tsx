@@ -408,7 +408,7 @@ export function useGlobalAlarmStreamMonitor(options?: GlobalAlarmStreamMonitorOp
                                 timestamp: now,
                             }));
                         }
-                    } else if (alarmState === "Background") {
+                    } else if (typeof alarmState === "string" && alarmState.trim().length > 0) {
                         const wasAlarming = state.gamma || state.neutron;
                         if (isGamma) state.gamma = false;
                         if (isNeutron) state.neutron = false;

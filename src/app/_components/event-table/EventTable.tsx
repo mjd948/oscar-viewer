@@ -528,6 +528,7 @@ export default function EventTable({
         getLaneReadState,
         isEventRead,
         markEventsRead,
+        pruneReadKeysForEvents,
         acknowledgeLanes,
     } = useDashboardAlarmReadState(readStateNodes, isAlarmTable, readStateFetch);
 
@@ -549,11 +550,13 @@ export default function EventTable({
 
     const isEventReadRef = useRef(isEventRead);
     const markEventsReadRef = useRef(markEventsRead);
+    const pruneReadKeysForEventsRef = useRef(pruneReadKeysForEvents);
     const isRowUnreadRef = useRef(isRowUnread);
     const activeAlarmWindowMsRef = useRef(activeAlarmWindowMs);
     const effectiveUnreadOnlyRef = useRef(effectiveUnreadOnly);
     isEventReadRef.current = isEventRead;
     markEventsReadRef.current = markEventsRead;
+    pruneReadKeysForEventsRef.current = pruneReadKeysForEvents;
     isRowUnreadRef.current = isRowUnread;
     activeAlarmWindowMsRef.current = activeAlarmWindowMs;
     effectiveUnreadOnlyRef.current = effectiveUnreadOnly;
@@ -1233,15 +1236,29 @@ export default function EventTable({
         if (!adjudicatedEventId || tableMode !== "alarmtable") return;
         const adjudicatedKey = String(adjudicatedEventId);
         const obsIdsToRecord: string[] = [adjudicatedKey];
+        const adjudicatedEvents: EventTableData[] = [];
+        const seenAdjudicated = new Set<string>();
+        const collectAdjudicated = (evt: EventTableData) => {
+            const key = `${evt.laneId}|${evt.occupancyObsId ?? evt.id}`;
+            if (!seenAdjudicated.has(key)) {
+                seenAdjudicated.add(key);
+                adjudicatedEvents.push(evt);
+            }
+        };
         for (const row of rowsRef.current) {
-            if (row.id === adjudicatedEventId && row.occupancyObsId) {
-                obsIdsToRecord.push(row.occupancyObsId);
+            if (row.id === adjudicatedEventId || row.occupancyObsId === adjudicatedKey) {
+                if (row.occupancyObsId) obsIdsToRecord.push(row.occupancyObsId);
+                collectAdjudicated(row);
             }
         }
         for (const entry of recentLivePageZeroArrivalsRef.current) {
-            if (entry.event.id === adjudicatedEventId && entry.event.occupancyObsId) {
-                obsIdsToRecord.push(entry.event.occupancyObsId);
+            if (entry.event.id === adjudicatedEventId || entry.event.occupancyObsId === adjudicatedKey) {
+                if (entry.event.occupancyObsId) obsIdsToRecord.push(entry.event.occupancyObsId);
+                collectAdjudicated(entry.event);
             }
+        }
+        if (adjudicatedEvents.length > 0) {
+            pruneReadKeysForEventsRef.current(adjudicatedEvents, resolveEventNodeId);
         }
         recordRecentlyAdjudicatedObsIds(obsIdsToRecord);
         const obsIdSet = new Set(obsIdsToRecord);
@@ -1910,6 +1927,7 @@ export default function EventTable({
         isRowUnread,
         resolveEventNodeId,
         markEventsRead,
+        pruneReadKeysForEvents,
         acknowledgeLanes,
         advanceSnapshotCutoff,
         cacheEventBounded,

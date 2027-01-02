@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.6.8 操作员快速指南与术语表",
+      "dialogTitle": "OSCAR 4.6.9 操作员快速指南与术语表",
       "dialogSubtitle": "以通俗易懂的方式说明控制台工作流、多格式报告以及通道式辐射监测术语。",
       "tabs": {
         "pages": "控制台页面",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "重新加载并查看新增功能"
     },
     "releases": {
+      "4.6.9": {
+        "title": "OSCAR 4.6.9 (Empanada) — 对抗性加固、渲染进程内存封顶与原生浏览器分析",
+        "subtitle": "限制 7×24 监控大屏已读状态负载与 localStorage 频繁写入，加固主机超时预算与 WSL 恢复机制，并升级 PostgreSQL 统计信息、认证并发与原子存储写入。",
+        "items": {
+          "adversarial-hardening-and-renderer-rss": {
+            "title": "7×24 渲染器内存封顶、主机韧性与存储并发加固",
+            "summary": "将仪表盘告警已读状态限制为每车道 100 个键并支持配对清理与裁决时移除，节流服务端同步的 localStorage 写入并消除 1 Hz Redux 持久化开销，修复非 Background 状态的告警锁存释放与地图多流优先级，为 Firefox/Safari 添加通知时间戳，将 PostgreSQL 恢复 ANALYZE 扩展至全部 28 张目录表并使用 ANALYZE ONLY obs，增加 Basic 认证 TTL 过期单飞缓存与原子对象存储写入，并加固 systemd 超时预算、信号安全的 USB 备份静默与 WSL 卡死恢复。",
+            "routeLabel": "打开主机与电源健康"
+          }
+        }
+      },
       "4.6.8": {
         "title": "OSCAR 4.6.8 (Empanada) — 7×24 浏览器内存稳定、Windows WSL 2 韧性与多日持续运行加固",
         "subtitle": "消除长时间值守大屏与操作端浏览器内存增长，加固 Windows 11 WSL 2 内存维护与持续备份，并稳定无状态 API 认证。",

@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.6.8",
+      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.6.9",
       "dialogSubtitle": "Referência em linguagem clara para fluxos de trabalho do console, relatórios multiformato e terminologia de portais de radiação.",
       "tabs": {
         "pages": "Páginas do Console",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recarregar e Ver Novidades"
     },
     "releases": {
+      "4.6.9": {
+        "title": "OSCAR 4.6.9 (Empanada) — Proteção adversarial, memória limitada do renderizador e perfilamento nativo",
+        "subtitle": "Limita cargas de estado de leitura 24/7 e escritas em localStorage, reforça limites de tempo e recuperação WSL, e aprimora estatísticas PostgreSQL, concorrência de autenticação e gravações atômicas.",
+        "items": {
+          "adversarial-hardening-and-renderer-rss": {
+            "title": "Memória limitada do renderizador 24/7, resiliência do host e concorrência de armazenamento",
+            "summary": "Limita o estado de leitura de alarmes do painel a 100 chaves por faixa com poda pareada e limpeza na adjudicação, controla gravações em localStorage e elimina persistência Redux de 1 Hz, corrige a liberação da trava de alarme e a precedência multi-fluxo no mapa, adiciona timestamps de notificação para Firefox/Safari, expande o ANALYZE de recuperação para 28 tabelas com ANALYZE ONLY obs, adiciona single-flight em Basic Auth e gravações atômicas em buckets, e reforça timeouts do systemd, backup USB seguro a sinais e recuperação de WSL travado.",
+            "routeLabel": "Abrir integridade do host e energia"
+          }
+        }
+      },
       "4.6.8": {
         "title": "OSCAR 4.6.8 (Empanada) — Estabilidade de memória do navegador 24/7, resiliência Windows WSL 2 e resistência contínua",
         "subtitle": "Elimina o crescimento de memória do navegador em operação contínua, reforça a manutenção de memória WSL 2 e backups contínuos no Windows 11 e estabiliza a autenticação de API sem estado.",

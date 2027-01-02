@@ -936,6 +936,16 @@ describe("OSCAR-MIKE phone lanes", () => {
         // an RS-350 backpack still alarms through its occupancy, as before
         cy.then(() => backpackOcc.emit({gammaAlarm: true, neutronAlarm: false, adjudicatedIds: []}));
         cy.then(() => expect(triggered(), "RS-350 occupancy").to.equal(true));
+
+        // Transitioning phone from "Alarm" -> "Clear" (without "Background") must release the latch
+        // so a subsequent "Alarm" re-triggers audible alarm; undefined alarmState must not clear it.
+        cy.then(reset);
+        cy.then(() => phoneGamma.emit({gammaGrossCount: 250}));
+        cy.then(() => phoneGamma.emit({alarmState: "Alarm", gammaGrossCount: 960}));
+        cy.then(() => expect(triggered(), "still latched after undefined state").to.equal(false));
+        cy.then(() => phoneGamma.emit({alarmState: "Clear", gammaGrossCount: 80}));
+        cy.then(() => phoneGamma.emit({alarmState: "Alarm", gammaGrossCount: 980}));
+        cy.then(() => expect(triggered(), "re-armed after Clear transition").to.equal(true));
     });
 
     it("identifies OSCAR-MIKE phone lanes and renders live gamma/status telemetry in MobileDetectorSummaryCard", () => {

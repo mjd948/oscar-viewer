@@ -70,6 +70,7 @@ export interface UseEventTableBulkActionsArgs {
     isRowUnread: (row: EventTableData) => boolean;
     resolveEventNodeId: (event: EventTableData) => string | undefined;
     markEventsRead: (events: EventTableData[], resolveNodeId: (event: EventTableData) => string | undefined) => void;
+    pruneReadKeysForEvents?: (events: EventTableData[], resolveNodeId: (event: EventTableData) => string | undefined) => void;
     acknowledgeLanes: (targets: ScopedLaneTarget[]) => void;
     advanceSnapshotCutoff: (candidateTime?: string) => string;
     cacheEventBounded: (key: string, event: EventTableData) => void;
@@ -456,7 +457,7 @@ export function useEventTableBulkActions(args: UseEventTableBulkActionsArgs) {
             fetchPage,
             isUpSetMaskFiltered,
             isVehicleSearchMode,
-            markEventsRead,
+            pruneReadKeysForEvents,
             onBulkAdjudicated,
             onRefreshVehicleSearchAfterBulk,
             refreshCounts,
@@ -516,7 +517,7 @@ export function useEventTableBulkActions(args: UseEventTableBulkActionsArgs) {
         }
         if (tableMode === "alarmtable") {
             if (successful.length > 0) {
-                markEventsRead(successful.map(outcome => outcome.event), resolveEventNodeId);
+                pruneReadKeysForEvents?.(successful.map(outcome => outcome.event), resolveEventNodeId);
             }
             setRows(previous => previous.filter(event => !successfulKeys.has(eventSelectionKey(event))));
             setRowCount(previous => Math.max(0, previous - successful.length));

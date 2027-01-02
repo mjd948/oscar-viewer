@@ -61,7 +61,17 @@ export class NotificationService {
                 if (alarmNotifs.length >= MAX_ACTIVE_ALARM_NOTIFICATIONS) {
                     const timestampOf = (notif: Notification): number => {
                         const raw = (notif as unknown as {timestamp?: unknown}).timestamp;
-                        return typeof raw === 'number' && Number.isFinite(raw) ? raw : 0;
+                        if (typeof raw === 'number' && Number.isFinite(raw)) {
+                            return raw;
+                        }
+                        const data = (notif as unknown as {data?: {eventData?: {endTime?: unknown; startTime?: unknown}}}).data;
+                        const iso = typeof data?.eventData?.endTime === 'string' && data.eventData.endTime
+                            ? data.eventData.endTime
+                            : typeof data?.eventData?.startTime === 'string'
+                                ? data.eventData.startTime
+                                : '';
+                        const parsed = iso ? Date.parse(iso) : Number.NaN;
+                        return Number.isFinite(parsed) ? parsed : 0;
                     };
                     alarmNotifs.sort((a, b) => timestampOf(a) - timestampOf(b));
                     const excess = alarmNotifs.length - MAX_ACTIVE_ALARM_NOTIFICATIONS + 1;
@@ -82,7 +92,8 @@ export class NotificationService {
             icon: payload.icon,
             requireInteraction: payload.requireInteraction,
             silent: payload.silent,
-            tag: payload.tag
+            tag: payload.tag,
+            timestamp: Date.now()
         }
 
         await this.registration.showNotification(payload.title, options)

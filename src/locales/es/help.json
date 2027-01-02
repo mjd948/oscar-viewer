@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.6.8",
+      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.6.9",
       "dialogSubtitle": "Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.",
       "tabs": {
         "pages": "Páginas de consola",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recargar y ver novedades"
     },
     "releases": {
+      "4.6.9": {
+        "title": "OSCAR 4.6.9 (Empanada) — Endurecimiento adversarial, memoria acotada del renderizador y perfilado nativo",
+        "subtitle": "Acota las cargas de estado de lectura del tablero 24/7 y el uso de localStorage, refuerza los presupuestos de tiempo de espera y la recuperación WSL, y mejora las estadísticas PostgreSQL, la concurrencia de autenticación y el almacenamiento atómico.",
+        "items": {
+          "adversarial-hardening-and-renderer-rss": {
+            "title": "Memoria acotada del renderizador 24/7, resiliencia del host y concurrencia de almacenamiento",
+            "summary": "Limita el estado de lectura de alarmas del panel a 100 claves por carril con poda emparejada y limpieza al adjudicar, regula las escrituras en localStorage y detiene la persistencia Redux de 1 Hz, corrige la liberación de pestillo de alarma y la precedencia multi-flujo en el mapa, agrega marcas de tiempo a las notificaciones para Firefox/Safari, amplía ANALYZE de recuperación a 28 tablas con ANALYZE ONLY obs, añade single-flight de autenticación Basic y escrituras atómicas en buckets, y refuerza los tiempos de espera systemd, el respaldo USB seguro ante señales y la recuperación de WSL bloqueado.",
+            "routeLabel": "Abrir estado del host y energía"
+          }
+        }
+      },
       "4.6.8": {
         "title": "OSCAR 4.6.8 (Empanada) — Estabilidad del navegador 24/7, resiliencia de Windows WSL 2 y resistencia continua",
         "subtitle": "Elimina el crecimiento de memoria del navegador en operación prolongada, refuerza el mantenimiento de memoria WSL 2 y las copias continuas en Windows 11, y estabiliza la autenticación API sin estado.",

@@ -7,7 +7,12 @@
 import React, {useRef, useState} from "react";
 import {useEventTableBulkActions} from "../../src/app/_components/event-table/useEventTableBulkActions";
 import {NotificationService} from "../../src/app/_components/notifications/NotificationService";
-import {eventLogEphemeralTransform} from "../../src/lib/state/Store";
+import {persistConfig} from "../../src/lib/state/Store";
+import {combineFixedLaneAlarmStates} from "../../src/app/_components/maps/MapUtils";
+import {
+    MAX_DASHBOARD_READ_KEYS_PER_LANE,
+    pruneCoveredAndStaleReadKeys,
+} from "../../src/lib/data/oscar/DashboardAlarmReadState";
 import {createEventFilterGroup} from "../../src/lib/data/oscar/EventFilter";
 import type {EventTableData} from "../../src/lib/data/oscar/TableHelpers";
 
@@ -190,6 +195,9 @@ describe("v4.6.8 24/7 browser memory stability guardrails", () => {
                     "alarm-notification-node-3",
                 ]);
                 expect(showNotificationSpy).to.have.been.calledOnce;
+                const passedOptions = showNotificationSpy.firstCall.args[1];
+                expect(passedOptions.timestamp).to.be.a("number");
+                expect(Number.isFinite(passedOptions.timestamp)).to.equal(true);
             });
 
         const deniedService = new NotificationService();
@@ -213,34 +221,47 @@ describe("v4.6.8 24/7 browser memory stability guardrails", () => {
             });
     });
 
-    it("strips ephemeral live alarm keys from redux-persist localStorage writes", () => {
-        const transformed = eventLogEphemeralTransform.in(
-            {
-                selectedEvent: null,
-                adjudicatedEventId: 77,
-                triggerAlarm: true,
-                activeLiveAlarms: {
-                    Lane1: {
-                        laneName: "Lane1",
-                        alarmType: "Gamma",
-                        detectedAt: 1,
-                        lastSeenAlarmAt: 2,
-                        clearedAt: null,
-                    },
-                },
-                recentAlarmBannerEvents: {"obs-1": {id: "obs-1"} as any},
-                dashboardUnreadAlarmCount: 12,
-                dashboardUnreadCountCapped: true,
-                dashboardAcknowledgeNonce: 4,
-                dashboardUnreadOnly: true,
-            } as any,
-            "eventLogSlice",
-            {} as any,
-        );
+    it("excludes eventLogSlice from redux-persist whitelist so 1 Hz alarm ticks trigger zero persist:root writes", () => {
+        expect(persistConfig.whitelist).to.be.an("array");
+        expect(persistConfig.whitelist).to.not.include("eventLogSlice");
+        expect(persistConfig.whitelist).to.include("pageLayoutSlice");
+        expect(persistConfig.whitelist).to.include("oscarClientSlice");
+    });
 
-        expect(transformed).to.deep.equal({
-            selectedEvent: null,
-            adjudicatedEventId: 77,
-        });
+    it("prunes paired temporal+observation read keys covered by watermark or >16d staleness while preserving standalone legacy obs keys", () => {
+        expect(MAX_DASHBOARD_READ_KEYS_PER_LANE).to.equal(100);
+        const nowMs = Date.parse("2027-01-01T12:00:00.000Z");
+        const watermarkMs = Date.parse("2027-01-01T11:00:00.000Z");
+        const pruned = pruneCoveredAndStaleReadKeys(
+            [
+                "t:North|Gate|1|10|2026-12-01T00:00:00Z|2026-12-01T00:00:05Z",
+                "o:stale-obs-1",
+                "t:North|Gate|1|11|2027-01-01T10:30:00Z|2027-01-01T10:30:05Z",
+                "o:covered-obs-2",
+                "t:North|Gate|1|12|2027-01-01T11:30:00Z|2027-01-01T11:30:05Z",
+                "o:recent-obs-3",
+            ],
+            watermarkMs,
+            nowMs,
+        );
+        expect(pruned).to.deep.equal([
+            "t:North|Gate|1|12|2027-01-01T11:30:00Z|2027-01-01T11:30:05Z",
+            "o:recent-obs-3",
+        ]);
+
+        // Standalone legacy o: key without a preceding pruned t: key stays intact
+        expect(pruneCoveredAndStaleReadKeys(["o:legacy-only"], watermarkMs, nowMs)).to.deep.equal([
+            "o:legacy-only",
+        ]);
+    });
+
+    it("combines multi-stream fixed lane alarm states deterministically without phantom gamma Background fallback", () => {
+        expect(combineFixedLaneAlarmStates(["Scan"])).to.equal("Scan");
+        expect(combineFixedLaneAlarmStates(["Clear"])).to.equal("Clear");
+        expect(combineFixedLaneAlarmStates(["Background", "Scan"])).to.equal("Scan");
+        expect(combineFixedLaneAlarmStates(["Alarm", "Background"])).to.equal("Alarm");
+        expect(combineFixedLaneAlarmStates(["Background", "Fault - Gamma High", "Scan"])).to.equal("Fault - Gamma High");
+        expect(combineFixedLaneAlarmStates(["Background", "Background"])).to.equal("Background");
+        expect(combineFixedLaneAlarmStates([])).to.equal(null);
     });
 });

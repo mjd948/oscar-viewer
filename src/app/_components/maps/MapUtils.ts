@@ -514,6 +514,34 @@ export function isMobileLiveAlarm(alarm: MobileLiveAlarm | undefined): boolean {
     return Boolean(alarm?.gamma || alarm?.neutron);
 }
 
+/**
+ * Deterministically combines per-stream fixed-lane alarmState values in subscription order:
+ * Alarm > Fault > Scan > other non-Background status > Background.
+ */
+export function combineFixedLaneAlarmStates(states: Iterable<string>): string | null {
+    let firstFault: string | null = null;
+    let firstScan: string | null = null;
+    let firstOther: string | null = null;
+    let hasBackground = false;
+
+    for (const raw of states) {
+        const state = raw.trim();
+        if (!state) continue;
+        if (state === "Alarm") return "Alarm";
+        if (state.includes("Fault")) {
+            if (firstFault === null) firstFault = state;
+        } else if (state === "Scan") {
+            if (firstScan === null) firstScan = state;
+        } else if (state === "Background") {
+            hasBackground = true;
+        } else if (firstOther === null) {
+            firstOther = state;
+        }
+    }
+
+    return firstFault ?? firstScan ?? firstOther ?? (hasBackground ? "Background" : null);
+}
+
 /** Milliseconds since the epoch from an ISO string, epoch seconds or epoch milliseconds. */
 export function toEpochMs(value: unknown): number | null {
     if (typeof value === "number") {
